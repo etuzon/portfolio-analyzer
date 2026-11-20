@@ -4133,7 +4133,7 @@ function renderPortfolioValueDashboard(items) {
           <div class="account-risk-allocation-bar" role="img" aria-label="${esc(`${optionLabel("Asset allocation")}: ${allocation.bands.map((band) => `${optionLabel(band.label)} ${fmt(band.percent, 1)}%`).join(", ")}`)}">${segments}</div>
           <div class="account-risk-allocation-labels">${labels}</div>
         ` : ""}</div>
-        <div class="account-summary-footer">${accountRisk && typeof riskDataQualityHtml === "function" ? riskDataQualityHtml(accountRisk) : ""}<button class="secondary compact-button" type="button" data-open-risk-scenarios="${esc(accountKey)}">${esc(t("Explore lower stress loss"))}</button></div>
+        <div class="account-summary-footer">${accountRisk && typeof riskDataQualityHtml === "function" ? riskDataQualityHtml(accountRisk) : ""}</div>
       </article>`;
     })
     .join("");
@@ -4174,7 +4174,7 @@ function renderPortfolioValueDashboard(items) {
             <span>${esc(optionLabel("Total portfolio stress loss"))}</span>
             ${riskBadge(state.riskSnapshot.total)}
             ${typeof stressRiskSummaryHtml === "function" ? stressRiskSummaryHtml(state.riskSnapshot.total) : ""}
-            <button class="secondary compact-button" type="button" data-open-risk-scenarios="">${esc(t("Explore lower stress loss"))}</button>
+
             ${typeof riskDataQualityHtml === "function" ? riskDataQualityHtml(state.riskSnapshot.total) : ""}
           </div>
         </div>
@@ -4510,7 +4510,7 @@ function renderRows(items) {
     return `<tr data-portfolio-position="${esc(JSON.stringify([h.account_id, h.symbol, marketKey, h.currency, h.asset_class]))}">
       <td data-label="Security"><div class="security-cell"><div class="security-symbols">${companyLogoHtml(h)}<button class="symbol security-history-link" type="button" data-security-detail-symbol="${esc(h.symbol)}" data-security-detail-market-key="${esc(marketKey)}" data-security-detail-stock-market="${esc(market)}" data-security-detail-provider="${esc(provider)}" data-security-detail-asset="${esc(h.asset_class)}" data-security-detail-currency="${esc(h.currency)}" data-security-detail-location="${esc(h.country || h.location || "")}" title="Open security overview">${esc(h.symbol)}</button>${h.secondary_symbol ? `<span class="secondary-symbol" title="Secondary symbol">${esc(h.secondary_symbol)}</span>` : ""}<span class="ux-tooltip security-meta-tooltip" tabindex="0" role="note" aria-label="Security details" title="${esc(marketLine)}" data-tooltip="${esc(marketLine)}">i</span></div><div class="security-name">${esc(companyLine)}</div>${referenceBadge}${industryLine}${exposureLine}</div></td>
       <td data-label="Account"><div>${esc(cleanSourceLabel(h.account) || "∅")}</div><div class="sub">${esc(accountMeta)}</div>${holdingTransactionActionsHtml(h)}</td>
-      <td class="holding-risk-cell" data-label="${esc(optionLabel(rowRisk?.model === "portfolio-risk-v4" ? "Stress-loss score" : "Risk"))}">${riskBadge(rowRisk)}<button type="button" class="secondary compact-button" data-open-financial-risk="${esc(String(h.account_id || ""))}" data-financial-security="${esc(item.financial_risk?.security_key || item.stress_risk?.security_key || "")}">${esc(t("Financial risk"))}</button></td>
+      <td class="holding-risk-cell" data-label="${esc(optionLabel(rowRisk?.model === "portfolio-risk-v4" ? "Stress-loss score" : "Risk"))}">${riskBadge(rowRisk)}</td>
       <td data-label="Value / P&L"><div class="value-cell">
         <strong>${h.market_value === null ? esc(t("Not available")) : money(h.market_value, h.currency)}</strong>
         <button class="units-history-link" type="button" data-position-history-symbol="${esc(h.symbol)}" data-position-history-market="${esc(marketKey)}" data-position-history-account-id="${esc(h.account_id || "")}" data-position-history-account="${esc(cleanSourceLabel(h.account) || "")}" data-position-history-currency="${esc(h.currency || state.baseCurrency)}" data-position-history-quantity="${esc(h.quantity || 0)}" data-position-history-average="${esc(averageBuyPrice)}" data-position-history-asset="${esc(h.asset_class || "EQUITY")}" data-position-history-location="${esc(h.country || h.location || "")}" title="Open buy and sell history">${fmt(h.quantity, 3)} ${esc(optionLabel("units"))}</button>
@@ -15274,7 +15274,7 @@ function closeModal(modal) {
   if (modal.id === "riskScenariosModal" && !modalReturnFocus.get(modal.id)?.isConnected) {
     const current = [...document.querySelectorAll("[data-open-risk-scenarios]")]
       .find(button => button.dataset.openRiskScenarios === (modal.dataset.riskScenarioOpenerAccount || ""));
-    modalReturnFocus.set(modal.id, current || document.querySelector('[data-open-risk-scenarios=""]'));
+    modalReturnFocus.set(modal.id, current || (window.matchMedia("(max-width: 760px)").matches ? $("navigationToggle") : document.querySelector('#appNavigation [data-open-financial-risk]')));
   }
   if (modal.id === "alarmRiskModal" && !modalReturnFocus.get(modal.id)?.isConnected) {
     const current = [...$("alarmsList").querySelectorAll("[data-open-risk-alarm]")].find(button => button.dataset.openRiskAlarm === modal.dataset.alarmKey);
@@ -15325,7 +15325,11 @@ function closeModal(modal) {
     ? '[data-modal="securitiesModal"][data-securities-workflow="employee-options"]'
     : modal.id === "transactionEntryModal" ? "#newSecurityTransaction" : `[data-modal="${modal.id}"]`;
   requestAnimationFrame(() => {
+    // A previous close must not take focus from a reopened or newer dialog.
+    if (!modal.hidden) return;
     const focusTarget = returnFocus?.isConnected ? returnFocus : document.querySelector(fallbackSelector);
+    const activeModal = [...document.querySelectorAll(".modal:not([hidden])")].at(-1);
+    if (activeModal && focusTarget?.closest(".modal:not([hidden])") !== activeModal) return;
     if (focusTarget instanceof HTMLElement) {
       const parentMenu = focusTarget.closest("details");
       if (parentMenu && !parentMenu.open) parentMenu.open = true;

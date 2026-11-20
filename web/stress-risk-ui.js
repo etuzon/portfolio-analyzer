@@ -357,7 +357,7 @@ function stressRiskSummaryHtml(risk, options = {}) {
     ? `<small>${escape(stressRiskText(display.current
       ? "Employee equity and savings without underlying allocations are excluded."
       : "Savings without underlying allocations are excluded; this is securities and cash risk."))}</small>` : "";
-  return `<div class="stress-risk-summary${options.compact ? " is-compact" : ""}">${incomplete}${provisional}${loss}${amount}${scenario}${sensitivity}${scope}</div>${!options.frozen && risk.assessment && typeof financialRiskSummaryHtml === "function" ? financialRiskSummaryHtml(risk.assessment,options) : ""}`;
+  return `<div class="stress-risk-summary${options.compact ? " is-compact" : ""}">${incomplete}${provisional}${loss}${amount}${scenario}${sensitivity}${scope}</div>`;
 }
 
 function stressRiskGapsHtml(risk) {

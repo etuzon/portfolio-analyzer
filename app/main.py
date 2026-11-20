@@ -3484,7 +3484,20 @@ def _risk_history_inputs(base_currency: str, *, saved_only: bool = False, financ
     # financial change_token so recording never invalidates its own context.
     with _portfolio_cache_lock, credit_rating_service._lock, sovereign_rating_service._lock, local_store._sync_lock:
         before = _risk_history_guard()
-        if saved_only:
+        if financial_view:
+            # Evidence editing must work before all dashboard analytics finish.
+            # A matching financial signature still binds saved positions to the
+            # current ledger; aggregate expiry/readiness does not establish the
+            # age or completeness of individual dated financial inputs.
+            cached = _portfolio_cache or read_portfolio_cache()
+            if cached and cached.get("signature") == before[0]:
+                payload = deepcopy(cached.get("payload") or {})
+            else:
+                # Never join old cached quantities to current cash/accounts.
+                # The cached view reads retained provider data only, without
+                # starting refresh workers or publishing a new aggregate.
+                payload = _serialized_portfolio_payload(enriched_local_holdings(cached_only=True), "saved evidence")
+        elif saved_only:
             # Scenario reads must not let a stale/missing cache start a provider
             # worker, which portfolio_payload normally does for dashboard reads.
             cached = _portfolio_cache or read_portfolio_cache()
@@ -3496,7 +3509,7 @@ def _risk_history_inputs(base_currency: str, *, saved_only: bool = False, financ
             payload = deepcopy(cached.get("payload") or {})
         else:
             payload = portfolio_payload(defer_enrichment=True)
-        if (payload.get("refresh_pending") or payload.get("refresh_state", "ready") != "ready"
+        if not financial_view and (payload.get("refresh_pending") or payload.get("refresh_state", "ready") != "ready"
                 or any(item.get("analytics_state", "ready") != "ready" for item in payload.get("items", []))):
             raise risk_history.RiskHistoryError("risk_context_not_ready", 409)
         payload["items"] = _enrich_risk_inputs(payload.get("items", []), include_history=saved_only)

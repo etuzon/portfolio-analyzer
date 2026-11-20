@@ -9,10 +9,6 @@ function financialRiskSelection() {
   } catch (_) { /* Use the user-approved starting setting. */ }
   return {...PortfolioFinancialRisk.DEFAULT_SELECTION};
 }
-function financialRiskSummaryHtml(assessment,options={}) {
-  const scope=assessment.funding?.length===1?assessment.funding[0].account_id:"";
-  return `<div class="financial-risk-inline"><button type="button" class="secondary compact-button" data-open-financial-risk="${esc(scope)}">${esc(t("Financial risk"))}</button>${options.compact?"":`<small>${esc(t("Company evidence, exposures, funding and historical downside"))}</small>`}</div>`;
-}
 function financialRiskModal() {
   if ($("financialRiskModal")) {
     const root=$("financialRiskModal");
@@ -36,17 +32,26 @@ async function openFinancialRisk(account="",security="",opener=document.activeEl
 }
 async function loadFinancialRisk() {
   const view=financialRiskView,version=++view.version;
+  let phase="read";
+  if(!view.context)for(const id of ["financialRiskControls","financialRiskResults","financialRiskEvidence","financialRiskFunding"])$(id).replaceChildren();
   $("financialRiskStatus").textContent=t("Loading saved financial evidence…");
   try {
     const context=await api(`/api/portfolio/financial-risk/context?base_currency=${encodeURIComponent(state.baseCurrency)}`);
     if(view!==financialRiskView || version!==view.version)return;
     context.financial_selection=financialRiskSelection();view.context=context;
+    phase="display";
     renderFinancialRiskControls();renderFinancialRiskResults();
     $("financialRiskStatus").textContent="";
     await Promise.all([loadFinancialRiskEvidence(),loadFinancialFunding()]);
-  } catch (_) {
+  } catch (error) {
     if(view!==financialRiskView || version!==view.version)return;
-    $("financialRiskStatus").innerHTML=`${esc(t("Saved analysis is not ready. Wait for the dashboard update, then retry."))} <button type="button" class="secondary compact-button" data-financial-retry>${esc(t("Retry"))}</button>`;
+    const message=phase==="display"?"Financial data loaded, but the analysis could not be displayed. Retry; if the problem continues, reload the page.":
+      error?.code==="risk_context_stale"?"Portfolio data changed while the analysis was loading. Retry to use the latest saved evidence.":
+      error?.code==="risk_context_not_ready"?"Saved evidence is being prepared. Retry in a moment.":
+      error?.status===401?"Sign in again to load financial risk.":
+      error?.status===403?"Your current permissions do not allow this analysis.":
+      "Could not load financial risk. Check the connection and retry.";
+    $("financialRiskStatus").innerHTML=`${esc(t(message))} <button type="button" class="secondary compact-button" data-financial-retry>${esc(t("Retry"))}</button>`;
   }
 }
 function financialRiskField(name,label,value="",type="number",extra="") {

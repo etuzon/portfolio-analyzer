@@ -218,8 +218,9 @@ def test_browser_actual_model_interaction_localization_keyboard_and_layout(tmp_p
     command('Page.navigate',{'url':browser_document(tmp_path,language).as_uri()})
     browser_wait(evaluate,'window.qa?.ready===true')
     assert evaluate('qa.errors')==[]
-    assert evaluate("document.querySelectorAll('[data-open-risk-scenarios]').length")==3
-    evaluate("document.querySelector('[data-open-risk-scenarios=\"\"]').click()")
+    assert evaluate("document.querySelectorAll('[data-open-risk-scenarios]').length")==0
+    # The summary launch buttons are removed; retain the frozen-dialog compatibility check.
+    evaluate("qa.scenarioOpener=document.querySelector('.portfolio-risk-summary [data-risk-badge]');openRiskScenarios('',qa.scenarioOpener)")
     browser_wait(evaluate,"document.querySelectorAll('[data-risk-scenario-id]').length===2")
     assert evaluate("$('riskScenariosMax').value")=='5'
     assert evaluate("$('riskScenariosConvert').checked") is False
@@ -273,14 +274,14 @@ def test_browser_actual_model_interaction_localization_keyboard_and_layout(tmp_p
     assert evaluate('qa.calls.every(path=>path.startsWith("/api/portfolio/risk-scenarios/context"))')
     assert evaluate('qa.errors')==[]
     # An actual background dashboard redraw replaces the original launch node.
-    evaluate("qa.oldOpener=document.querySelector('[data-open-risk-scenarios=\"\"]');$('analyticsBoard').innerHTML=renderPortfolioValueDashboard(state.items)")
+    evaluate("qa.oldOpener=qa.scenarioOpener;$('analyticsBoard').innerHTML=renderPortfolioValueDashboard(state.items)")
     assert evaluate('qa.oldOpener.isConnected') is False
     assert evaluate('riskScenariosView.result.baseline.total.score')==32
-    # Escape closes, and the modal returns focus to its replacement launch button.
+    # Escape closes; the removed launcher falls back to the remaining Financial risk navigation.
     command('Input.dispatchKeyEvent',{'type':'keyDown','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
     command('Input.dispatchKeyEvent',{'type':'keyUp','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
     browser_wait(evaluate,"$('riskScenariosModal').hidden")
-    browser_wait(evaluate,"document.activeElement.matches('[data-open-risk-scenarios]')")
+    browser_wait(evaluate,"document.activeElement.matches('#navigationToggle')" if width<760 else "document.activeElement.matches('#appNavigation [data-open-financial-risk]')")
 
 
 def test_capture_clock_freezes_derived_age_and_jerusalem_ledger_cutoff():
