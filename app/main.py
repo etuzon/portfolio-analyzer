@@ -6294,6 +6294,17 @@ def resolve_banner(payload: dict[str, Any]):
     return {"items": _resolve_banner_items(items)}
 
 
+@app.get("/api/banner/history")
+def banner_history(type: str, symbol: str):
+    """Read source-observed 1/3/5-year ranges on demand; no portfolio edits."""
+    from .banner_history import resolve_banner_history, validate_identity
+    try:
+        kind, requested = validate_identity(type, symbol)
+        return resolve_banner_history(hub(), kind, requested)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/api/cache")
 def cache_status():
     return hub().cache_status()

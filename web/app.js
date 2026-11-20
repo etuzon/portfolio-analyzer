@@ -1161,7 +1161,7 @@ const WRITE_DATA_ACTIONS = new Set([
   "data-edit-family-member", "data-edit-fund", "data-edit-fund-history", "data-edit-manual-security",
   "data-edit-pension-scenario", "data-edit-position-transaction", "data-edit-security", "data-evaluate-company-outlook",
   "data-exercise-employee-option", "data-fix-skipped-account", "data-link-employee-listing", "data-remove-alert-condition", "data-add-alert-condition",
-  "data-remove-banner", "data-run-alert", "data-schedule-pension-scenario", "data-toggle-alert", "data-use-manual-security",
+  "data-move-banner", "data-remove-banner", "data-run-alert", "data-schedule-pension-scenario", "data-toggle-alert", "data-use-manual-security",
   "data-user-enabled", "data-delete-user",
   "data-remove-exposure-currency",
   "data-edit-manual-credit",
@@ -13190,11 +13190,15 @@ function prepareMarketStrip() {
   window.addEventListener("resize",update,{passive:true});
   const detail=$("marketQuoteDetail");
   if(!detail)return;
-  const hide=()=>{detail.hidden=true;state.marketDetailKey=null;};
+  const hide=()=>{
+    detail.hidden=true;state.marketDetailKey=null;
+    panel.querySelectorAll("[aria-details=marketQuoteDetail]").forEach(card=>card.removeAttribute("aria-details"));
+  };
   const show=card=>{
     if(!card || state.restoringMarketFocus)return;
     state.marketDetailKey=card.getAttribute("data-banner-key");
-    detail.textContent=card.title;detail.hidden=false;
+    detail.hidden=false;
+    if(typeof renderMarketQuoteDetail === "function")renderMarketQuoteDetail(card);else detail.textContent=card.title;
   };
   panel.addEventListener("focusin",event=>{
     const card=event.target.closest(".ticker-card");
@@ -13205,11 +13209,20 @@ function prepareMarketStrip() {
     if(delta)row.scrollBy({left:delta,behavior:"instant"});
     show(card);
   });
-  panel.addEventListener("focusout",event=>{if(!event.relatedTarget?.closest?.(".ticker-card"))hide();});
+  panel.addEventListener("focusout",event=>{if(!event.relatedTarget?.closest?.(".ticker-card, #marketQuoteDetail"))hide();});
   panel.addEventListener("pointerover",event=>show(event.target.closest(".ticker-card")));
-  panel.addEventListener("pointerleave",()=>{if(!document.activeElement?.closest?.(".ticker-card"))hide();});
+  panel.addEventListener("pointerleave",()=>{if(!document.activeElement?.closest?.(".ticker-card, #marketQuoteDetail"))hide();});
   panel.addEventListener("click",event=>{const card=event.target.closest(".ticker-card");if(card){card.focus({preventScroll:true});show(card);}});
-  panel.addEventListener("keydown",event=>{if(event.key==="Escape")hide();});
+  panel.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    const key=state.marketDetailKey,returnFocus=detail.contains(document.activeElement);
+    hide();
+    if(returnFocus && key) {
+      const card=Array.from($("bannerItems").querySelectorAll(".ticker-card")).find(row=>row.getAttribute("data-banner-key")===key);
+      state.restoringMarketFocus=true;
+      try {card?.focus({preventScroll:true});} finally {state.restoringMarketFocus=false;}
+    }
+  });
   document.addEventListener("pointerdown",event=>{if(!panel.contains(event.target))hide();});
 }
 
@@ -13229,6 +13242,14 @@ function saveBannerItems() {
 }
 
 function bannerItemIdentity(item) {return JSON.stringify([String(item.type || (String(item.symbol || "").includes("/")?"fx":"quote")).toLowerCase(),String(item.symbol || "").trim()]);}
+function bannerQuoteSelectionSignature(items) {
+  // Quote work belongs to the selected instruments; display order may change.
+  return JSON.stringify((items || []).map(item=>JSON.stringify(item)).sort());
+}
+function bannerRowsInDisplayOrder(rows) {
+  const available=new Map(rows.map(item=>[bannerItemIdentity(item),item]));
+  return (state.bannerItems || []).slice(0,24).map(item=>available.get(bannerItemIdentity(item)) || bannerSelectionRows([item],[],"loading")[0]);
+}
 function bannerHasUsableValue(item) {
   const type=String(item?.type || (String(item?.symbol || "").includes("/")?"fx":"quote")).toLowerCase();
   return Number.isFinite(item?.value) && (type!=="fx" || item.value>0);
@@ -13252,8 +13273,8 @@ async function resolveBannerItems() {
   for(const controller of state.bannerQuoteRequests || [])controller.abort();
   const controllers=new Set();state.bannerQuoteRequests=controllers;
   const selection=(state.bannerItems || []).slice(0,24).map(item=>({...item}));
-  const signature=JSON.stringify(state.bannerItems),owner=currentUser()?.id;
-  const isCurrent=()=>request===state.bannerResolveVersion && signature===JSON.stringify(state.bannerItems) && owner===currentUser()?.id;
+  const signature=bannerQuoteSelectionSignature(state.bannerItems),owner=currentUser()?.id;
+  const isCurrent=()=>request===state.bannerResolveVersion && signature===bannerQuoteSelectionSignature(state.bannerItems) && owner===currentUser()?.id;
   let rows=bannerSelectionRows(selection,[],"loading"),next=0,firstError=null;
   renderBanner(rows);
   if(!selection.length){renderBannerSettings();return true;}
@@ -13279,7 +13300,7 @@ async function resolveBannerItems() {
         clearTimeout(timer);controllers.delete(controller);
       }
       // Publish only this completed identity; other cards keep their pending state.
-      renderBanner([...rows]);
+      renderBanner(bannerRowsInDisplayOrder(rows));
     }
   }
   await Promise.all(Array.from({length:Math.min(4,selection.length)},()=>worker()));
@@ -13316,7 +13337,7 @@ function renderBanner(items) {
   const focusedKey=focusedCard?.getAttribute("data-banner-key");
   const openDetailKey=state.marketDetailKey && !$("marketQuoteDetail")?.hidden?state.marketDetailKey:null;
   state.bannerResolvedItems = items;
-  const previousFx = JSON.stringify(state.bannerFxRates || {});
+  const previousFx = JSON.stringify(Object.entries(state.bannerFxRates || {}).sort());
   state.bannerFxRates = items.reduce((rates, item) => {
     if (item.type === "fx" && Number.isFinite(item.value) && item.value>0) rates[item.symbol] = item.value;
     return rates;
@@ -13359,23 +13380,52 @@ function renderBanner(items) {
   if(openDetailKey)state.marketDetailKey=openDetailKey;
   if(state.marketDetailKey && $("marketQuoteDetail")) {
     const card=Array.from($("bannerItems").querySelectorAll(".ticker-card")).find(card=>card.getAttribute("data-banner-key")===state.marketDetailKey);
-    if(card){$("marketQuoteDetail").textContent=card.title;$("marketQuoteDetail").hidden=false;}
+    if(card){$("marketQuoteDetail").hidden=false;if(typeof renderMarketQuoteDetail === "function")renderMarketQuoteDetail(card);else $("marketQuoteDetail").textContent=card.title;}
     else {$("marketQuoteDetail").hidden=true;state.marketDetailKey=null;}
   }
-  if (state.items.length && previousFx !== JSON.stringify(state.bannerFxRates)) renderPortfolio(state.items);
+  if (state.items.length && previousFx !== JSON.stringify(Object.entries(state.bannerFxRates).sort())) renderPortfolio(state.items);
 }
 
 function renderBannerSettings() {
   if (typeof prepareBannerInstrumentPicker === "function") prepareBannerInstrumentPicker();
+  const active=typeof document !== "undefined"?document.activeElement:null;
+  const focusedKey=active?.closest?.(".banner-setting-item")?.getAttribute("data-banner-key");
+  const focusedStep=active?.getAttribute?.("data-banner-step"),focusedRemove=active?.hasAttribute?.("data-remove-banner");
   $("bannerList").innerHTML = state.bannerItems.map((item, index) => {
     const type=String(item.type || (String(item.symbol || "").includes("/")?"fx":"quote")).toLowerCase();
     const displayItem={...item,type,symbol:String(item.symbol || "").trim()};
-    return `<div class="stack-item">
-      <b dir="auto" data-i18n-skip>${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(displayItem) : item.label || displayItem.symbol)}</b>
+    const label=typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(displayItem) : item.label || displayItem.symbol;
+    return `<div class="stack-item banner-setting-item" role="listitem" tabindex="-1" data-banner-key="${esc(bannerItemIdentity(item))}">
+      <b dir="auto" data-i18n-skip>${esc(label)}</b>
       <span>${esc(typeof bannerInstrumentTypeLabel === "function" ? bannerInstrumentTypeLabel(type) : type)} · <bdi>${esc(displayItem.symbol)}</bdi></span>
-      <button class="secondary compact-button" type="button" data-remove-banner="${index}">${esc(t("Remove"))}</button>
+      <div class="banner-item-actions">
+        <button class="secondary compact-button" type="button" data-move-banner="${index}" data-banner-step="-1" title="${esc(t("Move earlier"))}" aria-label="${esc(t("Move earlier"))}: ${esc(label)}"${index===0?" disabled":""}>↑</button>
+        <button class="secondary compact-button" type="button" data-move-banner="${index}" data-banner-step="1" title="${esc(t("Move later"))}" aria-label="${esc(t("Move later"))}: ${esc(label)}"${index===state.bannerItems.length-1?" disabled":""}>↓</button>
+        <button class="secondary compact-button" type="button" data-remove-banner="${index}">${esc(t("Remove"))}</button>
+      </div>
     </div>`;
   }).join("");
+  if(typeof applyRolePermissions === "function")applyRolePermissions($("bannerList"));
+  if(focusedKey) {
+    const row=Array.from($("bannerList").querySelectorAll(".banner-setting-item")).find(item=>item.getAttribute("data-banner-key")===focusedKey);
+    const action=row?.querySelector(focusedRemove?"[data-remove-banner]":`[data-banner-step="${focusedStep}"]`);
+    const target=action && !action.disabled?action:row;
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
+}
+
+function moveBannerItem(index, step) {
+  if(!canWrite() || !Number.isInteger(index) || ![-1,1].includes(step))return false;
+  const target=index+step;
+  if(index<0 || index>=state.bannerItems.length || target<0 || target>=state.bannerItems.length)return false;
+  const [item]=state.bannerItems.splice(index,1);
+  state.bannerItems.splice(target,0,item);
+  saveBannerItems();
+  renderBannerSettings();
+  renderBanner(bannerRowsInDisplayOrder(state.bannerResolvedItems || []));
+  if(typeof bannerInstrumentStatus === "function")bannerInstrumentStatus("Display order saved.");
+  return true;
 }
 
 function addBannerItem() {
@@ -15730,6 +15780,9 @@ document.addEventListener("click", (event) => {
     closeModal(event.target.closest(".modal"));
   }
 
+  const bannerMoveButton=event.target.closest("[data-move-banner]");
+  if(bannerMoveButton)moveBannerItem(Number(bannerMoveButton.dataset.moveBanner),Number(bannerMoveButton.dataset.bannerStep));
+
   const removeIndex = event.target.closest("[data-remove-banner]")?.dataset.removeBanner;
   if (removeIndex !== undefined) {
     state.bannerItems.splice(Number(removeIndex), 1);
@@ -16370,6 +16423,7 @@ $("userCreateForm").addEventListener("submit", (event) => {
 });
 
 $("refresh").addEventListener("click", () => {
+  if(typeof resetBannerHistory === "function")resetBannerHistory();
   loadPortfolio({ refresh: true }).catch((error) => { $("status").textContent = `Error: ${error.message}`; });
   loadBanner().catch(() => {});
 });

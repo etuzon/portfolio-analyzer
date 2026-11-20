@@ -961,6 +961,9 @@ class MarketDataProvider:
     def quote(self, symbol: str) -> dict[str, Any]:
         return {}
 
+    def banner_history(self, symbol: str, kind: str, from_date: date, to_date: date) -> dict[str, Any]:
+        return {}
+
     def market_screener(self, criteria: dict[str, Any]) -> list[dict[str, Any]]:
         return []
 
@@ -1211,6 +1214,10 @@ class BankOfIsraelFxHistoryProvider(MarketDataProvider):
 class FrankfurterFxProvider(MarketDataProvider):
     name = "frankfurter_fx"
     base = "https://api.frankfurter.dev/v2/rate"
+
+    def banner_history(self, symbol: str, kind: str, from_date: date, to_date: date) -> dict[str, Any]:
+        from .banner_history import fetch_frankfurter_history
+        return fetch_frankfurter_history(self, symbol, kind, from_date, to_date)
 
     def _pair_rate(self, src: str, dst: str, day: date | None = None) -> tuple[float | None, str | None]:
         params = {"date": day.isoformat()} if day else {}
@@ -1831,6 +1838,10 @@ class ExternalImportMarketDataProvider(MarketDataProvider):
 
 class YahooChartProvider(MarketDataProvider):
     name = "yahoo_finance"
+
+    def banner_history(self, symbol: str, kind: str, from_date: date, to_date: date) -> dict[str, Any]:
+        from .banner_history import fetch_yahoo_history
+        return fetch_yahoo_history(self, symbol, kind, from_date, to_date)
 
     def __init__(self, config: dict[str, Any], cache: SqliteCache):
         super().__init__(config, cache)
