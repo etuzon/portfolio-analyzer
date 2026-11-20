@@ -1318,6 +1318,9 @@
               </article>
               <article class="help-feature help-feature-wide help-risk-formula">
                 <h3>Financial risk</h3>
+                <p>Bond duration and derivative notional show Not applicable for ordinary shares; they are not missing stock-risk inputs. Bonds, derivatives, funds and unsupported instruments retain the requirements relevant to their type. An ordinary share with conflicting bond or derivative metadata still needs its classification reviewed; its valuation, issuer, currency and price-history requirements remain.</p>
+                <p>Cash and investment values by currency includes all saved stock, fund and bond position values plus signed cash, grouped by the holding or account currency and converted to the displayed reporting currency. It shows cash, investments and their total separately. Derivatives use their position value, not contract notional; collateral already in a position value is counted once there, while collateral held in cash remains in Cash. Missing valuations or exchange rates leave affected totals unknown.</p>
+                <p>The separate economic currency breakdown uses supported economic allocations and derivative notional, not just a stock's trading currency. Its percentage base is gross security exposure plus positive cash and separately recorded collateral. Values are netted within each currency, so the percentages need not add to 100%. Show currency calculation inputs lists the signed contributions, source accounts, valuation dates and saved FX inputs. Investments without supporting currency allocations are listed separately and remain in the gross base. Old prices and saved rates remain dated; these amounts do not establish current executable market values.</p>
                 <p>For a security, Fill information opens company and contract evidence; Review risk inputs opens the existing credit, duration and liquidity inputs. Historical gaps require dated saved prices and matching exchange-rate history. Exposure gaps use the security exposure and risk-input editors. Follow the guidance shown in the chat and reload analysis after saving the relevant evidence.</p>
                 <p>Choose Ask AI beside a scenario, historical downside, exposure, security, company evidence or account funding to ask about that risk and its missing information. The chat keeps the selected scope and assessment date visible, and its starter question is editable before sending. You can ask which fields to fill and describe facts you have. Fill information returns to the relevant evidence form. Your unsaved form entries are preserved while you discuss the risk.</p>
                 <p>To use suggested information, choose Review suggested information, compare current and proposed values, select the fields, and Apply to form. No evidence is saved by the chat. Check units, source and dates, then Save in the existing form and Reload analysis. Only Admin and Operator can apply or save evidence; Viewers can discuss it. If the risk changed, reopen its current assessment before filling information. AI availability, saved conversations and Retry follow Portfolio chat; this feature does not enable live Internet research.</p>
@@ -3425,10 +3428,10 @@
   <script src="/holdings-credit-ratings.js?v=20261120-future-features"></script>
   <script src="/ai-credit-ratings.js?v=2"></script>
   <script src="/risk-badge-ui.js?v=20261114-stress-loss-v4"></script>
-  <script src="/stress-risk-estimate.js?v=20261114-stress-loss-v4"></script>
-  <script src="/stress-risk.js?v=20261114-stress-loss-v4"></script>
-  <script src="/financial-risk.js?v=20261120-assessment-v1"></script>
-  <script src="/financial-risk-ui.js?v=20261120-risk-ready"></script>
+  <script src="/stress-risk-estimate.js?v=20261120-stock-applicability"></script>
+  <script src="/stress-risk.js?v=20261120-stock-applicability"></script>
+  <script src="/financial-risk.js?v=20261120-stock-applicability"></script>
+  <script src="/financial-risk-ui.js?v=20261120-stock-applicability"></script>
   <script src="/risk-chat-ui.js?v=20261120-risk-chat"></script>
   <script src="/stress-risk-ui.js?v=20261120-risk-ready"></script>
   <script src="/risk-input-retrieval-ui.js?v=20261118-rest-diagnostics"></script>

@@ -87,10 +87,11 @@
       if (!value) return true;
       const h = item.holding || {}, m = item.stress_risk || {}, p = m.parameters || {}, profile = item.exposure_profile || {};
       const asset = upper(h.asset_class), subtype = upper(h.asset_sub_class), focus = profile.asset_focus;
+      const ordinaryEquity = ["EQUITY", "STOCK", "RSU"].includes(asset) && !["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"].includes(subtype);
       const parametersUsable = ![m.parameters_verification, m.parameter_provenance?.verification_status, m.verification_status].includes("user_entered") || p.assumptions_enabled === true;
-      if (["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(subtype || asset)
-          || focus === "derivative" || m.unsupported_bond === true
-          || parametersUsable && (asset === "BOND" || String(p.instrument_kind || m.instrument_kind || "").endsWith("bond")) && p.plain_nominal_noncallable === false
+      if (["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"].includes(subtype || asset)
+          || focus === "derivative" || !ordinaryEquity && m.unsupported_bond === true
+          || !ordinaryEquity && parametersUsable && (asset === "BOND" || String(p.instrument_kind || m.instrument_kind || "").endsWith("bond")) && p.plain_nominal_noncallable === false
           || profile.leverage_type && !["none", "unleveraged"].includes(profile.leverage_type)) {
         addAssumption("unknown_asset_proxy", item, {}, root);
         return false;
@@ -99,7 +100,7 @@
       const fundClasses = ["ETF", "FUND", "MUTUALFUND", "MUTUAL_FUND", "MONEY_MARKET_FUND", "BOND_FUND", "EQUITY_FUND"];
       const fundAsset = fundClasses.includes(asset) || fundClasses.includes(subtype);
       // A fund-only focus cannot erase an actual share's issuer exposure.
-      const equity = !fundAsset && (["EQUITY", "RSU"].includes(asset) || kind === "equity");
+      const equity = !fundAsset && (ordinaryEquity || kind === "equity");
       const directBond = !fundAsset && !equity && (asset === "BOND" || kind.endsWith("bond"));
       const governmentReference = directBond ? treasuryReference(item, asOf) : null;
       const referenceCountryMatches = !governmentReference || upper(m.country?.country_code || m.country_code || p.country_code) === "US";

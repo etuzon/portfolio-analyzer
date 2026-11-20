@@ -67,12 +67,15 @@ def missing_fields(risk, candidate, _depth=0):
     fields = []
     params = risk.get("parameters") or {}
     asset = str(candidate.get("asset_class") or candidate.get("asset_sub_class") or "").upper()
-    kind = params.get("instrument_kind") or ({"EQUITY":"equity", "STOCK":"equity", "RSU":"equity", "ETF":"fund", "MUTUALFUND":"fund", "FUND":"fund"}.get(asset))
-    if risk.get("unsupported_bond") is True or risk.get("requires_recovery_model") is True:
+    derivative_subtype = str(candidate.get("asset_sub_class") or "").upper() in {"OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"}
+    ordinary_equity = asset in {"EQUITY", "STOCK", "RSU"} and not derivative_subtype
+    declared_kind = params.get("instrument_kind")
+    kind = "equity" if ordinary_equity else "unsupported_derivative" if derivative_subtype else declared_kind or ({"ETF":"fund", "MUTUALFUND":"fund", "FUND":"fund"}.get(asset))
+    if not ordinary_equity and (risk.get("unsupported_bond") is True or risk.get("requires_recovery_model") is True):
         fields.append("unsupported_instrument")
     if risk.get("error") or risk.get("status") == "unavailable":
         fields.append("parameters_unavailable")
-    if (asset in {"EQUITY", "STOCK", "RSU"} and kind != "equity"
+    if (ordinary_equity and declared_kind not in {None, "equity"}
             or asset in {"ETF", "MUTUALFUND", "FUND"} and kind != "fund"
             or asset in {"BOND", "FIXED_INCOME"} and kind not in {None, "corporate_bond", "sovereign_bond"}):
         fields.append("asset_class")
@@ -140,8 +143,11 @@ def missing_fields(risk, candidate, _depth=0):
 def refresh_fields(risk, candidate):
     """Request instrument evidence again; each fetched claim still needs validation."""
     fields = ["issuer_identity", "issuer_domicile", "country_exposure", "country_rating", "country_currency"]
-    kind = (risk.get("parameters") or {}).get("instrument_kind")
-    if candidate.get("asset_class") == "BOND" or kind in {"corporate_bond", "sovereign_bond"}:
+    asset = str(candidate.get("asset_class") or candidate.get("asset_sub_class") or "").upper()
+    derivative_subtype = str(candidate.get("asset_sub_class") or "").upper() in {"OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"}
+    ordinary_equity = asset in {"EQUITY", "STOCK", "RSU"} and not derivative_subtype
+    kind = "equity" if ordinary_equity else "unsupported_derivative" if derivative_subtype else (risk.get("parameters") or {}).get("instrument_kind")
+    if not ordinary_equity and (asset in {"BOND", "FIXED_INCOME"} or kind in {"corporate_bond", "sovereign_bond"}):
         fields += ["bond_kind", "credit_rating", "bond_maturity", "bond_terms", "bond_cashflows", "current_spread", "bond_yield"]
         fields += ["sovereign_currency_basis"] if kind == "sovereign_bond" else ["country_sensitivity"]
     else:

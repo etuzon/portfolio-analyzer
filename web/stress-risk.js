@@ -164,10 +164,13 @@
       const initialGaps = gapCount;
       const h = item.holding || {}, m = item.stress_risk || {}, p = m.parameters || {};
       const enabled = p.assumptions_enabled === true;
-      const kind = p.instrument_kind || m.instrument_kind || (upper(h.asset_class) === "EQUITY" || upper(h.asset_class) === "RSU" ? "equity" : ["ETF", "MUTUALFUND"].includes(upper(h.asset_class)) ? "fund" : "");
+      const derivativeSubtype = ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"].includes(upper(h.asset_sub_class));
+      const ordinaryEquity = ["EQUITY", "STOCK", "RSU"].includes(upper(h.asset_class)) && !derivativeSubtype;
+      const declaredKind = p.instrument_kind || m.instrument_kind;
+      const kind = ordinaryEquity ? "equity" : derivativeSubtype ? "" : declaredKind || (["ETF", "MUTUALFUND"].includes(upper(h.asset_class)) ? "fund" : "");
       if (upper(h.asset_class) === "BOND" && !["corporate_bond", "sovereign_bond"].includes(kind)
           || ["ETF", "MUTUALFUND"].includes(upper(h.asset_class)) && kind !== "fund"
-          || ["EQUITY", "RSU"].includes(upper(h.asset_class)) && kind !== "equity") gap("asset_class", item);
+          || ordinaryEquity && declaredKind && declaredKind !== "equity") gap("asset_class", item);
       if (m.error || m.status === "unavailable") gap("parameters_unavailable", item);
       if (!kind) gap(upper(h.asset_class) === "BOND" ? "bond_kind" : "asset_class", item);
       if (m.parameters_stale) gap("parameters_stale", item);
@@ -206,7 +209,7 @@
       }
       if (!["equity", "corporate_bond", "sovereign_bond", "cash_like"].includes(kind)
           || ["corporate_bond", "sovereign_bond"].includes(kind) && m.requires_recovery_model === true
-          || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(upper(h.asset_sub_class || h.asset_class))
+          || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"].includes(upper(h.asset_sub_class || h.asset_class))
           || item.exposure_profile?.leverage_type && item.exposure_profile.leverage_type !== "none" && item.exposure_profile.leverage_type !== "unleveraged") gap("unsupported_instrument", item);
       const issuer = m.issuer_id || m.issuer_key || p.issuer_key;
       if (!issuer && kind !== "cash_like") gap("issuer_identity", item);

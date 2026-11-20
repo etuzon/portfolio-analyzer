@@ -125,14 +125,35 @@
       event_count:n>=100?events:null,event_frequency_pct:n<100 || events===null?null:100*events/n,
       from:samples[0]?.from || null,to:samples[n-1]?.to || null};
   }
+  const DERIVATIVE_SUBTYPES=["OPTION","FUTURE","STOCK_OPTION","EMPLOYEE_STOCK_OPTION","DERIVATIVE"];
+  const derivativeSubtype=item=>DERIVATIVE_SUBTYPES.includes(upper(item?.holding?.asset_sub_class));
+  const ordinaryShares=item=>["EQUITY","STOCK","RSU"].includes(upper(item?.holding?.asset_class)) && !derivativeSubtype(item);
+  function instrumentKind(item) {
+    const asset=upper(item?.holding?.asset_class),subtype=upper(item?.holding?.asset_sub_class);
+    // Stale modelling metadata must not turn an ordinary share into a bond.
+    // Explicit derivative registrations retain their separate applicability.
+    if(ordinaryShares(item))return "equity";
+    if(["STOCK_OPTION","EMPLOYEE_STOCK_OPTION"].includes(subtype))return "unknown";
+    const declared=item?.financial_risk?.contract?.kind || item?.stress_risk?.parameters?.instrument_kind || item?.stress_risk?.instrument_kind;
+    if(derivativeSubtype(item))return ["option","future"].includes(declared)?declared:({OPTION:"option",FUTURE:"future"}[subtype] || "unknown");
+    return declared || ({ETF:"fund",MUTUALFUND:"fund",BOND:"bond",OPTION:"option",FUTURE:"future"}[asset] || "unknown");
+  }
+  function fieldStatus(kind,field,value,item) {
+    if(ordinaryShares(item) || upper(item?.holding?.asset_class)==="PRIVATE_STOCK" && !derivativeSubtype(item))return "not_applicable";
+    if(derivativeSubtype(item) && field==="duration")return "not_applicable";
+    const applies=field==="notional"?["option","future"].includes(kind):["bond","corporate_bond","sovereign_bond"].includes(kind);
+    if(applies)return finite(value)?"available":"unknown";
+    if(derivativeSubtype(item))return "unknown";
+    const known=field==="notional"?["equity","fund","bond","corporate_bond","sovereign_bond","cash_like"]:["equity","cash_like","option","future"];
+    return known.includes(kind)?"not_applicable":"unknown";
+  }
   function calculate(items,options={}) {
     const asOf=String(options.asOf || new Date().toISOString()).slice(0,10),base=upper(options.baseCurrency || options.base_currency);
     const sourceUnknown=Array.isArray(options.sourceIssues) && options.sourceIssues.length>0;
     const normalize=options.normalizeField || ((item,name)=>item.holding?.[name]),gaps=[],securities=[],leaves=[],valuationStates=new Map(),collateralAssets=[];
     const cash=Array.isArray(options.cashAccounts)?options.cashAccounts:[{account_id:"",currency:options.cashCurrency || base,value:options.cash ?? 0}];
     const gap=(code,item)=>{const row={code,security_key:item?.financial_risk?.security_key || item?.stress_risk?.security_key || "",symbol:item?.holding?.symbol || ""};if(!gaps.some(g=>g.code===row.code && g.security_key===row.security_key && g.symbol===row.symbol))gaps.push(row);};
-    const kinds=item=>item.financial_risk?.contract?.kind || item.stress_risk?.parameters?.instrument_kind || item.stress_risk?.instrument_kind
-      || ({EQUITY:"equity",STOCK:"equity",RSU:"equity",ETF:"fund",MUTUALFUND:"fund",BOND:"bond",OPTION:"option",FUTURE:"future"}[upper(item.holding?.asset_class)] || "unknown");
+    const kinds=instrumentKind;
     function economicFx(item,kind,contract) {
       const h=item.holding || {},m=item.stress_risk || {};
       if(["bond","corporate_bond","sovereign_bond","cash_like"].includes(kind))return h.currency?{[h.currency]:1}:null;
@@ -202,7 +223,7 @@
       const marginMatched=String(contract.margin_account_id || "")===String(h.account_id || "") && Boolean(h.account_id);
       if(kind==="future" && marginMatched && eligible(contract,asOf,7) && contract.margin_in_cash===false && finite(contract.margin_posted) && contract.margin_posted>=0) {
         const collateral=normalize({...item,holding:{...h,market_value:contract.margin_posted}},"market_value");
-        if(finite(collateral))collateralAssets.push({currency:h.currency,value:collateral});
+        if(finite(collateral))collateralAssets.push({currency:h.currency,value:collateral,item});
       }
       if(kind==="future" && contract.market_value_basis!=="posted_margin" && marginMatched && contract.margin_in_cash===false && finite(contract.margin_posted)) {
         const collateral=normalize({...item,holding:{...h,market_value:contract.margin_posted}},"market_value");
@@ -218,16 +239,18 @@
       const markDate=markDates.at(-1),markCurrent=Boolean(markDate && day(asOf)-day(markDate)<=7);
       valuationStates.set(item,markCurrent);
       if(!markCurrent)gap(markDate?"valuation_stale":"valuation_date",item);
-      const security={security_key:e.security_key || item.stress_risk?.security_key || "",symbol:h.symbol || "",account_id:String(h.account_id || ""),kind,market_value:finite(value)?value:null,
+      const security={security_key:e.security_key || item.stress_risk?.security_key || "",symbol:h.symbol || "",account_id:String(h.account_id || ""),currency:upper(h.currency),kind,market_value:finite(value)?value:null,
         notional:null,margin_posted:finite(contract.margin_posted)?contract.margin_posted:null,company,contract_status:"not_applicable",valuation_date:markDate || null,valuation_status:markCurrent?"current":"unavailable",gaps:markCurrent?[]:["valuation_date"]};
+      const declared=item.financial_risk?.contract?.kind || item.stress_risk?.parameters?.instrument_kind || item.stress_risk?.instrument_kind;
+      if(ordinaryShares(item) && declared && declared!=="equity") {security.gaps.push("asset_class");gap("asset_class",item);}
       const metadata=item.stress_risk || {},p=metadata.parameters || {},credit=kind==="sovereign_bond"?metadata.credit_rating || metadata.sovereign_rating:metadata.credit_rating;
       const creditScopes=kind==="sovereign_bond"?["issue","sovereign"]:["bond","corporate_bond"].includes(kind)?["issue","issuer"]:kind==="equity"?["issuer"]:[];
       const opinions=(Array.isArray(credit)?credit:credit?[credit]:[]).filter(r=>r.status==="rated" && r.scale==="global" && r.term==="long_term"
         && creditScopes.includes(r.scope) && r.stale!==true && r.conflicting!==true && r.eligible!==false);
       security.credit={status:kind==="fund"?"lookthrough_required":opinions.length?"evidence":"unknown",opinions:kind==="fund"?[]:opinions};
       security.duration_years=null;
-      if(p.plain_nominal_noncallable===true && p.pricing_model==="zero_coupon_continuous" && p.zero_coupon_confirmed===true && day(p.maturity_date)>day(asOf))security.duration_years=(day(p.maturity_date)-day(asOf))/365.25;
-      if(p.plain_nominal_noncallable===true && p.pricing_model==="cashflows_continuous" && Array.isArray(p.cashflows) && finite(p.continuous_yield)
+      if(["bond","corporate_bond","sovereign_bond"].includes(kind) && p.plain_nominal_noncallable===true && p.pricing_model==="zero_coupon_continuous" && p.zero_coupon_confirmed===true && day(p.maturity_date)>day(asOf))security.duration_years=(day(p.maturity_date)-day(asOf))/365.25;
+      if(["bond","corporate_bond","sovereign_bond"].includes(kind) && p.plain_nominal_noncallable===true && p.pricing_model==="cashflows_continuous" && Array.isArray(p.cashflows) && finite(p.continuous_yield)
         && eligible({as_of:p.as_of,notes:"dated yield"},asOf,7)) {
         const flows=p.cashflows.map(f=>({time:(day(f.date)-day(asOf))/365.25,amount:f.amount}));
         if(flows.length && flows.every(f=>finite(f.time) && f.time>0 && finite(f.amount) && f.amount>0)) {
@@ -256,13 +279,23 @@
         if (kind==="future" && (contract.market_value_basis==="posted_margin" && (typeof contract.margin_in_cash!=="boolean" || !marginMatched)
           || contract.margin_posted>0 && (!marginMatched || typeof contract.margin_in_cash!=="boolean"))) {equityKnown=false;gap("margin_equity_basis",item);}
       }
+      security.duration_status=fieldStatus(kind,"duration",security.duration_years,item);
+      security.notional_status=fieldStatus(kind,"notional",security.notional,item);
+      if(security.duration_status==="not_applicable")security.duration_years=null;
+      if(security.notional_status==="not_applicable")security.notional=null;
+      security.requires_notional=["option","future"].includes(kind) || derivativeSubtype(item);
+      if(derivativeSubtype(item) && kind==="unknown") {security.contract_status="unavailable";security.gaps.push("unsupported_instrument");gap("unsupported_instrument",item);}
       securities.push(security);
       addLeaf(item,value,item);
     }
     if (cash.some(row=>!finite(row.value) || !row.currency && row.value!==0)) {equityKnown=false;gap("cash",null);}
     const netEquity=equityKnown?sum(securities.map(s=>s.market_value))+sum(cash.map(c=>c.value)):null;
-    const gross=!sourceUnknown && securities.every(s=>s.market_value!==null && (!["option","future"].includes(s.kind) || finite(s.notional)))?sum(securities.map(s=>Math.abs(s.notional ?? s.market_value))):null;
+    const gross=!sourceUnknown && securities.every(s=>s.market_value!==null && (!s.requires_notional || finite(s.notional)))?sum(securities.map(s=>Math.abs(s.notional ?? s.market_value))):null;
     const buckets={issuers:new Map(),sectors:new Map(),countries:new Map(),currencies:new Map()};
+    const currencySources=[],currencyUnmapped=[];
+    const sourceIdentity=(item,parent=item)=>({symbol:item?.holding?.symbol || "",account_id:String(item?.holding?.account_id || parent?.holding?.account_id || ""),
+      security_key:item?.financial_risk?.security_key || item?.stress_risk?.security_key || parent?.financial_risk?.security_key || parent?.stress_risk?.security_key || "",
+      ...(parent!==item?{parent_symbol:parent?.holding?.symbol || "",parent_security_key:parent?.financial_risk?.security_key || parent?.stress_risk?.security_key || ""}:{})});
     let unresolved=0;
     for(const row of leaves) {
       const m=row.item.stress_risk || {},c=row.item.financial_risk?.company || {},h=row.item.holding || {};
@@ -271,23 +304,66 @@
       const nativeNotional=["option","future"].includes(row.kind) && day(contract.maturity_date)!==null && day(contract.maturity_date)>=day(asOf)
         && (!contract.underlying_currency || contract.underlying_currency===h.currency) && finite(h.quantity) && finite(contract.multiplier)
         ?h.quantity*contract.multiplier*(row.kind==="future"?contract.futures_price:contract.underlying_price):null;
-      const exposureValue=["option","future"].includes(row.kind)?finite(nativeNotional)?normalize({...row.item,holding:{...h,market_value:nativeNotional}},"market_value"):null:row.value;
+      const exposureValue=["option","future"].includes(row.kind)?finite(nativeNotional)?normalize({...row.item,holding:{...h,market_value:nativeNotional}},"market_value"):null:derivativeSubtype(row.item)?null:row.value;
       if(!finite(exposureValue)){gap("notional_exposure",row.parent);continue;}
       const values={issuers:row.underlying || row.issuer,sectors:c.sector || h.sector || row.item.sector,countries:m.country?.country_code || m.country_code,currencies:null};
       if(!values.issuers) unresolved+=Math.abs(exposureValue);
       for(const name of ["issuers","sectors","countries"]) if(values[name]) buckets[name].set(values[name],(buckets[name].get(values[name]) || 0)+exposureValue);
       const fx=row.fx;
-      if(fx) for(const [cur,w] of Object.entries(fx)) buckets.currencies.set(cur,(buckets.currencies.get(cur)||0)+exposureValue*w);
-      else gap("economic_fx",row.parent);
+      if(fx) for(const [cur,w] of Object.entries(fx)) {
+        const value=exposureValue*w;
+        buckets.currencies.set(cur,(buckets.currencies.get(cur)||0)+value);
+        currencySources.push({currency:cur,kind:"security",...sourceIdentity(row.item,row.parent),value});
+      }
+      else {gap("economic_fx",row.parent);currencyUnmapped.push({...sourceIdentity(row.item,row.parent),value:exposureValue});}
     }
     const denominator=equityKnown && finite(gross)?gross+sum(cash.filter(c=>finite(c.value)).map(c=>Math.max(0,c.value)))+sum(collateralAssets.map(c=>c.value)):null;
-    for(const c of cash) if(finite(c.value)) buckets.currencies.set(c.currency,(buckets.currencies.get(c.currency)||0)+c.value);
-    for(const c of collateralAssets)buckets.currencies.set(c.currency,(buckets.currencies.get(c.currency)||0)+c.value);
+    for(const c of cash) if(finite(c.value)) {
+      buckets.currencies.set(c.currency,(buckets.currencies.get(c.currency)||0)+c.value);
+      currencySources.push({currency:c.currency,kind:"cash",symbol:"",account_id:String(c.account_id || ""),security_key:"",value:c.value});
+    }
+    for(const c of collateralAssets) {
+      buckets.currencies.set(c.currency,(buckets.currencies.get(c.currency)||0)+c.value);
+      currencySources.push({currency:c.currency,kind:"collateral",...sourceIdentity(c.item),value:c.value});
+    }
     const exposures=Object.fromEntries(Object.entries(buckets).map(([name,rows])=>[name,[...rows].map(([key,value])=>({key,value,weight_pct:denominator>0?Math.abs(value)/denominator*100:null})).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))]));
     exposures.unresolved_value=gross===null?null:unresolved;
     exposures.basis="signed_market_value_or_underlying_notional";
     exposures.denominator=denominator;
     exposures.external_collateral=sum(collateralAssets.map(c=>c.value));
+    exposures.currency_sources=currencySources;
+    exposures.currency_unmapped=currencyUnmapped;
+    // This value view groups every top-level holding by its denomination. It
+    // intentionally uses recorded asset/account values, not economic FX or
+    // underlying derivative notional. Existing market_value already includes
+    // external futures collateral where the account model requires it.
+    const currencyValues=new Map(),currencyValueSources=[];
+    const addCurrencyValue=(currency,component,value,identity,valuationStatus=null)=>{
+      const key=/^[A-Z]{3}$/.test(upper(currency))?upper(currency):"";
+      if(!currencyValues.has(key))currencyValues.set(key,{currency:key,cash_value:0,investment_value:0,cash_unknown:false,investment_unknown:false,
+        cash_count:0,investment_count:0,stale_valuation_count:0});
+      const row=currencyValues.get(key);
+      row[`${component}_count`]++;
+      if(!finite(value) || !/^[A-Z]{3}$/.test(base))row[`${component}_unknown`]=true;
+      else row[`${component}_value`]+=value;
+      if(component==="investment" && valuationStatus!=="current")row.stale_valuation_count++;
+      currencyValueSources.push({currency:key,kind:component==="cash"?"cash":"security",...identity,value:finite(value)?value:null,
+        ...(valuationStatus?{valuation_status:valuationStatus}:{})});
+    };
+    for(const security of securities)addCurrencyValue(security.currency,"investment",security.market_value,
+      {symbol:security.symbol,account_id:security.account_id,security_key:security.security_key},security.valuation_status);
+    for(const account of cash)addCurrencyValue(account.currency,"cash",account.value,
+      {symbol:"",account_id:String(account.account_id || ""),security_key:""});
+    exposures.currency_values=[...currencyValues.values()].map(row=>{
+      const cashValue=row.cash_unknown?null:row.cash_value,investmentValue=row.investment_unknown || sourceUnknown?null:row.investment_value;
+      const available=Boolean(row.currency) && finite(cashValue) && finite(investmentValue);
+      return {currency:row.currency,cash_value:cashValue,investment_value:investmentValue,total_value:available?cashValue+investmentValue:null,
+        status:available?"available":"unknown",cash_count:row.cash_count,investment_count:row.investment_count,stale_valuation_count:row.stale_valuation_count};
+    }).sort((a,b)=>Math.abs(b.total_value ?? 0)-Math.abs(a.total_value ?? 0) || a.currency.localeCompare(b.currency));
+    exposures.currency_value_sources=currencyValueSources;
+    exposures.currency_values_status=sourceUnknown || exposures.currency_values.some(row=>row.status!=="available")?"incomplete":"complete";
+    exposures.currency_values_source_unknown=sourceUnknown;
+    exposures.currency_values_include_external_collateral=exposures.external_collateral>0;
     const scenarios=[];
     const currencies=[...new Set([...leaves.flatMap(r=>r.fx?Object.keys(r.fx):[r.item.holding?.currency]),...cash.map(c=>c.currency)].filter(c=>c && c!==base))];
     const paths=[{name:"fixed",fx:{}}];
@@ -371,7 +447,7 @@
     }
     const supported=scenarios.filter(s=>s.complete && finite(s.loss));
     const worst=supported.reduce((a,b)=>!a || b.loss>a.loss?b:a,null);
-    const scenarioComplete=scenarios.every(s=>s.complete) && !gaps.some(g=>["economic_fx","fund_lookthrough","issuer_identity","contract_terms","margin_equity_basis","valuation_stale","valuation_date"].includes(g.code));
+    const scenarioComplete=scenarios.every(s=>s.complete) && !gaps.some(g=>["asset_class","economic_fx","fund_lookthrough","issuer_identity","contract_terms","margin_equity_basis","valuation_stale","valuation_date"].includes(g.code));
     const severe={status:scenarioComplete?"ok":"incomplete",loss:worst?.loss ?? null,loss_pct:netEquity>0 && worst?100*worst.loss/netEquity:null,
       worst_scenario:worst?.name || null,scenarios,gaps:scenarioComplete?[]:["scenario_coverage"],maximum_loss:null};
     const funding=cash.map(c=>{
@@ -416,7 +492,7 @@
     const commonAdjusted=items.filter(i=>i.holding?.quantity!==0).every(item=>item.financial_risk?.history?.basis==="adjusted_close");
     for(const item of items) {
       if(item.holding?.quantity===0)continue;
-      if(["option","future"].includes(item.financial_risk?.contract?.kind) || ["OPTION","FUTURE"].includes(upper(item.holding?.asset_class)))return fail("derivative_history_model");
+      if(["option","future"].includes(instrumentKind(item)) || derivativeSubtype(item))return fail("derivative_history_model");
       const h=item.financial_risk?.history,value=normalize(item,"market_value"),currency=item.holding?.currency;
       if(!h?.source || !Array.isArray(h.prices) || !finite(value))return fail("price_history");
       const useAdjusted=commonAdjusted;
