@@ -6243,6 +6243,13 @@ def _resolve_banner_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
             quote, status = hub().quote(symbol)
             value = quote.get("price")
             timestamp = quote.get("time")
+        if type(timestamp) in (int, float):
+            try:
+                timestamp = datetime.fromtimestamp(timestamp, timezone.utc).isoformat() if math.isfinite(timestamp) else None
+            except (ValueError, OverflowError, OSError):
+                timestamp = None
+        from .banner_catalog import catalog_item
+        catalog = catalog_item(symbol, item_type) or {}
         resolved.append(
             {
                 "label": item.get("label") or symbol,
@@ -6254,9 +6261,22 @@ def _resolve_banner_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "changes_percentage": quote.get("changes_percentage"),
                 "time": timestamp,
                 "status": status,
+                "catalog_id": catalog.get("id"),
+                "unit": catalog.get("unit"),
+                "unit_he": catalog.get("unit_he"),
+                "instrument_type": quote.get("instrument_type"),
+                "quote_unit": quote.get("quote_unit"),
+                "source_name": quote.get("name"),
             }
         )
     return resolved
+
+
+@app.get("/api/banner/catalog")
+def get_banner_catalog():
+    """Authenticated static discovery; never fetches quotes or changes settings."""
+    from .banner_catalog import banner_catalog
+    return banner_catalog()
 
 
 @app.get("/api/banner")

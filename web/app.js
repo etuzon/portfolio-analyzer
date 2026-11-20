@@ -466,6 +466,7 @@ function currencyDisplayLabel(code) {
 }
 
 function bannerValueSymbol(item) {
+  if (item.type === "index" || item.quote_unit === "index_points") return "";
   if (item.type === "fx") {
     const base = String(item.symbol || "").split("/")[0];
     return base ? currencySymbol(base) : "";
@@ -505,7 +506,7 @@ function indexBadge(item) {
 function commodityIcon(item) {
   const text = `${item.label || ""} ${item.symbol || ""}`.toLowerCase();
   if (/(gold|xau|gc)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-gold" title="Gold">
+    return `<div class="instrument-icon commodity-icon commodity-gold" title="${esc(t("Gold"))}">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="25" cy="20" r="13"></circle>
         <path d="M13 31h21l4 8H9z"></path>
@@ -514,7 +515,7 @@ function commodityIcon(item) {
     </div>`;
   }
   if (/(silver|xag|si)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-silver" title="Silver">
+    return `<div class="instrument-icon commodity-icon commodity-silver" title="${esc(t("Silver"))}">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="22" r="14"></circle>
         <path d="M15 35h18l3 6H12z"></path>
@@ -523,7 +524,7 @@ function commodityIcon(item) {
     </div>`;
   }
   if (/(oil|brent|wti|cl)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-oil" title="Oil">
+    return `<div class="instrument-icon commodity-icon commodity-oil" title="${esc(t("Oil"))}">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <path d="M24 6c8 10 13 17 13 25a13 13 0 0 1-26 0c0-8 5-15 13-25z"></path>
         <path d="M27 17c3 5 5 9 5 13"></path>
@@ -531,7 +532,7 @@ function commodityIcon(item) {
     </div>`;
   }
   if (/(gas|natural|ng)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-gas" title="Natural gas">
+    return `<div class="instrument-icon commodity-icon commodity-gas" title="${esc(t("Natural gas"))}">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <path d="M25 5c4 8-3 10 4 17 3-4 5-7 4-12 6 7 10 14 10 22a17 17 0 0 1-34 0c0-8 6-15 16-27z"></path>
         <path d="M24 25c4 4 6 8 6 12a6 6 0 0 1-12 0c0-4 2-8 6-12z"></path>
@@ -539,14 +540,14 @@ function commodityIcon(item) {
     </div>`;
   }
   if (/(copper|hg)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-copper" title="Copper">
+    return `<div class="instrument-icon commodity-icon commodity-copper" title="${esc(t("Copper"))}">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="19" r="12"></circle>
         <path d="M24 31v11M17 37h14"></path>
       </svg>
     </div>`;
   }
-  return `<div class="instrument-icon commodity-icon commodity-generic" title="Commodity">
+  return `<div class="instrument-icon commodity-icon commodity-generic" title="${esc(t("Commodity"))}">
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <path d="M11 33h26l4 8H7z"></path>
       <path d="M16 25h16l3 8H13z"></path>
@@ -2570,6 +2571,8 @@ function applyLanguage() {
   if (typeof relocalizeAISchedules === "function") relocalizeAISchedules();
   window.ScheduleEditor?.relocalize($("backupScheduleEditor"), t);
   if (typeof syncPriceUnitHints === "function") syncPriceUnitHints();
+  if (typeof prepareBannerInstrumentPicker === "function" && currentUser() && !currentUser().must_change_password) renderBannerSettings();
+  if (state.bannerResolvedItems) renderBanner(state.bannerResolvedItems);
   window.PortfolioI18n?.applyToDocument(state.language);
   window.PortfolioI18n?.observe();
 }
@@ -13226,15 +13229,23 @@ function saveBannerItems() {
 }
 
 async function resolveBannerItems() {
-  const data = await api("/api/banner/resolve", {
-    method: "POST",
-    body: JSON.stringify({ items: state.bannerItems }),
-  });
-  renderBanner(data.items);
-  renderBannerSettings();
+  const request=(state.bannerResolveVersion || 0)+1;
+  state.bannerResolveVersion=request;
+  const signature=JSON.stringify(state.bannerItems),owner=currentUser()?.id;
+  try {
+    const data = await api("/api/banner/resolve", {method:"POST",body:JSON.stringify({items:state.bannerItems})});
+    if(request!==state.bannerResolveVersion || signature!==JSON.stringify(state.bannerItems) || owner!==currentUser()?.id)return false;
+    renderBanner(data.items || []);
+    renderBannerSettings();
+    return true;
+  } catch(error) {
+    if(request!==state.bannerResolveVersion || signature!==JSON.stringify(state.bannerItems) || owner!==currentUser()?.id)return false;
+    throw error;
+  }
 }
 
 async function loadBanner() {
+  if (typeof loadBannerInstrumentCatalog === "function") loadBannerInstrumentCatalog();
   const data = await api("/api/banner");
   state.configuredBannerItems = data.configured || [];
   state.bannerItems = loadSavedBannerItems() || state.configuredBannerItems;
@@ -13245,6 +13256,7 @@ async function loadBanner() {
 }
 
 function renderBanner(items) {
+  state.bannerResolvedItems = items;
   const previousFx = JSON.stringify(state.bannerFxRates || {});
   state.bannerFxRates = items.reduce((rates, item) => {
     if (item.type === "fx" && item.value) rates[item.symbol] = Number(item.value);
@@ -13253,48 +13265,54 @@ function renderBanner(items) {
   updateFxRates();
   $("bannerItems").innerHTML = items.length ? items.map((item) => {
     const hasValue = item.value !== null && item.value !== undefined;
-    const status = Object.entries(item.status || {}).map(([name, value]) => `${name}: ${value}`).join(", ");
+
     const changeValue = item.changes_percentage;
     const change = changeValue !== null && changeValue !== undefined
       ? `<span class="ticker-change ${Number(changeValue) >= 0 ? "positive" : "negative"}">${esc(changeArrow(changeValue))} ${pct(Math.abs(Number(changeValue)))}</span>`
       : "";
     const symbol = bannerValueSymbol(item);
-    const meta = item.type === "fx" ? "" : `<small class="ticker-meta">${esc(item.symbol)} · ${esc(status || "missing")}</small>`;
+    const unit = typeof bannerInstrumentUnit === "function" ? bannerInstrumentUnit(item) : "";
+    const observed = item.time ? bannerQuoteDate(item.time) : "";
+    const savedWarning = hasValue && bannerQuoteIsStale(item) ? t("Saved quote; current data unavailable") : "";
+    const contractName = item.type === "commodity" && item.instrument_type === "FUTURE" ? item.source_name || "" : "";
+    const meta = `<small class="ticker-meta"><bdi>${esc(item.symbol)}</bdi>${unit ? ` · ${esc(unit)}` : ""}${contractName ? ` · <bdi>${esc(contractName)}</bdi>` : ""}${observed ? ` · <bdi>${esc(observed)}</bdi>` : ""}${savedWarning ? ` · ${esc(savedWarning)}` : ""}${!hasValue ? ` · ${esc(t("Price unavailable"))}` : ""}</small>`;
     return `<div class="ticker-card">
       ${bannerIconHtml(item)}
       <div class="ticker-body">
-        <span class="ticker-label">${esc(item.label)}</span>
+        <span class="ticker-label">${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label)}</span>
         <strong>${symbol ? `<small class="ticker-symbol">${esc(symbol)}</small>` : ""}${hasValue ? fmt(item.value, item.type === "fx" ? 4 : 2) : "∅"}</strong>
         ${change}
         ${meta}
       </div>
     </div>`;
-  }).join("") : '<div class="empty">No banner items</div>';
+  }).join("") : `<div class="empty">${esc(t("No banner items"))}</div>`;
   if (state.items.length && previousFx !== JSON.stringify(state.bannerFxRates)) renderPortfolio(state.items);
 }
 
 function renderBannerSettings() {
+  if (typeof prepareBannerInstrumentPicker === "function") prepareBannerInstrumentPicker();
   $("bannerList").innerHTML = state.bannerItems.map((item, index) => `
     <div class="stack-item">
-      <b>${esc(item.label || item.symbol)}</b>
-      <span>${esc(item.type || "quote")} · ${esc(item.symbol)}</span>
-      <button class="secondary compact-button" type="button" data-remove-banner="${index}">Remove</button>
+      <b dir="auto" data-i18n-skip>${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label || item.symbol)}</b>
+      <span>${esc(typeof bannerInstrumentTypeLabel === "function" ? bannerInstrumentTypeLabel(item.type) : item.type || "quote")} · <bdi>${esc(item.symbol)}</bdi></span>
+      <button class="secondary compact-button" type="button" data-remove-banner="${index}">${esc(t("Remove"))}</button>
     </div>
   `).join("");
 }
 
 function addBannerItem() {
-  const symbol = $("bannerSymbol").value.trim();
-  if (!symbol) return;
-  state.bannerItems.push({
-    label: $("bannerLabel").value.trim() || symbol,
-    type: $("bannerType").value,
-    symbol,
-  });
+  if (!canWrite()) return;
+  const item = bannerInstrumentDraft();
+  if (!item) return;
+  state.bannerItems.push(item);
   $("bannerLabel").value = "";
-  $("bannerSymbol").value = "";
+  resetBannerInstrumentPicker();
   saveBannerItems();
-  resolveBannerItems();
+  renderBannerSettings();
+  bannerInstrumentStatus("Added to the banner. Loading the quote…");
+  resolveBannerItems().then(applied => { if(applied) bannerInstrumentStatus("Banner updated. Missing quotes remain unavailable."); }).catch(() => {
+    bannerInstrumentStatus("The instrument was saved, but its quote could not load. Use dashboard Refresh to retry.");
+  });
 }
 
 function alertMetric(metricKey) {
@@ -15638,7 +15656,8 @@ document.addEventListener("click", (event) => {
   if (removeIndex !== undefined) {
     state.bannerItems.splice(Number(removeIndex), 1);
     saveBannerItems();
-    resolveBannerItems();
+    renderBannerSettings();
+    resolveBannerItems().catch(() => { if (typeof bannerInstrumentStatus === "function") bannerInstrumentStatus("The banner was saved, but quotes could not load. Refresh to retry."); });
   }
 
   const predictionId = event.target.closest("[data-evaluate-company-outlook]")?.dataset.evaluateCompanyOutlook;
@@ -16336,7 +16355,7 @@ $("cancelAlertEdit").addEventListener("click", () => {
   resetAlertForm();
   $("alertStatus").textContent = "Edit cancelled.";
 });
-$("addBannerItem").addEventListener("click", addBannerItem);
+
 $("runMarketScreener").addEventListener("click", () => runMarketScreener().catch((error) => { $("marketStatus").textContent = `Error: ${error.message}`; }));
 $("resetMarketScreener").addEventListener("click", resetMarketScreener);
 $("saveLocalAccount").addEventListener("click", () => saveLocalAccount().catch((error) => { setStatusMessage("accountsStatus", `Error: ${error.message}`); }));

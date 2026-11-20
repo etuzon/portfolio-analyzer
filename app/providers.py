@@ -34,6 +34,23 @@ PERSISTENT_CACHE_PREFIXES = (
 SEC_FUNDAMENTALS_PARSER_VERSION = "sec-periods-v2"
 
 
+def _usable_quote(value: Any, symbol: str = "") -> bool:
+    if not (isinstance(value, dict) and type(value.get("price")) in (int, float)
+            and math.isfinite(value["price"])):
+        return False
+    from .banner_catalog import catalog_item
+    requested = str(symbol or "").upper()
+    expected = "INDEX" if catalog_item(requested, "index") else "FUTURE" if catalog_item(requested, "commodity") else None
+    kind = str(value.get("instrument_type") or "").upper()
+    if expected and kind and kind != expected:
+        return False
+    if expected and value.get("symbol") is not None and str(value["symbol"]).upper() != requested:
+        return False
+    if value["price"] < 0 and (expected == "INDEX" or kind in {"INDEX", "EQUITY", "ETF", "MUTUALFUND"}):
+        return False
+    return True
+
+
 def _usable_fundamentals_snapshot(provider: Any, saved: Any) -> Any | None:
     # Reparse retained raw SEC facts after a parser change instead of serving
     # ratios built by an earlier period/debt interpretation during an outage.
@@ -387,9 +404,11 @@ class MarketDataHub:
         saved_fallback: dict[str, Any] | None = None
         for provider in self.providers:
             saved = self.cache.get_security_snapshot(provider.name, symbol, "quote")
+            if not _usable_quote(saved, symbol):
+                saved = None
             try:
                 data = provider.quote(symbol)
-                if data:
+                if _usable_quote(data, symbol):
                     status[provider.name] = "ok"
                     self.cache.set_security_snapshot(provider.name, symbol, "quote", data)
                     return data, status
@@ -1833,6 +1852,73 @@ class YahooChartProvider(MarketDataProvider):
         result = (data.get("quoteSummary", {}).get("result") or [{}])[0]
         result = result if isinstance(result, dict) else {}
         self.cache.set_security_snapshot(self.name, symbol, "summary", result)
+        return result
+
+    def quote(self, symbol: str) -> dict[str, Any]:
+        """One dated chart quote through the already opt-in Yahoo adapter.
+
+        Invalid responses are never cached. The normal cache TTL bounds repeated
+        banner reads; failures remain retryable and the hub owns stale fallback.
+        """
+        from datetime import timezone
+        from urllib.parse import quote as quote_path
+
+        symbol = str(symbol or "").strip().upper()
+        if not re.fullmatch(r"[A-Z0-9^._=\-]{1,80}", symbol):
+            raise ProviderError("unsupported quote symbol")
+        cache_key = f"yahoo:quote:v1:{symbol}"
+        saved = self.cache.get(cache_key, require_fresh=True)
+        if _usable_quote(saved, symbol):
+            return saved
+        with httpx.Client(timeout=20, follow_redirects=False,
+                          headers={"User-Agent": "Mozilla/5.0 (compatible; portfolio-analyzer/1.0)"}) as client:
+            response = client.get(
+                "https://query1.finance.yahoo.com/v8/finance/chart/" + quote_path(symbol, safe=""),
+                params={"range": "5d", "interval": "1d"},
+            )
+            response.raise_for_status()
+            data = response.json()
+        chart = data.get("chart") if isinstance(data, dict) else None
+        rows = chart.get("result") if isinstance(chart, dict) and not chart.get("error") else None
+        meta = rows[0].get("meta") if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) else None
+        if not isinstance(meta, dict) or str(meta.get("symbol") or "").upper() != symbol:
+            raise ProviderError("quote identity unavailable")
+        finite = lambda value: type(value) in (int, float) and math.isfinite(value)
+        price, observed = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+        if not finite(price) or not finite(observed) or observed <= 0:
+            raise ProviderError("dated quote unavailable")
+        try:
+            observed_at = datetime.fromtimestamp(observed, timezone.utc)
+        except (ValueError, OverflowError, OSError):
+            raise ProviderError("quote observation date unavailable") from None
+        if observed_at > datetime.now(timezone.utc) + timedelta(minutes=5):
+            raise ProviderError("quote observation is in the future")
+        kind = str(meta.get("instrumentType") or "").upper()
+        raw_currency = str(meta.get("currency") or "")
+        # Preserve case: GBp means pence while GBP means full pounds.
+        conventions = {"ILA": ("ILS", .01), "GBp": ("GBP", .01),
+                       "GBX": ("GBP", .01), "USX": ("USD", .01)}
+        currency, factor = conventions.get(raw_currency, (raw_currency, 1.0))
+        if not re.fullmatch(r"[A-Z]{3}", currency):
+            raise ProviderError("quote currency units unavailable")
+        if kind == "INDEX":
+            # A reported index currency does not turn its points into money.
+            factor = 1.0
+        change, percent = meta.get("regularMarketChange"), meta.get("regularMarketChangePercent")
+        result = {
+            "symbol": symbol, "price": price * factor, "currency": currency,
+            "time": observed_at.isoformat(), "name": meta.get("shortName") or meta.get("longName") or symbol,
+            "instrument_type": kind or None,
+            "quote_unit": "index_points" if kind == "INDEX" else "currency_units",
+            "source_currency": raw_currency,
+            "change": change * factor if finite(change) else None,
+            # chartPreviousClose can refer to the start of the five-day window,
+            # so it must never be presented as a one-day percentage change.
+            "changes_percentage": percent if finite(percent) else None,
+        }
+        if not _usable_quote(result, symbol):
+            raise ProviderError("quote instrument type does not match the selected instrument")
+        self.cache.set(cache_key, result)
         return result
 
     def prices(self, symbol: str, from_date: date, to_date: date) -> list[Ohlcv]:
