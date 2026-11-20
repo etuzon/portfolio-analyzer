@@ -6280,9 +6280,10 @@ def get_banner_catalog():
 
 
 @app.get("/api/banner")
-def banner():
+def banner(resolve: bool = True):
     items = _configured_banner_items()
-    return {"configured": items, "items": _resolve_banner_items(items)}
+    # Let clients paint the configured selection before starting independent quotes.
+    return {"configured": items, "items": _resolve_banner_items(items) if resolve else []}
 
 
 @app.post("/api/banner/resolve")

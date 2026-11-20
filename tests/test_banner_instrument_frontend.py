@@ -26,8 +26,8 @@ const assistantText=(text,values={})=>Object.entries(values).reduce((s,[key,valu
     script+=app_source[app_source.index('function bannerItemIdentity('):app_source.index('async function resolveBannerItems(')]
     script+=_functions('resolveBannerItems','bannerValueSymbol')
     script+='\nbannerInstrumentView.items='+json.dumps(banner_catalog()['items'],ensure_ascii=False)+';bannerInstrumentView.loaded=true;\n'
-    script+='(async()=>{'+body+'})().catch(e=>{console.error(e);process.exitCode=1;});'
-    result=subprocess.run(['node'],input=script,text=True,capture_output=True)
+    script+='(async()=>{'+body+'})().catch(e=>{console.error(e);process.exit(1);});'
+    result=subprocess.run(['node'],input=script,text=True,capture_output=True,timeout=10)
     assert result.returncode==0,result.stderr
 
 
@@ -81,9 +81,9 @@ state.bannerItems=[{type:'index',symbol:'^GSPC',label:'S&P 500'}];const older=re
 state.bannerItems.push({type:'index',symbol:'TA35.TA',label:'TA-35'});const newer=resolveBannerItems();
 assert.equal(published.length,2);assert.equal(published[0].length,1);assert.equal(published[1].length,2);
 assert.ok(published[1].every(row=>row.value===null && row.banner_quote_state==='loading'));
-requests[1]({items:[{type:'index',symbol:'^GSPC',value:2000},{type:'index',symbol:'TA35.TA',value:1000}]});assert.equal(await newer,true);
+requests[1]({items:[{type:'index',symbol:'^GSPC',value:2000}]});requests[2]({items:[{type:'index',symbol:'TA35.TA',value:1000}]});assert.equal(await newer,true);
 requests[0]({items:[{type:'index',symbol:'^GSPC',value:9999}]});assert.equal(await older,false);
-assert.equal(published.length,3);assert.equal(published.at(-1)[0].value,2000);assert.equal(published.at(-1).length,2);
+assert.equal(published.length,4);assert.equal(published.at(-1)[0].value,2000);assert.equal(published.at(-1).length,2);
 ''')
 
 

@@ -34,6 +34,14 @@ PERSISTENT_CACHE_PREFIXES = (
 SEC_FUNDAMENTALS_PARSER_VERSION = "sec-periods-v2"
 
 
+def _usable_fx(value: Any, pair: str) -> bool:
+    """Only an actual positive rate can stop the configured fallback chain."""
+    if not (isinstance(value, dict) and type(value.get("rate")) in (int, float)
+            and math.isfinite(value["rate"]) and value["rate"] > 0):
+        return False
+    return value.get("pair") is None or str(value["pair"]).strip().upper() == str(pair).strip().upper()
+
+
 def _usable_quote(value: Any, symbol: str = "") -> bool:
     if not (isinstance(value, dict) and type(value.get("price")) in (int, float)
             and math.isfinite(value["price"])):
@@ -376,9 +384,11 @@ class MarketDataHub:
         saved_fallback: dict[str, Any] | None = None
         for provider in self.providers:
             saved = self.cache.get_security_snapshot(provider.name, pair, "fx")
+            if not _usable_fx(saved, pair):
+                saved = None
             try:
                 data = provider.fx(pair)
-                if data:
+                if _usable_fx(data, pair):
                     status[provider.name] = "ok"
                     self.cache.set_security_snapshot(provider.name, pair, "fx", data)
                     return data, status
@@ -400,9 +410,18 @@ class MarketDataHub:
         return BankOfIsraelFxHistoryProvider({}, self.cache).history(currency, from_date, to_date)
 
     def quote(self, symbol: str) -> tuple[dict[str, Any], dict[str, str]]:
+        from .banner_catalog import catalog_item
+
         status = {}
         saved_fallback: dict[str, Any] | None = None
+        is_catalog_index_or_future = bool(catalog_item(symbol, "index") or catalog_item(symbol, "commodity"))
         for provider in self.providers:
+            # These adapters query US stock listings (Nasdaq assetclass=stocks,
+            # Stooq suffix=.us), not the catalog's exact index/futures contracts.
+            # Preserve configured precedence among providers that can resolve it.
+            if is_catalog_index_or_future and provider.name in {"nasdaq_quote", "stooq"}:
+                status[provider.name] = "unsupported instrument"
+                continue
             saved = self.cache.get_security_snapshot(provider.name, symbol, "quote")
             if not _usable_quote(saved, symbol):
                 saved = None

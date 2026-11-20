@@ -235,3 +235,22 @@ def test_known_catalog_returned_symbol_is_case_insensitive_and_missing_compatibl
     assert providers._usable_quote({'price':100},'^GSPC')
     assert not providers._usable_quote({'price':100,'symbol':'SPY'},'^GSPC')
     assert providers._usable_quote({'price':100,'symbol':'legacy-alias'},'CUSTOM')
+
+
+def test_configured_banner_can_load_without_waiting_for_any_provider(monkeypatch):
+    from app import main
+    items = [{"type": "fx", "symbol": "USD/ILS", "label": "Dollar"}]
+    monkeypatch.setattr(main, "_configured_banner_items", lambda: items)
+    def no_provider_work(_items):
+        raise AssertionError("Selection discovery must not retrieve quotes")
+    monkeypatch.setattr(main, "_resolve_banner_items", no_provider_work)
+    assert main.banner(resolve=False) == {"configured": items, "items": []}
+
+
+def test_legacy_banner_route_still_resolves_quotes_by_default(monkeypatch):
+    from app import main
+    items = [{"type": "fx", "symbol": "USD/ILS"}]
+    quote = {**items[0], "value": 3.5, "time": "2026-11-20"}
+    monkeypatch.setattr(main, "_configured_banner_items", lambda: items)
+    monkeypatch.setattr(main, "_resolve_banner_items", lambda requested: [quote] if requested == items else [])
+    assert main.banner() == {"configured": items, "items": [quote]}

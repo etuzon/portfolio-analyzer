@@ -13177,6 +13177,42 @@ function applyFilter() {
   renderRows(matches);
 }
 
+function prepareMarketStrip() {
+  if(typeof window === "undefined" || state.marketStripReady)return;
+  const panel=document.querySelector(".ticker-panel"),nav=document.querySelector(".sidebar");
+  if(!panel || !nav)return;
+  state.marketStripReady=true;
+  const update=()=>document.documentElement.style.setProperty("--market-sticky-top",`${Math.ceil(nav.getBoundingClientRect().height)}px`);
+  update();
+  if(typeof ResizeObserver !== "undefined") {
+    state.marketStripObserver=new ResizeObserver(update);state.marketStripObserver.observe(nav);
+  }
+  window.addEventListener("resize",update,{passive:true});
+  const detail=$("marketQuoteDetail");
+  if(!detail)return;
+  const hide=()=>{detail.hidden=true;state.marketDetailKey=null;};
+  const show=card=>{
+    if(!card || state.restoringMarketFocus)return;
+    state.marketDetailKey=card.getAttribute("data-banner-key");
+    detail.textContent=card.title;detail.hidden=false;
+  };
+  panel.addEventListener("focusin",event=>{
+    const card=event.target.closest(".ticker-card");
+    if(!card)return;
+    const row=$("bannerItems"),visible=row.getBoundingClientRect(),bounds=card.getBoundingClientRect();
+    const delta=bounds.left<visible.left+2?bounds.left-visible.left-2:bounds.right>visible.right-2?bounds.right-visible.right+2:0;
+    // Move only the horizontal strip; keep the user's dashboard scroll position.
+    if(delta)row.scrollBy({left:delta,behavior:"instant"});
+    show(card);
+  });
+  panel.addEventListener("focusout",event=>{if(!event.relatedTarget?.closest?.(".ticker-card"))hide();});
+  panel.addEventListener("pointerover",event=>show(event.target.closest(".ticker-card")));
+  panel.addEventListener("pointerleave",()=>{if(!document.activeElement?.closest?.(".ticker-card"))hide();});
+  panel.addEventListener("click",event=>{const card=event.target.closest(".ticker-card");if(card){card.focus({preventScroll:true});show(card);}});
+  panel.addEventListener("keydown",event=>{if(event.key==="Escape")hide();});
+  document.addEventListener("pointerdown",event=>{if(!panel.contains(event.target))hide();});
+}
+
 function loadSavedBannerItems() {
   try {
     const raw = localStorage.getItem("portfolioAnalyzer.bannerItems");
@@ -13213,24 +13249,48 @@ function bannerSelectionRows(selection,quotes=[],phase="ready") {
 async function resolveBannerItems() {
   const request=(state.bannerResolveVersion || 0)+1;
   state.bannerResolveVersion=request;
-  const selection=(state.bannerItems || []).map(item=>({...item}));
+  for(const controller of state.bannerQuoteRequests || [])controller.abort();
+  const controllers=new Set();state.bannerQuoteRequests=controllers;
+  const selection=(state.bannerItems || []).slice(0,24).map(item=>({...item}));
   const signature=JSON.stringify(state.bannerItems),owner=currentUser()?.id;
-  renderBanner(bannerSelectionRows(selection,[],"loading"));
+  const isCurrent=()=>request===state.bannerResolveVersion && signature===JSON.stringify(state.bannerItems) && owner===currentUser()?.id;
+  let rows=bannerSelectionRows(selection,[],"loading"),next=0,firstError=null;
+  renderBanner(rows);
   if(!selection.length){renderBannerSettings();return true;}
-  try {
-    const data = await api("/api/banner/resolve", {method:"POST",body:JSON.stringify({items:selection})});
-    if(request!==state.bannerResolveVersion || signature!==JSON.stringify(state.bannerItems) || owner!==currentUser()?.id)return false;
-    renderBanner(bannerSelectionRows(selection,Array.isArray(data.items)?data.items:[]));
-    renderBannerSettings();
-    return true;
-  } catch(error) {
-    if(request!==state.bannerResolveVersion || signature!==JSON.stringify(state.bannerItems) || owner!==currentUser()?.id)return false;
-    renderBanner(bannerSelectionRows(selection,[],"failed"));
-    throw error;
+  async function worker() {
+    while(isCurrent() && next<selection.length) {
+      const index=next++,item=selection[index],controller=new AbortController();
+      controllers.add(controller);
+      let timer;
+      const cancelled=new Promise((_,reject)=>{
+        controller.signal.addEventListener("abort",()=>reject(new Error("Market quote request cancelled or timed out")),{once:true});
+        timer=setTimeout(()=>controller.abort(),30_000);
+      });
+      try {
+        // Each market is independent: a slow source must not hide completed quotes.
+        const data=await Promise.race([api("/api/banner/resolve",{method:"POST",body:JSON.stringify({items:[item]}),signal:controller.signal}),cancelled]);
+        if(!isCurrent())return;
+        rows[index]=bannerSelectionRows([item],Array.isArray(data.items)?data.items:[])[0];
+      } catch(error) {
+        if(!isCurrent())return;
+        firstError ||= error;
+        rows[index]=bannerSelectionRows([item],[],"failed")[0];
+      } finally {
+        clearTimeout(timer);controllers.delete(controller);
+      }
+      // Publish only this completed identity; other cards keep their pending state.
+      renderBanner([...rows]);
+    }
   }
+  await Promise.all(Array.from({length:Math.min(4,selection.length)},()=>worker()));
+  if(!isCurrent())return false;
+  renderBannerSettings();
+  if(firstError)throw firstError;
+  return true;
 }
 
 async function loadBanner() {
+  if(typeof prepareMarketStrip === "function")prepareMarketStrip();
   if (typeof loadBannerInstrumentCatalog === "function") loadBannerInstrumentCatalog();
   const request=(state.bannerLoadVersion || 0)+1;
   state.bannerLoadVersion=request;
@@ -13242,17 +13302,19 @@ async function loadBanner() {
   }
   // Configured defaults apply only until the user has saved their own list.
   // A late GET must not repaint those defaults over an Add/Remove or user switch.
-  const data = await api("/api/banner");
+  const data = await api("/api/banner?resolve=false");
   if(request!==state.bannerLoadVersion || owner!==currentUser()?.id
       || signature!==JSON.stringify(state.bannerItems) || loadSavedBannerItems()!==null)return false;
   state.configuredBannerItems=Array.isArray(data.configured)?data.configured:[];
   state.bannerItems=state.configuredBannerItems;
-  renderBanner(bannerSelectionRows(state.bannerItems,Array.isArray(data.items)?data.items:[]));
   renderBannerSettings();
-  return true;
+  return resolveBannerItems();
 }
 
 function renderBanner(items) {
+  const focusedCard=typeof document !== "undefined"?document.activeElement?.closest?.(".ticker-card"):null;
+  const focusedKey=focusedCard?.getAttribute("data-banner-key");
+  const openDetailKey=state.marketDetailKey && !$("marketQuoteDetail")?.hidden?state.marketDetailKey:null;
   state.bannerResolvedItems = items;
   const previousFx = JSON.stringify(state.bannerFxRates || {});
   state.bannerFxRates = items.reduce((rates, item) => {
@@ -13275,7 +13337,9 @@ function renderBanner(items) {
     const loadingLabel = loading ? t(hasValue?"Updating saved quote…":"Loading quote…") : "";
     const contractName = item.type === "commodity" && item.instrument_type === "FUTURE" ? item.source_name || "" : "";
     const meta = `<small class="ticker-meta"><bdi>${esc(item.symbol)}</bdi>${unit ? ` · ${esc(unit)}` : ""}${contractName ? ` · <bdi>${esc(contractName)}</bdi>` : ""}${observed ? ` · <bdi>${esc(observed)}</bdi>` : ""}${savedWarning ? ` · ${esc(savedWarning)}` : ""}${loadingLabel ? ` · ${esc(loadingLabel)}` : ""}${!hasValue && !loading ? ` · ${esc(t("Price unavailable"))}` : ""}</small>`;
-    return `<div class="ticker-card" aria-busy="${loading}">
+    const label=typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label;
+    const detail=[label,item.symbol,hasValue?`${symbol || ""}${fmt(item.value,item.type === "fx"?4:2)}`:loading?"":t("Price unavailable"),unit,contractName,observed,savedWarning,loadingLabel].filter(Boolean).join("\n");
+    return `<div class="ticker-card" data-banner-key="${esc(bannerItemIdentity(item))}" tabindex="0" title="${esc(detail)}" aria-label="${esc(detail)}" aria-busy="${loading}">
       ${bannerIconHtml(item)}
       <div class="ticker-body">
         <span class="ticker-label">${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label)}</span>
@@ -13285,6 +13349,19 @@ function renderBanner(items) {
       </div>
     </div>`;
   }).join("") : `<div class="empty">${esc(t("No banner items"))}</div>`;
+  if(focusedKey) {
+    state.restoringMarketFocus=true;
+    try {Array.from($("bannerItems").querySelectorAll(".ticker-card")).find(card=>card.getAttribute("data-banner-key")===focusedKey)?.focus({preventScroll:true});}
+    finally {state.restoringMarketFocus=false;}
+  }
+  // Replacing the focused DOM can fire focusout and hide the popup. Restore
+  // only the popup that was already open; Escape-dismissed details stay closed.
+  if(openDetailKey)state.marketDetailKey=openDetailKey;
+  if(state.marketDetailKey && $("marketQuoteDetail")) {
+    const card=Array.from($("bannerItems").querySelectorAll(".ticker-card")).find(card=>card.getAttribute("data-banner-key")===state.marketDetailKey);
+    if(card){$("marketQuoteDetail").textContent=card.title;$("marketQuoteDetail").hidden=false;}
+    else {$("marketQuoteDetail").hidden=true;state.marketDetailKey=null;}
+  }
   if (state.items.length && previousFx !== JSON.stringify(state.bannerFxRates)) renderPortfolio(state.items);
 }
 

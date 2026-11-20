@@ -25,7 +25,7 @@ def ready(tmp_path, chromium, language='en', width=1440):
     command, evaluate = combo_ready(tmp_path, chromium, language, width)
     evaluate('''
 closeModal($('bannerModal'));scheduleClientStateSync=()=>{};
-qa.requests=[];qa.settle=(i,items,fail=false)=>{const r=qa.requests[i];fail?r.reject(Error('Synthetic provider unavailable')):r.resolve({items,configured:items});};
+qa.requests=[];qa.settle=(i,items,fail=false)=>{const r=qa.requests[i];r.done=true;const requested=r.opts?.body?JSON.parse(r.opts.body).items:null;const matching=requested?items.filter(row=>requested.some(item=>bannerItemIdentity(item)===bannerItemIdentity(row))):items;fail?r.reject(Error('Synthetic provider unavailable')):r.resolve({items:matching,configured:items});};
 api=(path,opts)=>new Promise((resolve,reject)=>qa.requests.push({path,opts,resolve,reject}));
 state.bannerResolvedItems=[];state.bannerItems=[];state.configuredBannerItems=[];state.coreFxRates={'USD/ILS':3.5};state.bannerFxRates={};updateFxRates();
 localStorage.setItem('portfolioAnalyzer.bannerItems',JSON.stringify('''+json.dumps(SAVED)+'''));
@@ -42,7 +42,17 @@ def begin(evaluate):
 
 
 def requests(evaluate, path):
-    return evaluate('qa.requests.map((r,i)=>({path:r.path,i})).filter(r=>r.path==='+json.dumps(path)+').map(r=>r.i)')
+    return evaluate('qa.requests.map((r,i)=>({path:r.path,i,done:r.done})).filter(r=>r.path==='+json.dumps(path)+').filter(r=>!r.done).map(r=>r.i)')
+
+
+def settle_all(evaluate, rows=(), fail=False):
+    # Completion starts later worker slots; drain them without assuming one batch.
+    for _ in range(8):
+        waiting=requests(evaluate,'/api/banner/resolve')
+        if not waiting:return
+        for i in waiting:
+            evaluate('qa.settle('+str(i)+','+json.dumps(rows)+','+json.dumps(fail)+')')
+    assert not requests(evaluate,'/api/banner/resolve')
 
 
 @pytest.mark.parametrize('language,width',[('en',1440),('he',1440),('en',390),('he',390)])
@@ -52,11 +62,10 @@ def test_saved_eight_visible_before_network_and_when_provider_fails(tmp_path,chr
     assert symbols(evaluate)==[r['symbol'] for r in SAVED]
     assert evaluate("Array.from($('bannerItems').querySelectorAll('.ticker-card strong')).every(e=>!/^0(?:[.,]0+)?$/.test(e.textContent.trim()))")
     # A late default response containing only FX must never shrink saved selection.
-    for i in requests(evaluate,'/api/banner'):
+    for i in requests(evaluate,'/api/banner?resolve=false'):
         evaluate('qa.settle('+str(i)+','+json.dumps(SAVED[:2])+')')
     assert symbols(evaluate)==[r['symbol'] for r in SAVED]
-    for i in requests(evaluate,'/api/banner/resolve'):
-        evaluate('qa.settle('+str(i)+',[],true)')
+    settle_all(evaluate,fail=True)
     assert symbols(evaluate)==[r['symbol'] for r in SAVED]
     text=evaluate("$('bannerItems').textContent")
     assert ('אינו זמין' in text) if language=='he' else ('unavailable' in text.lower())
@@ -66,7 +75,8 @@ def test_saved_eight_visible_before_network_and_when_provider_fails(tmp_path,chr
     assert evaluate("$('bannerItems').querySelectorAll('.currency-icon').length")==2
     assert evaluate("$('bannerItems').querySelectorAll('.index-icon').length")==5
     assert evaluate('innerWidth')==width
-    assert evaluate("Array.from($('bannerItems').querySelectorAll('.ticker-card')).every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1})")
+    assert evaluate("$('bannerItems').getBoundingClientRect().left>=0&&$('bannerItems').getBoundingClientRect().right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1")
+    assert evaluate("Array.from($('bannerItems').querySelectorAll('.ticker-card')).every(e=>e.offsetWidth>0&&e.tabIndex===0)")
     shot=command('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
     (tmp_path/f'banner-saved-{language}-{width}.png').write_bytes(base64.b64decode(shot['data']))
 
@@ -74,10 +84,9 @@ def test_saved_eight_visible_before_network_and_when_provider_fails(tmp_path,chr
 def test_get_failure_does_not_hide_saved_selection(tmp_path,chromium):
     _,evaluate=ready(tmp_path,chromium)
     begin(evaluate)
-    for i in requests(evaluate,'/api/banner'):
+    for i in requests(evaluate,'/api/banner?resolve=false'):
         evaluate(f'qa.settle({i},[],true)')
-    for i in requests(evaluate,'/api/banner/resolve'):
-        evaluate(f'qa.settle({i},[],true)')
+    settle_all(evaluate,fail=True)
     assert symbols(evaluate)==[r['symbol'] for r in SAVED]
 
 
@@ -105,7 +114,7 @@ def test_partial_quotes_preserve_fx_evidence_until_pair_is_removed(tmp_path,chro
     evaluate('state.bannerItems='+json.dumps(SAVED)+';renderBanner('+json.dumps([{**SAVED[0],'value':3.75,'currency':'ILS','time':'2026-11-20T12:00:00Z'},{**SAVED[-1],'value':2710.5,'currency':'USD','time':'2026-11-20T12:00:00Z','instrument_type':'FUTURE','unit':'troy_ounce'}])+');qa.resolving=resolveBannerItems().catch(()=>{});undefined')
     assert symbols(evaluate)==[r['symbol'] for r in SAVED]
     assert evaluate("state.fxRates['USD/ILS']")==3.75
-    i=requests(evaluate,'/api/banner/resolve')[-1]
+    i=evaluate("qa.requests.findIndex(r=>r.path==='/api/banner/resolve'&&JSON.parse(r.opts.body).items.some(i=>i.symbol==='TA35.TA'))")
     evaluate('qa.settle('+str(i)+','+json.dumps([{**SAVED[2],'value':3400,'currency':'ILS','time':'2026-11-20T12:00:00Z'}])+')')
     assert len(symbols(evaluate))==8
     assert evaluate("state.fxRates['USD/ILS']")==3.75
@@ -119,7 +128,7 @@ def test_late_default_get_cannot_replace_selection_added_during_load(tmp_path,ch
     _,evaluate=ready(tmp_path,chromium)
     evaluate("localStorage.removeItem('portfolioAnalyzer.bannerItems')")
     begin(evaluate)
-    pending=requests(evaluate,'/api/banner')
+    pending=requests(evaluate,'/api/banner?resolve=false')
     assert len(pending)==1
     evaluate('state.bannerItems='+json.dumps(SAVED)+';saveBannerItems();qa.newer=resolveBannerItems().catch(()=>{});undefined')
     evaluate('qa.settle('+str(pending[0])+','+json.dumps(SAVED[:2])+')')
@@ -148,7 +157,7 @@ def test_legacy_fx_inference_trims_only_and_does_not_alias_identities(tmp_path,c
           {'type':'index','symbol':'^NDX','value':25000},
           {'type':'quote','symbol':'^NDX','value':42},
           {'type':'index','symbol':'^TA125.TA','value':9999}]
-    evaluate('qa.settle('+str(requests(evaluate,'/api/banner/resolve')[-1])+','+json.dumps(rows)+')')
+    settle_all(evaluate,rows)
     assert symbols(evaluate)==['USD/ILS','^NDX','^NDX','TLV100']
     assert evaluate('state.bannerResolvedItems.map(r=>r.value)')==[3.7,25000,42,None]
     assert evaluate("state.bannerFxRates['USD/ILS']")==3.7
