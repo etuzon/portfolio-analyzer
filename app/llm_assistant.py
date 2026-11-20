@@ -173,7 +173,7 @@ class PortfolioAssistant:
                 answer = content if self.settings.get("research_mode") else clean_answer(content)
                 if not answer:
                     raise AssistantError("The LLM returned an empty answer.")
-                return {"answer": answer, "support_status": message.get("support_status", "answered"), "tool_calls": calls, "max_tool_loops": self.settings["max_tool_loops"], "model_requests": index + 1, "rest_requests": rest_attempts}
+                return {"answer": answer, "support_status": message.get("support_status", "answered"), "tool_calls": calls, "max_tool_loops": self.settings["max_tool_loops"], "model_requests": index + 1, "rest_requests": rest_attempts, **({"risk_fields": message.get("risk_fields", [])} if self.settings.get("risk_chat") else {})}
             if final_turn:
                 break
             if not isinstance(tool_calls, list) or len(tool_calls) != 1 or not isinstance(tool_calls[0], dict):
@@ -232,7 +232,7 @@ class PortfolioAssistant:
             except ValueError:
                 structured = None
             if isinstance(structured, dict) and isinstance(structured.get("answer"), str) and structured.get("support_status") in {"answered", "unsupported"}:
-                message = {**message, "content": structured["answer"], "support_status": structured["support_status"]}
+                message = {**message, "content": structured["answer"], "support_status": structured["support_status"], **({"risk_fields": structured.get("risk_fields", [])} if self.settings.get("risk_chat") else {})}
             elif (self.settings.get("research_mode") and isinstance(structured, dict)
                   and isinstance(structured.get("answer"), dict) and structured.get("support_status") in {"answered", "unsupported"}):
                 message = {**message, "content": json.dumps(structured["answer"], ensure_ascii=False), "support_status": structured["support_status"]}
@@ -246,6 +246,8 @@ class PortfolioAssistant:
                     payload = {"messages": messages, "tools": tools, "provider": self.settings["provider"], "model": self.settings["model"], "reasoning_effort": self.settings["reasoning_effort"]}
                     if self.settings.get("research_mode"):
                         payload["purpose"] = "security_research"
+                    elif self.settings.get("risk_chat"):
+                        payload["purpose"] = "financial_risk_chat"
                     response = client.post("/completion", json=payload)
                     if response.status_code != 200:
                         try:
@@ -283,11 +285,15 @@ class PortfolioAssistant:
                 if isinstance(exc, AssistantError):
                     raise
                 raise AssistantError("The local AI bridge cannot be reached. Restart the host bridge and retry.", code="ai_bridge_unavailable") from exc
+        schema = ANSWER_SCHEMA
+        if self.settings.get("risk_chat"):
+            from .risk_chat import RISK_FIELDS_SCHEMA
+            schema = {**ANSWER_SCHEMA, "properties": {**ANSWER_SCHEMA["properties"], "risk_fields": RISK_FIELDS_SCHEMA}, "required": [*ANSWER_SCHEMA["required"], "risk_fields"]}
         payload = {
             "model": self.settings["model"],
             "messages": messages,
             "reasoning_effort": self.settings["reasoning_effort"],
-            "response_format": {"type": "json_schema", "json_schema": {"name": "portfolio_answer", "strict": True, "schema": ANSWER_SCHEMA}},
+            "response_format": {"type": "json_schema", "json_schema": {"name": "portfolio_answer", "strict": True, "schema": schema}},
         }
         if tools:
             payload.update({"tools": tools, "tool_choice": "auto", "parallel_tool_calls": False})

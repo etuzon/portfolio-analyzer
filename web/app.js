@@ -699,6 +699,7 @@ function assistantText(template, values = {}) {
 }
 
 function assistantChatLabel(chat) {
+  if (chat?.risk_context && typeof riskChatTitle === "function") return riskChatTitle(chat.risk_context);
   return chat?.message_count || chat?.messages?.length ? String(chat.title || t("Untitled chat")) : t("New chat");
 }
 
@@ -773,11 +774,12 @@ function renderAssistantChat() {
   title.setAttribute("data-i18n-skip", "");
   const messages = [...(ui.chat?.messages || [])];
   if (ui.sending && ui.pendingPrompt) messages.push({ role: "user", content: ui.pendingPrompt });
-  $("assistantMessages").innerHTML = messages.length ? messages.map((message) => `
+  $("assistantMessages").innerHTML = messages.length ? messages.map((message, index) => `
     <article class="assistant-message assistant-message-${message.role === "user" ? "user" : "answer"}">
       <div class="assistant-message-meta"><b dir="auto"${message.role === "user" ? " data-i18n-skip" : ""}>${esc(message.role === "user" ? assistantUserName() : t("Portfolio assistant"))}</b>${message.created_at ? `<time datetime="${esc(message.created_at)}">${esc(formatDateTime(message.created_at))}</time>` : ""}</div>
       <div class="assistant-message-content${message.role === "user" ? " assistant-message-plain" : " assistant-message-rich"}" dir="auto" data-i18n-skip>${assistantMessageHtml(message)}</div>
       ${assistantMessageMetadata(message)}
+      ${typeof riskChatProposalHtml === "function" ? riskChatProposalHtml(message, index) : ""}
     </article>`).join("") : `<div class="assistant-empty"><p>${esc(t("Ask a question about your portfolio."))}</p><p>${esc(t("Answers use approved app data. If the data is missing, the assistant will say so."))}</p></div>`;
   $("assistantMessages").setAttribute("aria-busy", String(ui.sending || ui.loading));
   $("assistantStatus").textContent = assistantStatusText(ui);
@@ -786,11 +788,12 @@ function renderAssistantChat() {
   $("askAssistant").disabled = busy || ui.enabled !== true;
   $("askAssistant").textContent = t(ui.sending ? "Sending…" : "Send");
   $("retryAssistant").hidden = !ui.retry || busy;
+  if (typeof renderRiskChatContext === "function") renderRiskChatContext();
 }
 
 function saveAssistantDraft() {
   const ui = assistantUi();
-  ui.drafts[ui.chat?.id || "new"] = $("assistantPrompt").value;
+  ui.drafts[ui.chat?.id || ui.riskDraftKey || "new"] = $("assistantPrompt").value;
 }
 
 function requestAssistantChatDeletion(chatId) {
@@ -896,6 +899,7 @@ async function selectAssistantChat(chatId, { preserveDraft = false } = {}) {
     const chat = await api(`/api/assistant/chats/${encodeURIComponent(chatId)}`);
     if (assistantUi() !== ui || version !== ui.selectVersion) return;
     ui.chat = chat;
+    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.riskReview = null;
     if (!preserveDraft) $("assistantPrompt").value = ui.drafts[chat.id] || "";
     ui.loading = false;
     ui.selecting = false;
@@ -965,6 +969,7 @@ async function newAssistantChat() {
     const data = await api("/api/assistant/chats", { method: "POST", body: JSON.stringify({}) });
     if (assistantUi() !== ui) return;
     ui.chat = data.chat;
+    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.riskReview = null;
     ui.chats = data.chats || [];
     ui.maxChats = data.max_chats || ui.maxChats;
     $("assistantPrompt").value = "";
@@ -1004,10 +1009,11 @@ async function askPortfolioAssistant() {
   $("assistantMessages").scrollTop = $("assistantMessages").scrollHeight;
   try {
     const result = await api("/api/assistant/questions", {
-      method: "POST", body: JSON.stringify({ prompt, language: state.language, ...(ui.chat?.id ? { chat_id: ui.chat.id } : {}) }),
+      method: "POST", body: JSON.stringify({ prompt, language: state.language, ...(ui.chat?.id ? { chat_id: ui.chat.id } : {}), ...(ui.pendingRiskContext ? { risk_context: ui.pendingRiskContext } : {}) }),
     });
     if (assistantUi() !== ui) return;
-    delete ui.drafts[ui.chat?.id || "new"];
+    delete ui.drafts[ui.chat?.id || ui.riskDraftKey || "new"];
+    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.riskReview = null;
     ui.chat = result.chat;
     ui.chats = result.chats || [];
     ui.maxChats = result.max_chats || ui.maxChats;
@@ -15113,7 +15119,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
     });
   }
   if (id === "assistantModal") {
-    loadAssistantChats();
+    if (!destination.skipAssistantLoad) loadAssistantChats();
     requestAnimationFrame(() => $("assistantPrompt")?.focus());
   }
   if (id === "accountsModal") {
@@ -15250,7 +15256,7 @@ function closeModal(modal) {
   if (modal.id === "brokerEditorModal" && state.brokerSaving) return;
   if (modal.id === "instrumentEditorModal" && state.manualSecuritySaving && !state.manualSecuritySaved) return;
   if (modal.id === "assistantModal") saveAssistantDraft();
-  if (["financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "priceEntryModal", "transactionEntryModal"].includes(modal.id) && modal.dataset.parentModalId) {
+  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "priceEntryModal", "transactionEntryModal"].includes(modal.id) && modal.dataset.parentModalId) {
     const parentModal = $(modal.dataset.parentModalId);
     if (parentModal) {
       parentModal.inert = false;
@@ -16302,6 +16308,7 @@ $("confirmAssistantDelete").addEventListener("click", deleteAssistantChat);
 $("cancelAssistantDelete").addEventListener("click", cancelAssistantChatDeletion);
 $("retryAssistant").addEventListener("click", () => {
   if (assistantUi().retry === "send") askPortfolioAssistant();
+  else if (assistantUi().retry === "risk" && typeof openRiskChat === "function") openRiskChat(assistantUi().riskRetryContext, $("financialRiskTitle"));
   else loadAssistantChats();
 });
 $("assistantSettingsForm").addEventListener("submit", (event) => {

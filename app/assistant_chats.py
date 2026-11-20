@@ -1,6 +1,7 @@
 """Application-owned, per-user chat history. This store is never an LLM tool."""
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import datetime, timezone
 from threading import RLock
 from typing import Any, Callable
@@ -54,7 +55,7 @@ class AssistantChats:
         return {
             "max_chats": data["max_chats"],
             "chats": [
-                {**{key: chat[key] for key in ("id", "title", "created_at", "updated_at")}, "message_count": len(chat["messages"])}
+                {**{key: chat[key] for key in ("id", "title", "created_at", "updated_at")}, "message_count": len(chat["messages"]), **({"risk_context": deepcopy(chat["risk_context"])} if chat.get("risk_context") else {})}
                 for chat in sorted(data["chats"], key=lambda item: (item["updated_at"], item["id"]), reverse=True)
             ],
         }
@@ -112,16 +113,22 @@ class AssistantChats:
             self.write(self._key(user_id), data)
             return self._summary(data)
 
-    def begin(self, user_id: str, chat_id: str | None) -> dict[str, Any]:
+    def begin(self, user_id: str, chat_id: str | None, risk_context: dict | None = None) -> dict[str, Any]:
         with self.lock:
             self._ensure_idle(user_id)
             if not chat_id:
                 # An implicit first chat is committed only with a successful
                 # reply. Repeated provider failures must not evict saved chats.
                 chat = self._new_chat()
+                if risk_context:
+                    chat["risk_context"] = deepcopy(risk_context)
                 self.pending_new[user_id] = chat
             else:
                 chat = self._find(self._load(user_id), chat_id)
+                if risk_context:
+                    from .risk_chat import same_scope
+                    if not chat.get("risk_context") or not same_scope(chat["risk_context"], risk_context):
+                        raise ChatError("Start a separate chat for this risk.", 400)
             self.pending.add(user_id)
             return chat
 
@@ -135,7 +142,7 @@ class AssistantChats:
             now = _now()
             chat["messages"].extend([
                 {"role": "user", "content": prompt, "created_at": now},
-                {"role": "assistant", "content": result["answer"], "created_at": now, "tool_calls": result.get("tool_calls", []), "support_status": result.get("support_status", "answered"), "request_id": result.get("request_id", "")},
+                {"role": "assistant", "content": result["answer"], "created_at": now, "tool_calls": result.get("tool_calls", []), "support_status": result.get("support_status", "answered"), "request_id": result.get("request_id", ""), **({"risk_fields": deepcopy(result.get("risk_fields", []))} if chat.get("risk_context") else {})},
             ])
             if not chat["title"]:
                 chat["title"] = " ".join(prompt.split())[:80]

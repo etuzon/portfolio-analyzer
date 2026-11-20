@@ -336,6 +336,9 @@ ASSISTANT_READ_TOOLS: dict[str, dict[str, Any]] = {
     },
     "get_securities": {"path": "/api/local/securities", "description": "Read the actual transaction ledger: BUY, SELL, DIVIDEND and other recorded actions, quantities, amounts and trade dates. Use this or get_trade_history to establish whether a transaction or cash income was recorded. This is distinct from scheduled/discovered events.", "parameters": {"type": "object", "properties": {}}},
     "get_manual_securities": {"path": "/api/local/manual-securities", "description": "List manually defined securities, including private holdings.", "parameters": {"type": "object", "properties": {}}},
+    "get_financial_risk_context": {"path": "/api/portfolio/financial-risk/context", "description": "Read saved financial-risk context, dated holdings, cash, economic exposures and historical inputs. Missing or stale evidence stays unknown; these raw inputs are not a calibrated probability.", "parameters": {"type": "object", "properties": {"base_currency": {"type": "string"}}}},
+    "get_financial_risk_inputs": {"path": "/api/financial-risk/inputs", "description": "Read dated company and exact-security contract evidence and account-bound position facts. User-entered local assumptions are not independently verified.", "parameters": {"type": "object", "properties": {"security_key": {"type": "string"}, "include_history": {"type": "boolean"}}, "required": ["security_key"]}},
+    "get_financial_risk_funding": {"path": "/api/financial-risk/funding", "description": "Read funding evidence for one exact account, with its currency, dates, sources and revision. Do not transfer collateral between accounts or infer maximum loss from margin.", "parameters": {"type": "object", "properties": {"account_id": {"type": "string"}}, "required": ["account_id"]}},
     "get_security_risk_profiles": {"path": "/api/local/security-exposure-profiles", "description": "Get saved economic exposure, industry, geography, and currency profiles used in risk analysis.", "parameters": {"type": "object", "properties": {}}},
     "get_security_history": {
         "path": "/api/security/history", "description": "Get a security price chart, high/low levels, moving averages, volume, and support/resistance.",
@@ -3377,17 +3380,40 @@ async def assistant_question(payload: dict[str, Any], request: Request):
         if chat_id is not None and (not isinstance(chat_id, str) or len(chat_id) > 80):
             audit("request_failed", code="assistant_invalid_request", error_type="ChatIdentifierValidation")
             raise failure(400, "assistant_invalid_request")
-        chat = await run_in_threadpool(assistant_chats.begin, user_id, chat_id)
+        risk_context = None
+        if "risk_context" in payload:
+            from .risk_chat import validate_context
+            try:
+                risk_context = validate_context(payload["risk_context"])
+            except (ValueError, TypeError, OverflowError):
+                raise failure(400, "assistant_invalid_request") from None
+        chat = await run_in_threadpool(assistant_chats.begin, user_id, chat_id, risk_context)
         begun = True
         audit("context_loaded", chat_id=chat["id"], context=chat["messages"][-assistant.settings["max_context_messages"]:] if assistant.settings["max_context_messages"] else [])
         gateway = _assistant_gateway(request)
+        risk_context = chat.get("risk_context")
+        evidence = {}
+        preflight_reads = []
+        if risk_context:
+            from .risk_chat import prepare_evidence, policy
+            evidence = await prepare_evidence(risk_context, gateway, reads=preflight_reads, audit=audit)
+            settings = {**assistant.settings, "risk_chat": True,
+                        "max_rest_calls": max(0, assistant.settings["max_rest_calls"] - gateway.calls)}
+            assistant = PortfolioAssistant(settings, ASSISTANT_READ_TOOLS, system_policy=policy(risk_context, evidence, language))
         def read_tool(name, arguments):
             return anyio.from_thread.run(gateway.read, name, arguments)
         result = await run_in_threadpool(assistant.ask, prompt.strip(), language, read_tool, chat["messages"], audit=audit)
         result["request_id"] = request_id
+        if risk_context:
+            from .risk_chat import sanitize_fields
+            result["risk_fields"] = sanitize_fields(result.get("risk_fields"), risk_context, evidence)
+            result["rest_requests"] = gateway.calls
+            result["tool_calls"] = preflight_reads + result.get("tool_calls", [])
         if result.get("support_status") == "unsupported":
             audit("request_unsupported", reason=result["answer"])
             result["answer"] = _chat_notice("assistant_unsupported", language, request_id)
+            if risk_context:
+                result["risk_fields"] = []
         saved = await run_in_threadpool(assistant_chats.finish, user_id, chat["id"], prompt.strip(), result)
         audit("request_completed", chat_id=chat["id"], status=result.get("support_status", "answered"), answer=result["answer"], model_requests=result["model_requests"], tool_calls=result["tool_calls"], elapsed_ms=round((time.monotonic() - started) * 1000, 1))
         return {**result, **saved, "context_messages": min(len(saved["chat"]["messages"]), assistant.settings["max_context_messages"])}
@@ -3399,7 +3425,7 @@ async def assistant_question(payload: dict[str, Any], request: Request):
         message = str(exc)
         unavailable = exc.code in {"ai_unavailable", "ai_disabled", "ai_bridge_missing", "ai_bridge_unavailable",
                                    "ai_provider_unavailable", "ai_provider_timeout", "ai_provider_busy"}
-        code = "assistant_unavailable" if unavailable or "unavailable" in message or "not configured" in message else "assistant_limit" if "read limit" in message else "assistant_invalid_response"
+        code = "assistant_unavailable" if unavailable or "unavailable" in message or "not configured" in message else "assistant_limit" if "read limit" in message or "REST request limit" in message else "assistant_invalid_response"
         audit("request_failed", code=code, error_type=type(exc).__name__, error=message, exception=traceback.format_exc())
         raise failure(503 if code == "assistant_unavailable" else 400 if code == "assistant_limit" else 502, code) from exc
     except HTTPException:

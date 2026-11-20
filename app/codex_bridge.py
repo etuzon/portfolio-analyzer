@@ -223,7 +223,7 @@ class _Rpc:
                 return message.get("result", {})
 
 
-def decision_schema(tools: list[dict[str, Any]], *, research: bool = False) -> dict[str, Any]:
+def decision_schema(tools: list[dict[str, Any]], *, research: bool = False, risk_chat: bool = False) -> dict[str, Any]:
     schema = {
         "type": "object", "additionalProperties": False,
         "properties": {
@@ -234,6 +234,11 @@ def decision_schema(tools: list[dict[str, Any]], *, research: bool = False) -> d
         },
         "required": ["action", "tool", "arguments", "answer", "support_status"],
     }
+    if risk_chat:
+        schema["properties"]["risk_fields"] = {"type": "array", "maxItems": 40, "items": {
+            "type": "object", "additionalProperties": False,
+            "properties": {"field": {"type": "string"}, "value": {"type": "string"}}, "required": ["field", "value"]}}
+        schema["required"].append("risk_fields")
     if research:
         proposal = _ResearchProposal.model_json_schema()
         # Structured planner output always includes the array; validation still
@@ -244,7 +249,7 @@ def decision_schema(tools: list[dict[str, Any]], *, research: bool = False) -> d
     return schema
 
 
-def decision_response(decision: dict[str, Any], tools: list[dict[str, Any]], *, research: bool = False) -> dict[str, Any]:
+def decision_response(decision: dict[str, Any], tools: list[dict[str, Any]], *, research: bool = False, risk_chat: bool = False) -> dict[str, Any]:
     if research:
         try:
             parsed = _ResearchDecision.model_validate(decision)
@@ -270,16 +275,23 @@ def decision_response(decision: dict[str, Any], tools: list[dict[str, Any]], *, 
         message = {"role": "assistant", "content": decision["answer"], "support_status": decision.get("support_status", "answered")}
     else:
         raise CodexBridgeError("Local planner returned an invalid decision.")
+    if risk_chat and not message.get("tool_calls"):
+        fields = decision.get("risk_fields", [])
+        if (not isinstance(fields, list) or len(fields) > 40 or any(not isinstance(row, dict)
+                or set(row) != {"field", "value"} or not isinstance(row["field"], str)
+                or not isinstance(row["value"], str) or len(row["value"]) > 4000 for row in fields)):
+            raise CodexBridgeError("Local planner returned invalid risk input proposals.")
+        message["risk_fields"] = fields
     return {"choices": [{"message": message}]}
 
 
 def codex_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]], *, timeout: float = 110,
-                     model: str = "", reasoning_effort: str = "medium", policy: str | None = None) -> dict[str, Any]:
+                     model: str = "", reasoning_effort: str = "medium", policy: str | None = None, risk_chat: bool = False) -> dict[str, Any]:
     executable = shutil.which("codex")
     if not executable:
         raise CodexBridgeError("Codex CLI is not installed.")
     research = policy == SECURITY_RESEARCH_PLANNER_POLICY
-    schema = decision_schema(tools, research=research)
+    schema = decision_schema(tools, research=research, risk_chat=risk_chat)
     policy = policy or (
         "You are an isolated portfolio question planner, not a coding agent. "
         "You have NO native tools, filesystem, SQL, database, shell, network, connectors or agents. "
@@ -343,7 +355,7 @@ def codex_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]]
                         raise CodexBridgeError("Local Codex did not complete the response.")
                     break
             decision = json.loads(text)
-            return decision_response(decision, tools, research=research)
+            return decision_response(decision, tools, research=research, risk_chat=risk_chat)
         except (KeyError, ValueError, OSError) as exc:
             if isinstance(exc, CodexBridgeError):
                 raise
@@ -388,7 +400,7 @@ class _Handler(BaseHTTPRequestHandler):
                     or not isinstance(payload.get("messages"), list) or not isinstance(payload.get("tools"), list)
                     or payload.get("provider", "local_codex") not in {"local_codex", "local_claude"}
                     or not isinstance(payload.get("model", ""), str)
-                    or payload.get("purpose", "portfolio_chat") not in {"portfolio_chat", "security_research"}
+                    or payload.get("purpose", "portfolio_chat") not in {"portfolio_chat", "security_research", "financial_risk_chat"}
                     or payload.get("reasoning_effort", "medium") not in {"none", "minimal", "low", "medium", "high", "xhigh", "max"}):
                 raise ValueError()
             if not _slots.acquire(blocking=False):
@@ -400,6 +412,8 @@ class _Handler(BaseHTTPRequestHandler):
                 else:
                     completion = codex_completion
                 options = {"model": payload.get("model", ""), "reasoning_effort": payload.get("reasoning_effort", "medium")}
+                if payload.get("purpose") == "financial_risk_chat":
+                    options["risk_chat"] = True
                 if payload.get("purpose") == "security_research":
                     options["policy"] = SECURITY_RESEARCH_PLANNER_POLICY
                 result = completion(payload["messages"], payload["tools"], **options)

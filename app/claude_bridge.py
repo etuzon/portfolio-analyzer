@@ -13,7 +13,7 @@ from .codex_bridge import CodexBridgeError, SECURITY_RESEARCH_PLANNER_POLICY, de
 
 
 def claude_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]], *, timeout: float = 110,
-                      model: str = "", reasoning_effort: str = "medium", policy: str | None = None) -> dict[str, Any]:
+                      model: str = "", reasoning_effort: str = "medium", policy: str | None = None, risk_chat: bool = False) -> dict[str, Any]:
     executable = shutil.which("claude")
     if not executable:
         raise CodexBridgeError("Claude Code CLI is not installed. Install it and sign in first.")
@@ -34,7 +34,7 @@ def claude_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]
         "--no-session-persistence", "--disable-slash-commands", "--setting-sources", "",
         "--settings", '{"disableAllHooks":true}', "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
         "--permission-mode", "dontAsk", "--model", model or "sonnet", "--effort", reasoning_effort,
-        "--system-prompt", policy, "--json-schema", json.dumps(decision_schema(tools, research=research)),
+        "--system-prompt", policy, "--json-schema", json.dumps(decision_schema(tools, research=research, risk_chat=risk_chat)),
     ]
     # A skill can launch this isolated planner from a parent Claude session.
     # Keep CLI authentication while removing parent session/effort overrides.
@@ -58,7 +58,7 @@ def claude_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]
             decision = result.get("structured_output")
             if not isinstance(decision, dict):
                 decision = json.loads(result.get("result", ""))
-            return decision_response(decision, tools, research=research)
+            return decision_response(decision, tools, research=research, risk_chat=risk_chat)
         except subprocess.TimeoutExpired as exc:
             raise CodexBridgeError("Claude Code planning turn timed out.", code="ai_provider_timeout") from exc
         except (ValueError, TypeError, AttributeError) as exc:
