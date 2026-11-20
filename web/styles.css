@@ -12258,3 +12258,53 @@ html[dir="rtl"] .settings-menu-button.active {
   #bannerModal .banner-form > button { margin-block-start:0; }
   .banner-instrument-options { max-height:min(260px,32dvh); }
 }
+
+/* Small market illustrations: material, shape and lettering identify the asset. */
+.banner-market-icon { isolation:isolate; background:linear-gradient(145deg,#202632,#10151e); border-color:#465065; }
+.banner-market-icon svg { overflow:visible; }
+.banner-market-icon svg .icon-shadow { fill:#000; stroke:none; opacity:.3; }
+.banner-market-icon svg text { font-family:Inter,Arial,sans-serif; font-weight:850; stroke:none; }
+.banner-market-icon svg .metal-edge { fill:var(--metal-edge); stroke:#30200c; stroke-width:1.1; }
+.banner-market-icon svg .metal-face { fill:var(--metal-face); stroke:var(--metal-light); stroke-width:1.4; }
+.banner-market-icon svg .metal-rim { fill:none; stroke:var(--metal-dark); stroke-width:1.1; stroke-dasharray:1 1; }
+.banner-market-icon svg .metal-shine { fill:none; stroke:var(--metal-light); stroke-width:2.5; stroke-linecap:round; }
+.banner-market-icon svg .metal-mark { fill:var(--metal-dark); font-size:15px; }
+.banner-market-icon svg .metal-glint { fill:var(--metal-light); stroke:none; }
+.banner-market-icon.commodity-gold { --metal-edge:#aa6d0a; --metal-face:#f2bb32; --metal-light:#fff1a8; --metal-dark:#795018; }
+.banner-market-icon.commodity-silver { --metal-edge:#6a788b; --metal-face:#c6d3df; --metal-light:#fff; --metal-dark:#44566d; }
+.banner-market-icon.commodity-platinum { --metal-edge:#61728c; --metal-face:#b5cfdf; --metal-light:#e8fcff; --metal-dark:#354d69; }
+.banner-market-icon.commodity-palladium { --metal-edge:#8b6f96; --metal-face:#dfcde3; --metal-light:#fff1ff; --metal-dark:#65426d; }
+.banner-market-icon svg .barrel-body { fill:#697681; stroke:#bcc6cb; stroke-width:1.2; }
+.banner-market-icon svg .barrel-top { fill:#c7d0d4; stroke:#43505b; stroke-width:1.3; }
+.banner-market-icon svg .barrel-band { fill:none; stroke:#303b45; stroke-width:3; }
+.banner-market-icon svg .oil-drop { fill:#101a25; stroke:#d6e3ed; stroke-width:.8; }
+.banner-market-icon svg .barrel-shine { fill:none; stroke:#b5c4cc; stroke-width:1.3; }
+.banner-market-icon svg .gas-outer { fill:#238de8; stroke:#9fddff; stroke-width:1; }
+.banner-market-icon svg .gas-inner { fill:#6bd5ff; stroke:none; }
+.banner-market-icon svg .gas-core { fill:#e3fcff; stroke:none; }
+.banner-market-icon svg .copper-side { fill:#8c471f; stroke:#d28d55; stroke-width:1; }
+.banner-market-icon svg .copper-face { fill:#d4864d; stroke:#f7c396; stroke-width:1; }
+.banner-market-icon svg .copper-ring { fill:#a65d31; stroke:#f2ae74; stroke-width:1; }
+.banner-market-icon svg .copper-hole { fill:#30241f; stroke:#7a3f22; stroke-width:2; }
+.banner-market-icon svg .copper-shine { fill:none; stroke:#ffe1b9; stroke-width:2; stroke-linecap:round; }
+.banner-market-icon svg .commodity-block { fill:#869ac4; stroke:#d6e1ff; stroke-width:1; }
+.banner-market-icon svg .commodity-facet { fill:none; stroke:#43577e; stroke-width:1.6; }
+.banner-market-icon svg .currency-back { fill:#86bedb; stroke:#d3f2ff; stroke-width:1; }
+.banner-market-icon svg .currency-back-rim { fill:none; stroke:#447c9a; stroke-width:1.1; }
+.banner-market-icon svg .currency-front { fill:#d7ac58; stroke:#fff1b9; stroke-width:1; }
+.banner-market-icon svg .currency-front-rim { fill:none; stroke:#9a6b27; stroke-width:1.1; }
+.banner-market-icon svg .currency-mark { fill:#65441b; font-size:20px; }
+.banner-market-icon svg .currency-mark-back { fill:#224d67; }
+.banner-market-icon svg .currency-shine { fill:none; stroke:#fff4d3; stroke-width:2; stroke-linecap:round; }
+.banner-market-icon svg .index-grid { fill:none; stroke:#42516d; stroke-width:.7; opacity:.7; }
+.banner-market-icon svg .index-area { fill:#467db1; stroke:none; opacity:.24; }
+.banner-market-icon svg .index-line { fill:none; stroke:#89c9ff; stroke-width:2.4; stroke-linecap:round; }
+.banner-market-icon svg .index-dot { fill:#f2ce76; stroke:none; }
+.banner-market-icon svg .quote-sheet { fill:#464365; stroke:#c0b5f1; stroke-width:1.1; }
+.banner-market-icon svg .quote-fold { fill:none; stroke:#c0b5f1; stroke-width:1.1; }
+.banner-market-icon svg .quote-bars { fill:none; stroke:#c8baff; stroke-width:3; stroke-linecap:round; }
+.banner-market-icon.quote-icon b { position:absolute; inset-inline-end:4px; inset-block-end:3px; font-size:8px; color:#fff; background:#252335; padding:0 2px; border-radius:2px; }
+.ticker-panel .banner-market-icon { width:28px; height:28px; border-radius:7px; }
+.ticker-panel .banner-market-icon svg { width:27px; height:27px; }
+.ticker-panel .banner-market-icon.index-icon b { right:1px; bottom:1px; max-width:26px; box-sizing:border-box; padding:0 2px; font-size:6.5px; line-height:1.3; border-radius:2px; }
+.ticker-panel .banner-market-icon.quote-icon b { inset-inline-end:1px; inset-block-end:1px; font-size:6.5px; }

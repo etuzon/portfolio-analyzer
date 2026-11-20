@@ -490,96 +490,59 @@ function acronym(value, max = 3) {
 }
 
 function indexBadge(item) {
-  const text = `${item.label || ""} ${item.symbol || ""}`.toLowerCase();
-  if (/(nasdaq|ixic|ndx|qqq)/.test(text)) return "NQ";
+  const symbol=String(item.symbol || "").toUpperCase(),text=`${item.label || ""} ${symbol}`.toLowerCase();
+  if (/TA125/.test(symbol)) return "TA125";
+  if (/TA90/.test(symbol)) return "TA90";
+  if (/TA35/.test(symbol)) return "TA35";
+  if (symbol === "^AXJO") return "ASX";
+  if (symbol === "^GSPTSE") return "TSX";
+  if (symbol === "^FCHI") return "CAC";
+  if (symbol === "^STOXX50E") return "EU50";
+  if (symbol === "^HSI") return "HSI";
+  if (symbol === "000001.SS") return "SSE";
+  if (symbol === "^BSESN") return "BSE";
+  if (symbol === "^NSEI") return "NF50";
+  if (/NDX/.test(symbol) || /nasdaq.?100/.test(text)) return "N100";
+  if (/(nasdaq|ixic)/.test(text)) return "NAS";
   if (/(s&p|sp500|gspc|spx|inx)/.test(text)) return "S&P";
   if (/(dow|dji|dia)/.test(text)) return "DOW";
   if (/(russell|rut|iwm)/.test(text)) return "RUT";
-  if (/(vix)/.test(text)) return "VIX";
-  if (/(ta-?35|tase)/.test(text)) return "TA";
-  if (/(dax)/.test(text)) return "DAX";
-  if (/(ftse)/.test(text)) return "FT";
-  if (/(nikkei|n225)/.test(text)) return "NK";
+  if (/vix/.test(text)) return "VIX";
+  if (/(dax|gdaxi)/.test(text)) return "DAX";
+  if (/ftse/.test(text)) return "FT100";
+  if (/(nikkei|n225)/.test(text)) return "N225";
   return acronym(item.label || item.symbol, 3);
 }
 
 function commodityIcon(item) {
-  const text = `${item.label || ""} ${item.symbol || ""}`.toLowerCase();
-  if (/(gold|xau|gc)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-gold" title="${esc(t("Gold"))}">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="25" cy="20" r="13"></circle>
-        <path d="M13 31h21l4 8H9z"></path>
-        <path d="M20 16h10M18 22h14"></path>
-      </svg>
-    </div>`;
-  }
-  if (/(silver|xag|si)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-silver" title="${esc(t("Silver"))}">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="22" r="14"></circle>
-        <path d="M15 35h18l3 6H12z"></path>
-        <path d="M18 22h12M21 16h9"></path>
-      </svg>
-    </div>`;
-  }
-  if (/(oil|brent|wti|cl)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-oil" title="${esc(t("Oil"))}">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M24 6c8 10 13 17 13 25a13 13 0 0 1-26 0c0-8 5-15 13-25z"></path>
-        <path d="M27 17c3 5 5 9 5 13"></path>
-      </svg>
-    </div>`;
-  }
-  if (/(gas|natural|ng)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-gas" title="${esc(t("Natural gas"))}">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M25 5c4 8-3 10 4 17 3-4 5-7 4-12 6 7 10 14 10 22a17 17 0 0 1-34 0c0-8 6-15 16-27z"></path>
-        <path d="M24 25c4 4 6 8 6 12a6 6 0 0 1-12 0c0-4 2-8 6-12z"></path>
-      </svg>
-    </div>`;
-  }
-  if (/(copper|hg)/.test(text)) {
-    return `<div class="instrument-icon commodity-icon commodity-copper" title="${esc(t("Copper"))}">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="19" r="12"></circle>
-        <path d="M24 31v11M17 37h14"></path>
-      </svg>
-    </div>`;
-  }
-  return `<div class="instrument-icon commodity-icon commodity-generic" title="${esc(t("Commodity"))}">
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M11 33h26l4 8H7z"></path>
-      <path d="M16 25h16l3 8H13z"></path>
-      <path d="M20 17h8l4 8H16z"></path>
-    </svg>
-  </div>`;
+  const symbol=String(item.symbol || "").toUpperCase(),text=String(item.label || "").toLowerCase();
+  const ticker=symbol.split("=")[0];
+  const kind=/^(GC|GCUSD|XAUUSD|XAU\/USD)$/.test(ticker)?"gold":/^(SI|SIUSD|XAGUSD|XAG\/USD)$/.test(ticker)?"silver":
+    /^(PL|PLUSD|XPTUSD)$/.test(ticker)?"platinum":/^(PA|PAUSD|XPDUSD)$/.test(ticker)?"palladium":
+    /^(HG|HGUSD)$/.test(ticker)?"copper":/^(CL|CLUSD|BZ|BZUSD)$/.test(ticker)?"oil":/^(NG|NGUSD)$/.test(ticker)?"gas":
+    /gold|זהב/.test(text)?"gold":/silver|כסף/.test(text)?"silver":/platinum|פלטינה/.test(text)?"platinum":
+    /palladium|פלדיום/.test(text)?"palladium":/copper|נחושת/.test(text)?"copper":/oil|brent|wti|נפט/.test(text)?"oil":/natural gas|גז טבעי/.test(text)?"gas":"generic";
+  const title=typeof bannerDisplayLabel==="function"?bannerDisplayLabel(item):item.label || item.symbol || t("Commodity");
+  const coin={gold:"Au",silver:"Ag",platinum:"Pt",palladium:"Pd"}[kind];
+  let shape;
+  if(coin)shape=`<ellipse class="icon-shadow" cx="24" cy="42" rx="15" ry="3"/><circle class="metal-edge" cx="24" cy="23" r="19"/><circle class="metal-face" cx="24" cy="22" r="16"/><circle class="metal-rim" cx="24" cy="22" r="13.5"/><path class="metal-shine" d="M13 13a14 14 0 0 1 20-1"/><text class="metal-mark" x="24" y="27" text-anchor="middle">${coin}</text><path class="metal-glint" d="m37 5 1.4 3.6L42 10l-3.6 1.4L37 15l-1.4-3.6L32 10l3.6-1.4z"/>`;
+  else if(kind==="oil")shape='<ellipse class="icon-shadow" cx="24" cy="43" rx="15" ry="3"/><path class="barrel-body" d="M12 10h24v28c0 3-24 3-24 0z"/><ellipse class="barrel-top" cx="24" cy="10" rx="12" ry="4"/><path class="barrel-band" d="M11 18h26M11 32h26"/><path class="oil-drop" d="M24 19c-3 4-5 6-5 9a5 5 0 0 0 10 0c0-3-2-5-5-9z"/><path class="barrel-shine" d="M16 12v23"/>';
+  else if(kind==="gas")shape='<ellipse class="icon-shadow" cx="24" cy="43" rx="14" ry="3"/><path class="gas-outer" d="M25 4c5 11-1 13 4 18 3-3 5-7 4-11 8 9 9 17 5 24-6 11-23 10-27-1C6 22 15 14 25 4z"/><path class="gas-inner" d="M24 23c4 6 9 9 6 15-3 6-13 4-13-2 0-5 5-8 7-13z"/><path class="gas-core" d="M24 31c3 4 5 6 3 9-2 2-6 0-6-3 0-2 2-4 3-6z"/>';
+  else if(kind==="copper")shape='<ellipse class="icon-shadow" cx="24" cy="42" rx="17" ry="3"/><path class="copper-side" d="m12 13 10-5h12l5 7v20l-9 6H17l-5-7z"/><ellipse class="copper-face" cx="20" cy="25" rx="13" ry="16"/><ellipse class="copper-ring" cx="20" cy="25" rx="9" ry="12"/><ellipse class="copper-hole" cx="20" cy="25" rx="5" ry="8"/><path class="copper-shine" d="M12 17c2-5 5-7 9-7"/>';
+  else shape='<ellipse class="icon-shadow" cx="24" cy="42" rx="17" ry="3"/><path class="commodity-block" d="m8 30 7-13h18l7 13-5 10H13z"/><path class="commodity-facet" d="m15 17 9 13 9-13M8 30h32M24 30v10"/>';
+  return `<div class="instrument-icon banner-market-icon commodity-icon commodity-${kind}" title="${esc(title)}" role="img" aria-label="${esc(title)}"><svg viewBox="0 0 48 48" aria-hidden="true">${shape}</svg></div>`;
 }
 
 function bannerIconHtml(item) {
-  const type = String(item.type || "").toLowerCase();
-  if (type === "fx") {
-    const [base, quote] = String(item.symbol || "").split("/");
-    const code = base || quote || item.symbol || "";
-    return `<div class="instrument-icon currency-icon" title="${esc(item.symbol || "Currency")}">
-      <b>${esc(currencySymbol(code))}</b>
-      <small>${esc(code)}</small>
-    </div>`;
+  const type=String(item.type || "").toLowerCase();
+  const title=typeof bannerDisplayLabel==="function"?bannerDisplayLabel(item):item.label || item.symbol || t(type==="index"?"Index":"Security price");
+  if(type==="commodity")return commodityIcon(item);
+  if(type==="fx") {
+    const [base,quote]=String(item.symbol || "").split("/");
+    return `<div class="instrument-icon banner-market-icon currency-icon" title="${esc(title)}" role="img" aria-label="${esc(title)}"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse class="icon-shadow" cx="24" cy="42" rx="18" ry="3"/><circle class="currency-back" cx="29" cy="19" r="15"/><circle class="currency-back-rim" cx="29" cy="19" r="11"/><text class="currency-mark currency-mark-back" x="29" y="24" text-anchor="middle">${esc(currencySymbol(quote || base))}</text><circle class="currency-front" cx="18" cy="28" r="15"/><circle class="currency-front-rim" cx="18" cy="28" r="11"/><text class="currency-mark" x="18" y="33" text-anchor="middle">${esc(currencySymbol(base || quote))}</text><path class="currency-shine" d="M8 23a11 11 0 0 1 12-6"/></svg></div>`;
   }
-  if (type === "commodity") return commodityIcon(item);
-  if (type === "index") {
-    const badge = indexBadge(item);
-    return `<div class="instrument-icon index-icon" title="${esc(item.label || item.symbol || "Index")}">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M9 35h30"></path>
-        <path d="M11 31l8-9 7 5 11-14"></path>
-        <circle cx="19" cy="22" r="2"></circle>
-        <circle cx="37" cy="13" r="2"></circle>
-      </svg>
-      <b>${esc(badge)}</b>
-    </div>`;
-  }
-  return `<div class="instrument-icon quote-icon" title="${esc(item.label || item.symbol || "Quote")}"><b>${esc(acronym(item.symbol || item.label, 2))}</b></div>`;
+  if(type==="index")return `<div class="instrument-icon banner-market-icon index-icon" title="${esc(title)}" role="img" aria-label="${esc(title)}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="index-grid" d="M8 11h32M8 21h32M8 31h32M16 7v28M28 7v28"/><path class="index-area" d="m8 29 9-12 8 7 8-10 7 4v17H8z"/><path class="index-line" d="m8 29 9-12 8 7 8-10 7 4"/><circle class="index-dot" cx="33" cy="14" r="2.5"/></svg><b>${esc(indexBadge(item))}</b></div>`;
+  return `<div class="instrument-icon banner-market-icon quote-icon" title="${esc(title)}" role="img" aria-label="${esc(title)}"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="quote-sheet" d="M10 6h21l7 7v28H10z"/><path class="quote-fold" d="M31 6v8h7"/><path class="quote-bars" d="M16 31v-7M23 31V18M30 31v-5"/></svg><b>${esc(acronym(item.symbol || item.label,2))}</b></div>`;
 }
 
 function currencyCodes() {
@@ -13217,7 +13180,8 @@ function applyFilter() {
 function loadSavedBannerItems() {
   try {
     const raw = localStorage.getItem("portfolioAnalyzer.bannerItems");
-    return raw ? JSON.parse(raw) : null;
+    const items=raw?JSON.parse(raw):null;
+    return Array.isArray(items)?items:null;
   } catch {
     return null;
   }
@@ -13228,43 +13192,76 @@ function saveBannerItems() {
   scheduleClientStateSync();
 }
 
+function bannerItemIdentity(item) {return JSON.stringify([String(item.type || (String(item.symbol || "").includes("/")?"fx":"quote")).toLowerCase(),String(item.symbol || "").trim()]);}
+function bannerHasUsableValue(item) {
+  const type=String(item?.type || (String(item?.symbol || "").includes("/")?"fx":"quote")).toLowerCase();
+  return Number.isFinite(item?.value) && (type!=="fx" || item.value>0);
+}
+function bannerSelectionRows(selection,quotes=[],phase="ready") {
+  const previous=new Map((state.bannerResolvedItems || []).map(item=>[bannerItemIdentity(item),item]));
+  const received=new Map(quotes.filter(item=>item && typeof item==="object").map(item=>[bannerItemIdentity(item),item]));
+  return selection.map(item=>{
+    const key=bannerItemIdentity(item),fresh=received.get(key),saved=previous.get(key);
+    const usableFresh=bannerHasUsableValue(fresh),usableSaved=bannerHasUsableValue(saved);
+    const quote=usableFresh?fresh:usableSaved?saved:fresh || {};
+    const quoteState=phase==="loading"?"loading":usableFresh?"ready":usableSaved?"saved":"unavailable";
+    return {...quote,label:item.label || item.symbol,type:String(item.type || (String(item.symbol || "").includes("/")?"fx":"quote")).toLowerCase(),symbol:String(item.symbol || "").trim(),value:usableFresh?fresh.value:usableSaved?saved.value:null,
+      banner_quote_state:quoteState,...(!usableFresh && !usableSaved?{change:null,changes_percentage:null,time:null}:{})};
+  });
+}
+
 async function resolveBannerItems() {
   const request=(state.bannerResolveVersion || 0)+1;
   state.bannerResolveVersion=request;
+  const selection=(state.bannerItems || []).map(item=>({...item}));
   const signature=JSON.stringify(state.bannerItems),owner=currentUser()?.id;
+  renderBanner(bannerSelectionRows(selection,[],"loading"));
+  if(!selection.length){renderBannerSettings();return true;}
   try {
-    const data = await api("/api/banner/resolve", {method:"POST",body:JSON.stringify({items:state.bannerItems})});
+    const data = await api("/api/banner/resolve", {method:"POST",body:JSON.stringify({items:selection})});
     if(request!==state.bannerResolveVersion || signature!==JSON.stringify(state.bannerItems) || owner!==currentUser()?.id)return false;
-    renderBanner(data.items || []);
+    renderBanner(bannerSelectionRows(selection,Array.isArray(data.items)?data.items:[]));
     renderBannerSettings();
     return true;
   } catch(error) {
     if(request!==state.bannerResolveVersion || signature!==JSON.stringify(state.bannerItems) || owner!==currentUser()?.id)return false;
+    renderBanner(bannerSelectionRows(selection,[],"failed"));
     throw error;
   }
 }
 
 async function loadBanner() {
   if (typeof loadBannerInstrumentCatalog === "function") loadBannerInstrumentCatalog();
-  const data = await api("/api/banner");
-  state.configuredBannerItems = data.configured || [];
-  state.bannerItems = loadSavedBannerItems() || state.configuredBannerItems;
-  renderBanner(data.items || []);
-  if (loadSavedBannerItems()) {
-    await resolveBannerItems();
+  const request=(state.bannerLoadVersion || 0)+1;
+  state.bannerLoadVersion=request;
+  const owner=currentUser()?.id,saved=loadSavedBannerItems(),signature=JSON.stringify(state.bannerItems);
+  if(saved){
+    state.bannerItems=saved;
+    renderBannerSettings();
+    return resolveBannerItems();
   }
+  // Configured defaults apply only until the user has saved their own list.
+  // A late GET must not repaint those defaults over an Add/Remove or user switch.
+  const data = await api("/api/banner");
+  if(request!==state.bannerLoadVersion || owner!==currentUser()?.id
+      || signature!==JSON.stringify(state.bannerItems) || loadSavedBannerItems()!==null)return false;
+  state.configuredBannerItems=Array.isArray(data.configured)?data.configured:[];
+  state.bannerItems=state.configuredBannerItems;
+  renderBanner(bannerSelectionRows(state.bannerItems,Array.isArray(data.items)?data.items:[]));
+  renderBannerSettings();
+  return true;
 }
 
 function renderBanner(items) {
   state.bannerResolvedItems = items;
   const previousFx = JSON.stringify(state.bannerFxRates || {});
   state.bannerFxRates = items.reduce((rates, item) => {
-    if (item.type === "fx" && item.value) rates[item.symbol] = Number(item.value);
+    if (item.type === "fx" && Number.isFinite(item.value) && item.value>0) rates[item.symbol] = item.value;
     return rates;
   }, {});
   updateFxRates();
   $("bannerItems").innerHTML = items.length ? items.map((item) => {
-    const hasValue = item.value !== null && item.value !== undefined;
+    const hasValue = bannerHasUsableValue(item);
 
     const changeValue = item.changes_percentage;
     const change = changeValue !== null && changeValue !== undefined
@@ -13273,14 +13270,16 @@ function renderBanner(items) {
     const symbol = bannerValueSymbol(item);
     const unit = typeof bannerInstrumentUnit === "function" ? bannerInstrumentUnit(item) : "";
     const observed = item.time ? bannerQuoteDate(item.time) : "";
-    const savedWarning = hasValue && bannerQuoteIsStale(item) ? t("Saved quote; current data unavailable") : "";
+    const savedWarning = hasValue && (item.banner_quote_state==="saved" || bannerQuoteIsStale(item)) ? t("Saved quote; current data unavailable") : "";
+    const loading = item.banner_quote_state==="loading";
+    const loadingLabel = loading ? t(hasValue?"Updating saved quote…":"Loading quote…") : "";
     const contractName = item.type === "commodity" && item.instrument_type === "FUTURE" ? item.source_name || "" : "";
-    const meta = `<small class="ticker-meta"><bdi>${esc(item.symbol)}</bdi>${unit ? ` · ${esc(unit)}` : ""}${contractName ? ` · <bdi>${esc(contractName)}</bdi>` : ""}${observed ? ` · <bdi>${esc(observed)}</bdi>` : ""}${savedWarning ? ` · ${esc(savedWarning)}` : ""}${!hasValue ? ` · ${esc(t("Price unavailable"))}` : ""}</small>`;
-    return `<div class="ticker-card">
+    const meta = `<small class="ticker-meta"><bdi>${esc(item.symbol)}</bdi>${unit ? ` · ${esc(unit)}` : ""}${contractName ? ` · <bdi>${esc(contractName)}</bdi>` : ""}${observed ? ` · <bdi>${esc(observed)}</bdi>` : ""}${savedWarning ? ` · ${esc(savedWarning)}` : ""}${loadingLabel ? ` · ${esc(loadingLabel)}` : ""}${!hasValue && !loading ? ` · ${esc(t("Price unavailable"))}` : ""}</small>`;
+    return `<div class="ticker-card" aria-busy="${loading}">
       ${bannerIconHtml(item)}
       <div class="ticker-body">
         <span class="ticker-label">${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label)}</span>
-        <strong>${symbol ? `<small class="ticker-symbol">${esc(symbol)}</small>` : ""}${hasValue ? fmt(item.value, item.type === "fx" ? 4 : 2) : "∅"}</strong>
+        <strong>${symbol ? `<small class="ticker-symbol">${esc(symbol)}</small>` : ""}${hasValue ? fmt(item.value, item.type === "fx" ? 4 : 2) : "—"}</strong>
         ${change}
         ${meta}
       </div>
@@ -13291,13 +13290,15 @@ function renderBanner(items) {
 
 function renderBannerSettings() {
   if (typeof prepareBannerInstrumentPicker === "function") prepareBannerInstrumentPicker();
-  $("bannerList").innerHTML = state.bannerItems.map((item, index) => `
-    <div class="stack-item">
-      <b dir="auto" data-i18n-skip>${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label || item.symbol)}</b>
-      <span>${esc(typeof bannerInstrumentTypeLabel === "function" ? bannerInstrumentTypeLabel(item.type) : item.type || "quote")} · <bdi>${esc(item.symbol)}</bdi></span>
+  $("bannerList").innerHTML = state.bannerItems.map((item, index) => {
+    const type=String(item.type || (String(item.symbol || "").includes("/")?"fx":"quote")).toLowerCase();
+    const displayItem={...item,type,symbol:String(item.symbol || "").trim()};
+    return `<div class="stack-item">
+      <b dir="auto" data-i18n-skip>${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(displayItem) : item.label || displayItem.symbol)}</b>
+      <span>${esc(typeof bannerInstrumentTypeLabel === "function" ? bannerInstrumentTypeLabel(type) : type)} · <bdi>${esc(displayItem.symbol)}</bdi></span>
       <button class="secondary compact-button" type="button" data-remove-banner="${index}">${esc(t("Remove"))}</button>
-    </div>
-  `).join("");
+    </div>`;
+  }).join("");
 }
 
 function addBannerItem() {
