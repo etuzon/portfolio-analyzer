@@ -1,0 +1,4 @@
+interface:
+  display_name: "Accounts Manager"
+  short_description: "Analyze portfolio holdings, trends, and alerts"
+  default_prompt: "Use $accounts-manager to build a Dockerized dashboard that analyzes my portfolio, fundamentals, trends, support/resistance, and alerts."

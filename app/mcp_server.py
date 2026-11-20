@@ -80,8 +80,8 @@ def create_portfolio_mcp_server(
     with_local_valuation: Callable[[Callable], Any] | None = None,
 ) -> MCPServer:
     server = MCPServer(
-        name="portfolio-analyzer",
-        title="Portfolio Analyzer",
+        name="accounts-manager",
+        title="Accounts Manager",
         description="Read and maintain the authenticated user's local portfolio data.",
         instructions=(
             "Use read tools to inspect accounts, holdings, long-term savings, and trends. "

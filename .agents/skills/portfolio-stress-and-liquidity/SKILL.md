@@ -37,7 +37,7 @@ Investment-account-only scope; follow the product's actual contract.
 - Distinguish illustrative stress, historical replay, VaR/expected shortfall, and
   calibrated joint probabilities. Do not attach unsupported probabilities;
   correlations can change under stress.
-- In portfolio-analyzer use the shared maintained portfolio-risk model for the
+- In accounts-manager use the shared maintained portfolio-risk model for the
   displayed score. Scenario loss is separate from risk-score weights, loss
   probability, and broker permission.
 - Before endorsing a displayed financial score, apply

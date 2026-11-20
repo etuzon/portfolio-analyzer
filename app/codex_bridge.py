@@ -324,7 +324,7 @@ def codex_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]]
         )
         try:
             rpc = _Rpc(process, time.monotonic() + timeout)
-            rpc.send({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "portfolio_analyzer", "title": "Portfolio Analyzer", "version": "1"}, "capabilities": {"experimentalApi": True}}})
+            rpc.send({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "accounts_manager", "title": "Accounts Manager", "version": "1"}, "capabilities": {"experimentalApi": True}}})
             rpc.result(1)
             rpc.send({"method": "initialized", "params": {}})
             config.update({

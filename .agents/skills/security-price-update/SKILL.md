@@ -1,6 +1,6 @@
 ---
 name: security-price-update
-description: Research current or historical prices for Israeli funds and other securities when portfolio-analyzer or the user requests AI price retrieval, and save supported observations through the bounded REST workflow. Use for price research and updates, not trades or forecasts.
+description: Research current or historical prices for Israeli funds and other securities when accounts-manager or the user requests AI price retrieval, and save supported observations through the bounded REST workflow. Use for price research and updates, not trades or forecasts.
 ---
 
 # Security price update
@@ -250,7 +250,7 @@ restrictions on researching prices.
 
 ### Host script updates
 
-Run from the portfolio-analyzer repository root:
+Run from the accounts-manager repository root:
 
 ```bash
 ./.venv/bin/python scripts/update-security-prices.py --symbol AAPL --stock-market NASDAQ

@@ -101,7 +101,7 @@ class _Adapter:
     def _client_context(self):
         return nullcontext(self.client) if self.client is not None else httpx.Client(
             timeout=8, follow_redirects=False, trust_env=False,
-            headers={"User-Agent": "portfolio-analyzer/1.0", "Accept": "application/json,text/html"},
+            headers={"User-Agent": "accounts-manager/1.0", "Accept": "application/json,text/html"},
         )
 
     def _request(self, client, budget: RequestBudget, method: str, url: str, **kwargs) -> httpx.Response:

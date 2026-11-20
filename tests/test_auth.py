@@ -171,7 +171,7 @@ def test_default_admin_must_change_password_before_using_portfolio(tmp_path, mon
     assert changed["user"]["must_change_password"] is False
     about = client.get("/api/about")
     assert about.status_code == 200
-    assert about.json() == {"name": "Portfolio Analyzer", "version": main.__version__}
+    assert about.json() == {"name": "Accounts Manager", "version": main.__version__}
 
     logout = client.post("/api/auth/logout", headers={"X-CSRF-Token": changed["csrf_token"]})
     assert logout.status_code == 200

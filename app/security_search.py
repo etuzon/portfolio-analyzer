@@ -210,11 +210,11 @@ def search_web(query: str, settings: dict[str, Any]) -> list[dict[str, str]]:
     try:
         with httpx.Client(timeout=12, follow_redirects=False, trust_env=False) as client:
             if provider == "yahoo":
-                with client.stream("GET", "https://search.yahoo.com/search", params={"p": query}, headers={"User-Agent": "PortfolioAnalyzerPriceResearch/1.0", "Accept": "text/html"}) as response:
+                with client.stream("GET", "https://search.yahoo.com/search", params={"p": query}, headers={"User-Agent": "AccountsManagerPriceResearch/1.0", "Accept": "text/html"}) as response:
                     raw = _read_response(response, html=True)
                 return parse_yahoo_results(raw.decode("utf-8", errors="replace"))
             if provider == "duckduckgo":
-                with client.stream("GET", "https://html.duckduckgo.com/html/", params={"q": query}, headers={"User-Agent": "PortfolioAnalyzerPriceResearch/1.0", "Accept": "text/html"}) as response:
+                with client.stream("GET", "https://html.duckduckgo.com/html/", params={"q": query}, headers={"User-Agent": "AccountsManagerPriceResearch/1.0", "Accept": "text/html"}) as response:
                     raw = _read_response(response, html=True)
                 return parse_duckduckgo_results(raw.decode("utf-8", errors="replace"))
             with client.stream("GET", "https://api.search.brave.com/res/v1/web/search", params={"q": query, "count": 10}, headers={"X-Subscription-Token": api_key, "Accept": "application/json"}) as response:

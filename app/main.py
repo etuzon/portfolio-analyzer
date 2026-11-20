@@ -121,7 +121,7 @@ async def application_lifespan(_app: FastAPI):
             _mcp_session_context = None
 
 
-app = FastAPI(title="Portfolio Analyzer", lifespan=application_lifespan)
+app = FastAPI(title="Accounts Manager", lifespan=application_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -180,6 +180,7 @@ PORTFOLIO_REFRESH_JOB_ID = "daily-portfolio-analytics-refresh"
 DIVIDEND_DEFAULT_START_DATE = date(2026, 8, 1)
 WEEKDAY_CRON = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 PORTFOLIO_CACHE_FILE = "portfolio-analysis-cache.json"
+# Persisted archive discriminator: keep accepting existing full backups.
 FULL_BACKUP_KIND = "portfolio-analyzer-full-backup"
 FULL_BACKUP_VERSION = 1
 MAX_FULL_BACKUP_COMPRESSED_BYTES = 256 * 1024 * 1024
@@ -1751,7 +1752,7 @@ def save_runtime_settings(settings: dict[str, Any]) -> None:
 
 
 def _full_backup_restore_instructions() -> str:
-    return """# Portfolio Analyzer full-backup restore
+    return """# Accounts Manager full-backup restore
 
 This archive contains sensitive portfolio data, configuration credentials, and TLS private keys.
 Keep it encrypted at rest and restrict access to trusted administrators.
@@ -1945,7 +1946,7 @@ def _validated_full_backup_archive(payload: bytes) -> tuple[dict[str, Any], dict
             except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                 raise ValueError("The full-backup manifest is not valid JSON.") from exc
             if not isinstance(manifest, dict) or manifest.get("kind") != FULL_BACKUP_KIND:
-                raise ValueError("This ZIP is not a Portfolio Analyzer full backup.")
+                raise ValueError("This ZIP is not an Accounts Manager full backup.")
             if manifest.get("version") != FULL_BACKUP_VERSION:
                 raise ValueError("This full-backup version is not supported.")
             manifest_items = manifest.get("files")
@@ -3160,7 +3161,7 @@ def health():
 @app.get("/api/about")
 def about():
     return {
-        "name": "Portfolio Analyzer",
+        "name": "Accounts Manager",
         "version": __version__,
     }
 

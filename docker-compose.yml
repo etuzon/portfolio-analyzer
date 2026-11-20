@@ -1,7 +1,9 @@
+name: accounts-manager
+
 services:
-  portfolio-analyzer:
+  accounts-manager:
     build: .
-    container_name: portfolio-analyzer
+    container_name: accounts-manager
     ports:
       - "6443:6443"
     volumes:

@@ -386,7 +386,7 @@ class PublicRiskAPIs:
         def get(url, params=None):
             result["requests"] += 1
             with httpx.Client(timeout=15, follow_redirects=False, trust_env=False, transport=self.transport,
-                headers={"User-Agent":"portfolio-analyzer/1.0 contact@example.local", "Accept":"application/json"}) as client:
+                headers={"User-Agent":"accounts-manager/1.0 contact@example.local", "Accept":"application/json"}) as client:
                 response = client.get(url,params=params)
                 response.raise_for_status()
                 if len(response.content) > 5_000_000:

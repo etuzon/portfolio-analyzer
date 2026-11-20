@@ -64,7 +64,7 @@ def fetch_yahoo_history(provider: Any, symbol: str, kind: str, start: date, end:
     # boundary buffer, then filter by the source's actual trading timezone.
     period1 = int(datetime.combine(start - timedelta(days=2), datetime.min.time(), timezone.utc).timestamp())
     period2 = int(datetime.combine(end + timedelta(days=2), datetime.min.time(), timezone.utc).timestamp())
-    with httpx.Client(timeout=10, follow_redirects=False, headers={"User-Agent": "portfolio-analyzer/1.0"}) as client:
+    with httpx.Client(timeout=10, follow_redirects=False, headers={"User-Agent": "accounts-manager/1.0"}) as client:
         response = client.get(url, params={"period1": period1, "period2": period2, "interval": "1d"})
         response.raise_for_status()
         payload = response.json()
@@ -127,7 +127,7 @@ def fetch_frankfurter_history(provider: Any, symbol: str, kind: str, start: date
         return {}
     base, currency = symbol.upper().split("/")
     url = "https://api.frankfurter.dev/v2/rates"
-    with httpx.Client(timeout=10, follow_redirects=False, headers={"User-Agent": "portfolio-analyzer/1.0"}) as client:
+    with httpx.Client(timeout=10, follow_redirects=False, headers={"User-Agent": "accounts-manager/1.0"}) as client:
         response = client.get(url, params={"base": base, "quotes": currency, "from": start.isoformat(), "to": end.isoformat()})
         response.raise_for_status()
         payload = response.json()

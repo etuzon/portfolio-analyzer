@@ -10,7 +10,7 @@ from .config import data_dir
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Portfolio Analyzer administrative recovery commands")
+    parser = argparse.ArgumentParser(description="Accounts Manager administrative recovery commands")
     commands = parser.add_subparsers(dest="command", required=True)
     reset = commands.add_parser(
         "reset-password",

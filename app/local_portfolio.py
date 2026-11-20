@@ -882,6 +882,7 @@ class LocalPortfolioStore:
         return {
             "version": 3,
             "exported_at": _now(),
+            # Stable export-format identifier preserves existing import compatibility.
             "kind": "portfolio-analyzer-local-data",
             "data": data,
             "counts": {table: len(rows) for table, rows in data.items()},

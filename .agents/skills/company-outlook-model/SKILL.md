@@ -1,6 +1,6 @@
 ---
 name: company-outlook-model
-description: Review or change the implemented portfolio-analyzer financial comparison score, annual report inputs, frozen forecast evaluation, or validation gate. Use for formula rechecks and financial-model fixes in this repository.
+description: Review or change the implemented accounts-manager financial comparison score, annual report inputs, frozen forecast evaluation, or validation gate. Use for formula rechecks and financial-model fixes in this repository.
 ---
 
 # Implemented company outlook model

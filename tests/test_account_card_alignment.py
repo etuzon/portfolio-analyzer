@@ -1,8 +1,10 @@
 """Account-card layout using actual rendering/CSS and synthetic cash-only accounts."""
 import base64
+import json
 
 import pytest
 
+from app import __version__
 from test_account_cash_update_qa import browser_wait, cash_browser_document
 from test_native_account_history_qa import chromium
 
@@ -14,7 +16,19 @@ def test_account_rows_align_with_optional_currency_and_bottom_gap_disclosure(tmp
     command("Page.navigate", {"url": cash_browser_document(tmp_path, language).as_uri()})
     browser_wait(evaluate, "window.qa?.ready===true")
     assert evaluate("$('dashboardHome').textContent.trim()") == ""
-    assert evaluate("$('dashboardHome').children.length") == 1
+    assert evaluate("[...$('dashboardHome').children].map(node=>({tag:node.tagName,id:node.id,className:node.className}))") == [
+        {"tag": "SPAN", "id": "", "className": "brand-mark"},
+        {"tag": "SMALL", "id": "appVersion", "className": "brand-version"},
+    ]
+    assert evaluate("$('dashboardHome').getAttribute('aria-describedby')") == "appVersion"
+    assert evaluate("$('appVersion').hidden") is True
+    evaluate("qa.headerApi=api;api=async()=>{throw Error('Synthetic offline')};loadAppVersion().catch(()=>{});")
+    assert evaluate("$('appVersion').hidden && $('appVersion').textContent==='' ") is True
+    evaluate("api=async()=>({version:" + json.dumps(__version__) + "});loadAppVersion()")
+    assert evaluate("$('appVersion').textContent") == __version__
+    assert evaluate("$('appVersion').hidden") is False
+    assert evaluate("$('appVersion').getBoundingClientRect().top >= $('dashboardHome').querySelector('.brand-mark').getBoundingClientRect().bottom") is True
+    evaluate("api=qa.headerApi;")
     assert evaluate("$('dashboardHome').getAttribute('aria-label')") == (
         "Return to dashboard" if language == "en" else "חזרה לתיק ההשקעות")
     assert evaluate("$('dashboardHome').getBoundingClientRect().width") >= 44

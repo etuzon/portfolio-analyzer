@@ -131,7 +131,7 @@ def quoted(value):
     return '"' + str(value).replace('\\', '\\\\').replace('"', '\\"').replace('%', '%%') + '"'
 directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home()/".config")/"systemd/user"
 directory.mkdir(parents=True, exist_ok=True)
-lines = ["[Unit]", "Description=Portfolio Analyzer local AI bridge", "", "[Service]", "Type=simple",
+lines = ["[Unit]", "Description=Accounts Manager local AI bridge", "", "[Service]", "Type=simple",
          "WorkingDirectory=" + str(repo).replace('%', '%%'),
          "ExecStart=" + quoted(repo/".venv/bin/python") + " -m app.codex_bridge --socket " + quoted(socket_path),
          "Environment=" + quoted("PATH=" + os.environ["PATH"]),

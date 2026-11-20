@@ -236,7 +236,7 @@ Recommended Compose shape:
 
 ```yaml
 services:
-  portfolio-analyzer:
+  accounts-manager:
     build: .
     ports:
       - "6443:6443"
@@ -265,7 +265,7 @@ Never hide a holding solely because market-data enrichment failed unless the use
 
 - Separate retaining financial evidence from considering it fresh. SEC companyfacts and ticker metadata may remain saved indefinitely for offline use, but online provider reads must enforce the configured refresh interval. Refresh expired raw data from official endpoints, replace it only after a valid successful response, and preserve old raw/normalized evidence and honest stale status on failure. A new as-of cutoff can be reconstructed from retained raw facts without downloading again; filter by filing date to prevent lookahead. Never reset a failed refresh timestamp or report stale-only availability as a completed no-newer-report check. Regressions: `tests/test_sec_report_refresh.py`.
 
-- In company-outlook UI, label supporting evidence as `Analysis data coverage` / `היקף הנתונים לניתוח` with Broad/Moderate/Limited, and keep it visually neutral. Active v5 coverage measures usable shared financial metrics and comparable peers; count-only rules describe legacy records. Follow the versioned repository [.agents/skills/company-outlook-model/SKILL.md](/etuzon/projects/ai/portfolio-analyzer/.agents/skills/company-outlook-model/SKILL.md) for exact weights, incomplete-score handling, frozen outcomes and prospective validation. Color outlook labels and final-score tiles by outcome strength while retaining readable text; do not imply broad data coverage means a positive forecast. A company report check must process every pending or retryable forecast for that symbol using its own baseline, cutoff and direction; share request-level report results/failures, leave other symbols and completed forecasts untouched, and allow valid siblings to finish after a per-forecast failure.
+- In company-outlook UI, label supporting evidence as `Analysis data coverage` / `היקף הנתונים לניתוח` with Broad/Moderate/Limited, and keep it visually neutral. Active v5 coverage measures usable shared financial metrics and comparable peers; count-only rules describe legacy records. Follow the versioned repository [.agents/skills/company-outlook-model/SKILL.md](/etuzon/projects/ai/accounts-manager/.agents/skills/company-outlook-model/SKILL.md) for exact weights, incomplete-score handling, frozen outcomes and prospective validation. Color outlook labels and final-score tiles by outcome strength while retaining readable text; do not imply broad data coverage means a positive forecast. A company report check must process every pending or retryable forecast for that symbol using its own baseline, cutoff and direction; share request-level report results/failures, leave other symbols and completed forecasts untouched, and allow valid siblings to finish after a per-forecast failure.
 
 - Saved forecast cards must show the analyzed annual report date and make clear that pending status concerns comparison with a newer report. Explain score/outlook labels and data-confidence labels through hover/focus tooltips on the existing labels, with no separate info button; distinguish confidence in supporting report coverage from a favorable or certain outcome. State rank scope and direction explicitly (1 strongest, last weakest among the actual compared group); a one-company set cannot establish relative strength. Keep saved evidence immutable when clarifying legacy narrative.
 

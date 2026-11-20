@@ -42,7 +42,7 @@ for name,digest in expected.items():
         assert hashlib.sha256(path.read_bytes()).hexdigest()==digest, "Deployed source differs from commit: "+name
 print("Container source verification passed")
 '''
-    subprocess.run(["docker", "compose", "exec", "-T", "portfolio-analyzer", "python", "-c", program],
+    subprocess.run(["docker", "compose", "exec", "-T", "accounts-manager", "python", "-c", program],
                    input=json.dumps(expected), text=True, check=True)
     # Same established self-signed localhost release target as the health gate.
     # No credentials/cookies are sent, and redirects cannot change destination.

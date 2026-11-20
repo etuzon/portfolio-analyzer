@@ -5,7 +5,7 @@ description: Build evidence-backed world-event impact cases and forecasts for st
 
 # World event impact
 
-Use the canonical workflow and blank records in `app/workflows/world-event-impact.yaml`, relative to the portfolio-analyzer repository root. The running application exposes the same content through `get_event_impact_workflow` in its assistant read-tool catalog. Read the workflow before analyzing cases.
+Use the canonical workflow and blank records in `app/workflows/world-event-impact.yaml`, relative to the accounts-manager repository root. The running application exposes the same content through `get_event_impact_workflow` in its assistant read-tool catalog. Read the workflow before analyzing cases.
 
 Read existing curated cases in `app/workflows/cases/` before comparing a new event. In the app, start with `get_event_impact_events` for a compact inventory, then use `get_event_impact_cases` with a relevant `symbol` or `event_id`. Detail responses contain at most five cases: follow `next_offset` until null when a complete group is needed. Use the index for a library overview rather than spending the tool-loop budget loading every case. These are retrospective examples with source-specific limits, not a representative training cohort. Add explicitly requested reusable cases there as versioned YAML records; preserve source links, calculations, unresolved evidence and selection bias. The assistant can read bundled cases but cannot write them.
 

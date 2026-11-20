@@ -173,7 +173,7 @@ def fetch_public_source(url: str) -> str:
         target = parsed.path or "/"
         if parsed.query:
             target += "?" + parsed.query
-        connection.request("GET", target, headers={"User-Agent": "PortfolioAnalyzerPriceResearch/1.0", "Accept": "text/html,text/plain,application/json"})
+        connection.request("GET", target, headers={"User-Agent": "AccountsManagerPriceResearch/1.0", "Accept": "text/html,text/plain,application/json"})
         response = connection.getresponse()
         if response.status != 200:
             raise PriceAgentError("The source page is unavailable or redirects; select another returned source URL.")

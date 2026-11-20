@@ -1,6 +1,6 @@
 ---
 name: us-bond-fund-data
-description: Retrieve prices, price history and reference data for U.S. bonds, mutual funds and ETFs by CUSIP, ISIN or ticker through portfolio-analyzer REST or suitable financial sources. Use when an application or user needs security data, not trade execution or forecasts.
+description: Retrieve prices, price history and reference data for U.S. bonds, mutual funds and ETFs by CUSIP, ISIN or ticker through accounts-manager REST or suitable financial sources. Use when an application or user needs security data, not trade execution or forecasts.
 ---
 
 # U.S. bond and fund data

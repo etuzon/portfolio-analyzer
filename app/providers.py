@@ -932,7 +932,7 @@ class MarketDataProvider:
         cached = self.cache.get(cache_key) if not force_refresh else None
         if cached is not None:
             return cached
-        headers = {"User-Agent": "portfolio-analyzer/1.0"}
+        headers = {"User-Agent": "accounts-manager/1.0"}
         with httpx.Client(timeout=20, follow_redirects=True, headers=headers) as client:
             response = client.get(url, params=params)
             response.raise_for_status()
@@ -1010,7 +1010,7 @@ class IssuerFundHoldingsProvider(MarketDataProvider):
         if not url:
             raise ProviderError("xray_issuer_unsupported")
         try:
-            with httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": "portfolio-analyzer/1.0"}) as client:
+            with httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": "accounts-manager/1.0"}) as client:
                 response = client.get(url)
                 response.raise_for_status()
             if len(response.content) > 5_000_000:
@@ -1388,7 +1388,7 @@ class NasdaqQuoteProvider(MarketDataProvider):
         if isinstance(cached, dict):
             return cached
         headers = {
-            "User-Agent": "Mozilla/5.0 (compatible; portfolio-analyzer/1.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; accounts-manager/1.0)",
             "Accept": "application/json, text/plain, */*",
             "Origin": "https://www.nasdaq.com",
             "Referer": "https://www.nasdaq.com/",
@@ -1512,7 +1512,7 @@ class SecCompanyTickerProvider(MarketDataProvider):
         cache_key = "sec:company-tickers"
         data = self.cache.get(cache_key, require_fresh=True)
         if not _valid_sec_tickers(data):
-            headers = {"User-Agent": "portfolio-analyzer/1.0 contact@example.local", "Accept": "application/json"}
+            headers = {"User-Agent": "accounts-manager/1.0 contact@example.local", "Accept": "application/json"}
             with httpx.Client(timeout=20, follow_redirects=True, headers=headers) as client:
                 response = client.get(self.base)
                 response.raise_for_status()
@@ -1550,7 +1550,7 @@ class SecCompanyFactsProvider(MarketDataProvider):
     tickers_url = "https://www.sec.gov/files/company_tickers.json"
 
     def _headers(self) -> dict[str, str]:
-        return {"User-Agent": "portfolio-analyzer/1.0 contact@example.local", "Accept": "application/json"}
+        return {"User-Agent": "accounts-manager/1.0 contact@example.local", "Accept": "application/json"}
 
     def _ticker_row(self, symbol: str) -> dict[str, Any]:
         cache_key = "sec:company-tickers"
@@ -1901,7 +1901,7 @@ class YahooChartProvider(MarketDataProvider):
         if _usable_quote(saved, symbol):
             return saved
         with httpx.Client(timeout=20, follow_redirects=False,
-                          headers={"User-Agent": "Mozilla/5.0 (compatible; portfolio-analyzer/1.0)"}) as client:
+                          headers={"User-Agent": "Mozilla/5.0 (compatible; accounts-manager/1.0)"}) as client:
             response = client.get(
                 "https://query1.finance.yahoo.com/v8/finance/chart/" + quote_path(symbol, safe=""),
                 params={"range": "5d", "interval": "1d"},

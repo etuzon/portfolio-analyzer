@@ -1,9 +1,12 @@
 ---
-name: portfolio-analyzer
+name: accounts-manager
 description: Build or modify portfolio-analysis tools with local portfolio data and optional read-only external PostgreSQL import sources, including Dockerized HTTPS dashboards, account ownership, holdings filters, stock/bond enrichment, fundamentals and dividend trends, support/resistance, moving averages, volume analysis, FX currency display, stock screening, and scheduled alerts.
 ---
 
-# Portfolio Analyzer
+# Accounts Manager
+
+The canonical skill is `$accounts-manager`. The previous project-skill path is
+retained as a compatibility alias for existing sessions and installations.
 
 ## Mandatory AI Data Boundary
 
@@ -101,7 +104,7 @@ For support/resistance, use deterministic heuristics: local extrema, recent swin
 ## Risk Scoring
 
 For an existing application, its maintained versioned risk model governs over
-the new-model recommendations below. In portfolio-analyzer, read the
+the new-model recommendations below. In accounts-manager, read the
 [maintained portfolio-risk model](../trade-simulation/references/portfolio-risk.md)
 before changing risk scores, borrowing, cash buffers, or account rollups. Preserve
 its declared formula and keep heuristic scores separate from loss probabilities.

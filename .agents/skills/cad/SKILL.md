@@ -1,11 +1,11 @@
 ---
 name: cad
-description: Commit and deploy the current portfolio-analyzer task when the user invokes cad or explicitly requests commit and deploy.
+description: Commit and deploy the current accounts-manager task when the user invokes cad or explicitly requests commit and deploy.
 ---
 
 # Commit and deploy
 
-Use the existing release workflow in `/etuzon/projects/ai/portfolio-analyzer`.
+Use the existing release workflow in `/etuzon/projects/ai/accounts-manager`.
 Invoke this workflow with `$cad` or the legacy custom prompt `/prompts:cad`.
 These instructions do not register a native bare `/cad` slash-menu command.
 An explicit invocation of this workflow authorizes committing and deploying the
@@ -29,7 +29,7 @@ or editing the shortcut is not a request to release anything.
    Keep the same prepared version when retrying that release.
    For every functionality added, changed, or removed in the release, verify that
    the affected in-app Help and both language versions have been updated in the
-   same task. Follow the Help-maintenance rule in the `portfolio-analyzer` skill;
+   same task. Follow the Help-maintenance rule in the `accounts-manager` skill;
    resolve outdated or missing usage instructions before running the release.
 3. From the project root, run the existing release script with explicit,
    repository-relative file paths:
@@ -44,6 +44,13 @@ or editing the shortcut is not a request to release anything.
    `PORTFOLIO_CODEX_DIR=/tmp/portfolio-codex-etuzon` unless the running app's
    `/run/portfolio-codex` mount establishes a different usable path. The same
    override must reach both the bridge helper and Docker Compose.
+
+   The Compose project, service and container are `accounts-manager`; do not keep
+   passing a legacy `COMPOSE_PROJECT_NAME` override. Deployment is delegated to
+   `scripts/deploy-accounts-manager.py`, which builds before a legacy handover,
+   preserves existing binds/runtime settings, verifies the new service and task
+   files, then removes only the retired container. Failed handovers restart the
+   retained old container. `--check` validates metadata without deployment.
 
    This script runs pytest, commits the selected files, rebuilds Docker Compose,
    and checks `https://localhost:6443/api/health`. Follow its gates. If a gate

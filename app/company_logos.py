@@ -170,7 +170,7 @@ class _IconLinkParser(HTMLParser):
 
 def _discover_icon_urls(website: str) -> list[str]:
     current = website
-    headers = {"User-Agent": "portfolio-analyzer/1.0", "Accept": "text/html,application/xhtml+xml"}
+    headers = {"User-Agent": "accounts-manager/1.0", "Accept": "text/html,application/xhtml+xml"}
     with httpx.Client(timeout=5, follow_redirects=False, headers=headers, trust_env=False) as client:
         for redirect_count in range(MAX_REDIRECTS + 1):
             _validate_public_https_url(current)
@@ -202,7 +202,7 @@ def _discover_icon_urls(website: str) -> list[str]:
 
 def _download_logo(url: str) -> tuple[bytes, str, str] | None:
     current = url
-    headers = {"User-Agent": "portfolio-analyzer/1.0", "Accept": "image/png,image/jpeg,image/webp,image/gif,image/x-icon"}
+    headers = {"User-Agent": "accounts-manager/1.0", "Accept": "image/png,image/jpeg,image/webp,image/gif,image/x-icon"}
     with httpx.Client(timeout=5, follow_redirects=False, headers=headers, trust_env=False) as client:
         for redirect_count in range(MAX_REDIRECTS + 1):
             _validate_public_https_url(current)

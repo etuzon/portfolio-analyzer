@@ -164,6 +164,7 @@ const DASHBOARD_WIDGETS = [
   { id: "snapshot", title: "Portfolio snapshot", view: "expanded", size: "wide", area: "investments" },
 ];
 
+// Existing browser preference keys remain stable across the product rename.
 const DASHBOARD_STORAGE_KEY = "portfolioAnalyzer.dashboard";
 const DASHBOARD_ACCOUNT_STORAGE_KEY = "portfolioAnalyzer.dashboard.accountTrend";
 const DASHBOARD_LONG_TERM_STORAGE_KEY = "portfolioAnalyzer.dashboard.longTerm";
@@ -173,7 +174,7 @@ const PENSION_SIMULATION_STORAGE_KEY = "portfolioAnalyzer.pensionSimulation";
 const MACRO_SCENARIO_STORAGE_KEY = "portfolioAnalyzer.macroScenarios";
 const VESTING_ALERT_SETTINGS_STORAGE_KEY = "portfolioAnalyzer.vestingAlerts";
 const ALARM_DISMISSALS_STORAGE_KEY = "portfolioAnalyzer.alarmDismissals";
-const LOG_PREFIX = "[Portfolio Analyzer]";
+const LOG_PREFIX = "[Accounts Manager]";
 const SENSITIVE_LOG_KEY = /(password|passwd|secret|token|api[_-]?key|authorization|credential|connection|string)/i;
 const PENSION_INSURANCE_TRACKS = {
   comprehensive: { label: "Comprehensive", disability: 75, spouse: 60, children: 40 },
@@ -214,8 +215,8 @@ const SUPPORTED_MANAGEMENT_CURRENCIES = ["ILS", "USD", "EUR"];
 const HEBREW_CURRENCY_NAMES = { ILS: "שקל חדש", USD: "דולר אמריקאי", EUR: "אירו" };
 const TRANSLATIONS = {
   en: {
-    appName: "Portfolio analyzer",
-    brand: "Portfolio",
+    appName: "Accounts Manager",
+    brand: "Accounts Manager",
     overview: "Home",
     loadingPortfolio: "Loading portfolio",
     readingCachedAnalytics: "Reading cached analytics",
@@ -276,8 +277,8 @@ const TRANSLATIONS = {
     backupSchedule: "Backup schedule",
   },
   he: {
-    appName: "מנהל תיק השקעות",
-    brand: "תיק השקעות",
+    appName: "ניהול חשבונות",
+    brand: "ניהול חשבונות",
     overview: "ראשי",
     loadingPortfolio: "טוען תיק",
     readingCachedAnalytics: "קורא נתוני ניתוח שמורים",
@@ -2458,6 +2459,7 @@ function applyLanguage() {
   document.documentElement.lang = state.language === "he" ? "he" : "en";
   document.documentElement.dir = state.language === "he" ? "rtl" : "ltr";
   document.title = t("appName");
+  if(typeof renderAppVersion === "function")renderAppVersion();
   const topTitle = $("dashboardTitle");
   if (topTitle) topTitle.textContent = t("appName");
   const marketEyebrow = document.querySelector(".ticker-panel .eyebrow");
@@ -13363,7 +13365,7 @@ function renderBanner(items) {
     return `<div class="ticker-card" data-banner-key="${esc(bannerItemIdentity(item))}" tabindex="0" title="${esc(detail)}" aria-label="${esc(detail)}" aria-busy="${loading}">
       ${bannerIconHtml(item)}
       <div class="ticker-body">
-        <span class="ticker-label">${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label)}</span>
+        <span class="ticker-label" dir="auto">${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label)}</span>
         <strong>${symbol ? `<small class="ticker-symbol">${esc(symbol)}</small>` : ""}${hasValue ? fmt(item.value, item.type === "fx" ? 4 : 2) : "—"}</strong>
         ${change}
         ${meta}
@@ -14988,10 +14990,28 @@ async function saveBackupSettings() {
   await loadCacheStatus();
 }
 
+function renderAppVersion() {
+  const node=$("appVersion");
+  if(!node)return;
+  const version=String(state.appVersion || "");
+  node.textContent=version;node.hidden=!version;
+  node.title=t("Application version");
+  node.setAttribute("aria-label",`${t("Version")}: ${version}`);
+}
+
+async function loadAppVersion() {
+  const health=await api("/api/health");
+  if(typeof health.version === "string" && /^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$/.test(health.version)) {
+    state.appVersion=health.version;
+    renderAppVersion();
+  }
+}
+
 async function loadAbout() {
   const about = await api("/api/about");
-  const name = about.name || "Portfolio Analyzer";
+  const name = about.name || "Accounts Manager";
   const version = about.version || "";
+  if(version){state.appVersion=version;renderAppVersion();}
   $("aboutContent").innerHTML = `
     <section class="about-product" aria-labelledby="aboutProductName">
       <span class="about-product-mark" aria-hidden="true"></span>
@@ -16678,6 +16698,7 @@ async function startAuthenticatedApp() {
 async function initializeApp() {
   loadClientStateFromStorage();
   revealInitializedApp();
+  loadAppVersion().catch(() => {});
   try {
     if (await restoreAuthSession()) await startAuthenticatedApp();
   } catch (error) {

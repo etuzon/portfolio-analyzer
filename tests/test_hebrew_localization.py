@@ -301,7 +301,7 @@ def test_initial_page_stays_blank_and_white_until_localization_is_ready():
 def test_localization_runtime_handles_dynamic_text_and_attributes():
     i18n = (ROOT / "web/i18n.js").read_text()
 
-    assert '"Portfolio Analyzer": "מנהל תיק השקעות"' in i18n
+    assert '"Accounts Manager": "ניהול חשבונות"' in i18n
     assert '"Employee Stock Options": "אופציות לעובדים"' in i18n
     assert '"placeholder", "aria-label", "title", "alt"' in i18n
     assert "new MutationObserver" in i18n

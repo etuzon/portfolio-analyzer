@@ -1,6 +1,6 @@
 ---
 name: trade-simulation
-description: Build or review portfolio-analyzer buy, sell, and short what-if baskets across securities and accounts, including projected cash, exposure, account value, and risk. Use for simulation changes rather than recording actual trades or broker execution.
+description: Build or review accounts-manager buy, sell, and short what-if baskets across securities and accounts, including projected cash, exposure, account value, and risk. Use for simulation changes rather than recording actual trades or broker execution.
 ---
 
 # Trade Simulation

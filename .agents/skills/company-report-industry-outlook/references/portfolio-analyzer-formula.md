@@ -1,10 +1,10 @@
-# Portfolio Analyzer: active formula
+# Accounts Manager: active formula
 
 The implemented model is `report-outlook-v5`. Its maintained formula, financial
 input rules, missing-data behavior, frozen evaluation contract, validation gate
 and regression entry points are in the repository skill:
 
-[Company outlook model](/etuzon/projects/ai/portfolio-analyzer/.agents/skills/company-outlook-model/SKILL.md)
+[Company outlook model](/etuzon/projects/ai/accounts-manager/.agents/skills/company-outlook-model/SKILL.md)
 
 Read that source before a recheck or model change and keep it aligned with code.
 It is versioned with the implementation. Industry and related-company reports

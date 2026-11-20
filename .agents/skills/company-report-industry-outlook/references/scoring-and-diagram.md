@@ -1,6 +1,6 @@
 # Scoring And Mermaid Diagram Rules
 
-For the portfolio-analyzer application, use [the implemented formula and review
+For the accounts-manager application, use [the implemented formula and review
 guide](portfolio-analyzer-formula.md) to audit current behavior. The weights and
 bands below are general design recommendations; they are not a claim that every
 part is implemented in the active application model.

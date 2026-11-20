@@ -275,7 +275,7 @@ def build_portfolio_report_pdf(
         topMargin=15 * mm,
         bottomMargin=15 * mm,
         title=_tr("Portfolio report", language),
-        author="Portfolio Analyzer",
+        author="Accounts Manager",
     )
     story: list[Any] = [
         _paragraph(_tr("Portfolio report", language), styles["title"]),

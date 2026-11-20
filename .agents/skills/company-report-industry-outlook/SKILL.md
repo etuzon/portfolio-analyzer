@@ -38,7 +38,7 @@ Always combine narrative with numbers from company reports. Do not make an outlo
    - Record missing metrics explicitly instead of inventing them.
 6. Score the target, peers, industry, and related-industry effect.
    - Read [scoring-and-diagram.md](references/scoring-and-diagram.md) before implementing or producing the scoring model.
-   - For the portfolio-analyzer app, first read [the implemented formula and review guide](references/portfolio-analyzer-formula.md). It records the active model version, exact equations and limits, missing-data behavior, known defects, and recheck sequence. Keep it aligned with code whenever a formula or evaluation rule changes; distinguish implemented behavior from proposed improvements.
+   - For the accounts-manager app, first read [the implemented formula and review guide](references/portfolio-analyzer-formula.md). It records the active model version, exact equations and limits, missing-data behavior, known defects, and recheck sequence. Keep it aligned with code whenever a formula or evaluation rule changes; distinguish implemented behavior from proposed improvements.
 7. Save prediction history when building an app feature.
    - Store the score, direction, thesis, source reports, baseline financial numbers, horizon date, and later actual results.
    - Compare predictions against future reports to measure model accuracy.

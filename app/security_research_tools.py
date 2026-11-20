@@ -150,7 +150,7 @@ def _direct_document(url: str, *, compatible: bool = False) -> dict[str, Any]:
         target = parsed.path or "/"
         if parsed.query:
             target += "?" + parsed.query
-        headers = {"User-Agent": "PortfolioAnalyzerPriceResearch/1.0", "Accept": "text/html,text/plain,application/json"}
+        headers = {"User-Agent": "AccountsManagerPriceResearch/1.0", "Accept": "text/html,text/plain,application/json"}
         if compatible:
             headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
                             "Accept-Language": "en-US,en;q=0.9"})

@@ -17,8 +17,11 @@ def test_commit_and_deploy_script_has_safe_release_gates() -> None:
     assert "./.venv/bin/python -m pytest" in script
     assert 'git add -- "${files[@]}"' in script
     assert 'git commit -m "$message" -- "${files[@]}"' in script
-    assert "docker compose up --build -d" in script
-    assert "https://localhost:6443/api/health" in script
+    deployment = (ROOT / "scripts/deploy-accounts-manager.py").read_text()
+    assert 'scripts/deploy-accounts-manager.py "${files[@]}"' in script
+    assert '["up", "--build", "-d", NAME]' in deployment
+    assert "https://localhost:6443/api/health" in deployment
+    assert "scripts/verify-deployment.py" in deployment
     assert script.index("./scripts/start-codex-bridge.sh --restart") < script.index('git commit -m "$message"')
 
 
@@ -43,6 +46,6 @@ def test_release_file_gate_accepts_git_symlinks_but_not_directories_or_parent_pa
 
 def test_compose_passes_optional_security_research_credentials_to_application():
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
-    environment = compose["services"]["portfolio-analyzer"]["environment"]
+    environment = compose["services"]["accounts-manager"]["environment"]
     for key in ("BRAVE_SEARCH_API_KEY", "FINNHUB_API_KEY", "EODHD_API_KEY"):
         assert environment[key] == "${" + key + ":-}"

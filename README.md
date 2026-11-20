@@ -1,4 +1,4 @@
-# Portfolio Analyzer
+# Accounts Manager
 
 Dockerized HTTPS dashboard for analyzing a local portfolio database with fundamentals, dividends, price ranges, support/resistance, moving averages, volumes, screeners, FX display, and daily alerts. An external portfolio system can be used as an optional import source; after import, the app reads and analyzes its own local data.
 
@@ -12,6 +12,17 @@ docker compose up --build
 Open `https://localhost:6443`. The container generates a local self-signed certificate if `./certs/server.crt` and `./certs/server.key` do not exist.
 
 Keep `config.yaml` private because it may include external provider credentials or optional import credentials.
+
+Compose uses `accounts-manager` as the project, service and container name. Existing installations under the former name migrate during the normal commit-and-deploy workflow. The deployment helper builds first, reuses the existing data/configuration/certificate/socket binds and runtime settings, then checks health, version and released files before removing the old container. If handover fails, it restarts the retained old container. No data volumes are removed.
+
+A read-only preflight is available without starting or stopping services:
+
+```bash
+./.venv/bin/python scripts/deploy-accounts-manager.py --check
+```
+
+Run the established `scripts/commit-and-deploy.sh` workflow for an existing installation instead of starting a second service on port 6443. The helper can also be invoked directly with `./.venv/bin/python scripts/deploy-accounts-manager.py`; normal release commits still use the release script.
+
 
 ## Codex startup backlog
 
@@ -48,7 +59,7 @@ Use **Dismiss** on an active signal to hide the same stock and signal type acros
 If an Admin forgets their password, set a temporary replacement from an interactive shell inside the running container:
 
 ```bash
-docker compose exec portfolio-analyzer python -m app.admin_cli reset-password --username admin
+docker compose exec accounts-manager python -m app.admin_cli reset-password --username admin
 ```
 
 The command prompts for the password without putting it in shell history or process arguments. It only resets an existing Admin user, revokes that user's active sessions, and requires another password change at the next dashboard sign-in.
@@ -56,7 +67,7 @@ The command prompts for the password without putting it in shell history or proc
 If the service is stopped, run the same recovery command in a temporary container:
 
 ```bash
-docker compose run --rm portfolio-analyzer python -m app.admin_cli reset-password --username admin
+docker compose run --rm accounts-manager python -m app.admin_cli reset-password --username admin
 ```
 
 ## REST API and MCP Access

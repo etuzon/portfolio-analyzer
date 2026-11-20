@@ -56,7 +56,7 @@ Keep an existing chart when it answers the question accurately. A new library or
 
 ## Render for the Actual Workload
 
-- Inspect and reuse existing chart helpers and libraries first. In portfolio-analyzer, many charts use inline SVG in `web/app.js`; the heatmap also uses DOM layout in `web/heatmap-ui.js`. Inspect the affected renderer rather than assuming D3, React, Canvas, or a bundler.
+- Inspect and reuse existing chart helpers and libraries first. In accounts-manager, many charts use inline SVG in `web/app.js`; the heatmap also uses DOM layout in `web/heatmap-ui.js`. Inspect the affected renderer rather than assuming D3, React, Canvas, or a bundler.
 - Measure first render, interaction latency, update cost, and memory at representative and expected peak volumes on relevant devices. Set budgets for the user task. Element counts and a 60 fps goal are heuristics, not universal renderer limits or unmeasured promises.
 - Reduce unnecessary redraws and indistinguishable marks before adding rendering technology. Consider aggregation, viewport filtering, or appropriate downsampling, preserving the chart contract and exact-value access.
 - Choose SVG/DOM, Canvas, or WebGL from measured constraints, interaction requirements, accessibility, and maintenance cost. Canvas/WebGL need explicit hit testing and accessible alternatives; switching renderers alone does not establish a fix.

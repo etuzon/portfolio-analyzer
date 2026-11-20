@@ -43,6 +43,6 @@ metric, and inclusion/exclusion rules before measuring success.
   target or tune until an arbitrary pass percentage appears.
 
 Return protocol, lineage, frozen configuration, subgroup/horizon results,
-uncertainty, exclusions, and precise claim boundaries. For portfolio-analyzer use
+uncertainty, exclusions, and precise claim boundaries. For accounts-manager use
 its versioned outcome contract and validation gate; do not claim stock-return
 prediction from a model tested only on future accounting comparisons.

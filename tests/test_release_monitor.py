@@ -75,4 +75,4 @@ def test_served_asset_mismatch_fails_release_check(monkeypatch, matches):
     else:
         with pytest.raises(ValueError, match='Served asset differs'):
             module.verify(['web/app.js'])
-    assert commands[0][:5] == ['docker', 'compose', 'exec', '-T', 'portfolio-analyzer']
+    assert commands[0][:5] == ['docker', 'compose', 'exec', '-T', 'accounts-manager']

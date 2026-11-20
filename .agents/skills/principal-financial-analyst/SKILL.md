@@ -57,7 +57,7 @@ for the analyst, not a requirement to launch one agent per topic.
 | App buy/sell/short what-if rules | [trade-simulation](../trade-simulation/SKILL.md) |
 
 For world events, use the repository's `.agents/skills/world-event-impact/SKILL.md`
-when available. For portfolio-analyzer score/report/evaluation changes, read
+when available. For accounts-manager score/report/evaluation changes, read
 `.agents/skills/company-outlook-model/SKILL.md`; for portfolio risk or borrowing,
 read `.agents/skills/trade-simulation/references/portfolio-risk.md`. Repository
 models govern implemented behavior over general research templates. Version

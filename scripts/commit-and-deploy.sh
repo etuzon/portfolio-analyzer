@@ -70,7 +70,7 @@ git diff --check -- "${files[@]}"
 bash -n "$0"
 
 echo "Running tests..."
-release_test_data_dir=$(mktemp -d "${TMPDIR:-/tmp}/portfolio-release-tests.XXXXXX")
+release_test_data_dir=$(mktemp -d "${TMPDIR:-/tmp}/accounts-manager-release-tests.XXXXXX")
 trap 'rm -rf -- "$release_test_data_dir"' EXIT
 DATA_DIR="$release_test_data_dir" CONFIG_PATH="$repo_dir/config.example.yaml" ./.venv/bin/python -m pytest
 
@@ -88,26 +88,8 @@ fi
 git commit -m "$message" -- "${files[@]}"
 
 echo "Building and deploying Docker Compose services..."
-docker compose up --build -d
-
-health_url=https://localhost:6443/api/health
-health_response=""
-for attempt in {1..30}; do
-  if health_response=$(curl --insecure --fail --silent --show-error "$health_url" 2>/dev/null); then
-    if [[ "$health_response" == *'"status":"ok"'* ]]; then
-      break
-    fi
-  fi
-  if (( attempt == 30 )); then
-    echo "Deployment health check failed: $health_url" >&2
-    docker compose ps
-    exit 1
-  fi
-  sleep 1
-done
-
-docker compose ps
-echo "Verifying deployed task files..."
-./.venv/bin/python scripts/verify-deployment.py "${files[@]}"
+# The helper runs docker compose up --build -d, health/version/source checks,
+# and a reversible one-time handover from the legacy deployment name.
+./.venv/bin/python scripts/deploy-accounts-manager.py "${files[@]}"
+docker compose --project-name accounts-manager ps
 echo "Committed $(git rev-parse --short HEAD) and deployed successfully."
-echo "Health: $health_response"
