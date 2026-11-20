@@ -95,8 +95,8 @@ const risk={provisional_assumptions:[
 for(const language of ['en','he']) {
  state.language=language;
  const lines=stressRiskProxyAssumptionLines(risk).join('\\n');
- assert.ok(lines.includes(optionLabel('Issuer domicile used as a country-exposure proxy')));
- assert.ok(lines.includes(optionLabel('Generic country scenario assumption')));
+ assert.ok(lines.includes(optionLabel("Actual country exposure is unknown; the estimate uses the issuer's registration country.")));
+ assert.ok(lines.includes(optionLabel("Country-specific evidence is missing; a general crisis scenario is used.")));
  assert.ok(!lines.includes('issuer_domicile_proxy')&&!lines.includes('generic_country_proxy'));
  if(language==='he')assert.ok(!lines.includes('Issuer domicile')&&!lines.includes('Generic country'));
 }

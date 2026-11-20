@@ -146,20 +146,20 @@ function stressRiskScenarioLabel(code) {
 function stressRiskGapText(code) {
   const labels = {
     valuation: "A holding valuation or quantity is missing.",
-    valuation_stale: "The saved valuation needs a current observation.",
-    cash: "An account's signed cash balance is missing.",
+    valuation_stale: "The saved value is out of date. Update the price before using it for a current assessment.",
+    cash: "An account's cash balance is missing.",
     cash_currency_breakdown: "The currencies of account cash and borrowing are missing.",
     fx: "A required conversion or economic currency exposure is missing.",
     asset_class: "The asset class is missing.",
     unsupported_instrument: "This instrument needs a supported pricing model.",
     issuer_identity: "The legal issuer has not been established.",
     country: "The issuer or underlying country exposure is missing.",
-    country_exposure: "The underlying economic country allocation is incomplete.",
-    country_currency: "The relevant country crisis currency is missing.",
+    country_exposure: "There is not enough information about which countries the investments are exposed to.",
+    country_currency: "The currency to use in the country-crisis scenario is missing.",
     sovereign_currency_basis: "The sovereign debt's local- or foreign-currency rating basis is missing.",
-    country_rating: "An eligible sovereign rating is missing.",
-    credit_rating: "An eligible issue or issuer credit rating is missing.",
-    rating_stale: "The applicable rating evidence needs a current check.",
+    country_rating: "A country credit rating that meets the source, date and currency requirements is missing.",
+    credit_rating: "A suitable credit rating for this security or its issuer is missing.",
+    rating_stale: "The saved credit rating needs to be checked again to confirm it is still current.",
     rating_unverified: "The rating is a manual assumption, without verified evidence.",
     bond_kind: "Choose corporate or direct sovereign debt.",
     bond_terms: "Confirm the bond's supported payment and redemption terms.",
@@ -179,21 +179,21 @@ function stressRiskGapText(code) {
 function stressRiskProxyAssumptionLines(risk) {
   const names = {
     money_market_proxy:"Money-market fund proxy", money_market:"Money-market fund proxy",
-    bond_duration_proxy:"Bond sensitivity estimate", unrated_credit_proxy:"Credit risk estimated without inventing an agency rating",
+    bond_duration_proxy:"Bond sensitivity estimate", unrated_credit_proxy:"Credit risk uses assumptions; no agency rating is assigned",
     bond_duration_maturity_bound:"Sensitivity proxy capped by verified remaining maturity",
     credit_tightening_omitted:"Credit-tightening gains omitted because the current spread is missing",
     bond_fund_proxy:"Bond-fund category proxy", equity_fund_proxy:"Equity-fund category proxy", sector_fund_proxy:"Sector-fund category proxy",
-    country_stress_proxy:"Country stress proxy", country_sensitivity_proxy:"Country spread sensitivity proxy",
+    country_stress_proxy:"Country-crisis impact is estimated", country_sensitivity_proxy:"The bond's sensitivity to a country crisis is assumed",
     security_key_issuer_proxy:"Security identity used as a concentration proxy",
     government_bond_proxy:"Government-bond rate and credit proxy", sovereign_bond_proxy:"Government-bond rate and credit proxy",
     corporate_bond_proxy:"Corporate-bond rate and credit proxy", bond_proxy:"Bond rate and credit proxy",
     equity_proxy:"Equity market proxy", fund_proxy:"Fund asset-allocation proxy",
     unknown_asset_proxy:"Exposure or payoff model unavailable", recovery_model_required:"Recovery and payoff model required",
-    currency_proxy:"Currency exposure proxy",
-    quote_currency_proxy:"Trading currency used as an explicit currency proxy", economic_currency_estimate:"Declared economic currency estimate",
+    currency_proxy:"Currency exposure is estimated",
+    quote_currency_proxy:"Actual currency exposure is unknown; the estimate uses the trading currency.", economic_currency_estimate:"Currency exposure uses the supplied estimates",
     exposure_profile:"Declared exposure profile", stale_valuation:"Saved price used for an estimate",
     saved_valuation:"Saved price used for an estimate", undated_valuation:"Undated saved value used for an estimate",
-    missing_rating_proxy:"Credit risk estimated without inventing an agency rating",
+    missing_rating_proxy:"Credit risk uses assumptions; no agency rating is assigned",
     duration_proxy:"Bond sensitivity estimate", issuer_identity_proxy:"Issuer grouping estimate",
   };
   const dateText = value => {
@@ -208,8 +208,8 @@ function stressRiskProxyAssumptionLines(risk) {
     const observed = dateText(typeof assumption === "object" ? assumption?.valuation_date || assumption?.as_of || assumption?.source_date : "");
     const details = [];
     if (code === "bond_duration_maturity_bound") details.push(stressRiskText("This bound does not establish actual coupon duration."));
-    if (code === "country_stress_proxy" && assumption?.basis === "issuer_domicile_proxy") details.push(stressRiskText("Issuer domicile used as a country-exposure proxy"));
-    if (code === "country_stress_proxy" && assumption?.basis === "generic_country_proxy") details.push(stressRiskText("Generic country scenario assumption"));
+    if (code === "country_stress_proxy" && assumption?.basis === "issuer_domicile_proxy") details.push(stressRiskText("Actual country exposure is unknown; the estimate uses the issuer's registration country."));
+    if (code === "country_stress_proxy" && assumption?.basis === "generic_country_proxy") details.push(stressRiskText("Country-specific evidence is missing; a general crisis scenario is used."));
     if (typeof assumption?.loss_fraction === "number" && Number.isFinite(assumption.loss_fraction)) details.push(stressRiskText("Local adverse move: {percent}%", {percent:stressRiskNumber(Math.abs(assumption.loss_fraction)*100)}));
     if (typeof assumption?.duration_years === "number" && Number.isFinite(assumption.duration_years)) details.push(stressRiskText("Duration assumption: {years} years", {years:stressRiskNumber(assumption.duration_years)}));
     if (typeof assumption?.spread_bps === "number" && Number.isFinite(assumption.spread_bps)) details.push(stressRiskText("Spread widening assumption: {bps} basis points", {bps:stressRiskNumber(assumption.spread_bps,0)}));
@@ -217,7 +217,7 @@ function stressRiskProxyAssumptionLines(risk) {
     if (maturity) details.push(`${stressRiskText("Maturity date")}: ${maturity}`);
     const referenceRetrieved = dateText(assumption?.reference_retrieved_at);
     if (referenceRetrieved) details.push(`${stressRiskText("Reference retrieval date")}: ${referenceRetrieved}`);
-    if (assumption?.currency) details.push(stressRiskText("Currency proxy: {currency}", {currency:typeof currencyDisplayLabel === "function" ? currencyDisplayLabel(assumption.currency) : assumption.currency}));
+    if (assumption?.currency) details.push(stressRiskText("Currency assumed for this estimate: {currency}", {currency:typeof currencyDisplayLabel === "function" ? currencyDisplayLabel(assumption.currency) : assumption.currency}));
     const currencyExposures = assumption?.currency_exposures;
     if (currencyExposures && !Array.isArray(currencyExposures) && typeof currencyExposures === "object") {
       const allocations = Object.entries(currencyExposures).filter(([currency, fraction]) => /^[A-Z]{3}$/.test(currency)
@@ -391,7 +391,7 @@ function stressRiskGapsHtml(risk) {
     const gapKey = JSON.stringify([String(gap?.code || gap), symbol, key]);
     return `<li data-risk-gap-key="${escape(gapKey)}"><div>${symbol ? `<bdi dir="ltr">${escape(symbol)}</bdi> · ` : ""}${escape(stressRiskGapText(gap?.code || gap))}</div>${action}</li>`;
   });
-  return `<details class="stress-risk-gaps"><summary>${escape(stressRiskText("Missing risk inputs"))}</summary><p>${escape(stressRiskText("Complete the missing evidence, then reload risk inputs. A partial calculation is not a complete portfolio score."))}</p><ul class="stress-risk-gap-list" tabindex="0" aria-label="${escape(stressRiskText("Missing risk inputs"))}">${entries.join("")}</ul><div class="risk-retrieval-actions"><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="run">${escape(stressRiskText("Find missing risk data"))}</button><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="schedule">${escape(stressRiskText("Schedule risk data updates"))}</button></div></details>`;
+  return `<details class="stress-risk-gaps"><summary>${escape(stressRiskText("Missing risk inputs"))}</summary><p>${escape(stressRiskText("Add the missing information, then reload risk inputs. Results for known holdings do not describe the risk of the whole portfolio."))}</p><ul class="stress-risk-gap-list" tabindex="0" aria-label="${escape(stressRiskText("Missing risk inputs"))}">${entries.join("")}</ul><div class="risk-retrieval-actions"><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="run">${escape(stressRiskText("Find missing risk data"))}</button><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="schedule">${escape(stressRiskText("Schedule risk data updates"))}</button></div></details>`;
 }
 
 (() => {
