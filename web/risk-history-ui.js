@@ -25,7 +25,7 @@ function riskHistoryRiskRecord(risk) {
   return result;
 }
 function riskHistoryCalculate(context) {
-  const fields=["baseCurrency","fxRates","coreFxRates","bannerFxRates","localAccounts","localTransactions","language","riskAsOf","riskRevision","localFunds"];
+  const fields=["baseCurrency","fxRates","coreFxRates","bannerFxRates","localAccounts","localTransactions","language","riskAsOf","riskRevision","localFunds","financialFunding","financialFxHistory","financialSelection","financialRevision","financialSourceIssues","financialSourceAccounts"];
   const previous=Object.fromEntries(fields.map(key=>[key,state[key]]));
   try {
     state.baseCurrency=context.base_currency;
@@ -33,11 +33,23 @@ function riskHistoryCalculate(context) {
     state.localTransactions=context.transactions;
     state.riskAsOf=context.observed_at;
     state.riskRevision=context.fingerprint;
+    state.financialFunding=context.financial_funding || {};
+    state.financialFxHistory=context.financial_fx_history || {};
+    state.financialSelection=context.financial_selection;
+    state.financialRevision=context.financial_revision || context.fingerprint || "";
+    state.financialSourceIssues=context.source_issues || [];
+    state.financialSourceAccounts=context.source_issue_accounts || [];
     state.localFunds=context.unmodeled_funds || [];
     state.language="en"; // Freeze stable driver text; presentation translates at read time.
     state.bannerFxRates={};
     setCoreFxRates(context.fx);
-    return portfolioRiskSnapshot(portfolioItems(context.items));
+    const snapshot=portfolioRiskSnapshot(portfolioItems(context.items));
+    // Frozen contexts predating dimensional assessments retain their v4 method.
+    if(!context.financial_model && !(context.items || []).some(item=>item.financial_risk)) {
+      delete snapshot.total.assessment;
+      for(const entry of snapshot.accounts)delete entry.risk.assessment;
+    }
+    return snapshot;
   } finally { for (const field of fields) state[field]=previous[field]; }
 }
 async function recordRiskHistory() {

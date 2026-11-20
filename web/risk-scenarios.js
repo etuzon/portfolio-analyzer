@@ -1,15 +1,17 @@
 /* Independent, read-only sale alternatives using the injected dashboard model. */
 (function (root, factory) {
-  const api = factory(typeof module === "object" && module.exports ? require("./trade-planner.js") : root.PortfolioTradePlanner);
+  const api = factory(typeof module === "object" && module.exports ? require("./trade-planner.js") : root.PortfolioTradePlanner,
+    typeof module === "object" && module.exports ? require("./trade-simulator.js") : root.PortfolioTradeSimulator);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.PortfolioRiskScenarios = api;
-})(typeof globalThis === "object" ? globalThis : this, function (planner) {
+})(typeof globalThis === "object" ? globalThis : this, function (planner, simulator) {
   "use strict";
   const clone = value => JSON.parse(JSON.stringify(value));
   const upper = value => String(value || "").trim().toUpperCase();
   const number = value => typeof value === "number" && Number.isFinite(value) ? value : null;
   const fail = code => { throw new Error(code); };
-  const riskValue = risk => planner.stressLossPercent(risk);
+  const riskValue = risk => risk?.assessment ? risk.assessment.severe?.status === "ok"
+    && number(risk.assessment.severe.loss_pct) !== null ? risk.assessment.severe.loss_pct : null : planner.stressLossPercent(risk);
   const sign = { BUY:-1, SELL:1, SHORT:1, DIVIDEND:1, INTEREST:1, FEE:-1, CASH_IN:1, CASH_OUT:-1 };
   const securityActions = new Set(["ADD", "REMOVE", "BUY", "SELL", "SHORT"]);
   function rateToBase(context, currency) {
@@ -55,7 +57,7 @@
       if (!accounts.has(String(h.account_id)) || !h.asset_class || !h.currency
           || ["RSU", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(upper(h.asset_class))) fail("context_unavailable");
       if (number(h.quantity) === null || number(h.market_value) === null
-          || (h.quantity !== 0 && h.market_value === 0)) fail("valuation_unavailable");
+          || (h.quantity !== 0 && h.market_value === 0 && item.financial_risk?.contract?.kind !== "future")) fail("valuation_unavailable");
       if (h.market_value !== 0 && !rateToBase(context, h.currency)) fail("missing_fx");
     }
   }
@@ -64,18 +66,22 @@
     const account = context.accounts.find(row => String(row.id) === String(h.account_id));
     if (upper(account.type) !== "INVESTMENT" || (options.accountId && String(account.id) !== String(options.accountId))) return null;
     if (h.quantity <= 0 || h.market_value <= 0) fail("long_positions_only");
-    const derivative = options.derivative ? options.derivative(item) : ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(upper(h.asset_sub_class)) || /(?:2X|3X|LEVERAGED)/.test(upper(h.symbol));
-    if (derivative || !["EQUITY", "ETF", "BOND", "BONDS", "MUTUALFUND"].includes(upper(h.asset_class))) fail("unsupported_instrument");
+    const terms = simulator?.contractTerms(item, Date.parse(context.observed_at));
+    const derivative = options.derivative ? options.derivative(item) : [h.asset_class,h.asset_sub_class]
+      .some(value=>["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(upper(value)));
+    const paidOption = terms?.kind === "option" && terms.premium_fully_paid === true && Number.isInteger(h.quantity);
+    if (derivative && !paidOption || !paidOption && !["EQUITY", "ETF", "BOND", "BONDS", "MUTUALFUND"].includes(upper(h.asset_class))) fail("unsupported_instrument");
     const quote = planner.quote(item, Date.parse(context.observed_at));
     if (!quote) fail("price_unavailable");
-    if (Math.abs(h.quantity * quote.price - h.market_value) > Math.max(1e-6, Math.abs(h.market_value) * 1e-6)) fail("valuation_mismatch");
+    const unitPrice = quote.price * (paidOption ? terms.markFactor : 1);
+    if (Math.abs(h.quantity * unitPrice - h.market_value) > Math.max(1e-6, Math.abs(h.market_value) * 1e-6)) fail("valuation_mismatch");
     const converted = h.currency !== account.currency;
     if (converted && !options.convertProceeds) fail("conversion_required");
     const holdingRate = rateToBase(context, h.currency), accountRate = rateToBase(context, account.currency);
     if (!holdingRate || !accountRate) fail("missing_fx");
     return { id:String(index), index, accountId:String(account.id), accountLabel:account.account_id || String(account.id),
       symbol:h.symbol, label:item.label || h.symbol, currency:h.currency, accountCurrency:account.currency,
-      heldQuantity:h.quantity, unitPrice:quote.price, maxAmount:h.quantity * quote.price, quoteDate:quote.date,
+      heldQuantity:h.quantity, unitPrice, maxAmount:h.quantity * unitPrice, quoteDate:quote.date, contractCount:paidOption,
       stale:(Date.parse(context.observed_at) - Date.parse(`${quote.date}T00:00:00Z`)) / 86400000 > planner.POLICY.maxPriceAgeDays,
       converted, conversionRate:holdingRate / accountRate, cashBefore:cashFor(context, account) };
   }
@@ -110,6 +116,7 @@
     const projected = clone(context);
     const item = projected.items[row.index];
     const quantity = amount === row.maxAmount ? row.heldQuantity : amount / row.unitPrice;
+    if (row.contractCount && Math.abs(quantity - Math.round(quantity)) > 1e-8) fail("invalid_contract_quantity");
     const remaining = row.heldQuantity - quantity;
     if (remaining === 0) projected.items.splice(row.index, 1);
     else {
@@ -153,7 +160,9 @@
         const key = [row.accountId, upper(row.symbol), upper(h.stock_market), row.currency, upper(h.asset_class)].join("|");
         if (seen.has(key)) continue;
         seen.add(key);
-        const choices = [.1, .25, .5].map(fraction => project(context, row, row.maxAmount * fraction, config)).filter(choice => choice.improves);
+        const amounts = row.contractCount ? [...new Set([.1, .25, .5].map(fraction=>Math.max(1,Math.floor(row.heldQuantity*fraction))*row.unitPrice))]
+          : [.1, .25, .5].map(fraction=>row.maxAmount*fraction);
+        const choices = amounts.map(amount => project(context, row, amount, config)).filter(choice => choice.improves);
         choices.sort((a, b) => (riskValue(a.totalAfter) - riskValue(b.totalAfter)) || (riskValue(a.accountAfter) - riskValue(b.accountAfter)) || (a.amount - b.amount));
         if (choices.length) scenarios.push(choices[0]);
       } catch (error) { excluded.push({ symbol:h.symbol, accountId:String(h.account_id), code:error.message }); }

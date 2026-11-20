@@ -63,13 +63,25 @@ function holdingsCreditRatingToneLabel(record) {
   return t({upgrade:"Agency rating upgraded",downgrade:"Agency rating downgraded",unchanged:"No comparable agency grade change"}[holdingsCreditRatingTone(record)]);
 }
 
+function holdingsCreditRatingForwardFields(record = {}) {
+  return [["outlook", "Outlook", false], ["watch", "Watch", true]].filter(([field, , watch]) =>
+    ["positive", "negative", "stable", "developing", ...(watch ? ["none"] : [])].includes(record[field]));
+}
+
+function holdingsCreditRatingForwardHtml(record, manual) {
+  const fields = holdingsCreditRatingForwardFields(record);
+  if (!fields.length) return "";
+  return `<span class="holding-credit-forward">${fields.map(([field, label, watch]) => `<span${watch && ["positive", "negative", "developing"].includes(record[field]) ? ' class="holding-credit-active-watch"' : ""} title="${esc(`${t(label)}: ${creditRatingsDirection(record[field], watch)}`)}">${esc(creditRatingsDirection(record[field], watch))}${!manual && record[`${field}_stale`] ? `<span class="holding-credit-stale" aria-label="${esc(t(watch ? "Stale watch" : "Stale outlook"))}" title="${esc(t(watch ? "Stale watch" : "Stale outlook"))}">!</span>` : ""}</span>`).join('<span class="holding-credit-divider" aria-hidden="true">/</span>')}</span>`;
+}
+
 function holdingsCreditRatingsContent(entry) {
   const agencies = [["moodys", "Moody’s"], ["sp", "S&P"], ["fitch", "Fitch"]];
   const rows = Array.isArray(entry.context?.ratings) ? entry.context.ratings : [];
   const pending = entry.state === "loading" && !entry.context;
   const unavailable = ["error", "not_found"].includes(entry.state) && !entry.context;
   const staleMark = (label) => `<span class="holding-credit-stale" aria-label="${esc(t(label))}" title="${esc(t(label))}">!</span>`;
-  return `<span class="holding-credit-legend">${esc(t("Outlook / Watch"))}</span>${agencies.map(([key, name]) => {
+  const legend = rows.some((record) => holdingsCreditRatingForwardFields(record).length) ? `<span class="holding-credit-legend">${esc(t("Outlook / Watch"))}</span>` : "";
+  return `${legend}${agencies.map(([key, name]) => {
     const record = rows.find((row) => row.agency === key) || { status: unavailable ? "unavailable" : "not_checked", outlook: "unknown", watch: "unknown" };
     const manual = creditRatingsIsManual(record);
     const status = pending ? t("Loading…") : holdingsCreditRatingStatus(record);
@@ -78,7 +90,7 @@ function holdingsCreditRatingsContent(entry) {
         || Array.isArray(record.observations) && record.observations.some((row) => row.agency === key && row.primary_eligible === false)) ? t("Other categories") : "";
     const extra = [manual && t("Manual"), manual && record.identity_verification === "user_entered" && t("Manual identity"), category].filter(Boolean).join(" · ");
     const tone = !pending && record.status === "rated" && record.rating ? holdingsCreditRatingTone(record) : "";
-    return `<span class="holding-credit-agency"><bdi class="holding-credit-agency-name" dir="ltr">${esc(name)}</bdi><span class="holding-credit-opinion"><span class="holding-credit-grade${tone ? ` holding-credit-grade-${tone}` : ""}"${tone ? ` data-credit-grade-tone="${tone}"` : ""}><bdi dir="auto">${esc(status)}</bdi>${record.stale ? staleMark(manual ? "Old manual entry" : "Stale evidence") : ""}</span>${pending ? "" : `<span class="holding-credit-forward"><span title="${esc(`${t("Outlook")}: ${creditRatingsDirection(record.outlook)}`)}">${esc(creditRatingsDirection(record.outlook))}${!manual && record.outlook_stale ? staleMark("Stale outlook") : ""}</span><span class="holding-credit-divider" aria-hidden="true">/</span><span${["positive", "negative", "developing"].includes(record.watch) ? ' class="holding-credit-active-watch"' : ""} title="${esc(`${t("Watch")}: ${creditRatingsDirection(record.watch, true)}`)}">${esc(creditRatingsDirection(record.watch, true))}${!manual && record.watch_stale ? staleMark("Stale watch") : ""}</span></span>`}${extra ? `<span class="holding-credit-category">${esc(extra)}</span>` : ""}</span></span>`;
+    return `<span class="holding-credit-agency"><bdi class="holding-credit-agency-name" dir="ltr">${esc(name)}</bdi><span class="holding-credit-opinion"><span class="holding-credit-grade${tone ? ` holding-credit-grade-${tone}` : ""}"${tone ? ` data-credit-grade-tone="${tone}"` : ""}><bdi dir="auto">${esc(status)}</bdi>${record.stale ? staleMark(manual ? "Old manual entry" : "Stale evidence") : ""}</span>${pending ? "" : holdingsCreditRatingForwardHtml(record, manual)}${extra ? `<span class="holding-credit-category">${esc(extra)}</span>` : ""}</span></span>`;
   }).join("")}`;
 }
 
@@ -90,7 +102,8 @@ function holdingsCreditRatingsDescription(entry, symbol) {
   for (const [key, name] of [["moodys", "Moody’s"], ["sp", "S&P Global Ratings"], ["fitch", "Fitch"]]) {
     const record = (Array.isArray(entry.context?.ratings) ? entry.context.ratings : []).find((row) => row.agency === key)
       || { status: ["error", "not_found"].includes(entry.state) ? "unavailable" : "not_checked" };
-    lines.push(`${name}: ${holdingsCreditRatingDescriptionValue(record)}${record.status === "rated" && record.rating ? ` · ${holdingsCreditRatingToneLabel(record)}` : ""} · ${t("Outlook")}: ${creditRatingsDirection(record.outlook)} · ${t("Watch")}: ${creditRatingsDirection(record.watch, true)}`);
+    const forward = holdingsCreditRatingForwardFields(record).map(([field, label, watch]) => `${t(label)}: ${creditRatingsDirection(record[field], watch)}`);
+    lines.push([`${name}: ${holdingsCreditRatingDescriptionValue(record)}${record.status === "rated" && record.rating ? ` · ${holdingsCreditRatingToneLabel(record)}` : ""}`, ...forward].join(" · "));
     const manual = creditRatingsIsManual(record);
     const reason = manual ? t("User-entered information; the app has not independently verified this rating.") : creditRatingsReason(record.reason_code, record.status);
     if (reason) lines.push(reason);

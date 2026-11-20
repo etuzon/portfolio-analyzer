@@ -1,0 +1,4483 @@
+{
+  "reviewer": "financial-method review independent of core JS implementer; backend authored by reviewer is separately subject to QA",
+  "command": "./.venv/bin/python docs/qa-future-features/financial-method-check.py",
+  "all_passed": true,
+  "cases": [
+    {
+      "name": "one_stock",
+      "purpose": "Near-total issuer loss is separate from legacy 60% stress.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ACME",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 100,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 100,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 100,
+        "severe.loss": 99,
+        "severe.loss_pct": 99
+      },
+      "actual": {
+        "net_equity": 100,
+        "severe.loss": 99,
+        "severe.loss_pct": 99
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 99,
+          "actual": 99,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 99,
+          "actual": 99,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "hundred_issuers",
+      "purpose": "Common market shock remains despite issuer diversification.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "S0",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S0|PRIVATE|ILS",
+            "issuer_id": "sec:1000",
+            "issuer_name_key": "sec:1000",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S0|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S1",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S1|PRIVATE|ILS",
+            "issuer_id": "sec:1001",
+            "issuer_name_key": "sec:1001",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S1|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S2",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S2|PRIVATE|ILS",
+            "issuer_id": "sec:1002",
+            "issuer_name_key": "sec:1002",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S2|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S3",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S3|PRIVATE|ILS",
+            "issuer_id": "sec:1003",
+            "issuer_name_key": "sec:1003",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S3|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S4",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S4|PRIVATE|ILS",
+            "issuer_id": "sec:1004",
+            "issuer_name_key": "sec:1004",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S4|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S5",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S5|PRIVATE|ILS",
+            "issuer_id": "sec:1005",
+            "issuer_name_key": "sec:1005",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S5|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S6",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S6|PRIVATE|ILS",
+            "issuer_id": "sec:1006",
+            "issuer_name_key": "sec:1006",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S6|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S7",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S7|PRIVATE|ILS",
+            "issuer_id": "sec:1007",
+            "issuer_name_key": "sec:1007",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S7|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S8",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S8|PRIVATE|ILS",
+            "issuer_id": "sec:1008",
+            "issuer_name_key": "sec:1008",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S8|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S9",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S9|PRIVATE|ILS",
+            "issuer_id": "sec:1009",
+            "issuer_name_key": "sec:1009",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S9|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S10",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S10|PRIVATE|ILS",
+            "issuer_id": "sec:1010",
+            "issuer_name_key": "sec:1010",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S10|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S11",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S11|PRIVATE|ILS",
+            "issuer_id": "sec:1011",
+            "issuer_name_key": "sec:1011",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S11|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S12",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S12|PRIVATE|ILS",
+            "issuer_id": "sec:1012",
+            "issuer_name_key": "sec:1012",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S12|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S13",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S13|PRIVATE|ILS",
+            "issuer_id": "sec:1013",
+            "issuer_name_key": "sec:1013",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S13|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S14",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S14|PRIVATE|ILS",
+            "issuer_id": "sec:1014",
+            "issuer_name_key": "sec:1014",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S14|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S15",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S15|PRIVATE|ILS",
+            "issuer_id": "sec:1015",
+            "issuer_name_key": "sec:1015",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S15|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S16",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S16|PRIVATE|ILS",
+            "issuer_id": "sec:1016",
+            "issuer_name_key": "sec:1016",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S16|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S17",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S17|PRIVATE|ILS",
+            "issuer_id": "sec:1017",
+            "issuer_name_key": "sec:1017",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S17|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S18",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S18|PRIVATE|ILS",
+            "issuer_id": "sec:1018",
+            "issuer_name_key": "sec:1018",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S18|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S19",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S19|PRIVATE|ILS",
+            "issuer_id": "sec:1019",
+            "issuer_name_key": "sec:1019",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S19|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S20",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S20|PRIVATE|ILS",
+            "issuer_id": "sec:1020",
+            "issuer_name_key": "sec:1020",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S20|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S21",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S21|PRIVATE|ILS",
+            "issuer_id": "sec:1021",
+            "issuer_name_key": "sec:1021",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S21|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S22",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S22|PRIVATE|ILS",
+            "issuer_id": "sec:1022",
+            "issuer_name_key": "sec:1022",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S22|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S23",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S23|PRIVATE|ILS",
+            "issuer_id": "sec:1023",
+            "issuer_name_key": "sec:1023",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S23|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S24",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S24|PRIVATE|ILS",
+            "issuer_id": "sec:1024",
+            "issuer_name_key": "sec:1024",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S24|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S25",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S25|PRIVATE|ILS",
+            "issuer_id": "sec:1025",
+            "issuer_name_key": "sec:1025",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S25|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S26",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S26|PRIVATE|ILS",
+            "issuer_id": "sec:1026",
+            "issuer_name_key": "sec:1026",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S26|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S27",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S27|PRIVATE|ILS",
+            "issuer_id": "sec:1027",
+            "issuer_name_key": "sec:1027",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S27|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S28",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S28|PRIVATE|ILS",
+            "issuer_id": "sec:1028",
+            "issuer_name_key": "sec:1028",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S28|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S29",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S29|PRIVATE|ILS",
+            "issuer_id": "sec:1029",
+            "issuer_name_key": "sec:1029",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S29|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S30",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S30|PRIVATE|ILS",
+            "issuer_id": "sec:1030",
+            "issuer_name_key": "sec:1030",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S30|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S31",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S31|PRIVATE|ILS",
+            "issuer_id": "sec:1031",
+            "issuer_name_key": "sec:1031",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S31|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S32",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S32|PRIVATE|ILS",
+            "issuer_id": "sec:1032",
+            "issuer_name_key": "sec:1032",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S32|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S33",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S33|PRIVATE|ILS",
+            "issuer_id": "sec:1033",
+            "issuer_name_key": "sec:1033",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S33|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S34",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S34|PRIVATE|ILS",
+            "issuer_id": "sec:1034",
+            "issuer_name_key": "sec:1034",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S34|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S35",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S35|PRIVATE|ILS",
+            "issuer_id": "sec:1035",
+            "issuer_name_key": "sec:1035",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S35|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S36",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S36|PRIVATE|ILS",
+            "issuer_id": "sec:1036",
+            "issuer_name_key": "sec:1036",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S36|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S37",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S37|PRIVATE|ILS",
+            "issuer_id": "sec:1037",
+            "issuer_name_key": "sec:1037",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S37|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S38",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S38|PRIVATE|ILS",
+            "issuer_id": "sec:1038",
+            "issuer_name_key": "sec:1038",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S38|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S39",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S39|PRIVATE|ILS",
+            "issuer_id": "sec:1039",
+            "issuer_name_key": "sec:1039",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S39|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S40",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S40|PRIVATE|ILS",
+            "issuer_id": "sec:1040",
+            "issuer_name_key": "sec:1040",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S40|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S41",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S41|PRIVATE|ILS",
+            "issuer_id": "sec:1041",
+            "issuer_name_key": "sec:1041",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S41|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S42",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S42|PRIVATE|ILS",
+            "issuer_id": "sec:1042",
+            "issuer_name_key": "sec:1042",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S42|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S43",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S43|PRIVATE|ILS",
+            "issuer_id": "sec:1043",
+            "issuer_name_key": "sec:1043",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S43|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S44",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S44|PRIVATE|ILS",
+            "issuer_id": "sec:1044",
+            "issuer_name_key": "sec:1044",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S44|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S45",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S45|PRIVATE|ILS",
+            "issuer_id": "sec:1045",
+            "issuer_name_key": "sec:1045",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S45|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S46",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S46|PRIVATE|ILS",
+            "issuer_id": "sec:1046",
+            "issuer_name_key": "sec:1046",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S46|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S47",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S47|PRIVATE|ILS",
+            "issuer_id": "sec:1047",
+            "issuer_name_key": "sec:1047",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S47|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S48",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S48|PRIVATE|ILS",
+            "issuer_id": "sec:1048",
+            "issuer_name_key": "sec:1048",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S48|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S49",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S49|PRIVATE|ILS",
+            "issuer_id": "sec:1049",
+            "issuer_name_key": "sec:1049",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S49|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S50",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S50|PRIVATE|ILS",
+            "issuer_id": "sec:1050",
+            "issuer_name_key": "sec:1050",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S50|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S51",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S51|PRIVATE|ILS",
+            "issuer_id": "sec:1051",
+            "issuer_name_key": "sec:1051",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S51|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S52",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S52|PRIVATE|ILS",
+            "issuer_id": "sec:1052",
+            "issuer_name_key": "sec:1052",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S52|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S53",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S53|PRIVATE|ILS",
+            "issuer_id": "sec:1053",
+            "issuer_name_key": "sec:1053",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S53|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S54",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S54|PRIVATE|ILS",
+            "issuer_id": "sec:1054",
+            "issuer_name_key": "sec:1054",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S54|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S55",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S55|PRIVATE|ILS",
+            "issuer_id": "sec:1055",
+            "issuer_name_key": "sec:1055",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S55|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S56",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S56|PRIVATE|ILS",
+            "issuer_id": "sec:1056",
+            "issuer_name_key": "sec:1056",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S56|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S57",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S57|PRIVATE|ILS",
+            "issuer_id": "sec:1057",
+            "issuer_name_key": "sec:1057",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S57|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S58",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S58|PRIVATE|ILS",
+            "issuer_id": "sec:1058",
+            "issuer_name_key": "sec:1058",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S58|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S59",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S59|PRIVATE|ILS",
+            "issuer_id": "sec:1059",
+            "issuer_name_key": "sec:1059",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S59|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S60",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S60|PRIVATE|ILS",
+            "issuer_id": "sec:1060",
+            "issuer_name_key": "sec:1060",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S60|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S61",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S61|PRIVATE|ILS",
+            "issuer_id": "sec:1061",
+            "issuer_name_key": "sec:1061",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S61|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S62",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S62|PRIVATE|ILS",
+            "issuer_id": "sec:1062",
+            "issuer_name_key": "sec:1062",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S62|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S63",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S63|PRIVATE|ILS",
+            "issuer_id": "sec:1063",
+            "issuer_name_key": "sec:1063",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S63|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S64",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S64|PRIVATE|ILS",
+            "issuer_id": "sec:1064",
+            "issuer_name_key": "sec:1064",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S64|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S65",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S65|PRIVATE|ILS",
+            "issuer_id": "sec:1065",
+            "issuer_name_key": "sec:1065",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S65|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S66",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S66|PRIVATE|ILS",
+            "issuer_id": "sec:1066",
+            "issuer_name_key": "sec:1066",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S66|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S67",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S67|PRIVATE|ILS",
+            "issuer_id": "sec:1067",
+            "issuer_name_key": "sec:1067",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S67|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S68",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S68|PRIVATE|ILS",
+            "issuer_id": "sec:1068",
+            "issuer_name_key": "sec:1068",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S68|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S69",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S69|PRIVATE|ILS",
+            "issuer_id": "sec:1069",
+            "issuer_name_key": "sec:1069",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S69|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S70",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S70|PRIVATE|ILS",
+            "issuer_id": "sec:1070",
+            "issuer_name_key": "sec:1070",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S70|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S71",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S71|PRIVATE|ILS",
+            "issuer_id": "sec:1071",
+            "issuer_name_key": "sec:1071",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S71|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S72",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S72|PRIVATE|ILS",
+            "issuer_id": "sec:1072",
+            "issuer_name_key": "sec:1072",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S72|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S73",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S73|PRIVATE|ILS",
+            "issuer_id": "sec:1073",
+            "issuer_name_key": "sec:1073",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S73|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S74",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S74|PRIVATE|ILS",
+            "issuer_id": "sec:1074",
+            "issuer_name_key": "sec:1074",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S74|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S75",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S75|PRIVATE|ILS",
+            "issuer_id": "sec:1075",
+            "issuer_name_key": "sec:1075",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S75|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S76",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S76|PRIVATE|ILS",
+            "issuer_id": "sec:1076",
+            "issuer_name_key": "sec:1076",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S76|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S77",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S77|PRIVATE|ILS",
+            "issuer_id": "sec:1077",
+            "issuer_name_key": "sec:1077",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S77|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S78",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S78|PRIVATE|ILS",
+            "issuer_id": "sec:1078",
+            "issuer_name_key": "sec:1078",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S78|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S79",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S79|PRIVATE|ILS",
+            "issuer_id": "sec:1079",
+            "issuer_name_key": "sec:1079",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S79|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S80",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S80|PRIVATE|ILS",
+            "issuer_id": "sec:1080",
+            "issuer_name_key": "sec:1080",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S80|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S81",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S81|PRIVATE|ILS",
+            "issuer_id": "sec:1081",
+            "issuer_name_key": "sec:1081",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S81|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S82",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S82|PRIVATE|ILS",
+            "issuer_id": "sec:1082",
+            "issuer_name_key": "sec:1082",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S82|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S83",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S83|PRIVATE|ILS",
+            "issuer_id": "sec:1083",
+            "issuer_name_key": "sec:1083",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S83|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S84",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S84|PRIVATE|ILS",
+            "issuer_id": "sec:1084",
+            "issuer_name_key": "sec:1084",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S84|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S85",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S85|PRIVATE|ILS",
+            "issuer_id": "sec:1085",
+            "issuer_name_key": "sec:1085",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S85|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S86",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S86|PRIVATE|ILS",
+            "issuer_id": "sec:1086",
+            "issuer_name_key": "sec:1086",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S86|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S87",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S87|PRIVATE|ILS",
+            "issuer_id": "sec:1087",
+            "issuer_name_key": "sec:1087",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S87|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S88",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S88|PRIVATE|ILS",
+            "issuer_id": "sec:1088",
+            "issuer_name_key": "sec:1088",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S88|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S89",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S89|PRIVATE|ILS",
+            "issuer_id": "sec:1089",
+            "issuer_name_key": "sec:1089",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S89|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S90",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S90|PRIVATE|ILS",
+            "issuer_id": "sec:1090",
+            "issuer_name_key": "sec:1090",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S90|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S91",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S91|PRIVATE|ILS",
+            "issuer_id": "sec:1091",
+            "issuer_name_key": "sec:1091",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S91|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S92",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S92|PRIVATE|ILS",
+            "issuer_id": "sec:1092",
+            "issuer_name_key": "sec:1092",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S92|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S93",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S93|PRIVATE|ILS",
+            "issuer_id": "sec:1093",
+            "issuer_name_key": "sec:1093",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S93|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S94",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S94|PRIVATE|ILS",
+            "issuer_id": "sec:1094",
+            "issuer_name_key": "sec:1094",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S94|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S95",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S95|PRIVATE|ILS",
+            "issuer_id": "sec:1095",
+            "issuer_name_key": "sec:1095",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S95|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S96",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S96|PRIVATE|ILS",
+            "issuer_id": "sec:1096",
+            "issuer_name_key": "sec:1096",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S96|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S97",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S97|PRIVATE|ILS",
+            "issuer_id": "sec:1097",
+            "issuer_name_key": "sec:1097",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S97|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S98",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S98|PRIVATE|ILS",
+            "issuer_id": "sec:1098",
+            "issuer_name_key": "sec:1098",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S98|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "S99",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 1,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "S99|PRIVATE|ILS",
+            "issuer_id": "sec:1099",
+            "issuer_name_key": "sec:1099",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "S99|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 100,
+        "severe.loss": 40,
+        "severe.loss_pct": 40
+      },
+      "actual": {
+        "net_equity": 100,
+        "severe.loss": 39.99999999999992,
+        "severe.loss_pct": 39.99999999999992
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 40,
+          "actual": 39.99999999999992,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 40,
+          "actual": 39.99999999999992,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "duplicate_lots",
+      "purpose": "Two lots do not diversify one legal issuer.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "A",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 50,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 50,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "A|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "A|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "B",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 50,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 50,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "B|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "B|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 100,
+        "severe.loss": 99
+      },
+      "actual": {
+        "net_equity": 100,
+        "severe.loss": 99
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 99,
+          "actual": 99,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "quote_currency_is_not_economic_fx",
+      "purpose": "USD quote does not replace declared EUR economic FX sensitivity.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ACME",
+            "stock_market": "PRIVATE",
+            "currency": "USD",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 100,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 100,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "EUR": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "USD",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "USD",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 100,
+        "severe.loss": 99.15,
+        "severe.loss_pct": 99.15
+      },
+      "actual": {
+        "net_equity": 100,
+        "severe.loss": 99.15,
+        "severe.loss_pct": 99.15
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 99.15,
+          "actual": 99.15,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 99.15,
+          "actual": 99.15,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "borrowing",
+      "purpose": "Loss may exceed account equity without clipping.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ACME",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 200,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 200,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": -100
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 100,
+        "severe.loss": 198,
+        "severe.loss_pct": 198
+      },
+      "actual": {
+        "net_equity": 100,
+        "severe.loss": 198,
+        "severe.loss_pct": 198
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 198,
+          "actual": 198,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 198,
+          "actual": 198,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "cash_elsewhere",
+      "purpose": "Another account's cash dilutes pooled loss but does not erase the first debt.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ACME",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 1,
+            "market_value": 200,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 200,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": -100
+          },
+          {
+            "account_id": "B",
+            "currency": "ILS",
+            "value": 100
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 200,
+        "severe.loss": 198,
+        "funding.0.negative_cash": 100
+      },
+      "actual": {
+        "net_equity": 200,
+        "severe.loss": 198,
+        "funding.0.negative_cash": 100
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 198,
+          "actual": 198,
+          "passed": true
+        },
+        {
+          "field": "funding.0.negative_cash",
+          "expected": 100,
+          "actual": 100,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "future_long",
+      "purpose": "Futures notional uses actual settlement, distinct from zero marked P&L.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "DERIV",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "FUTURE",
+            "quantity": 1,
+            "market_value": 0,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "issuer_id": "sec:456",
+            "issuer_name_key": "sec:456",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "as_of": "2026-11-20",
+            "contract": {
+              "kind": "future",
+              "as_of": "2026-11-20",
+              "notes": "Synthetic contract fixture",
+              "underlying_key": "ACME|PRIVATE|ILS",
+              "underlying_price": 100,
+              "futures_price": 110,
+              "multiplier": 10,
+              "maturity_date": "2027-11-20",
+              "option_type": "put",
+              "strike": 90,
+              "exercise_style": "european",
+              "settlement": "cash",
+              "quote_basis": "per_unit",
+              "market_value_basis": "unsettled_pnl",
+              "premium_fully_paid": true
+            }
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 1000
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 1000,
+        "securities.0.notional": 1100,
+        "severe.loss": 1089
+      },
+      "actual": {
+        "net_equity": 1000,
+        "securities.0.notional": 1100,
+        "severe.loss": 1089
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 1000,
+          "actual": 1000,
+          "passed": true
+        },
+        {
+          "field": "securities.0.notional",
+          "expected": 1100,
+          "actual": 1100,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 1089,
+          "actual": 1089,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "future_short",
+      "purpose": "Short futures upward shock can exceed initial equity.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "DERIV",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "FUTURE",
+            "quantity": -1,
+            "market_value": 0,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": -1,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "issuer_id": "sec:456",
+            "issuer_name_key": "sec:456",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "as_of": "2026-11-20",
+            "contract": {
+              "kind": "future",
+              "as_of": "2026-11-20",
+              "notes": "Synthetic contract fixture",
+              "underlying_key": "ACME|PRIVATE|ILS",
+              "underlying_price": 100,
+              "futures_price": 100,
+              "multiplier": 10,
+              "maturity_date": "2027-11-20",
+              "option_type": "put",
+              "strike": 90,
+              "exercise_style": "european",
+              "settlement": "cash",
+              "quote_basis": "per_unit",
+              "market_value_basis": "unsettled_pnl",
+              "premium_fully_paid": true
+            }
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 1000
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 1000,
+        "severe.loss": 2000,
+        "severe.loss_pct": 200
+      },
+      "actual": {
+        "net_equity": 1000,
+        "severe.loss": 2000,
+        "severe.loss_pct": 200
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 1000,
+          "actual": 1000,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 2000,
+          "actual": 2000,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 200,
+          "actual": 200,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "protective_put_expiry",
+      "purpose": "Shared underlying/put payoff limits joint loss under the specified expiry shock.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ACME",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "EQUITY",
+            "quantity": 100,
+            "market_value": 10000,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 100,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "ACME|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        },
+        {
+          "holding": {
+            "symbol": "DERIV",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "OPTION",
+            "quantity": 1,
+            "market_value": 300,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 300,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "issuer_id": "sec:456",
+            "issuer_name_key": "sec:456",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "as_of": "2026-11-20",
+            "contract": {
+              "kind": "option",
+              "as_of": "2026-11-20",
+              "notes": "Synthetic contract fixture",
+              "underlying_key": "ACME|PRIVATE|ILS",
+              "underlying_price": 100,
+              "futures_price": 100,
+              "multiplier": 100,
+              "maturity_date": "2026-11-20",
+              "option_type": "put",
+              "strike": 90,
+              "exercise_style": "european",
+              "settlement": "cash",
+              "quote_basis": "per_unit",
+              "market_value_basis": "market_value",
+              "premium_fully_paid": true
+            }
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 10300,
+        "severe.loss": 1300,
+        "severe.loss_pct": 12.62135922330097
+      },
+      "actual": {
+        "net_equity": 10300,
+        "severe.loss": 1300,
+        "severe.loss_pct": 12.62135922330097
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 10300,
+          "actual": 10300,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 1300,
+          "actual": 1300,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 12.62135922330097,
+          "actual": 12.62135922330097,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "short_call_expiry",
+      "purpose": "Short call payoff has no finite maximum; illustrative +200% loss is uncapped.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "DERIV",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "OPTION",
+            "quantity": -1,
+            "market_value": -500,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 500,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "issuer_id": "sec:456",
+            "issuer_name_key": "sec:456",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            }
+          },
+          "financial_risk": {
+            "security_key": "DERIV|PRIVATE|ILS",
+            "as_of": "2026-11-20",
+            "contract": {
+              "kind": "option",
+              "as_of": "2026-11-20",
+              "notes": "Synthetic contract fixture",
+              "underlying_key": "ACME|PRIVATE|ILS",
+              "underlying_price": 100,
+              "futures_price": 100,
+              "multiplier": 100,
+              "maturity_date": "2026-11-20",
+              "option_type": "call",
+              "strike": 100,
+              "exercise_style": "european",
+              "settlement": "cash",
+              "quote_basis": "per_unit",
+              "market_value_basis": "market_value",
+              "premium_fully_paid": true
+            }
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 1500
+          }
+        ]
+      },
+      "expected": {
+        "net_equity": 1000,
+        "severe.loss": 19500,
+        "severe.loss_pct": 1950
+      },
+      "actual": {
+        "net_equity": 1000,
+        "severe.loss": 19500,
+        "severe.loss_pct": 1950
+      },
+      "checks": [
+        {
+          "field": "net_equity",
+          "expected": 1000,
+          "actual": 1000,
+          "passed": true
+        },
+        {
+          "field": "severe.loss",
+          "expected": 19500,
+          "actual": 19500,
+          "passed": true
+        },
+        {
+          "field": "severe.loss_pct",
+          "expected": 1950,
+          "actual": 1950,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "zero_coupon_curve",
+      "purpose": "Zero-coupon curve-only repricing uses actual maturity, not proxy duration.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ZERO",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "BOND",
+            "quantity": 1,
+            "market_value": 100,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 100,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ZERO|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            },
+            "parameters": {
+              "instrument_kind": "corporate_bond",
+              "as_of": "2026-11-20",
+              "plain_nominal_noncallable": true,
+              "zero_coupon_confirmed": true,
+              "pricing_model": "zero_coupon_continuous",
+              "maturity_date": "2031-11-20"
+            }
+          },
+          "financial_risk": {
+            "security_key": "ZERO|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "severe.loss": 9.515019533007274
+      },
+      "actual": {
+        "severe.loss": 9.515019533007276
+      },
+      "checks": [
+        {
+          "field": "severe.loss",
+          "expected": 9.515019533007274,
+          "actual": 9.515019533007276,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "coupon_curve",
+      "purpose": "Coupon cash-flow repricing retains continuous yield and exact dates.",
+      "operation": "calculate",
+      "items": [
+        {
+          "holding": {
+            "symbol": "ZERO",
+            "stock_market": "PRIVATE",
+            "currency": "ILS",
+            "asset_class": "BOND",
+            "quantity": 1,
+            "market_value": 100,
+            "account_id": "A"
+          },
+          "price_ranges": {
+            "1m": {
+              "current": 100,
+              "current_date": "2026-11-20"
+            }
+          },
+          "stress_risk": {
+            "security_key": "ZERO|PRIVATE|ILS",
+            "issuer_id": "sec:123",
+            "issuer_name_key": "sec:123",
+            "issuer_identity_verified": true,
+            "currency_exposures": {
+              "ILS": 1
+            },
+            "parameters": {
+              "instrument_kind": "corporate_bond",
+              "as_of": "2026-11-20",
+              "plain_nominal_noncallable": true,
+              "zero_coupon_confirmed": true,
+              "pricing_model": "cashflows_continuous",
+              "maturity_date": "2031-11-20",
+              "continuous_yield": 0.03,
+              "cashflows": [
+                {
+                  "date": "2027-11-20",
+                  "amount": 5
+                },
+                {
+                  "date": "2028-11-20",
+                  "amount": 105
+                }
+              ]
+            }
+          },
+          "financial_risk": {
+            "security_key": "ZERO|PRIVATE|ILS",
+            "as_of": "2026-11-20"
+          }
+        }
+      ],
+      "options": {
+        "baseCurrency": "ILS",
+        "asOf": "2026-11-20",
+        "cashAccounts": [
+          {
+            "account_id": "A",
+            "currency": "ILS",
+            "value": 0
+          }
+        ]
+      },
+      "expected": {
+        "severe.loss": 3.8327104718763327
+      },
+      "actual": {
+        "severe.loss": 3.8327104718763327
+      },
+      "checks": [
+        {
+          "field": "severe.loss",
+          "expected": 3.8327104718763327,
+          "actual": 3.8327104718763327,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "fractional_tail",
+      "purpose": "ES includes fractional probability mass at boundary.",
+      "operation": "statistics",
+      "samples": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "selection": {
+        "threshold_pct": 20,
+        "horizon_days": 365,
+        "loss_definition": "drawdown"
+      },
+      "equity": 100,
+      "expected": {
+        "var": 19,
+        "expected_shortfall": 19.952380952380953
+      },
+      "actual": {
+        "var": 19,
+        "expected_shortfall": 19.952380952380953
+      },
+      "checks": [
+        {
+          "field": "var",
+          "expected": 19,
+          "actual": 19,
+          "passed": true
+        },
+        {
+          "field": "expected_shortfall",
+          "expected": 19.952380952380953,
+          "actual": 19.952380952380953,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "option_unchanged_factors",
+      "purpose": "Calibration gap is not unchanged-factor market P&L.",
+      "operation": "contract",
+      "contract": {
+        "kind": "option",
+        "as_of": "2026-11-20",
+        "notes": "Synthetic contract fixture",
+        "underlying_key": "ACME|PRIVATE|ILS",
+        "underlying_price": 100,
+        "futures_price": 100,
+        "multiplier": 100,
+        "maturity_date": "2027-11-20",
+        "option_type": "put",
+        "strike": 90,
+        "exercise_style": "european",
+        "settlement": "cash",
+        "quote_basis": "per_unit",
+        "market_value_basis": "market_value",
+        "premium_fully_paid": true,
+        "implied_volatility": 0.2,
+        "risk_free_rate": 0.03,
+        "dividend_yield": 0.01
+      },
+      "quantity": 1,
+      "spot": 100,
+      "mark": 3,
+      "expected": {
+        "pnl": 0
+      },
+      "actual": {
+        "pnl": 0
+      },
+      "checks": [
+        {
+          "field": "pnl",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "fully_paid_long_call",
+      "purpose": "Price floor preserves the current paid premium loss bound.",
+      "operation": "contract",
+      "contract": {
+        "kind": "option",
+        "as_of": "2026-11-20",
+        "notes": "Synthetic contract fixture",
+        "underlying_key": "ACME|PRIVATE|ILS",
+        "underlying_price": 100,
+        "futures_price": 100,
+        "multiplier": 100,
+        "maturity_date": "2027-11-20",
+        "option_type": "call",
+        "strike": 100,
+        "exercise_style": "european",
+        "settlement": "cash",
+        "quote_basis": "per_unit",
+        "market_value_basis": "market_value",
+        "premium_fully_paid": true,
+        "implied_volatility": 0.2,
+        "risk_free_rate": 0.03,
+        "dividend_yield": 0.01
+      },
+      "quantity": 1,
+      "spot": 0,
+      "mark": 3,
+      "expected": {
+        "pnl": -300
+      },
+      "actual": {
+        "pnl": -300
+      },
+      "checks": [
+        {
+          "field": "pnl",
+          "expected": -300,
+          "actual": -300,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "industrial_company_dimensions",
+      "purpose": "Reported financial ratios retain actual units without a generic risk score.",
+      "operation": "company",
+      "company": {
+        "as_of": "2026-02-15",
+        "fiscal_date": "2025-12-31",
+        "filing_date": "2026-02-15",
+        "period_start": "2025-01-01",
+        "currency": "ILS",
+        "sector": "Industrials",
+        "industry": "Manufacturing",
+        "notes": "Synthetic local company report",
+        "metrics": {
+          "revenue": 100000,
+          "net_income": 10000,
+          "operating_income": 15000,
+          "interest_expense": 3000,
+          "operating_cash_flow": 14000,
+          "capital_expenditures": 4000,
+          "cash": 15000,
+          "current_assets": 40000,
+          "current_liabilities": 20000,
+          "total_debt": 25000,
+          "debt_due_12m": 5000,
+          "committed_facilities": 0
+        },
+        "business_exposures": [
+          {
+            "dimension": "customer",
+            "key": "Disclosed customer",
+            "weight": 0.5
+          }
+        ]
+      },
+      "expected": {
+        "ratios.interest_coverage": 5,
+        "ratios.current_ratio": 2,
+        "ratios.free_cash_flow": 10000,
+        "ratios.net_margin_pct": 10,
+        "ratios.net_debt": 10000,
+        "ratios.refinancing_gap": 0
+      },
+      "actual": {
+        "ratios.interest_coverage": 5,
+        "ratios.current_ratio": 2,
+        "ratios.free_cash_flow": 10000,
+        "ratios.net_margin_pct": 10,
+        "ratios.net_debt": 10000,
+        "ratios.refinancing_gap": 0
+      },
+      "checks": [
+        {
+          "field": "ratios.interest_coverage",
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "field": "ratios.current_ratio",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "field": "ratios.free_cash_flow",
+          "expected": 10000,
+          "actual": 10000,
+          "passed": true
+        },
+        {
+          "field": "ratios.net_margin_pct",
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        {
+          "field": "ratios.net_debt",
+          "expected": 10000,
+          "actual": 10000,
+          "passed": true
+        },
+        {
+          "field": "ratios.refinancing_gap",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "bank_dimensions",
+      "purpose": "Bank uses disclosed specialized dimensions, not industrial interest/current ratios.",
+      "operation": "company",
+      "company": {
+        "as_of": "2026-02-15",
+        "fiscal_date": "2025-12-31",
+        "filing_date": "2026-02-15",
+        "period_start": "2025-01-01",
+        "currency": "ILS",
+        "sector": "Financials",
+        "industry": "Banks",
+        "notes": "Synthetic local company report",
+        "metrics": {
+          "revenue": 100000,
+          "net_income": 10000,
+          "operating_income": 15000,
+          "interest_expense": 3000,
+          "operating_cash_flow": 14000,
+          "capital_expenditures": 4000,
+          "cash": 15000,
+          "current_assets": 40000,
+          "current_liabilities": 20000,
+          "total_debt": 25000,
+          "debt_due_12m": 5000,
+          "committed_facilities": 0
+        },
+        "business_exposures": [
+          {
+            "dimension": "customer",
+            "key": "Disclosed customer",
+            "weight": 0.5
+          }
+        ],
+        "specialized": {
+          "cet1_ratio": 0.12,
+          "liquidity_coverage_ratio": 1.3,
+          "nonperforming_assets_ratio": 0.02,
+          "net_interest_margin": 0.03
+        }
+      },
+      "expected": {
+        "specialized": true,
+        "ratios.interest_coverage": null,
+        "specialized_metrics.cet1_ratio": 0.12
+      },
+      "actual": {
+        "specialized": true,
+        "ratios.interest_coverage": null,
+        "specialized_metrics.cet1_ratio": 0.12
+      },
+      "checks": [
+        {
+          "field": "specialized",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "field": "ratios.interest_coverage",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "field": "specialized_metrics.cet1_ratio",
+          "expected": 0.12,
+          "actual": 0.12,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    },
+    {
+      "name": "zero_interest_expense",
+      "purpose": "Zero disclosed interest does not become infinite coverage.",
+      "operation": "company",
+      "company": {
+        "as_of": "2026-02-15",
+        "fiscal_date": "2025-12-31",
+        "filing_date": "2026-02-15",
+        "period_start": "2025-01-01",
+        "currency": "ILS",
+        "sector": "Industrials",
+        "industry": "Manufacturing",
+        "notes": "Synthetic local company report",
+        "metrics": {
+          "revenue": 100000,
+          "net_income": 10000,
+          "operating_income": 15000,
+          "interest_expense": 0,
+          "operating_cash_flow": 14000,
+          "capital_expenditures": 4000,
+          "cash": 15000,
+          "current_assets": 40000,
+          "current_liabilities": 20000,
+          "total_debt": 25000,
+          "debt_due_12m": 5000,
+          "committed_facilities": 0
+        },
+        "business_exposures": [
+          {
+            "dimension": "customer",
+            "key": "Disclosed customer",
+            "weight": 0.5
+          }
+        ]
+      },
+      "expected": {
+        "ratios.interest_coverage": null,
+        "metrics.interest_expense": 0
+      },
+      "actual": {
+        "ratios.interest_coverage": null,
+        "metrics.interest_expense": 0
+      },
+      "checks": [
+        {
+          "field": "ratios.interest_coverage",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "field": "metrics.interest_expense",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "units": "ILS; percentage of positive net equity; notional separate from delta",
+      "cutoff": "2026-11-20",
+      "model": "financial-risk-assessment-v1",
+      "assumptions": "Synthetic frozen contract fixtures and declared illustrative shocks; not predictive validation."
+    }
+  ]
+}

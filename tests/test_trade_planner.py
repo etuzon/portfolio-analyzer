@@ -4,6 +4,7 @@ import re
 import subprocess
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -198,6 +199,9 @@ def test_planning_context_rejects_concurrent_ledger_changes(monkeypatch):
     monkeypatch.setattr(main, "planner_security", lambda *args: (None, "listing_unverified"))
     monkeypatch.setattr(main, "fx", lambda: {"quotes": []})
     monkeypatch.setattr(main, "local_store", type("Store", (), {"list_accounts": lambda _: [], "list_transactions": lambda _: []})())
+    monkeypatch.setattr(main, "financial_risk_inputs", SimpleNamespace(
+        revision=lambda: "no-financial-evidence", enrich=lambda items, **kwargs: items,
+        funding=lambda: {}, fx_history=lambda: {}, inventory=lambda: []))
     with pytest.raises(main.HTTPException) as exc:
         main.trade_planner_context("AAPL")
     assert exc.value.status_code == 409

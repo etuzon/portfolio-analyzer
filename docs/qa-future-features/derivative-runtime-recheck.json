@@ -1,0 +1,34 @@
+{
+  "scope": "Actual REST-created ADD option current-only valuation after bridge; original failed observation retained separately",
+  "expected": {
+    "market_value": 500,
+    "quantity": 1,
+    "recorded_cash": 1000
+  },
+  "actual": {
+    "market_value": 500.0,
+    "quantity": 1.0,
+    "valuation": {
+      "model": "current-derivative-valuation-v1",
+      "status": "ok",
+      "kind": "option",
+      "basis": "market_value",
+      "quantity": 1.0,
+      "currency": "ILS",
+      "account_id": "1ff31123-fe16-4796-b8c7-445356d86bbc",
+      "observed_at": "2026-11-20",
+      "as_of": "2026-11-20",
+      "original_market_value": 5.0,
+      "quote": 5.0,
+      "quote_basis": "per_unit",
+      "multiplier": 100,
+      "value": 500.0,
+      "profit_status": "unavailable_recorded_cost_units",
+      "reason": null
+    },
+    "cost_basis": 5.0,
+    "unrealized_profit": null,
+    "financial_context_status": 200
+  },
+  "passed": true
+}

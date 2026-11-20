@@ -1,0 +1,129 @@
+{
+  "scope": "Isolated actual REST-created ADD option; no BUY cash convention ambiguity",
+  "as_of": "2026-11-20",
+  "raw_inputs": {
+    "quantity_contracts": 1,
+    "registered_multiplier": 100,
+    "contract": {
+      "kind": "option",
+      "as_of": "2026-11-20",
+      "notes": "Synthetic per-unit option quote, quantity is one contract",
+      "underlying_key": "UNDER|PRIVATE|ILS",
+      "underlying_currency": "ILS",
+      "underlying_price": 100,
+      "multiplier": 100,
+      "maturity_date": "2027-11-20",
+      "option_type": "put",
+      "strike": 90,
+      "exercise_style": "european",
+      "settlement": "cash",
+      "implied_volatility": 0.2,
+      "risk_free_rate": 0.03,
+      "dividend_yield": 0,
+      "premium_fully_paid": true,
+      "quote_basis": "per_unit",
+      "market_value_basis": "market_value"
+    },
+    "normalized_per_unit_quote": 5,
+    "recorded_cash": 1000
+  },
+  "observed": {
+    "market_value": 5.0,
+    "quantity": 1.0,
+    "price_ranges": {
+      "1m": {
+        "state": "partial",
+        "high": 5.0,
+        "high_date": "2026-11-20",
+        "min": 5.0,
+        "min_date": "2026-11-20",
+        "current": 5.0,
+        "current_date": "2026-11-20",
+        "percent_from_high": 0.0,
+        "percent_from_min": 0.0,
+        "message": "Only from 2026-11-20"
+      },
+      "6m": {
+        "state": "partial",
+        "high": 5.0,
+        "high_date": "2026-11-20",
+        "min": 5.0,
+        "min_date": "2026-11-20",
+        "current": 5.0,
+        "current_date": "2026-11-20",
+        "percent_from_high": 0.0,
+        "percent_from_min": 0.0,
+        "message": "Only from 2026-11-20"
+      },
+      "1y": {
+        "state": "partial",
+        "high": 5.0,
+        "high_date": "2026-11-20",
+        "min": 5.0,
+        "min_date": "2026-11-20",
+        "current": 5.0,
+        "current_date": "2026-11-20",
+        "percent_from_high": 0.0,
+        "percent_from_min": 0.0,
+        "message": "Only from 2026-11-20"
+      },
+      "3y": {
+        "state": "partial",
+        "high": 5.0,
+        "high_date": "2026-11-20",
+        "min": 5.0,
+        "min_date": "2026-11-20",
+        "current": 5.0,
+        "current_date": "2026-11-20",
+        "percent_from_high": 0.0,
+        "percent_from_min": 0.0,
+        "message": "Only from 2026-11-20"
+      },
+      "5y": {
+        "state": "partial",
+        "high": 5.0,
+        "high_date": "2026-11-20",
+        "min": 5.0,
+        "min_date": "2026-11-20",
+        "current": 5.0,
+        "current_date": "2026-11-20",
+        "percent_from_high": 0.0,
+        "percent_from_min": 0.0,
+        "message": "Only from 2026-11-20"
+      }
+    },
+    "contract": {
+      "kind": "option",
+      "as_of": "2026-11-20",
+      "notes": "Synthetic per-unit option quote, quantity is one contract",
+      "underlying_key": "UNDER|PRIVATE|ILS",
+      "underlying_currency": "ILS",
+      "underlying_price": 100,
+      "multiplier": 100,
+      "maturity_date": "2027-11-20",
+      "option_type": "put",
+      "strike": 90,
+      "exercise_style": "european",
+      "settlement": "cash",
+      "implied_volatility": 0.2,
+      "risk_free_rate": 0.03,
+      "dividend_yield": 0,
+      "premium_fully_paid": true,
+      "quote_basis": "per_unit",
+      "market_value_basis": "market_value",
+      "verification_status": "user_entered"
+    }
+  },
+  "expected": {
+    "market_value": 500,
+    "net_equity": 1500
+  },
+  "passed": false,
+  "resolution": {
+    "status": "corrected",
+    "original_failure_retained": true,
+    "recheck_artifact": "derivative-runtime-recheck.json",
+    "independent_acceptance_artifact": "derivative-rest-independent.json",
+    "explanation": "Current-only derivative valuation now applies the explicit quote basis and contract multiplier once; historical cash/cost conventions remain unchanged."
+  }
+}

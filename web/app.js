@@ -2079,6 +2079,7 @@ function ensureHierarchicalNav() {
       ${navMenuSummary("calculations", t("Analysis & Risk"))}
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="riskHistoryModal">${esc(t("Risk history"))}</button>
+        <button class="nav-item" type="button" data-open-financial-risk="" aria-haspopup="dialog" aria-controls="financialRiskModal">${esc(t("Financial risk"))}</button>
         <button class="nav-item" type="button" data-modal="tradeSimulatorModal">${esc(t("Trade Simulation"))}</button>
         <button class="nav-item" type="button" data-modal="varModal">${esc(t("Value at Risk"))}</button>
         <button class="nav-item" type="button" data-modal="correlationModal">${esc(t("Correlation Matrix"))}</button>
@@ -2892,6 +2893,13 @@ function currencyAllocationGroups(items) {
     .sort((left, right) => Number(right.value || 0) - Number(left.value || 0));
 }
 
+function financialExternalCollateral(item) {
+  const evidence=item.financial_risk || {},contract=evidence.contract || {},h=item.holding || {};
+  return evidence.valuation?.status === "ok" && contract.kind === "future" && contract.market_value_basis !== "posted_margin"
+    && contract.margin_in_cash === false && String(contract.margin_account_id || "") === String(h.account_id || "")
+    && Number.isFinite(contract.margin_posted) && contract.margin_posted >= 0 ? contract.margin_posted : 0;
+}
+
 function groupByAccount(items) {
   const groups = items.reduce((result, item) => {
     const holding = item.holding;
@@ -2909,9 +2917,14 @@ function groupByAccount(items) {
       location: holding.location || "",
     };
     const currency = holding.currency || state.baseCurrency;
+    group.hasUnknownValue = Boolean(group.hasUnknownValue || holding.market_value === null);
     group.value += normalizedField(item, "market_value");
+    const collateral = typeof financialExternalCollateral === "function" ? financialExternalCollateral(item) : 0;
+    const collateralBase = typeof riskStrictBaseValue === "function" ? riskStrictBaseValue(collateral,currency) : normalizedAmount(collateral,currency);
+    if(collateralBase === null)group.hasUnknownValue = true;else group.value += collateralBase;
     group.profit += normalizedField(item, "unrealized_profit");
     group.localValues[currency] = (group.localValues[currency] || 0) + Number(holding.market_value || 0);
+    group.localValues[currency] += collateral;
     group.symbols.push(holding.symbol);
     group.currencies.add(currency);
     result[key] = group;
@@ -3077,8 +3090,7 @@ function derivativeHolding(item) {
   const h = item.holding || {};
   const asset = String(h.asset_class || "").toUpperCase();
   const instrument = String(h.asset_sub_class || "").toUpperCase();
-  const symbol = String(h.symbol || "").toUpperCase();
-  return ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(asset) || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument) || symbol.includes("3X") || symbol.includes("2X") || symbol.includes("LEVERAGED");
+  return ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(asset) || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument);
 }
 
 function diversifiedFund(item) {
@@ -3319,6 +3331,19 @@ function riskStrictBaseValue(value, currency, baseCurrency = state.baseCurrency)
   return rate === null ? null : value * rate;
 }
 
+function financialRiskSourceIssues(items,options={}) {
+  if (Object.hasOwn(options,"sourceIssues")) return options.sourceIssues || [];
+  const ids=new Set([...(options.cashAccounts || []).map(a=>String(a.account_id)),...(items || []).map(i=>String(i.holding?.account_id || ""))]);
+  const parts=Object.fromEntries(new Intl.DateTimeFormat("en",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit"})
+    .formatToParts(new Date(options.asOf || state.riskAsOf || Date.now())).map(p=>[p.type,p.value]));
+  const today=`${parts.year}-${parts.month}-${parts.day}`;
+  const pending=(options.transactions || state.localTransactions || []).some(tx=>(!ids.size || ids.has(String(tx.account_db_id)))
+    && ["ADD","REMOVE","BUY","SELL","SHORT"].includes(tx.action) && typeof tx.trade_date === "string" && tx.trade_date>today);
+  const explicit=state.financialSourceIssues || [];
+  const explicitApplies=!state.financialSourceAccounts?.length || state.financialSourceAccounts.some(id=>!ids.size || ids.has(String(id)));
+  return pending || explicitApplies && explicit.includes("future_transactions") ? ["future_transactions"] : [];
+}
+
 function riskScoreForItems(items, options = {}) {
   const model = typeof PortfolioStressRisk !== "undefined" ? PortfolioStressRisk : globalThis.PortfolioStressRisk;
   const baseCurrency = options.baseCurrency || state.baseCurrency;
@@ -3330,6 +3355,18 @@ function riskScoreForItems(items, options = {}) {
     provisional_proxy_gross:null, provisional_assumptions:[], provisional_scope:"known_values", provisional_range:{min:0,max:100},
     label:options.label || "Portfolio risk", gaps:[{code:"parameters_unavailable"}], components:{}, quality_details:[], position_risks:new Map() };
   const risk = model.calculate(items || [], settings);
+  if (typeof PortfolioFinancialRisk !== "undefined") risk.assessment = PortfolioFinancialRisk.calculate(items || [], {
+    ...settings, sourceRevision:options.financialRevision || options.sourceRevision || state.financialRevision || settings.sourceRevision,
+    sourceIssues:typeof financialRiskSourceIssues === "function" ? financialRiskSourceIssues(items,settings) : options.sourceIssues || [],
+    funding:options.funding || state.financialFunding || {}, fxHistory:options.fxHistory || state.financialFxHistory || {},
+    selection:options.selection === undefined ? (typeof financialRiskSelection === "function" ? financialRiskSelection() : PortfolioFinancialRisk.DEFAULT_SELECTION) : options.selection,
+    convertAmount:options.convertAmount || ((value,currency)=>riskStrictBaseValue(value,currency,baseCurrency)),
+  });
+  if (risk.assessment?.gaps?.some(row=>row.code === "source_positions_unknown")) {
+    Object.assign(risk,{status:"incomplete",score:null,estimated_score:null,provisional_model:null,provisional_score:null,
+      loss_pct:null,stress_loss:null,partial_stress_loss:null,worst_scenario:null,net_equity:null,cash_pct:null,components:{},scenarios:[],
+      coverage:{...risk.coverage,complete:false,covered_value_percent:null},gaps:[...(risk.gaps || []),{code:"future_transactions"}]});
+  }
   risk.position_risks = new Map((items || []).map(item => {
     const intrinsic={...item,holding:{...item.holding,market_value:Math.abs(item.holding?.market_value),quantity:Math.abs(item.holding?.quantity)}};
     const contribution=risk.position_contributions?.find(row=>row.security_key === (item.stress_risk?.security_key || "") && row.symbol === (item.holding?.symbol || "") && String(row.account_id) === String(item.holding?.account_id || ""));
@@ -4005,20 +4042,28 @@ function renderPortfolioValueDashboard(items) {
   }
   state.riskSnapshot = portfolioRiskSnapshot(items);
   const securitiesValue = sum(items.map((item) => normalizedField(item, "market_value")));
+  const collateralValues = items.map(item=>{
+    const value=typeof financialExternalCollateral === "function" ? financialExternalCollateral(item) : 0;
+    return value === 0 ? 0 : typeof riskStrictBaseValue === "function" ? riskStrictBaseValue(value,item.holding?.currency) : null;
+  });
+  const collateralValue = sum(collateralValues.filter(Number.isFinite));
   const cashValue = sum(portfolioAccounts().map((account) => normalizedAmount(accountCashBalance(account), account.currency || state.baseCurrency)));
-  const primaryValue = securitiesValue + cashValue;
+  const primaryValue = securitiesValue + cashValue + collateralValue;
+  const partialValue = collateralValues.some(value=>value === null) || items.some(item=>item.holding?.market_value === null);
   const cashByAccount = portfolioAccounts().filter((account) => account.type === "Investment").map((account) => {
     const currency = String(account.currency || "").trim();
     const balance = accountNativeCashBalance(account);
     return `${accountLabel(account)} · ${optionLabel("Cash")}: ${balance !== null ? money(balance, currency, 2) : optionLabel("Not available")}`;
   });
   const totalTooltip = [
-    `${optionLabel("Portfolio value")}: ${money(primaryValue, state.baseCurrency, 0)}`,
+    `${optionLabel(partialValue ? "Known subtotal" : "Portfolio value")}: ${money(primaryValue, state.baseCurrency, 0)}`,
     `${optionLabel("Securities")}: ${money(securitiesValue, state.baseCurrency, 0)}`,
     `${optionLabel("Cash")}: ${money(cashValue, state.baseCurrency, 0)}`,
+    ...(collateralValue ? [`${optionLabel("Collateral outside recorded cash")}: ${money(collateralValue,state.baseCurrency,0)}`] : []),
     ...(cashByAccount.length ? [optionLabel("Cash by account"), ...cashByAccount] : []),
   ].join("\n");
   const primaryProfit = sum(items.map((item) => normalizedField(item, "unrealized_profit")));
+  const partialProfit = items.some(item=>item.holding?.unrealized_profit === null);
   const accountTotals = groupByAccount(items).sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   const symbols = new Set(items.map((item) => item.holding.symbol)).size;
   const bonds = items.filter((item) => isBondHolding(item.holding)).length;
@@ -4071,7 +4116,7 @@ function renderPortfolioValueDashboard(items) {
       return `<article class="account-chip account-summary-card" data-account-summary="${esc(accountKey)}">
         <h3 class="account-summary-name" title="${esc(title)}"><bdi dir="auto">${esc(account.account)}</bdi></h3>
         <div class="account-summary-finances">
-          <div class="account-summary-balance"><span>${esc(optionLabel("Account value"))}</span><strong><bdi dir="auto">${money(account.value, state.baseCurrency, 0)}</bdi></strong>${localLine}</div>
+          <div class="account-summary-balance"><span>${esc(optionLabel(account.hasUnknownValue ? "Known subtotal" : "Account value"))}</span><strong><bdi dir="auto">${money(account.value, state.baseCurrency, 0)}</bdi></strong>${localLine}</div>
           ${cashSummary}
         </div>
         <div class="account-summary-metrics">
@@ -4111,12 +4156,13 @@ function renderPortfolioValueDashboard(items) {
       <div class="balance-panel">
         <div class="portfolio-summary-metrics">
           <div class="portfolio-summary-value">
-            <p class="eyebrow">Portfolio value</p>
+            <p class="eyebrow">${esc(t(partialValue ? "Known subtotal" : "Portfolio value"))}</p>
             <div class="balance-value" tabindex="0" role="note" aria-label="${esc(totalTooltip)}" title="${esc(totalTooltip)}">${money(primaryValue, state.baseCurrency)}</div>
+            ${partialValue ? `<small>${esc(t("Some current valuations are unavailable; this is a subtotal of known values. Review Financial risk for the missing contract evidence."))}</small>` : ""}
           </div>
           <div class="portfolio-summary-profit">
             <p class="eyebrow">${esc(optionLabel("Holding Profit"))}</p>
-            <div class="delta ${profitClass}" title="Holding profit converted to ${esc(state.baseCurrency)} using displayed FX rates when available">${signedMoney(primaryProfit, state.baseCurrency)}</div>
+            <div class="delta ${partialProfit ? "neutral" : profitClass}" title="Holding profit converted to ${esc(state.baseCurrency)} using displayed FX rates when available">${partialProfit ? esc(t("Not available")) : signedMoney(primaryProfit, state.baseCurrency)}</div>
           </div>
           <div class="portfolio-risk-summary">
             <span>${esc(optionLabel("Total portfolio stress loss"))}</span>
@@ -4458,12 +4504,12 @@ function renderRows(items) {
     return `<tr data-portfolio-position="${esc(JSON.stringify([h.account_id, h.symbol, marketKey, h.currency, h.asset_class]))}">
       <td data-label="Security"><div class="security-cell"><div class="security-symbols">${companyLogoHtml(h)}<button class="symbol security-history-link" type="button" data-security-detail-symbol="${esc(h.symbol)}" data-security-detail-market-key="${esc(marketKey)}" data-security-detail-stock-market="${esc(market)}" data-security-detail-provider="${esc(provider)}" data-security-detail-asset="${esc(h.asset_class)}" data-security-detail-currency="${esc(h.currency)}" data-security-detail-location="${esc(h.country || h.location || "")}" title="Open security overview">${esc(h.symbol)}</button>${h.secondary_symbol ? `<span class="secondary-symbol" title="Secondary symbol">${esc(h.secondary_symbol)}</span>` : ""}<span class="ux-tooltip security-meta-tooltip" tabindex="0" role="note" aria-label="Security details" title="${esc(marketLine)}" data-tooltip="${esc(marketLine)}">i</span></div><div class="security-name">${esc(companyLine)}</div>${referenceBadge}${industryLine}${exposureLine}</div></td>
       <td data-label="Account"><div>${esc(cleanSourceLabel(h.account) || "∅")}</div><div class="sub">${esc(accountMeta)}</div>${holdingTransactionActionsHtml(h)}</td>
-      <td class="holding-risk-cell" data-label="${esc(optionLabel(rowRisk?.model === "portfolio-risk-v4" ? "Stress-loss score" : "Risk"))}">${riskBadge(rowRisk)}</td>
+      <td class="holding-risk-cell" data-label="${esc(optionLabel(rowRisk?.model === "portfolio-risk-v4" ? "Stress-loss score" : "Risk"))}">${riskBadge(rowRisk)}<button type="button" class="secondary compact-button" data-open-financial-risk="${esc(String(h.account_id || ""))}" data-financial-security="${esc(item.financial_risk?.security_key || item.stress_risk?.security_key || "")}">${esc(t("Financial risk"))}</button></td>
       <td data-label="Value / P&L"><div class="value-cell">
-        <strong>${money(h.market_value, h.currency)}</strong>
+        <strong>${h.market_value === null ? esc(t("Not available")) : money(h.market_value, h.currency)}</strong>
         <button class="units-history-link" type="button" data-position-history-symbol="${esc(h.symbol)}" data-position-history-market="${esc(marketKey)}" data-position-history-account-id="${esc(h.account_id || "")}" data-position-history-account="${esc(cleanSourceLabel(h.account) || "")}" data-position-history-currency="${esc(h.currency || state.baseCurrency)}" data-position-history-quantity="${esc(h.quantity || 0)}" data-position-history-average="${esc(averageBuyPrice)}" data-position-history-asset="${esc(h.asset_class || "EQUITY")}" data-position-history-location="${esc(h.country || h.location || "")}" title="Open buy and sell history">${fmt(h.quantity, 3)} ${esc(optionLabel("units"))}</button>
         <span class="average-buy-price">${esc(optionLabel("Avg buy"))} ${averageBuyPrice ? money(averageBuyPrice, h.currency, 2) : esc(optionLabel("Not available"))}</span>
-        <b class="${Number(h.unrealized_profit) >= 0 ? "positive" : "negative"}">${signedMoney(h.unrealized_profit, h.currency)}</b>
+        <b class="${h.unrealized_profit === null ? "neutral" : Number(h.unrealized_profit) >= 0 ? "positive" : "negative"}">${h.unrealized_profit === null ? esc(t("Not available")) : signedMoney(h.unrealized_profit, h.currency)}</b>
       </div></td>
       <td data-label="1Y High / Low">${rangeCell(range, h.currency)}</td>
       <td data-label="Net income">${trendCell(item.profit_trend, "Net income", { currency: h.currency, marketCap: item.market_cap, displayPercent: true })}</td>
@@ -4563,8 +4609,33 @@ function selectedTrendPoints() {
   const selected = state.dashboard?.accountTrendAccountId || "total";
   const scoped = selected === "total" ? accounts : accounts.filter((entry) => entry.account.id === selected);
   const selection = historyCurrencySelection(scoped, state.dashboard?.accountTrendCurrencyMode);
-  return selected === "total" ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode);
+  return filterAccountTrendPoints(selected === "total" ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode));
 }
+
+function accountTrendDateRange() {
+  const rawFrom = String(state.dashboard?.accountTrendFrom || "").trim();
+  const rawTo = String(state.dashboard?.accountTrendTo || "").trim();
+  const from = parseDateInput(rawFrom), to = parseDateInput(rawTo);
+  const error = rawFrom && !from || rawTo && !to ? "Enter valid dates in dd/mm/yyyy format."
+    : from && to && from > to ? "From date must be on or before To date." : "";
+  return { from, to, error, rawFrom, rawTo };
+}
+
+function filterAccountTrendPoints(points, range = accountTrendDateRange()) {
+  if (range.error) return [];
+  return points.filter((point) => (!range.from || point.date >= range.from) && (!range.to || point.date <= range.to));
+}
+
+function accountTrendDateControls(range) {
+  return `<div class="account-trend-date-controls">${[["From", "from", range.rawFrom], ["To", "to", range.rawTo]].map(([label, field, value]) => `<label class="history-currency-control account-trend-date"><span>${esc(t(label))}</span><input id="dashboardAccountTrend${field === "from" ? "From" : "To"}" class="date-field" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" dir="ltr" data-account-trend-date="${field}" value="${esc(value)}" aria-describedby="accountTrendDateStatus"${range.error ? ' aria-invalid="true"' : ""} /></label>`).join("")}<button class="secondary compact-button" type="button" data-account-trend-clear>${esc(t("Clear dates"))}</button></div><p id="accountTrendDateStatus" class="status-line" role="status" aria-live="polite">${esc(t(range.error))}</p>`;
+}
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-account-trend-clear]")) {
+    state.dashboard.accountTrendFrom = ""; state.dashboard.accountTrendTo = "";
+    rerenderAccountValueTrend();
+  }
+});
 
 function trendSeriesForAccount(account, mode = "base") {
   if (!account) return [];
@@ -4602,17 +4673,18 @@ function renderAccountValueTrend() {
   const scoped = total ? accounts : accounts.filter((entry) => entry.account.id === state.dashboard.accountTrendAccountId);
   const selection = historyCurrencySelection(scoped, state.dashboard.accountTrendCurrencyMode);
   state.dashboard.accountTrendCurrencyMode = selection.mode;
-  const points = total ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode);
+  const range = accountTrendDateRange();
+  const points = filterAccountTrendPoints(total ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode), range);
   const selectedLabel = t(options.find((option) => option.id === state.dashboard.accountTrendAccountId)?.label || "All accounts");
   const controls = `<div class="account-trend-controls"><label class="history-currency-control"><span>${esc(t("Account"))}</span><select id="dashboardAccountTrendAccount" data-account-trend-select aria-label="${esc(t("Account trend source"))}">${options.map((option) => `<option value="${esc(option.id)}"${option.id === state.dashboard.accountTrendAccountId ? " selected" : ""}>${esc(t(option.label))}</option>`).join("")}</select></label>${historyCurrencyControl(selection, "dashboardAccountTrendCurrency", "data-account-trend-currency")}</div>`;
   const last = points.at(-1);
-  const header = `<div class="chart-header"><div><div class="chart-title">${esc(t("Account value trend"))}</div><small class="chart-subtitle">${esc(selectedLabel)} · ${esc(selection.currency)}${last ? ` · ${esc(t("Value"))} ${esc(trendAmount(last, "value", selection.currency, selection.mode))} · ${esc(t("Cash"))} ${esc(trendAmount(last, "cash", selection.currency, selection.mode))}` : ""}</small></div></div>${controls}`;
+  const header = `<div class="chart-header"><div><div class="chart-title">${esc(t("Account value trend"))}</div><small class="chart-subtitle">${esc(selectedLabel)} · ${esc(selection.currency)}${last ? ` · ${esc(t("Value"))} ${esc(trendAmount(last, "value", selection.currency, selection.mode))} · ${esc(t("Cash"))} ${esc(trendAmount(last, "cash", selection.currency, selection.mode))}` : ""}</small></div></div>${controls}${accountTrendDateControls(range)}`;
   const note = `<p class="section-note">${esc(t("Balance changes include deposits and withdrawals; they are not investment returns."))} ${esc(t(selection.native ? "Recorded account currency removes dashboard conversion, not currency exposure within holdings." : "Historical amounts use current saved exchange rates."))}</p>`;
-  const accountSeries = total ? selection.accounts.map((entry) => ({ account: entry.account, points: trendSeriesForAccount(entry, selection.mode) })) : [];
+  const accountSeries = total ? selection.accounts.map((entry) => ({ account: entry.account, points: filterAccountTrendPoints(trendSeriesForAccount(entry, selection.mode), range) })) : [];
   const values = points.flatMap((point) => [point.value, point.cash]).concat(accountSeries.flatMap((entry) => entry.points.map((point) => point.value))).filter(Number.isFinite);
   const missing = points.some((point) => !Number.isFinite(point.value) || !Number.isFinite(point.cash));
   const gapNote = missing ? `<p class="section-note">${esc(t(selection.native ? "Some history points are unavailable in recorded account currency. Missing or mixed-currency evidence is shown as a gap." : "Some history points are unavailable because a value, account record or exchange rate is missing."))}</p>` : "";
-  if (!values.length) return `<div class="chart-card account-trend-card">${header}<div class="empty">${esc(t(points.length ? "No comparable history values are available in this currency view." : "No account history in this date range"))}</div>${gapNote}${note}</div>`;
+  if (!values.length) return `<div class="chart-card account-trend-card">${header}${range.error ? "" : `<div class="empty">${esc(t(points.length ? "No comparable history values are available in this currency view." : "No account history in this date range"))}</div>`}${gapNote}${note}</div>`;
   const width = 640, height = 230, left = 82, right = 22, top = 22, bottom = 188;
   const rawMin = Math.min(...values), rawMax = Math.max(...values, 1), span = rawMax - rawMin || Math.max(Math.abs(rawMax), 1);
   const min = rawMin >= 0 ? Math.max(0, rawMin - span * .08) : rawMin - span * .08, max = rawMax + span * .08;
@@ -7838,10 +7910,10 @@ function renderSecurityDetail() {
     ["Type", optionLabel(h.asset_class || detail.asset_class)],
     ["Currency", currencyDisplayLabel(h.currency || detail.currency)],
     ["Quantity", fmt(h.quantity || 0, 4)],
-    ["Market value", money(h.market_value || 0, h.currency || detail.currency)],
+    ["Market value", h.market_value === null ? t("Not available") : money(h.market_value || 0, h.currency || detail.currency)],
     ["Cost basis", money(h.cost_basis || 0, h.currency || detail.currency)],
     ["Average buy price", Math.abs(Number(h.quantity || 0)) ? money(Math.abs(Number(h.cost_basis || 0) / Number(h.quantity || 0)), h.currency || detail.currency, 2) : t("Not available")],
-    ["Holding profit (open)", signedMoney(h.unrealized_profit || 0, h.currency || detail.currency), "Profit/loss on the quantity still held. It changes with the current price."],
+    ["Holding profit (open)", h.unrealized_profit === null ? t("Not available") : signedMoney(h.unrealized_profit || 0, h.currency || detail.currency), "Profit/loss on the quantity still held. It changes with the current price."],
     ["Closed profit", signedMoney(h.realized_profit || 0, h.currency || detail.currency), "Profit/loss already recorded by sell, cover, dividend, interest, or fee transactions."],
     ["Account", cleanSourceLabel(h.account || "")],
   ].map(([label, value, title]) => `<div class="security-kpi" title="${esc(optionLabel(title || ""))}"><span>${esc(optionLabel(label))}</span><b>${esc(value || "∅")}</b></div>`).join("");
@@ -13058,6 +13130,8 @@ async function loadPortfolio({ refresh = false, notification = false } = {}) {
     if (typeof checkTradePlannerInputs === "function") checkTradePlannerInputs();
     state.riskAsOf = data.risk_as_of || new Date().toISOString();
     state.riskRevision = data.risk_revision || "";
+    state.financialFunding = data.financial_funding || {};
+    state.financialRevision = data.financial_revision || "";
     state.portfolioReady = true;
     state.accountTrend = {
       ...trend,
@@ -15176,7 +15250,7 @@ function closeModal(modal) {
   if (modal.id === "brokerEditorModal" && state.brokerSaving) return;
   if (modal.id === "instrumentEditorModal" && state.manualSecuritySaving && !state.manualSecuritySaved) return;
   if (modal.id === "assistantModal") saveAssistantDraft();
-  if (["stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "priceEntryModal", "transactionEntryModal"].includes(modal.id) && modal.dataset.parentModalId) {
+  if (["financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "priceEntryModal", "transactionEntryModal"].includes(modal.id) && modal.dataset.parentModalId) {
     const parentModal = $(modal.dataset.parentModalId);
     if (parentModal) {
       parentModal.inert = false;
@@ -15965,6 +16039,13 @@ document.addEventListener("change", (event) => {
     state.dashboard.accountTrendCurrencyMode = accountTrendCurrency.value;
     rerenderAccountValueTrend();
     saveDashboardSettings();
+  }
+
+  const accountTrendDate = event.target.closest("[data-account-trend-date]");
+  if (accountTrendDate) {
+    const key = accountTrendDate.dataset.accountTrendDate === "from" ? "accountTrendFrom" : "accountTrendTo";
+    state.dashboard[key] = parseDateInput(accountTrendDate.value) ? formatDate(accountTrendDate.value) : accountTrendDate.value;
+    rerenderAccountValueTrend();
   }
 
   const longTermPensionToggle = event.target.closest("[data-long-term-include-pension]");

@@ -80,6 +80,7 @@ from .portfolio_refresh import PRICE_ANALYSIS_FIELDS, attach_market_analysis, pr
 from .report_pdf import build_portfolio_report_pdf
 from . import risk_history, risk_scenarios
 from .stress_risk_inputs import StressRiskInputs
+from .financial_risk import FinancialRiskInputs, MODEL as FINANCIAL_RISK_MODEL
 from .risk_input_retrieval import RiskEvidenceResearch, RiskInputRetrieval, RiskInputRetrievalSchedules
 from .research_schedules import ResearchSchedules
 from .dividend_summary_pdf import build_dividend_summary_pdf
@@ -3418,7 +3419,15 @@ def clear_assistant_context(request: Request):
 
 
 def _risk_history_guard():
-    return (portfolio_cache_signature(), _portfolio_cache_generation, stress_risk_inputs.revision())
+    return (portfolio_cache_signature(), _portfolio_cache_generation, _risk_inputs_revision())
+
+
+def _risk_inputs_revision():
+    return (stress_risk_inputs.revision(), financial_risk_inputs.revision())
+
+
+def _enrich_risk_inputs(items, *, include_history=False, as_of=None):
+    return financial_risk_inputs.enrich(stress_risk_inputs.enrich(items), include_history=include_history, as_of=as_of)
 
 
 def _risk_history_saved_fx(base_currency: str, items: list, accounts: list):
@@ -3444,7 +3453,7 @@ def _risk_history_saved_fx(base_currency: str, items: list, accounts: list):
     return {"quotes": quotes}
 
 
-def _risk_history_inputs(base_currency: str, *, saved_only: bool = False):
+def _risk_history_inputs(base_currency: str, *, saved_only: bool = False, financial_view: bool = False):
     # All three paths use the same lock order. Stored history is excluded from
     # financial change_token so recording never invalidates its own context.
     with _portfolio_cache_lock, credit_rating_service._lock, sovereign_rating_service._lock, local_store._sync_lock:
@@ -3464,14 +3473,21 @@ def _risk_history_inputs(base_currency: str, *, saved_only: bool = False):
         if (payload.get("refresh_pending") or payload.get("refresh_state", "ready") != "ready"
                 or any(item.get("analytics_state", "ready") != "ready" for item in payload.get("items", []))):
             raise risk_history.RiskHistoryError("risk_context_not_ready", 409)
-        payload["items"] = stress_risk_inputs.enrich(payload.get("items", []))
+        payload["items"] = _enrich_risk_inputs(payload.get("items", []), include_history=saved_only)
         accounts = local_store.list_accounts()
         transactions = local_store.list_transactions()
         fx_data = _risk_history_saved_fx(base_currency, payload.get("items", []), accounts)
         after = _risk_history_guard()
         if not before[0] or before != after or fx_data != _risk_history_saved_fx(base_currency, payload.get("items", []), accounts):
             raise risk_history.RiskHistoryError("risk_context_stale", 409)
-        return {**risk_history.canonical_inputs(payload.get("items", []), accounts, transactions, fx_data, base_currency),
+        return {**risk_history.canonical_inputs(payload.get("items", []), accounts, transactions, fx_data, base_currency,
+                    allow_financial_derivatives=saved_only, allow_incomplete=financial_view),
+                "financial_funding": financial_risk_inputs.funding(),
+                "financial_model": FINANCIAL_RISK_MODEL,
+                "financial_revision": before[2][1] if len(before) > 2 and isinstance(before[2], tuple) else financial_risk_inputs.revision(),
+                "financial_fx_history": financial_risk_inputs.fx_history() if saved_only else {},
+                "registered_securities": [{key: row.get(key) for key in ("security_key", "symbol", "name", "stock_market", "currency", "asset_class")}
+                    for row in financial_risk_inputs.inventory()] if saved_only else [],
                 "unmodeled_funds": [{"id": row["id"]} for row in local_store.list_funds()], "guard": before}
 
 
@@ -3493,6 +3509,28 @@ def risk_history_context(request: Request, base_currency: str = "ILS"):
     try:
         with _portfolio_cache_lock, credit_rating_service._lock, sovereign_rating_service._lock, local_store._sync_lock:
             return risk_history.create_context(local_store, request.state.auth_user["id"], base_currency, _risk_history_inputs)
+    except risk_history.RiskHistoryError as exc:
+        raise _risk_history_error(exc) from exc
+
+
+@app.get("/api/portfolio/financial-risk/context")
+def financial_risk_context(base_currency: str = "ILS"):
+    try:
+        with _portfolio_cache_lock, credit_rating_service._lock, sovereign_rating_service._lock, local_store._sync_lock:
+            inputs = _risk_history_inputs(base_currency, saved_only=True, financial_view=True)
+            now = datetime.now(timezone.utc)
+            cutoff = now.astimezone(ZoneInfo("Asia/Jerusalem")).date().isoformat()
+            future_accounts = {str(row.get("account_db_id")) for row in inputs["transactions"]
+                if row.get("action") in {"ADD", "REMOVE", "BUY", "SELL", "SHORT"}
+                and isinstance(row.get("trade_date"), str) and row["trade_date"] > cutoff}
+            if future_accounts:
+                for item in inputs["items"]:
+                    if str(item["holding"].get("account_id")) in future_accounts:
+                        item["holding"]["market_value"] = None
+                inputs["source_issues"] = ["future_transactions"]
+                inputs["source_issue_accounts"] = sorted(future_accounts)
+            return {key: value for key, value in {**inputs, "observed_at": now.isoformat(),
+                "date": cutoff, "source": "saved_evidence"}.items() if key != "guard"}
     except risk_history.RiskHistoryError as exc:
         raise _risk_history_error(exc) from exc
 
@@ -3535,13 +3573,16 @@ def portfolio(refresh: bool = False):
     # Ratings/country/parameter edits can happen independently of valuation
     # refresh. Attach only a coherent fresh cache-only risk revision.
     for attempt in range(2):
-        risk_revision = stress_risk_inputs.revision()
-        items = stress_risk_inputs.enrich(payload.get("items", []))
-        if risk_revision == stress_risk_inputs.revision():
+        risk_revision = _risk_inputs_revision()
+        items = _enrich_risk_inputs(payload.get("items", []))
+        if risk_revision == _risk_inputs_revision():
             payload["items"] = items
             payload["risk_model"] = risk_history.MODEL
-            payload["risk_revision"] = risk_revision
+            payload["risk_revision"] = risk_revision[0]
+            payload["financial_revision"] = risk_revision[1]
+            payload["financial_model"] = FINANCIAL_RISK_MODEL
             payload["risk_as_of"] = datetime.now(timezone.utc).date().isoformat()
+            payload["financial_funding"] = financial_risk_inputs.funding()
             break
     else:
         raise HTTPException(status_code=409, detail="portfolio_changed")
@@ -3939,6 +3980,22 @@ def list_local_accounts():
 def get_account_cash_balance(account_id: str):
     try:
         return local_store.account_cash_balance(account_id)
+    except CashBalanceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"reason": exc.reason, "recovery": exc.recovery}) from exc
+
+
+@app.get("/api/local/accounts/{account_id}/cash-updates")
+def get_account_cash_updates(account_id: str):
+    try:
+        return {"items": local_store.list_account_cash_updates(account_id)}
+    except CashBalanceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"reason": exc.reason, "recovery": exc.recovery}) from exc
+
+
+@app.put("/api/local/accounts/{account_id}/cash-updates/{transaction_id}/note")
+def update_account_cash_note(account_id: str, transaction_id: str, payload: dict[str, Any]):
+    try:
+        return local_store.update_account_cash_note(account_id, transaction_id, payload or {})
     except CashBalanceError as exc:
         raise HTTPException(status_code=exc.status_code, detail={"reason": exc.reason, "recovery": exc.recovery}) from exc
 
@@ -4746,6 +4803,11 @@ def _stress_sovereign_read(code):
 stress_risk_inputs = StressRiskInputs(store=lambda: local_store, inventory=_stress_risk_inventory,
     credit=_stress_credit_read, sovereign=_stress_sovereign_read, countries=lambda candidate: security_countries.read(candidate))
 app.include_router(stress_risk_inputs.router())
+
+financial_risk_inputs = FinancialRiskInputs(store=lambda: local_store, inventory=_stress_risk_inventory,
+    cached_hub=lambda: hub().cached_view(), annual_rows=_annual_report_rows,
+    changed=lambda: _portfolio_notifications.notify())
+app.include_router(financial_risk_inputs.router())
 
 
 @app.get("/api/countries/credit-ratings/risk-context")
@@ -6886,21 +6948,24 @@ def trade_planner_context(
         raise HTTPException(status_code=422, detail="unsupported_listing")
     signature = portfolio_cache_signature()
     payload = portfolio_payload(defer_enrichment=True)
-    risk_revision = stress_risk_inputs.revision()
-    payload["items"] = stress_risk_inputs.enrich(payload.get("items") or [])
+    risk_revision = _risk_inputs_revision()
+    payload["items"] = _enrich_risk_inputs(payload.get("items") or [], include_history=True)
     accounts = local_store.list_accounts()
     transactions = local_store.list_transactions()
+    financial_funding = financial_risk_inputs.funding()
+    financial_fx_history = financial_risk_inputs.fx_history()
     target, reason = planner_security(symbol, market, payload.get("items") or [], hub(), _stock_market_key, US_STOCK_MARKETS, local_store)
     quotes = fx()["quotes"]
     if target:
-        target = stress_risk_inputs.enrich([target])[0]
+        target = _enrich_risk_inputs([target], include_history=True)[0]
     if signature != portfolio_cache_signature():
         raise HTTPException(status_code=409, detail="portfolio_changed")
-    if risk_revision != stress_risk_inputs.revision():
+    if risk_revision != _risk_inputs_revision():
         raise HTTPException(status_code=409, detail="portfolio_changed")
     return {"accounts": accounts, "transactions": transactions, "items": payload.get("items") or [],
             "security": target, "reason": reason, "fx_quotes": quotes,
             "base_currency": str(config.dashboard.get("base_currency") or "ILS").upper(),
+            "financial_funding": financial_funding, "financial_fx_history": financial_fx_history,
             "signature": signature, "calculated_at": datetime.now(timezone.utc).isoformat(),
             "refresh_pending": payload.get("refresh_pending", False)}
 
@@ -6925,10 +6990,12 @@ def trade_simulator_context(payload: dict[str, Any]):
             listings.append((symbol, market))
     signature = portfolio_cache_signature()
     snapshot = deepcopy(portfolio_payload(defer_enrichment=True))
-    risk_revision = stress_risk_inputs.revision()
-    snapshot["items"] = stress_risk_inputs.enrich(snapshot.get("items") or [])
+    risk_revision = _risk_inputs_revision()
+    snapshot["items"] = _enrich_risk_inputs(snapshot.get("items") or [], include_history=True)
     accounts = deepcopy(local_store.list_accounts())
     transactions = deepcopy(local_store.list_transactions())
+    financial_funding = deepcopy(financial_risk_inputs.funding())
+    financial_fx_history = deepcopy(financial_risk_inputs.fx_history())
     # Freeze one coherent local snapshot before potentially slow listing/FX
     # lookups. Later ledger updates belong to the next simulation, rather than
     # cancelling this already captured scenario.
@@ -6940,12 +7007,12 @@ def trade_simulator_context(payload: dict[str, Any]):
     for symbol, market in listings:
         security, reason = planner_security(symbol, market, snapshot.get("items") or [], hub(),
                                             _stock_market_key, US_STOCK_MARKETS, local_store,
-                                            {"EQUITY", "RSU", "ETF", "BOND", "MUTUALFUND"})
+                                            {"EQUITY", "RSU", "ETF", "BOND", "MUTUALFUND", "OPTION", "FUTURE"})
         if security:
-            security = stress_risk_inputs.enrich([security])[0]
+            security = _enrich_risk_inputs([security], include_history=True)[0]
         securities.append({"symbol": symbol, "stock_market": market, "security": security, "reason": reason})
     quotes = deepcopy(fx()["quotes"])
-    if risk_revision != stress_risk_inputs.revision():
+    if risk_revision != _risk_inputs_revision():
         raise HTTPException(status_code=409, detail="portfolio_changed")
     all_account_ids = {str(account["id"]) for account in accounts}
     investment_accounts = [account for account in accounts if str(account.get("type") or "").upper() == "INVESTMENT"]
@@ -6958,7 +7025,9 @@ def trade_simulator_context(payload: dict[str, Any]):
             "transactions": [row for row in transactions if str(row.get("account_db_id")) in investment_ids], "items": investment_items,
             "securities": securities, "fx_quotes": quotes, "signature": signature,
             "base_currency": base_currency,
-            "risk_model": risk_history.MODEL, "risk_revision": risk_revision,
+            "risk_model": risk_history.MODEL, "risk_revision": risk_revision[0], "financial_revision": risk_revision[1],
+            "financial_model": FINANCIAL_RISK_MODEL,
+            "financial_funding": financial_funding, "financial_fx_history": financial_fx_history,
             "calculated_at": captured_at,
             "refresh_pending": snapshot.get("refresh_pending", False)}
 

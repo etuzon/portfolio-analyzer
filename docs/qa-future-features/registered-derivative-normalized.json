@@ -1,0 +1,414 @@
+{
+  "dashboard": {
+    "market_value": 500,
+    "net_equity": 1500,
+    "severe": 500,
+    "notional": 10000
+  },
+  "simulator": {
+    "status": "ok",
+    "errors": [],
+    "before": 1500,
+    "after": 1500,
+    "before_assessment": 1500
+  },
+  "expected": {
+    "native_premium_value": 500,
+    "ledger_cash": 1000,
+    "net_equity": 1500
+  },
+  "raw": {
+    "item": {
+      "holding": {
+        "symbol": "QAOPT",
+        "secondary_symbol": "",
+        "name": "Synthetic listed option",
+        "asset_class": "OPTION",
+        "asset_sub_class": "OPTION",
+        "data_source": "MANUAL",
+        "stock_market": "MANUAL",
+        "currency": "USD",
+        "quantity": 1,
+        "cost_basis": 5,
+        "market_value": 500,
+        "realized_profit": 0,
+        "unrealized_profit": null,
+        "income_received": 0,
+        "account": "Synthetic option",
+        "account_id": "91191c3a-0421-4447-8e5d-e3190ac5433f",
+        "account_type": "Investment",
+        "platform": "MANUAL",
+        "location": "USA",
+        "country": "USA",
+        "sector": "",
+        "industry": "",
+        "maturity_date": ""
+      },
+      "provider_status": {
+        "local_portfolio": "ok",
+        "manual_security": "manual prices only"
+      },
+      "price_ranges": {
+        "1m": {
+          "state": "partial",
+          "high": 5,
+          "high_date": "2026-11-20",
+          "min": 5,
+          "min_date": "2026-11-20",
+          "current": 5,
+          "current_date": "2026-11-20",
+          "percent_from_high": 0,
+          "percent_from_min": 0,
+          "message": "Only from 2026-11-20"
+        },
+        "6m": {
+          "state": "partial",
+          "high": 5,
+          "high_date": "2026-11-20",
+          "min": 5,
+          "min_date": "2026-11-20",
+          "current": 5,
+          "current_date": "2026-11-20",
+          "percent_from_high": 0,
+          "percent_from_min": 0,
+          "message": "Only from 2026-11-20"
+        },
+        "1y": {
+          "state": "partial",
+          "high": 5,
+          "high_date": "2026-11-20",
+          "min": 5,
+          "min_date": "2026-11-20",
+          "current": 5,
+          "current_date": "2026-11-20",
+          "percent_from_high": 0,
+          "percent_from_min": 0,
+          "message": "Only from 2026-11-20"
+        },
+        "3y": {
+          "state": "partial",
+          "high": 5,
+          "high_date": "2026-11-20",
+          "min": 5,
+          "min_date": "2026-11-20",
+          "current": 5,
+          "current_date": "2026-11-20",
+          "percent_from_high": 0,
+          "percent_from_min": 0,
+          "message": "Only from 2026-11-20"
+        },
+        "5y": {
+          "state": "partial",
+          "high": 5,
+          "high_date": "2026-11-20",
+          "min": 5,
+          "min_date": "2026-11-20",
+          "current": 5,
+          "current_date": "2026-11-20",
+          "percent_from_high": 0,
+          "percent_from_min": 0,
+          "message": "Only from 2026-11-20"
+        }
+      },
+      "moving_averages": {
+        "7": {
+          "state": "missing",
+          "message": "Need 7 prices"
+        },
+        "10": {
+          "state": "missing",
+          "message": "Need 10 prices"
+        },
+        "15": {
+          "state": "missing",
+          "message": "Need 15 prices"
+        },
+        "30": {
+          "state": "missing",
+          "message": "Need 30 prices"
+        }
+      },
+      "support_resistance": {
+        "1m": {
+          "state": "missing",
+          "message": "Not enough price data"
+        },
+        "6m": {
+          "state": "missing",
+          "message": "Not enough price data"
+        },
+        "1y": {
+          "state": "missing",
+          "message": "Not enough price data"
+        },
+        "3y": {
+          "state": "missing",
+          "message": "Not enough price data"
+        },
+        "5y": {
+          "state": "missing",
+          "message": "Not enough price data"
+        }
+      },
+      "volume": {
+        "state": "partial",
+        "latest": 0,
+        "average_20d": null,
+        "average_90d": null,
+        "relative_20d": null,
+        "direction": "missing"
+      },
+      "income_trend": {
+        "state": "missing",
+        "direction": "missing",
+        "current": null,
+        "previous": null,
+        "percent_change": null,
+        "series": [],
+        "message": "No local income statements"
+      },
+      "profit_trend": {
+        "state": "missing",
+        "direction": "missing",
+        "current": null,
+        "previous": null,
+        "percent_change": null,
+        "series": [],
+        "message": "No local company profit statements"
+      },
+      "dividend_trend": {
+        "state": "missing",
+        "direction": "missing",
+        "current": null,
+        "previous": null,
+        "percent_change": null,
+        "series": [],
+        "message": "No local dividend history"
+      },
+      "profit_market_cap_trend": {
+        "state": "missing",
+        "direction": "missing",
+        "current": null,
+        "previous": null,
+        "percent_change": null,
+        "series": [],
+        "message": "No local market cap data"
+      },
+      "industry": "",
+      "missing": [
+        "income",
+        "profit",
+        "dividend",
+        "profit/market cap",
+        "industry"
+      ],
+      "market_cap": null,
+      "technical_signals": {
+        "confirmed_breakout": {
+          "state": "missing",
+          "signal": "missing",
+          "triggered": false,
+          "conditions": {
+            "resistance_breakout": {
+              "label": "Price crossed above 1Y resistance",
+              "met": null,
+              "resistance": null,
+              "previous_price": null,
+              "current_price": null
+            },
+            "relative_volume": {
+              "label": "Volume is at least 1.5\u00d7 its 20D average",
+              "met": null,
+              "value": null,
+              "minimum": 1.5
+            },
+            "above_ma30": {
+              "label": "Price is above MA30",
+              "met": null,
+              "current_price": null,
+              "ma30": null
+            },
+            "rising_ma30": {
+              "label": "MA30 is rising",
+              "met": null,
+              "slope_percent": null
+            }
+          },
+          "score_met": 0,
+          "score_total": 4,
+          "missing": [
+            "resistance",
+            "current price",
+            "previous price",
+            "20-day relative volume",
+            "MA30",
+            "MA30 slope",
+            "one-year support/resistance"
+          ],
+          "message": "Missing resistance, current price, previous price, 20-day relative volume, MA30, MA30 slope, one-year support/resistance"
+        }
+      },
+      "exchange": "",
+      "stress_risk": {
+        "security_key": "QAOPT|MANUAL|USD",
+        "issuer_id": "issuer:underlying",
+        "issuer_identity_verified": true,
+        "currency_exposures": {
+          "USD": 1
+        },
+        "parameters": {
+          "instrument_kind": "option"
+        }
+      },
+      "financial_risk": {
+        "security_key": "QAOPT|MANUAL|USD",
+        "as_of": "2026-11-20",
+        "contract": {
+          "kind": "option",
+          "as_of": "2026-11-20",
+          "notes": "Independent known per-unit premium convention",
+          "verification_status": "user_entered",
+          "underlying_key": "issuer:underlying",
+          "underlying_currency": "USD",
+          "underlying_price": 100,
+          "multiplier": 100,
+          "maturity_date": "2027-11-20",
+          "option_type": "call",
+          "strike": 100,
+          "exercise_style": "european",
+          "settlement": "cash",
+          "implied_volatility": 0.2,
+          "risk_free_rate": 0.03,
+          "dividend_yield": 0,
+          "premium_fully_paid": true,
+          "quote_basis": "per_unit",
+          "market_value_basis": "market_value"
+        },
+        "valuation": {
+          "model": "current-derivative-valuation-v1",
+          "status": "ok",
+          "kind": "option",
+          "basis": "market_value",
+          "quantity": 1,
+          "currency": "USD",
+          "account_id": "91191c3a-0421-4447-8e5d-e3190ac5433f",
+          "observed_at": "2026-11-20",
+          "as_of": "2026-11-20",
+          "original_market_value": 5,
+          "quote": 5,
+          "quote_basis": "per_unit",
+          "multiplier": 100,
+          "value": 500,
+          "profit_status": "unavailable_recorded_cost_units",
+          "reason": null
+        }
+      }
+    },
+    "account": {
+      "id": "91191c3a-0421-4447-8e5d-e3190ac5433f",
+      "type": "Investment",
+      "location": "USA",
+      "currency": "USD",
+      "initial_cash": 1000,
+      "username": "",
+      "account_id": "Synthetic option",
+      "management_company": "",
+      "persons": [
+        {
+          "name": "Synthetic QA",
+          "first_name": "Synthetic",
+          "last_name": "QA",
+          "birth_date": "1990-01-01",
+          "age": 36.89
+        }
+      ],
+      "comments": "",
+      "created_at": "2026-11-20T09:18:37.944735Z"
+    },
+    "transactions": [
+      {
+        "id": "bfebcefd-7e43-438f-8c41-2c7bce8e9c12",
+        "account_db_id": "91191c3a-0421-4447-8e5d-e3190ac5433f",
+        "action": "ADD",
+        "symbol": "QAOPT",
+        "stock_market": "MANUAL",
+        "asset_class": "OPTION",
+        "quantity": 1,
+        "price_input": 5,
+        "price": 5,
+        "vest_date": "",
+        "purchase_price": 0,
+        "strike_price": 100,
+        "security_id": "374018ce-c5c7-40e9-8def-aa33fe044fa4",
+        "transition_id": "",
+        "vesting_schedule": {},
+        "currency": "USD",
+        "location": "USA",
+        "trade_date": "2026-11-20",
+        "source": "manual",
+        "comments": "",
+        "created_at": "2026-11-20T09:18:37.945706Z",
+        "username": "",
+        "account_id": "Synthetic option",
+        "management_company": "",
+        "security_name": "Synthetic listed option",
+        "secondary_symbol": "",
+        "instrument_type": "OPTION",
+        "option_type": "CALL",
+        "underlying_symbol": "QAUNDERLYING",
+        "expiration_date": "2027-11-20",
+        "maturity_date": null,
+        "contract_multiplier": 100,
+        "issuer_id": "",
+        "grant_id": "",
+        "grant_date": "",
+        "vesting_start_date": "",
+        "tax_scheme": "",
+        "early_exercise_allowed": 0,
+        "company_name": null,
+        "listing_status": null,
+        "public_symbol": null,
+        "public_market": null,
+        "listing_date": null,
+        "restriction_end_date": null,
+        "manual_share_value": null,
+        "valuation_date": null
+      }
+    ],
+    "registry": {
+      "id": "374018ce-c5c7-40e9-8def-aa33fe044fa4",
+      "symbol": "QAOPT",
+      "secondary_symbol": "",
+      "name": "Synthetic listed option",
+      "stock_market": "MANUAL",
+      "asset_class": "OPTION",
+      "instrument_type": "OPTION",
+      "option_type": "CALL",
+      "underlying_symbol": "QAUNDERLYING",
+      "expiration_date": "2027-11-20",
+      "strike_price": 100,
+      "contract_multiplier": 100,
+      "issuer_id": "",
+      "grant_id": "",
+      "grant_date": "",
+      "vesting_start_date": "",
+      "tax_scheme": "",
+      "early_exercise_allowed": 0,
+      "currency": "USD",
+      "location": "USA",
+      "comments": "",
+      "created_at": "2026-11-20T09:18:37.944986Z",
+      "maturity_date": null,
+      "company_name": null,
+      "listing_status": null,
+      "public_symbol": null,
+      "public_market": null,
+      "listing_date": null,
+      "restriction_end_date": null,
+      "manual_share_value": null,
+      "valuation_date": null
+    }
+  },
+  "original_recorded_market_value": 5.0,
+  "verdict": "pass"
+}

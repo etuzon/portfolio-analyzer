@@ -1,0 +1,1804 @@
+[
+  {
+    "locale": "en",
+    "width": 1440,
+    "card": {
+      "left": 172.5,
+      "right": 1252.5,
+      "client": 1063,
+      "scroll": 1063
+    },
+    "focus": "financialRiskTitle",
+    "selection": [
+      {
+        "name": "account",
+        "value": "",
+        "width": 196.59375,
+        "overflow": 0
+      },
+      {
+        "name": "threshold_pct",
+        "value": "20",
+        "width": 196.59375,
+        "overflow": 0,
+        "step": "any"
+      },
+      {
+        "name": "horizon_days",
+        "value": "365",
+        "width": 196.609375,
+        "overflow": 0,
+        "step": "1"
+      },
+      {
+        "name": "loss_definition",
+        "value": "drawdown",
+        "width": 196.59375,
+        "overflow": 0
+      }
+    ],
+    "heading": "Financial risk",
+    "status": "",
+    "errors": [],
+    "overflowNodes": [],
+    "fields": [
+      {
+        "name": "company.as_of",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.source_url",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "url",
+        "disabled": false
+      },
+      {
+        "name": "company.notes",
+        "width": 997,
+        "left": 206.5,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.period_start",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.fiscal_date",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.filing_date",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.currency",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      },
+      {
+        "name": "company.sector",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.industry",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.revenue",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.net_income",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_income",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.interest_expense",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_cash_flow",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.capital_expenditures",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.cash",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_assets",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_liabilities",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.long_term_debt",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.total_debt",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.debt_due_12m",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.committed_facilities",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.business_exposures",
+        "width": 997,
+        "left": 206.5,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.cet1_ratio",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.tier1_ratio",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.nonperforming_assets_ratio",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.liquidity_coverage_ratio",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.net_interest_margin",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.solvency_ratio",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.combined_ratio",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.ffo",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.debt_to_ebitda",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.occupancy_rate",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.unencumbered_assets",
+        "width": 240.25,
+        "left": 711,
+        "right": 951.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.regulated_capital",
+        "width": 240.25,
+        "left": 963.25,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.capital_requirement",
+        "width": 240.25,
+        "left": 206.5,
+        "right": 446.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.technical_reserves",
+        "width": 240.25,
+        "left": 458.75,
+        "right": 699,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "contract.kind",
+        "width": 997,
+        "left": 206.5,
+        "right": 1203.5,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      }
+    ],
+    "contractKinds": {
+      "fields": {
+        "option": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.option_type",
+          "contract.strike",
+          "contract.exercise_style",
+          "contract.settlement",
+          "contract.quote_basis",
+          "contract.implied_volatility",
+          "contract.risk_free_rate",
+          "contract.dividend_yield",
+          "contract.market_value_basis",
+          "contract.premium_fully_paid"
+        ],
+        "future": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.settlement",
+          "contract.futures_price",
+          "contract.unsettled_pnl",
+          "contract.market_value_basis",
+          "contract.margin_posted",
+          "contract.margin_in_cash"
+        ],
+        "none": [
+          "contract.kind"
+        ]
+      },
+      "underlyingTag": "SELECT",
+      "currencyTag": "SELECT"
+    },
+    "periodValidation": {
+      "valid": false,
+      "message": "Choose a whole number of calendar days from 1 to 1827.",
+      "step": "1"
+    }
+  },
+  {
+    "locale": "en",
+    "width": 390,
+    "card": {
+      "left": 12,
+      "right": 363,
+      "client": 334,
+      "scroll": 334
+    },
+    "focus": "financialRiskTitle",
+    "selection": [
+      {
+        "name": "account",
+        "value": "",
+        "width": 306,
+        "overflow": 0
+      },
+      {
+        "name": "threshold_pct",
+        "value": "20",
+        "width": 306,
+        "overflow": 0,
+        "step": "any"
+      },
+      {
+        "name": "horizon_days",
+        "value": "365",
+        "width": 306,
+        "overflow": 0,
+        "step": "1"
+      },
+      {
+        "name": "loss_definition",
+        "value": "drawdown",
+        "width": 306,
+        "overflow": 0
+      }
+    ],
+    "heading": "Financial risk",
+    "status": "",
+    "errors": [],
+    "overflowNodes": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "financial-risk-table-scroll",
+        "cw": 306,
+        "sw": 630,
+        "min": "0px",
+        "overflow": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "financial-risk-table-scroll",
+        "cw": 306,
+        "sw": 540,
+        "min": "0px",
+        "overflow": "auto"
+      }
+    ],
+    "fields": [
+      {
+        "name": "company.as_of",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.source_url",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "url",
+        "disabled": false
+      },
+      {
+        "name": "company.notes",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.period_start",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.fiscal_date",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.filing_date",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.currency",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      },
+      {
+        "name": "company.sector",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.industry",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.revenue",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.net_income",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_income",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.interest_expense",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_cash_flow",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.capital_expenditures",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.cash",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_assets",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_liabilities",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.long_term_debt",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.total_debt",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.debt_due_12m",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.committed_facilities",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.business_exposures",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.cet1_ratio",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.tier1_ratio",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.nonperforming_assets_ratio",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.liquidity_coverage_ratio",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.net_interest_margin",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.solvency_ratio",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.combined_ratio",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.ffo",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.debt_to_ebitda",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.occupancy_rate",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.unencumbered_assets",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.regulated_capital",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.capital_requirement",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.technical_reserves",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "contract.kind",
+        "width": 272,
+        "left": 44,
+        "right": 316,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      }
+    ],
+    "contractKinds": {
+      "fields": {
+        "option": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.option_type",
+          "contract.strike",
+          "contract.exercise_style",
+          "contract.settlement",
+          "contract.quote_basis",
+          "contract.implied_volatility",
+          "contract.risk_free_rate",
+          "contract.dividend_yield",
+          "contract.market_value_basis",
+          "contract.premium_fully_paid"
+        ],
+        "future": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.settlement",
+          "contract.futures_price",
+          "contract.unsettled_pnl",
+          "contract.market_value_basis",
+          "contract.margin_posted",
+          "contract.margin_in_cash"
+        ],
+        "none": [
+          "contract.kind"
+        ]
+      },
+      "underlyingTag": "SELECT",
+      "currencyTag": "SELECT"
+    },
+    "periodValidation": {
+      "valid": false,
+      "message": "Choose a whole number of calendar days from 1 to 1827.",
+      "step": "1"
+    }
+  },
+  {
+    "locale": "he",
+    "width": 1440,
+    "card": {
+      "left": 172.5,
+      "right": 1252.5,
+      "client": 1063,
+      "scroll": 1063
+    },
+    "focus": "financialRiskTitle",
+    "selection": [
+      {
+        "name": "account",
+        "value": "",
+        "width": 196.59375,
+        "overflow": 0
+      },
+      {
+        "name": "threshold_pct",
+        "value": "20",
+        "width": 196.59375,
+        "overflow": 0,
+        "step": "any"
+      },
+      {
+        "name": "horizon_days",
+        "value": "365",
+        "width": 196.609375,
+        "overflow": 0,
+        "step": "1"
+      },
+      {
+        "name": "loss_definition",
+        "value": "drawdown",
+        "width": 196.59375,
+        "overflow": 0
+      }
+    ],
+    "heading": "סיכון פיננסי",
+    "status": "",
+    "errors": [],
+    "overflowNodes": [],
+    "fields": [
+      {
+        "name": "company.as_of",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.source_url",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "url",
+        "disabled": false
+      },
+      {
+        "name": "company.notes",
+        "width": 997,
+        "left": 221.5,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.period_start",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.fiscal_date",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.filing_date",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.currency",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      },
+      {
+        "name": "company.sector",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.industry",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.revenue",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.net_income",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_income",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.interest_expense",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_cash_flow",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.capital_expenditures",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.cash",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_assets",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_liabilities",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.long_term_debt",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.total_debt",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.debt_due_12m",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.committed_facilities",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.business_exposures",
+        "width": 997,
+        "left": 221.5,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.cet1_ratio",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.tier1_ratio",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.nonperforming_assets_ratio",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.liquidity_coverage_ratio",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.net_interest_margin",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.solvency_ratio",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.combined_ratio",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.ffo",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.debt_to_ebitda",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.occupancy_rate",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.unencumbered_assets",
+        "width": 240.25,
+        "left": 473.75,
+        "right": 714,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.regulated_capital",
+        "width": 240.25,
+        "left": 221.5,
+        "right": 461.75,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.capital_requirement",
+        "width": 240.25,
+        "left": 978.25,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.technical_reserves",
+        "width": 240.25,
+        "left": 726,
+        "right": 966.25,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "contract.kind",
+        "width": 997,
+        "left": 221.5,
+        "right": 1218.5,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      }
+    ],
+    "contractKinds": {
+      "fields": {
+        "option": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.option_type",
+          "contract.strike",
+          "contract.exercise_style",
+          "contract.settlement",
+          "contract.quote_basis",
+          "contract.implied_volatility",
+          "contract.risk_free_rate",
+          "contract.dividend_yield",
+          "contract.market_value_basis",
+          "contract.premium_fully_paid"
+        ],
+        "future": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.settlement",
+          "contract.futures_price",
+          "contract.unsettled_pnl",
+          "contract.market_value_basis",
+          "contract.margin_posted",
+          "contract.margin_in_cash"
+        ],
+        "none": [
+          "contract.kind"
+        ]
+      },
+      "underlyingTag": "SELECT",
+      "currencyTag": "SELECT"
+    },
+    "periodValidation": {
+      "valid": false,
+      "message": "יש לבחור מספר שלם של ימים קלנדריים בין 1 ל־1827.",
+      "step": "1"
+    }
+  },
+  {
+    "locale": "he",
+    "width": 390,
+    "card": {
+      "left": 12,
+      "right": 363,
+      "client": 334,
+      "scroll": 334
+    },
+    "focus": "financialRiskTitle",
+    "selection": [
+      {
+        "name": "account",
+        "value": "",
+        "width": 306,
+        "overflow": 0
+      },
+      {
+        "name": "threshold_pct",
+        "value": "20",
+        "width": 306,
+        "overflow": 0,
+        "step": "any"
+      },
+      {
+        "name": "horizon_days",
+        "value": "365",
+        "width": 306,
+        "overflow": 0,
+        "step": "1"
+      },
+      {
+        "name": "loss_definition",
+        "value": "drawdown",
+        "width": 306,
+        "overflow": 0
+      }
+    ],
+    "heading": "סיכון פיננסי",
+    "status": "",
+    "errors": [],
+    "overflowNodes": [
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "financial-risk-table-scroll",
+        "cw": 306,
+        "sw": 630,
+        "min": "0px",
+        "overflow": "auto"
+      },
+      {
+        "tag": "DIV",
+        "id": "",
+        "cls": "financial-risk-table-scroll",
+        "cw": 306,
+        "sw": 540,
+        "min": "0px",
+        "overflow": "auto"
+      }
+    ],
+    "fields": [
+      {
+        "name": "company.as_of",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.source_url",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "url",
+        "disabled": false
+      },
+      {
+        "name": "company.notes",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.period_start",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.fiscal_date",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.filing_date",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.currency",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      },
+      {
+        "name": "company.sector",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.industry",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "text",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.revenue",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.net_income",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_income",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.interest_expense",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.operating_cash_flow",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.capital_expenditures",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.cash",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_assets",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.current_liabilities",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.long_term_debt",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.total_debt",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.debt_due_12m",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.metrics.committed_facilities",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.business_exposures",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "textarea",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.cet1_ratio",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.tier1_ratio",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.nonperforming_assets_ratio",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.liquidity_coverage_ratio",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.net_interest_margin",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.solvency_ratio",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.combined_ratio",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.ffo",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.debt_to_ebitda",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.occupancy_rate",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.unencumbered_assets",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.regulated_capital",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.capital_requirement",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "company.specialized.technical_reserves",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "number",
+        "disabled": false
+      },
+      {
+        "name": "contract.kind",
+        "width": 272,
+        "left": 59,
+        "right": 331,
+        "overflow": 0,
+        "type": "select-one",
+        "disabled": false
+      }
+    ],
+    "contractKinds": {
+      "fields": {
+        "option": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.option_type",
+          "contract.strike",
+          "contract.exercise_style",
+          "contract.settlement",
+          "contract.quote_basis",
+          "contract.implied_volatility",
+          "contract.risk_free_rate",
+          "contract.dividend_yield",
+          "contract.market_value_basis",
+          "contract.premium_fully_paid"
+        ],
+        "future": [
+          "contract.kind",
+          "contract.margin_account_id",
+          "contract.as_of",
+          "contract.source_url",
+          "contract.notes",
+          "contract.underlying_key",
+          "contract.underlying_currency",
+          "contract.underlying_price",
+          "contract.multiplier",
+          "contract.maturity_date",
+          "contract.settlement",
+          "contract.futures_price",
+          "contract.unsettled_pnl",
+          "contract.market_value_basis",
+          "contract.margin_posted",
+          "contract.margin_in_cash"
+        ],
+        "none": [
+          "contract.kind"
+        ]
+      },
+      "underlyingTag": "SELECT",
+      "currencyTag": "SELECT"
+    },
+    "periodValidation": {
+      "valid": false,
+      "message": "יש לבחור מספר שלם של ימים קלנדריים בין 1 ל־1827.",
+      "step": "1"
+    }
+  }
+]

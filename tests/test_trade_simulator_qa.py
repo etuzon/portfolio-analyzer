@@ -304,6 +304,8 @@ def test_basket_edit_invalidates_old_response_even_after_new_calculation_finishe
 
 @pytest.mark.parametrize("change_phase", ["listing_lookup", "fx_lookup"])
 def test_coherent_backend_snapshot_survives_later_ledger_changes(monkeypatch, change_phase):
+    from test_trade_simulator import neutral_financial_inputs
+    neutral_financial_inputs(monkeypatch)
     live = {
         "signature": "captured-ledger",
         "accounts": [{"id": "one", "type": "Investment", "initial_cash": 1000}],

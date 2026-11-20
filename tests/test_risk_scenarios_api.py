@@ -1,6 +1,7 @@
 """Scenario evidence is coherent, read-only and preserves unknown inputs."""
 from copy import deepcopy
 from datetime import datetime, timezone
+from types import SimpleNamespace
 import time
 
 from fastapi.testclient import TestClient
@@ -43,6 +44,12 @@ def scenario_api(tmp_path, monkeypatch):
     monkeypatch.setattr(risk_scenarios, '_now', lambda: now)
     monkeypatch.setattr(main, 'auth_store', auth)
     monkeypatch.setattr(main, 'local_store', store)
+    # Raw canonical-context fixtures intentionally omit registered security
+    # fields. Their independent oracle concerns scope/date/cash validation,
+    # rather than resolving the separate financial-evidence inventory.
+    monkeypatch.setattr(main, 'financial_risk_inputs', SimpleNamespace(
+        revision=lambda: 'no-financial-evidence', enrich=lambda items, **kwargs: items,
+        funding=lambda: {}, fx_history=lambda: {}, inventory=lambda: []))
     monkeypatch.setattr(main, '_risk_history_guard', lambda: ('saved-revision', 4))
     monkeypatch.setattr(main, '_portfolio_cache', {'signature': 'saved-revision', 'expires_at': time.time() + 3600,
                                                  'payload': {'items': raw['items'], 'refresh_state': 'ready'}})

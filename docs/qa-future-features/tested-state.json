@@ -1,0 +1,25 @@
+{
+  "scope": "local independent QA; synthetic data only",
+  "date": "2026-11-20",
+  "source_sha256": {
+    "app/main.py": "54ab9f0c37ff1e5431ff876ae6a97cdaba9449aa52ab72d7880e6664b77ac3ae",
+    "app/financial_risk.py": "7f0ec550571b514fe129d5816139edb161329cb4646fda7603ce53293e9d3c7b",
+    "app/local_portfolio.py": "f1ef4df57559187208c843cbae502d25af786c1743950df72ca1fc26d4a3be91",
+    "app/risk_history.py": "ac6f68dcd4ed8a34b16ea6825c81f221ffecd9075a9f491de2a18ea9c7d78ce9",
+    "web/app.js": "c5169ccfb7fef3812ca4b07280779404095f69b964335c649f8f42021156b82c",
+    "web/financial-risk.js": "9a75219b979db7412f67c5eaad1c43a4747cb8b72eab47be05bc43554f51da7c",
+    "web/financial-risk-ui.js": "f1da922f1a2a6ba062a7e6bdb60a075856d05a2fa135a9ed229f8c99d5dfa4c0",
+    "web/financial-risk.css": "7424096d6a3eb4bb4799cb88e0bc82c4037e9f581761a13a02e68b81901200f6",
+    "web/i18n.js": "3c53bb843af0911a0d79eb9eebc3130f4b652012871464d7db2d1ddcce11b341",
+    "web/index.html": "61ecce3f996ca08ccf3816ca20d76229f0f268c6d6f9a978a78836cb1fe57a37",
+    "web/trade-simulator.js": "2b419745dd97980e1185f78ba69d2ce777f4d0c83e093e23508baa664574ec12",
+    "web/risk-scenarios.js": "c46204e102fde2123dce04f3af1d3cb1b2a5f74ffce1eaaa9c2ea0399ab8a403"
+  },
+  "python": "Python 3.14.4",
+  "node": "v22.22.1",
+  "git_head": "2de0d7f55200e341a9a5bbbe995124089c3d1738",
+  "uncommitted_changes_tested": true,
+  "focused_batch_passed": 334,
+  "additional_final_guard_checks_passed": 2,
+  "independent_module_passed": 278
+}

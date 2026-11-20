@@ -253,6 +253,11 @@ def test_portfolio_reads_local_store_without_external_sync(monkeypatch, tmp_path
 
     monkeypatch.setattr(main, "ExternalImportClient", ExternalSourceShouldNotLoad)
     monkeypatch.setattr(main, "local_store", _LocalStore())
+    # This boundary test supplies no financial-evidence store. Keep that
+    # independent cache-only service transparent while testing external sync.
+    monkeypatch.setattr(main, "financial_risk_inputs", SimpleNamespace(
+        revision=lambda: "no-financial-evidence", enrich=lambda items, **kwargs: items,
+        funding=lambda: {}, fx_history=lambda: {}, inventory=lambda: []))
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
 
     result = main.portfolio()

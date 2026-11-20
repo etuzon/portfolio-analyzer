@@ -70,7 +70,8 @@ for(const name of ['Moody’s','S&amp;P','Fitch'])assert.ok(html.includes(name),
 assert.ok(html.includes('A3'));assert.ok(html.includes('A-'));assert.ok(html.includes('holding-credit-active-watch'));
 assert.equal((html.match(/holding-credit-stale/g)||[]).length,1,'the stale outlook must not mark the fresh watch or grade');
 if(language==='he'){
- for(const label of ['תחזית / מעקב','יציב','לא ידוע','שלילי','חיובי','לא נבדק','תחזית דירוג ישנה'])assert.ok(html.includes(label),label);
+ for(const label of ['תחזית / מעקב','יציב','שלילי','חיובי','לא נבדק','תחזית דירוג ישנה'])assert.ok(html.includes(label),label);
+ assert.ok(!html.includes('לא ידוע'),'unknown forward labels stay hidden');
  assert.ok(!/\b(?:Stable|Unknown|Negative|Positive|Not checked|Stale outlook)\b/.test(html));
 }else{assert.ok(!/[א-ת]/.test(html));assert.ok(html.includes('Outlook / Watch'));}
 }

@@ -14,6 +14,7 @@ function riskScenarioError(code) {
   return t({
     invalid_amount: "Enter a valid sell amount of zero or more.",
     amount_exceeds_holding: "The sell amount cannot exceed the saved holding value.",
+    invalid_contract_quantity: "Choose a sell amount equal to a whole number of option contracts.",
     missing_fx: "A required exchange rate is missing. Refresh portfolio data and try again.",
     context_unavailable: "Risk scenarios are unavailable with the current saved data. Refresh portfolio data and try again.",
   }[code] || "Could not calculate this scenario. Review the amount or refresh scenarios to try again.");
@@ -66,6 +67,7 @@ async function loadRiskScenarios() {
   try {
     const context = await api(`/api/portfolio/risk-scenarios/context?base_currency=${encodeURIComponent(state.baseCurrency || "ILS")}`);
     if (version !== riskScenariosView.version || view !== riskScenariosView || userId !== state.auth?.user?.id) return;
+    if (typeof financialRiskSelection === "function") context.financial_selection = {...financialRiskSelection()};
     const cancelled = () => version !== riskScenariosView.version || view !== riskScenariosView || userId !== state.auth?.user?.id;
     const result = await window.PortfolioRiskScenarios.generate(context, { ...riskScenariosOptions(), cancelled });
     if (version !== riskScenariosView.version || view !== riskScenariosView || userId !== state.auth?.user?.id) return;
@@ -119,7 +121,8 @@ async function regenerateRiskScenarios() {
   }
 }
 function riskScenarioScore(risk) {
-  const value = typeof risk === "number" ? null : window.PortfolioTradePlanner?.stressLossPercent(risk);
+  const value = risk?.assessment ? risk.assessment.severe?.status === "ok" ? risk.assessment.severe.loss_pct : null
+    : typeof risk === "number" ? null : window.PortfolioTradePlanner?.stressLossPercent(risk);
   return Number.isFinite(value) ? value : null;
 }
 function riskScenarioComparison(label, beforeRisk, afterRisk) {
@@ -130,21 +133,23 @@ function riskScenarioComparison(label, beforeRisk, afterRisk) {
   return `<div class="risk-scenario-comparison"><span>${esc(t(label))}</span><div class="risk-scenario-scores"><bdi>${beforeRisk?.status === "estimate" ? "~" : ""}${esc(fmt(before, 1))}%</bdi><span aria-hidden="true">${state.language === "he" ? "←" : "→"}</span><strong dir="ltr"><bdi>${afterRisk?.status === "estimate" ? "~" : ""}${esc(fmt(after, 1))}%</bdi></strong><small class="${delta < 0 ? "down" : delta > 0 ? "up" : "neutral"}"><bdi>${esc(deltaLabel)}</bdi></small></div></div>`;
 }
 function riskScenarioProjection(scenario) {
+  const financial = Boolean(scenario.totalBefore?.assessment);
   const reasons = {
-    stress_loss: "Modeled stress loss", concentration: "Concentration", asset_mix: "Asset mix", currency: "Currency exposure", industry: "Industry concentration",
+    stress_loss: financial ? "Severe scenario loss" : "Modeled stress loss", concentration: "Concentration", asset_mix: "Asset mix", currency: "Currency exposure", industry: "Industry concentration",
     cash: "Cash buffer", derivatives: "Options, futures and leverage", volatility: "Volatility", horizon: "Investment horizon",
     issuer_country: "Issuer and country concentration", data_quality: "Missing data", borrowing: "Borrowing adjustment",
   };
   const changes = (scenario.reasons || []).filter(key => reasons[key]).map(key => t(reasons[key]));
   const rationale = scenario.improves
-    ? changes.length ? riskScenarioText("Lower modeled components: {components}", { components: changes.join(", ") }) : t("This amount lowers modeled stress loss in at least one scope without increasing the other.")
-    : t("This amount raises modeled stress loss in at least one scope or leaves both unchanged.");
+    ? changes.length ? riskScenarioText("Lower modeled components: {components}", { components: changes.join(", ") }) : t(financial ? "This amount lowers severe scenario loss in at least one scope without increasing the other." : "This amount lowers modeled stress loss in at least one scope without increasing the other.")
+    : t(financial ? "This amount raises severe scenario loss in at least one scope or leaves both unchanged." : "This amount raises modeled stress loss in at least one scope or leaves both unchanged.");
   const quantity = Number.isFinite(scenario.quantity) ? fmt(scenario.quantity, 8) : t("Not available");
   const cash = Number.isFinite(scenario.cashBefore) && Number.isFinite(scenario.cashAfter)
     ? `${money(scenario.cashBefore, scenario.accountCurrency)} ${state.language === "he" ? "←" : "→"} ${money(scenario.cashAfter, scenario.accountCurrency)}` : t("Not available");
   const proceeds = Number.isFinite(scenario.proceedsAccount) ? money(scenario.proceedsAccount, scenario.accountCurrency) : t("Not available");
   return `<p class="risk-scenario-rationale${scenario.improves ? "" : " signal-missing"}">${esc(rationale)}</p>
-    <div class="risk-scenario-comparisons">${riskScenarioComparison("Account stress loss", scenario.accountBefore, scenario.accountAfter)}${riskScenarioComparison("Total portfolio stress loss", scenario.totalBefore, scenario.totalAfter)}</div>
+    <div class="risk-scenario-comparisons">${riskScenarioComparison(financial ? "Account severe scenario loss" : "Account stress loss", scenario.accountBefore, scenario.accountAfter)}${riskScenarioComparison(financial ? "Total severe scenario loss" : "Total portfolio stress loss", scenario.totalBefore, scenario.totalAfter)}</div>
+    ${financial ? `<p class="section-note">${esc(t("Hypothetical severe losses are separate from company finances and historical loss frequency."))}</p>` : ""}
     <dl class="risk-scenario-facts"><div><dt>${esc(t("Quantity to sell"))}</dt><dd><bdi>${esc(quantity)}</bdi></dd></div><div><dt>${esc(t("Estimated proceeds to account"))}</dt><dd><bdi>${esc(proceeds)}</bdi></dd></div><div><dt>${esc(t("Account cash before and after"))}</dt><dd><bdi>${esc(cash)}</bdi></dd></div></dl>
     ${scenario.converted ? `<p class="section-note">${esc(t("Proceeds are converted to the account currency using the captured exchange rate."))}</p>` : ""}`;
 }
@@ -157,7 +162,7 @@ function riskScenarioCard(scenario, index) {
   const error = errorCode ? riskScenarioError(errorCode) : "";
   const quote = scenario.quoteDate ? `${t("Saved quote date")}: ${formatDate(scenario.quoteDate)}` : t("Saved quote date unavailable");
   return `<article class="risk-scenario-card" data-risk-scenario-id="${esc(id)}"><header class="risk-scenario-heading"><div><h3>${esc(riskScenarioText("Sell {symbol}", { symbol: scenario.symbol }))}</h3><p><bdi dir="auto">${esc(scenario.label || scenario.symbol)}</bdi> · <bdi dir="auto">${esc(scenario.accountLabel || riskScenarioAccountLabel(view.context?.accounts?.find(account => String(account.id) === String(scenario.accountId))))}</bdi></p></div></header>
-    <div class="risk-scenario-editor"><label class="field risk-scenario-amount" for="${inputId}"><span>${esc(t("Sell amount"))} · <bdi>${esc(currencyDisplayLabel(scenario.currency))}</bdi></span><input id="${inputId}" data-risk-scenario-amount type="number" inputmode="decimal" step="any" min="0" max="${esc(scenario.maxAmount)}" value="${esc(amount)}" dir="ltr" aria-describedby="${errorId}"${view.loading ? " disabled" : ""}${error ? ' aria-invalid="true"' : ""}/></label>
+    <div class="risk-scenario-editor"><label class="field risk-scenario-amount" for="${inputId}"><span>${esc(t("Sell amount"))} · <bdi>${esc(currencyDisplayLabel(scenario.currency))}</bdi></span><input id="${inputId}" data-risk-scenario-amount type="number" inputmode="decimal" step="${scenario.contractCount ? esc(scenario.unitPrice) : "any"}" min="0" max="${esc(scenario.maxAmount)}" value="${esc(amount)}" dir="ltr" aria-describedby="${errorId}"${view.loading ? " disabled" : ""}${error ? ' aria-invalid="true"' : ""}/></label>
       <label class="field risk-scenario-slider" for="${sliderId}"><span>${esc(t("Percentage of holding to sell"))}: <bdi data-risk-scenario-percent-label>${esc(fmt(Number.isFinite(percent) ? percent : 0, 1))}%</bdi></span><input id="${sliderId}" data-risk-scenario-slider type="range" min="0" max="100" step="1" value="${esc(Number.isFinite(percent) ? percent : 0)}" aria-valuetext="${esc(fmt(Number.isFinite(percent) ? percent : 0, 1))}%"${view.loading ? " disabled" : ""}/></label></div>
     <p id="${errorId}" data-risk-scenario-error class="risk-scenario-error" role="alert"${error ? "" : " hidden"}>${esc(error || "")}</p>
     <div data-risk-scenario-projection${error ? " hidden" : ""}>${riskScenarioProjection(scenario)}</div>
@@ -217,7 +222,8 @@ function updateRiskScenarioAmount(card, source) {
   let raw = input.value;
   if (source.matches("[data-risk-scenario-slider]")) {
     const percent = Number(slider.value);
-    raw = String(percent === 100 ? previous.maxAmount : Number((previous.maxAmount * percent / 100).toPrecision(12)));
+    raw = String(previous.contractCount ? Math.round(previous.heldQuantity * percent / 100) * previous.unitPrice
+      : percent === 100 ? previous.maxAmount : Number((previous.maxAmount * percent / 100).toPrecision(12)));
     input.value = raw;
   }
   view.amounts.set(id, raw);

@@ -1,0 +1,48 @@
+{
+  "scope": "Isolated actual REST account-scoped future values after final identity and ledger binding",
+  "expected": {
+    "account_a_future_pnl": 0,
+    "account_b_future_pnl": -20,
+    "option_premium_value": 500,
+    "account_a_equity": 1500,
+    "account_b_equity": 980,
+    "total_equity": 2480
+  },
+  "actual_positions": {
+    "QAFUT|1ff31123-fe16-4796-b8c7-445356d86bbc": 0,
+    "QAFUT|91d9ea0f-eb7c-4284-8b16-0b0e5f1dea6e": -20,
+    "QAPUT|1ff31123-fe16-4796-b8c7-445356d86bbc": 500.0
+  },
+  "position_sources": {
+    "91d9ea0f-eb7c-4284-8b16-0b0e5f1dea6e": {
+      "market_value_basis": "unsettled_pnl",
+      "as_of": "2026-11-20",
+      "notes": "Synthetic account B current statement",
+      "unsettled_pnl": -20,
+      "margin_posted": 200,
+      "margin_in_cash": true,
+      "margin_account_id": "91d9ea0f-eb7c-4284-8b16-0b0e5f1dea6e",
+      "verification_status": "user_entered",
+      "position_latest_trade_date": "2026-11-20",
+      "position_signature": "cbc9edea9585a1319302c6a0b68490d1623775a56e1f9840283b8e7f3b51f3c4",
+      "binding_status": "ok",
+      "binding_reason": null
+    },
+    "1ff31123-fe16-4796-b8c7-445356d86bbc": {
+      "market_value_basis": "unsettled_pnl",
+      "as_of": "2026-11-20",
+      "notes": "Synthetic account A current statement",
+      "unsettled_pnl": 0,
+      "margin_posted": 100,
+      "margin_in_cash": true,
+      "margin_account_id": "1ff31123-fe16-4796-b8c7-445356d86bbc",
+      "verification_status": "user_entered",
+      "position_latest_trade_date": "2026-11-20",
+      "position_signature": "3551fe5461a2871a3656317b01daba389b5b36bdcc46ccbd7c8c8f0b2ea94b05",
+      "binding_status": "ok",
+      "binding_reason": null
+    }
+  },
+  "context_status": 200,
+  "passed": true
+}

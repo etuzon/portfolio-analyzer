@@ -1,0 +1,138 @@
+[
+  {
+    "language": "en",
+    "width": 1440,
+    "cutoff": "2026-11-20",
+    "currency": "ILS",
+    "independent_ledger_cash": 9000,
+    "independent_securities": 1100,
+    "independent_net_equity": 10100,
+    "actual_net_equity": 10100,
+    "company_checks": [
+      {
+        "symbol": "QAALPHA",
+        "expected_ratios": {
+          "interest_coverage": 5.0,
+          "current_ratio": 2.0,
+          "free_cash_flow": 10000,
+          "net_debt": 10000,
+          "net_margin_pct": 10.0,
+          "refinancing_gap": 0
+        },
+        "actual_ratios": {
+          "interest_coverage": 5,
+          "current_ratio": 2,
+          "free_cash_flow": 10000,
+          "net_margin_pct": 10,
+          "fcf_margin_pct": 10,
+          "net_debt": 10000,
+          "refinancing_gap": 0
+        }
+      }
+    ],
+    "historical_probability": null,
+    "verdict": "pass"
+  },
+  {
+    "language": "he",
+    "width": 1440,
+    "cutoff": "2026-11-20",
+    "currency": "ILS",
+    "independent_ledger_cash": 9000,
+    "independent_securities": 1100,
+    "independent_net_equity": 10100,
+    "actual_net_equity": 10100,
+    "company_checks": [
+      {
+        "symbol": "QAALPHA",
+        "expected_ratios": {
+          "interest_coverage": 5.0,
+          "current_ratio": 2.0,
+          "free_cash_flow": 10000,
+          "net_debt": 10000,
+          "net_margin_pct": 10.0,
+          "refinancing_gap": 0
+        },
+        "actual_ratios": {
+          "interest_coverage": 5,
+          "current_ratio": 2,
+          "free_cash_flow": 10000,
+          "net_margin_pct": 10,
+          "fcf_margin_pct": 10,
+          "net_debt": 10000,
+          "refinancing_gap": 0
+        }
+      }
+    ],
+    "historical_probability": null,
+    "verdict": "pass"
+  },
+  {
+    "language": "en",
+    "width": 390,
+    "cutoff": "2026-11-20",
+    "currency": "ILS",
+    "independent_ledger_cash": 9000,
+    "independent_securities": 1100,
+    "independent_net_equity": 10100,
+    "actual_net_equity": 10100,
+    "company_checks": [
+      {
+        "symbol": "QAALPHA",
+        "expected_ratios": {
+          "interest_coverage": 5.0,
+          "current_ratio": 2.0,
+          "free_cash_flow": 10000,
+          "net_debt": 10000,
+          "net_margin_pct": 10.0,
+          "refinancing_gap": 0
+        },
+        "actual_ratios": {
+          "interest_coverage": 5,
+          "current_ratio": 2,
+          "free_cash_flow": 10000,
+          "net_margin_pct": 10,
+          "fcf_margin_pct": 10,
+          "net_debt": 10000,
+          "refinancing_gap": 0
+        }
+      }
+    ],
+    "historical_probability": null,
+    "verdict": "pass"
+  },
+  {
+    "language": "he",
+    "width": 390,
+    "cutoff": "2026-11-20",
+    "currency": "ILS",
+    "independent_ledger_cash": 9000,
+    "independent_securities": 1100,
+    "independent_net_equity": 10100,
+    "actual_net_equity": 10100,
+    "company_checks": [
+      {
+        "symbol": "QAALPHA",
+        "expected_ratios": {
+          "interest_coverage": 5.0,
+          "current_ratio": 2.0,
+          "free_cash_flow": 10000,
+          "net_debt": 10000,
+          "net_margin_pct": 10.0,
+          "refinancing_gap": 0
+        },
+        "actual_ratios": {
+          "interest_coverage": 5,
+          "current_ratio": 2,
+          "free_cash_flow": 10000,
+          "net_margin_pct": 10,
+          "fcf_margin_pct": 10,
+          "net_debt": 10000,
+          "refinancing_gap": 0
+        }
+      }
+    ],
+    "historical_probability": null,
+    "verdict": "pass"
+  }
+]

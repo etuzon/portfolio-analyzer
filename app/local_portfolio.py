@@ -889,11 +889,19 @@ class LocalPortfolioStore:
 
     def change_token(self) -> str:
         data = self.export_data()["data"]
+        # Cash-history note edits do not change the reconciliation or valuation.
+        # Keep request/target metadata and every financial transaction field.
+        for transaction in data.get("transactions", []):
+            if transaction.get("source") == CASH_ADJUSTMENT_SOURCE:
+                metadata = _json_object(transaction.get("comments"))
+                metadata.pop("note", None)
+                metadata.pop("note_updated_at", None)
+                transaction["comments"] = json.dumps(metadata, sort_keys=True)
         # These annotations do not participate in current valuation/risk inputs.
         # Saving them must not refetch market data.
         data["app_preferences"] = [
             row for row in data.get("app_preferences", [])
-            if row.get("key") != "logging_settings" and not str(row.get("key") or "").startswith(("assistant_chats:", "assistant_context:", "trading_journal_v1:", "var_fx_v1:", "risk_history_v1:", "risk_history_epoch_v1", "research_schedules_v1", "manual-credit-ratings-v1:", "credit-rating-history-v1:", "sovereign-credit-ratings-v1:", "security-country-v1:", "country_rating_schedule", "stress-risk-inputs-v1:", "stress-risk-evidence-v1:", "risk_input_retrieval_schedule"))
+            if row.get("key") not in {"logging_settings", "client_state"} and not str(row.get("key") or "").startswith(("assistant_chats:", "assistant_context:", "trading_journal_v1:", "var_fx_v1:", "risk_history_v1:", "risk_history_epoch_v1", "research_schedules_v1", "manual-credit-ratings-v1:", "credit-rating-history-v1:", "sovereign-credit-ratings-v1:", "security-country-v1:", "country_rating_schedule", "stress-risk-inputs-v1:", "stress-risk-evidence-v1:", "financial-risk-inputs-v1:", "financial-risk-funding-v1:", "risk_input_retrieval_schedule"))
         ]
         encoded = json.dumps(data, sort_keys=True, default=str).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
@@ -1569,6 +1577,7 @@ class LocalPortfolioStore:
                 "available": not bool(reason), "reason": reason, "effective_date": today, "cash_revision": revision}
 
     def update_account_cash(self, account_db_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        note = self._cash_update_note(payload.get("note", ""))
         target = _finite_cash_number(payload.get("target_cash"))
         if target is None:
             raise CashBalanceError("invalid_target_cash", "enter_finite_current_balance")
@@ -1585,7 +1594,8 @@ class LocalPortfolioStore:
             if existing:
                 intent = _json_object(existing["comments"])
                 if (existing["source"] != CASH_ADJUSTMENT_SOURCE or existing["account_db_id"] != account_db_id
-                        or intent.get("target_cash") != target or existing["currency"] != context["currency"]):
+                        or intent.get("target_cash") != target or existing["currency"] != context["currency"]
+                        or intent.get("request_note", "") != note):
                     raise CashBalanceError("request_id_conflict", "reload_cash_balance", 409)
                 return {**context, "adjusted": True, "delta": _cash_delta(_dict(existing)),
                         "transaction_id": transaction_id, "request_id": request_id, "replayed": True}
@@ -1606,11 +1616,54 @@ class LocalPortfolioStore:
                       "vest_date": "", "purchase_price": 0.0, "strike_price": 0.0, "security_id": "",
                       "transition_id": "", "vesting_schedule": "{}", "currency": context["currency"],
                       "location": account["location"], "trade_date": context["effective_date"],
-                      "source": CASH_ADJUSTMENT_SOURCE, "comments": json.dumps({"target_cash": target}), "created_at": _now()}
+                      "source": CASH_ADJUSTMENT_SOURCE,
+                      "comments": json.dumps({"target_cash": target, "note": note, "request_note": note}), "created_at": _now()}
             self._insert_transaction(conn, record)
             self._refresh_transaction_snapshots(conn, [record])
             return {**self._account_cash_balance(conn, account_db_id), "adjusted": True, "delta": delta,
                     "transaction_id": transaction_id, "request_id": request_id, "replayed": False}
+
+    @staticmethod
+    def _cash_update_note(value: Any) -> str:
+        if not isinstance(value, str) or len(value) > 10000:
+            raise CashBalanceError("invalid_cash_note", "enter_note_up_to_10000_characters")
+        return value.replace("\r\n", "\n").replace("\r", "\n")
+
+    @staticmethod
+    def _cash_update_history_item(row: sqlite3.Row) -> dict[str, Any]:
+        record = _dict(row)
+        metadata = _json_object(record.get("comments"))
+        return {"id": record["id"], "account_id": record["account_db_id"], "date": record["trade_date"],
+                "created_at": record["created_at"], "currency": record["currency"], "delta": _cash_delta(record),
+                "target_cash": metadata.get("target_cash"), "note": metadata.get("note", ""),
+                "note_updated_at": metadata.get("note_updated_at"),
+                "note_revision": hashlib.sha256(str(record.get("comments") or "").encode()).hexdigest()}
+
+    def list_account_cash_updates(self, account_db_id: str) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if not conn.execute("select 1 from accounts where id = ?", (account_db_id,)).fetchone():
+                raise CashBalanceError("account_not_found", "reload_accounts", 404)
+            return [self._cash_update_history_item(row) for row in conn.execute(
+                "select * from transactions where account_db_id = ? and source = ? order by created_at desc, id desc",
+                (account_db_id, CASH_ADJUSTMENT_SOURCE),
+            ).fetchall()]
+
+    def update_account_cash_note(self, account_db_id: str, transaction_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        note = self._cash_update_note(payload.get("note"))
+        with self._connect() as conn:
+            conn.execute("begin immediate")
+            row = conn.execute("select * from transactions where id = ? and account_db_id = ? and source = ?",
+                               (transaction_id, account_db_id, CASH_ADJUSTMENT_SOURCE)).fetchone()
+            if not row:
+                raise CashBalanceError("cash_update_not_found", "reload_cash_update_history", 404)
+            item = self._cash_update_history_item(row)
+            if payload.get("note_revision") != item["note_revision"]:
+                raise CashBalanceError("cash_note_revision_conflict", "reload_cash_update_history", 409)
+            metadata = _json_object(row["comments"])
+            metadata["note"] = note
+            metadata["note_updated_at"] = _now()
+            conn.execute("update transactions set comments = ? where id = ?", (json.dumps(metadata), transaction_id))
+            return self._cash_update_history_item(conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone())
 
     def delete_account(self, account_db_id: str) -> bool:
         with self._connect() as conn:

@@ -1,0 +1,66 @@
+[
+  {
+    "stage": "after_financial_close_en1440",
+    "status": 200
+  },
+  {
+    "stage": "after_cash_notes_en1440",
+    "status": 200
+  },
+  {
+    "stage": "after_date_view_preferences_en1440",
+    "status": 200
+  },
+  {
+    "stage": "after_client_state_sync_en1440",
+    "status": 200
+  },
+  {
+    "stage": "after_financial_close_he1440",
+    "status": 200
+  },
+  {
+    "stage": "after_cash_notes_he1440",
+    "status": 200
+  },
+  {
+    "stage": "after_date_view_preferences_he1440",
+    "status": 200
+  },
+  {
+    "stage": "after_client_state_sync_he1440",
+    "status": 200
+  },
+  {
+    "stage": "after_financial_close_en390",
+    "status": 200
+  },
+  {
+    "stage": "after_cash_notes_en390",
+    "status": 200
+  },
+  {
+    "stage": "after_date_view_preferences_en390",
+    "status": 200
+  },
+  {
+    "stage": "after_client_state_sync_en390",
+    "status": 200
+  },
+  {
+    "stage": "after_financial_close_he390",
+    "status": 200
+  },
+  {
+    "stage": "after_cash_notes_he390",
+    "status": 200
+  },
+  {
+    "stage": "after_date_view_preferences_he390",
+    "status": 200
+  },
+  {
+    "stage": "after_client_state_sync_he390",
+    "status": 200
+  }
+]

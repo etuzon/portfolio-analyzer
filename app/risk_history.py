@@ -115,7 +115,8 @@ def reset_history(store, *, user_id=None):
         return {"deleted_observations": count, "reset_epoch": epoch["id"], "reset_at": now}
 
 
-def canonical_inputs(items: list, accounts: list, transactions: list, fx: dict, base_currency: str) -> dict:
+def canonical_inputs(items: list, accounts: list, transactions: list, fx: dict, base_currency: str,
+                     *, allow_financial_derivatives: bool = False, allow_incomplete: bool = False) -> dict:
     """Match portfolioItems/portfolioAccounts without introducing a new scope."""
     base_currency = _currency(base_currency)
     non_esop = [deepcopy(account) for account in accounts if str(account.get("type") or "").upper() != "ESOP"]
@@ -136,6 +137,11 @@ def canonical_inputs(items: list, accounts: list, transactions: list, fx: dict, 
         rows.append(deepcopy(item))
         account_ids.add(account_id)
     txs = [deepcopy(tx) for tx in transactions if str(tx.get("account_db_id") or "") in by_id]
+    if allow_incomplete:
+        # Evidence editing must remain reachable when a current mark or FX is
+        # unknown. This read-only view never certifies a historical observation.
+        return {"model": MODEL, "base_currency": base_currency, "items": rows, "accounts": non_esop,
+                "transactions": txs, "fx": deepcopy(fx), "account_ids": sorted(by_id)}
     rates = {}
     for quote in fx.get("quotes", []):
         value = _number((quote.get("quote") or {}).get("rate"))
@@ -151,7 +157,10 @@ def canonical_inputs(items: list, accounts: list, transactions: list, fx: dict, 
     for item in rows:
         holding = item["holding"]
         value = _number(holding.get("market_value"))
-        if value is None or _number(holding.get("quantity")) is None or (holding["quantity"] != 0 and value == 0):
+        evidence = item.get("financial_risk") or {}
+        zero_future = (allow_financial_derivatives and (evidence.get("contract") or {}).get("kind") == "future"
+                       and (evidence.get("valuation") or {}).get("status") == "ok")
+        if value is None or _number(holding.get("quantity")) is None or (holding["quantity"] != 0 and value == 0 and not zero_future):
             raise RiskHistoryError("risk_context_incomplete_values", 409)
         require_fx(holding.get("currency"), value)
     for account in non_esop:

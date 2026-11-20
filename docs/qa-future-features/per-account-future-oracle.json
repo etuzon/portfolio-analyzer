@@ -1,0 +1,11 @@
+{
+  "frozen_on": "2026-11-20",
+  "purpose": "One registered future can have different actual P&L and collateral in separate accounts; shared terms must not copy absolute position amounts.",
+  "units": "USD; signed contracts; multiplier10; futures settlement100; posted margin already within each account cash",
+  "shared_contract": {"kind":"future","multiplier":10,"futures_price":100,"underlying_price":100,"underlying_currency":"USD","market_value_basis":"unsettled_pnl"},
+  "cases": [
+    {"id":"different_account_pnl","accounts":[{"id":"a","cash":1000,"quantity":1,"unsettled_pnl":-20,"margin_posted":100},{"id":"b","cash":2000,"quantity":2,"unsettled_pnl":40,"margin_posted":200}],"expected":{"account_equity":{"a":980,"b":2040},"total_equity":3020,"gross_notional":3000,"near_total_joint_loss":2970}},
+    {"id":"opposing_accounts","accounts":[{"id":"a","cash":1000,"quantity":-1,"unsettled_pnl":20,"margin_posted":100},{"id":"b","cash":1000,"quantity":1,"unsettled_pnl":-20,"margin_posted":100}],"expected":{"account_equity":{"a":1020,"b":980},"total_equity":2000,"gross_notional":2000,"joint_severe_loss":0,"individual_severe_loss":{"a":2000,"b":990}}},
+    {"id":"missing_account_b","accounts":[{"id":"a","cash":1000,"quantity":1,"unsettled_pnl":-20,"margin_posted":100},{"id":"b","cash":2000,"quantity":2}],"expected":{"account_equity":{"a":980,"b":null},"total_equity":null,"account_b_valuation":"unavailable","do_not_copy_account_a_pnl":true}}
+  ]
+}

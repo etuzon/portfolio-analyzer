@@ -1,0 +1,54 @@
+{
+  "scope": "Actual REST-created future ADD with explicit account-bound zero unsettled PNL; posted margin already in recorded cash",
+  "inputs": {
+    "contract": {
+      "kind": "future",
+      "as_of": "2026-11-20",
+      "notes": "Synthetic settled daily PNL and collateral source",
+      "underlying_key": "UNDER|PRIVATE|ILS",
+      "underlying_currency": "ILS",
+      "underlying_price": 100,
+      "futures_price": 100,
+      "multiplier": 10,
+      "maturity_date": "2027-11-20",
+      "settlement": "cash",
+      "market_value_basis": "unsettled_pnl",
+      "unsettled_pnl": 0,
+      "margin_posted": 100,
+      "margin_in_cash": true,
+      "margin_account_id": "91d9ea0f-eb7c-4284-8b16-0b0e5f1dea6e"
+    },
+    "quantity": 1,
+    "recorded_cash": 1000,
+    "futures_quote": 100
+  },
+  "expected": {
+    "market_value": 0,
+    "account_equity": 1000,
+    "notional": 1000,
+    "context_status": 200
+  },
+  "actual": {
+    "holding_market_value": 0,
+    "valuation": {
+      "model": "current-derivative-valuation-v1",
+      "status": "ok",
+      "kind": "future",
+      "basis": "unsettled_pnl",
+      "quantity": 1.0,
+      "currency": "ILS",
+      "account_id": "91d9ea0f-eb7c-4284-8b16-0b0e5f1dea6e",
+      "observed_at": "2026-11-20",
+      "as_of": "2026-11-20",
+      "original_market_value": 100.0,
+      "quote": null,
+      "quote_basis": null,
+      "multiplier": 10,
+      "value": 0,
+      "profit_status": "unavailable_recorded_cost_units",
+      "reason": null
+    },
+    "context_status": 200
+  },
+  "passed": true
+}

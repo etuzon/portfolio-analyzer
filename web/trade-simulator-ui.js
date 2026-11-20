@@ -15,8 +15,8 @@ function tradeSimulatorReason(reason) {
     account_not_found: "Choose an existing investment account.",
     account_type: "Choose an investment account for simulated trades.",
     unknown_account: "Some holdings are not linked to an existing account. Check their account assignments.",
-    unsupported_instrument: "This instrument cannot be simulated. Derivatives are not supported.",
-    unsupported_asset_class: "Simulation supports shares, including RSU shares, ETFs, bonds and mutual funds in investment accounts.",
+    unsupported_instrument: "This instrument needs dated, supported contract terms before it can be simulated.",
+    unsupported_asset_class: "Simulation supports shares, including RSU shares, funds, bonds and options or futures with supported contract terms in investment accounts.",
     listing_unverified: "The security listing could not be verified. Check symbol and market.",
     ambiguous_listing: "This symbol has multiple listings. Enter its market.",
     price_unavailable: "Enter an execution price for this trade, or add a dated saved quote in Prices and retry.",
@@ -29,7 +29,7 @@ function tradeSimulatorReason(reason) {
     insufficient_holdings: "Sell quantity exceeds the projected long holding in this account.",
     sell_exceeds_holding: "Sell quantity exceeds the projected long holding in this account.",
     existing_long: "Sell the projected long holding before opening a short in this account.",
-    negative_cash: "Negative cash is modeled as borrowing and increases the risk score.",
+    negative_cash: "Negative cash reduces net equity. Borrowing terms remain separate.",
     future_transactions: "Future-dated trades make current holdings uncertain. Check transaction dates before simulating this account.",
     insufficient_cash: "Projected cash is negative. Broker borrowing and buying power are unverified.",
     valuation_unavailable: "Some holdings cannot be valued. Check their saved prices, currencies, asset classes and quantities.",
@@ -98,6 +98,16 @@ function renderTradeSimulator() {
   renderTradeSimulatorResult();
 }
 
+function tradeSimulatorAssessmentHtml(assessment) {
+  if (!assessment) return "";
+  const amount = value => Number.isFinite(value) ? money(value, assessment.base_currency, 2) : t("Not available");
+  const percent = value => Number.isFinite(value) ? `${fmt(value, 2)}%` : t("Not available");
+  const severe = assessment.severe, history = assessment.historical;
+  const complete = severe?.status === "ok";
+  const securities = (assessment.securities || []).map(row => `<tr><td><bdi>${esc(row.symbol)}</bdi></td><td><bdi>${esc(amount(row.market_value))}</bdi></td><td><bdi>${esc(amount(row.notional))}</bdi></td><td>${esc(t(row.company?.status === "ok" ? "Reported company evidence" : "Incomplete company evidence"))}</td></tr>`).join("");
+  return `<details class="trade-simulator-assessment"><summary>${esc(t("Frozen financial assessment"))}</summary><dl class="trade-simulator-facts"><div><dt>${esc(t("Severe scenario loss"))}</dt><dd><bdi>${esc(complete ? amount(severe.loss) : t("Not available"))}</bdi> · <bdi>${esc(complete ? percent(severe.loss_pct) : t("Incomplete exposure or pricing"))}</bdi></dd></div><div><dt>${esc(t("Historical expected shortfall"))}</dt><dd><bdi>${esc(history?.status === "ok" ? amount(history.expected_shortfall) : t("Not available"))}</bdi></dd></div><div><dt>${esc(t("Observed loss frequency"))}</dt><dd><bdi>${esc(history?.status === "ok" ? percent(history.event_frequency_pct) : t("Not available"))}</bdi></dd></div></dl><p class="section-note">${esc(t("Hypothetical severe losses are separate from company finances and historical loss frequency."))} ${esc(t("Historical frequency is not a future loss probability."))}</p>${history?.status === "ok" ? `<p class="section-note">${esc(t("History samples"))}: ${esc(history.sample_count)} · ${esc(t("Horizon (calendar days)"))}: ${esc(history.horizon_days)} · ${esc(t("Threshold (%)"))}: ${esc(history.threshold_pct)} · ${esc(t(history.loss_definition === "terminal" ? "Loss at period end" : "Drop at any time from starting value"))} · 95% ${esc(t("Confidence level"))}</p>` : ""}${securities ? `<div class="table-scroll"><table><thead><tr><th>${esc(t("Security"))}</th><th>${esc(t("Market value"))}</th><th>${esc(t("Economic exposure"))}</th><th>${esc(t("Company finances"))}</th></tr></thead><tbody>${securities}</tbody></table></div>` : ""}<p class="section-note"><bdi>${esc(assessment.model)}</bdi> · ${esc(assessment.as_of ? formatDate(assessment.as_of) : "")}</p></details>`;
+}
+
 function tradeSimulatorSnapshotHtml(snapshot, currency, accountNames = new Map()) {
   const missing = (field) => {
     const reason = snapshot?.unavailableReasons?.[field] || snapshot?.reason;
@@ -115,14 +125,15 @@ function tradeSimulatorSnapshotHtml(snapshot, currency, accountNames = new Map()
   const borrowingReason = snapshot?.risk && snapshot?.cashDeficit > 0 && snapshot?.reason !== "negative_cash"
     ? `<p class="signal-missing">${esc(tradeSimulatorReason("negative_cash"))}</p>` : "";
   return `<dl class="trade-simulator-facts">
-    ${fact("Stress loss", snapshot?.risk ? riskBadge(snapshot.risk) + (typeof stressRiskSummaryHtml === "function" ? stressRiskSummaryHtml(snapshot.risk,{compact:true}) : "") + (typeof riskDataQualityHtml === "function" ? riskDataQualityHtml(snapshot.risk) : "") : missing("risk"), "trade-simulator-risk-fact")}
+    ${fact("Stress loss", snapshot?.risk ? riskBadge(snapshot.risk) + (typeof stressRiskSummaryHtml === "function" ? stressRiskSummaryHtml(snapshot.risk,{compact:true,frozen:true}) : "") + (typeof riskDataQualityHtml === "function" ? riskDataQualityHtml(snapshot.risk) : "") : missing("risk"), "trade-simulator-risk-fact")}
     ${fact("Recorded cash", cash("cash"))}
     ${fact("Net account value", cash("netValue"))}
     ${fact("Gross security exposure", cash("grossExposure"))}
+    ${fact("Economic exposure", cash("economicExposure"))}
     ${fact("Short exposure", cash("shortExposure"))}
     ${fact("Available cash estimate", cash("availableCash"))}
     ${snapshot?.cashDeficit > 0 ? fact("Modeled borrowing", `<span class="signal-missing"><bdi>${esc(money(snapshot.cashDeficit, currency))}</bdi></span>`) : ""}
-  </dl>${blockers ? `<ul class="signal-missing">${blockers}</ul>` : snapshot?.reason ? `<p class="signal-missing">${esc(tradeSimulatorReason(snapshot.reason))}</p>` : ""}${issues ? `<ul class="signal-missing">${issues}</ul>` : ""}${buyingPowerReason}${borrowingReason}`;
+  </dl>${tradeSimulatorAssessmentHtml(snapshot?.risk?.assessment)}${blockers ? `<ul class="signal-missing">${blockers}</ul>` : snapshot?.reason ? `<p class="signal-missing">${esc(tradeSimulatorReason(snapshot.reason))}</p>` : ""}${issues ? `<ul class="signal-missing">${issues}</ul>` : ""}${buyingPowerReason}${borrowingReason}`;
 }
 
 function renderTradeSimulatorResult() {
@@ -166,6 +177,7 @@ async function calculateTradeSimulation() {
   try {
     const context = await api("/api/trade-simulator/context", { method: "POST", body: JSON.stringify({ securities: trades.map((row) => ({ symbol: row.symbol, stock_market: row.market })) }) });
     if (version !== tradeSimulatorVersion) return;
+    if (typeof financialRiskSelection === "function") context.financial_selection = {...financialRiskSelection()};
     const result = window.PortfolioTradeSimulator.simulate(context, trades, { risk: riskScoreForItems, horizon: accountHorizonYears, derivative: derivativeHolding });
     tradeSimulatorView = { status: "ready", result };
   } catch {

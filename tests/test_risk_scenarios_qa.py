@@ -29,7 +29,7 @@ def raw_context():
         items.append(dict(holding=dict(symbol=symbol, account_id=account, quantity=quantity,
                                        market_value=quantity * 100, currency='USD', stock_market='NASDAQ',
                                        asset_class='EQUITY', industry=industry), industry=industry,
-                          missing=[], stress_risk=dict(security_key=symbol+'|NASDAQ|USD',issuer_id='issuer:'+symbol,country=dict(country_code='US',basis='economic_exposure'),country_rating=dict(status='rated',rating='AAA',scope='sovereign',scale='global',term='long_term',verified=True,source_kind='agency_public',currency_basis='foreign_currency'),currency_exposures={'USD':1},parameters=dict(country_currency='USD')), price_ranges={'1y': dict(current=100, high=120, min=80,
+                          missing=[], stress_risk=dict(security_key=symbol+'|NASDAQ|USD',issuer_id='issuer:'+symbol,issuer_identity_verified=True,country=dict(country_code='US',basis='economic_exposure'),country_rating=dict(status='rated',rating='AAA',scope='sovereign',scale='global',term='long_term',verified=True,source_kind='agency_public',currency_basis='foreign_currency'),currency_exposures={'USD':1},parameters=dict(country_currency='USD')), price_ranges={'1y': dict(current=100, high=120, min=80,
                                                                current_date='2026-11-12')}))
     return dict(accounts=accounts, items=items, model='portfolio-risk-v4', base_currency='USD',
                 observed_at='2026-11-12T12:00:00Z', date='2026-11-12', transactions=[], fx={'quotes': []})

@@ -5,6 +5,7 @@ scripts in a synthetic DOM and do not establish live browser layout behavior.
 """
 
 from copy import deepcopy
+from types import SimpleNamespace
 
 import pytest
 
@@ -40,6 +41,11 @@ def test_context_filters_known_noninvestment_sources_but_preserves_orphan_eviden
     monkeypatch.setattr(main, "planner_security", resolve)
     monkeypatch.setattr(main, "hub", lambda: object())
     monkeypatch.setattr(main, "fx", lambda: {"quotes": []})
+    # This oracle concerns investment-scope filtering; the source fixture has
+    # no financial-evidence preferences or provider cache to read.
+    monkeypatch.setattr(main, "financial_risk_inputs", SimpleNamespace(
+        revision=lambda: "no-financial-evidence", enrich=lambda items, **kwargs: items,
+        funding=lambda: {}, fx_history=lambda: {}, inventory=lambda: []))
     result = main.trade_simulator_context({"securities": [{"symbol": "NEW", "stock_market": "NASDAQ"}]})
     assert [account["id"] for account in result["accounts"]] == ["investment"]
     assert [row["account_db_id"] for row in result["transactions"]] == ["investment"]

@@ -1,5 +1,6 @@
 """Whole-basket financial checks using the actual dashboard risk calculation."""
 import json
+from copy import deepcopy
 from datetime import date, datetime, timezone
 
 import pytest
@@ -9,6 +10,14 @@ from app import main
 from app.local_portfolio import LocalPortfolioStore
 from app.trade_planner import planner_security
 from test_trade_planner import run_planner_js
+
+
+def neutral_financial_inputs(monkeypatch):
+    """Keep snapshot contract fixtures independent of financial evidence storage."""
+    monkeypatch.setattr(main, "financial_risk_inputs", type("FinancialInputs", (), {
+        "revision": lambda self: "financial-fixture", "funding": lambda self: {}, "fx_history": lambda self: {},
+        "enrich": lambda self, items, **kwargs: deepcopy(items),
+    })())
 
 
 def run_simulation(body):
@@ -282,6 +291,7 @@ assert.equal(orphan.total.after.netValue,null);
 
 
 def test_context_is_deduplicated_read_only_and_one_snapshot(monkeypatch):
+    neutral_financial_inputs(monkeypatch)
     calls = []
     monkeypatch.setattr(main, "portfolio_cache_signature", lambda: "same")
     monkeypatch.setattr(main, "portfolio_payload", lambda **kw: {"items": [], "refresh_pending": True})
@@ -319,6 +329,7 @@ def test_context_http_requires_auth_and_allows_viewer_without_ledger_writes(tmp_
 
 
 def test_context_rejects_changes_during_initial_snapshot_capture(monkeypatch):
+    neutral_financial_inputs(monkeypatch)
     signatures = iter(["before", "after"])
     monkeypatch.setattr(main, "portfolio_cache_signature", lambda: next(signatures))
     monkeypatch.setattr(main, "portfolio_payload", lambda **kw: {"items": []})
@@ -331,6 +342,7 @@ def test_context_rejects_changes_during_initial_snapshot_capture(monkeypatch):
 
 
 def test_snapshot_is_private_and_survives_changes_after_capture(monkeypatch):
+    neutral_financial_inputs(monkeypatch)
     accounts = [{"id": "fixture", "type": "Investment", "currency": "USD", "initial_cash": 1000}]
     transactions = [{"account_db_id": "fixture", "action": "BUY", "quantity": 2, "price": 100}]
     items = [{"holding": {"symbol": "NEW", "quantity": 2}}]

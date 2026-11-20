@@ -7,6 +7,31 @@ hypothetical scenarios, not a probability,
 VaR, expected shortfall, forecast, broker margin rule or exhaustive maximum loss.
 Company-outlook scores and personal suitability remain separate.
 
+## Separate dimensional financial assessment
+
+New portfolio wrappers also attach `financial-risk-assessment-v1` through
+`web/financial-risk.js`. This is a separate dimensional assessment, not a new
+0–100 score, risk band or calibrated probability. Its frozen method, source
+rules, derivatives, funding, historical windows and raw acceptance examples are
+documented in [financial-risk-assessment-v1](../../../../docs/financial-risk-assessment-v1.md).
+Keep v4 numerical policies, sorting, alerts and old history in their original
+units. Company finances never inherit the v4 60% issuer-distress assumption.
+
+The user-approved initial material-loss question is a 20% decline from the
+starting equity at any point during 365 calendar days; the controls also permit
+end-of-period loss and other horizons/thresholds. Historical frequency is
+descriptive and needs at least 100 overlapping windows. It never supplies a
+future loss probability. All current positions and signed cash pool on the same
+dated historical price/FX paths. Missing or unsupported evidence stays unknown.
+
+Dashboard, captured trade simulations and sale alternatives use the same pure
+financial assessment. New alternatives prefer supported unrounded severe loss
+percentages; frozen legacy contexts retain their original stress measure.
+Financial evidence, FX, model, input dates and selected loss question are captured
+with the scenario; current settings or other accounts' cash must not rewrite it.
+Actual option/futures terms and account-bound collateral determine supported
+derivative projections, independently of the legacy v4 unsupported-payoff state.
+
 For positive net equity `E = signed securities + signed account cash`, calculate
 each common scenario's signed base-currency P&L. Let
 `L = max(0, max_s(-pooled_P&L_s))`, then `loss_pct = 100 * L / E` and

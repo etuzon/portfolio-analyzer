@@ -506,7 +506,8 @@ def test_inline_cash_balance_native_activation_permissions_and_focus(tmp_path, c
     evaluate("closeModal($('accountEditModal'));state.auth.user.role='Viewer';$('analyticsBoard').innerHTML=qaRenderDashboard();renderLocalAccountsList();renderAccountEditCash(state.localAccounts[0]);")
     for selector in [".account-chip .account-current-cash", "#accountsList .account-current-cash", "#editAccountCash .account-current-cash"]:
         assert current_cash in evaluate(f"document.querySelector({selector!r}).textContent")
-        assert evaluate(f"document.querySelector({selector!r}).querySelectorAll('button,[data-update-account-cash],svg').length") == 0
+        assert evaluate(f"document.querySelector({selector!r}).querySelectorAll('[data-update-account-cash],svg').length") == 0
+        assert evaluate(f"document.querySelector({selector!r}).querySelectorAll('[data-account-cash-history]').length") == 1
         assert evaluate(f"document.querySelector({selector!r}).matches('button,[data-update-account-cash],[tabindex]')") is False
     assert evaluate("qa.errors") == []
 

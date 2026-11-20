@@ -1,0 +1,2244 @@
+{
+  "case": {
+    "id": "opposing_accounts",
+    "accounts": [
+      {
+        "id": "a",
+        "cash": 1000,
+        "quantity": -1,
+        "unsettled_pnl": 20,
+        "margin_posted": 100
+      },
+      {
+        "id": "b",
+        "cash": 1000,
+        "quantity": 1,
+        "unsettled_pnl": -20,
+        "margin_posted": 100
+      }
+    ],
+    "expected": {
+      "account_equity": {
+        "a": 1020,
+        "b": 980
+      },
+      "total_equity": 2000,
+      "gross_notional": 2000,
+      "joint_severe_loss": 0,
+      "individual_severe_loss": {
+        "a": 2000,
+        "b": 990
+      }
+    }
+  },
+  "raw": {
+    "items": [
+      {
+        "holding": {
+          "symbol": "QAJOINTFUT",
+          "secondary_symbol": "",
+          "name": "Synthetic shared future",
+          "asset_class": "FUTURE",
+          "asset_sub_class": "FUTURE",
+          "data_source": "MANUAL",
+          "stock_market": "MANUAL",
+          "currency": "USD",
+          "quantity": 1.0,
+          "cost_basis": 0.0,
+          "market_value": -20,
+          "realized_profit": 0.0,
+          "unrealized_profit": null,
+          "income_received": 0,
+          "account": "b",
+          "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+          "account_type": "Investment",
+          "platform": "MANUAL",
+          "location": "USA",
+          "country": "USA",
+          "sector": "",
+          "industry": "",
+          "maturity_date": ""
+        },
+        "provider_status": {
+          "local_portfolio": "ok",
+          "manual_security": "manual prices only"
+        },
+        "price_ranges": {
+          "1m": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "6m": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "1y": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "3y": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "5y": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          }
+        },
+        "moving_averages": {
+          "7": {
+            "state": "missing",
+            "message": "Need 7 prices"
+          },
+          "10": {
+            "state": "missing",
+            "message": "Need 10 prices"
+          },
+          "15": {
+            "state": "missing",
+            "message": "Need 15 prices"
+          },
+          "30": {
+            "state": "missing",
+            "message": "Need 30 prices"
+          }
+        },
+        "support_resistance": {
+          "1m": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "6m": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "1y": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "3y": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "5y": {
+            "state": "missing",
+            "message": "Not enough price data"
+          }
+        },
+        "volume": {
+          "state": "partial",
+          "latest": 0,
+          "average_20d": null,
+          "average_90d": null,
+          "relative_20d": null,
+          "direction": "missing"
+        },
+        "income_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local income statements"
+        },
+        "profit_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local company profit statements"
+        },
+        "dividend_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local dividend history"
+        },
+        "profit_market_cap_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local market cap data"
+        },
+        "industry": "",
+        "missing": [
+          "income",
+          "profit",
+          "dividend",
+          "profit/market cap",
+          "industry"
+        ],
+        "market_cap": null,
+        "technical_signals": {
+          "confirmed_breakout": {
+            "state": "missing",
+            "signal": "missing",
+            "triggered": false,
+            "conditions": {
+              "resistance_breakout": {
+                "label": "Price crossed above 1Y resistance",
+                "met": null,
+                "resistance": null,
+                "previous_price": null,
+                "current_price": null
+              },
+              "relative_volume": {
+                "label": "Volume is at least 1.5\u00d7 its 20D average",
+                "met": null,
+                "value": null,
+                "minimum": 1.5
+              },
+              "above_ma30": {
+                "label": "Price is above MA30",
+                "met": null,
+                "current_price": null,
+                "ma30": null
+              },
+              "rising_ma30": {
+                "label": "MA30 is rising",
+                "met": null,
+                "slope_percent": null
+              }
+            },
+            "score_met": 0,
+            "score_total": 4,
+            "missing": [
+              "resistance",
+              "current price",
+              "previous price",
+              "20-day relative volume",
+              "MA30",
+              "MA30 slope",
+              "one-year support/resistance"
+            ],
+            "message": "Missing resistance, current price, previous price, 20-day relative volume, MA30, MA30 slope, one-year support/resistance"
+          }
+        },
+        "exchange": "",
+        "financial_risk": {
+          "model": "financial-risk-assessment-v1",
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "as_of": "2026-11-20",
+          "revision": 2,
+          "company": null,
+          "contract": {
+            "kind": "future",
+            "as_of": "2026-11-20",
+            "underlying_key": "issuer:U",
+            "underlying_currency": "USD",
+            "underlying_price": 100,
+            "futures_price": 100,
+            "multiplier": 10,
+            "maturity_date": "2027-11-20",
+            "settlement": "cash",
+            "market_value_basis": "unsettled_pnl",
+            "verification_status": "user_entered",
+            "unsettled_pnl": -20,
+            "margin_posted": 100,
+            "margin_in_cash": true,
+            "margin_account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+            "notes": "Independent account-bound actual settlement P&L"
+          },
+          "local_data": {
+            "contract": {
+              "kind": "future",
+              "as_of": "2026-11-20",
+              "notes": "Independent account-bound actual settlement P&L",
+              "underlying_key": "issuer:U",
+              "underlying_currency": "USD",
+              "underlying_price": 100,
+              "futures_price": 100,
+              "multiplier": 10,
+              "maturity_date": "2027-11-20",
+              "settlement": "cash",
+              "market_value_basis": "unsettled_pnl",
+              "unsettled_pnl": -20,
+              "margin_posted": 100,
+              "margin_in_cash": true,
+              "margin_account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+              "verification_status": "user_entered"
+            }
+          },
+          "updated_at": "2026-11-20T09:58:39.122315+00:00",
+          "position_values": {
+            "bbb107f5-d570-45cc-b76e-9205f5cc2089": {
+              "market_value_basis": "unsettled_pnl",
+              "as_of": "2026-11-20",
+              "notes": "Independent account-bound actual settlement P&L",
+              "unsettled_pnl": 20,
+              "margin_posted": 100,
+              "margin_in_cash": true,
+              "margin_account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+              "verification_status": "user_entered",
+              "position_latest_trade_date": "2026-11-20",
+              "position_signature": "6965fdf613d751030317f9cbfe2086e6c608e4a184df7708e59284821abe195b",
+              "binding_status": "ok",
+              "binding_reason": null
+            },
+            "3e8dc37c-36ce-46e9-9872-846f8af41b72": {
+              "market_value_basis": "unsettled_pnl",
+              "as_of": "2026-11-20",
+              "notes": "Independent account-bound actual settlement P&L",
+              "unsettled_pnl": -20,
+              "margin_posted": 100,
+              "margin_in_cash": true,
+              "margin_account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+              "verification_status": "user_entered",
+              "position_latest_trade_date": "2026-11-20",
+              "position_signature": "48119a0b3997386d08ef8567dc4a2989af549e069ade69ea61c81bb4a71690a3",
+              "binding_status": "ok",
+              "binding_reason": null
+            }
+          },
+          "company_applicable": false,
+          "position_valuation": {
+            "market_value_basis": "unsettled_pnl",
+            "as_of": "2026-11-20",
+            "notes": "Independent account-bound actual settlement P&L",
+            "unsettled_pnl": -20,
+            "margin_posted": 100,
+            "margin_in_cash": true,
+            "margin_account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+            "verification_status": "user_entered",
+            "position_latest_trade_date": "2026-11-20",
+            "position_signature": "48119a0b3997386d08ef8567dc4a2989af549e069ade69ea61c81bb4a71690a3",
+            "binding_status": "ok",
+            "binding_reason": null
+          },
+          "valuation": {
+            "model": "current-derivative-valuation-v1",
+            "status": "ok",
+            "kind": "future",
+            "basis": "unsettled_pnl",
+            "quantity": 1.0,
+            "currency": "USD",
+            "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+            "observed_at": "2026-11-20",
+            "as_of": "2026-11-20",
+            "original_market_value": 100.0,
+            "quote": null,
+            "quote_basis": null,
+            "multiplier": 10,
+            "value": -20,
+            "profit_status": "unavailable_recorded_cost_units",
+            "reason": null
+          }
+        },
+        "stress_risk": {
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "issuer_id": "issuer:U",
+          "issuer_identity_verified": true,
+          "currency_exposures": {
+            "USD": 1
+          },
+          "parameters": {
+            "instrument_kind": "future"
+          }
+        }
+      },
+      {
+        "holding": {
+          "symbol": "QAJOINTFUT",
+          "secondary_symbol": "",
+          "name": "Synthetic shared future",
+          "asset_class": "FUTURE",
+          "asset_sub_class": "FUTURE",
+          "data_source": "MANUAL",
+          "stock_market": "MANUAL",
+          "currency": "USD",
+          "quantity": -1.0,
+          "cost_basis": 0.0,
+          "market_value": 20,
+          "realized_profit": 0.0,
+          "unrealized_profit": null,
+          "income_received": 0,
+          "account": "a",
+          "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+          "account_type": "Investment",
+          "platform": "MANUAL",
+          "location": "USA",
+          "country": "USA",
+          "sector": "",
+          "industry": "",
+          "maturity_date": ""
+        },
+        "provider_status": {
+          "local_portfolio": "ok",
+          "manual_security": "manual prices only"
+        },
+        "price_ranges": {
+          "1m": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "6m": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "1y": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "3y": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          },
+          "5y": {
+            "state": "partial",
+            "high": 100.0,
+            "high_date": "2026-11-20",
+            "min": 100.0,
+            "min_date": "2026-11-20",
+            "current": 100.0,
+            "current_date": "2026-11-20",
+            "percent_from_high": 0.0,
+            "percent_from_min": 0.0,
+            "message": "Only from 2026-11-20"
+          }
+        },
+        "moving_averages": {
+          "7": {
+            "state": "missing",
+            "message": "Need 7 prices"
+          },
+          "10": {
+            "state": "missing",
+            "message": "Need 10 prices"
+          },
+          "15": {
+            "state": "missing",
+            "message": "Need 15 prices"
+          },
+          "30": {
+            "state": "missing",
+            "message": "Need 30 prices"
+          }
+        },
+        "support_resistance": {
+          "1m": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "6m": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "1y": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "3y": {
+            "state": "missing",
+            "message": "Not enough price data"
+          },
+          "5y": {
+            "state": "missing",
+            "message": "Not enough price data"
+          }
+        },
+        "volume": {
+          "state": "partial",
+          "latest": 0,
+          "average_20d": null,
+          "average_90d": null,
+          "relative_20d": null,
+          "direction": "missing"
+        },
+        "income_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local income statements"
+        },
+        "profit_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local company profit statements"
+        },
+        "dividend_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local dividend history"
+        },
+        "profit_market_cap_trend": {
+          "state": "missing",
+          "direction": "missing",
+          "current": null,
+          "previous": null,
+          "percent_change": null,
+          "series": [],
+          "message": "No local market cap data"
+        },
+        "industry": "",
+        "missing": [
+          "income",
+          "profit",
+          "dividend",
+          "profit/market cap",
+          "industry"
+        ],
+        "market_cap": null,
+        "technical_signals": {
+          "confirmed_breakout": {
+            "state": "missing",
+            "signal": "missing",
+            "triggered": false,
+            "conditions": {
+              "resistance_breakout": {
+                "label": "Price crossed above 1Y resistance",
+                "met": null,
+                "resistance": null,
+                "previous_price": null,
+                "current_price": null
+              },
+              "relative_volume": {
+                "label": "Volume is at least 1.5\u00d7 its 20D average",
+                "met": null,
+                "value": null,
+                "minimum": 1.5
+              },
+              "above_ma30": {
+                "label": "Price is above MA30",
+                "met": null,
+                "current_price": null,
+                "ma30": null
+              },
+              "rising_ma30": {
+                "label": "MA30 is rising",
+                "met": null,
+                "slope_percent": null
+              }
+            },
+            "score_met": 0,
+            "score_total": 4,
+            "missing": [
+              "resistance",
+              "current price",
+              "previous price",
+              "20-day relative volume",
+              "MA30",
+              "MA30 slope",
+              "one-year support/resistance"
+            ],
+            "message": "Missing resistance, current price, previous price, 20-day relative volume, MA30, MA30 slope, one-year support/resistance"
+          }
+        },
+        "exchange": "",
+        "financial_risk": {
+          "model": "financial-risk-assessment-v1",
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "as_of": "2026-11-20",
+          "revision": 2,
+          "company": null,
+          "contract": {
+            "kind": "future",
+            "as_of": "2026-11-20",
+            "underlying_key": "issuer:U",
+            "underlying_currency": "USD",
+            "underlying_price": 100,
+            "futures_price": 100,
+            "multiplier": 10,
+            "maturity_date": "2027-11-20",
+            "settlement": "cash",
+            "market_value_basis": "unsettled_pnl",
+            "verification_status": "user_entered",
+            "unsettled_pnl": 20,
+            "margin_posted": 100,
+            "margin_in_cash": true,
+            "margin_account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+            "notes": "Independent account-bound actual settlement P&L"
+          },
+          "local_data": {
+            "contract": {
+              "kind": "future",
+              "as_of": "2026-11-20",
+              "notes": "Independent account-bound actual settlement P&L",
+              "underlying_key": "issuer:U",
+              "underlying_currency": "USD",
+              "underlying_price": 100,
+              "futures_price": 100,
+              "multiplier": 10,
+              "maturity_date": "2027-11-20",
+              "settlement": "cash",
+              "market_value_basis": "unsettled_pnl",
+              "unsettled_pnl": -20,
+              "margin_posted": 100,
+              "margin_in_cash": true,
+              "margin_account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+              "verification_status": "user_entered"
+            }
+          },
+          "updated_at": "2026-11-20T09:58:39.122315+00:00",
+          "position_values": {
+            "bbb107f5-d570-45cc-b76e-9205f5cc2089": {
+              "market_value_basis": "unsettled_pnl",
+              "as_of": "2026-11-20",
+              "notes": "Independent account-bound actual settlement P&L",
+              "unsettled_pnl": 20,
+              "margin_posted": 100,
+              "margin_in_cash": true,
+              "margin_account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+              "verification_status": "user_entered",
+              "position_latest_trade_date": "2026-11-20",
+              "position_signature": "6965fdf613d751030317f9cbfe2086e6c608e4a184df7708e59284821abe195b",
+              "binding_status": "ok",
+              "binding_reason": null
+            },
+            "3e8dc37c-36ce-46e9-9872-846f8af41b72": {
+              "market_value_basis": "unsettled_pnl",
+              "as_of": "2026-11-20",
+              "notes": "Independent account-bound actual settlement P&L",
+              "unsettled_pnl": -20,
+              "margin_posted": 100,
+              "margin_in_cash": true,
+              "margin_account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+              "verification_status": "user_entered",
+              "position_latest_trade_date": "2026-11-20",
+              "position_signature": "48119a0b3997386d08ef8567dc4a2989af549e069ade69ea61c81bb4a71690a3",
+              "binding_status": "ok",
+              "binding_reason": null
+            }
+          },
+          "company_applicable": false,
+          "position_valuation": {
+            "market_value_basis": "unsettled_pnl",
+            "as_of": "2026-11-20",
+            "notes": "Independent account-bound actual settlement P&L",
+            "unsettled_pnl": 20,
+            "margin_posted": 100,
+            "margin_in_cash": true,
+            "margin_account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+            "verification_status": "user_entered",
+            "position_latest_trade_date": "2026-11-20",
+            "position_signature": "6965fdf613d751030317f9cbfe2086e6c608e4a184df7708e59284821abe195b",
+            "binding_status": "ok",
+            "binding_reason": null
+          },
+          "valuation": {
+            "model": "current-derivative-valuation-v1",
+            "status": "ok",
+            "kind": "future",
+            "basis": "unsettled_pnl",
+            "quantity": -1.0,
+            "currency": "USD",
+            "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+            "observed_at": "2026-11-20",
+            "as_of": "2026-11-20",
+            "original_market_value": -100.0,
+            "quote": null,
+            "quote_basis": null,
+            "multiplier": 10,
+            "value": 20,
+            "profit_status": "unavailable_recorded_cost_units",
+            "reason": null
+          }
+        },
+        "stress_risk": {
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "issuer_id": "issuer:U",
+          "issuer_identity_verified": true,
+          "currency_exposures": {
+            "USD": 1
+          },
+          "parameters": {
+            "instrument_kind": "future"
+          }
+        }
+      }
+    ],
+    "accounts": [
+      {
+        "id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+        "alias": "a",
+        "cash": 1000.0
+      },
+      {
+        "id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+        "alias": "b",
+        "cash": 1000.0
+      }
+    ],
+    "oracle": {
+      "account_equity": {
+        "a": 1020,
+        "b": 980
+      },
+      "total_equity": 2000,
+      "gross_notional": 2000,
+      "joint_severe_loss": 0,
+      "individual_severe_loss": {
+        "a": 2000,
+        "b": 990
+      }
+    }
+  },
+  "actual": {
+    "model": "financial-risk-assessment-v1",
+    "as_of": "2026-11-20",
+    "total": {
+      "model": "financial-risk-assessment-v1",
+      "as_of": "2026-11-20",
+      "base_currency": "USD",
+      "source_revision": "",
+      "net_equity": 2000,
+      "gross_exposure": 2000,
+      "leverage": 1,
+      "exposures": {
+        "issuers": [
+          {
+            "key": "issuer:U",
+            "value": 0,
+            "weight_pct": 0
+          }
+        ],
+        "sectors": [],
+        "countries": [],
+        "currencies": [
+          {
+            "key": "USD",
+            "value": 2000,
+            "weight_pct": 50
+          }
+        ],
+        "unresolved_value": 0,
+        "basis": "signed_market_value_or_underlying_notional",
+        "denominator": 4000,
+        "external_collateral": 0
+      },
+      "companies": [
+        {
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "symbol": "QAJOINTFUT",
+          "status": "insufficient",
+          "specialized": false,
+          "ratios": {},
+          "metrics": {},
+          "business_exposures": [],
+          "specialized_metrics": {},
+          "fiscal_date": null,
+          "filing_date": null,
+          "currency": null,
+          "source_url": null,
+          "as_of": null,
+          "verification_status": "unknown",
+          "gaps": [
+            "company_report",
+            "company_classification",
+            "business_concentration"
+          ]
+        },
+        {
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "symbol": "QAJOINTFUT",
+          "status": "insufficient",
+          "specialized": false,
+          "ratios": {},
+          "metrics": {},
+          "business_exposures": [],
+          "specialized_metrics": {},
+          "fiscal_date": null,
+          "filing_date": null,
+          "currency": null,
+          "source_url": null,
+          "as_of": null,
+          "verification_status": "unknown",
+          "gaps": [
+            "company_report",
+            "company_classification",
+            "business_concentration"
+          ]
+        }
+      ],
+      "securities": [
+        {
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "symbol": "QAJOINTFUT",
+          "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+          "kind": "future",
+          "market_value": -20,
+          "notional": 1000,
+          "margin_posted": 100,
+          "company": {
+            "status": "insufficient",
+            "specialized": false,
+            "ratios": {},
+            "metrics": {},
+            "business_exposures": [],
+            "specialized_metrics": {},
+            "fiscal_date": null,
+            "filing_date": null,
+            "currency": null,
+            "source_url": null,
+            "as_of": null,
+            "verification_status": "unknown",
+            "gaps": [
+              "company_report",
+              "company_classification",
+              "business_concentration"
+            ]
+          },
+          "contract_status": "estimate",
+          "valuation_date": "2026-11-20",
+          "valuation_status": "current",
+          "gaps": [],
+          "credit": {
+            "status": "unknown",
+            "opinions": []
+          },
+          "duration_years": null,
+          "liquidity": {
+            "status": "unknown",
+            "average_daily_volume_20d": null,
+            "observation_date": null,
+            "position_share_of_daily_volume_pct": null,
+            "spread": null,
+            "executable_depth": null
+          }
+        },
+        {
+          "security_key": "QAJOINTFUT|MANUAL|USD",
+          "symbol": "QAJOINTFUT",
+          "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+          "kind": "future",
+          "market_value": 20,
+          "notional": -1000,
+          "margin_posted": 100,
+          "company": {
+            "status": "insufficient",
+            "specialized": false,
+            "ratios": {},
+            "metrics": {},
+            "business_exposures": [],
+            "specialized_metrics": {},
+            "fiscal_date": null,
+            "filing_date": null,
+            "currency": null,
+            "source_url": null,
+            "as_of": null,
+            "verification_status": "unknown",
+            "gaps": [
+              "company_report",
+              "company_classification",
+              "business_concentration"
+            ]
+          },
+          "contract_status": "estimate",
+          "valuation_date": "2026-11-20",
+          "valuation_status": "current",
+          "gaps": [],
+          "credit": {
+            "status": "unknown",
+            "opinions": []
+          },
+          "duration_years": null,
+          "liquidity": {
+            "status": "unknown",
+            "average_daily_volume_20d": null,
+            "observation_date": null,
+            "position_share_of_daily_volume_pct": null,
+            "spread": null,
+            "executable_depth": null
+          }
+        }
+      ],
+      "funding": [
+        {
+          "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+          "currency": "USD",
+          "account_currency": "USD",
+          "signed_cash": 1000,
+          "negative_cash": 0,
+          "confirmed_borrowing": null,
+          "cash_status": "unknown",
+          "annual_interest": null,
+          "repayment_date": null,
+          "margin_call": null,
+          "variation_margin": 2000,
+          "collateral_status": "unknown",
+          "transferable": false,
+          "available_cash": null,
+          "gaps": [
+            "funding_terms"
+          ]
+        },
+        {
+          "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+          "currency": "USD",
+          "account_currency": "USD",
+          "signed_cash": 1000,
+          "negative_cash": 0,
+          "confirmed_borrowing": null,
+          "cash_status": "unknown",
+          "annual_interest": null,
+          "repayment_date": null,
+          "margin_call": null,
+          "variation_margin": 990,
+          "collateral_status": "unknown",
+          "transferable": false,
+          "available_cash": null,
+          "gaps": [
+            "funding_terms"
+          ]
+        }
+      ],
+      "severe": {
+        "status": "ok",
+        "loss": 0,
+        "loss_pct": 0,
+        "worst_scenario": "market_down",
+        "scenarios": [
+          {
+            "name": "market_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": -400
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 400
+              }
+            ]
+          },
+          {
+            "name": "market_down:fx_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": -400
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 400
+              }
+            ]
+          },
+          {
+            "name": "market_down:fx_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": -400
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 400
+              }
+            ]
+          },
+          {
+            "name": "market_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 400
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": -400
+              }
+            ]
+          },
+          {
+            "name": "market_up:fx_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 400
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": -400
+              }
+            ]
+          },
+          {
+            "name": "market_up:fx_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 400
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": -400
+              }
+            ]
+          },
+          {
+            "name": "issuer_near_total:issuer:U",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": -990
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 990
+              }
+            ]
+          },
+          {
+            "name": "issuer_near_total:issuer:U:fx_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": -990
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 990
+              }
+            ]
+          },
+          {
+            "name": "issuer_near_total:issuer:U:fx_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": -990
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 990
+              }
+            ]
+          },
+          {
+            "name": "issuer_jump:issuer:U",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 2000
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": -2000
+              }
+            ]
+          },
+          {
+            "name": "issuer_jump:issuer:U:fx_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 2000
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": -2000
+              }
+            ]
+          },
+          {
+            "name": "issuer_jump:issuer:U:fx_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 2000
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": -2000
+              }
+            ]
+          },
+          {
+            "name": "volatility_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 0
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 0
+              }
+            ]
+          },
+          {
+            "name": "volatility_up:fx_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 0
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 0
+              }
+            ]
+          },
+          {
+            "name": "volatility_up:fx_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 0
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 0
+              }
+            ]
+          },
+          {
+            "name": "volatility_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 0
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 0
+              }
+            ]
+          },
+          {
+            "name": "volatility_down:fx_down",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 0
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 0
+              }
+            ]
+          },
+          {
+            "name": "volatility_down:fx_up",
+            "pnl": 0,
+            "loss": 0,
+            "loss_pct": 0,
+            "complete": true,
+            "contributions": [
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                "kind": "future",
+                "pnl": 0
+              },
+              {
+                "security_key": "QAJOINTFUT|MANUAL|USD",
+                "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                "kind": "future",
+                "pnl": 0
+              }
+            ]
+          }
+        ],
+        "gaps": [],
+        "maximum_loss": null
+      },
+      "historical": {
+        "status": "unavailable",
+        "reason": "derivative_history_model",
+        "confidence": 0.95,
+        "horizon_days": 365,
+        "loss_definition": "drawdown",
+        "threshold_pct": 20,
+        "sample_count": 0,
+        "from": null,
+        "to": null,
+        "var": null,
+        "expected_shortfall": null,
+        "var_pct": null,
+        "expected_shortfall_pct": null,
+        "event_frequency_pct": null,
+        "event_count": null,
+        "probability": null,
+        "gaps": [
+          "derivative_history_model"
+        ],
+        "overlapping": true
+      },
+      "gaps": []
+    },
+    "accounts": {
+      "a": {
+        "model": "financial-risk-assessment-v1",
+        "as_of": "2026-11-20",
+        "base_currency": "USD",
+        "source_revision": "",
+        "net_equity": 1020,
+        "gross_exposure": 1000,
+        "leverage": 0.9803921568627451,
+        "exposures": {
+          "issuers": [
+            {
+              "key": "issuer:U",
+              "value": -1000,
+              "weight_pct": 50
+            }
+          ],
+          "sectors": [],
+          "countries": [],
+          "currencies": [
+            {
+              "key": "USD",
+              "value": 0,
+              "weight_pct": 0
+            }
+          ],
+          "unresolved_value": 0,
+          "basis": "signed_market_value_or_underlying_notional",
+          "denominator": 2000,
+          "external_collateral": 0
+        },
+        "companies": [
+          {
+            "security_key": "QAJOINTFUT|MANUAL|USD",
+            "symbol": "QAJOINTFUT",
+            "status": "insufficient",
+            "specialized": false,
+            "ratios": {},
+            "metrics": {},
+            "business_exposures": [],
+            "specialized_metrics": {},
+            "fiscal_date": null,
+            "filing_date": null,
+            "currency": null,
+            "source_url": null,
+            "as_of": null,
+            "verification_status": "unknown",
+            "gaps": [
+              "company_report",
+              "company_classification",
+              "business_concentration"
+            ]
+          }
+        ],
+        "securities": [
+          {
+            "security_key": "QAJOINTFUT|MANUAL|USD",
+            "symbol": "QAJOINTFUT",
+            "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+            "kind": "future",
+            "market_value": 20,
+            "notional": -1000,
+            "margin_posted": 100,
+            "company": {
+              "status": "insufficient",
+              "specialized": false,
+              "ratios": {},
+              "metrics": {},
+              "business_exposures": [],
+              "specialized_metrics": {},
+              "fiscal_date": null,
+              "filing_date": null,
+              "currency": null,
+              "source_url": null,
+              "as_of": null,
+              "verification_status": "unknown",
+              "gaps": [
+                "company_report",
+                "company_classification",
+                "business_concentration"
+              ]
+            },
+            "contract_status": "estimate",
+            "valuation_date": "2026-11-20",
+            "valuation_status": "current",
+            "gaps": [],
+            "credit": {
+              "status": "unknown",
+              "opinions": []
+            },
+            "duration_years": null,
+            "liquidity": {
+              "status": "unknown",
+              "average_daily_volume_20d": null,
+              "observation_date": null,
+              "position_share_of_daily_volume_pct": null,
+              "spread": null,
+              "executable_depth": null
+            }
+          }
+        ],
+        "funding": [
+          {
+            "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+            "currency": "USD",
+            "account_currency": "USD",
+            "signed_cash": 1000,
+            "negative_cash": 0,
+            "confirmed_borrowing": null,
+            "cash_status": "unknown",
+            "annual_interest": null,
+            "repayment_date": null,
+            "margin_call": null,
+            "variation_margin": 2000,
+            "collateral_status": "unknown",
+            "transferable": false,
+            "available_cash": null,
+            "gaps": [
+              "funding_terms"
+            ]
+          }
+        ],
+        "severe": {
+          "status": "ok",
+          "loss": 2000,
+          "loss_pct": 196.07843137254903,
+          "worst_scenario": "issuer_jump:issuer:U",
+          "scenarios": [
+            {
+              "name": "market_down",
+              "pnl": 400,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 400
+                }
+              ]
+            },
+            {
+              "name": "market_down:fx_down",
+              "pnl": 400,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 400
+                }
+              ]
+            },
+            {
+              "name": "market_down:fx_up",
+              "pnl": 400,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 400
+                }
+              ]
+            },
+            {
+              "name": "market_up",
+              "pnl": -400,
+              "loss": 400,
+              "loss_pct": 39.21568627450981,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": -400
+                }
+              ]
+            },
+            {
+              "name": "market_up:fx_down",
+              "pnl": -400,
+              "loss": 400,
+              "loss_pct": 39.21568627450981,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": -400
+                }
+              ]
+            },
+            {
+              "name": "market_up:fx_up",
+              "pnl": -400,
+              "loss": 400,
+              "loss_pct": 39.21568627450981,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": -400
+                }
+              ]
+            },
+            {
+              "name": "issuer_near_total:issuer:U",
+              "pnl": 990,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 990
+                }
+              ]
+            },
+            {
+              "name": "issuer_near_total:issuer:U:fx_down",
+              "pnl": 990,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 990
+                }
+              ]
+            },
+            {
+              "name": "issuer_near_total:issuer:U:fx_up",
+              "pnl": 990,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 990
+                }
+              ]
+            },
+            {
+              "name": "issuer_jump:issuer:U",
+              "pnl": -2000,
+              "loss": 2000,
+              "loss_pct": 196.07843137254903,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": -2000
+                }
+              ]
+            },
+            {
+              "name": "issuer_jump:issuer:U:fx_down",
+              "pnl": -2000,
+              "loss": 2000,
+              "loss_pct": 196.07843137254903,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": -2000
+                }
+              ]
+            },
+            {
+              "name": "issuer_jump:issuer:U:fx_up",
+              "pnl": -2000,
+              "loss": 2000,
+              "loss_pct": 196.07843137254903,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": -2000
+                }
+              ]
+            },
+            {
+              "name": "volatility_up",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_up:fx_down",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_up:fx_up",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_down",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_down:fx_down",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_down:fx_up",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "bbb107f5-d570-45cc-b76e-9205f5cc2089",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            }
+          ],
+          "gaps": [],
+          "maximum_loss": null
+        },
+        "historical": {
+          "status": "unavailable",
+          "reason": "derivative_history_model",
+          "confidence": 0.95,
+          "horizon_days": 365,
+          "loss_definition": "drawdown",
+          "threshold_pct": 20,
+          "sample_count": 0,
+          "from": null,
+          "to": null,
+          "var": null,
+          "expected_shortfall": null,
+          "var_pct": null,
+          "expected_shortfall_pct": null,
+          "event_frequency_pct": null,
+          "event_count": null,
+          "probability": null,
+          "gaps": [
+            "derivative_history_model"
+          ],
+          "overlapping": true
+        },
+        "gaps": []
+      },
+      "b": {
+        "model": "financial-risk-assessment-v1",
+        "as_of": "2026-11-20",
+        "base_currency": "USD",
+        "source_revision": "",
+        "net_equity": 980,
+        "gross_exposure": 1000,
+        "leverage": 1.0204081632653061,
+        "exposures": {
+          "issuers": [
+            {
+              "key": "issuer:U",
+              "value": 1000,
+              "weight_pct": 50
+            }
+          ],
+          "sectors": [],
+          "countries": [],
+          "currencies": [
+            {
+              "key": "USD",
+              "value": 2000,
+              "weight_pct": 100
+            }
+          ],
+          "unresolved_value": 0,
+          "basis": "signed_market_value_or_underlying_notional",
+          "denominator": 2000,
+          "external_collateral": 0
+        },
+        "companies": [
+          {
+            "security_key": "QAJOINTFUT|MANUAL|USD",
+            "symbol": "QAJOINTFUT",
+            "status": "insufficient",
+            "specialized": false,
+            "ratios": {},
+            "metrics": {},
+            "business_exposures": [],
+            "specialized_metrics": {},
+            "fiscal_date": null,
+            "filing_date": null,
+            "currency": null,
+            "source_url": null,
+            "as_of": null,
+            "verification_status": "unknown",
+            "gaps": [
+              "company_report",
+              "company_classification",
+              "business_concentration"
+            ]
+          }
+        ],
+        "securities": [
+          {
+            "security_key": "QAJOINTFUT|MANUAL|USD",
+            "symbol": "QAJOINTFUT",
+            "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+            "kind": "future",
+            "market_value": -20,
+            "notional": 1000,
+            "margin_posted": 100,
+            "company": {
+              "status": "insufficient",
+              "specialized": false,
+              "ratios": {},
+              "metrics": {},
+              "business_exposures": [],
+              "specialized_metrics": {},
+              "fiscal_date": null,
+              "filing_date": null,
+              "currency": null,
+              "source_url": null,
+              "as_of": null,
+              "verification_status": "unknown",
+              "gaps": [
+                "company_report",
+                "company_classification",
+                "business_concentration"
+              ]
+            },
+            "contract_status": "estimate",
+            "valuation_date": "2026-11-20",
+            "valuation_status": "current",
+            "gaps": [],
+            "credit": {
+              "status": "unknown",
+              "opinions": []
+            },
+            "duration_years": null,
+            "liquidity": {
+              "status": "unknown",
+              "average_daily_volume_20d": null,
+              "observation_date": null,
+              "position_share_of_daily_volume_pct": null,
+              "spread": null,
+              "executable_depth": null
+            }
+          }
+        ],
+        "funding": [
+          {
+            "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+            "currency": "USD",
+            "account_currency": "USD",
+            "signed_cash": 1000,
+            "negative_cash": 0,
+            "confirmed_borrowing": null,
+            "cash_status": "unknown",
+            "annual_interest": null,
+            "repayment_date": null,
+            "margin_call": null,
+            "variation_margin": 990,
+            "collateral_status": "unknown",
+            "transferable": false,
+            "available_cash": null,
+            "gaps": [
+              "funding_terms"
+            ]
+          }
+        ],
+        "severe": {
+          "status": "ok",
+          "loss": 990,
+          "loss_pct": 101.0204081632653,
+          "worst_scenario": "issuer_near_total:issuer:U",
+          "scenarios": [
+            {
+              "name": "market_down",
+              "pnl": -400,
+              "loss": 400,
+              "loss_pct": 40.816326530612244,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": -400
+                }
+              ]
+            },
+            {
+              "name": "market_down:fx_down",
+              "pnl": -400,
+              "loss": 400,
+              "loss_pct": 40.816326530612244,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": -400
+                }
+              ]
+            },
+            {
+              "name": "market_down:fx_up",
+              "pnl": -400,
+              "loss": 400,
+              "loss_pct": 40.816326530612244,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": -400
+                }
+              ]
+            },
+            {
+              "name": "market_up",
+              "pnl": 400,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 400
+                }
+              ]
+            },
+            {
+              "name": "market_up:fx_down",
+              "pnl": 400,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 400
+                }
+              ]
+            },
+            {
+              "name": "market_up:fx_up",
+              "pnl": 400,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 400
+                }
+              ]
+            },
+            {
+              "name": "issuer_near_total:issuer:U",
+              "pnl": -990,
+              "loss": 990,
+              "loss_pct": 101.0204081632653,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": -990
+                }
+              ]
+            },
+            {
+              "name": "issuer_near_total:issuer:U:fx_down",
+              "pnl": -990,
+              "loss": 990,
+              "loss_pct": 101.0204081632653,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": -990
+                }
+              ]
+            },
+            {
+              "name": "issuer_near_total:issuer:U:fx_up",
+              "pnl": -990,
+              "loss": 990,
+              "loss_pct": 101.0204081632653,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": -990
+                }
+              ]
+            },
+            {
+              "name": "issuer_jump:issuer:U",
+              "pnl": 2000,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 2000
+                }
+              ]
+            },
+            {
+              "name": "issuer_jump:issuer:U:fx_down",
+              "pnl": 2000,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 2000
+                }
+              ]
+            },
+            {
+              "name": "issuer_jump:issuer:U:fx_up",
+              "pnl": 2000,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 2000
+                }
+              ]
+            },
+            {
+              "name": "volatility_up",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_up:fx_down",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_up:fx_up",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_down",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_down:fx_down",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            },
+            {
+              "name": "volatility_down:fx_up",
+              "pnl": 0,
+              "loss": 0,
+              "loss_pct": 0,
+              "complete": true,
+              "contributions": [
+                {
+                  "security_key": "QAJOINTFUT|MANUAL|USD",
+                  "account_id": "3e8dc37c-36ce-46e9-9872-846f8af41b72",
+                  "kind": "future",
+                  "pnl": 0
+                }
+              ]
+            }
+          ],
+          "gaps": [],
+          "maximum_loss": null
+        },
+        "historical": {
+          "status": "unavailable",
+          "reason": "derivative_history_model",
+          "confidence": 0.95,
+          "horizon_days": 365,
+          "loss_definition": "drawdown",
+          "threshold_pct": 20,
+          "sample_count": 0,
+          "from": null,
+          "to": null,
+          "var": null,
+          "expected_shortfall": null,
+          "var_pct": null,
+          "expected_shortfall_pct": null,
+          "event_frequency_pct": null,
+          "event_count": null,
+          "probability": null,
+          "gaps": [
+            "derivative_history_model"
+          ],
+          "overlapping": true
+        },
+        "gaps": []
+      }
+    }
+  },
+  "verdict": "pass",
+  "engine_sha256": "9a75219b979db7412f67c5eaad1c43a4747cb8b72eab47be05bc43554f51da7c",
+  "source_bridge_sha256": "7f0ec550571b514fe129d5816139edb161329cb4646fda7603ce53293e9d3c7b"
+}

@@ -1,0 +1,168 @@
+{
+  "scope": "Isolated local app fixture; application endpoints only; developer integration checks, independent QA separate",
+  "as_of": "2026-11-20",
+  "checks": [
+    {
+      "check": "admin_login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "read_evidence_saved_history",
+      "method": "GET",
+      "path": "/api/financial-risk/inputs",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true,
+      "source": "local",
+      "history_count": 4,
+      "basis": "close"
+    },
+    {
+      "check": "ledger_before",
+      "method": "GET",
+      "path": "/api/local/accounts/cf4130c7-66e8-40d1-b0cf-da8bd49d5ae1/cash-balance",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "save_local_company_evidence",
+      "method": "PUT",
+      "path": "/api/financial-risk/inputs",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "stale_evidence_rejected",
+      "method": "PUT",
+      "path": "/api/financial-risk/inputs",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "check": "boolean_financial_amount_rejected",
+      "method": "PUT",
+      "path": "/api/financial-risk/inputs",
+      "expected_status": 422,
+      "actual_status": 422,
+      "passed": true
+    },
+    {
+      "check": "read_account_funding",
+      "method": "GET",
+      "path": "/api/financial-risk/funding",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "save_account_funding",
+      "method": "PUT",
+      "path": "/api/financial-risk/funding",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "stale_account_funding_rejected",
+      "method": "PUT",
+      "path": "/api/financial-risk/funding",
+      "expected_status": 409,
+      "actual_status": 409,
+      "passed": true
+    },
+    {
+      "check": "ledger_after_evidence_changes",
+      "method": "GET",
+      "path": "/api/local/accounts/cf4130c7-66e8-40d1-b0cf-da8bd49d5ae1/cash-balance",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true,
+      "cash_unchanged": true
+    },
+    {
+      "check": "viewer_login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "viewer_reads_company_evidence",
+      "method": "GET",
+      "path": "/api/financial-risk/inputs",
+      "expected_status": 200,
+      "actual_status": 200,
+      "passed": true
+    },
+    {
+      "check": "viewer_write_rejected",
+      "method": "PUT",
+      "path": "/api/financial-risk/funding",
+      "expected_status": 403,
+      "actual_status": 403,
+      "passed": true
+    },
+    {
+      "check": "anonymous_read_rejected",
+      "method": "GET",
+      "path": "/api/financial-risk/inputs",
+      "expected_status": 401,
+      "actual_status": 401,
+      "passed": true
+    }
+  ],
+  "all_passed": true,
+  "fixture_financial_inputs": {
+    "company": {
+      "as_of": "2026-02-15",
+      "fiscal_date": "2025-12-31",
+      "filing_date": "2026-02-15",
+      "period_start": "2025-01-01",
+      "currency": "ILS",
+      "sector": "Industrials",
+      "industry": "Synthetic manufacturing",
+      "notes": "Synthetic local financial evidence for QA\nNot a public company report",
+      "metrics": {
+        "revenue": 100000,
+        "net_income": 10000,
+        "operating_income": 15000,
+        "interest_expense": 3000,
+        "operating_cash_flow": 14000,
+        "capital_expenditures": 4000,
+        "cash": 15000,
+        "current_assets": 40000,
+        "current_liabilities": 20000,
+        "total_debt": 25000,
+        "long_term_debt": 20000,
+        "debt_due_12m": 5000,
+        "committed_facilities": 0
+      },
+      "business_exposures": [
+        {
+          "dimension": "customer",
+          "key": "Synthetic customer",
+          "weight": 0.5
+        }
+      ]
+    },
+    "funding": {
+      "as_of": "2026-11-20",
+      "notes": "Synthetic account funding terms",
+      "cash_status": "unknown",
+      "annual_rate": 0.05,
+      "eligible_collateral": 5000,
+      "maintenance_requirement": 6000,
+      "available_cash": 9000,
+      "currency": "ILS",
+      "transferable": false
+    }
+  }
+}

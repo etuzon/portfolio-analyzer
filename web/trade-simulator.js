@@ -15,6 +15,35 @@
   const listing = (item) => market(item.holding.stock_market || item.exchange);
   const identity = (item) => [upper(item.holding.symbol), listing(item), upper(item.holding.currency), upper(item.holding.asset_class)].join("|");
 
+  // Quote amounts and contract counts are distinct. These terms describe an
+  // assumed simulation; they never establish broker margin eligibility.
+  function contractTerms(item, now) {
+    const h = item.holding || {}, c = item.financial_risk?.contract;
+    const kinds = [upper(h.asset_class), upper(h.asset_sub_class)];
+    const kind = kinds.includes("OPTION") ? "option" : kinds.includes("FUTURE") ? "future" : null;
+    if (!kind) return null;
+    const day = value => /^\d{4}-\d{2}-\d{2}$/.test(value || "")
+      && Number.isFinite(Date.parse(`${value}T00:00:00Z`))
+      && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value ? Date.parse(`${value}T00:00:00Z`) : null;
+    const observed = day(c?.as_of), maturity = day(c?.maturity_date), captured = Math.floor(now / 86400000) * 86400000;
+    if (!c || c.kind !== kind || !(num(c.multiplier) > 0) || !String(c.underlying_key || "").trim()
+        || c.underlying_currency && upper(c.underlying_currency) !== upper(h.currency)
+        || observed === null || observed > captured || captured - observed > 7 * 86400000
+        || maturity === null || maturity < captured || !["cash", "physical"].includes(c.settlement)
+        || !(String(c.source_url || "").trim() || String(c.notes || "").trim())) return null;
+    if (kind === "option" && (!["call", "put"].includes(c.option_type) || !(num(c.strike) >= 0)
+        || !["european", "american"].includes(c.exercise_style) || !["per_unit", "per_contract"].includes(c.quote_basis))) return null;
+    if (kind === "future" && (num(c.futures_price) === null
+        || !["market_value", "unsettled_pnl", "posted_margin"].includes(c.market_value_basis))) return null;
+    return { ...c, multiplier:num(c.multiplier), kind,
+      markFactor:kind === "option" && c.quote_basis === "per_unit" ? num(c.multiplier) : 1 };
+  }
+
+  function derivativeAsset(item) {
+    return [item.holding?.asset_class, item.holding?.asset_sub_class]
+      .some(value => ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(upper(value)));
+  }
+
   function priceDivisor(item) {
     const location = upper(item.holding.location), bond = ["BOND", "BONDS"].includes(upper(item.holding.asset_class));
     if (["ISRAEL", "IL", "STATE OF ISRAEL", "ISR", "ישראל"].includes(location)) return 100;
@@ -30,6 +59,9 @@
     const now = Date.parse(context.calculated_at), base = upper(context.base_currency);
     const ledgerCutoff = planner.ledgerCutoff(now);
     const convert = planner.converter(context.fx_quotes, base);
+    const financialOptions = { funding:context.financial_funding || {}, fxHistory:context.financial_fx_history || context.fx_history || {}, sourceIssues:context.source_issues || [],
+      selection:Object.hasOwn(context,"financial_selection") ? context.financial_selection : adapters.selection,
+      sourceRevision:context.financial_revision || context.risk_revision || context.signature, convertAmount:(value,currency)=>convert(value,currency) };
     const errors = [], warnings = [], executed = [];
     const fail = (rowId, reason) => errors.push({ rowId, reason });
     const invalid = () => ({ status: "invalid", errors, warnings, accounts: [], total: null, trades: [] });
@@ -85,15 +117,23 @@
       }
       const quantity = num(h.quantity);
       if (quantity === 0) continue;
-      const quote = datedQuote(item, String(book.account.id));
+      const terms = contractTerms(item, now), derivative = derivativeAsset(item);
+      const quote = terms?.kind === "future" ? {price:num(terms.futures_price),date:terms.as_of} : datedQuote(item, String(book.account.id));
       if (quantity === null) book.issue = "valuation_unavailable";
+      if (derivative && !terms) book.issue = "unsupported_instrument";
+      if (terms && !Number.isInteger(quantity)) book.issue = "unsupported_instrument";
       const key = identity(item), prior = book.positions.find((p) => identity(p) === key);
       if (prior && prior._price !== (quote?.price ?? null)) book.issue = "valuation_unavailable";
-      if (prior) prior.holding.quantity += quantity || 0;
-      else book.positions.push({ ...item, holding: { ...h, quantity: quantity || 0 }, _price: quote?.price ?? null });
+      const futureValue = terms?.kind === "future" ? terms.market_value_basis === "posted_margin" ? 0 : num(h.market_value) : null;
+      if (prior) {
+        prior.holding.quantity += quantity || 0;
+        if (terms?.kind === "future") prior._futureValue = prior._futureValue === null || futureValue === null ? null : prior._futureValue + futureValue;
+      } else book.positions.push({ ...item, holding: { ...h, quantity: quantity || 0 }, _price: quote?.price ?? null,
+        _terms:terms, _futureValue:futureValue });
     }
     const cloneBooks = () => new Map([...books].map(([id, book]) => [id, { ...book,
-      positions: book.positions.map((p) => ({ ...p, holding: { ...p.holding } })) }]));
+      positions: book.positions.map((p) => ({ ...p, holding: { ...p.holding },
+        financial_risk:p.financial_risk ? {...p.financial_risk,contract:p.financial_risk.contract ? {...p.financial_risk.contract} : null} : undefined })) }]));
     const projected = cloneBooks();
     for (const trade of trades) {
       const id = trade.id, book = projected.get(String(trade.accountId));
@@ -103,23 +143,25 @@
       const security = entry?.security;
       if (!security) { fail(id, entry?.reason || "listing_unverified"); continue; }
       const h = security.holding, currency = upper(h.currency), quantity = num(trade.quantity);
-      if (adapters.derivative(security)) {
+      const terms = contractTerms(security, now), isFuture = terms?.kind === "future";
+      if ((adapters.derivative(security) || derivativeAsset(security)) && !terms) {
         fail(id, "unsupported_instrument"); continue;
       }
-      if (!["EQUITY", "RSU", "ETF", "BOND", "BONDS", "MUTUALFUND"].includes(upper(h.asset_class))) {
+      if (!terms && !["EQUITY", "RSU", "ETF", "BOND", "BONDS", "MUTUALFUND"].includes(upper(h.asset_class))) {
         fail(id, "unsupported_asset_class"); continue;
       }
       if (currency !== upper(book.account.currency)) { fail(id, "account_currency"); continue; }
-      const current = datedQuote(security, String(book.account.id));
+      const current = isFuture ? {price:num(terms.futures_price),date:terms.as_of} : datedQuote(security, String(book.account.id));
       const entered = trade.priceInput !== "" && trade.priceInput != null;
       const input = entered ? num(trade.priceInput) : current ? current.price * priceDivisor(security) : null;
       const price = input === null ? null : input / priceDivisor(security);
       const fee = trade.fee === "" || trade.fee == null ? 0 : num(trade.fee);
       const action = upper(trade.action);
-      if (!["BUY", "SELL", "SHORT"].includes(action) || quantity === null || quantity <= 0 || fee === null || fee < 0 || (entered && (price === null || price <= 0))) {
+      if (!["BUY", "SELL", "SHORT"].includes(action) || quantity === null || quantity <= 0 || terms && !Number.isInteger(quantity)
+          || fee === null || fee < 0 || (entered && (price === null || !isFuture && price <= 0))) {
         fail(id, "invalid_trade"); continue;
       }
-      if (price === null || price <= 0) { fail(id, "price_unavailable"); continue; }
+      if (price === null || !isFuture && price <= 0) { fail(id, "price_unavailable"); continue; }
       const same = (item) => identity(item) === identity(security);
       let position = book.positions.find(same);
       const held = position?.holding.quantity || 0;
@@ -127,28 +169,59 @@
       if (action === "SHORT" && held > 1e-9) { fail(id, "existing_long"); continue; }
       const delta = action === "BUY" ? quantity : -quantity;
       const quantityAfter = Math.abs(held + delta) < 1e-9 ? 0 : held + delta;
-      const notional = quantity * price, cashImpact = (action === "BUY" ? -notional : notional) - fee;
+      const notional = quantity * price * (terms ? terms.multiplier / (terms.kind === "option" && terms.quote_basis === "per_contract" ? terms.multiplier : 1) : 1);
+      let cashImpact = (action === "BUY" ? -notional : notional) - fee;
+      let futureValue = null;
+      if (isFuture) {
+        const currentValue = position ? position._futureValue : 0, closed = held * delta < 0 ? Math.min(Math.abs(held), Math.abs(delta)) : 0;
+        const realizedMark = closed && currentValue !== null ? currentValue * closed / Math.abs(held) : 0;
+        const realizedMove = closed * Math.sign(held) * terms.multiplier * (price - terms.futures_price);
+        const opened = Math.abs(delta) - closed;
+        const openingMark = opened * Math.sign(delta) * terms.multiplier * (terms.futures_price - price);
+        futureValue = currentValue === null ? null : currentValue - realizedMark + openingMark;
+        cashImpact = currentValue === null && closed ? null : realizedMark + realizedMove - fee;
+        // Releasing separately held collateral is a broker event, not sale
+        // proceeds. Keep that unsupported close explicit instead of dropping
+        // the asset or pretending that it became spendable cash.
+        if (position && quantityAfter === 0 && position.financial_risk?.contract?.margin_in_cash === false
+            && num(position.financial_risk.contract.margin_posted) > 0) { fail(id, "collateral_unverified"); continue; }
+      }
       if (![quantityAfter, notional, cashImpact].every(Number.isFinite)) { fail(id, "invalid_trade"); continue; }
       if (!position) {
-        position = { ...security, holding: { ...h, account_id: book.account.id, quantity: 0 }, _price: current?.price ?? null };
+        position = { ...security, holding: { ...h, account_id: book.account.id, quantity: 0 }, _price: current?.price ?? null, _terms:terms,
+          financial_risk:security.financial_risk ? {...security.financial_risk,contract:terms ? {...security.financial_risk.contract,
+            ...(isFuture ? {margin_posted:0,margin_account_id:String(book.account.id),margin_in_cash:true,market_value_basis:"unsettled_pnl"} : {})} : null} : undefined };
         book.positions.push(position);
       }
       position.holding.quantity = quantityAfter;
+      if (isFuture) position._futureValue = futureValue;
       if (book.cash !== null) book.cash += cashImpact;
       if (book.cash !== null && !Number.isFinite(book.cash)) { fail(id, "invalid_trade"); continue; }
       executed.push({ ...trade, action, price, priceInput: input, priceDate: entered ? null : current.date,
-        currency, notional, cashImpact, quantityAfter });
+        currency, notional, cashImpact, quantityAfter, ...(terms ? {contractKind:terms.kind,multiplier:terms.multiplier,quoteBasis:terms.quote_basis || "settlement"} : {}) });
     }
     if (errors.length) return invalid();
 
     const snapshot = (book) => {
       const positions = book.positions.filter((p) => p.holding.quantity !== 0).map((p) => ({ ...p,
-        holding: { ...p.holding, market_value: p._price === null ? null : p.holding.quantity * p._price } }));
+        financial_risk:p._terms?.kind === "future" ? {...p.financial_risk,contract:{...p.financial_risk.contract,market_value_basis:"unsettled_pnl"}} : p.financial_risk,
+        holding: { ...p.holding, market_value:p._terms?.kind === "future" ? p._futureValue
+          : p._price === null ? null : p.holding.quantity * p._price * (p._terms?.markFactor || 1) } }));
       const currency = upper(book.account.currency);
-      const localValues = positions.map((p) => convert(p.holding.market_value, p.holding.currency, currency));
-      const baseValues = positions.map((p) => convert(p.holding.market_value, p.holding.currency));
+      const equityValue = p => {
+        const contract = p.financial_risk?.contract;
+        if (p._terms?.kind !== "future") return p.holding.market_value;
+        const margin = num(contract.margin_posted);
+        if (margin > 0 && String(contract.margin_account_id || "") !== String(p.holding.account_id)) return null;
+        if (contract.margin_in_cash === true) return p.holding.market_value;
+        if (margin === null || margin < 0 || margin > 0 && (typeof contract.margin_in_cash !== "boolean"
+            || String(contract.margin_account_id || "") !== String(p.holding.account_id))) return null;
+        return p.holding.market_value === null ? null : p.holding.market_value + (contract.margin_in_cash === false ? margin : 0);
+      };
+      const localValues = positions.map((p) => convert(equityValue(p), p.holding.currency, currency));
+      const baseValues = positions.map((p) => convert(equityValue(p), p.holding.currency));
       const cashBase = convert(book.cash, currency);
-      const missingValuation = positions.some((p) => p._price === null || !p.holding.currency || !p.holding.asset_class);
+      const missingValuation = positions.some((p) => p._price === null || equityValue(p) === null || !p.holding.currency || !p.holding.asset_class);
       let reason = book.issue || (missingValuation ? "valuation_unavailable" : null) || (book.cash === null ? "cash_unverified" : null);
       if (localValues.some((v) => v === null) || baseValues.some((v) => v === null) || (book.cash !== null && cashBase === null)) reason ||= "fx_unavailable";
       const valued = !book.issue && !missingValuation && localValues.every((v) => v !== null);
@@ -156,11 +229,13 @@
       const grossExposure = valued ? sum(localValues.map(Math.abs)) : null;
       const shortExposure = valued ? Math.max(0, -sum(localValues.filter((v) => v < 0))) : null;
       const hasLiability = positions.some((p) => p.holding.quantity < 0 || adapters.derivative(p));
-      const risk = !reason ? adapters.risk(positions, { cash: cashBase, cashCurrency: currency,
+      const risk = !reason ? adapters.risk(positions, { ...financialOptions,cash: cashBase, cashCurrency: currency,
         horizonYears: adapters.horizon(book.account), baseCurrency: base, asOf:context.calculated_at,
         cashAccounts:[{account_id:String(book.account.id),value:cashBase,currency}],
         normalizeField: (item, field) => convert(item.holding[field], item.holding.currency) }) : null;
       const availableCash = book.cash !== null && !hasLiability ? book.cash : null;
+      const economicValues = positions.map(p=>convert(p._terms ? Math.abs(p.holding.quantity * p._terms.multiplier *
+        (p._terms.kind === "future" ? p._terms.futures_price : p._terms.underlying_price)) : Math.abs(p.holding.market_value),p.holding.currency,currency));
       const valueReason = book.issue || (missingValuation ? "valuation_unavailable" : null)
         || (localValues.some((v) => v === null) ? "fx_unavailable" : null);
       const cashReason = book.cash === null ? "cash_unverified" : null;
@@ -173,6 +248,8 @@
         return reasons.map((reason) => ({ symbol: p.holding.symbol, reason }));
       });
       return { cash: book.cash, netValue, grossExposure, shortExposure, availableCash, risk, reason, issues,
+        economicExposure:risk?.assessment ? convert(risk.assessment.gross_exposure,base,currency)
+          : !reason && economicValues.every(Number.isFinite) ? sum(economicValues) : null,
         cashDeficit: book.cash !== null ? Math.max(0, -book.cash) : null,
         unavailableReasons: { cash: cashReason, netValue: netValue === null ? valueReason || cashReason : null,
           grossExposure: grossExposure === null ? valueReason : null, shortExposure: shortExposure === null ? valueReason : null,
@@ -193,7 +270,7 @@
       let risk = null;
       if (!reason && rows.length) {
         const horizons = accounts.map((a) => adapters.horizon(a.account)).filter((v) => v != null);
-        const combinedRisk = adapters.risk(rows.flatMap((r) => r._positions), { cash, baseCurrency: base,
+        const combinedRisk = adapters.risk(rows.flatMap((r) => r._positions), { ...financialOptions,cash, baseCurrency: base,
           cashDebt: sum(rows.map((r) => Math.max(0, -r._cashBase))),
           cashAccounts:accounts.map(a=>({account_id:String(a.account.id),value:a[phase]._cashBase,currency:a.account.currency})),
           asOf:context.calculated_at,
@@ -211,14 +288,16 @@
         cashDeficit: entry[phase].cashDeficit,
       }));
       return { cash, netValue, grossExposure, shortExposure, availableCash, risk, reason, unavailableReasons, blockedAccounts,
-        cashDeficit: field("cashDeficit") };
+        economicExposure:field("economicExposure"),cashDeficit: field("cashDeficit") };
     };
     const total = { before: combined("before"), after: combined("after") };
     for (const entry of accounts) for (const phase of ["before", "after"]) {
       delete entry[phase]._positions; delete entry[phase]._cashBase; delete entry[phase]._riskWeight;
     }
     return { status: "ok", accounts, total, trades: executed, warnings, errors,
-      baseCurrency: base, calculatedAt: context.calculated_at, refreshPending: context.refresh_pending };
+      baseCurrency: base, calculatedAt: context.calculated_at, refreshPending: context.refresh_pending,
+      financialModel:"financial-risk-assessment-v1", financialRevision:context.financial_revision || context.risk_revision || "",
+      financialSelection:financialOptions.selection || null };
   }
-  return { simulate, priceDivisor };
+  return { simulate, priceDivisor, contractTerms };
 });
