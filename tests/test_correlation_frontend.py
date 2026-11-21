@@ -38,11 +38,10 @@ def test_matrix_numbers_missing_states_dates_and_language_switch():
     run_ui(r'''
 correlationView = {...correlationView,status:'ready',data,accounts:data.accounts};
 for (const language of ['en','he','en']) {
- state.language=language;renderCorrelation();
+ state.language=language;correlationView.mode='matrix';renderCorrelation();
  const html=nodes.correlationResults.innerHTML;
  assert.ok(html.includes('0.00'));
  assert.ok(html.includes('03/11/2026'));
- assert.ok(html.includes('24/09/2026'));
  assert.ok(html.includes('scope="row"'));
  assert.ok(html.includes('role="region"'));
  assert.ok(!/NaN|undefined/.test(html));
@@ -51,8 +50,38 @@ for (const language of ['en','he','en']) {
    assert.ok(!/matching returns|Requested period|saved prices|Unadjusted close|Price history|Unavailable/.test(html));
  } else { assert.ok(html.includes('Unavailable')); assert.ok(!/[א-ת]/.test(html)); }
  correlationView.selected=[0,1];renderCorrelationPair();
- assert.ok(nodes.correlationPairDetails.textContent.includes(t('Fewer than 30 matching return observations.')));
+ assert.ok(nodes.correlationPairDetails.innerHTML.includes(t('Fewer than 30 matching return observations.')));
+ correlationView.mode='history';renderCorrelation();
+ assert.ok(nodes.correlationResults.innerHTML.includes('24/09/2026'));
+ assert.ok(nodes.correlationResults.innerHTML.includes('03/11/2026'));
 }
+''')
+
+
+def test_default_pairs_keep_missing_distinct_from_zero_and_print_full_scope():
+    run_ui(r'''
+const assets=[...data.assets,{...data.assets[0],symbol:'CCC'}];
+const actualZero={...cell,value:0};
+const positive={...cell,value:0.8};
+const sample={...data,period:'1y',asset_count:3,pair_count:3,usable_pairs:2,assets,
+ matrix:[[cell,missing,positive],[missing,cell,actualZero],[positive,actualZero,cell]]};
+correlationView={...correlationView,status:'ready',data:sample,accounts:sample.accounts};
+assert.equal(correlationView.mode,'pairs');
+const pairs=correlationPairs(sample);
+assert.equal(pairs.length,3);assert(pairs.every(row=>row.i<row.j));
+assert.deepEqual(pairs.map(row=>row.cell.value),[0.8,0,null]);
+assert.equal(correlationValue(actualZero),'0.00');assert.equal(correlationValue(missing),t('Unavailable'));
+assert.deepEqual(correlationPairs(sample,'1').map(row=>[row.i,row.j]),[[1,2],[0,1]]);
+assert.deepEqual(correlationPairs(sample,'','zero').map(row=>row.cell.value),[0,0.8,null]);
+renderCorrelation();assert.ok(nodes.correlationResults.innerHTML.includes('data-correlation-pair="0,2"'));
+assert.ok(!nodes.correlationResults.innerHTML.includes('data-correlation-pair="0,0"'));
+correlationView.security='1';correlationView.page=10;correlationView.mode='history';
+const report=buildCorrelationPrintReport();
+assert.equal((report.match(/<tbody>/g)||[]).length,2);
+assert.equal((report.match(/<tr>/g)||[]).length,8,'3 unique pairs + 3 assets + 2 table headings');
+assert.ok(report.includes('AAA'));assert.ok(report.includes('BBB'));assert.ok(report.includes('CCC'));
+assert.ok(report.includes('0.00'));assert.ok(report.includes('Unavailable'));
+assert.ok(!report.includes('data-correlation-pair'));
 ''')
 
 

@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=accounts-manager-branding-1" />
+  <link rel="stylesheet" href="/styles.css?v=20261121-correlation-view" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=3" />
@@ -661,21 +661,24 @@
 
     <div id="correlationModal" class="modal" hidden>
       <div class="modal-backdrop" data-close></div>
-      <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="correlationTitle">
-        <div class="section-head"><h2 id="correlationTitle">Correlation Matrix</h2><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
-        <p class="section-note">Compare how assets moved together using Pearson correlation of percentage returns. +1 means movement together, 0 means little linear relationship, and −1 means opposite movement.</p>
+      <section class="modal-card wide correlation-card" role="dialog" aria-modal="true" aria-labelledby="correlationTitle">
+        <div class="section-head"><div><h2 id="correlationTitle">Security correlations</h2><p class="section-note">See which securities moved together, then inspect their shared price history.</p></div><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
         <div class="correlation-controls">
           <label class="field"><span>Investment account</span><select id="correlationAccount"><option value="">All investment accounts</option></select></label>
           <label class="field"><span>Period</span><select id="correlationPeriod"><option value="3m">3 months</option><option value="1y" selected>1 year</option><option value="3y">3 years</option></select></label>
-          <button type="button" id="correlationRecalculate" class="secondary">Recalculate</button>
+          <div class="correlation-actions"><button type="button" id="correlationRecalculate" class="secondary">Recalculate</button><button type="button" id="correlationPrint" class="secondary" disabled title="Print all pairs and price history coverage for this account and period">Print full report</button></div>
         </div>
         <p id="correlationStatus" class="status-line" role="status"></p>
+        <section id="correlationPairDetails" class="correlation-pair-details" tabindex="-1" aria-label="Pair details"></section>
         <div id="correlationResults" aria-busy="false"></div>
-        <p id="correlationPairDetails" class="section-note" role="status"></p>
-        <p class="section-note">Uses saved daily prices only, in each asset's native currency, without FX conversion. Identical listings across accounts appear once. Cash and pension fund balances are excluded. Dashboard filters do not apply.</p>
-        <p class="section-note">At least 30 matching return observations are required. Both dates of each return must match; gaps longer than 7 days are excluded. Missing prices are never filled. Unchanged returns are unavailable.</p>
-        <p class="section-note">If the same listing has conflicting recorded currencies across accounts, its correlations are unavailable. Choose one investment account to analyze its holdings separately.</p>
-        <p class="section-note">Provider adjusted closes are preferred. Local price overrides use unadjusted closes for the entire series; splits and dividends may affect results. This is asset co-movement, without position weights or short direction. Historical correlations can change and do not predict returns or guarantee diversification.</p>
+        <details class="correlation-method"><summary>How to read this analysis</summary>
+          <p>Compare how assets moved together using Pearson correlation of percentage returns. +1 means movement together, 0 means little linear relationship, and −1 means opposite movement.</p>
+          <p>Uses saved prices only, in each asset's native currency, without FX conversion. Identical listings across accounts appear once. Cash and pension fund balances are excluded. Dashboard filters do not apply.</p>
+          <p>At least 30 matching return observations are required. Both dates of each return must match; gaps longer than 7 days are excluded. Missing prices are never filled. Unchanged returns are unavailable.</p>
+          <p>If the same listing has conflicting recorded currencies across accounts, its correlations are unavailable. Choose one investment account to analyze its holdings separately.</p>
+          <p>Provider adjusted closes are preferred. Local price overrides use unadjusted closes for the entire series; splits and dividends may affect results. This is asset co-movement, without position weights or short direction. Historical correlations can change and do not predict returns or guarantee diversification.</p>
+          <p>Correlation describes a historical linear relationship, not causation or a guarantee of future behavior.</p>
+        </details>
       </section>
     </div>
 
@@ -1542,11 +1545,13 @@
               <article class="help-feature">
                 <h3>Correlation Matrix</h3>
                 <p>Only accounts with type Investment are included in this feature. All investment accounts combines those accounts only. ESOP/RSU, Bank and Long-Term Savings accounts are excluded from calculations, coverage and account choices. Shares held in an Investment account remain eligible according to the feature’s asset rules.</p>
-                <p>If the same listing has conflicting recorded currencies across accounts, its correlations are unavailable. Choose one investment account to analyze its holdings separately.</p>
-                <p>Open Analysis &amp; Risk → Correlation Matrix. Choose All investment accounts or one investment account and a period of 3 months, 1 year or 3 years. The matrix compares current held securities, with identical listings combined across accounts and different exchanges kept separate. Cash and pension fund balances are excluded; dashboard filters do not apply. Viewer access is supported.</p>
-                <p>Each cell shows Pearson correlation from −1 to +1 and the number of matching percentage returns. Positive values mean movement together, negative values mean opposite movement, and near zero means little linear relationship. Select a cell to see its actual observation dates. At least 30 matching observations are required; insufficient overlap or constant returns show Unavailable. Both return endpoints must match, gaps longer than 7 days are excluded, and missing prices are never filled.</p>
-                <p>Price history coverage shows each security's actual dates and price basis. Saved provider adjusted closes are preferred; local overrides use raw closes throughout that security's series to avoid mixing adjustment scales. Prices stay in native currencies without historical FX conversion, and dividends or splits may affect raw-price results. Pairwise samples can differ; this matrix is not an optimization input or a portfolio risk score. Position weights and short direction are excluded. Correlations can change and do not predict future returns.</p>
-                <p>Calculation reads saved price history without downloading data or changing holdings. Loading stays inside the dialog. Recalculate retries after failure or rereads updated saved data; it does not fetch new prices. For missing history, use dashboard Refresh with a configured provider, or maintain manual history in Prices, then Recalculate. Use the scrollable table on small screens.</p>
+                <p>Open Analysis &amp; Risk → Correlation Matrix. Choose All investment accounts or one investment account and a period of 3 months, 1 year or 3 years. Security correlations compares current held securities, combining identical listings across accounts and keeping different exchanges separate. Cash and pension fund balances are excluded; dashboard filters do not apply. Viewer access is supported.</p>
+                <p>Start with Security pairs. Each pair appears once, without self-comparisons. Compare security limits the list to pairs containing that security. Sort by coefficient puts the highest values first for Movement together, the lowest first for Opposite movement, or the smallest absolute values first for Closest to zero. These are numerical orders, not investment rankings. Previous and Next change the displayed page. Select a pair for full security identities, matching return count, actual pair dates and any unavailable reason.</p>
+                <p>Pearson correlation ranges from −1 to +1. Positive values mean movement together, negative values mean opposite movement, and near zero means little linear relationship, not independence. At least 30 matching returns and varying returns are required. Unavailable values are never replaced with zero. Both endpoints of each return must match; gaps longer than 7 days are excluded and missing prices are never filled. Correlation does not establish causation or guarantee future behavior.</p>
+                <p>Matrix is an optional overview with compact security labels. Select a value for full identities and data limits. A dash means unavailable. Self-comparisons appear only in this view. Use horizontal scrolling on narrow screens; focus a matrix value and use arrow keys to move between cells.</p>
+                <p>Price history coverage lists each security’s saved price count, actual price dates, source and price basis. Counts are price observations, not trading days or matched returns. Each pair can have different matching dates. Provider adjusted closes are preferred; local overrides use raw closes throughout that security’s series. Prices remain in native currencies without FX conversion, and dividends or splits may affect raw-price results. Position weights and short direction are excluded. This is not a portfolio risk score or an optimization input.</p>
+                <p>Print full report opens the browser print dialog for paper or Save as PDF. It includes all unique pairs, unavailable reasons and price history coverage for every security in the selected account and period, regardless of the current view, comparison security or page. The report shows the requested dates and actual dates separately, repeats table headings and uses a white print layout.</p>
+                <p>Calculation reads saved prices without downloading data or changing holdings. Loading stays inside the dialog. Recalculate retries after failure or rereads updated saved data; it does not fetch new prices. For missing history, use dashboard Refresh with a configured provider, or maintain manual history in Prices, then Recalculate. Print is available after calculation completes.</p>
               </article>
               <article class="help-feature">
                 <h3>Benchmark Comparison</h3>
@@ -3419,7 +3424,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261121-risk-work-list"></script>
+  <script src="/i18n.js?v=20261121-correlation-view"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=0.9.7"></script>
   <script src="/assistant-format.js?v=1"></script>
@@ -3427,7 +3432,7 @@
   <script src="/trade-planner-ui.js?v=20261114-stress-loss-v4"></script>
   <script src="/trade-simulator.js?v=20261121-account-loans"></script>
   <script src="/trade-simulator-ui.js?v=20261120-future-features"></script>
-  <script src="/correlation-ui.js?v=1"></script>
+  <script src="/correlation-ui.js?v=2"></script>
   <script src="/xray-ui.js?v=1"></script>
   <script src="/dividend-calendar-ui.js?v=1"></script>
   <script src="/benchmark-ui.js?v=2"></script>
