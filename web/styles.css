@@ -6584,6 +6584,49 @@ tbody tr:hover {
   margin: 12px 0;
 }
 
+.exposure-profile-fields > [hidden] { display: none; }
+
+.exposure-override {
+  margin-top: 14px;
+  border-top: 1px solid #303844;
+  padding-top: 12px;
+}
+
+.exposure-override > summary {
+  cursor: pointer;
+  font-weight: 650;
+  width: fit-content;
+  padding: 5px 0;
+}
+
+.exposure-override > summary:focus-visible {
+  outline: 2px solid #a9c7ff;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.exposure-override-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.exposure-evidence h3 { font-size: 15px; margin: 16px 0 8px; }
+.exposure-evidence-facts { margin: 0; }
+.exposure-evidence-fact {
+  display: grid;
+  grid-template-columns: minmax(145px, 0.8fr) minmax(0, 1.5fr);
+  gap: 12px;
+  border-bottom: 1px solid #29313b;
+  padding: 10px 0;
+}
+.exposure-evidence-fact dt { color: #c0cad9; font-size: 13px; }
+.exposure-evidence-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.exposure-evidence-fact dd > span { display: block; color: #f2f5fa; font-weight: 600; }
+.exposure-evidence-fact small { display: block; margin-top: 4px; color: #aebbd0; line-height: 1.5; }
+.exposure-evidence-fact a { color: #b3d0ff; text-decoration: underline; text-underline-offset: 2px; }
+
 .exposure-source-note {
   grid-column: 1 / -1;
 }
@@ -6615,6 +6658,7 @@ tbody tr:hover {
 
 @media (max-width: 540px) {
   .exposure-profile-fields { grid-template-columns: 1fr; }
+  .exposure-evidence-fact { grid-template-columns: 1fr; gap: 4px; }
   .exposure-currency-row { grid-template-columns: minmax(110px, 1fr) auto; }
   .exposure-currency-row .field:first-child { grid-column: 1 / -1; }
 }

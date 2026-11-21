@@ -21,7 +21,7 @@
   const statusLabels = {pending:"Waiting for research",queued:"Queued",running:"Running",completed:"Completed",failed:"Failed",updated:"Updated",
     partial:"Partially updated",unavailable:"Unavailable",not_attempted:"Not attempted"};
   const stageLabels = {capturing_inventory:"Preparing research inventory…",resuming:"Preparing research inventory…",queued:"Queued",api:"Checking public APIs…",ai:"Researching missing risk inputs with AI…",researching_market_data:"Researching missing market data",researching_ratings:"Researching public-source company ratings",researching_risk_inputs:"Researching risk inputs",researching_country_ratings:"Researching public-source country ratings",completed:"Research finished",failed:"Failed"};
-  const fieldLabels = {issuer_identity:"Issuer identity",issuer_id:"Issuer identity",issuer_name:"Issuer name",issuer_domicile:"Issuer domicile",
+  const fieldLabels = {issuer_identity:"Issuer identity",issuer_id:"Issuer identity",issuer_name:"Issuer name",issuer_domicile:"Issuer domicile",industry_classification:"SEC industry classification",
     country:"Country exposure",country_code:"Issuer country",country_basis:"Country exposure basis",country_exposure:"Country exposure",country_exposures:"Country exposure",filing_sources:"Regulatory filing sources",
     country_rating:"Sovereign rating",credit_rating:"Security credit rating",sovereign_rating:"Sovereign rating",
     country_currency:"Country crisis currency",currency_exposures:"Economic currency exposure",fx:"Economic currency exposure",

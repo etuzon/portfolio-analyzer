@@ -422,6 +422,22 @@ overrides. Editing notes or static terms must not refresh an inherited market
 observation date. Derived risk refreshes against the new evidence revision
 without discarding saved market quotes or changing the external import source.
 
+For direct equities, a dated, issuer-bound statement covering all business
+operations, or the whole revenue-producing property business with its local
+antecedent, can establish `reported_operating_country`. It supplies the model's
+operating-country axis with the same 550-day freshness rule as reported
+allocations; it does not establish country or economic currency percentages.
+Addresses, factories, offices, subsidiary or domestic-segment facts alone do not
+establish this axis. Reject qualified, historical, future, withdrawn and
+contradictory statements. Source dates remain observation dates after a reread.
+Direct shares remain equity even if an old local profile contains a fund focus;
+ignore that focus in active classifications without changing model weights or
+shock sizes. Opening a profile or researching sources does not edit overrides.
+Literal SEC SIC codes/descriptions from the bound issuer registry are descriptive
+classification metadata only. Retain the source and retrieval timestamp without
+inventing a filing observation date, mapping SIC to another taxonomy, treating
+classification as exposure evidence, or changing model inputs and coverage gaps.
+
 Funds require actual/declared underlying issuer, credit, country, rate and FX
 exposures. The pure engine can evaluate supplied complete look-through and rejects
 inconsistent wrapper/child currency hedges. The backend can resolve complete

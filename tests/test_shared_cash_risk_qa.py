@@ -144,6 +144,7 @@ for(const missing of ['cash','price','fx']) {
 
 def test_dashboard_and_simulator_use_same_account_and_total_scores():
     functions = app_functions(
+        "securityExposureDirectEquity", "securityExposureApplicableFocus", "derivativeHolding",
         "portfolioRiskSnapshot", "accountCashBalance", "accountCashValue", "accountRiskCashValue",
         "riskAllocationForItems", "riskAllocationBand", "cleanSourceLabel",
     )

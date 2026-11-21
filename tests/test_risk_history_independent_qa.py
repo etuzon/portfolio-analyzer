@@ -94,7 +94,7 @@ renderRiskHistory=()=>{};
 
 
 def test_frozen_context_executes_v4_pooled_loss_and_borrowing_without_state_leak():
-    functions=app_functions('portfolioRiskSnapshot','accountCashBalance','accountRiskCashValue',
+    functions=app_functions('securityExposureDirectEquity','securityExposureApplicableFocus','derivativeHolding','portfolioRiskSnapshot','accountCashBalance','accountRiskCashValue',
         'riskAllocationForItems','riskAllocationBand','cleanSourceLabel','portfolioItems',
         'isEquityCompHolding','portfolioAccounts','isEquityCompAccount')
     run_simulation(functions+r'''

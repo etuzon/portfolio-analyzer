@@ -426,7 +426,7 @@ class StressRiskInputs:
                     continue
             # A literal allocation from an undated/old filing can be retained
             # as evidence without becoming a current economic allocation.
-            if row.get("basis") in {"reported_investment_currency", "reported_allocation", "reported_fund_holdings"}:
+            if row.get("basis") in {"reported_investment_currency", "reported_allocation", "reported_operating_country", "reported_fund_holdings"}:
                 try:
                     observed = date.fromisoformat(row.get("as_of") or "")
                     horizon = 45 if row.get("basis") == "reported_fund_holdings" else 550

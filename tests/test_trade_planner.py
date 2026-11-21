@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run_planner_js(body):
     source = (ROOT / "web/app.js").read_text()
-    names = ("riskScoreForItems", "riskStrictBaseValue", "assetRiskFactor", "derivativeHolding", "diversifiedFund", "industryLabel", "issuerLabel", "countryLabel", "economicCurrencyExposure", "volatilityProxy")
+    names = ("securityExposureDirectEquity", "securityExposureApplicableFocus", "riskScoreForItems", "riskStrictBaseValue", "assetRiskFactor", "derivativeHolding", "diversifiedFund", "industryLabel", "issuerLabel", "countryLabel", "economicCurrencyExposure", "volatilityProxy")
     functions = []
     for name in names:
         start = source.index(f"function {name}(")

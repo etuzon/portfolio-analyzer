@@ -247,7 +247,7 @@ def test_every_signed_cash_consumer_replays_the_same_raw_adjustment(cash_env):
     assert risk_context["transactions"][0]["action"] == "CASH_OUT"
     result = build_var(store, None, {}, today=date.fromisoformat(today()))
     assert len(result["cash"]) == 1 and result["cash"][0]["amount"] == -125.5
-    functions = app_functions("transactionCashImpact", "accountCashBalance", "accountNativeCashBalance", "accountCashValue",
+    functions = app_functions("securityExposureDirectEquity", "securityExposureApplicableFocus", "derivativeHolding", "transactionCashImpact", "accountCashBalance", "accountNativeCashBalance", "accountCashValue",
                               "accountRiskCashValue", "portfolioRiskSnapshot", "riskAllocationForItems", "riskAllocationBand", "cleanSourceLabel")
     run_simulation(functions + "\nconst rawAccounts=" + json.dumps(raw_accounts) + ";\nconst rawTransactions=" + json.dumps(raw_transactions) + r''';
 const portfolioAccounts=()=>state.localAccounts;

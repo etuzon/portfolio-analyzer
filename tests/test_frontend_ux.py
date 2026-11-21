@@ -606,7 +606,7 @@ def test_saved_security_history_is_visible_in_status_and_settings():
 def run_current_risk_ui(body):
     source = (ROOT / "web/app.js").read_text()
     functions = []
-    for name in ("riskStrictBaseValue", "riskScoreForItems", "riskAllocationBand", "riskAllocationForItems"):
+    for name in ("securityExposureDirectEquity", "securityExposureApplicableFocus", "derivativeHolding", "riskStrictBaseValue", "riskScoreForItems", "riskAllocationBand", "riskAllocationForItems"):
         start = source.index(f"function {name}(")
         end = re.search(r"^}", source[start:], re.M).end()
         functions.append(source[start:start + end])

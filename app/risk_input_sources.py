@@ -31,7 +31,7 @@ US_STATE_NAMES = ("Alabama", "Alaska", "Arizona", "Arkansas", "California", "Col
 SOURCE_FIELDS = frozenset({"issuer_id", "issuer_name", "country_code", "country_basis", "country_currency",
     "currency_exposures", "instrument_kind", "maturity_date", "plain_nominal_noncallable", "zero_coupon_confirmed",
     "sovereign_currency_basis", "pricing_model", "country_exposures", "continuous_yield", "current_spread_bps",
-    "country_sensitivity", "cashflows", "fund_holdings"})
+    "country_sensitivity", "cashflows", "fund_holdings", "industry_classification"})
 
 _CURRENCIES = {"usd":"USD", "u.s. dollars":"USD", "us dollars":"USD", "united states dollars":"USD",
     "eur":"EUR", "euro":"EUR", "euros":"EUR", "gbp":"GBP", "pounds sterling":"GBP", "sterling":"GBP",
@@ -127,8 +127,8 @@ def _retracted_context(text, block):
     following = normalized[start+len(value):].lstrip()[:500]
     if re.match(r"(?:However|Except|Excluding|Other than|But)\b",following,re.I):
         return True
-    return bool(re.search(r"\b(?:table|allocation|exposure|holdings|schedule|terms|data|figures|information|above|preceding)\b"
-        r"[^.!?]{0,250}\b(?:withdrawn|retracted|superseded|incorrect|invalid|must not be used|no longer (?:valid|accurate))\b",following,re.I))
+    return bool(re.search(r"\b(?:table|allocation|exposure|holdings|schedule|terms|data|figures|information|statement|assertion|disclosure|above|preceding)\b"
+        r"[^.!?]{0,250}\b(?:withdrawn|retracted|superseded|incorrect|invalid|false|must not be used|no longer (?:valid|accurate))\b",following,re.I))
 
 
 def _same_value(a, b):
@@ -356,10 +356,25 @@ def _record(field, value, source, *, as_of=None, basis="reported"):
     return record
 
 
+def _sec_industry_record(payload, source):
+    """Literal registry metadata, not a sector model or a filing observation."""
+    raw_code, description = payload.get("sic"), payload.get("sicDescription")
+    if (type(raw_code) not in {str, int} or not re.fullmatch(r"[0-9]{4}", str(raw_code).strip())
+            or not isinstance(description, str) or not 1 <= len(description.strip()) <= 240):
+        return None
+    matches = [re.search(r'"' + key + r'"\s*:\s*' + re.escape(json.dumps(payload[key])), source["text"])
+        for key in ("sic", "sicDescription")]
+    if not all(matches):
+        return None
+    quote = source["text"][min(match.start() for match in matches):max(match.end() for match in matches)]
+    return _record("industry_classification", {"scheme": "SEC_SIC", "code": str(raw_code).strip(),
+        "description": description.strip()}, {**source, "evidence_quote": quote}, basis="sec_company_classification")
+
+
 def no_registration_fields(candidate):
     market = re.sub(r"[^A-Z]", "", str(candidate.get("stock_market") or "").upper())
     asset = str(candidate.get("asset_class") or "").upper()
-    if asset in {"EQUITY", "RSU"} and market in US_MARKETS:
+    if asset in {"EQUITY", "STOCK", "RSU"} and market in US_MARKETS:
         return ["issuer_identity", "issuer_domicile"]
     if asset == "BOND" and _cusip(candidate):
         return ["issuer_identity", "bond_kind", "bond_maturity", "bond_terms", "sovereign_currency_basis"]
@@ -394,7 +409,7 @@ class PublicRiskAPIs:
                 return response.json(), str(response.url)
         try:
             asset = str(candidate.get("asset_class") or "").upper()
-            if asset in {"EQUITY", "RSU"} and no_registration_fields(candidate):
+            if asset in {"EQUITY", "STOCK", "RSU"} and no_registration_fields(candidate):
                 index, _ = get(SEC_TICKERS)
                 columns = index.get("fields", [])
                 rows = [dict(zip(columns,row)) for row in index.get("data", [])]
@@ -413,9 +428,11 @@ class PublicRiskAPIs:
                         or not payload.get("name")):
                     return {**result, "code":"source_identity_unavailable"}
                 source = {"url":url, "retrieved_at":now(), "source_kind":"regulatory", "text":json.dumps({
-                    k:payload.get(k) for k in ("cik","name","tickers","exchanges","addresses")}),
+                    k:payload.get(k) for k in ("cik","name","tickers","exchanges","addresses","sic","sicDescription")}),
                     "source_listing":{"ticker":symbol,"exchange":resolved_market}}
                 records = [_record("issuer_id","sec:"+str(int(cik)),source), _record("issuer_name",payload["name"],source)]
+                if classification := _sec_industry_record(payload, source):
+                    records.append(classification)
                 recent = (payload.get("filings") or {}).get("recent") or {}
                 filing_sources=[]
                 for index,form in enumerate(recent.get("form", [])):
@@ -512,6 +529,159 @@ def _current_allocation_statements(text, observed):
         yield statement, quote.strip(), explicit_date, context_date != "ambiguous" and not retracted
 
 
+def _operating_country_quotes(text, legal, observed, *, registrant_sections=False):
+    """Whole issuer operations, not domicile or a domestic slice of a business.
+
+    A local property reference needs the issuer's revenue-producing business as
+    its antecedent. Keep that antecedent in the evidence; a reader must not turn
+    an isolated 'these properties' into a company-wide claim. This supplies a
+    documented operating-country axis, never geographic or currency weights.
+    """
+    from .sovereign_ratings import normalize_country
+
+    if not _day(observed):
+        return []
+    normalized = " ".join(text.split())
+    entity = r"[\W_]*".join(re.escape(word) for word in re.findall(r"\w+", legal)) + r"[.,]*"
+    subjects = ["we", entity]
+    possessives = ["our", entity + r"['’]s"]
+    # Generic entity nouns are usable only when this document explicitly binds
+    # them to the exact issuer. A customer called 'the Company' is not enough.
+    for noun in ("Company", "Partnership", "Group", "Trust"):
+        if re.search(entity + r"\s*\([^)]{0,180}[\"“‘'](?:the\s+)?" + noun + r"[\"”’'][^)]*\)", normalized, re.I):
+            subjects.append(r"the\s+" + noun)
+            possessives.append(r"the\s+" + noun + r"['’]s")
+    subject = "(?:" + "|".join(subjects) + ")"
+    owner = "(?:" + "|".join(possessives) + ")"
+    operations = r"(?:business\s+)?operations"
+    place = r"(?:conducted|carried out|located|based)\s+(?:(?:entirely|exclusively|solely)\s+)?(?:in|within)\s+(.+)"
+    patterns = [
+        r"All\s+(?:of\s+)?" + owner + r"\s+" + operations + r"\s+(are|were)\s+" + place,
+        owner + r"\s+" + operations + r"\s+(are|were)\s+all\s+" + place,
+        subject + r"\s+(conduct|conducts|conducted|carry out|carries out|carried out)\s+all\s+(?:of\s+)?(?:our|its)\s+" + operations + r"\s+(?:in|within)\s+(.+)",
+    ]
+    # Asset/factory/office geography alone does not describe the whole business.
+    # Hotel/property businesses qualify only with an issuer revenue antecedent.
+    property_location = re.compile(r"(?:These\s+(?:hotel\s+|operating\s+)?properties\s+(are|were)\s+all|All\s+(?:of\s+)?" + owner
+        + r"\s+(?:hotel\s+|operating\s+)?properties\s+(are|were))\s+located\s+(?:in|within)\s+(.+)", re.I)
+    revenue_scope = re.compile(r"(?:" + subject + r"\s+generates?\s+revenue\s+from\s+.+\bderived\s+from\s+(?:its|our)\s+.+\bproperties|"
+        + subject + r"\s+generates?\s+revenue\s+from\s+(?:its|our)\s+.+\bproperties|"
+        + subject + r"\s+derive[sd]?\s+all\s+(?:of\s+)?(?:its|our)\s+revenue\s+from\s+(?:its|our)\s+.+\bproperties|"
+        + r"All\s+(?:of\s+)?" + owner + r"\s+revenue\s+(?:is|was)\s+derived\s+from\s+(?:its|our)\s+.+\bproperties)", re.I)
+    portfolio_scope = re.compile(owner + r"\s+portfolio\s+(consists|consisted|comprises|comprised)\s+(?:of\s+)?"
+        r".+\b(?:operating\s+hotel|hotel\s+operating)\s+properties\b.+", re.I)
+    disallowed = re.compile(r"\b(?:substantially|primarily|mainly|mostly|largely|nearly|approximately|majority|some|portion|subset|"
+        r"subsidiar\w*|segment|division|customers?|counterpart\w*|tenants?|historical|previously|formerly|"
+        r"hypothetical|foreign|international|except|excluding|other than|not|no longer|would|could|expected|forecast)\b", re.I)
+
+    def country(value):
+        value = value.strip().rstrip(".!?")
+        # An inclusive description of domestic regions is not an exception.
+        # Do not discard an inclusive list that actually introduces a country.
+        parts = re.split(r",\s*including\s+", value, maxsplit=1, flags=re.I)
+        name = re.sub(r"^(?:the\s+)?(?:continental\s+|contiguous\s+|mainland\s+)?", "", parts[0], flags=re.I)
+        code = "US" if re.fullmatch(r"U\.S\.?", name, re.I) else normalize_country(name)
+        if not code:
+            return None
+        if len(parts) > 1 and not re.fullmatch(r"all (?:of )?the (?:major )?[a-z -]+ (?:basins|regions|states|cities)", parts[1], re.I):
+            return None
+        return code
+
+    def geographic_scope(value):
+        from .sovereign_ratings import COUNTRIES
+        code = country(value)
+        if code:
+            return True, code
+        # 'We operate in a single reportable segment' is not geographic and
+        # must not veto a real operating-country statement elsewhere.
+        names = [name for row in COUNTRIES for name in (row["name"], *row.get("aliases", []))
+            if len(name) >= 4]
+        geographic = re.search(r"\b(?:countries|continents|worldwide|globally|internationally|Europe|Asia|Africa|"
+            r"North America|South America|Middle East|Caribbean|Pacific)\b", value, re.I)
+        return bool(geographic or any(re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", value, re.I) for name in names)), None
+
+    result = []
+    # A date on a cover page or an unrelated preceding paragraph cannot date
+    # the business description. Date context and coreferences are local.
+    statements = []
+    issuer_context = True
+    entity_heading = re.compile(r"(?:[\w&',.-]+\s+){1,12}(?:Company|Corporation|Corp\.?|Inc\.?|Limited|Ltd\.?|LLC|L\.?P\.?|Trust|Group|plc)\.?", re.I)
+    for block_index, block in enumerate(re.split(r"\n\s*\n", text)):
+        for line in block.splitlines():
+            heading = re.sub(r"^[#*\s]+|[*\s]+$", "", line).rstrip(".")
+            if _entity(heading) == _entity(legal) or _entity(heading) == _entity(legal) + "andsubsidiaries":
+                issuer_context = True
+            elif registrant_sections and re.fullmatch(r"ITEM\s+(?:1\.?\s*BUSINESS|2\.?\s*MANAGEMENT['’]S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS)", heading, re.I):
+                # Top-level filing sections return to the bound registrant's
+                # own narrative after notes discussing other legal entities.
+                issuer_context = True
+            elif entity_heading.fullmatch(heading) and _entity(heading) != _entity(legal):
+                issuer_context = False
+        statements.extend((statement, quote, dated, current, block_index, issuer_context)
+            for statement, quote, dated, current in _current_allocation_statements(block, observed))
+    scopes = []
+    for index, (statement, quote, dated, current, block_index, owned) in enumerate(statements):
+        if not owned:
+            continue
+        clean = re.sub(r"^Currently,?\s+", "", statement, flags=re.I)
+        if current and not _QUALIFIED.search(clean):
+            scope = re.fullmatch(r"(?:Some\s+(?:of\s+)?)?" + owner + r"\s+" + operations
+                + r"\s+(?:are|is)\s+(?:(?:all|also)\s+)?" + place, clean, re.I)
+            scope = scope or re.fullmatch(subject + r"\s+(?:also\s+)?operate[s]?\s+(?:in|within)\s+(.+)", clean, re.I)
+            scope = scope or re.fullmatch(subject + r"\s+(?:also\s+)?conducts?\s+(?:(?:material|additional|some)\s+)?"
+                + operations + r"\s+(?:in|within)\s+(.+)", clean, re.I)
+            scope = scope or re.fullmatch(subject + r"\s+(?:also\s+)?(?:have|has)\s+(?:(?:material|additional|some|significant)\s+)?"
+                + operations + r"\s+(?:in|within)\s+(.+)", clean, re.I)
+            scope = scope or re.fullmatch(owner + r"\s+(?:(?:material|additional|international|foreign)\s+)+"
+                + operations + r"\s+(?:include|includes|are in)\s+(.+)", clean, re.I)
+            if scope:
+                geographic, code = geographic_scope(scope[1])
+                if geographic:
+                    scopes.append(code)
+            scoped_operations = re.fullmatch(owner + r"\s+" + operations + r"\s+(?:in|outside)\s+(.+?)\s+(?:are|is|remain)\s+.+", clean, re.I)
+            if scoped_operations:
+                geographic, code = geographic_scope(scoped_operations[1])
+                if geographic:
+                    scopes.append(None if re.search(r"\boutside\b", clean, re.I) else code)
+            if re.fullmatch(owner + r"\s+(?:(?:material|additional)\s+)?(?:international|foreign)\s+"
+                    + operations + r"\s+(?:are|is|remain|account for)\s+.+", clean, re.I):
+                scopes.append(None)
+            # Demonyms and named foreign divisions do not need an invented
+            # geographic weight. Their presence makes a whole-country claim
+            # inconsistent or ambiguous until the source resolves the scope.
+            if re.fullmatch(r"(?i:" + owner + r")\s+[A-Z][a-z]+\s+(?:business\s+)?operations\s+.+", clean):
+                scopes.append(None)
+        if not current or disallowed.search(clean) or _QUALIFIED.search(clean) or _retracted_context(text, quote):
+            continue
+        match = next((found for pattern in patterns if (found := re.fullmatch(pattern, clean, re.I))), None)
+        evidence = quote
+        if match:
+            if match[1].lower() in {"were", "conducted", "carried out"} and not dated:
+                continue
+            value = match[2]
+        else:
+            match = property_location.fullmatch(clean)
+            if not match or not index:
+                continue
+            previous, prior_quote, prior_dated, prior_current, prior_block, prior_owned = statements[index - 1]
+            portfolio = portfolio_scope.fullmatch(previous)
+            property_business = re.search(r"\b(?:oil|natural gas|mineral|royalt\w*|rental|rents?|leasing|hotels?)\b", previous, re.I)
+            nonproperty_business = re.search(r"\b(?:manufactur\w*|intellectual|patents?|factories|offices?|facilities|plants?|research)\b", previous, re.I)
+            if (not prior_current or not prior_owned or disallowed.search(previous) or _QUALIFIED.search(previous)
+                    or prior_block != block_index
+                    or not (revenue_scope.fullmatch(previous) and property_business or portfolio) or nonproperty_business
+                    or portfolio and portfolio[1].lower() in {"consisted", "comprised"} and not prior_dated
+                    or (match[1] or match[2]).lower() == "were" and not (dated or prior_dated)):
+                continue
+            value = match[3]
+            evidence = prior_quote + " " + quote
+        code = country(value)
+        if code:
+            result.append((evidence, code))
+    codes = {code for _, code in result}
+    return [] if len(codes) > 1 or any(code not in codes for code in scopes) else result
+
+
 def extract_risk_records(source, candidate):
     """Select literal observations; no AI-authored numeric facts are accepted."""
     from .country_currency_reference import SIX_CURRENCY_URL, currency_reference_records
@@ -561,6 +731,8 @@ def extract_risk_records(source, candidate):
     public = {**source,"source_kind":"regulatory" if "sec.gov" in host else "issuer_ir"}
     observed = source.get("observation_date") or _observation_date(source,text)
     records = [_record("issuer_id",source_issuer or candidate.get("researched_issuer_id") or "issuer:"+_entity(legal),public),_record("issuer_name",legal,public)]
+    if source_issuer and (classification := _sec_industry_record(payload, public)):
+        records.append(classification)
     if bound_filing and _day(observed):
         # A dated registrant cover-page address supplies an explicit domicile
         # proxy only. It says nothing about investment-country/currency weights.
@@ -622,6 +794,12 @@ def extract_risk_records(source, candidate):
             ("country_code",code),("country_basis","economic_exposure"))]
         if code == "US":
             records.append(_record("country_currency","USD",source_quote,as_of=observed,basis="reported_allocation"))
+    if not fund:
+        operating = _operating_country_quotes(allocation_text, legal, observed, registrant_sections=bound_filing)
+        for quote, code in operating:
+            public_quote = {**public, "evidence_quote": quote}
+            records += [_record(field, value, public_quote, as_of=observed, basis="reported_operating_country")
+                for field, value in (("country_code", code), ("country_basis", "economic_exposure"))]
     records.extend(_literal_risk_records(public,candidate))
     if any(row["field"] == "country_basis" and row["value"] == "economic_exposure" for row in records):
         records = [row for row in records if not (row["field"] in {"country_code","country_basis"}
@@ -697,7 +875,9 @@ def extract_proposed_risk_records(source, candidate, proposal):
         return []
     # Require the exact field to be supported by the complete document as well
     # as by the selected quote, so removing an adjacent retraction cannot help.
-    matches = [row for row in full if row["field"] == field and row.get("as_of") == observed and _same_value(row["value"],value)]
+    matches = [row for row in full if row["field"] == field and row.get("as_of") == observed and _same_value(row["value"],value)
+        and (row.get("basis") != "reported_operating_country"
+             or " ".join(row["evidence_quote"].split()) in normalized)]
     if not matches:
         return []
     # Retain the full source-local evidence selected by the server parser.

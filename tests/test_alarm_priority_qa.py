@@ -26,7 +26,7 @@ FUNCTIONS = (
     "dividendAlarmMessage", "dividendAlarms", "vestingAlarms", "alarmDismissalId",
     "currentAlarms", "clearAlarms", "renderAlarms", "isEquityCompAccount",
     "isEquityCompHolding", "portfolioItems", "portfolioAccounts", "checkedAccountShareAmount",
-    "riskBand", "riskScoreForItems", "riskStrictBaseValue", "accountNativeCashBalance", "accountLabel", "assetRiskFactor", "derivativeHolding", "diversifiedFund",
+    "securityExposureDirectEquity", "securityExposureApplicableFocus", "riskBand", "riskScoreForItems", "riskStrictBaseValue", "accountNativeCashBalance", "accountLabel", "assetRiskFactor", "derivativeHolding", "diversifiedFund",
     "industryLabel", "issuerLabel", "countryLabel", "economicCurrencyExposure", "volatilityProxy",
     "portfolioRiskSnapshot", "accountCashBalance", "accountRiskCashValue", "accountHorizonYears",
     "personHorizonYears", "cleanSourceLabel", "accountRecordForHolding",

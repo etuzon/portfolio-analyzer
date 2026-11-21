@@ -2495,6 +2495,18 @@ function applyLanguage() {
   document.querySelectorAll("[data-i18n]").forEach((node) => {
     node.textContent = t(node.dataset.i18n);
   });
+  if ($("securityExposureModal") && !$("securityExposureModal").hidden && state.securityExposureTarget) {
+    const target = state.securityExposureTarget;
+    const item = portfolioItemBySecurity(target.symbol, target.stockMarket);
+    if (item) {
+      renderSecurityExposurePresentation(item);
+      $("securityExposureTradingCurrency").textContent = `${optionLabel("Trading currency")}: ${currencyDisplayLabel(item.holding?.currency)}`;
+      $("securityExposureModal").querySelectorAll("[data-exposure-currency] option, #securityExposureFxReference option").forEach((option) => {
+        option.textContent = option.value ? currencyDisplayLabel(option.value) : optionLabel(option.closest("[data-exposure-currency]") ? "Choose currency" : "Unknown");
+      });
+      updateSecurityExposureCurrencyState();
+    }
+  }
   ensureHierarchicalNav();
   bindNavAccordion();
   setResearchSection(state.researchSection);
@@ -2833,10 +2845,10 @@ function portfolioCashValue() {
 }
 
 function assetMixGroups(items) {
-  const groups = groupValues(items, (item) => item.exposure_profile?.asset_focus
-    ? EXPOSURE_FOCUS_LABELS[item.exposure_profile.asset_focus] || item.exposure_profile.asset_focus
+  const groups = groupValues(items, (item) => securityExposureApplicableFocus(item)
+    ? EXPOSURE_FOCUS_LABELS[securityExposureApplicableFocus(item)] || securityExposureApplicableFocus(item)
     : ["ETF", "MUTUALFUND"].includes(String(item.holding.asset_class || "").toUpperCase())
-      ? "Unclassified funds" : item.holding.asset_class);
+      ? "Unclassified funds" : securityExposureDirectEquity(item) ? "EQUITY" : item.holding.asset_class);
   groups.push({ label: "Cash", value: portfolioCashValue() });
   return groups.sort((left, right) => Number(right.value || 0) - Number(left.value || 0));
 }
@@ -3064,9 +3076,9 @@ function assetRiskFactor(item) {
   const asset = String(h.asset_class || h.asset_sub_class || "").toUpperCase();
   const instrument = String(h.asset_sub_class || "").toUpperCase();
   const symbol = String(h.symbol || "").toUpperCase();
-  if (["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(asset) || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument)) return 1;
+  if (["OPTION", "FUTURE", "DERIVATIVE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(asset) || ["OPTION", "FUTURE", "DERIVATIVE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument)) return 1;
   if (symbol.includes("3X") || symbol.includes("2X") || symbol.includes("LEVERAGED")) return 1;
-  const focus = item.exposure_profile?.asset_focus;
+  const focus = securityExposureApplicableFocus(item);
   const focusFactors = {
     money_market: 0.12, government_bond: 0.2, investment_grade_bond: 0.35,
     high_yield_bond: 0.6, broad_equity: 0.65, single_country_equity: 0.75,
@@ -3076,7 +3088,7 @@ function assetRiskFactor(item) {
   if (focus && Object.hasOwn(focusFactors, focus)) return focusFactors[focus];
   if (asset === "BOND") return 0.35;
   if (asset === "ETF" || asset === "MUTUALFUND") return 0.45;
-  if (asset === "EQUITY" || asset === "RSU") return 0.65;
+  if (["EQUITY", "STOCK", "RSU"].includes(asset)) return 0.65;
   if (["CRYPTO", "COMMODITY", "OTHER"].includes(asset)) return 0.85;
   return 0.7;
 }
@@ -3093,7 +3105,7 @@ function derivativeHolding(item) {
   const h = item.holding || {};
   const asset = String(h.asset_class || "").toUpperCase();
   const instrument = String(h.asset_sub_class || "").toUpperCase();
-  return ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(asset) || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument);
+  return ["OPTION", "FUTURE", "DERIVATIVE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(asset) || ["OPTION", "FUTURE", "DERIVATIVE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument);
 }
 
 function diversifiedFund(item) {
@@ -3120,7 +3132,7 @@ function industryLabel(item) {
   if (asset === "BOND" || instrument === "BOND") return "Bonds";
   if (item.industry_source === "manual") return String(item.industry || "").trim();
   if (item.exposure_profile?.sector_exposure) return item.exposure_profile.sector_exposure;
-  if (item.exposure_profile?.asset_focus === "money_market") return "Money market";
+  if (securityExposureApplicableFocus(item) === "money_market") return "Money market";
   if (diversifiedFund(item)) return "Diversified fund";
   return String(item.industry || h.industry || h.sector || "").trim();
 }
@@ -3168,9 +3180,9 @@ function volatilityProxy(item) {
   if (derivativeHolding(item)) return 90;
   const asset = String(h.asset_class || "").toUpperCase();
   if (asset === "BOND") return 14;
-  if (item.exposure_profile?.asset_focus === "money_market") return 12;
+  if (securityExposureApplicableFocus(item) === "money_market") return 12;
   if (asset === "ETF" || asset === "MUTUALFUND") return diversifiedFund(item) ? 24 : 36;
-  if (asset === "EQUITY") return 48;
+  if (["EQUITY", "STOCK", "RSU"].includes(asset)) return 48;
   return 55;
 }
 
@@ -3201,7 +3213,8 @@ function riskBand(score) {
 
 function riskAllocationBand(item) {
   const asset=String(item.holding?.asset_class || "").toUpperCase();
-  const focus=item.exposure_profile?.asset_focus;
+  if (derivativeHolding(item)) return "high";
+  const focus=securityExposureApplicableFocus(item);
   if (focus === "money_market") return "no-risk";
   if (asset === "BOND" || ["government_bond","investment_grade_bond","high_yield_bond"].includes(focus)) return "low";
   return ["ETF","MUTUALFUND"].includes(asset) ? "medium" : "high";
@@ -4497,11 +4510,11 @@ function renderRows(items) {
     const industryLine = `<div class="security-industry">${esc(optionLabel("Industry"))}: ${esc(industry ? industryDisplayLabel(industry) : optionLabel("Not available"))}</div>`;
     const exposure = item.exposure_profile;
     const exposureText = exposure
-      ? [exposure.asset_focus && optionLabel(EXPOSURE_FOCUS_LABELS[exposure.asset_focus] || exposure.asset_focus),
+      ? [securityExposureApplicableFocus(item) && optionLabel(EXPOSURE_FOCUS_LABELS[securityExposureApplicableFocus(item)] || securityExposureApplicableFocus(item)),
         exposure.fx_reference_currency && `${currencyDisplayLabel(exposure.fx_reference_currency)} (${optionLabel("Named exposure")})`,
         exposure.currency_exposures?.length
           ? exposure.currency_exposures.map((row) => `${currencyDisplayLabel(row.currency)} ${fmt(row.percent, 1)}%`).join(" · ") : optionLabel("FX unknown"),
-        exposure.fx_policy_limit_percent != null && `${optionLabel("Policy maximum")} ${fmt(exposure.fx_policy_limit_percent, 1)}%`,
+        !securityExposureDirectEquity(item) && exposure.fx_policy_limit_percent != null && `${optionLabel("Policy maximum")} ${fmt(exposure.fx_policy_limit_percent, 1)}%`,
         ["reported", "estimated"].includes(exposure.fx_basis) && optionLabel(exposure.fx_basis === "reported" ? "Reported holdings" : "Manual estimate"),
         exposure.as_of && formatDate(exposure.as_of)].filter(Boolean).join(" · ")
       : ["ETF", "MUTUALFUND"].includes(String(h.asset_class || "").toUpperCase())
@@ -12942,6 +12955,148 @@ const EXPOSURE_FOCUS_LABELS = {
 
 const EXPOSURE_CURRENCIES = ["ILS", "USD", "EUR", "GBP", "INR", "JPY", "CHF", "CAD", "AUD"];
 
+function securityExposureDirectEquity(item) {
+  const holding = item?.holding || {};
+  const asset = String(holding.asset_class || "").toUpperCase();
+  const instrument = String(holding.asset_sub_class || "").toUpperCase();
+  return ["STOCK", "EQUITY", "RSU"].includes(asset)
+    && !["BOND", "ETF", "MUTUALFUND", "FUND", "MONEY_MARKET_FUND", "BOND_FUND", "OPTION", "FUTURE", "DERIVATIVE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"].includes(instrument);
+}
+
+function securityExposureApplicableFocus(item) {
+  return securityExposureDirectEquity(item) ? "" : item?.exposure_profile?.asset_focus || "";
+}
+
+function securityExposureEvidenceRecord(risk, field, value) {
+  const comparable = (input) => input && typeof input === "object" && !Array.isArray(input)
+    ? JSON.stringify(Object.entries(input).sort(([left], [right]) => left.localeCompare(right)))
+    : JSON.stringify(input);
+  const currentDate = new Date();
+  currentDate.setUTCHours(0, 0, 0, 0);
+  const currentObservation = (record) => {
+    const observed = parseDateInput(record.as_of);
+    if (!observed) return false;
+    const age = (currentDate.getTime() - Date.parse(`${observed}T00:00:00Z`)) / 86400000;
+    return age >= 0 && age <= 550;
+  };
+  return (risk.source_evidence || []).find((record) => record.field === field
+    && record.verification_status === "verified" && !record.stale && !record.conflicting
+    && record.units === (["country_exposures", "currency_exposures"].includes(field) ? "fraction" : "identity_or_classification")
+    && (!["country_code", "country_exposures"].includes(field)
+      || ["reported_allocation", "reported_operating_country"].includes(record.basis))
+    && ["agency_public", "issuer_ir", "regulatory", "government_public", "licensed_api"].includes(record.source_kind)
+    && currentObservation(record)
+    && comparable(record.value) === comparable(value)) || null;
+}
+
+function securityExposureIndustryRecord(risk) {
+  const currentDate = new Date();
+  currentDate.setUTCHours(0, 0, 0, 0);
+  return (risk.source_evidence || []).find((record) => {
+    if (record.field !== "industry_classification" || record.verification_status !== "verified"
+        || record.source_kind !== "regulatory" || record.basis !== "sec_company_classification"
+        || record.stale || record.conflicting || record.value?.scheme !== "SEC_SIC"
+        || !/^\d{4}$/.test(String(record.value.code || ""))
+        || typeof record.value.description !== "string" || !record.value.description.trim()
+        || !Number.isFinite(Date.parse(record.retrieved_at))) return false;
+    const retrieved = parseDateInput(String(record.retrieved_at).slice(0, 10));
+    const age = (currentDate.getTime() - Date.parse(`${retrieved}T00:00:00Z`)) / 86400000;
+    if (!(age >= 0 && age <= 550)) return false;
+    try {
+      const url = new URL(record.source_url);
+      return url.protocol === "https:" && url.hostname === "data.sec.gov"
+        && /^\/submissions\/CIK\d{10}\.json$/.test(url.pathname) && !url.search && !url.hash;
+    } catch { return false; }
+  }) || null;
+}
+
+function securityExposureEvidenceFacts(item) {
+  const risk = item.stress_risk || {};
+  const countries = risk.country_exposures;
+  const currencies = risk.currency_exposures;
+  const allocation = (value, label) => value && typeof value === "object" && !Array.isArray(value)
+    && Object.keys(value).length && Object.values(value).every((weight) => typeof weight === "number" && Number.isFinite(weight) && weight > 0 && weight <= 1)
+    && Math.abs(Object.values(value).reduce((total, weight) => total + weight, 0) - 1) <= 0.00001
+    ? Object.entries(value).map(([code, weight]) => `${label(code)} ${fmt(weight * 100, 1)}%`).join(" · ") : "";
+  let geography = { value: "", record: null };
+  const countryRecord = securityExposureEvidenceRecord(risk, "country_exposures", countries);
+  if (countryRecord) geography = { value: allocation(countries, countryDisplayLabel), record: countryRecord };
+  // Current researched parameters remain separate from the effective model's
+  // local country override. Never recover inactive facts from raw sources alone.
+  const companyCountry = risk.researched_parameters && typeof risk.researched_parameters === "object"
+    ? { country_code: risk.researched_parameters.country_code, basis: risk.researched_parameters.country_basis }
+    : risk.country || {};
+  if (!geography.value && companyCountry.basis === "economic_exposure" && companyCountry.country_code
+      && !["manual", "user_entered", "risk_input_assumption"].includes(companyCountry.source_kind)) {
+    const record = securityExposureEvidenceRecord(risk, "country_code", companyCountry.country_code);
+    if (record) geography = { value: countryDisplayLabel(companyCountry.country_code), record };
+  }
+  const currencyRecord = securityExposureEvidenceRecord(risk, "currency_exposures", currencies);
+  const industry = String(item.provider_industry || (item.industry_source === "provider" ? item.industry : "") || "").trim();
+  let sector = { value: industry ? industryDisplayLabel(industry) : "", provider: Boolean(industry) };
+  if (!industry) {
+    const record = securityExposureIndustryRecord(risk);
+    if (record) {
+      const description = industryDisplayLabel(record.value.description);
+      const displayDescription = state.language === "he" && description === optionLabel("Provider industry translation unavailable")
+        ? optionLabel("Classification description translation unavailable") : description;
+      sector = { value: `${bidiIsolate(`SIC ${record.value.code}`, "ltr")} · ${displayDescription}`, record, retrieved: true, classification: true };
+    }
+  }
+  return {
+    geography,
+    sector,
+    currency: { value: currencyRecord ? allocation(currencies, currencyDisplayLabel) : "", record: currencyRecord },
+  };
+}
+
+function securityExposureSourceMarkup(record, retrieved = false) {
+  if (!record) return "";
+  const date = `${optionLabel(retrieved ? "Retrieved" : "Information date")}: ${formatDate(retrieved ? String(record.retrieved_at).slice(0, 10) : record.as_of)}`;
+  let link = "";
+  try {
+    const url = new URL(record.source_url);
+    if (["http:", "https:"].includes(url.protocol)) {
+      link = `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(optionLabel("Verified source"))} · ${esc(url.hostname.replace(/^www\./, ""))}</a> · `;
+    }
+  } catch { /* Source dates remain visible when a record has no usable link. */ }
+  return `${link}${esc(date)}`;
+}
+
+function renderSecurityExposurePresentation(item) {
+  const direct = securityExposureDirectEquity(item);
+  const setText = (id, text) => { $(id).dataset.i18n = text; $(id).textContent = optionLabel(text); };
+  setText("securityExposureTitle", direct ? "Company exposure" : "Edit exposure profile");
+  setText("securityExposureIntro", direct
+    ? "This is direct company equity. Review its business exposure below. Trading currency does not establish economic currency exposure."
+    : "Describe underlying assets and economic exposure. Unknown values remain unclassified in risk calculations.");
+  setText("securityExposureGeographyLabel", direct ? "Company operating geography" : "Underlying geography");
+  setText("securityExposureSectorLabel", direct ? "Company sector" : "Underlying sector");
+  const reportedOption = $("securityExposureFxBasis").querySelector('[value="reported"]');
+  reportedOption.dataset.i18n = direct ? "Reported allocation" : "Reported holdings";
+  reportedOption.textContent = optionLabel(reportedOption.dataset.i18n);
+  $("securityExposureAssetType").hidden = !direct;
+  $("securityExposureAssetType").textContent = optionLabel("Direct equity");
+  $("securityExposureFocusField").hidden = direct;
+  $("securityExposureFxLimitField").hidden = direct;
+  $("securityExposurePolicyNote").hidden = direct;
+  $("securityExposureEvidence").hidden = !direct;
+  $("securityExposureLegacyNote").hidden = !direct || !(item.exposure_profile?.asset_focus || item.exposure_profile?.fx_policy_limit_percent != null);
+  $("securityExposureGeography").placeholder = optionLabel(direct ? "Choose a company operating country" : "Choose an underlying country");
+  $("securityExposureSector").placeholder = optionLabel(direct ? "Company industry" : "Technology / Broad market");
+  $("securityExposureSource").placeholder = optionLabel(direct ? "Company filing or your estimate" : "Fund report, provider, or your estimate");
+  $("securityExposureFields").setAttribute("aria-label", optionLabel("Local exposure values"));
+  if (!direct) return;
+  const facts = securityExposureEvidenceFacts(item);
+  const row = (label, fact, unavailable) => `<div class="exposure-evidence-fact"><dt>${esc(optionLabel(label))}</dt><dd><span>${esc(fact.value || optionLabel("Unknown"))}</span><small>${fact.value
+    ? fact.provider ? `${esc(optionLabel("Provider classification"))} · ${esc(optionLabel("Date not supplied"))}`
+      : `${fact.classification ? `${esc(optionLabel("SEC industry classification"))} · ` : ""}${securityExposureSourceMarkup(fact.record, fact.retrieved)}`
+    : esc(optionLabel(unavailable))}</small></dd></div>`;
+  $("securityExposureEvidenceFacts").innerHTML = row("Company operating geography", facts.geography, "No verified operating-country evidence.")
+    + row("Company sector", facts.sector, "No company industry classification is available.")
+    + row("Economic currency exposure", facts.currency, "No verified currency allocation.");
+}
+
 function securityExposureCurrencyOptions(selected = "") {
   return [...new Set([...EXPOSURE_CURRENCIES, selected].filter(Boolean))]
     .map((code) => `<option value="${esc(code)}"${code === selected ? " selected" : ""}>${esc(currencyDisplayLabel(code))}</option>`).join("");
@@ -12959,8 +13114,9 @@ function updateSecurityExposureCurrencyState() {
   const known = $("securityExposureFxBasis").value !== "unknown";
   $("addSecurityExposureCurrency").disabled = !known || !canWrite();
   $("securityExposureCurrencies").querySelectorAll("select, input, button").forEach((field) => { field.disabled = !known || !canWrite(); });
-  const total = known ? [...$("securityExposureCurrencies").querySelectorAll("[data-exposure-percent]")]
-    .reduce((value, input) => value + Number(input.value || 0), 0) : 0;
+  const inputs = [...$("securityExposureCurrencies").querySelectorAll("[data-exposure-percent]")];
+  const total = known ? inputs.length ? inputs.reduce((value, input) => value + Number(input.value || 0), 0)
+    : $("securityExposureFxReference").value ? 100 : 0 : 0;
   $("securityExposureUnknown").textContent = `${optionLabel("Unclassified currency exposure")}: ${fmt(Math.max(0, 100 - total), 1)}%`;
 }
 
@@ -12969,7 +13125,7 @@ function openSecurityExposure(symbol, stockMarket, returnFocus) {
   if (!item) return;
   const holding = item.holding || {};
   const profile = item.exposure_profile || {};
-  state.securityExposureTarget = { symbol: holding.symbol, stockMarket: String(holding.stock_market || "").trim() };
+  state.securityExposureTarget = { symbol: holding.symbol, stockMarket: String(holding.stock_market || "").trim(), directEquity: securityExposureDirectEquity(item) };
   $("securityExposureSecurity").textContent = `${holding.symbol}${holding.name ? ` · ${holding.name}` : ""}`;
   $("securityExposureTradingCurrency").textContent = `${optionLabel("Trading currency")}: ${currencyDisplayLabel(holding.currency)}`;
   $("securityExposureFocus").innerHTML = `<option value="">${esc(optionLabel("Unknown"))}</option>`
@@ -12987,10 +13143,18 @@ function openSecurityExposure(symbol, stockMarket, returnFocus) {
   $("securityExposureSource").value = profile.source_note || "";
   $("securityExposureStatus").textContent = "";
   $("removeSecurityExposure").hidden = !item.exposure_profile;
+  $("securityExposureOverride").open = Boolean(item.exposure_profile) || !securityExposureDirectEquity(item);
+  $("securityExposureFields").disabled = !canWrite();
+  renderSecurityExposurePresentation(item);
   updateSecurityExposureCurrencyState();
   openModal("securityExposureModal", returnFocus);
   applyRolePermissions($("securityExposureModal"));
-  requestAnimationFrame(() => $("securityExposureFocus")?.focus());
+  requestAnimationFrame(() => {
+    if (securityExposureDirectEquity(item)) {
+      $("securityExposureModal").querySelector(".modal-card").scrollTop = 0;
+      $("securityExposureTitle").focus({ preventScroll: true });
+    } else $("securityExposureFocus")?.focus();
+  });
 }
 
 async function saveSecurityExposure() {
@@ -13018,22 +13182,22 @@ async function saveSecurityExposure() {
     return;
   }
   const profile = {
-    asset_focus: valueOf("securityExposureFocus"),
+    asset_focus: target.directEquity ? "" : valueOf("securityExposureFocus"),
     geography: valueOf("securityExposureGeography"),
     sector_exposure: valueOf("securityExposureSector"),
     fx_basis: basis,
     fx_reference_currency: valueOf("securityExposureFxReference"),
     currency_exposures: currencyExposures,
-    fx_policy_limit_percent: valueOf("securityExposureFxLimit") || null,
+    fx_policy_limit_percent: target.directEquity ? null : valueOf("securityExposureFxLimit") || null,
     as_of: asOf,
     source_note: valueOf("securityExposureSource"),
   };
-  if (profile.asset_focus === "single_country_equity" && !profile.geography) {
+  if (!target.directEquity && profile.asset_focus === "single_country_equity" && !profile.geography) {
     $("securityExposureStatus").textContent = optionLabel("Choose an underlying country for a single-country fund.");
     $("securityExposureGeography").focus();
     return;
   }
-  if (profile.asset_focus === "sector_equity" && !profile.sector_exposure) {
+  if (!target.directEquity && profile.asset_focus === "sector_equity" && !profile.sector_exposure) {
     $("securityExposureStatus").textContent = optionLabel("Choose an underlying sector for a sector fund.");
     $("securityExposureSector").focus();
     return;
@@ -16640,13 +16804,14 @@ $("saveManualSecurity").addEventListener("click", () => saveManualSecurity().cat
 $("saveIndustryClassification").addEventListener("click", () => saveIndustryClassification().catch((error) => { $("industryClassificationStatus").textContent = `Error: ${error.message}`; }));
 $("removeIndustryClassification").addEventListener("click", () => removeIndustryClassification().catch((error) => { $("industryClassificationStatus").textContent = `Error: ${error.message}`; }));
 $("securityExposureFxBasis").addEventListener("change", updateSecurityExposureCurrencyState);
+$("securityExposureFxReference").addEventListener("change", updateSecurityExposureCurrencyState);
 $("securityExposureCurrencies").addEventListener("input", updateSecurityExposureCurrencyState);
 $("addSecurityExposureCurrency").addEventListener("click", () => {
   $("securityExposureCurrencies").insertAdjacentHTML("beforeend", securityExposureCurrencyRow());
   updateSecurityExposureCurrencyState();
 });
-$("saveSecurityExposure").addEventListener("click", () => saveSecurityExposure().catch((error) => { $("securityExposureStatus").textContent = `Error: ${error.message}`; }));
-$("removeSecurityExposure").addEventListener("click", () => removeSecurityExposure().catch((error) => { $("securityExposureStatus").textContent = `Error: ${error.message}`; }));
+$("saveSecurityExposure").addEventListener("click", () => saveSecurityExposure().catch(() => { $("securityExposureStatus").textContent = optionLabel("Could not save the local exposure profile. Your entries are kept. Try again."); }));
+$("removeSecurityExposure").addEventListener("click", () => removeSecurityExposure().catch(() => { $("securityExposureStatus").textContent = optionLabel("Could not remove the local exposure profile. Try again."); }));
 $("saveSecurity").addEventListener("click", () => saveSecurity().catch((error) => { $("securityStatus").textContent = `Error: ${error.message}`; }));
 $("newEmployeeOptionGrant").addEventListener("click", beginNewEmployeeOptionGrant);
 $("cancelEmployeeOptionWizard").addEventListener("click", hideEmployeeOptionWizard);

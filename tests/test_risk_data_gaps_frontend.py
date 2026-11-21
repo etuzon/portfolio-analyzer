@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run_risk(body):
     source = (ROOT / 'web/app.js').read_text()
-    names = ('riskStrictBaseValue', 'riskScoreForItems', 'assetRiskFactor', 'derivativeHolding', 'diversifiedFund', 'industryLabel', 'issuerLabel', 'countryLabel', 'economicCurrencyExposure', 'volatilityProxy', 'riskTooltip', 'riskBand')
+    names = ('securityExposureDirectEquity', 'securityExposureApplicableFocus', 'riskStrictBaseValue', 'riskScoreForItems', 'assetRiskFactor', 'derivativeHolding', 'diversifiedFund', 'industryLabel', 'issuerLabel', 'countryLabel', 'economicCurrencyExposure', 'volatilityProxy', 'riskTooltip', 'riskBand')
     functions = []
     for name in names:
         start = source.index(f'function {name}(')
