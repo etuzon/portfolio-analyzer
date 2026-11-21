@@ -3370,6 +3370,7 @@ function riskScoreForItems(items, options = {}) {
     selection:options.selection === undefined ? (typeof financialRiskSelection === "function" ? financialRiskSelection() : PortfolioFinancialRisk.DEFAULT_SELECTION) : options.selection,
     convertAmount:options.convertAmount || ((value,currency)=>riskStrictBaseValue(value,currency,baseCurrency)),
   });
+  if(risk.assessment?.credit_coverage)risk.coverage={...risk.coverage,credit_research:risk.assessment.credit_coverage};
   if (risk.assessment?.gaps?.some(row=>row.code === "source_positions_unknown")) {
     Object.assign(risk,{status:"incomplete",score:null,estimated_score:null,provisional_model:null,provisional_score:null,
       loss_pct:null,stress_loss:null,partial_stress_loss:null,worst_scenario:null,net_equity:null,cash_pct:null,components:{},scenarios:[],

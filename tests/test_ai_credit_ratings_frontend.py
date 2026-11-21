@@ -50,7 +50,7 @@ for(const language of ['he','en']){
   {security_key:'CHECKED|NASDAQ|USD',symbol:'CHECKED',stock_market:'NASDAQ',currency:'USD',status:'unavailable',attempted:true,verified_agencies:[],agency_statuses:{moodys:'not_found',sp:'unavailable',fitch:'not_checked'}},
   {security_key:'PART|NASDAQ|USD',symbol:'PART',stock_market:'NASDAQ',currency:'USD',status:'partial',attempted:true,verified_agencies:['moodys'],agency_statuses:{moodys:'rated',sp:'not_found',fitch:'unavailable'}}];
  renderAIEnrichmentCreditRatings();const html=$('aiCreditRatingsResults').innerHTML;
- for(const label of ['Waiting for rating research','Not checked','Checked; no verified rating evidence','Partial rating evidence'])assert.ok(html.includes(t(label)),label);
+ for(const label of ['Waiting for rating research','Not checked','Unknown','Partial rating evidence'])assert.ok(html.includes(t(label)),label);
  assert.ok(html.includes(t('Supported evidence from {count} of 3 agencies').replace('{count}','1')));
  assert.ok(!html.includes(`>${t('Stable')}<`));assert.ok(!html.includes(`>${t('No watch')}<`));assert.ok(!html.includes(`>${t('Unrated')}<`));
  if(language==='he')assert.ok(!/\b(?:pending|not_attempted|unavailable|Verified rating|Waiting for rating research)\b/.test(html));else assert.ok(!/[א-ת]/.test(html));
@@ -124,4 +124,25 @@ const loading=loadHoldingsCreditRatings([...excluded,bdc]);assert.equal(requests
 assert.deepEqual(new URL(requests[0].path,'https://example.org').searchParams.getAll('security_keys'),['FDUS|NASDAQ|USD']);
 requests[0].resolve({items:[context('FDUS')],not_found_keys:[]});await loading;
 })().catch(error=>{console.error(error);process.exitCode=1});
+''')
+
+
+def test_per_agency_completed_searches_and_unknown_failures_remain_separate():
+    run_ui(r'''
+for(const language of ['en','he']){
+ state.language=language;
+ const noRating={security_key:'NEG|NASDAQ|USD',symbol:'NEG',stock_market:'NASDAQ',currency:'USD',status:'unavailable',code:'no_rating_found',attempted:true,
+  agency_statuses:{moodys:'unavailable',sp:'unavailable',fitch:'unavailable'},agency_research_statuses:{moodys:'completed_no_rating',sp:'completed_no_rating',fitch:'completed_no_rating'}};
+ const partial={...noRating,security_key:'PART|NASDAQ|USD',symbol:'PART',code:'research_incomplete',agency_research_statuses:{moodys:'completed_no_rating',sp:'unavailable',fitch:'not_checked'}};
+ state.aiEnrichment.job=creditJob('completed');state.aiEnrichment.job.credit_ratings.summary={updated:0,partial:0,unavailable:2,not_attempted:0};
+ state.aiEnrichment.job.credit_ratings.outcomes=[noRating,partial];renderAIEnrichmentCreditRatings();
+ assert.equal(aiCreditRatingsStatus(partial.status,partial),t('Unknown'));
+ assert.equal(aiCreditRatingsAgencyStatus('rated','completed_no_rating'),t('Verified rating'));
+ assert.equal(aiCreditRatingsAgencyStatus('unavailable','unavailable'),t('Unknown'));
+ const summary=$('aiCreditRatingsSummary').textContent;
+ assert.ok(summary.includes(t('No rating found')+': 1'));assert.ok(summary.includes(t('Unknown')+': 1'));
+ const html=$('aiCreditRatingsResults').innerHTML;
+ assert.ok(html.includes(t('No rating found is a search result, not confirmation that a rating does not exist.')));
+ if(language==='he')assert.ok(!/\b(?:Unknown|No rating found|completed_no_rating)\b/.test(html));
+}
 ''')

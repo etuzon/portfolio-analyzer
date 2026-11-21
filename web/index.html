@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="/risk-history.css?v=20261114-risk-profit" />
   <link rel="stylesheet" href="/ai-research.css?v=20261114-named-schedules" />
   <link rel="stylesheet" href="/stress-risk.css?v=20261114-risk-profit-schedules" />
-  <link rel="stylesheet" href="/financial-risk.css?v=20261120-risk-ready" />
+  <link rel="stylesheet" href="/financial-risk.css?v=20261121-rating-research" />
   <link rel="stylesheet" href="/account-loans.css?v=20261121-loans" />
   <link rel="stylesheet" href="/security-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/manual-credit-ratings.css?v=1" />
@@ -1284,6 +1284,7 @@
                 <p>Existing RSU holdings linked to a public Israeli share can use that exact share's verified name and industry. This does not change their classification, vesting, prices or cash. Private grants and employee options are excluded.</p>
                 <p>Hover or focus a result status to see its reason, available fields and still-missing fields on separate lines. Select the status to keep the tooltip open; select it again, click elsewhere or press Escape to close it. Partial means some verified information was accepted but gaps remain; Unavailable means no information was accepted in that check. Missing price data may mean the latest dated observation is older than seven days or price history is missing. Older results may lack field details. These tooltips describe the saved check, not later portfolio changes.</p>
                 <p>The AI window separates market-data results from credit rating coverage. API-priced bonds keep their price route and remain in Holdings; eligible company issuers can still receive public-source rating research. Separate accounts with the same exact security count once. Credit rating results show the status of each of the three agencies. Unknown does not mean Unrated, Stable or No watch. A completed check does not establish full agency coverage. Verified results refresh the cached Holdings summaries and an open security overview; a failed read retains saved facts and can be retried. Manual overrides remain effective while retrieved evidence is updated separately.</p>
+                <p>In saved company ratings and AI results, No rating found means a completed agency search found no suitable rating. Unknown means research has not run, failed, was blocked or remains incomplete. A negative search does not prove that a rating does not exist and is separate from an explicitly Unrated or Withdrawn opinion.</p>
                 <p>Identifier-only imported bond labels such as US_ followed by a valid CUSIP count as missing names. A verified source name can replace that label. Descriptive names you enter are preserved, including edits made while research is running. A name update does not change the bond's quantity, prices, maturity or cash.</p>
                 <p>Bond discovery accepts the complete CUSIP printed together or as issuer and issue groups, and may use its equivalent checked U.S. ISIN. Identity and source-context checks still apply; a search result alone cannot supply a name or price.</p>
                 <p>Official issuer-document hints cover only a subset of an issuer's bonds and do not establish coverage. A fetched document can establish a name when its exact bond or STRIP identifier matches. The parent bond's coupon or maturity cannot establish the STRIP's terms or a current price; remaining gaps stay visible.</p>
@@ -1296,7 +1297,8 @@
                 <p>Unrealized P/L bars and totals use the chart currency shown beside Total P/L. Hover over a bar or focus it with the keyboard to read the holding's P/L in its local currency and converted to ILS at the current saved exchange rate; this does not measure historical FX gains or losses. Missing ILS conversion is shown as unavailable. Holdings without P/L or chart-currency conversion are omitted, and the total remains unavailable until those inputs are complete. Refresh the dashboard to retry missing inputs.</p>
                 <p>Net income shows the percentage change between the two latest available annual reports: (current − previous) / abs(previous) × 100. Green means an increase, red a decrease, and blue exactly no change. The two report dates remain visible; they may not be consecutive years. A zero or missing previous value leaves the percentage unavailable. A smaller loss can produce a positive change. Stress-loss score shows a whole number from 0 to 100, without decimals, a percent sign or an approximation sign. Estimate labels and missing-input warnings remain visible. Hover or focus the badge for the uncapped loss percentage, scenarios, units and evidence; select it to keep the explanation open. While focused, use arrow keys or Page Up and Page Down to scroll long explanations. Select it again, click elsewhere or press Escape to close it. The score is not a loss probability or forecast. In High / Low, Data available means the range was calculated from sufficient dated price history; Partial indicates limited history.</p>
                 <p>Select a Holdings column's sort button to order the filtered rows; select it again to reverse the order. The arrow shows the current direction. Value and P/L, High and Low, and Support, Resistance and MA have separate sort buttons. Net income and Dividend Trend sort by percentage change; MA uses the period selected in Settings. Stress-loss score sorts by its underlying unrounded loss percentage, including labelled estimates; equal rounded scores can therefore have different order. Unavailable assessments stay last in both directions; their secondary known-position percentages are not used for sorting. Monetary values are compared in dashboard currency using saved FX, while each row keeps its displayed currency. Missing values or required FX stay last in either direction. Sorting uses only loaded rows, makes no server request and keeps the current filters and sort during background updates. The choice lasts for this signed-in page session. On small screens, use Sort by and the direction button above the holding cards; Original order clears sorting. Keyboard users can focus a sort button and press Enter or Space.</p>
-                <p>Holdings shows saved Moody’s, S&amp;P Global Ratings and Fitch information in Credit ratings immediately after Dividend Trend. Each agency has a grade or explicit status; known Outlook / Watch details follow when available. User-entered overrides are marked Manual. An exclamation mark identifies old retrieved evidence or an old manual entry. Select the cell for rating scope, dates, sources and other rating categories in the security overview. Not checked does not mean Unrated. Funds and derivatives show Not applicable. Loading is non-blocking and only reads saved data; it does not call a provider or AI. Dashboard Refresh rereads these summaries. A failed read retains saved facts; open the overview to retry. Identical securities in separate accounts share the same evidence. Analytics available, Include missing and the existing sort controls keep their market/report scope; credit ratings are separate and this column is not sortable. Viewers can inspect saved ratings; Refresh ratings in the overview requires editing permission.</p>
+                <p>Holdings shows saved Moody’s, S&amp;P Global Ratings and Fitch information in Credit ratings immediately after Dividend Trend. Each agency has a grade or explicit status; known Outlook / Watch details follow when available. User-entered overrides are marked Manual. An exclamation mark identifies old retrieved evidence or an old manual entry. Select the cell for rating scope, dates, sources and other rating categories in the security overview. Unknown does not mean Unrated. Funds and derivatives show Not applicable. Loading is non-blocking and only reads saved data; it does not call a provider or AI. Dashboard Refresh rereads these summaries. A failed read retains saved facts; open the overview to retry. Identical securities in separate accounts share the same evidence. Analytics available, Include missing and the existing sort controls keep their market/report scope; credit ratings are separate and this column is not sortable. Viewers can inspect saved ratings; Refresh ratings in the overview requires editing permission.</p>
+                <p>Open the rating details or Holdings information tooltip for each agency’s Last checked date in dd/mm/yyyy. Old search result marks expired research separately from Stale evidence for a saved rating. Refresh ratings researches again; Reload saved ratings only rereads saved evidence. After research, refresh the dashboard or reload Financial risk to use the latest saved inputs.</p>
                 <p>In Holdings, unknown or missing Outlook and Watch values are hidden. A single known value stays visible without a separator; two known values appear together. The agency grade or availability status stays visible. This display rule does not change saved evidence, dates or rating statuses.</p>
               </article>
               <article class="help-feature">
@@ -1328,6 +1330,7 @@
               </article>
               <article class="help-feature help-feature-wide help-risk-formula">
                 <h3>Financial risk</h3>
+                <p>Credit evidence separates completed searches from eligible ratings at the assessment date. Issuer ratings are optional for ordinary-stock scenarios: No rating found does not change equity losses or imply low risk. Bonds still require suitable current credit evidence; a negative search leaves that requirement incomplete. A matched eligible rating takes precedence over search status. Account funding keeps account names on one line; scroll its table horizontally on a small screen.</p>
                 <p>Bond duration and derivative notional show Not applicable for ordinary shares; they are not missing stock-risk inputs. Bonds, derivatives, funds and unsupported instruments retain the requirements relevant to their type. An ordinary share with conflicting bond or derivative metadata still needs its classification reviewed; its valuation, issuer, currency and price-history requirements remain.</p>
                 <p>Cash and investment values by currency includes all saved stock, fund and bond position values plus signed cash, grouped by the holding or account currency and converted to the displayed reporting currency. It shows cash, investments and their total separately. Derivatives use their position value, not contract notional; collateral already in a position value is counted once there, while collateral held in cash remains in Cash. Missing valuations or exchange rates leave affected totals unknown.</p>
                 <p>The separate economic currency breakdown uses supported economic allocations and derivative notional, not just a stock's trading currency. Its percentage base is gross security exposure plus positive cash and separately recorded collateral. Values are netted within each currency, so the percentages need not add to 100%. Show currency calculation inputs lists the signed contributions, source accounts, valuation dates and saved FX inputs. Investments without supporting currency allocations are listed separately and remain in the gross base. Old prices and saved rates remain dated; these amounts do not establish current executable market values.</p>
@@ -1894,7 +1897,7 @@
               <button id="reloadSecurityCreditRatings" class="secondary compact-button" type="button" hidden>Reload saved ratings</button>
             </div>
           </div>
-          <p id="securityCreditRatingsScope" class="section-note">Issuer ratings assess a company; issue ratings assess a specific debt obligation. Outlook and watch are agency assessments. Missing evidence stays unknown.</p>
+          <p id="securityCreditRatingsScope" class="section-note">Issuer ratings assess a company; issue ratings assess a specific debt obligation. Outlook and watch are agency assessments. Incomplete research stays Unknown; completed searches without a suitable rating show No rating found.</p>
           <p id="securityCreditRatingsAvailability" class="section-note" role="note" hidden></p>
           <p id="securityCreditRatingsStatus" class="status-line" role="status" aria-live="polite" aria-atomic="true" hidden></p>
           <table class="credit-ratings-table" aria-label="Company credit ratings">
@@ -3415,7 +3418,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261121-account-loans"></script>
+  <script src="/i18n.js?v=20261121-rating-research"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=0.9.7"></script>
   <script src="/assistant-format.js?v=1"></script>
@@ -3441,24 +3444,24 @@
   <script src="/alarm-priority-ui.js?v=20261114-stress-loss-v4"></script>
   <script src="/account-cash-ui.js?v=20261120-future-features"></script>
   <script src="/account-loans-ui.js?v=20261121-loans"></script>
-  <script src="/security-credit-ratings.js?v=5"></script>
+  <script src="/security-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/credit-rating-history.js?v=3"></script>
-  <script src="/manual-credit-ratings.js?v=1"></script>
+  <script src="/manual-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/sovereign-credit-ratings.js?v=1"></script>
-  <script src="/holdings-credit-ratings.js?v=20261120-future-features"></script>
-  <script src="/ai-credit-ratings.js?v=2"></script>
+  <script src="/holdings-credit-ratings.js?v=20261121-rating-research"></script>
+  <script src="/ai-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/risk-badge-ui.js?v=20261114-stress-loss-v4"></script>
   <script src="/stress-risk-estimate.js?v=20261121-account-loans"></script>
-  <script src="/stress-risk.js?v=20261121-account-loans"></script>
-  <script src="/financial-risk.js?v=20261121-account-loans"></script>
-  <script src="/financial-risk-ui.js?v=20261121-account-loans"></script>
+  <script src="/stress-risk.js?v=20261121-rating-research"></script>
+  <script src="/financial-risk.js?v=20261121-rating-research"></script>
+  <script src="/financial-risk-ui.js?v=20261121-rating-research"></script>
   <script src="/risk-chat-ui.js?v=20261121-account-loans"></script>
-  <script src="/stress-risk-ui.js?v=20261120-risk-ready"></script>
+  <script src="/stress-risk-ui.js?v=20261121-rating-research"></script>
   <script src="/risk-input-retrieval-ui.js?v=20261118-rest-diagnostics"></script>
   <script src="/ai-research-targets.js?v=20261114-named-schedules"></script>
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=20261121-account-loans"></script>
+  <script src="/app.js?v=20261121-rating-research"></script>
   </body>
 </html>

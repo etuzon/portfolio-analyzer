@@ -143,7 +143,8 @@ function stressRiskScenarioLabel(code) {
   return label;
 }
 
-function stressRiskGapText(code) {
+function stressRiskGapText(code,detail="") {
+  if(code==="credit_rating" && detail==="no_rating_found")return stressRiskText("Rating research completed, but no suitable bond rating was found. Required credit evidence remains unavailable.");
   const labels = {
     valuation: "A holding valuation or quantity is missing.",
     valuation_stale: "The saved value is out of date. Update the price before using it for a current assessment.",
@@ -319,7 +320,7 @@ function stressRiskTooltip(risk) {
     const key = `${gap?.code || gap}:${gap?.symbol || ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    lines.push(`• ${gap?.symbol ? `${gap.symbol}: ` : ""}${stressRiskGapText(gap?.code || gap)}`);
+    lines.push(`• ${gap?.symbol ? `${gap.symbol}: ` : ""}${stressRiskGapText(gap?.code || gap,gap?.detail)}`);
   }
   lines.push(stressRiskText(current
     ? "Scenario sizes and rating mappings are explicit assumptions. Liquidity, custody, deposit protection, purchasing power and personal suitability are assessed separately."
@@ -389,7 +390,7 @@ function stressRiskGapsHtml(risk) {
       action = `<button type="button" class="secondary compact-button" data-risk-inputs-security-key="${escape(key)}" data-risk-inputs-symbol="${escape(symbol)}">${escape(stressRiskText("Review risk inputs"))}</button>`;
     }
     const gapKey = JSON.stringify([String(gap?.code || gap), symbol, key]);
-    return `<li data-risk-gap-key="${escape(gapKey)}"><div>${symbol ? `<bdi dir="ltr">${escape(symbol)}</bdi> · ` : ""}${escape(stressRiskGapText(gap?.code || gap))}</div>${action}</li>`;
+    return `<li data-risk-gap-key="${escape(gapKey)}"><div>${symbol ? `<bdi dir="ltr">${escape(symbol)}</bdi> · ` : ""}${escape(stressRiskGapText(gap?.code || gap,gap?.detail))}</div>${action}</li>`;
   });
   return `<details class="stress-risk-gaps"><summary>${escape(stressRiskText("Missing risk inputs"))}</summary><p>${escape(stressRiskText("Add the missing information, then reload risk inputs. Results for known holdings do not describe the risk of the whole portfolio."))}</p><ul class="stress-risk-gap-list" tabindex="0" aria-label="${escape(stressRiskText("Missing risk inputs"))}">${entries.join("")}</ul><div class="risk-retrieval-actions"><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="run">${escape(stressRiskText("Find missing risk data"))}</button><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="schedule">${escape(stressRiskText("Schedule risk data updates"))}</button></div></details>`;
 }

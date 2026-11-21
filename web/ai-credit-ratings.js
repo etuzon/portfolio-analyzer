@@ -1,7 +1,8 @@
 /* One user-started enrichment job owns market work and all scoped rating batches. */
-function aiCreditRatingsStatus(status) {
+function aiCreditRatingsStatus(status, outcome = {}) {
+  if (status === "unavailable" && outcome.code === "no_rating_found") return t("No rating found");
   return t({ pending: "Waiting for rating research", updated: "Supported facts saved", partial: "Partial rating evidence",
-    unavailable: "Checked; no verified rating evidence", not_attempted: "Not checked" }[status] || "Not checked");
+    unavailable: "Unknown", not_attempted: "Not checked" }[status] || "Not checked");
 }
 
 function aiCreditRatingsMessage(outcome) {
@@ -9,13 +10,15 @@ function aiCreditRatingsMessage(outcome) {
   if (outcome.status === "not_attempted") return t(outcome.attempted === true
     ? "This check did not finish. After an interruption, retry the remaining rating checks."
     : "This security was not researched. After an interruption, retry the remaining rating checks.");
-  if (outcome.status === "updated" || outcome.status === "partial") return t("Supported agency facts were saved. Missing agency information remains Unknown.");
+  if (outcome.code === "no_rating_found") return t("No rating found is a search result, not confirmation that a rating does not exist.");
+  if (outcome.status === "updated" || outcome.status === "partial") return t("Supported agency facts were saved. Agency results distinguish completed searches from unknown information.");
   return creditRatingsReason(outcome.code, "") || t("Public sources did not verify supported rating evidence. Unknown does not mean Unrated.");
 }
 
-function aiCreditRatingsAgencyStatus(status) {
+function aiCreditRatingsAgencyStatus(status, researchStatus) {
+  if (["unavailable", "not_found"].includes(status) && researchStatus === "completed_no_rating") return t("No rating found");
   return t({ rated: "Verified rating", unrated: "Unrated", withdrawn: "Withdrawn", conflicting: "Conflicting evidence",
-    not_found: "Not found", unavailable: "Unavailable", not_checked: "Not checked", pending: "Not checked" }[status] || "Not checked");
+    not_found: "Unknown", unavailable: "Unknown", not_checked: "Unknown", pending: "Unknown" }[status] || "Unknown");
 }
 
 function renderAIEnrichmentCreditRatings() {
@@ -38,8 +41,9 @@ function renderAIEnrichmentCreditRatings() {
   const outcomes = Array.isArray(ratings.outcomes) ? ratings.outcomes : [];
   const waiting = outcomes.filter((outcome) => outcome.status === "pending").length;
   const untouched = outcomes.length ? outcomes.filter((outcome) => outcome.status === "not_attempted").length : summary.not_attempted;
+  const noRating = outcomes.filter((outcome) => outcome.status === "unavailable" && outcome.code === "no_rating_found").length;
   $("aiCreditRatingsSummary").textContent = [[summary.updated, "Supported facts saved"], [summary.partial, "Partial rating evidence"],
-    [summary.unavailable, "Checked; no verified rating evidence"], [waiting, "Waiting for rating research"], [untouched, "Not checked"]]
+    [noRating, "No rating found"], [Math.max(0, Number(summary.unavailable || 0) - noRating), "Unknown"], [waiting, "Waiting for rating research"], [untouched, "Not checked"]]
     .filter(([count]) => Number.isFinite(Number(count))).map(([count, label]) => `${t(label)}: ${fmt(Number(count), 0)}`).join(" · ");
   const current = ratings.status === "running" && ratings.progress?.current_security;
   $("aiCreditRatingsCurrent").hidden = !current;
@@ -53,8 +57,8 @@ function renderAIEnrichmentCreditRatings() {
     const verified = Array.isArray(outcome.verified_agencies) ? new Set(outcome.verified_agencies.filter((agency) => ["moodys", "sp", "fitch"].includes(agency))).size : null;
     const coverage = verified === null ? "" : t("Supported evidence from {count} of 3 agencies").replace("{count}", fmt(verified, 0));
     const agencies = [["moodys", "Moody’s"], ["sp", "S&P Global Ratings"], ["fitch", "Fitch"]].map(([agency, label]) =>
-      `<span><bdi dir="ltr">${esc(label)}</bdi>: ${esc(aiCreditRatingsAgencyStatus(outcome.agency_statuses?.[agency]))}</span>`).join("");
-    return `<li data-ai-credit-result="${esc(key)}"><div class="ai-enrichment-result-heading"><bdi dir="auto">${esc(identity)}</bdi><span class="badge neutral">${esc(aiCreditRatingsStatus(outcome.status))}</span></div><p>${esc(aiCreditRatingsMessage(outcome))}</p>${coverage ? `<p>${esc(coverage)}</p>` : ""}<div class="ai-credit-agencies">${agencies}</div>${item ? `<button class="secondary compact-button" type="button" data-ai-credit-key="${esc(key)}">${esc(t("Open ratings and history"))}</button>` : ""}</li>`;
+      `<span><bdi dir="ltr">${esc(label)}</bdi>: ${esc(aiCreditRatingsAgencyStatus(outcome.agency_statuses?.[agency], outcome.agency_research_statuses?.[agency]))}</span>`).join("");
+    return `<li data-ai-credit-result="${esc(key)}"><div class="ai-enrichment-result-heading"><bdi dir="auto">${esc(identity)}</bdi><span class="badge neutral">${esc(aiCreditRatingsStatus(outcome.status, outcome))}</span></div><p>${esc(aiCreditRatingsMessage(outcome))}</p>${coverage ? `<p>${esc(coverage)}</p>` : ""}<div class="ai-credit-agencies">${agencies}</div>${item ? `<button class="secondary compact-button" type="button" data-ai-credit-key="${esc(key)}">${esc(t("Open ratings and history"))}</button>` : ""}</li>`;
   }).join("");
   if (list.innerHTML !== html) {
     if (typeof document.createElement === "function") {

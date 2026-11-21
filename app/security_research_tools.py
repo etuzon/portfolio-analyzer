@@ -389,7 +389,7 @@ class ResearchSession:
                 continue
             source = self._sources[source_id]
             sources.append({"source_id": source_id, "url": source["url"], "title": source["title"]})
-        return {"sources": sources, "discovery_only": True, "search_provider": self.last_search_provider, "diagnostics": dict(self.diagnostics)}
+        return {"sources": sources, "discovery_only": True, "search_result_count": len(rows), "search_provider": self.last_search_provider, "diagnostics": dict(self.diagnostics)}
 
     @staticmethod
     def _section_arguments(query, offset):

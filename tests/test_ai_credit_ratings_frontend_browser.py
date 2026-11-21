@@ -38,7 +38,7 @@ qa.poll();
 ''')
     browser_wait(evaluate, "$('aiCreditRatingsCounts').textContent.includes('7')")
     text = evaluate("$('aiCreditRatingsResults').textContent")
-    assert ("Checked; no verified rating evidence" if language == "en" else "נבדק; אין אסמכתאות דירוג מאומתות") in text
+    assert ("Unknown" if language == "en" else "לא ידוע") in text
     assert ("Supported evidence from 1 of 3 agencies" if language == "en" else "אסמכתאות נתמכות מ־1 מתוך 3 חברות דירוג") in text
     assert "Stable" not in text and "No watch" not in text
     evaluate("$('aiCreditRatings').scrollIntoView({block:'start'});")

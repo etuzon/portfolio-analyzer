@@ -52,6 +52,15 @@
     return null;
   }
 
+  function completedNegativeResearch(research, asOf) {
+    const cutoff = day(asOf), agencies = Array.isArray(research?.agencies) ? research.agencies : [];
+    return research?.status === "completed_no_rating" && research.research_stale !== true && cutoff !== null
+      && ["moodys", "sp", "fitch"].every(agency => agencies.some(row => row.agency === agency
+        && ["unavailable", "not_found"].includes(row.status) && row.research_status === "completed_no_rating"
+        && row.reason_code === "no_rating_found" && row.research_stale !== true
+        && day(row.checked_at) !== null && day(row.checked_at) <= cutoff));
+  }
+
   function calculate(items, options = {}) {
     const base = upper(options.baseCurrency || options.base_currency);
     const asOf = String(options.asOf || options.as_of || new Date().toISOString()).slice(0, 10);
@@ -238,7 +247,7 @@
         credit = kind === "sovereign_bond"
           ? ratingFor(m.sovereign_rating || m.credit_rating, m.sovereign_rating_estimate || m.credit_rating_estimate, item, enabled)
           : ratingFor(m.credit_rating, m.credit_rating_estimate, item, enabled);
-        if (!credit) gap("credit_rating", item);
+        if (!credit) gap("credit_rating", item,completedNegativeResearch(m.credit_research,asOf)?"no_rating_found":"");
         if (kind === "sovereign_bond") {
           if (!["local_currency", "foreign_currency"].includes(p.sovereign_currency_basis)) gap("sovereign_currency_basis", item);
           if (credit && credit.row.currency_basis && credit.row.currency_basis !== p.sovereign_currency_basis) gap("sovereign_currency_basis", item);

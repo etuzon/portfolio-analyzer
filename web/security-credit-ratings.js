@@ -35,8 +35,19 @@ function creditRatingsIsManual(record) {
   return record?.manual_override === true || record?.source_kind === "manual";
 }
 
+function creditRatingsNoRatingFound(record = {}) {
+  return !creditRatingsIsManual(record) && ["unavailable", "not_found"].includes(record.status)
+    && record.research_status === "completed_no_rating" && record.reason_code === "no_rating_found";
+}
+
+function creditRatingsStatusLabel(record = {}, ratedLabel = "Verified rating") {
+  if (creditRatingsNoRatingFound(record)) return t("No rating found");
+  return t({ rated: ratedLabel, unrated: "Unrated", withdrawn: "Withdrawn", conflicting: "Conflicting evidence" }[record.status] || "Unknown");
+}
+
 function creditRatingsReason(code, status) {
   return t({
+    no_rating_found: "No rating found is a search result, not confirmation that a rating does not exist.",
     not_checked: "This agency has not been checked yet.",
     not_found: "No matching public rating was found. This does not establish that the issuer is unrated.",
     rating_not_found: "No matching public rating was found. This does not establish that the issuer is unrated.",
@@ -174,8 +185,7 @@ function creditRatingsRows(context, options = {}) {
   return agencies.map(([key, agency]) => {
     const record = (Array.isArray(context?.ratings) ? context.ratings : []).find((item) => item.agency === key) || { status: "not_checked", outlook: "unknown", watch: "unknown" };
     const manual = creditRatingsIsManual(record);
-    const label = { rated: manual ? "Manual rating" : "Verified rating", unrated: "Unrated", withdrawn: "Withdrawn", not_found: "Not found", not_checked: "Not checked",
-      unavailable: "Unavailable", conflicting: "Conflicting evidence" }[record.status] || "Unavailable";
+    const label = creditRatingsStatusLabel(record, manual ? "Manual rating" : "Verified rating");
     const scope = [{ issuer: "Issuer rating", issue: "Issue rating", sovereign: "Sovereign credit rating" }[record.scope], { global: "Global scale", national: "National scale" }[record.scale],
       { long_term: "Long term", short_term: "Short term" }[record.term]].filter(Boolean).map((label) => t(label)).join(" · ");
     const reason = manual ? t("User-entered information; the app has not independently verified this rating.") : creditRatingsReason(record.reason_code, record.status);
@@ -183,7 +193,7 @@ function creditRatingsRows(context, options = {}) {
     const evidence = manual && typeof manualCreditEvidenceHtml === "function" ? manualCreditEvidenceHtml(record, original, agency) : creditRatingsEvidence(record, agency);
     const action = options.actions ? options.actions(context, key) : typeof manualCreditActionsHtml === "function" ? manualCreditActionsHtml(context, key) : "";
     return `<tr><th scope="row"><bdi dir="ltr">${esc(agency)}</bdi></th>
-      <td data-label="${esc(t("Credit rating"))}"><div class="credit-rating-value"><bdi class="credit-rating-symbol" dir="ltr">${esc(record.rating || "—")}</bdi><span class="badge neutral">${esc(t(label))}</span>${manual && record.status !== "rated" ? `<span class="badge credit-manual-badge">${esc(t("Manual"))}</span>` : ""}${record.stale ? `<span class="badge warn">${esc(t(manual ? "Old manual entry" : "Stale evidence"))}</span>` : ""}${manual && record.identity_verification === "user_entered" ? `<span class="badge credit-manual-badge">${esc(t("Manual identity"))}</span>` : ""}</div>${scope ? `<span class="credit-rating-scope">${esc(scope)}</span>` : ""}${reason ? `<p class="credit-rating-reason">${esc(reason)}</p>` : ""}</td>
+      <td data-label="${esc(t("Credit rating"))}"><div class="credit-rating-value"><bdi class="credit-rating-symbol" dir="ltr">${esc(record.rating || "—")}</bdi><span class="badge neutral">${esc(label)}</span>${manual && record.status !== "rated" ? `<span class="badge credit-manual-badge">${esc(t("Manual"))}</span>` : ""}${record.stale || record.research_stale ? `<span class="badge warn">${esc(t(record.stale ? manual ? "Old manual entry" : "Stale evidence" : "Old search result"))}</span>` : ""}${manual && record.identity_verification === "user_entered" ? `<span class="badge credit-manual-badge">${esc(t("Manual identity"))}</span>` : ""}</div>${scope ? `<span class="credit-rating-scope">${esc(scope)}</span>` : ""}${reason ? `<p class="credit-rating-reason">${esc(reason)}</p>` : ""}</td>
       <td data-label="${esc(t("Outlook"))}">${creditRatingsSignal(record, "outlook")}</td>
       <td data-label="${esc(t("Watch"))}">${creditRatingsSignal(record, "watch")}</td>
       <td data-label="${esc(t("Evidence"))}">${evidence}${action}</td></tr>`;
@@ -202,7 +212,8 @@ function creditRatingsAvailability(context, editable = canWrite()) {
   const incomplete = rows.some((row) => ["not_checked", "unavailable", "not_found", "conflicting"].includes(row.status));
   const messages = [];
   if (unchecked) messages.push(t("No retrieved rating checks are saved. Unknown does not mean Unrated."));
-  else if (incomplete) messages.push(t("Some agency information has not been verified. Unknown does not establish that the issuer is unrated."));
+  else if (rows.some(creditRatingsNoRatingFound)) messages.push(t("No rating found is a search result, not confirmation that a rating does not exist."));
+  if (!unchecked && rows.some((row) => !creditRatingsNoRatingFound(row) && ["not_checked", "unavailable", "not_found", "conflicting"].includes(row.status))) messages.push(t("Some agency information has not been verified. Unknown does not establish that the issuer is unrated."));
   if (unchecked || incomplete) messages.push(t(editable
     ? "Choose Refresh ratings to research public sources, or Add manually to record your own information."
     : "An Admin or Operator can research ratings or add a manual entry."));
@@ -265,7 +276,7 @@ function renderSecurityCreditRatings() {
   const status = $("securityCreditRatingsStatus");
   if (status.textContent !== message) status.textContent = message;
   status.hidden = !message;
-  $("securityCreditRatingsScope").textContent = t("Issuer ratings assess a company; issue ratings assess a specific debt obligation. Outlook and watch are agency assessments. Missing evidence stays unknown.");
+  $("securityCreditRatingsScope").textContent = t("Issuer ratings assess a company; issue ratings assess a specific debt obligation. Outlook and watch are agency assessments. Incomplete research stays Unknown; completed searches without a suitable rating show No rating found.");
   if (typeof renderManualCreditEditor === "function") renderManualCreditEditor();
   if (typeof renderCreditRatingHistory === "function") renderCreditRatingHistory(context);
 }

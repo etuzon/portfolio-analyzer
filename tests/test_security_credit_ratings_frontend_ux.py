@@ -54,10 +54,10 @@ assert.match(html,/dir="ltr">A3</);
 assert.match(html,/Issuer rating · Global scale · Long term/);
 for(const date of ['10/09/2026','11/11/2026','13/11/2026'])assert.ok(html.includes(date),date);
 assert.equal((html.match(/href="https:\/\/example.org\/moodys"/g)||[]).length,1,'deduplicate the primary citation');
-assert.match(html,/Not found/);assert.match(html,/does not establish that the issuer is unrated/);
+assert.match(html,/Unknown/);assert.match(html,/does not establish that the issuer is unrated/);
 assert.match(html,/Unrated/);assert.match(html,/No watch/);assert.match(html,/Stale evidence/);
 const empty=creditRatingsRows(null);
-assert.equal((empty.match(/Not checked/g)||[]).length,3);
+assert.equal((empty.match(/badge neutral">Unknown/g)||[]).length,3);
 assert.ok(!empty.includes('>Stable<'));assert.ok(!empty.includes('>No watch<'));
 assert.ok(!empty.includes('2026'),'missing source dates are never replaced with today');
 const bad=context();bad.ratings[0].rating='<img src=x onerror=alert(1)>';
@@ -138,7 +138,7 @@ delete record.watch_fetched_at;
 assert.ok(creditRatingsSignal(record,'watch').includes('Watch last verified: Unknown'),'a missing signal date never borrows the grade date');
 const attempted={agency:'moodys',status:'unavailable',reason_code:'source_read_failed',checked_at:'2026-11-13T10:00:00Z'};
 const firstRow=creditRatingsRows(context({ratings:[attempted]})).match(/^<tr>[\s\S]*?<\/tr>/)[0];
-assert.ok(firstRow.includes('Unavailable'));assert.ok(firstRow.includes('Last checked'));assert.ok(!firstRow.includes('Not checked'));
+assert.ok(firstRow.includes('Unknown'));assert.ok(firstRow.includes('Last checked'));assert.ok(!firstRow.includes('Not checked'));
 ''')
 
 
@@ -312,6 +312,6 @@ const help=html.slice(html.indexOf('id="helpModal"'),html.indexOf('id="securityD
 const paragraphs=[...help.matchAll(/<p>([^<]*Company credit ratings[^<]*|Opening the overview only reads saved ratings[^<]*|Last checked records a research attempt[^<]*|Credit ratings in Holdings include[^<]*)<\/p>/g)].map(match=>match[1].replaceAll('&amp;','&'));
 assert.ok(paragraphs.length>=3);
 for(const text of paragraphs){const translated=window.PortfolioI18n.translate(text,'he');assert.notEqual(translated,text);assert.ok(/[א-ת]/.test(translated));}
-assert.ok(html.includes('/security-credit-ratings.js?v=5'));assert.ok(html.includes('/security-credit-ratings.css?v=2'));
+assert.ok(html.includes('/security-credit-ratings.js?v=20261121-rating-research'));assert.ok(html.includes('/security-credit-ratings.css?v=2'));
 assert.ok(!help.includes('SPGLOBAL_RATINGS_TOKEN'));assert.ok(!help.includes('Administrators configure market_data.credit_ratings'));
 ''')

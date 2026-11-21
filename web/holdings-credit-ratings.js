@@ -29,8 +29,7 @@ function holdingsCreditRatingsEntry(key) {
 
 function holdingsCreditRatingStatus(record = {}) {
   if (record.status === "rated") return record.rating || t("Unknown");
-  return t({ unrated: "Unrated", withdrawn: "Withdrawn", not_found: "Not found", not_checked: "Not checked",
-    unavailable: "Unavailable", conflicting: "Conflicting evidence" }[record.status] || "Not checked");
+  return creditRatingsStatusLabel(record);
 }
 
 function holdingsCreditRatingDescriptionValue(record = {}) {
@@ -90,7 +89,7 @@ function holdingsCreditRatingsContent(entry) {
         || Array.isArray(record.observations) && record.observations.some((row) => row.agency === key && row.primary_eligible === false)) ? t("Other categories") : "";
     const extra = [manual && t("Manual"), manual && record.identity_verification === "user_entered" && t("Manual identity"), category].filter(Boolean).join(" · ");
     const tone = !pending && record.status === "rated" && record.rating ? holdingsCreditRatingTone(record) : "";
-    return `<span class="holding-credit-agency"><bdi class="holding-credit-agency-name" dir="ltr">${esc(name)}</bdi><span class="holding-credit-opinion"><span class="holding-credit-grade${tone ? ` holding-credit-grade-${tone}` : ""}"${tone ? ` data-credit-grade-tone="${tone}"` : ""}><bdi dir="auto">${esc(status)}</bdi>${record.stale ? staleMark(manual ? "Old manual entry" : "Stale evidence") : ""}</span>${pending ? "" : holdingsCreditRatingForwardHtml(record, manual)}${extra ? `<span class="holding-credit-category">${esc(extra)}</span>` : ""}</span></span>`;
+    return `<span class="holding-credit-agency"><bdi class="holding-credit-agency-name" dir="ltr">${esc(name)}</bdi><span class="holding-credit-opinion"><span class="holding-credit-grade${tone ? ` holding-credit-grade-${tone}` : ""}"${tone ? ` data-credit-grade-tone="${tone}"` : ""}><bdi dir="auto">${esc(status)}</bdi>${record.stale || record.research_stale ? staleMark(record.stale ? manual ? "Old manual entry" : "Stale evidence" : "Old search result") : ""}</span>${pending ? "" : holdingsCreditRatingForwardHtml(record, manual)}${extra ? `<span class="holding-credit-category">${esc(extra)}</span>` : ""}</span></span>`;
   }).join("")}`;
 }
 
@@ -109,6 +108,8 @@ function holdingsCreditRatingsDescription(entry, symbol) {
     if (reason) lines.push(reason);
     if (record.issuer_fallback) lines.push(t("Issuer rating fallback; the specific debt issue was not verified."));
     if (manual) lines.push(`${t("Manual")} · ${t("Last updated")}: ${creditRatingsDate(record.updated_at)} · ${t("Updated by")}: ${record.updated_by || t("Unknown")}`);
+    if (!manual && record.checked_at) lines.push(`${t("Last checked")}: ${creditRatingsDate(record.checked_at)}`);
+    if (record.research_stale) lines.push(t("Old search result"));
     if (record.stale) lines.push(t(manual ? "Old manual entry" : "Stale evidence"));
     if (!manual && record.outlook_stale) lines.push(`${t("Stale outlook")} · ${t("Outlook last verified")}: ${creditRatingsDate(record.outlook_fetched_at)}`);
     if (!manual && record.watch_stale) lines.push(`${t("Stale watch")} · ${t("Watch last verified")}: ${creditRatingsDate(record.watch_fetched_at)}`);

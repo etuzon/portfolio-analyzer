@@ -170,6 +170,20 @@ use them for `estimated_score`, with provenance, never as verified agency facts.
 Negative outlook/watch creates a separate one-broad-bucket downgrade sensitivity;
 stored grades stay unchanged and both signals do not count twice.
 
+Credit-search completion is explanatory metadata (`credit-research-v1`), never
+a substitute rating or a numerical risk input. `completed_no_rating` requires
+clean, completed, fresh checks for Moody's, S&P and Fitch, dated no later than
+the analysis cutoff. It means no suitable rating was found in that search;
+it does not establish that no rating exists. Unrun, failed, blocked, incomplete
+or legacy generic-unavailable searches remain unknown. Preserve per-agency
+checked dates, search freshness and actual rating states independently; a new
+negative search cannot erase rated, unrated, withdrawn, conflicting, stale or
+wrong-scope evidence. Optional issuer grades for ordinary shares do not change
+their scenario losses. Missing required bond credit evidence remains incomplete.
+The financial assessment exposes direct-security `credit_coverage` separately
+from supported severe scenarios; it does not alter the curve-only scenario
+policy or imply that supported partial results cover all credit risk.
+
 `score` is null for missing required inputs. Known partial scenario results and
 value-weighted input coverage remain separate. Explicit permitted assumptions
 return `status=estimate`, `score=null`, and `estimated_score`; UI displays `~`

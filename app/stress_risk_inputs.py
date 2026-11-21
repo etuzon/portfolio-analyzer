@@ -203,6 +203,88 @@ def select_rating(response, candidate=None, *, basis=None, sovereign=False, allo
             "comparable_agencies": sorted({row["agency"] for row in eligible})}
 
 
+def credit_research(response,candidate,*,as_of=None):
+    """Research completion is explanatory metadata, never a substitute grade."""
+    from .credit_rating_service import AGENCIES
+    from datetime import date
+    asset=str(candidate.get("asset_class") or "").upper()
+    subtype=str(candidate.get("asset_sub_class") or "").upper()
+    ordinary=asset in {"EQUITY","STOCK","RSU"} and subtype not in {"OPTION","FUTURE","STOCK_OPTION","EMPLOYEE_STOCK_OPTION","DERIVATIVE"}
+    fund=asset in {"ETF","FUND","MUTUALFUND","MUTUAL_FUND","BOND_FUND","EQUITY_FUND"}
+    required=not ordinary and not fund and bool({asset,subtype} & {"BOND","FIXED_INCOME"})
+    effective={row.get("agency"):row for row in response.get("ratings",[]) if isinstance(row,dict)}
+    retrieved={row.get("agency"):row for row in response.get("retrieved_ratings",[]) if isinstance(row,dict)}
+    try:
+        cutoff=date.fromisoformat(str(as_of)[:10]) if as_of else datetime.now(timezone.utc).date()
+    except (TypeError,ValueError):
+        cutoff=datetime.now(timezone.utc).date()
+    def observed_by_cutoff(row):
+        manual = bool(row.get("manual_override") or row.get("source_kind") == "manual")
+        for field in (("updated_at" if manual else "fetched_at"), "rating_date", "observed_at"):
+            value = row.get(field)
+            if value is None:
+                continue
+            try:
+                if date.fromisoformat(str(value)[:10]) > cutoff:
+                    return False
+            except (TypeError, ValueError):
+                return False
+        return True
+    eligible={row.get("agency") for row in _eligible_rating_rows(response,candidate)
+        if observed_by_cutoff(row)}
+    agencies=[]
+    for agency in AGENCIES:
+        row=effective.get(agency) or retrieved.get(agency) or {}
+        research=retrieved.get(agency) or row
+        status=row.get("status","not_checked")
+        if status in {"rated","unrated","withdrawn"} and row.get("stale"):
+            status="stale"
+        elif status=="unavailable" and row.get("observations"):
+            status="wrong_scope"
+        elif status=="rated" and not is_primary_observation(row,candidate):
+            status="wrong_scope"
+        observed = observed_by_cutoff(row)
+        if not observed:
+            status="not_checked"
+        checked=research.get("checked_at")
+        try:
+            checked_at=datetime.fromisoformat(str(checked).replace("Z","+00:00")) if checked else None
+        except (ValueError,TypeError):
+            checked_at=None
+        checked_eligible=bool(checked_at and checked_at.tzinfo is not None and checked_at.date()<=cutoff)
+        research_status=research.get("research_status","not_checked")
+        if research_status=="completed_no_rating" and not checked_eligible:
+            research_status="unavailable"
+        elif research_status=="completed" and (not observed or not checked_eligible):
+            research_status="not_checked"
+        if status in {"rated","unrated","withdrawn","conflicting","stale","wrong_scope"} and research_status=="completed_no_rating":
+            research_status="completed"
+        agencies.append({"agency":agency,"status":status,"research_status":research_status,
+            "reason_code":row.get("reason_code","not_checked"),"checked_at":checked,
+            "scope":row.get("scope"),"scale":row.get("scale"),"term":row.get("term"),
+            "stale":bool(row.get("stale")),"research_stale":bool(research.get("research_stale")),
+            "eligible":agency in eligible,"manual_override":bool(row.get("manual_override") or row.get("source_kind")=="manual"),
+            "source_kind":row.get("source_kind"),"verification_status":row.get("verification_status"),
+            "fetched_at":row.get("fetched_at"),"updated_at":row.get("updated_at")})
+    known=[row for row in agencies if row["status"] in {"rated","unrated","withdrawn","conflicting","stale","wrong_scope"}]
+    if any(row["eligible"] for row in agencies):
+        status="rated"
+    elif known:
+        status=next((name for name in ("conflicting","stale","wrong_scope","rated","unrated","withdrawn")
+                     if any(row["status"]==name for row in known)),"unavailable")
+    elif all(row["research_status"]=="completed_no_rating" and not row["research_stale"] for row in agencies):
+        status="completed_no_rating"
+    elif all(row["research_status"]=="not_checked" and row["status"]=="not_checked" for row in agencies):
+        status="not_checked"
+    elif any(row["research_status"] in {"completed_no_rating","completed"} for row in agencies):
+        status="partial"
+    else:
+        status="unavailable"
+    return {"schema":"credit-research-v1","status":status,"required":required,
+        "checked_at":max((row["checked_at"] for row in agencies if isinstance(row["checked_at"],str)),default=None),
+        "research_stale":any(row["research_stale"] for row in agencies),"agencies":agencies}
+
+
 class StressRiskInputs:
     def __init__(self, *, store: Callable, inventory: Callable, credit: Callable, sovereign: Callable,
                  countries: Callable):
@@ -390,6 +472,7 @@ class StressRiskInputs:
         sovereign_estimates = {basis: select_rating(sovereign, basis=basis, sovereign=True, allow_manual=True)
                               for basis in ("local_currency", "foreign_currency")}
         credit = select_rating(public, candidate)
+        credit_research_summary=credit_research(public,candidate,as_of=as_of)
         credit_estimate = select_rating(public, candidate, allow_manual=True)
         # Exact independently bound issuer IDs must group every matching
         # holding consistently, regardless of earlier profile coverage.
@@ -441,12 +524,12 @@ class StressRiskInputs:
             "country_requires_recovery_model": country_recovery is not None, "country_recovery_evidence": country_recovery,
             "source_evidence": deepcopy(list(fields.values())), "evidence_revision": evidence.get("revision", 0),
             "country": {**country, "basis": params.get("country_basis") or "issuer_domicile_proxy"},
-            "credit_rating": credit, "sovereign_ratings": sovereign_ratings,
+            "credit_rating": credit, "credit_research":credit_research_summary,"sovereign_ratings": sovereign_ratings,
             "sovereign_rating": sovereign_selected, "country_rating": sovereign_ratings.get("foreign_currency"),
             "credit_rating_estimate": credit_estimate, "sovereign_ratings_estimate": sovereign_estimates,
             "sovereign_rating_estimate": sovereign_estimate, "country_rating_estimate": sovereign_estimates.get("foreign_currency"),
             "as_of": as_of or datetime.now(timezone.utc).date().isoformat(), "gaps": gaps,
-            "fingerprint": _digest([self.identity(candidate), saved, evidence, public.get("ratings", []), sovereign.get("ratings", []), country, lookthrough])}
+            "fingerprint": _digest([self.identity(candidate), saved, evidence, public.get("ratings", []), credit_research_summary, sovereign.get("ratings", []), country, lookthrough])}
 
     def update(self, payload, actor, *, clear=False):
         if not isinstance(payload, dict):

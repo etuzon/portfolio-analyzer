@@ -147,6 +147,26 @@
     const known=field==="notional"?["equity","fund","bond","corporate_bond","sovereign_bond","cash_like"]:["equity","cash_like","option","future"];
     return known.includes(kind)?"not_applicable":"unknown";
   }
+  function creditResearch(item,kind,asOf) {
+    const saved=item?.stress_risk?.credit_research || {},cutoff=day(asOf);
+    const known=new Set(["not_checked","completed_no_rating","partial","unavailable","rated","unrated","withdrawn","conflicting","stale","wrong_scope"]);
+    const agencies=["moodys","sp","fitch"].map(agency=>{
+      const original=(Array.isArray(saved.agencies)?saved.agencies:[]).find(row=>row?.agency===agency) || {};
+      const checked=day(original.checked_at),dated=checked!==null && cutoff!==null && checked<=cutoff;
+      const status=typeof original.status==="string"?original.status:"not_checked";
+      const completion=dated && original.research_status==="completed_no_rating" && original.reason_code==="no_rating_found"
+        && ["unavailable","not_found"].includes(status);
+      return {...original,agency,status,research_status:completion?"completed_no_rating":dated && ["completed","unavailable"].includes(original.research_status)?original.research_status:"not_checked",
+        checked_at:dated?original.checked_at:null,research_stale:original.research_stale===true};
+    });
+    let status=known.has(saved.status)?saved.status:"not_checked";
+    const negative=agencies.every(row=>row.research_status==="completed_no_rating" && !row.research_stale);
+    if(status==="completed_no_rating" && !negative)status=agencies.some(row=>row.checked_at)?"partial":"not_checked";
+    const dates=agencies.map(row=>row.checked_at).filter(Boolean).sort();
+    return {status,checked_at:dates.at(-1) || null,agencies,
+      research_stale:agencies.some(row=>row.research_stale),
+      applicability:["bond","corporate_bond","sovereign_bond"].includes(kind)?"required":kind==="equity"?"optional":kind==="fund"?"lookthrough_required":"not_modeled"};
+  }
   function calculate(items,options={}) {
     const asOf=String(options.asOf || new Date().toISOString()).slice(0,10),base=upper(options.baseCurrency || options.base_currency);
     const sourceUnknown=Array.isArray(options.sourceIssues) && options.sourceIssues.length>0;
@@ -252,11 +272,24 @@
         notional:null,margin_posted:finite(contract.margin_posted)?contract.margin_posted:null,company,contract_status:"not_applicable",valuation_date:markDate || null,valuation_status:markCurrent?"current":"unavailable",gaps:markCurrent?[]:["valuation_date"]};
       const declared=item.financial_risk?.contract?.kind || item.stress_risk?.parameters?.instrument_kind || item.stress_risk?.instrument_kind;
       if(ordinaryShares(item) && declared && declared!=="equity") {security.gaps.push("asset_class");gap("asset_class",item);}
-      const metadata=item.stress_risk || {},p=metadata.parameters || {},credit=kind==="sovereign_bond"?metadata.credit_rating || metadata.sovereign_rating:metadata.credit_rating;
-      const creditScopes=kind==="sovereign_bond"?["issue","sovereign"]:["bond","corporate_bond"].includes(kind)?["issue","issuer"]:kind==="equity"?["issuer"]:[];
-      const opinions=(Array.isArray(credit)?credit:credit?[credit]:[]).filter(r=>r.status==="rated" && r.scale==="global" && r.term==="long_term"
-        && creditScopes.includes(r.scope) && r.stale!==true && r.conflicting!==true && r.eligible!==false);
-      security.credit={status:kind==="fund"?"lookthrough_required":opinions.length?"evidence":"unknown",opinions:kind==="fund"?[]:opinions};
+      const metadata=item.stress_risk || {},p=metadata.parameters || {};
+      const rows=value=>Array.isArray(value)?value:value?[value]:[];
+      const suitable=r=>r.status==="rated" && r.scale==="global" && r.term==="long_term"
+        && r.stale!==true && r.conflicting!==true && r.eligible!==false
+        && [r.rating_date,r.observed_at,r.fetched_at,r.updated_at].every(date=>!date || day(date)!==null && day(date)<=day(asOf));
+      const creditScopes=["bond","corporate_bond"].includes(kind)?["issue","issuer"]:kind==="equity"?["issuer"]:[];
+      const issueOpinions=rows(metadata.credit_rating).filter(r=>suitable(r) && r.scope==="issue"
+        && (!r.currency_basis || r.currency_basis===p.sovereign_currency_basis));
+      const opinions=kind==="sovereign_bond"?(issueOpinions.length?issueOpinions:rows(metadata.sovereign_rating).filter(r=>suitable(r)
+        && r.scope==="sovereign" && ["local_currency","foreign_currency"].includes(p.sovereign_currency_basis)
+        && r.currency_basis===p.sovereign_currency_basis))
+        :rows(metadata.credit_rating).filter(r=>suitable(r) && creditScopes.includes(r.scope));
+      const research=creditResearch(item,kind,asOf);
+      const creditState=research.status==="completed_no_rating"?"completed_no_rating":["unrated","withdrawn","conflicting","stale","wrong_scope"].includes(research.status)?research.status:"unknown";
+      security.credit={status:kind==="fund"?"lookthrough_required":opinions.length?"evidence":creditState,opinions:kind==="fund"?[]:opinions,
+        research,required:research.applicability==="required",applicability:research.applicability,
+        calculation_status:research.applicability==="required"?(opinions.length?"available":"unavailable"):research.applicability==="optional"?"not_required":"not_modeled"};
+      if(research.applicability==="required" && !opinions.length){security.gaps.push("credit_rating");gap("credit_rating",item);}
       security.duration_years=null;
       if(["bond","corporate_bond","sovereign_bond"].includes(kind) && p.plain_nominal_noncallable===true && p.pricing_model==="zero_coupon_continuous" && p.zero_coupon_confirmed===true && day(p.maturity_date)>day(asOf))security.duration_years=(day(p.maturity_date)-day(asOf))/365.25;
       if(["bond","corporate_bond","sovereign_bond"].includes(kind) && p.plain_nominal_noncallable===true && p.pricing_model==="cashflows_continuous" && Array.isArray(p.cashflows) && finite(p.continuous_yield)
@@ -495,9 +528,19 @@
       ?{...historicalStatistics([],options.selection===undefined?DEFAULT_SELECTION:options.selection,netEquity),reason:"valuation_stale",gaps:["valuation_stale"]}
       :!loansKnown?{...historicalStatistics([],options.selection===undefined?DEFAULT_SELECTION:options.selection,netEquity),reason:"loan_balance",gaps:["loan_balance"]}
       :historyFor(items || [],[...cash,...loanCash],normalize,base,asOf,netEquity,options);
+    const creditCoverage={scope:"direct_security_credit",required:securities.filter(row=>row.credit.applicability==="required").length,
+      required_missing:securities.filter(row=>row.credit.applicability==="required" && row.credit.calculation_status!=="available").length,
+      optional:securities.filter(row=>row.credit.applicability==="optional").length,
+      completed_no_rating:securities.filter(row=>row.credit.research.status==="completed_no_rating").length,
+      not_checked:securities.filter(row=>row.credit.research.status==="not_checked").length,
+      partial:securities.filter(row=>row.credit.research.status==="partial").length,
+      unavailable:securities.filter(row=>row.credit.research.status==="unavailable").length};
+    creditCoverage.status=!creditCoverage.required?"not_required":creditCoverage.required_missing?"incomplete":"available";
+    creditCoverage.current_completed_no_rating=securities.filter(row=>row.credit.research.status==="completed_no_rating" && !row.credit.research.research_stale).length;
+    creditCoverage.stale_research=securities.filter(row=>row.credit.research.research_stale).length;
     return {model:MODEL,as_of:asOf,base_currency:base,source_revision:options.sourceRevision || "",net_equity:netEquity,gross_exposure:gross,
       leverage:netEquity>0 && gross!==null?gross/netEquity:null,exposures,companies:securities.map(s=>({security_key:s.security_key,symbol:s.symbol,...s.company})),
-      securities,funding,severe,historical,gaps,recorded_loans:recordedLoans,
+      securities,funding,severe,historical,gaps,credit_coverage:creditCoverage,recorded_loans:recordedLoans,
       ...(Array.isArray(options.loanAccounts)?{liability_model:"registered-loans-v1"}: {})};
   }
   function historyFor(items,cash,normalize,base,asOf,equity,options) {

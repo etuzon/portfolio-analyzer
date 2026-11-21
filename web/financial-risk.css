@@ -13,6 +13,20 @@
 
 .financial-risk-card textarea { font:inherit; color:inherit; background:#202124; border:1px solid #384153; border-radius:7px; padding:8px 10px; resize:vertical; }
 
+.financial-risk-card .financial-risk-funding-table { table-layout:auto; }
+.financial-risk-card .financial-risk-funding-table th,
+.financial-risk-card .financial-risk-funding-table td { min-width:0; padding:8px 7px; }
+.financial-risk-card .financial-risk-funding-table th:first-child,
+.financial-risk-card .financial-risk-funding-table td:first-child { min-width:230px; white-space:nowrap; }
+.financial-risk-card .financial-risk-funding-table th:nth-child(n+2):nth-child(-n+6) { width:80px; }
+.financial-risk-card .financial-risk-funding-table td bdi { white-space:nowrap; }
+.financial-risk-card .financial-risk-funding-table th:nth-child(n+7),
+.financial-risk-card .financial-risk-funding-table td:nth-child(n+7) { width:1%; padding-inline:5px; }
+.financial-risk-card .financial-risk-funding-table td button { min-width:0; padding:5px 8px; font-size:11px; white-space:nowrap; }
+.financial-risk-card .financial-risk-credit-details { margin:0; }
+.financial-risk-card .financial-risk-credit-details summary { font-weight:400; }
+.financial-risk-card .financial-risk-credit-details ul { padding-inline-start:16px; }
+
 /* Risk discussions reuse the chat dialog and keep previews inside its bounds. */
 .risk-chat-context { flex:0 0 auto; min-width:0; max-width:100%; max-height:28dvh; box-sizing:border-box; margin-block:0 12px; padding:12px; border:1px solid var(--border,#35445f); border-radius:10px; background:var(--panel,#171e2e); overflow:auto; overflow-wrap:anywhere; }
 .risk-chat-context > :first-child { margin-block-start:0; }

@@ -36,7 +36,7 @@ SUMMARY_FIELDS = frozenset({
     "record_id", "source_url", "source_kind", "action_type", "snapshot_kind", "currency_basis",
     "manual_override", "manual_revision", "revision", "verification_status", "identity_verification",
     "created_at", "updated_at", "updated_by", "staleness_basis",
-    "latest_change",
+    "latest_change", "research_status", "research_stale",
 })
 
 # Verified official issuer namespaces are discovery leads only, just like the
@@ -178,6 +178,7 @@ class CreditRatingService:
         self._outcomes = {}
         self._history_memory = {}
         self._research_attempts = {}
+        self._research_progress = {}
 
     def candidate(self, key):
         return next((item for item in self._inventory() if item["security_key"] == key), None)
@@ -272,10 +273,21 @@ class CreditRatingService:
             if selected and row["status"] in {"rated", "unrated", "withdrawn"}:
                 row["reason_code"] = {"unrated": "explicitly_unrated", "withdrawn": "withdrawn"}.get(row["status"], "data_found")
             attempt = saved.get("attempts", {}).get(agency, {}) if matching else {}
+            row["research_status"] = "not_checked"
+            row["research_stale"] = False
             if attempt:
                 row["checked_at"] = attempt.get("checked_at")
+                verified_negative = (attempt.get("schema") == "credit-research-outcome-v1"
+                    and attempt.get("research_status") == "completed_no_rating"
+                    and attempt.get("reason_code") == "no_rating_found"
+                    and _stamp(attempt.get("checked_at")) is not None
+                    and _stamp(attempt.get("checked_at")) <= now)
+                row["research_status"] = ("completed" if selected else "completed_no_rating") if verified_negative else (
+                    "completed" if attempt.get("research_status") == "completed" else "unavailable")
+                checked = _stamp(attempt.get("checked_at"))
+                row["research_stale"] = bool(checked and now-checked > timedelta(days=ttl))
                 if not selected:
-                    row.update(status="unavailable", reason_code=attempt.get("reason_code", "data_unavailable"))
+                    row.update(status="unavailable", reason_code="no_rating_found" if verified_negative else ("data_unavailable" if attempt.get("reason_code") == "no_rating_found" else attempt.get("reason_code", "data_unavailable")))
             row = freshness(row)
             if "observations" in row:
                 row["observations"] = [freshness(item) for item in row["observations"]]
@@ -355,7 +367,10 @@ class CreditRatingService:
     def agency_coverage(response):
         rows = response.get("retrieved_ratings", [])
         return {"verified_agencies": [row["agency"] for row in rows if row["status"] in history.KNOWN],
-                "agency_statuses": {row["agency"]: row["status"] for row in rows}}
+                "agency_statuses": {row["agency"]: row["status"] for row in rows},
+                "agency_research_statuses": {row["agency"]: row.get("research_status","not_checked") for row in rows},
+                "researched_agencies": [row["agency"] for row in rows
+                    if row.get("research_status") in {"completed","completed_no_rating"} and not row.get("research_stale")] }
 
     def save_manual(self, payload, actor):
         if not self._manual_store:
@@ -574,11 +589,14 @@ class CreditRatingService:
                                                updated[history_key]["public_snapshot"])
             return changed
 
-    def record_attempt(self, candidate, agencies, reason_code):
+    def record_attempt(self, candidate, agencies, reason_code, *, research=None, started_at=None):
         current = self.candidate(candidate["security_key"])
         if not current or _binding(current) != _binding(candidate):
             return
         with self._lock:
+            current = self.candidate(candidate["security_key"])
+            if not current or _binding(current) != _binding(candidate):
+                return
             history_key = self._history_key(current)
             def edit(values):
                 retained = self._history_value(current, values[history_key])
@@ -588,7 +606,18 @@ class CreditRatingService:
                 stamp = _now()
                 for agency in agencies:
                     if agency in AGENCIES:
-                        attempts[agency] = {"checked_at": stamp, "reason_code": reason_code}
+                        previous = attempts.get(agency) or {}
+                        prior_start = _stamp(previous.get("started_at") or previous.get("checked_at"))
+                        incoming_start = _stamp(started_at)
+                        if incoming_start and prior_start and prior_start > incoming_start:
+                            continue
+                        outcome = (research or {}).get(agency) or {}
+                        state = outcome.get("research_status")
+                        if state not in {"completed_no_rating", "completed", "unavailable"}:
+                            state = "unavailable"
+                        code = "no_rating_found" if state == "completed_no_rating" else outcome.get("reason_code", reason_code)
+                        attempts[agency] = {"schema":"credit-research-outcome-v1", "checked_at": stamp,
+                            "started_at":started_at or stamp, "research_status":state,"reason_code":code}
                 return {history_key: self._record_public(current, retained, saved, stamp)}
             updated = self._update_preferences([history_key], edit)
             self._cache().set_security_snapshot("credit_ratings", current["security_key"], SCHEMA,
@@ -628,7 +657,70 @@ class CreditRatingService:
             for old in list(self._sessions)[:-100]:
                 self._sessions.pop(old, None)
                 self._research_attempts.pop(old, None)
+                self._research_progress.pop(old, None)
             return self._sessions[key]
+
+    @staticmethod
+    def _requested_agencies(candidate):
+        return [agency for agency in candidate.get("requested_agencies", AGENCIES) if agency in AGENCIES]
+
+    @staticmethod
+    def _query_agencies(query):
+        from .credit_ratings import _AGENCY_PATTERNS
+        return {agency for agency,pattern in _AGENCY_PATTERNS.items() if pattern.search(str(query or ""))}
+
+    def _progress_for(self,candidate):
+        request_id = str(candidate.get("_request_id") or "")
+        with self._lock:
+            request = self._research_progress.setdefault(request_id,{})
+            return request.setdefault(candidate["security_key"],{agency:{"success":0,"failure":0,"reason_code":"research_incomplete",
+                "record_seen":False,"source_ids":set(),"read_source_ids":set()} for agency in self._requested_agencies(candidate)})
+
+    def _operation_agencies(self,candidate,action,arguments,session):
+        requested = set(self._requested_agencies(candidate))
+        explicit = self._query_agencies(arguments.get("query")) & requested
+        if action == "search":
+            return explicit or requested
+        source = session._sources.get(arguments.get("source_id"),{})
+        host = (urlsplit(source.get("url","")).hostname or "").lower()
+        agency = next((key for key,domain in (("moodys","moodys.com"),("sp","spglobal.com"),("fitch","fitchratings.com"))
+                       if host==domain or host.endswith("."+domain)),None)
+        if agency:
+            return {agency} & requested
+        linked = {agency for agency,progress in self._progress_for(candidate).items()
+                  if arguments.get("source_id") in progress["source_ids"]}
+        return explicit or linked or requested
+
+    def _record_operation(self,candidate,agencies,*,success=False,failure=None,source_ids=(),read_source_ids=(),records=()):
+        progress = self._progress_for(candidate)
+        with self._lock:
+            sequence = 1+max((max(row["success"],row["failure"]) for row in progress.values()),default=0)
+            for agency in agencies:
+                row = progress.get(agency)
+                if row is None:
+                    continue
+                row["source_ids"].update(source_ids)
+                row["read_source_ids"].update(read_source_ids)
+                row["record_seen"] = row["record_seen"] or any(record.get("agency")==agency for record in records)
+                if success:
+                    row["success"] = sequence
+                if failure:
+                    row["failure"],row["reason_code"] = sequence,failure
+
+    def _clean_negative_source(self,candidate,source,full_source):
+        """A bounded relevant primary-source read, not a claim of issuer unratedness."""
+        from .credit_ratings import _entity, _names, source_authority
+        if not source_authority(full_source,candidate) or source.get("document_window",{}).get("truncated"):
+            return False
+        if source.get("reference_cache_status")=="refresh_failed_using_saved":
+            return False
+        text = str(source.get("text") or "")
+        if re.search(r"access denied|captcha|verify you are human|subscription required|sign in to (?:view|continue)|request blocked|403 forbidden",text,re.I):
+            return False
+        whole = " "+_entity(full_source.get("text"))+" "
+        if not any(" "+name+" " in whole for name in _names(candidate)):
+            return False
+        return bool(re.search(r"credit[ -]?ratings?|issuer[ -]?ratings?|Moody|Fitch|S&P",text,re.I))
 
     def research_tool(self, candidate, action, arguments):
         current = self.candidate(candidate["security_key"])
@@ -637,6 +729,7 @@ class CreditRatingService:
             return {"evidence": [], "source_status": "not_open"}
         session = self._session(candidate)
         previous_operations = session.budget.used
+        agencies = self._operation_agencies(candidate,action,arguments,session)
         try:
             if action == "discover":
                 from .credit_ratings import _matches_entity
@@ -673,7 +766,18 @@ class CreditRatingService:
                     # source facts still require exact issuer/issue identity.
                     query = str(candidate.get("symbol") or "") + " " + query
                 result = session.search(candidate, query, provider=arguments.get("provider", "auto"))
+                targeted = self._query_agencies(query) & set(self._requested_agencies(candidate))
+                credit_query = bool(re.search(r"credit|ratings?|issuer",query,re.I))
+                self._record_operation(candidate,agencies,
+                    success=bool(targeted and credit_query and result.get("search_result_count")==0),
+                    failure="research_incomplete" if result.get("search_result_count",0)>0 else None,
+                    source_ids=[row["source_id"] for row in result.get("sources",[])])
                 return {**result, "evidence": [], "source_status": "search_results", "web_requests": session.budget.used}
+            operation_source = arguments.get("source_id")
+            if action == "follow":
+                operation_source = session._sources.get(operation_source, {}).get("links", {}).get(arguments.get("link_id"))
+            if operation_source:
+                self._record_operation(candidate, agencies, source_ids=[operation_source])
             section = {key: arguments[key] for key in ("query", "offset") if arguments.get(key) is not None}
             if action == "read":
                 source = session.read(candidate, arguments["source_id"], reader=arguments.get("reader"), **section)
@@ -685,13 +789,33 @@ class CreditRatingService:
             source = self._authorize_source(candidate, source)
             full_source = self._research_validation_source(candidate, source)
             window = _plain(source["text"])
-            records = [record for record in extract_rating_records(full_source, candidate)
+            extracted = extract_rating_records(full_source,candidate)
+            records = [record for record in extracted
                        if _plain(record.get("evidence_quote")) in window
                        and validate_observation(record, candidate, source=full_source) is not None]
+            # A ratings landing page is not a completed negative check when
+            # it links to an unread ratings source for the requested agency.
+            for link in source.get("links",[]):
+                hint=str(link.get("title") or "")+" "+str(link.get("url") or "")
+                if not re.search(r"ratings?|Moody|Fitch|spglobal",hint,re.I):
+                    continue
+                parent=session._sources.get(source.get("source_id"),{})
+                linked_id=parent.get("links",{}).get(link.get("link_id"))
+                if linked_id:
+                    targets=self._operation_agencies(candidate,"read",{"source_id":linked_id},session)
+                    self._record_operation(candidate,targets,source_ids=[linked_id])
+            clean_read = self._clean_negative_source(candidate, source, full_source)
+            # A returned page can still be blocked, irrelevant or only a
+            # partial window. Keep that discovery unresolved until a suitable
+            # read of the same source succeeds; an empty later query cannot
+            # establish that this source contains no eligible rating.
+            self._record_operation(candidate,agencies,success=clean_read,
+                read_source_ids=[source.get("source_id")] if clean_read else (),records=extracted)
             source["source_authority"] = source_authority(full_source, candidate) or "unverified"
             source["context_records"] = [{k: deepcopy(v) for k, v in record.items() if not k.startswith("_")} for record in records]
             return {"evidence": [source], "source_status": "evidence_found", "diagnostics": dict(session.diagnostics), "web_requests": session.budget.used}
         except (ResearchFailure, SearchFailure, ProviderFailure, ValueError, OSError, TimeoutError) as exc:
+            self._record_operation(candidate,agencies,failure=getattr(exc,"code","source_read_failed"))
             result = {"evidence": [], "source_status": getattr(exc, "code", "source_read_failed"),
                       "diagnostics": dict(session.diagnostics), "web_requests": session.budget.used}
             if action == "search" and result["source_status"] == "invalid_request":
@@ -754,14 +878,33 @@ class CreditRatingService:
             attempted = bool(accepted or (evidence_by_key or {}).get(key)
                              or key in self._research_attempts.get(request_id, set()))
             if attempted:
-                self.record_attempt(candidate, candidate.get("requested_agencies", AGENCIES),
-                                    "evidence_rejected" if selected and not accepted else "data_unavailable" if missing else "data_found")
+                progress = self._research_progress.get(request_id,{}).get(key,{})
+                accepted_agencies = {row["agency"] for row in accepted}
+                rejected_selection = any(choice[0]==key for choice in selected) and not accepted
+                research = {}
+                for agency in self._requested_agencies(candidate):
+                    audit = progress.get(agency,{})
+                    if agency in accepted_agencies:
+                        state,code = "completed","data_found"
+                    elif rejected_selection or audit.get("record_seen"):
+                        state,code = "unavailable","evidence_rejected" if rejected_selection else "evidence_not_selected"
+                    elif (audit.get("success",0)>audit.get("failure",0)
+                            and not (audit.get("source_ids",set())-audit.get("read_source_ids",set()))):
+                        state,code = "completed_no_rating","no_rating_found"
+                    else:
+                        state,code = "unavailable",audit.get("reason_code","research_incomplete")
+                    research[agency] = {"research_status":state,"reason_code":code}
+                self.record_attempt(candidate,self._requested_agencies(candidate),"data_unavailable",
+                    research=research,started_at=candidate.get("captured_at"))
                 response = self.read(candidate)
                 missing = self.missing(response)
             status = ("not_attempted" if not attempted else "updated" if changed and not missing
                       else "partial" if changed or previous.get("available_fields") else "unavailable")
+            requested=set(self._requested_agencies(candidate))
+            clean_negative = bool(requested) and all(row.get("research_status")=="completed_no_rating"
+                and not row.get("research_stale") for row in response.get("retrieved_ratings",[]) if row.get("agency") in requested)
             row = {**candidate, "status": status, "attempted": attempted,
-                "code": "research_incomplete" if not attempted else "data_found" if status == "updated" else "partial_data" if status == "partial" else previous.get("code", "data_unavailable"),
+                "code": "research_incomplete" if not attempted else "no_rating_found" if clean_negative else "data_found" if status == "updated" else "partial_data" if status == "partial" else previous.get("code", "data_unavailable"),
                 "available_fields": ["credit_ratings"] if changed or previous.get("available_fields") else [],
                 "missing_fields": ["credit_ratings"] if missing else [], "missing_agencies": missing,
                 "last_attempted_at": _now(), "retrieval_mode": "public_ai", **self.agency_coverage(response)}

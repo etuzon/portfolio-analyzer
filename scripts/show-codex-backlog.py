@@ -51,7 +51,8 @@ def main() -> None:
         markdown = backlog.read_text(encoding="utf-8")
         width = shutil.get_terminal_size(fallback=(100, 24)).columns
         message = (
-            "Features to do\n\n" + pretty_table(summary(markdown, "Features"), width)
+            "Features in progress\n\n" + pretty_table(summary(markdown, "Features in progress"), width)
+            + "\n\nFeatures to do\n\n" + pretty_table(summary(markdown, "Features"), width)
             + "\n\nBugs to fix\n\n" + pretty_table(summary(markdown, "Bugs"), width)
         )
     except (OSError, ValueError):

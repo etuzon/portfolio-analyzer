@@ -70,8 +70,8 @@ for(const name of ['Moody’s','S&amp;P','Fitch'])assert.ok(html.includes(name),
 assert.ok(html.includes('A3'));assert.ok(html.includes('A-'));assert.ok(html.includes('holding-credit-active-watch'));
 assert.equal((html.match(/holding-credit-stale/g)||[]).length,1,'the stale outlook must not mark the fresh watch or grade');
 if(language==='he'){
- for(const label of ['תחזית / מעקב','יציב','שלילי','חיובי','לא נבדק','תחזית דירוג ישנה'])assert.ok(html.includes(label),label);
- assert.ok(!html.includes('לא ידוע'),'unknown forward labels stay hidden');
+ for(const label of ['תחזית / מעקב','יציב','שלילי','חיובי','לא ידוע','תחזית דירוג ישנה'])assert.ok(html.includes(label),label);
+ assert.ok(!/holding-credit-forward[^>]*>[^<]*לא ידוע/.test(html),'unknown forward labels stay hidden');
  assert.ok(!/\b(?:Stable|Unknown|Negative|Positive|Not checked|Stale outlook)\b/.test(html));
 }else{assert.ok(!/[א-ת]/.test(html));assert.ok(html.includes('Outlook / Watch'));}
 }
@@ -79,10 +79,10 @@ state.language='en';
 for(const status of ['unrated','withdrawn','not_found','not_checked','unavailable','conflicting']){
  const entry={state:'ready',context:context('ACME','A3',{ratings:[{agency:'moodys',status,rating:status==='conflicting'?'Aaa':null,outlook:'unknown',watch:'unknown'}]})};
  const html=holdingsCreditRatingsContent(entry);assert.ok(!html.includes('>Stable<'));assert.ok(!html.includes('>No watch<'));assert.ok(!html.includes('>Aaa<'));
- assert.ok(html.includes({unrated:'Unrated',withdrawn:'Withdrawn',not_found:'Not found',not_checked:'Not checked',unavailable:'Unavailable',conflicting:'Conflicting evidence'}[status]));
+ assert.ok(html.includes({unrated:'Unrated',withdrawn:'Withdrawn',not_found:'Unknown',not_checked:'Unknown',unavailable:'Unknown',conflicting:'Conflicting evidence'}[status]));
 }
 const ancillary={state:'ready',context:context('UBS','A3',{ratings:[{agency:'moodys',status:'unavailable',reason_code:'primary_rating_unavailable',observations:[{agency:'moodys',rating:'A2',rating_type:'senior_unsecured_class',primary_eligible:false,outlook:'stable'}]}]})};
-const other=holdingsCreditRatingsContent(ancillary);assert.ok(other.includes('Unavailable'));assert.ok(other.includes('Other categories'));assert.ok(!other.includes('>A2<'));
+const other=holdingsCreditRatingsContent(ancillary);assert.ok(other.includes('Unknown'));assert.ok(other.includes('Other categories'));assert.ok(!other.includes('>A2<'));
 const fallback={state:'ready',context:context('BOND','A3',{ratings:[{agency:'moodys',status:'rated',rating:'A3',issuer_fallback:true,outlook:'stable',watch:'none'}]})};
 assert.ok(holdingsCreditRatingsContent(fallback).includes('Issuer rating'));assert.ok(holdingsCreditRatingsDescription(fallback,'BOND').includes('specific debt issue was not verified'));
 ''')
@@ -97,7 +97,7 @@ assert.ok(button.innerHTML.includes('A3'));requests[1].reject(Error('private tra
 assert.ok(button.innerHTML.includes('A3'));assert.equal(button.attributes['aria-busy'],'false');assert.ok(button.title.includes('Open the overview to retry'));assert.ok(!button.title.includes('private transport'));
 state.portfolioLoadVersion+=1;const missing=loadHoldingsCreditRatings([row('MISSING')]);requests[2].resolve({items:[],not_found_keys:['MISSING|NASDAQ|USD']});await missing;
 const entry=holdingsCreditRatingsEntry('MISSING|NASDAQ|USD');assert.equal(entry.state,'not_found');
-assert.ok(holdingsCreditRatingsContent(entry).includes('Unavailable'));assert.ok(!holdingsCreditRatingsContent(entry).includes('Unrated'));
+assert.ok(holdingsCreditRatingsContent(entry).includes('Unknown'));assert.ok(!holdingsCreditRatingsContent(entry).includes('Unrated'));
 })().catch(error=>{console.error(error);process.exitCode=1});
 ''')
 
@@ -180,4 +180,28 @@ assert.ok(body.indexOf('holdingCreditRatingsCellHtml(item)')<body.indexOf('data-
 const status=app.slice(app.indexOf('function statusCell('),app.indexOf('function statusCell(')+2000);
 assert.ok(status.includes('Analytics available'));assert.ok(status.includes('Credit ratings are shown separately.'));assert.ok(!status.includes('All displayed data available'));
 const css=fs.readFileSync('web/holdings-credit-ratings.css','utf8');assert.ok(css.includes('width: 200px'));assert.ok(css.includes('width: 165px'));assert.ok(css.includes('width: 250px'));
+''')
+
+
+def test_completed_negative_search_is_distinct_from_unknown_and_preserves_real_opinions():
+    run_ui(r'''
+for(const language of ['en','he']){
+ state.language=language;
+ const negative={agency:'moodys',status:'unavailable',research_status:'completed_no_rating',reason_code:'no_rating_found',checked_at:'2026-11-21T08:00:00Z',research_stale:true};
+ const entry={state:'ready',context:context('ACME','A3',{ratings:[negative]})};
+ assert.ok(holdingsCreditRatingsContent(entry).includes(t('No rating found')));
+ const description=holdingsCreditRatingsDescription(entry,'ACME');
+ assert.ok(description.includes(t('Last checked')+': 21/11/2026'));
+ assert.ok(description.includes(t('Old search result')));
+ assert.ok(description.includes(t('No rating found is a search result, not confirmation that a rating does not exist.')));
+ for(const status of ['not_checked','unavailable','not_found']){
+  assert.equal(creditRatingsStatusLabel({status,reason_code:'data_unavailable'}),t('Unknown'));
+ }
+ assert.equal(creditRatingsStatusLabel({...negative,research_status:'unavailable'}),t('Unknown'));
+ for(const status of ['unrated','withdrawn','conflicting'])assert.notEqual(creditRatingsStatusLabel({...negative,status}),t('No rating found'));
+ assert.equal(holdingsCreditRatingStatus({...negative,status:'rated',rating:'A3'}),'A3');
+ assert.equal(creditRatingsNoRatingFound({...negative,manual_override:true}),false);
+ const overview=creditRatingsRows(entry.context);
+ assert.ok(overview.includes(t('No rating found')));assert.ok(overview.includes(t('Old search result')));
+}
 ''')

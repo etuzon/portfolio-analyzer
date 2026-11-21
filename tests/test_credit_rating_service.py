@@ -156,6 +156,40 @@ def test_credit_search_keeps_valid_identity_and_binds_incomplete_query_to_regist
     assert len(queries) == 2  # No silent truncation, retry or budget reset.
 
 
+@pytest.mark.parametrize("page", [
+    "JPMorgan Chase & Co. Credit Ratings\nAccess denied. Verify you are human.",
+    "Another Legal Issuer Credit Ratings\nNo agency grades are listed.",
+    "JPMorgan Chase & Co. Products and services\nContact our sales department.",
+    "JPMorgan Chase & Co. Credit Ratings\n" + "Other public content.\n" * 3000,
+])
+@pytest.mark.parametrize("reread", [False, True])
+def test_empty_search_cannot_clear_unsuitable_source_but_clean_reread_can(environment, page, reread):
+    service, _, inventory, _ = environment
+    candidate = {**inventory[0], "_request_id": "unsuitable-source"}
+    url = "https://www.fitchratings.com/research/banks/jpmorgan-rating"
+    searches = 0
+    def search(*_):
+        nonlocal searches
+        searches += 1
+        return [{"url": url, "title": "JPMorgan Chase credit ratings"}] if searches == 1 else []
+    body = [page]
+    session = ResearchSession({}, WebRequestBudget(8), search=search,
+        fetch=lambda *_: {"url": url, "text": body[0]},
+        resolver=lambda *_a, **_k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    service._sessions[candidate["_request_id"]] = session
+    found = service.research_tool(candidate, "search", {"query": "JPM Fitch long-term issuer credit ratings"})
+    source_id = found["sources"][0]["source_id"]
+    service.research_tool(candidate, "read", {"source_id": source_id})
+    service.research_tool(candidate, "search", {"query": "JPM Fitch long-term issuer credit ratings 2026"})
+    if reread:
+        body[0] = "JPMorgan Chase & Co. Credit Ratings\nCurrent agency opinions are not listed on this page."
+        service.research_tool(candidate, "read", {"source_id": source_id})
+    service.finalize([], "owner", candidate["_request_id"], candidates={candidate["security_key"]: candidate})
+    row = next(row for row in service.read(candidate)["ratings"] if row["agency"] == "fitch")
+    assert (row["research_status"] == "completed_no_rating") is reread
+    assert (row["reason_code"] == "no_rating_found") is reread
+
+
 def test_verified_agency_discovery_lead_does_not_create_or_authorize_rating_fact(environment):
     service, _, inventory, _ = environment
     inventory[0] = {"security_key": "BBDC|YAHOO|USD", "symbol": "BBDC", "stock_market": "YAHOO", "currency": "USD",

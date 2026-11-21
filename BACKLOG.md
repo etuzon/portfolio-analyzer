@@ -1,7 +1,13 @@
-# Deferred Features and Bugs
+# Features in Progress, Deferred Features and Bugs
 
 Keep requests here when the user chooses to do them later. This is the project's
 shared list for future work across sessions.
+
+## Features in progress
+
+| ID | Short summary |
+| --- | --- |
+| — | No features in progress recorded. |
 
 ## Features
 
@@ -17,12 +23,12 @@ shared list for future work across sessions.
 
 ## Maintaining this list
 
-Next feature ID: `F-005`. Next bug ID: `B-001`.
+Next feature ID: `F-006`. Next bug ID: `B-001`.
 
 - Add an item only when the user defers it or asks to put it on this list.
 - Assign the next ID from its category and advance that category's next-ID value.
   Never reuse or renumber IDs, including after completed items are removed.
-- Keep separate Features and Bugs summary tables with adjacent `ID` and
+- Keep separate Features in progress, Features and Bugs summary tables with adjacent `ID` and
   `Short summary` columns. Keep each summary brief and put the full requirements
   below the relevant table, under a heading containing the same ID.
 - Give each item a clear title, the date added (`dd/mm/yyyy`), a short description,
@@ -32,6 +38,8 @@ Next feature ID: `F-005`. Next bug ID: `B-001`.
   items intact and update an existing item instead of creating duplicates.
 - Consult relevant items when starting work. Being listed here does not start
   implementation or authorize a release.
+- When pausing active work, preserve its ID and record the completed steps,
+  current step, remaining checks and local/deployed state under Features in progress.
 - Remove an item only after its requested work is completed and verified. If
   deployment is part of that request, verify the deployment before removal.
   Partial, blocked, or unverified work stays on the list with its remaining work.
