@@ -160,6 +160,7 @@ function stressRiskGapText(code,detail="") {
     sovereign_currency_basis: "The sovereign debt's local- or foreign-currency rating basis is missing.",
     country_rating: "A country credit rating that meets the source, date and currency requirements is missing.",
     credit_rating: "A suitable credit rating for this security or its issuer is missing.",
+    company_rating_research: "Check the company credit rating.",
     rating_stale: "The saved credit rating needs to be checked again to confirm it is still current.",
     rating_unverified: "The rating is a manual assumption, without verified evidence.",
     bond_kind: "Choose corporate or direct sovereign debt.",
@@ -362,7 +363,13 @@ function stressRiskSummaryHtml(risk, options = {}) {
 }
 
 function stressRiskGapsHtml(risk) {
-  const gaps = Array.isArray(risk?.gaps) ? risk.gaps : [];
+  // The calculation keeps unavailable required evidence. This list contains
+  // unfinished actions, so a completed negative search is shown in the rating
+  // details instead of repeatedly asking the user to find the same rating.
+  const required = (Array.isArray(risk?.gaps) ? risk.gaps : []).filter(gap =>
+    !(gap?.code === "credit_rating" && gap?.detail === "no_rating_found"));
+  const research = Array.isArray(risk?.research_tasks) ? risk.research_tasks : [];
+  const gaps = [...required, ...research];
   if (!gaps.length) return "";
   const escape = stressRiskEscape;
   const seen = new Set();
@@ -380,7 +387,7 @@ function stressRiskGapsHtml(risk) {
       action = `<button type="button" class="secondary compact-button" data-modal="pricesModal">${escape(stressRiskText("Review saved prices"))}</button>`;
     } else if (["cash", "cash_currency_breakdown"].includes(code)) {
       action = `<button type="button" class="secondary compact-button" data-modal="accountsModal">${escape(stressRiskText("Review accounts"))}</button>`;
-    } else if (key && ["credit_rating", "country_rating", "rating_stale", "rating_unverified", "issuer_identity", "country"].includes(code)) {
+    } else if (key && ["credit_rating", "company_rating_research", "country_rating", "rating_stale", "rating_unverified", "issuer_identity", "country"].includes(code)) {
       action = `<button type="button" class="secondary compact-button" data-security-detail-symbol="${escape(listingSymbol || symbol)}" data-security-detail-market-key="${escape(market)}" data-security-detail-stock-market="${escape(market)}" data-security-detail-currency="${escape(currency)}">${escape(stressRiskText("Review ratings and sources"))}</button>`;
     } else if (key && ["fx", "country_exposure"].includes(code)) {
       action = `<button type="button" class="secondary compact-button" data-stress-risk-exposure="${escape(listingSymbol || symbol)}" data-stress-risk-market="${escape(market)}">${escape(stressRiskText("Review exposure profile"))}</button>`;
@@ -392,7 +399,10 @@ function stressRiskGapsHtml(risk) {
     const gapKey = JSON.stringify([String(gap?.code || gap), symbol, key]);
     return `<li data-risk-gap-key="${escape(gapKey)}"><div>${symbol ? `<bdi dir="ltr">${escape(symbol)}</bdi> · ` : ""}${escape(stressRiskGapText(gap?.code || gap,gap?.detail))}</div>${action}</li>`;
   });
-  return `<details class="stress-risk-gaps"><summary>${escape(stressRiskText("Missing risk inputs"))}</summary><p>${escape(stressRiskText("Add the missing information, then reload risk inputs. Results for known holdings do not describe the risk of the whole portfolio."))}</p><ul class="stress-risk-gap-list" tabindex="0" aria-label="${escape(stressRiskText("Missing risk inputs"))}">${entries.join("")}</ul><div class="risk-retrieval-actions"><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="run">${escape(stressRiskText("Find missing risk data"))}</button><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="schedule">${escape(stressRiskText("Schedule risk data updates"))}</button></div></details>`;
+  const note = required.length ? `<p>${escape(stressRiskText("Add the missing information, then reload risk inputs. Results for known holdings do not describe the risk of the whole portfolio."))}</p>` : "";
+  const researchNote = research.length ? `<p>${escape(stressRiskText("Company-rating checks do not change stock losses, scores or model coverage."))}</p>` : "";
+  const retrieval = required.length ? `<div class="risk-retrieval-actions"><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="run">${escape(stressRiskText("Find missing risk data"))}</button><button type="button" class="secondary compact-button" data-open-risk-input-retrieval="schedule">${escape(stressRiskText("Schedule risk data updates"))}</button></div>` : "";
+  return `<details class="stress-risk-gaps"><summary>${escape(stressRiskText("Missing risk inputs"))}</summary>${note}${researchNote}<ul class="stress-risk-gap-list" tabindex="0" aria-label="${escape(stressRiskText("Missing risk inputs"))}">${entries.join("")}</ul>${retrieval}</details>`;
 }
 
 (() => {

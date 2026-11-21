@@ -342,10 +342,10 @@ class PortfolioAIResearch:
             candidate = self.risk_jobs.evidence.inputs.candidate(row["security_key"])
             current = self.risk_jobs.evidence.inputs.read(candidate)
             needed = missing_fields(current, candidate)
-            if "country_rating" in row.get("missing_fields", []) and "country_rating" not in needed:
+            if "country_rating" in row.get("missing_fields", []) and "country_rating" not in needed and current.get("country_rating"):
                 row["available_fields"] = sorted(set(row.get("available_fields", [])) | {"country_rating"})
             row["missing_fields"] = needed
-            row["status"] = "updated" if not needed else "partial" if row.get("available_fields") else "unavailable"
+            row["status"] = ("updated" if not needed else "partial") if row.get("available_fields") else "unavailable"
             if row["status"] != "unavailable":
                 row["code"] = "data_found" if not needed else "partial_data"
         panel = parent["risk_inputs"]

@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .auth import SESSION_COOKIE_NAME
 from .risk_input_sources import PublicRiskAPIs, extract_risk_records, extract_proposed_risk_records, no_registration_fields
 from .country_currency_reference import CountryCurrencyReference, SIX_CURRENCY_URL
+from .credit_ratings import completed_negative_research
 from .security_enrichment import EnrichmentJobs, WEB_RESEARCH_POLICY, MAX_SELECTED
 from .research_concurrency import research_concurrency
 from .security_research_tools import ResearchSession, ResearchFailure, WebRequestBudget
@@ -64,6 +65,7 @@ def _user(request, write=False):
 
 
 def missing_fields(risk, candidate, _depth=0):
+    """Unfinished research tasks; completed searches do not supply model inputs."""
     fields = []
     params = risk.get("parameters") or {}
     asset = str(candidate.get("asset_class") or candidate.get("asset_sub_class") or "").upper()
@@ -107,7 +109,7 @@ def missing_fields(risk, candidate, _depth=0):
         fields.append("country")
     elif (risk.get("country") or {}).get("basis") != "economic_exposure":
         fields.append("country_exposure")
-    if not risk.get("country_rating"):
+    if (risk.get("country") or {}).get("country_code") and not risk.get("country_rating"):
         fields.append("country_rating")
     if not params.get("country_currency"):
         fields.append("country_currency")
@@ -116,7 +118,9 @@ def missing_fields(risk, candidate, _depth=0):
     if asset in {"BOND", "FIXED_INCOME"} or kind in {"corporate_bond", "sovereign_bond"}:
         if kind not in {"corporate_bond", "sovereign_bond"}:
             fields.append("bond_kind")
-        if not (risk.get("sovereign_rating") if kind == "sovereign_bond" else risk.get("credit_rating")):
+        completed_credit_search = kind != "sovereign_bond" and completed_negative_research(
+            risk.get("credit_research") or {}, as_of=risk.get("as_of"))
+        if not (risk.get("sovereign_rating") if kind == "sovereign_bond" else risk.get("credit_rating")) and not completed_credit_search:
             fields.append("credit_rating")
         for field, present in (("bond_maturity",params.get("maturity_date")),("bond_terms",params.get("plain_nominal_noncallable")),
             ("current_spread",params.get("current_spread_bps") is not None),
@@ -142,7 +146,9 @@ def missing_fields(risk, candidate, _depth=0):
 
 def refresh_fields(risk, candidate):
     """Request instrument evidence again; each fetched claim still needs validation."""
-    fields = ["issuer_identity", "issuer_domicile", "country_exposure", "country_rating", "country_currency"]
+    fields = ["issuer_identity", "issuer_domicile", "country_exposure", "country_currency"]
+    if (risk.get("country") or {}).get("country_code"):
+        fields.append("country_rating")
     asset = str(candidate.get("asset_class") or candidate.get("asset_sub_class") or "").upper()
     derivative_subtype = str(candidate.get("asset_sub_class") or "").upper() in {"OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"}
     ordinary_equity = asset in {"EQUITY", "STOCK", "RSU"} and not derivative_subtype

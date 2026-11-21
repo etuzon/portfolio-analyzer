@@ -19,6 +19,36 @@ from urllib.parse import parse_qs, urlsplit
 
 AGENCIES = ("moodys", "sp", "fitch")
 STATUSES = frozenset({"rated", "unrated", "withdrawn", "not_found", "not_checked", "unavailable", "conflicting"})
+
+
+def completed_negative_search(row: dict[str, Any], *, as_of=None) -> bool:
+    """A finished search task, never proof of a grade or absence of credit risk."""
+    if (row.get("status") not in {"unavailable", "not_found"}
+            or row.get("research_status") != "completed_no_rating"
+            or row.get("reason_code") != "no_rating_found"
+            or row.get("research_stale") or row.get("stale")
+            or row.get("conflicting") or row.get("manual_override")
+            or row.get("source_kind") == "manual"):
+        return False
+    try:
+        checked = datetime.fromisoformat(str(row.get("checked_at")).replace("Z", "+00:00"))
+        now = datetime.now(timezone.utc)
+        cutoff = date.fromisoformat(str(as_of)[:10]) if as_of else now.date()
+        return checked.tzinfo is not None and checked <= now and checked.date() <= cutoff
+    except (ValueError, TypeError):
+        return False
+
+
+def completed_negative_research(research: dict[str, Any], *, as_of=None) -> bool:
+    if research.get("status") != "completed_no_rating" or research.get("research_stale"):
+        return False
+    rows = research.get("agencies") or []
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        return False
+    return all(len(matches := [row for row in rows if row.get("agency") == agency]) == 1
+        and completed_negative_search(matches[0], as_of=as_of) for agency in AGENCIES)
+
+
 OUTLOOKS = frozenset({"positive", "negative", "stable", "developing", "unknown"})
 WATCHES = frozenset({"positive", "negative", "developing", "none", "unknown"})
 _AGENCY_PATTERNS = {

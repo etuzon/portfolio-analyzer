@@ -55,10 +55,46 @@
   function completedNegativeResearch(research, asOf) {
     const cutoff = day(asOf), agencies = Array.isArray(research?.agencies) ? research.agencies : [];
     return research?.status === "completed_no_rating" && research.research_stale !== true && cutoff !== null
-      && ["moodys", "sp", "fitch"].every(agency => agencies.some(row => row.agency === agency
-        && ["unavailable", "not_found"].includes(row.status) && row.research_status === "completed_no_rating"
+      && ["moodys", "sp", "fitch"].every(agency => {
+        const matches = agencies.filter(row => row?.agency === agency);
+        if (matches.length !== 1) return false;
+        const row = matches[0], checked = Date.parse(row.checked_at);
+        return ["unavailable", "not_found"].includes(row.status) && row.research_status === "completed_no_rating"
         && row.reason_code === "no_rating_found" && row.research_stale !== true
-        && day(row.checked_at) !== null && day(row.checked_at) <= cutoff));
+        && !row.stale && !row.conflicting && !row.manual_override && row.source_kind !== "manual"
+        && typeof row.checked_at === "string" && /T.*(?:Z|[+-]\d{2}:\d{2})$/.test(row.checked_at)
+        && Number.isFinite(checked) && checked <= Date.now()
+        && day(row.checked_at) !== null && day(row.checked_at) <= cutoff;
+      });
+  }
+
+  function companyResearchTasks(items, asOf, normalize) {
+    const cutoff = day(asOf), publicSources = ["agency_public", "issuer_ir", "regulatory", "government_public", "licensed_api"];
+    const grades = {moodys:/^(?:AAA|AA[123]|A[123]|BAA[123]|BA[123]|B[123]|CAA[123]|CA|C)$/,
+      sp:/^(?:AAA|AA[+-]?|A[+-]?|BBB[+-]?|BB[+-]?|B[+-]?|CCC[+-]?|CC|C|D|SD)$/,
+      fitch:/^(?:AAA|AA[+-]?|A[+-]?|BBB[+-]?|BB[+-]?|B[+-]?|CCC[+-]?|CC|C|D|RD)$/};
+    return items.flatMap(item => {
+      const h = item.holding || {}, m = item.stress_risk || {};
+      const kinds = [h.asset_sub_class, h.instrument_type, item.instrument_type].map(upper);
+      if (!h.symbol || !["EQUITY", "STOCK", "RSU"].includes(upper(h.asset_class))
+          || upper(h.stock_market || h.market_key) === "PRIVATE"
+          || kinds.some(kind => ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE", "ETF", "FUND", "MUTUALFUND", "MUTUAL_FUND"].includes(kind))) return [];
+      if (h.quantity === 0 && h.market_value === 0 && normalize(item, "market_value") === 0) return [];
+      if (completedNegativeResearch(m.credit_research, asOf)) return [];
+      const credit = Array.isArray(m.credit_rating) ? m.credit_rating : m.credit_rating ? [m.credit_rating] : [];
+      const summaries = Array.isArray(m.credit_research?.agencies) ? m.credit_research.agencies.filter(row => row?.eligible === true) : [];
+      const observations = [...credit.map(row => [row, false]), ...summaries.map(row => [row, true])];
+      const available = observations.some(([row, summary]) => row?.status === "rated" && ["moodys", "sp", "fitch"].includes(row.agency)
+        && (summary ? row.eligible === true : grades[row.agency].test(upper(row.rating)))
+        && row.scope === "issuer" && row.scale === "global" && row.term === "long_term"
+        && row.primary_eligible !== false && (!row.rating_type || ["issuer", "issuer_default"].includes(row.rating_type))
+        && publicSources.includes(row.source_kind) && !row.stale && !row.conflicting && row.eligible !== false
+        && !row.manual_override && row.verified !== false && row.verification_status !== "user_entered" && row.identity_verification !== "user_entered"
+        && day(row.fetched_at) !== null && Number.isFinite(Date.parse(row.fetched_at)) && Date.parse(row.fetched_at) <= Date.now()
+        && [row.fetched_at, row.rating_date, row.observed_at].every(date => !date || day(date) !== null && day(date) <= cutoff));
+      return available ? [] : [{code:"company_rating_research", symbol:String(h.symbol || ""),
+        security_key:String(m.security_key || ""), account_id:String(h.account_id || "")}];
+    });
   }
 
   function calculate(items, options = {}) {
@@ -234,7 +270,7 @@
           m.sovereign_ratings_estimate?.foreign_currency || m.country_rating_estimate, item, enabled)
         : countryRating;
       if (!countryCode && kind !== "cash_like") gap("country", item);
-      if (!countryRating && kind !== "cash_like") gap("country_rating", item);
+      if (countryCode && !countryRating && kind !== "cash_like") gap("country_rating", item);
       if (p.country_basis === "issuer_domicile_proxy" || m.country?.basis === "issuer_domicile_proxy") {
         if (enabled) assume("issuer_domicile_proxy", item); else gap("country_exposure", item);
       }
@@ -247,7 +283,7 @@
         credit = kind === "sovereign_bond"
           ? ratingFor(m.sovereign_rating || m.credit_rating, m.sovereign_rating_estimate || m.credit_rating_estimate, item, enabled)
           : ratingFor(m.credit_rating, m.credit_rating_estimate, item, enabled);
-        if (!credit) gap("credit_rating", item,completedNegativeResearch(m.credit_research,asOf)?"no_rating_found":"");
+        if (!credit) gap("credit_rating", item,kind !== "sovereign_bond" && completedNegativeResearch(m.credit_research,asOf)?"no_rating_found":"");
         if (kind === "sovereign_bond") {
           if (!["local_currency", "foreign_currency"].includes(p.sovereign_currency_basis)) gap("sovereign_currency_basis", item);
           if (credit && credit.row.currency_basis && credit.row.currency_basis !== p.sovereign_currency_basis) gap("sovereign_currency_basis", item);
@@ -406,6 +442,7 @@
       estimated_score: null, loss_pct: null, stress_loss: null, worst_scenario: null,
       net_equity: equity, cash_debt: cashDebt, cash_pct: gross ? positiveCash / gross * 100 : 0,
       components: {}, quality_details: [], gaps, assumptions, coverage,
+      research_tasks: companyResearchTasks(sourceItems, asOf, normalize),
       funding: { cash_debt: cashDebt, recorded_loans:loanValue,total_debt:loansKnown?debt:null,positive_cash: positiveCash, gross_short: total(sourceItems.map(i => { const v = normalize(i, "market_value"); return finite(v) ? Math.max(0, -v) : 0; })), cash_credit_scope: "not_modeled" },
       scenarios: [], as_of: asOf,
       ...(Array.isArray(options.loanAccounts)?{liability_model:"registered-loans-v1"}: {}),

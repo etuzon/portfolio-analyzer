@@ -146,7 +146,7 @@
     const resultList = el("riskRetrievalResults"), scrollTop = resultList.scrollTop;
     const focusKey = document.activeElement?.getAttribute?.("data-risk-inputs-security-key");
     const resultHtml = (job?.outcomes || []).map(row => `<li><div class="risk-retrieval-result-heading"><bdi dir="auto">${escape(row.symbol || row.security_key)}</bdi><strong>${escape(text(statusLabels[row.status] || "Unavailable"))}</strong></div>
-      <p>${escape(outcomeMessage(row.code))}</p><p>${escape(text("Available inputs"))}: ${escape(fields(row.available_fields))}</p><p>${escape(text("Still missing"))}: ${escape(fields(row.missing_fields))}</p>
+      <p>${escape(outcomeMessage(row.code))}</p><p>${escape(text("Available inputs"))}: ${escape(fields(row.available_fields))}</p><p>${escape(text("Remaining research"))}: ${escape(fields(row.missing_fields))}</p>
       <div class="risk-retrieval-sources">${(row.sources || []).map(sourceLink).filter(Boolean).join(" · ")}</div>
       ${row.security_key ? `<button type="button" class="secondary compact-button" data-risk-inputs-security-key="${escape(row.security_key)}" data-risk-inputs-symbol="${escape(row.symbol || "")}">${escape(text("Review risk inputs"))}</button>` : ""}</li>`).join("");
     if(resultList.innerHTML !== resultHtml){

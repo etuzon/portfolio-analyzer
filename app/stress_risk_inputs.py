@@ -14,7 +14,7 @@ from typing import Callable
 
 from fastapi import APIRouter, HTTPException, Request
 
-from .credit_ratings import _entity, _url, is_primary_observation, normalize_grade
+from .credit_ratings import _entity, _url, completed_negative_search, is_primary_observation, normalize_grade
 from .security_enrichment import security_key
 from .sovereign_ratings import normalize_country
 
@@ -253,7 +253,8 @@ def credit_research(response,candidate,*,as_of=None):
             checked_at=None
         checked_eligible=bool(checked_at and checked_at.tzinfo is not None and checked_at.date()<=cutoff)
         research_status=research.get("research_status","not_checked")
-        if research_status=="completed_no_rating" and not checked_eligible:
+        if research_status=="completed_no_rating" and (not checked_eligible
+                or not completed_negative_search(research, as_of=cutoff)):
             research_status="unavailable"
         elif research_status=="completed" and (not observed or not checked_eligible):
             research_status="not_checked"

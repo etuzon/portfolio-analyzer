@@ -93,6 +93,9 @@ function renderAIEnrichmentCreditRatings() {
 function refreshAIEnrichmentCreditRatings(job, ui, { table = true } = {}) {
   if (!job?.credit_ratings || ["queued", "running"].includes(job.status) || state.aiEnrichment !== ui || ui.refreshedRatingsJob === job.request_id || !currentUser()) return;
   ui.refreshedRatingsJob = job.request_id;
+  if (table && (job.credit_ratings.outcomes || []).some(outcome => outcome.attempted === true)) {
+    document.dispatchEvent(new CustomEvent("stress-risk-inputs-changed"));
+  }
   if (table && typeof holdingsCreditRatingsSession === "function") {
     const cache = holdingsCreditRatingsSession();
     cache.controllers.forEach((controller) => controller.abort());

@@ -251,7 +251,11 @@ assert.equal(a.securities[0].credit.applicability,'optional');assert.equal(b.sec
 assert.equal(a.securities[0].credit.required,false);assert.equal(b.securities[0].credit.required,false);
 assert.equal(a.securities[0].credit.status,'unknown');assert.equal(b.securities[0].credit.status,'completed_no_rating');
 assert(!b.gaps.some(g=>/credit/.test(g.code)));assert(!b.securities[0].gaps.some(g=>/credit/.test(g)));
-assert.deepEqual(stress.calculate([unknown],options),stress.calculate([negative],options));
+const pendingStress=stress.calculate([unknown],options),negativeStress=stress.calculate([negative],options);
+const {research_tasks:pendingTasks,...pendingFinancial}=pendingStress,{research_tasks:completedTasks,...completedFinancial}=negativeStress;
+assert.deepEqual(pendingFinancial,completedFinancial);
+assert.deepEqual(pendingTasks,[{code:'company_rating_research',symbol:'QASHARE',security_key:'QASHARE|QA|ILS',account_id:'qa'}]);
+assert.deepEqual(completedTasks,[]);
 const bond=model.calculate([make('completed_no_rating','corporate_bond')],options);
 assert.equal(bond.securities[0].credit.applicability,'required');
 assert.equal(bond.securities[0].credit.required,true);

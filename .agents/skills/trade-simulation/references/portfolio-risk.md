@@ -183,6 +183,17 @@ their scenario losses. Missing required bond credit evidence remains incomplete.
 The financial assessment exposes direct-security `credit_coverage` separately
 from supported severe scenarios; it does not alter the curve-only scenario
 policy or imply that supported partial results cover all credit risk.
+The operational Missing risk inputs list and retrieval `missing_fields` contain
+unfinished research tasks. A fresh completed negative issuer search removes only
+that issuer/issue search task; required numerical credit gaps and incomplete
+coverage remain. Explicit Refresh ratings can repeat a completed search; stale
+or inconclusive checks become actionable again. Company-search completion never
+completes sovereign evidence. Country-rating work waits for an identified
+country; an unresolved country remains its own gap, not an available rating.
+Ordinary-share issuer research is carried separately in `research_tasks` and
+shown in the same actionable list until a suitable current public issuer rating
+or completed negative search exists. These optional tasks do not enter numerical
+gaps, loss calculations, score, coverage or missing required risk-input fields.
 
 `score` is null for missing required inputs. Known partial scenario results and
 value-weighted input coverage remain separate. Explicit permitted assumptions

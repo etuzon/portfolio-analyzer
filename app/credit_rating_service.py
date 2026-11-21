@@ -359,9 +359,10 @@ class CreditRatingService:
 
     @staticmethod
     def missing(response):
-        return [row["agency"] for row in response.get("retrieved_ratings", response["ratings"]) if row["status"] not in {"rated", "unrated", "withdrawn"}
+        from .credit_ratings import completed_negative_search
+        return [row["agency"] for row in response.get("retrieved_ratings", response["ratings"]) if not completed_negative_search(row) and (row["status"] not in {"rated", "unrated", "withdrawn"}
                 or row.get("stale") or row.get("forward_signal_stale")
-                or row["status"] == "rated" and row.get("outlook") in {None, "unknown"} and row.get("watch") in {None, "unknown"}]
+                or row["status"] == "rated" and row.get("outlook") in {None, "unknown"} and row.get("watch") in {None, "unknown"})]
 
     @staticmethod
     def agency_coverage(response):

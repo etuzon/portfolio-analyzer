@@ -5749,11 +5749,12 @@ def _portfolio_ai_inventory(position_scope="open", *, ratings_only=False, data_t
     credit = [item for item in _credit_rating_inventory() if item["security_key"] in scope_keys] if "company_ratings" in selected else []
     if data_types is not None and refresh_policy != "refresh_existing":
         def needs_credit(candidate):
+            from .credit_ratings import completed_negative_search
             response = credit_rating_service.read(candidate)
             if refresh_policy == "stale":
                 return bool(credit_rating_service.missing(response))
-            return any(row.get("status") not in {"rated", "unrated", "withdrawn"}
-                or row.get("status") == "rated" and row.get("outlook") in {None,"unknown"} and row.get("watch") in {None,"unknown"}
+            return any(not completed_negative_search(row) and (row.get("status") not in {"rated", "unrated", "withdrawn"}
+                or row.get("status") == "rated" and row.get("outlook") in {None,"unknown"} and row.get("watch") in {None,"unknown"})
                 for row in response.get("retrieved_ratings", []))
         credit = [item for item in credit if needs_credit(item)]
     market_types = [value for value in ("prices", "profile") if value in selected]

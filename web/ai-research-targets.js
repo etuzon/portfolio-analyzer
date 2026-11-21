@@ -44,8 +44,8 @@
     if (running(job)) return txt("Research in progress");
     if (job.status === "failed") return txt("Research stopped");
     const count = unresolvedCount(job);
-    return count === 1 ? txt("Research finished; one security still has missing risk inputs.") : count ? txt("Research finished; {count} securities still have missing risk inputs.",{count:fmt(count,0)})
-      : txt("Research finished; no missing risk inputs remain in the checked scope.");
+    return count === 1 ? txt("Research finished; one security still has pending risk-data checks.") : count ? txt("Research finished; {count} securities still have pending risk-data checks.",{count:fmt(count,0)})
+      : txt("Research finished; no pending risk-data checks remain in the checked scope.");
   }
   function replaceResults(list, html) {
     if (!list || list.innerHTML === html) return;
@@ -75,7 +75,7 @@
       const method = name => txt({queued:"Queued",running:"Running",completed:"Completed",updated:"Updated",partial:"Partially updated",failed:"Failed",not_attempted:"Not attempted",unavailable:"Unavailable"}[row[name]?.status] || "Not attempted");
       const missing = Array.isArray(row.missing_fields) ? presentation()?.fields(row.missing_fields) : txt("Other required risk inputs");
       return `<li><bdi dir="auto">${esc(row.symbol || row.security_key)}</bdi> · <strong>${esc(status)}</strong><p>${esc(presentation()?.outcomeMessage(row.code) || txt("The requested risk inputs remain missing."))}</p>
-        <p>${esc(txt("Available inputs"))}: ${esc(presentation()?.fields(row.available_fields) || txt("None"))}</p><p>${esc(txt("Still missing"))}: ${esc(missing || txt("None"))}</p>
+        <p>${esc(txt("Available inputs"))}: ${esc(presentation()?.fields(row.available_fields) || txt("None"))}</p><p>${esc(txt("Remaining research"))}: ${esc(missing || txt("None"))}</p>
         <p>${esc(txt("Public API"))}: ${esc(method("api"))} · ${esc(txt("AI research"))}: ${esc(method("ai"))}</p><p>${(row.sources || []).map(sourceLink).filter(Boolean).join(" · ")}</p>
         <button type="button" class="secondary compact-button" data-risk-inputs-security-key="${esc(row.security_key || "")}" data-risk-inputs-symbol="${esc(row.symbol || "")}">${esc(txt("Review risk inputs"))}</button></li>`;
     }).join(""));

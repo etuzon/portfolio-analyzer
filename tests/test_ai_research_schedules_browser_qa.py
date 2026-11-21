@@ -103,7 +103,7 @@ def test_main_ai_risk_target_and_independent_named_schedule_forms(tmp_path, chro
     risk_text = evaluate("$('aiRiskResearchPanel').innerText")
     assert "14/11/2026" in risk_text
     if language == "he":
-        for label in ["Partially updated", "Available inputs", "Still missing", "AI research", "Completed"]:
+        for label in ["Partially updated", "Available inputs", "Remaining research", "AI research", "Completed"]:
             assert label not in risk_text
     choose(command, evaluate, "#aiResearchTarget", "profile")
     choose(command, evaluate, "#aiResearchRefresh", "missing")
@@ -241,11 +241,11 @@ def test_complete_update_and_risk_dialog_keep_full_scope_and_unresolved_results(
     click(command, evaluate, "#aiRiskResearchCheck")
     browser_wait(evaluate, "!$('aiRiskResearchCheck').disabled&&$('aiRiskResearchResults').children.length===1")
     text = evaluate("$('aiEnrichmentStatus').innerText+' '+$('aiRiskResearchPanel').innerText+' '+$('aiCountryResearchPanel').innerText")
-    assert ("still has missing risk inputs" if language == "en" else "עדיין חסרים נתוני סיכון") in text
+    assert ("still has pending risk-data checks" if language == "en" else "עדיין נותרו בדיקות נתוני סיכון") in text
     assert "30/09/2026" in text
     assert evaluate("$('aiCountryResearchPanel').hidden") is False
     if language == "he":
-        for english in ["Country checks", "Still missing", "Observed", "Research finished"]:
+        for english in ["Country checks", "Remaining research", "Observed", "Research finished"]:
             assert english not in text
     (tmp_path / "risk-results.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
     click(command, evaluate, '#aiRiskResearchPanel [data-open-risk-input-retrieval="run"]')
@@ -271,8 +271,8 @@ def test_risk_dialog_rejects_profile_placeholder_and_keeps_legacy_partial_scope(
     browser_wait(evaluate, "!$('riskRetrievalModal').hidden&&!$('startRiskRetrieval').disabled")
     assert evaluate("$('riskRetrievalResults').children.length") == 1
     result=evaluate("$('riskRetrievalStatus').textContent+' '+$('riskRetrievalCoverage').textContent+' '+$('riskRetrievalResults').textContent")
-    assert ("still has missing risk inputs" if language == "en" else "עדיין חסרים נתוני סיכון") in result
+    assert ("still has pending risk-data checks" if language == "en" else "עדיין נותרו בדיקות נתוני סיכון") in result
     assert "4" in result and "3" in result
     assert ("remain outside this batch" if language == "en" else "נשארים מחוץ למקבץ זה") in result
-    assert ("no missing risk inputs remain" if language == "en" else "לא נותרו נתוני סיכון חסרים") not in result
+    assert ("no pending risk-data checks remain" if language == "en" else "לא נותרו בדיקות נתוני סיכון") not in result
     assert evaluate("qa.errors") == []

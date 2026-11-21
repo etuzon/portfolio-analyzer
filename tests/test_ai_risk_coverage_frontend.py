@@ -36,8 +36,8 @@ assert.deepEqual(window.AIResearchTargets.requestOptions(),{data_types:['risk_in
 def test_finished_research_distinguishes_unknown_fields_from_saved_updates():
     node(targets(r'''
 const completion=window.AIResearchTargets.completionText;
-assert.match(completion({status:'completed',outcomes:[{status:'updated',missing_fields:[]}]}),/no missing risk inputs remain/);
-assert.match(completion({status:'completed',outcomes:[{status:'partial',missing_fields:['fx']},{status:'unavailable',missing_fields:['fund_lookthrough']},{status:'updated',missing_fields:[]}]}),/2 securities still have missing risk inputs/);
+assert.match(completion({status:'completed',outcomes:[{status:'updated',missing_fields:[]}]}),/no pending risk-data checks remain/);
+assert.match(completion({status:'completed',outcomes:[{status:'partial',missing_fields:['fx']},{status:'unavailable',missing_fields:['fund_lookthrough']},{status:'updated',missing_fields:[]}]}),/2 securities still have pending risk-data checks/);
 assert.equal(completion({status:'running',outcomes:[]}), 'Research in progress');
 assert.equal(completion({status:'failed',outcomes:[]}), 'Research stopped');
 assert.equal(window.AIResearchTargets.unresolvedCount({outcomes:[{status:'not_attempted'}]}),1);
