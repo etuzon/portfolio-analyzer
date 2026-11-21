@@ -17,7 +17,7 @@ function resetRiskHistory() {
 }
 function riskHistoryRiskRecord(risk) {
   if (["portfolio-risk-v3", "portfolio-risk-v4"].includes(risk.model)) {
-    const fields=["model","score_unit","score_scale","scenario_horizon","status","score","estimated_score","provisional_model","provisional_score","provisional_basis","provisional_loss","provisional_loss_pct","provisional_known_loss_pct","provisional_unmodeled_gross","provisional_net_equity","provisional_proxy_gross","provisional_assumptions","provisional_scope","provisional_range","provisional_worst_scenario","provisional_scenarios","loss_pct","stress_loss","worst_scenario","net_equity","cash_debt","cash_pct","components","quality_details","gaps","assumptions","coverage","funding","scenarios","rating_evidence","forward_sensitivity","as_of","source_revision"];
+    const fields=["model","liability_model","score_unit","score_scale","scenario_horizon","status","score","estimated_score","provisional_model","provisional_score","provisional_basis","provisional_loss","provisional_loss_pct","provisional_known_loss_pct","provisional_unmodeled_gross","provisional_net_equity","provisional_proxy_gross","provisional_assumptions","provisional_scope","provisional_range","provisional_worst_scenario","provisional_scenarios","loss_pct","stress_loss","worst_scenario","net_equity","cash_debt","cash_pct","components","quality_details","gaps","assumptions","coverage","funding","scenarios","rating_evidence","forward_sensitivity","as_of","source_revision"];
     return Object.fromEntries(fields.filter(key=>risk[key] !== undefined).map(key=>[key,risk[key]]));
   }
   const result = { score:risk.score, components:risk.components || {}, quality_details:risk.quality_details || [], drivers:risk.drivers || [] };
@@ -31,7 +31,8 @@ function riskHistoryCalculate(context) {
     state.baseCurrency=context.base_currency;
     state.localAccounts=context.accounts;
     state.localTransactions=context.transactions;
-    state.riskAsOf=context.observed_at;
+    const loanCalendar=(context.accounts || []).some(account=>Object.hasOwn(account,"loan_summary"));
+    state.riskAsOf=loanCalendar?(context.date || context.observed_at):context.observed_at;
     state.riskRevision=context.fingerprint;
     state.financialFunding=context.financial_funding || {};
     state.financialFxHistory=context.financial_fx_history || {};
@@ -202,6 +203,9 @@ function riskHistoryPerformanceReasons(performance) {
   const reasons={
     baseline_pending:'A later comparable observation is needed to measure P&L.',
     missing_performance_evidence:'This observation has no saved P&L evidence.',
+    loan_inputs_missing:'Saved loan balances or exchange rates are unavailable.',
+    loan_scope_changed:'The recorded loans included in this comparison changed.',
+    loan_balance_corrected:'A loan balance was corrected; a new comparison baseline is needed.',
     missing_valuation:'Required saved valuations are missing.',
     stale_valuation:'Saved valuations are too old for this comparison.',
     missing_flow_fx:'An exchange rate from a cash-flow date is missing.',

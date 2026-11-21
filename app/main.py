@@ -97,9 +97,11 @@ async def application_lifespan(_app: FastAPI):
     _diagnostics().install()
     _diagnostics().event("application", "application_started")
     local_store.delete_history_before(HISTORY_START_DATE)
+    run_account_loan_payments()
     local_store.capture_daily_snapshots()
     if scheduler is None:
         scheduler = start_scheduler(alert_store, _run_portfolio_alerts, config.alerts, local_store.capture_daily_snapshots)
+    configure_account_loan_job()
     configure_backup_job()
     configure_dividend_job()
     configure_portfolio_refresh_job()
@@ -3621,7 +3623,7 @@ def portfolio(refresh: bool = False):
             payload["risk_revision"] = risk_revision[0]
             payload["financial_revision"] = risk_revision[1]
             payload["financial_model"] = FINANCIAL_RISK_MODEL
-            payload["risk_as_of"] = datetime.now(timezone.utc).date().isoformat()
+            payload["risk_as_of"] = datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
             payload["financial_funding"] = financial_risk_inputs.funding()
             break
     else:
@@ -4009,6 +4011,90 @@ def import_source():
     _, source_status, sync = external_holdings_synced()
     clear_portfolio_cache()
     return {**sync, "source": source_status.get("external_import", "not imported")}
+
+
+_loan_accrual_day = None
+
+
+def run_account_loan_payments():
+    """Backend catch-up: one atomic local ledger posting per loan/due date."""
+    global _loan_accrual_day
+    from .account_loans import AccountLoans
+    result = AccountLoans(local_store).process_due()
+    active = any(account.get("loan_summary", {}).get("loan_count", 0) for account in local_store.list_accounts())
+    calendar_changed = bool(active and _loan_accrual_day != result["as_of"])
+    _loan_accrual_day = result["as_of"]
+    if result["payments_posted"] or calendar_changed:
+        clear_portfolio_cache()
+    return {**result,"accrual_date_changed":calendar_changed}
+
+
+def configure_account_loan_job():
+    if scheduler is not None:
+        scheduler.add_job(run_account_loan_payments, "interval", seconds=60,
+                          id="account-loan-payments", replace_existing=True,
+                          max_instances=1, coalesce=True)
+
+
+def _loan_api(operation):
+    from .account_loans import LoanError
+    try:
+        return operation()
+    except LoanError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code":exc.code}) from exc
+
+
+@app.get("/api/local/loans")
+def list_account_loans(account_id: str = ""):
+    from .account_loans import AccountLoans
+    return _loan_api(lambda: {**AccountLoans(local_store).list(account_id or None),
+                             "accounts":local_store.list_accounts()})
+
+
+@app.get("/api/local/loans/{loan_id}")
+def get_account_loan(loan_id: str):
+    from .account_loans import AccountLoans
+    return _loan_api(lambda: AccountLoans(local_store).get(loan_id))
+
+
+@app.post("/api/local/loans")
+def create_account_loan(payload: dict[str, Any], request: Request):
+    from .account_loans import AccountLoans
+    result = _loan_api(lambda: AccountLoans(local_store,actor=request.state.auth_user).create(payload))
+    clear_portfolio_cache()
+    return result
+
+
+@app.put("/api/local/loans/{loan_id}")
+def update_account_loan(loan_id: str, payload: dict[str, Any], request: Request):
+    from .account_loans import AccountLoans
+    result = _loan_api(lambda: AccountLoans(local_store,actor=request.state.auth_user).update(loan_id,payload))
+    clear_portfolio_cache()
+    return result
+
+
+@app.post("/api/local/loans/{loan_id}/payments")
+def record_account_loan_payment(loan_id: str, payload: dict[str, Any], request: Request):
+    from .account_loans import AccountLoans
+    result = _loan_api(lambda: AccountLoans(local_store,actor=request.state.auth_user).pay(loan_id,payload))
+    clear_portfolio_cache()
+    return result
+
+
+@app.post("/api/local/loans/{loan_id}/balance-corrections")
+def correct_account_loan_balance(loan_id: str, payload: dict[str, Any], request: Request):
+    from .account_loans import AccountLoans
+    result = _loan_api(lambda: AccountLoans(local_store,actor=request.state.auth_user).correct_balance(loan_id,payload))
+    clear_portfolio_cache()
+    return result
+
+
+@app.post("/api/local/loans/{loan_id}/archive")
+def archive_account_loan(loan_id: str, payload: dict[str, Any], request: Request):
+    from .account_loans import AccountLoans
+    result = _loan_api(lambda: AccountLoans(local_store,actor=request.state.auth_user).archive(loan_id,payload))
+    clear_portfolio_cache()
+    return result
 
 
 @app.get("/api/local/accounts")

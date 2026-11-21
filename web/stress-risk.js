@@ -342,21 +342,30 @@
     }
     if (cashAccounts.some(a => !finite(a.value) || a.value !== 0 && !upper(a.currency))) { gap("cash", null); valuesKnown = false; }
     const knownCash = cashAccounts.filter(a => finite(a.value));
+    const loanAccounts=Array.isArray(options.loanAccounts)?options.loanAccounts:[];
+    const loansKnown=loanAccounts.every(row=>row.complete===true && finite(row.value) && row.value>=0
+      && (row.value===0 || /^[A-Z]{3}$/.test(upper(row.currency))));
+    if(!loansKnown) {gap("loan_balance",null);valuesKnown=false;}
+    const loanValue=loansKnown?total(loanAccounts.map(row=>row.value)):null;
+    const loanCash=loanAccounts.filter(row=>row.complete===true && finite(row.value) && row.value>=0)
+      .map(row=>({...row,value:-row.value}));
+    const scenarioCash=[...knownCash,...loanCash];
     const cash = total(knownCash.map(a => a.value));
-    const debt = total(knownCash.map(a => Math.max(0, -a.value)));
+    const cashDebt = total(knownCash.map(a => Math.max(0, -a.value)));
+    const debt = cashDebt+(loanValue || 0);
     const positiveCash = total(knownCash.map(a => Math.max(0, a.value)));
     for (const row of prepared) if (row.item.stress_risk?.country_requires_recovery_model === true) {
       const relevant = row.kind !== "sovereign_bond" || row.countryCurrency !== base && (
         prepared.some(position => position.value !== 0 && position.fx[row.countryCurrency] > 0)
-        || knownCash.some(account => account.value !== 0 && upper(account.currency) === row.countryCurrency));
+        || scenarioCash.some(account => account.value !== 0 && upper(account.currency) === row.countryCurrency));
       if (relevant) gap("unsupported_instrument", row.item);
     }
     if (![signedValues, cash, knownGross, positiveCash, debt].every(finite)) { valuesKnown = false; gap("valuation", null); }
-    const equity = valuesKnown && finite(signedValues + cash) ? signedValues + cash : null;
+    const equity = valuesKnown && finite(signedValues + cash-loanValue) ? signedValues + cash-loanValue : null;
     const gross = knownGross + positiveCash;
     for (const country of countries.values()) {
       const exposed = prepared.some(p => p.value !== 0 && p.fx[country.currency] > 0)
-        || knownCash.some(a => a.value !== 0 && upper(a.currency) === country.currency);
+        || scenarioCash.some(a => a.value !== 0 && upper(a.currency) === country.currency);
       if (country.currency !== base && exposed && !country.fxVerified) gap("country_rating", country.item, "foreign_currency_fx");
     }
     function assessmentExclusions() {
@@ -365,7 +374,7 @@
       for (const country of countries.values()) {
         if (country.currency === base || country.fxVerified) continue;
         for (const row of prepared) if (row.fx[country.currency] > 0) excluded.add(row.sourceItem);
-        for (const account of knownCash) if (account.value !== 0 && upper(account.currency) === country.currency) {
+        for (const account of scenarioCash) if (account.value !== 0 && upper(account.currency) === country.currency) {
           unsupportedCash.add(account);
           unscoped = true;
         }
@@ -386,10 +395,11 @@
     const result = {
       model: MODEL, ...SCALE, base_currency: base, source_revision: options.sourceRevision || "", label: options.label || "Stress loss", status: gaps.length ? "incomplete" : "ok", score: null,
       estimated_score: null, loss_pct: null, stress_loss: null, worst_scenario: null,
-      net_equity: equity, cash_debt: debt, cash_pct: gross ? positiveCash / gross * 100 : 0,
+      net_equity: equity, cash_debt: cashDebt, cash_pct: gross ? positiveCash / gross * 100 : 0,
       components: {}, quality_details: [], gaps, assumptions, coverage,
-      funding: { cash_debt: debt, positive_cash: positiveCash, gross_short: total(sourceItems.map(i => { const v = normalize(i, "market_value"); return finite(v) ? Math.max(0, -v) : 0; })), cash_credit_scope: "not_modeled" },
+      funding: { cash_debt: cashDebt, recorded_loans:loanValue,total_debt:loansKnown?debt:null,positive_cash: positiveCash, gross_short: total(sourceItems.map(i => { const v = normalize(i, "market_value"); return finite(v) ? Math.max(0, -v) : 0; })), cash_credit_scope: "not_modeled" },
       scenarios: [], as_of: asOf,
+      ...(Array.isArray(options.loanAccounts)?{liability_model:"registered-loans-v1"}: {}),
     };
     result.rating_evidence = prepared.flatMap(p => [
       ...(p.credit ? [{security_key:p.item.stress_risk?.security_key || "",role:"instrument_credit",...p.credit.row}] : []),
@@ -401,7 +411,7 @@
     }
     if (equity === 0 && gross === 0 && !gaps.length) return { ...result, score: 0, loss_pct: 0, stress_loss: 0, components: { stress_loss: 0 }, worst_scenario: "none" };
 
-    const currencies = [...new Set([...prepared.flatMap(p => Object.keys(p.fx)), ...knownCash.map(a => upper(a.currency))].filter(c => c && c !== base))].sort();
+    const currencies = [...new Set([...prepared.flatMap(p => Object.keys(p.fx)), ...scenarioCash.map(a => upper(a.currency))].filter(c => c && c !== base))].sort();
     const paths = [{ name: "fixed", fx: {} }];
     for (const [suffix, sign] of [["down", -1], ["up", 1]]) {
       paths.push({ name: `all_foreign_${suffix}`, fx: Object.fromEntries(currencies.map(c => [c, .15 * sign])) });
@@ -421,7 +431,7 @@
           pnl += amount;
           if (!downgrade && capture) contributions.push({item:p.parent,pnl:amount});
         }
-        pnl += total(knownCash.map(a => a.value * (fx[upper(a.currency)] || 0)));
+        pnl += total(scenarioCash.map(a => a.value * (fx[upper(a.currency)] || 0)));
         if (!finite(pnl)) { gap("valuation", null); return; }
         scenarios.push({ name, pnl, loss: Math.max(0, -pnl) });
         if (!downgrade && capture) contributionsByScenario.set(name, contributions);
@@ -465,7 +475,7 @@
       // Financial loss and source completeness are different dimensions.
       // Preserve strict nulls; automatic estimates use declared asset proxies.
       Object.assign(result, estimate?.estimate ? estimate.estimate(sourceItems, {...options,baseCurrency:base,asOf,normalizeField:normalize}, {
-        normalize, prepared, cashAccounts, cashBreakdownUnknown:gaps.some(row=>row.code === "cash_currency_breakdown"),
+        normalize, prepared, cashAccounts, loanAccounts,loansKnown,cashBreakdownUnknown:gaps.some(row=>row.code === "cash_currency_breakdown"),
         spreads:SPREAD, countries:COUNTRY, global:GLOBAL,
         selectRating:(row,item)=>selectedRating(row,item,item.stress_risk?.parameters?.assumptions_enabled === true),
         issuerFor:(item,raw)=>{

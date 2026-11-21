@@ -1,0 +1,42 @@
+#accountLoansModal .loan-modal-card{width:min(1160px,calc(100vw - 28px));max-width:1160px}
+#accountLoansContent{min-width:0}
+#accountLoansContent .loan-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-block:6px 12px}
+#accountLoansContent .loan-toolbar>.field{flex:1 1 250px;max-width:560px;min-width:180px}
+#accountLoansContent .loan-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+#accountLoansContent .loan-actions button{width:auto;min-width:0;white-space:normal}
+#accountLoansContent .loan-table-scroll{max-width:100%;overflow:auto;overscroll-behavior:contain;margin-block:12px;outline-offset:3px}
+#accountLoansContent table{width:100%;min-width:760px;border-collapse:collapse}
+#accountLoansContent th,#accountLoansContent td{padding:10px 11px;text-align:start;vertical-align:top}
+#accountLoansContent td bdi{white-space:nowrap}
+#accountLoansContent td small{display:block;margin-top:3px;color:var(--ux-muted,#91a2b7)}
+#accountLoansContent .loan-list th:first-child{min-width:145px}
+#accountLoansContent .loan-list th:nth-child(2){min-width:130px}
+#accountLoansContent .loan-list th:nth-child(3){min-width:180px}
+#accountLoansContent .loan-name-button{text-align:start;max-width:240px;min-width:120px;white-space:normal}
+#accountLoansContent .loan-name-button small{font-size:.72rem;font-weight:400}
+#accountLoansContent .loan-selected{background:rgba(94,151,255,.08)}
+#accountLoansContent .loan-detail,#accountLoansContent .loan-editor{border:1px solid var(--ux-stroke,#29313d);border-radius:10px;padding:16px;margin-block:16px;background:rgba(20,25,32,.35)}
+#accountLoansContent .loan-editor{max-width:920px}
+#accountLoansContent .loan-editor fieldset{padding:0;margin:0;border:0;min-width:0}
+#accountLoansContent .loan-form-grid{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:12px;align-items:start}
+#accountLoansContent .loan-field-wide{grid-column:span 2}
+#accountLoansContent .loan-schedule-fields{display:contents}
+#accountLoansContent .loan-schedule-fields[hidden]{display:none}
+#accountLoansContent .field{min-width:0}
+#accountLoansContent .field input,#accountLoansContent .field select,#accountLoansContent .field textarea{width:100%;min-width:0;box-sizing:border-box}
+#accountLoansContent .field input[type=number]{min-width:150px}
+#accountLoansContent .field .date-field{min-width:145px}
+#accountLoansContent textarea{min-height:76px;resize:vertical}
+#accountLoansContent .loan-facts{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px;margin-block:14px}
+#accountLoansContent .loan-facts>div{padding:9px 11px;border:1px solid var(--ux-stroke,#29313d);border-radius:7px}
+#accountLoansContent .loan-facts dt{font-size:.8rem;color:var(--ux-muted,#91a2b7);margin-bottom:6px}
+#accountLoansContent .loan-facts dd{margin:0;font-weight:700}
+#accountLoansContent .loan-history{margin-top:20px}
+#accountLoansContent .loan-history table{min-width:1120px}
+#accountLoansContent .loan-history-pages{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#accountLoansContent .loan-empty{padding:20px 0;color:var(--ux-muted,#91a2b7)}
+#accountLoansContent .error{color:#ff9292}
+@media(max-width:760px){#accountLoansContent .loan-form-grid{grid-template-columns:repeat(2,minmax(145px,1fr))}#accountLoansContent .loan-field-wide{grid-column:1/-1}#accountLoansContent .loan-facts{grid-template-columns:repeat(2,minmax(120px,1fr))}#accountLoansContent .loan-detail>.section-head{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:430px){#accountLoansModal .loan-modal-card{width:calc(100vw - 20px);padding:12px}#accountLoansContent .loan-form-grid{grid-template-columns:minmax(0,1fr)}#accountLoansContent .loan-detail,#accountLoansContent .loan-editor{padding:11px}#accountLoansContent .loan-facts{grid-template-columns:minmax(0,1fr)}#accountLoansContent .loan-toolbar>.field{max-width:none;flex-basis:100%}}
+
+#accountLoansContent .loan-notes{border-inline-start:3px solid #d6aa5b;padding-inline-start:12px;margin-block:12px}

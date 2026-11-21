@@ -1642,6 +1642,7 @@ function setAuthenticatedSession(payload) {
     if (typeof resetCorrelation === "function") resetCorrelation();
     if (typeof resetBenchmarkComparison === "function") resetBenchmarkComparison();
     if (typeof resetTradingJournal === "function") resetTradingJournal();
+    if (typeof resetAccountLoans === "function") resetAccountLoans();
     if (typeof resetOptimization === "function") resetOptimization();
     if (typeof resetVar === "function") resetVar();
     if (typeof resetHeatmap === "function") resetHeatmap();
@@ -1658,6 +1659,7 @@ function setAuthenticatedSession(payload) {
 }
 
 function showLogin(message = "") {
+  if (typeof resetAccountLoans === "function") resetAccountLoans();
   resetPriceEntry();
   resetAIEnrichment();
   clearBrokerForm();
@@ -2063,6 +2065,7 @@ function ensureHierarchicalNav() {
       ${navMenuSummary("people", t("Accounts & People"))}
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="accountsModal">${esc(t("accounts"))}</button>
+        <button class="nav-item" type="button" data-account-loans="" aria-haspopup="dialog" aria-controls="accountLoansModal">${esc(t("Loans"))}</button>
         <button class="nav-item" type="button" data-modal="brokersModal">${esc(t("brokers"))}</button>
         <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="familyMembersSection" data-modal-focus="newFamilyMember">${esc(t("familyMembers"))}</button>
         <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="accountOwnershipSection" data-modal-focus="familyAttachAccount">${esc(t("accountOwnership"))}</button>
@@ -2925,6 +2928,11 @@ function groupByAccount(items) {
     const currency = account.currency || state.baseCurrency;
     group.value += normalizedAmount(cashLocal, currency);
     group.localValues[currency] = (group.localValues[currency] || 0) + cashLocal;
+    const loanLocal=typeof accountLoanValue==="function"?accountLoanValue(account):0;
+    const loanBase=typeof checkedAccountShareAmount==="function"?checkedAccountShareAmount(loanLocal,currency):null;
+    if(loanLocal===null || loanBase===null)group.hasUnknownValue=true;
+    else {group.value-=loanBase;group.localValues[currency]-=loanLocal;}
+    group.loanLocal=loanLocal;
     group.cashLocal = cashLocal;
     group.cashCurrency = currency;
     group.currencies.add(currency);
@@ -2956,7 +2964,8 @@ function accountShareSnapshot() {
   // Validate every contribution before aggregation, including amounts that
   // offset each other. Never inherit normalizedAmount's missing-FX fallback.
   if (items.some((item) => checkedAccountShareAmount(item.holding.market_value, item.holding.currency) === null)
-    || accounts.some((account) => checkedAccountShareAmount(accountCashBalance(account), account.currency) === null)) return unavailable();
+    || accounts.some((account) => checkedAccountShareAmount(accountCashBalance(account), account.currency) === null
+      || typeof accountLoanValue==="function" && checkedAccountShareAmount(accountLoanValue(account),account.currency)===null)) return unavailable();
   const groups = groupByAccount(items);
   const values = groups.map((group) => {
     const amounts = Object.entries(group.localValues || {}).map(([currency, value]) => checkedAccountShareAmount(value, currency));
@@ -3014,6 +3023,26 @@ function accountNativeCashBalance(account) {
   }
   const balance = accountCashBalance(account);
   return Number.isFinite(balance) ? balance : null;
+}
+
+function accountLoanValue(account) {
+  if (!account || !Object.hasOwn(account,"loan_summary")) return 0;
+  const loan=account.loan_summary;
+  if (!loan || loan.complete!==true || loan.currency!==account.currency
+      || typeof loan.total_due!=="number" || !Number.isFinite(loan.total_due) || loan.total_due<0) return null;
+  return loan.total_due;
+}
+
+function riskLoanAccounts(accounts=state.localAccounts || [],baseCurrency=state.baseCurrency) {
+  return accounts.filter(account=>Object.hasOwn(account,"loan_summary")).map(account=>{
+    const loan=account.loan_summary || {},native=accountLoanValue(account);
+    const convert=value=>typeof value==="number" && Number.isFinite(value) && value>=0
+      ?riskStrictBaseValue(value,account.currency,baseCurrency):null;
+    return {account_id:String(account.id),currency:account.currency,value:convert(native),
+      principal:convert(loan.principal),accrued_interest:convert(loan.accrued_interest),
+      annual_interest:convert(loan.annual_interest_estimate),loan_count:loan.loan_count,
+      complete:native!==null && loan.complete===true};
+  });
 }
 
 function accountCashValue(account) {
@@ -3328,6 +3357,11 @@ function riskScoreForItems(items, options = {}) {
     provisional_basis:"asset_aware_scenarios", provisional_loss:null, provisional_loss_pct:null, provisional_known_loss_pct:null, provisional_net_equity:null,
     provisional_proxy_gross:null, provisional_assumptions:[], provisional_scope:"known_values", provisional_range:{min:0,max:100},
     label:options.label || "Portfolio risk", gaps:[{code:"parameters_unavailable"}], components:{}, quality_details:[], position_risks:new Map() };
+  if (!Object.hasOwn(settings,"loanAccounts") && typeof riskLoanAccounts==="function" && Array.isArray(options.cashAccounts)) {
+    const ids=new Set(options.cashAccounts.map(row=>String(row.account_id)));
+    const loans=riskLoanAccounts((state.localAccounts || []).filter(account=>ids.has(String(account.id))),baseCurrency);
+    if(loans.length)settings.loanAccounts=loans;
+  }
   const risk = model.calculate(items || [], settings);
   if (typeof PortfolioFinancialRisk !== "undefined") risk.assessment = PortfolioFinancialRisk.calculate(items || [], {
     ...settings, sourceRevision:options.financialRevision || options.sourceRevision || state.financialRevision || settings.sourceRevision,
@@ -3344,7 +3378,7 @@ function riskScoreForItems(items, options = {}) {
   risk.position_risks = new Map((items || []).map(item => {
     const intrinsic={...item,holding:{...item.holding,market_value:Math.abs(item.holding?.market_value),quantity:Math.abs(item.holding?.quantity)}};
     const contribution=risk.position_contributions?.find(row=>row.security_key === (item.stress_risk?.security_key || "") && row.symbol === (item.holding?.symbol || "") && String(row.account_id) === String(item.holding?.account_id || ""));
-    return [item,{...model.calculate([intrinsic], {...settings,cash:0,cashDebt:0,cashAccounts:[]}),
+    return [item,{...model.calculate([intrinsic], {...settings,cash:0,cashDebt:0,cashAccounts:[],loanAccounts:undefined}),
       intrinsic:true,contribution,label:`${item.holding?.symbol || ""} holding risk`}];
   }));
   return risk;
@@ -3364,7 +3398,10 @@ function portfolioRiskSnapshot(items) {
     return { account_id:String(account.id), currency:account.currency,
       value:riskStrictBaseValue(native, account.currency, state.baseCurrency) };
   });
-  for (const cash of cashAccounts) if (cash.value !== 0 && !grouped.has(cash.account_id)) grouped.set(cash.account_id, []);
+  for (const cash of cashAccounts) {
+    const loan=typeof accountLoanValue==="function"?accountLoanValue(byId.get(cash.account_id)):0;
+    if ((cash.value!==0 || loan!==0) && !grouped.has(cash.account_id)) grouped.set(cash.account_id,[]);
+  }
   const accountRisks = [...grouped].map(([key, rows]) => {
     const account = byId.get(key), cash = cashAccounts.find(row => row.account_id === key) || {value:null,currency:account?.currency};
     const label = account ? cleanSourceLabel(accountLabel(account)) : key;
@@ -4022,8 +4059,13 @@ function renderPortfolioValueDashboard(items) {
   });
   const collateralValue = sum(collateralValues.filter(Number.isFinite));
   const cashValue = sum(portfolioAccounts().map((account) => normalizedAmount(accountCashBalance(account), account.currency || state.baseCurrency)));
-  const primaryValue = securitiesValue + cashValue + collateralValue;
-  const partialValue = collateralValues.some(value=>value === null) || items.some(item=>item.holding?.market_value === null);
+  const loanValues=portfolioAccounts().map(account=>{
+    const amount=typeof accountLoanValue==="function"?accountLoanValue(account):0;
+    return typeof checkedAccountShareAmount==="function"?checkedAccountShareAmount(amount,account.currency):amount===0?0:null;
+  });
+  const loanValue=sum(loanValues.filter(Number.isFinite));
+  const primaryValue = securitiesValue + cashValue + collateralValue - loanValue;
+  const partialValue = loanValues.some(value=>value===null) || collateralValues.some(value=>value === null) || items.some(item=>item.holding?.market_value === null);
   const cashByAccount = portfolioAccounts().filter((account) => account.type === "Investment").map((account) => {
     const currency = String(account.currency || "").trim();
     const balance = accountNativeCashBalance(account);
@@ -4033,6 +4075,7 @@ function renderPortfolioValueDashboard(items) {
     `${optionLabel(partialValue ? "Known subtotal" : "Portfolio value")}: ${money(primaryValue, state.baseCurrency, 0)}`,
     `${optionLabel("Securities")}: ${money(securitiesValue, state.baseCurrency, 0)}`,
     `${optionLabel("Cash")}: ${money(cashValue, state.baseCurrency, 0)}`,
+    ...(loanValue ? [`${optionLabel("Recorded loans")}: −${money(loanValue,state.baseCurrency,0)}`] : []),
     ...(collateralValue ? [`${optionLabel("Collateral outside recorded cash")}: ${money(collateralValue,state.baseCurrency,0)}`] : []),
     ...(cashByAccount.length ? [optionLabel("Cash by account"), ...cashByAccount] : []),
   ].join("\n");
@@ -5228,6 +5271,8 @@ function renderIndustrySplit(items) {
       label: `${group.label} industry risk`,
       cash: allocatedCash,
       cashAccounts: portfolioAccounts().map(account => ({account_id:String(account.id),currency:account.currency,value:riskStrictBaseValue(accountNativeCashBalance(account),account.currency) === null ? null : riskStrictBaseValue(accountNativeCashBalance(account),account.currency) * (total ? group.value/total : 0)})),
+      loanAccounts:typeof riskLoanAccounts==="function"?riskLoanAccounts(portfolioAccounts()).map(row=>({...row,
+        ...Object.fromEntries(["value","principal","accrued_interest","annual_interest"].map(field=>[field,Number.isFinite(row[field])?row[field]*(total?group.value/total:0):row[field]]))})):[],
       cashDebt: total ? combinedDebt * (group.value / total) : 0,
       horizonYears,
     });
@@ -6623,6 +6668,15 @@ function renderFundAccountOwners() {
   renderFundAccountOwner("editFundAccount", "editFundAccountOwner");
 }
 
+async function accountLoansDidChange() {
+  await loadPortfolio();
+  refreshLocalAccountSelects();
+  renderLocalAccountsList();
+  if ($('securitiesModal')?.hidden===false) await loadLocalSecurities();
+  if ($('financialRiskModal')?.hidden===false && typeof loadFinancialRisk === 'function') await loadFinancialRisk();
+  if ($('reportsModal')?.hidden===false && typeof loadReports === 'function') await loadReports();
+}
+
 async function loadLocalAccounts({ renderDashboard = true } = {}) {
   const data = await api("/api/local/accounts");
   state.localAccounts = data.items || [];
@@ -6653,6 +6707,7 @@ function renderLocalAccountsList() {
       ["funds", "Pension and fund records"],
       ["account_snapshots", "Account history points"],
       ["events", "Account events"],
+      ["loans", "Loans"],
       ["equity_transitions", "Equity transitions"],
     ].map(([key, label]) => [Number(account.attachment_counts?.[key] || 0), label]).filter(([count]) => count > 0);
     const removalDisabled = account.can_delete === false || attachmentRows.length > 0;
@@ -6673,6 +6728,7 @@ function renderLocalAccountsList() {
           ${isImportedAccount(account) ? '<span class="badge ok" title="Synced from the configured import source. Refresh with Sync import.">Synced</span>' : '<span class="badge" title="Manual account">Manual</span>'}
         </div>
         <div class="row-actions account-management-actions">
+          <button class="secondary compact-button" type="button" data-account-loans="${esc(account.id)}">${esc(t("Loans"))}</button>
           <button class="secondary compact-button" type="button" data-edit-account="${esc(account.id)}">Edit</button>
           <button class="secondary compact-button" type="button" data-delete-account="${esc(account.id)}"${removalDisabled ? " disabled" : ""}>Remove</button>
           ${removalHelp}
@@ -9583,7 +9639,7 @@ function renderLocalTransactions() {
   const employeeOptions = employeeOptionsWorkflowActive();
   const all = employeeOptions
     ? state.localTransactions.filter(tx => tx.instrument_type === "EMPLOYEE_STOCK_OPTION")
-    : state.localTransactions.filter(tx => !["CASH_IN", "CASH_OUT"].includes(tx.action));
+    : state.localTransactions.filter(tx => tx.source!=="account_loan" && !["CASH_IN", "CASH_OUT"].includes(tx.action));
   const view = transactionListView, criteria = view.criteria;
   const toolbar = $("transactionListFilters");
   if (toolbar) toolbar.hidden = employeeOptions;
@@ -10163,7 +10219,12 @@ function reportAccountAmounts(account, currency = state.baseCurrency) {
   const cash = reportAmount(account.cash, account.currency, currency);
   const securities = reportSum((account.holdings || []).map((holding) => reportAmount(holding.market_value, holding.currency || account.currency, currency)));
   const profit = reportSum((account.holdings || []).map((holding) => reportAmount(holding.profit, holding.currency || account.currency, currency)));
-  return { cash, securities, profit, value: reportSum([cash, securities]) };
+  const loan=account.loan_summary;
+  const nativeLoans=Object.hasOwn(account,"loan_summary")
+    ?loan?.complete===true && loan.currency===account.currency && typeof loan.total_due==="number" && Number.isFinite(loan.total_due) && loan.total_due>=0?loan.total_due:null
+    :Object.hasOwn(account,"loan_liability")?account.loan_liability:0;
+  const loans=reportAmount(nativeLoans,account.currency,currency);
+  return { cash, securities, profit, loans, value: reportSum([cash, securities,loans===null?null:-loans]) };
 }
 
 const TRADE_HISTORY_ISSUES = Object.freeze({
@@ -10496,12 +10557,14 @@ function renderReportSummary(report) {
   const reportCash = reportSum(amounts.map((account) => account.cash));
   const reportSecurities = reportSum(amounts.map((account) => account.securities));
   const reportProfit = reportSum(amounts.map((account) => account.profit));
-  const total = reportSum([reportCash, reportSecurities]);
+  const reportLoans=reportSum(amounts.map(account=>account.loans));
+  const total = reportSum(amounts.map(account=>account.value));
   const funds = accountDetails.flatMap((account) => (account.funds || []).map((fund) => ({...fund, currency: account.currency})));
   const fundAmount = reportSum(funds.map((fund) => reportAmount(fund.amount, fund.currency)));
   const monthlyPension = reportSum(funds.filter((fund) => fund.kind === "Pension").map((fund) => reportAmount(fund.monthly_estimate, fund.currency)));
   $("reportsSummary").innerHTML = [
-    ["Cash + securities", total, "Excludes linked fund records"],
+    [reportLoans!==0?"Net equity":"Cash + securities", total, "Excludes linked fund records"],
+    ...(reportLoans!==0?[["Recorded loans",reportLoans,"Liabilities deducted from net account value"]]:[]),
     ["Cash", reportCash, "Recorded account cash"],
     ["Securities", reportSecurities, "Value of open positions"],
     ["P/L on open positions", reportProfit, "Realized + unrealized P/L attached to open positions; excludes closed positions and dividends"],
@@ -10525,6 +10588,7 @@ function renderReportSummary(report) {
           <dl class="report-account-facts">
             <div><dt>Cash</dt><dd>${money(account.cash, account.currency, 0)}</dd></div>
             <div><dt>Securities</dt><dd>${reportMoney(native.securities, account.currency)}</dd></div>
+            ${native.loans!==0?`<div><dt>${esc(t("Recorded loans"))}</dt><dd>${reportMoney(native.loans,account.currency)}</dd></div>`:""}
             <div><dt>${esc(t("P/L on open positions"))}</dt><dd>${reportMoney(native.profit, account.currency)}</dd></div>
             <div><dt>Holdings</dt><dd>${esc(holdings.length)}</dd></div>
           </dl>
@@ -15265,7 +15329,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
     loadTradingJournal();
   }
   if (id === "xrayModal") loadXray();
-  if (["stressRiskInputsModal", "riskRetrievalModal"].includes(id)) {
+  if (["stressRiskInputsModal", "riskRetrievalModal", "accountLoansModal"].includes(id)) {
     const parent = returnFocus?.closest?.(".modal:not([hidden])");
     if (parent && parent.id !== id) { modal.dataset.parentModalId=parent.id;parent.inert=true;parent.setAttribute("aria-hidden","true"); }
     if (id === "riskRetrievalModal") {
@@ -15412,6 +15476,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
 
 function closeModal(modal) {
   if (!modal) return;
+  if (modal.id === "accountLoansModal" && typeof accountLoansView !== "undefined" && accountLoansView.busy) return;
   if (modal.id === "priceEntryModal" && state.priceEntry?.saving) return;
   if (modal.id === "transactionEntryModal" && state.transactionEntry?.saving) return;
   if (modal.id === "accountCashModal" && accountCashSaving()) return;
@@ -15422,7 +15487,7 @@ function closeModal(modal) {
   if (modal.id === "brokerEditorModal" && state.brokerSaving) return;
   if (modal.id === "instrumentEditorModal" && state.manualSecuritySaving && !state.manualSecuritySaved) return;
   if (modal.id === "assistantModal") saveAssistantDraft();
-  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "priceEntryModal", "transactionEntryModal"].includes(modal.id) && modal.dataset.parentModalId) {
+  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "accountLoansModal", "priceEntryModal", "transactionEntryModal"].includes(modal.id) && modal.dataset.parentModalId) {
     const parentModal = $(modal.dataset.parentModalId);
     if (parentModal) {
       parentModal.inert = false;

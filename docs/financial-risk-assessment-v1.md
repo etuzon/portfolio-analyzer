@@ -33,6 +33,39 @@ suitability claim or a safe-loss threshold.
 No new aggregate 0–100 index is introduced. Existing stress-loss colors retain
 their existing stress-loss meaning; they do not classify company safety.
 
+## Registered account liabilities (21/11/2026)
+
+New contexts supply `loanAccounts`: per-account summaries with
+`account_id,currency,value,principal,accrued_interest,annual_interest,loan_count,complete`.
+Money is already in reporting currency; currency tags retain native obligation
+denomination for FX. Nonnegative `value` is principal plus unpaid accrued
+interest. No loans means known zero balance and annual interest not applicable;
+failed reads or conversions remain unknown. Frozen contexts without the array
+retain original scope; loan-aware outputs add `liability_model=registered-loans-v1`.
+
+Net equity is signed securities plus signed cash minus registered loans.
+Independent loans do not duplicate negative cash. New cash 50 plus debt 50
+leaves equity unchanged. Payment 50 of accrued interest 10 and principal 40
+reduces cash and liability equally; interest cost was recognized on accrual.
+
+Static scenarios hold native principal and accrued interest fixed, with FX
+opposite to cash. Native cash 150 minus foreign debt worth 50 gives equity 100;
+a 15% rise in the debt currency loses 7.5. Matching foreign cash/debt offset.
+Future interest, installments and broker rules are excluded. Historical paths
+also hold captured liabilities fixed on common FX paths, without recreating
+past loan schedules or predicting repayment activity.
+
+Economic currency buckets include negative loan contributions; the gross asset
+denominator stays unchanged. The primary cash/investment table shows assets:
+subtract registered loans to reconcile net equity. Funding separates
+`recorded_loans`, `loan_principal`, `loan_interest`, `loan_count`,
+`loan_annual_interest`, `loan_balance_status`, and `annual_interest_status`.
+Annual loan interest is current principal times current rate, not last year's
+paid interest. Legacy `annual_interest` remains the negative-cash cost estimate.
+Futures collateral shortfall and variation margin are not applicable without
+futures; missing applicable inputs stay unknown. Options alone do not establish
+futures collateral requirements. See [loan booking contract](account-loans.md).
+
 ## Evidence wire format and storage
 
 An item receives `financial_risk` containing `model`, `security_key`, `as_of`,

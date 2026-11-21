@@ -136,7 +136,7 @@ def capture(inputs, observed_at, reset_epoch="initial"):
             economics = {key: transaction.get(key) for key in (
                 "account_db_id", "action", "trade_date", "currency", "quantity", "price",
                 "symbol", "stock_market", "asset_class", "location", "security_id", "source")}
-            flow = impact if action in {"CASH_IN", "CASH_OUT"} else 0.0
+            flow = impact if action in {"CASH_IN", "CASH_OUT"} and transaction.get("source") != "account_loan" else 0.0
             flow_fx = _fx(quotes, tx_currency, base, day) if flow else None
             if flow_fx and flow_fx.get("date") != day.isoformat():
                 flow_fx = None
@@ -201,6 +201,21 @@ def capture(inputs, observed_at, reset_epoch="initial"):
                 reasons.append("valuation_revised")
             positions[key]["quantity"] += quantity
             equity = equity + value * fx["rate"] if equity is not None and fx else None
+        loan_metadata = None
+        loans = original.get("loan_summary")
+        if isinstance(loans, dict) and loans.get("total_loan_count", 0):
+            debt = _number(loans.get("total_due"))
+            valid = (loans.get("complete") is True and loans.get("as_of") == today.isoformat()
+                     and loans.get("currency") == currency and debt is not None and debt >= 0
+                     and isinstance(loans.get("loan_ids"), list))
+            if not valid or debt and not _eligible_fx(account_fx, today):
+                reasons.append("loan_inputs_missing")
+                equity = None
+            else:
+                equity = equity - debt * account_fx["rate"] if debt and equity is not None else equity
+                loan_metadata = {"model":"registered-loans-v1", "as_of":today.isoformat(),
+                                 "currency":currency, "total_due":debt, "loan_ids":sorted(loans["loan_ids"]),
+                                 "correction_ids":sorted(loans.get("correction_ids",[]))}
         if equity is None or not math.isfinite(equity) or not math.isfinite(cash):
             equity = None
             reasons.append("missing_valuation")
@@ -210,7 +225,8 @@ def capture(inputs, observed_at, reset_epoch="initial"):
                          "initial_cash": initial, "equity": equity, "cash": cash if math.isfinite(cash) else None,
                          "status": "unavailable" if reasons else "ok", "reason_codes": reasons,
                          "ledger_rows": ledger, "positions": list(positions.values()),
-                         "fx_evidence": list(evidence.values())})
+                         "fx_evidence": list(evidence.values()),
+                         **({"loan_liability":loan_metadata} if loan_metadata is not None else {})})
     total_reasons = sorted({reason for account in accounts for reason in account["reason_codes"]})
     total_equity = sum(account["equity"] for account in accounts) if all(account["equity"] is not None for account in accounts) else None
     if total_equity is not None and not math.isfinite(total_equity):
@@ -309,7 +325,7 @@ def _valid_snapshot(snapshot, observation):
             amount = row["quantity"] * row["price"]
             if row["quantity"] < 0 or row["price"] < 0 or not math.isfinite(amount):
                 return False
-            expected_flow = amount * (1 if row["action"] == "CASH_IN" else -1 if row["action"] == "CASH_OUT" else 0)
+            expected_flow = 0.0 if row.get("source") == "account_loan" else amount * (1 if row["action"] == "CASH_IN" else -1 if row["action"] == "CASH_OUT" else 0)
             if not _same_number(row["signed_external_flow"], expected_flow):
                 return False
             flow_quote = row.get("flow_fx_evidence")
@@ -351,6 +367,19 @@ def _valid_snapshot(snapshot, observation):
                     return False
                 computed_equity += row["quantity"] * mark["price"] * quote["rate"]
             position_keys.add(row["key"])
+        loan = account.get("loan_liability")
+        if loan is not None:
+            if (not isinstance(loan, dict) or loan.get("model") != "registered-loans-v1"
+                    or loan.get("currency") != account["currency"] or loan.get("as_of") != today.isoformat()
+                    or _number(loan.get("total_due")) is None or loan["total_due"] < 0
+                    or not isinstance(loan.get("loan_ids"), list)
+                    or not all(isinstance(identifier, str) and identifier for identifier in loan["loan_ids"])):
+                return False
+            if account["status"] == "ok" and loan["total_due"]:
+                quote = quotes.get(account["currency"])
+                if not _eligible_fx(quote, today):
+                    return False
+                computed_equity -= loan["total_due"]*quote["rate"]
         if account["status"] == "ok" and not _same_number(account["equity"], computed_equity):
             return False
     if total["status"] == "ok":
@@ -370,6 +399,12 @@ def _account_change(beginning, ending, baseline_at, fx_pool):
         reasons.append("opening_cash_changed")
     if beginning.get("account_type") != ending.get("account_type"):
         reasons.append("scope_changed")
+    before_loans = beginning.get("loan_liability") or {}
+    after_loans = ending.get("loan_liability") or {}
+    if before_loans.get("loan_ids", []) != after_loans.get("loan_ids", []):
+        reasons.append("loan_scope_changed")
+    if before_loans.get("correction_ids", []) != after_loans.get("correction_ids", []):
+        reasons.append("loan_balance_corrected")
     old = {row["id"]: row for row in beginning.get("ledger_rows", [])}
     current = {row["id"]: row for row in ending.get("ledger_rows", [])}
     if any(identifier not in current or current[identifier].get("economic_hash") != row.get("economic_hash") for identifier, row in old.items()):
@@ -393,6 +428,8 @@ def _account_change(beginning, ending, baseline_at, fx_pool):
             key = row.get("key")
             expected[key] = expected.get(key, 0.0) + row["quantity"] * (1 if action == "BUY" else -1)
         if action in {"CASH_IN", "CASH_OUT"}:
+            if row.get("source") == "account_loan":
+                continue
             if row.get("source") == "cash_adjustment":
                 reasons.append("unclassified_cash_adjustment")
                 continue

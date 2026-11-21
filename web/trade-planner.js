@@ -141,6 +141,7 @@
     const unitBase = convert(current.price, currency);
     if (unitBase === null || unitBase <= 0) return blocked("fx_unavailable");
     const accounts = context.accounts.filter((account) => ["INVESTMENT", "BANK"].includes(upper(account.type)));
+    const riskAsOf=accounts.some(account=>Object.hasOwn(account,"loan_summary"))?new Date(ledgerCutoff(now)).toISOString().slice(0,10):context.calculated_at;
     const accountIds = new Set(accounts.map((account) => String(account.id)));
     const snapshotRows = context.items.filter((item) => accountIds.has(String(item.holding?.account_id)));
     const value = (item) => convert(item.holding.market_value, item.holding.currency);
@@ -161,7 +162,16 @@
     const cashValues = accounts.map((account) => convert(cashByAccount.get(String(account.id)), account.currency));
     // Unknown balances cannot be silently removed from a portfolio denominator.
     if (cashValues.some((cash) => cash === null)) return blocked("cash_unverified");
-    const nav = total(rows.map(value)) + total(cashValues);
+    const loanRows=accounts.map(account=>{
+      if(!Object.hasOwn(account,"loan_summary"))return null;
+      const loan=account.loan_summary || {},valid=loan.complete===true && loan.currency===account.currency;
+      const amount=field=>valid && typeof loan[field]==="number" && Number.isFinite(loan[field]) && loan[field]>=0?convert(loan[field],account.currency):null;
+      return {account_id:String(account.id),currency:account.currency,value:amount("total_due"),principal:amount("principal"),
+        accrued_interest:amount("accrued_interest"),annual_interest:amount("annual_interest_estimate"),loan_count:loan.loan_count,complete:valid};
+    }).filter(Boolean);
+    if(loanRows.some(row=>row.value===null))return blocked("risk_inputs_incomplete");
+    const loanByAccount=new Map(loanRows.map(row=>[row.account_id,row]));
+    const nav = total(rows.map(value)) + total(cashValues) - total(loanRows.map(row=>row.value));
     if (!Number.isFinite(nav) || nav <= 0) return blocked("no_cash");
     const symbol = upper(h.symbol);
     const sameSymbol = (item) => upper(item.holding.symbol) === symbol;
@@ -183,9 +193,12 @@
       const cash = cashByAccount.get(String(account.id));
       if (!(cash > 0)) { reject("no_cash"); continue; }
       const cashBase = convert(cash, currency);
-      const accountNav = total(positions.map(value)) + cashBase;
+      const accountNav = total(positions.map(value)) + cashBase - (loanByAccount.get(String(account.id))?.value || 0);
+      if(accountNav<=0){reject("no_cash");continue;}
+      const accountLoans=loanByAccount.has(String(account.id))?[loanByAccount.get(String(account.id))]:undefined;
       const horizon = adapters.horizon(account);
-      const before = adapters.risk(positions, { cash: cashBase, cashCurrency: currency, horizonYears: horizon, asOf:context.calculated_at,
+      const before = adapters.risk(positions, { cash: cashBase, cashCurrency: currency,loanAccounts:accountLoans,
+        cashAccounts:[{account_id:String(account.id),value:cashBase,currency}], horizonYears: horizon, asOf:riskAsOf,
         baseCurrency: base, normalizeField: (item, field) => convert(item.holding[field], item.holding.currency) });
       const beforeLoss = stressLossPercent(before);
       if (beforeLoss === null) { reject("risk_inputs_incomplete"); continue; }
@@ -228,8 +241,9 @@
         // Reserved collateral remains an asset. Financial risk uses ledger cash;
         // the spending limits above separately reserve collateral and fee buffer.
         const projectedCashBase = cashBase + (action === "SHORT" ? costBase : -costBase) - costBase * POLICY.feeBuffer;
-        after = adapters.risk(projected, { cash: projectedCashBase,
-          cashCurrency: currency, horizonYears: horizon, baseCurrency: base, asOf:context.calculated_at,
+        after = adapters.risk(projected, { cash: projectedCashBase,loanAccounts:accountLoans,
+          cashAccounts:[{account_id:String(account.id),value:projectedCashBase,currency}],
+          cashCurrency: currency, horizonYears: horizon, baseCurrency: base, asOf:riskAsOf,
           normalizeField: (item, field) => convert(item.holding[field], item.holding.currency) });
         afterLoss = stressLossPercent(after);
         if (afterLoss !== null && afterLoss <= Math.min(POLICY.maxRisk, beforeLoss + riskIncreaseLimit)) break;

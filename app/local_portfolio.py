@@ -76,6 +76,7 @@ COMPANY_OUTLOOK_MIN_EVALUATED_PREDICTIONS = 30
 TRANSACTION_ACTIONS = ["ADD", "REMOVE", "BUY", "SELL", "SHORT", "DIVIDEND", "INTEREST", "FEE"]
 CASH_LEDGER_ACTIONS = {"BUY", "SELL", "SHORT", "DIVIDEND", "INTEREST", "FEE", "CASH_IN", "CASH_OUT"}
 CASH_ADJUSTMENT_SOURCE = "cash_adjustment"
+LOAN_TRANSACTION_SOURCE = "account_loan"
 
 
 class CashBalanceError(ValueError):
@@ -255,12 +256,18 @@ EXPORT_TABLES = {
 }
 
 
+EXPORT_TABLES["account_loans"] = ["id", "account_id", "currency", "data", "revision", "archived", "created_at", "updated_at"]
+EXPORT_TABLES["account_loan_events"] = ["id", "loan_id", "event_date", "kind", "data", "created_at"]
+
 class LocalPortfolioStore:
     def __init__(self, path: Path | None = None):
         self.path = path or data_dir() / "local-portfolio.sqlite3"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._sync_lock = RLock()
         self._init_db()
+        from .account_loans import initialize_schema
+        with self._connect() as conn:
+            initialize_schema(conn)
         self.normalize_source_data()
 
     def _connect(self):
@@ -920,6 +927,8 @@ class LocalPortfolioStore:
         validate_portfolio_ownership(prepared["accounts"], prepared["funds"], sync_fund_persons=True)
         with self._sync_lock:
             with self._connect() as conn:
+                conn.execute("delete from account_loan_events")
+                conn.execute("delete from account_loans")
                 conn.execute("delete from equity_transitions")
                 conn.execute("delete from fund_amount_history")
                 conn.execute("delete from account_snapshots")
@@ -937,7 +946,7 @@ class LocalPortfolioStore:
                 conn.execute("delete from family_members")
                 conn.execute("delete from brokers")
                 conn.execute("delete from app_preferences")
-                for table in ["app_preferences", "brokers", "family_members", "accounts", "issuers", "manual_securities", "bond_maturity_dates", "security_industry_overrides", "security_exposure_profiles", "transactions", "equity_transitions", "price_history", "funds", "fund_amount_history", "account_snapshots", "events", "company_report_predictions"]:
+                for table in ["app_preferences", "brokers", "family_members", "accounts", "issuers", "manual_securities", "bond_maturity_dates", "security_industry_overrides", "security_exposure_profiles", "transactions", "equity_transitions", "price_history", "funds", "fund_amount_history", "account_snapshots", "events", "company_report_predictions", "account_loans", "account_loan_events"]:
                     columns = EXPORT_TABLES[table]
                     placeholders = ", ".join([":" + column for column in columns])
                     conn.executemany(
@@ -1285,11 +1294,14 @@ class LocalPortfolioStore:
             for row in rows:
                 account = self._account_out(row)
                 account.update(self._account_deletion_state(conn, row["id"]))
+                from .account_loans import summary
+                account["loan_summary"] = summary(conn, row["id"], row["currency"])
                 accounts.append(account)
         return accounts
 
     def _account_deletion_state(self, conn: sqlite3.Connection, account_db_id: str) -> dict[str, Any]:
         counts = {
+            "loans": conn.execute("select count(*) from account_loans where account_id = ?", (account_db_id,)).fetchone()[0],
             "transactions": conn.execute("select count(*) from transactions where account_db_id = ?", (account_db_id,)).fetchone()[0],
             "funds": conn.execute("select count(*) from funds where account_id = ?", (account_db_id,)).fetchone()[0],
             "account_snapshots": conn.execute("select count(*) from account_snapshots where account_db_id = ?", (account_db_id,)).fetchone()[0],
@@ -1510,6 +1522,9 @@ class LocalPortfolioStore:
                 (account_id, CASH_ADJUSTMENT_SOURCE),
             ).fetchone():
                 raise ValueError("Accounts with cash updates cannot change currency. Create a separate account in the new currency.")
+            if existing and conn.execute("select 1 from account_loans where account_id=? limit 1", (account_id,)).fetchone():
+                if existing["currency"] != record["currency"] or record["type"] == "ESOP":
+                    raise ValueError("Accounts with loan history cannot change currency or become ESOP accounts")
             conn.execute(
                 """
                 insert into accounts
@@ -2548,7 +2563,7 @@ class LocalPortfolioStore:
         metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         account = account or self._account(payload.get("account_db_id"))
-        if str(payload.get("action") or "").upper() in {"CASH_IN", "CASH_OUT"} or payload.get("source") == CASH_ADJUSTMENT_SOURCE:
+        if str(payload.get("action") or "").upper() in {"CASH_IN", "CASH_OUT"} or payload.get("source") in {CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE}:
             raise ValueError("Use Update cash on the account to change its current cash balance")
         action = _choice(payload.get("action"), TRANSACTION_ACTIONS, "BUY")
         symbol = _clean_security_symbol(payload.get("symbol"))
@@ -2760,7 +2775,9 @@ class LocalPortfolioStore:
             existing = conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone()
         if not existing:
             raise ValueError("Security transaction not found")
-        if existing["source"] == CASH_ADJUSTMENT_SOURCE or existing["action"] in {"CASH_IN", "CASH_OUT"}:
+        if existing["source"] == LOAN_TRANSACTION_SOURCE:
+            raise ValueError("Loan-generated transactions are read-only. Use Loans to correct the recorded balance.")
+        if existing["source"] in {CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE} or existing["action"] in {"CASH_IN", "CASH_OUT"}:
             raise ValueError("Cash updates are read-only. Use Update cash on the account to correct the current balance.")
         if str(existing["transition_id"] or "").strip():
             raise ValueError("Lifecycle-generated transactions are read-only")
@@ -2787,7 +2804,9 @@ class LocalPortfolioStore:
     def delete_transaction(self, transaction_id: str) -> bool:
         with self._connect() as conn:
             row = conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone()
-            if row and (row["source"] == CASH_ADJUSTMENT_SOURCE or row["action"] in {"CASH_IN", "CASH_OUT"}):
+            if row and row["source"] == LOAN_TRANSACTION_SOURCE:
+                raise ValueError("Loan-generated transactions are read-only. Use Loans to correct the recorded balance.")
+            if row and (row["source"] in {CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE} or row["action"] in {"CASH_IN", "CASH_OUT"}):
                 raise ValueError("Cash updates are read-only. Use Update cash on the account to correct the current balance.")
             if row and str(row["transition_id"] or "").strip():
                 raise ValueError("Lifecycle-generated transactions are read-only")
@@ -3781,7 +3800,7 @@ class LocalPortfolioStore:
             transactions = [tx for tx in transactions if not _is_external_import_source(tx["source"])]
         positions: dict[tuple[str, str, str], dict[str, Any]] = {}
         for tx in sorted(transactions, key=lambda item: item["trade_date"]):
-            if tx["action"] in {"CASH_IN", "CASH_OUT"}:
+            if tx["action"] in {"CASH_IN", "CASH_OUT"} or tx.get("source") == LOAN_TRANSACTION_SOURCE:
                 continue
             key = (tx["account_db_id"], tx["symbol"], tx["stock_market"])
             position = positions.setdefault(
@@ -3927,6 +3946,22 @@ class LocalPortfolioStore:
         for fund in funds:
             if fund.get("account_id") in account_details:
                 account_details[fund["account_id"]]["funds"].append(fund)
+        loan_liability = loan_interest_cost = 0.0
+        for account in account_rows:
+            loan = account["loan_summary"]
+            detail = account_details[account["id"]]
+            detail["loan_summary"] = loan
+            detail["loan_liability"] = loan["total_due"]
+            detail["value"] -= loan["total_due"]
+            detail["profit"] -= loan["interest_cost"]
+            bucket = by_account[_account_label(account) or account["id"]]
+            bucket["value"] -= loan["total_due"]
+            bucket["profit"] -= loan["interest_cost"]
+            bucket["loan_liability"] = loan["total_due"]
+            by_type[account["type"] or "Unknown"] -= loan["total_due"]
+            by_location[account["location"] or "Unknown"] -= loan["total_due"]
+            loan_liability += loan["total_due"]
+            loan_interest_cost += loan["interest_cost"]
         for detail in account_details.values():
             detail["holdings"].sort(key=lambda item: (-abs(float(item["market_value"] or 0)), item["symbol"]))
         cash = sum(cash_by_account.values())
@@ -3944,8 +3979,9 @@ class LocalPortfolioStore:
             "holdings": len(filtered),
             "cash": cash,
             "securities_value": securities_value,
-            "value": cash + securities_value,
-            "profit": sum(item.holding.unrealized_profit + item.holding.realized_profit for item in filtered),
+            "value": cash + securities_value - loan_liability,
+            "loan_liability": loan_liability,
+            "profit": sum(item.holding.unrealized_profit + item.holding.realized_profit for item in filtered) - loan_interest_cost,
             "by_type": by_type,
             "by_location": by_location,
             "by_account": by_account,
@@ -4047,7 +4083,7 @@ class LocalPortfolioStore:
                 if cash_item and abs(float(account.get("initial_cash") or 0) - _number(cash_item.get("cash"), 0)) > 1e-9:
                     with self._connect() as conn:
                         conn.execute("begin immediate")
-                        if conn.execute("select 1 from transactions where account_db_id = ? and source = ? limit 1", (account["id"], CASH_ADJUSTMENT_SOURCE)).fetchone():
+                        if conn.execute("select 1 from transactions where account_db_id = ? and source in (?,?) limit 1", (account["id"], CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE)).fetchone():
                             preserved_local_cash.append({"account_id": account["id"], "reason": "local_cash_adjustment_preserved"})
                         else:
                             conn.execute("update accounts set initial_cash = ? where id = ?", (_number(cash_item.get("cash"), 0), account["id"]))
@@ -4414,10 +4450,15 @@ class LocalPortfolioStore:
                     (account["id"], from_date.isoformat(), to_date.isoformat()),
                 ).fetchall()
             ]
+            loan_dates = [date.fromisoformat(row[0]) for row in conn.execute(
+                """select distinct e.event_date from account_loan_events e
+                   join account_loans l on l.id=e.loan_id
+                   where l.account_id=? and e.event_date between ? and ?""",
+                (account["id"],from_date.isoformat(),to_date.isoformat())).fetchall()]
         quote_dates = [quote[0] for key, ranges in (valuation_ranges or {}).items()
                        if key[0] == account["id"] and (quote := valuation_quote(ranges))
                        and from_date <= quote[0] <= to_date]
-        dates = sorted({from_date, to_date, *(extra_dates or []), *price_dates, *quote_dates, *[date.fromisoformat(tx["trade_date"]) for tx in transactions if from_date <= date.fromisoformat(tx["trade_date"]) <= to_date]})
+        dates = sorted({from_date, to_date, *(extra_dates or []), *price_dates, *quote_dates, *loan_dates, *[date.fromisoformat(tx["trade_date"]) for tx in transactions if from_date <= date.fromisoformat(tx["trade_date"]) <= to_date]})
         currency = str(account.get("currency") or "").strip().upper()
         # A mixed-currency cash movement remains relevant even after a position
         # closes. Do not relabel sums of different units as native history.
@@ -4433,7 +4474,7 @@ class LocalPortfolioStore:
                 if date.fromisoformat(tx["trade_date"]) > day:
                     continue
                 cash += _cash_delta(tx)
-                if tx["action"] in {"CASH_IN", "CASH_OUT"}:
+                if tx["action"] in {"CASH_IN", "CASH_OUT"} or tx.get("source") == LOAN_TRANSACTION_SOURCE:
                     continue
                 key = (tx["symbol"], tx["stock_market"])
                 position = positions.setdefault(
@@ -4477,13 +4518,23 @@ class LocalPortfolioStore:
                 else:
                     average = abs(position["cost_basis"] / position["quantity"]) if position["quantity"] else 0
                     unrealized += abs(position["quantity"]) * (average - latest)
-            profit = realized + unrealized
+            from .account_loans import summary as loan_summary
+            if connection is not None:
+                loan = loan_summary(connection, account["id"], currency, day)
+            else:
+                with self._connect() as loan_conn:
+                    loan = loan_summary(loan_conn, account["id"], currency, day)
+            value -= loan["total_due"]
+            profit = realized + unrealized - loan["interest_cost"]
             native_available = bool(currency) and (first_foreign_date is None or day.isoformat() < first_foreign_date)
             points.append(
                 {
                     "date": day.isoformat(),
                     "value": value,
                     "cash": cash,
+                    "loan_principal": loan["principal"],
+                    "loan_accrued_interest": loan["accrued_interest"],
+                    "loan_liability": loan["total_due"],
                     "profit": profit,
                     "profit_percent": _ratio_percent(profit, abs(basis)) or 0,
                     "native_currency": currency,

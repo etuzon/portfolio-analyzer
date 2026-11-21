@@ -183,8 +183,14 @@ def test_v4_partial_never_becomes_numeric_and_nested_nonfinite_rejected():
 
 
 @pytest.mark.parametrize("instant,expected_day", [
-    ("2026-11-14T22:10:00+00:00", "2026-11-14"),
+    # Live assessments share the Jerusalem ledger/loan calendar, including
+    # both sides of midnight at the winter and summer UTC offsets.
+    ("2026-11-14T21:59:59+00:00", "2026-11-14"),
+    ("2026-11-14T22:00:00+00:00", "2026-11-15"),
+    ("2026-11-14T22:10:00+00:00", "2026-11-15"),
     ("2026-11-15T01:10:00+00:00", "2026-11-15"),
+    ("2026-07-01T20:59:59+00:00", "2026-07-01"),
+    ("2026-07-01T21:00:00+00:00", "2026-07-02"),
 ])
 def test_portfolio_retries_changed_risk_inputs_before_publishing(monkeypatch, instant, expected_day):
     from app import main

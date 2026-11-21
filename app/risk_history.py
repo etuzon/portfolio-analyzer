@@ -170,6 +170,16 @@ def canonical_inputs(items: list, accounts: list, transactions: list, fx: dict, 
         if cash:
             account_ids.add(str(account["id"]))
         require_fx(account.get("currency"), cash)
+        loans = account.get("loan_summary")
+        if loans is not None:
+            if (not isinstance(loans, dict) or loans.get("complete") is not True
+                    or loans.get("currency") != account.get("currency")
+                    or _number(loans.get("total_due")) is None or loans["total_due"] < 0):
+                raise RiskHistoryError("risk_context_incomplete_values", 409)
+            require_fx(account.get("currency"), loans["total_due"])
+            if loans["total_due"]:
+                account_ids.add(str(account["id"]))
+
     return {"model": MODEL, "base_currency": base_currency, "items": rows, "accounts": non_esop,
             "transactions": txs, "fx": deepcopy(fx), "account_ids": sorted(account_ids)}
 
@@ -283,6 +293,10 @@ def _stress_risk(value: Any, model: str = MODEL) -> dict:
         if any(value.get(key) != expected for key, expected in SCORE_METADATA.items()):
             raise RiskHistoryError("risk_history_invalid_metadata")
         result.update(SCORE_METADATA)
+    if "liability_model" in value:
+        if value["liability_model"] != "registered-loans-v1":
+            raise RiskHistoryError("risk_history_invalid_metadata")
+        result["liability_model"] = value["liability_model"]
     for field in ("estimated_score", "loss_pct", "stress_loss", "net_equity", "cash_debt", "cash_pct", "unlevered_score"):
         if field not in value or value[field] is None:
             continue
@@ -321,6 +335,11 @@ def _stress_risk(value: Any, model: str = MODEL) -> dict:
         else:
             raise RiskHistoryError("risk_history_invalid_metadata")
         result.update({field: deepcopy(value[field]) for field in provisional_fields})
+    for key in ("recorded_loans", "total_debt"):
+        if key in result["funding"] and result["funding"][key] is not None:
+            number = _number(result["funding"][key])
+            if number is None or number < 0:
+                raise RiskHistoryError("risk_history_invalid_metadata")
     coverage = result["coverage"]
     if "covered_value_percent" in coverage:
         percent = coverage["covered_value_percent"]
@@ -332,7 +351,7 @@ def _stress_risk(value: Any, model: str = MODEL) -> dict:
     # Known insolvency is a separate boundary result. Missing instrument-model
     # facts remain visible and do not invalidate known exposure/debt and equity.
     known_equity = _number(value.get("net_equity"))
-    exposure_numbers = [result["funding"].get("gross_short"), result["funding"].get("cash_debt"),
+    exposure_numbers = [result["funding"].get("gross_short"), result["funding"].get("cash_debt"), result["funding"].get("recorded_loans"),
                         value.get("cash_debt"), coverage.get("known_gross_value")]
     insolvency_boundary = (score == 100 and known_equity is not None and known_equity <= 0
         and value.get("worst_scenario") == "nonpositive_equity"
@@ -383,7 +402,7 @@ def _stress_risk(value: Any, model: str = MODEL) -> dict:
                 check(item, key)
         elif type(data) is float and not math.isfinite(data):
             raise RiskHistoryError("risk_history_invalid_metadata")
-        elif type(data) is bool and key in {"pnl", "loss", "stress_loss", "cash_debt", "positive_cash", "gross_short", "covered_value_percent"}:
+        elif type(data) is bool and key in {"pnl", "loss", "stress_loss", "cash_debt", "positive_cash", "gross_short", "recorded_loans", "total_debt", "covered_value_percent"}:
             raise RiskHistoryError("risk_history_invalid_metadata")
     check(result)
     try:

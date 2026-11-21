@@ -48,8 +48,8 @@ MONEY_FUNCTIONS = functions('reportAmount', 'reportSum', 'reportMoney', 'reportA
 def test_report_converts_each_position_before_aggregation_and_requires_fx():
     run(BASE + MONEY_FUNCTIONS + """
 const account={cash:100,currency:'EUR',holdings:[{market_value:200,profit:10,currency:'USD'}]};
-assert.deepEqual(reportAccountAmounts(account), {cash:400,securities:600,profit:30,value:1000});
-assert.deepEqual(reportAccountAmounts(account,'EUR'), {cash:100,securities:150,profit:7.5,value:250});
+assert.deepEqual(reportAccountAmounts(account), {cash:400,securities:600,profit:30,loans:0,value:1000});
+assert.deepEqual(reportAccountAmounts(account,'EUR'), {cash:100,securities:150,profit:7.5,loans:0,value:250});
 assert.equal(reportAmount(10,'ILS','USD'),10/3);
 assert.equal(reportAmount(10,'GBP'),null);
 assert.equal(reportAmount(0,'GBP'),0);
@@ -227,4 +227,23 @@ const renderHistorySnapshots=()=>{};
  assert.equal(Number($('reportsDetails').innerHTML),chartValue);
  assert.equal(chartValue,state.historySnapshots[0].value);
 })().catch(error=>{console.error(error);process.exitCode=1;});
+""")
+
+
+def test_report_subtracts_separate_loan_liability_and_keeps_holding_profit():
+    run(BASE + MONEY_FUNCTIONS + functions('renderReportSummary','renderReportScopeSummary') + r"""
+const account={id:'loan',label:'Account',cash:100,currency:'EUR',type:'Bank',location:'France',
+ holdings:[{symbol:'ABC',market_value:200,profit:10,currency:'USD'}],
+ loan_summary:{complete:true,currency:'EUR',principal:49,accrued_interest:1,total_due:50}};
+assert.deepEqual(reportAccountAmounts(account),{cash:400,securities:600,profit:30,loans:200,value:800});
+assert.deepEqual(reportAccountAmounts(account,'EUR'),{cash:100,securities:150,profit:7.5,loans:50,value:200});
+renderReportSummary({accounts:1,holdings:1,account_details:[account]});
+assert.match($('reportsSummary').innerHTML,/Net equity/);
+assert.match($('reportsSummary').innerHTML,/ILS:800/);
+assert.match($('reportsSummary').innerHTML,/Recorded loans/);
+assert.match($('reportsDetails').innerHTML,/EUR:200/);
+account.loan_summary.complete=false;
+assert.equal(reportAccountAmounts(account).value,null);
+renderReportSummary({accounts:1,holdings:1,account_details:[account]});
+assert.match($('reportsSummary').innerHTML,/Not available/);
 """)

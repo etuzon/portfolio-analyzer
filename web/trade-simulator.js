@@ -58,10 +58,17 @@
     const planner = typeof module === "object" && module.exports ? require("./trade-planner.js") : globalThis.PortfolioTradePlanner;
     const now = Date.parse(context.calculated_at), base = upper(context.base_currency);
     const ledgerCutoff = planner.ledgerCutoff(now);
+    const riskAsOf=(context.accounts || []).some(account=>Object.hasOwn(account,"loan_summary"))?new Date(ledgerCutoff).toISOString().slice(0,10):context.calculated_at;
     const convert = planner.converter(context.fx_quotes, base);
     const financialOptions = { funding:context.financial_funding || {}, fxHistory:context.financial_fx_history || context.fx_history || {}, sourceIssues:context.source_issues || [],
       selection:Object.hasOwn(context,"financial_selection") ? context.financial_selection : adapters.selection,
       sourceRevision:context.financial_revision || context.risk_revision || context.signature, convertAmount:(value,currency)=>convert(value,currency) };
+    const loanRows=accounts=>(accounts || []).filter(account=>Object.hasOwn(account,"loan_summary")).map(account=>{
+      const loan=account.loan_summary || {},valid=loan.complete===true && loan.currency===account.currency;
+      const amount=field=>valid && typeof loan[field]==="number" && Number.isFinite(loan[field]) && loan[field]>=0?convert(loan[field],account.currency):null;
+      return {account_id:String(account.id),currency:account.currency,value:amount("total_due"),principal:amount("principal"),
+        accrued_interest:amount("accrued_interest"),annual_interest:amount("annual_interest_estimate"),loan_count:loan.loan_count,complete:valid};
+    });
     const errors = [], warnings = [], executed = [];
     const fail = (rowId, reason) => errors.push({ rowId, reason });
     const invalid = () => ({ status: "invalid", errors, warnings, accounts: [], total: null, trades: [] });
@@ -225,13 +232,18 @@
       let reason = book.issue || (missingValuation ? "valuation_unavailable" : null) || (book.cash === null ? "cash_unverified" : null);
       if (localValues.some((v) => v === null) || baseValues.some((v) => v === null) || (book.cash !== null && cashBase === null)) reason ||= "fx_unavailable";
       const valued = !book.issue && !missingValuation && localValues.every((v) => v !== null);
-      const netValue = valued && book.cash !== null ? sum(localValues) + book.cash : null;
+      const summary=book.account.loan_summary;
+      const loanValue=!Object.hasOwn(book.account,"loan_summary")?0:summary?.complete===true && summary.currency===currency
+        && typeof summary.total_due==="number" && Number.isFinite(summary.total_due) && summary.total_due>=0?summary.total_due:null;
+      if(loanValue===null)reason ||= "loan_balance_unavailable";
+      const netValue = valued && book.cash !== null && loanValue!==null ? sum(localValues) + book.cash - loanValue : null;
       const grossExposure = valued ? sum(localValues.map(Math.abs)) : null;
       const shortExposure = valued ? Math.max(0, -sum(localValues.filter((v) => v < 0))) : null;
       const hasLiability = positions.some((p) => p.holding.quantity < 0 || adapters.derivative(p));
       const risk = !reason ? adapters.risk(positions, { ...financialOptions,cash: cashBase, cashCurrency: currency,
-        horizonYears: adapters.horizon(book.account), baseCurrency: base, asOf:context.calculated_at,
+        horizonYears: adapters.horizon(book.account), baseCurrency: base, asOf:riskAsOf,
         cashAccounts:[{account_id:String(book.account.id),value:cashBase,currency}],
+        ...(Object.hasOwn(book.account,"loan_summary")?{loanAccounts:loanRows([book.account])}:{loanAccounts:undefined}),
         normalizeField: (item, field) => convert(item.holding[field], item.holding.currency) }) : null;
       const availableCash = book.cash !== null && !hasLiability ? book.cash : null;
       const economicValues = positions.map(p=>convert(p._terms ? Math.abs(p.holding.quantity * p._terms.multiplier *
@@ -273,7 +285,8 @@
         const combinedRisk = adapters.risk(rows.flatMap((r) => r._positions), { ...financialOptions,cash, baseCurrency: base,
           cashDebt: sum(rows.map((r) => Math.max(0, -r._cashBase))),
           cashAccounts:accounts.map(a=>({account_id:String(a.account.id),value:a[phase]._cashBase,currency:a.account.currency})),
-          asOf:context.calculated_at,
+          loanAccounts:accounts.some(a=>Object.hasOwn(a.account,"loan_summary"))?loanRows(accounts.map(a=>a.account)):undefined,
+          asOf:riskAsOf,
           horizonYears: horizons.length ? Math.min(...horizons) : null,
           normalizeField: (item, name) => convert(item.holding[name], item.holding.currency) });
         risk = combinedRisk;

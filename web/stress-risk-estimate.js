@@ -283,8 +283,13 @@
     }
     const cash = context.cashAccounts.filter(account => finite(account.value) && (account.value === 0 || upper(account.currency)));
     if (cash.length !== context.cashAccounts.length || context.cashBreakdownUnknown) wholeScope = false;
+    const loans=context.loanAccounts || [];
+    const loansKnown=context.loansKnown!==false;
+    const loanCash=loans.filter(row=>row.complete===true && finite(row.value) && row.value>=0).map(row=>({...row,value:-row.value}));
+    const scenarioCash=[...cash,...loanCash];
+    if(!loansKnown)wholeScope=false;
     const exposedCurrencies = new Set([...rows.flatMap(row => Object.keys(row.fx).filter(currency => row.fx[currency] > 0)),
-      ...cash.filter(account => account.value !== 0).map(account => upper(account.currency))]);
+      ...scenarioCash.filter(account => account.value !== 0).map(account => upper(account.currency))]);
     for (let index = rows.length - 1; index >= 0; index--) {
       const row = rows[index];
       if (row.directSovereign && row.countryRecovery && row.countryCurrency !== base && exposedCurrencies.has(row.countryCurrency)) {
@@ -292,11 +297,11 @@
         addAssumption("recovery_model_required", row.item, {}, row.root);
       }
     }
-    const netEquity = securities + sum(cash.map(account => account.value));
+    const netEquity = securities + sum(scenarioCash.map(account => account.value));
     const positiveCash = sum(cash.map(account => Math.max(0, account.value)));
     const knownGross = sum(rows.map(row => Math.abs(row.value))) + positiveCash;
     if (![netEquity, knownGross, gross].every(finite)) wholeScope = false;
-    const foreign = [...new Set([...rows.flatMap(row => Object.keys(row.fx)), ...cash.map(account => upper(account.currency))].filter(currency => currency && currency !== base))];
+    const foreign = [...new Set([...rows.flatMap(row => Object.keys(row.fx)), ...scenarioCash.map(account => upper(account.currency))].filter(currency => currency && currency !== base))];
     const paths = [{name:"fixed", fx:{}}];
     for (const sign of [-1, 1]) {
       paths.push({name:sign < 0 ? "all_foreign_down" : "all_foreign_up", fx:Object.fromEntries(foreign.map(currency => [currency, .15 * sign]))});
@@ -309,7 +314,7 @@
         const currencyReturn = sum(Object.entries(row.fx).map(([currency, weight]) => weight * (fx[currency] || 0)));
         return row.value * ((1 + localReturn) * (1 + currencyReturn) - 1);
       }))
-        + sum(cash.map(account => account.value * (fx[upper(account.currency)] || 0)));
+        + sum(scenarioCash.map(account => account.value * (fx[upper(account.currency)] || 0)));
       if (!finite(pnl)) { wholeScope = false; return; }
       scenarios.push({name, pnl, loss:Math.max(0, -pnl)});
     };
@@ -340,19 +345,19 @@
       }, country.currency && country.currency !== base ? {[country.currency]:shock.fx} : {});
     }
     const worst = scenarios.reduce((old, current) => old.loss >= current.loss ? old : current, {name:"none", loss:0});
-    const debt = sum(cash.map(account => Math.max(0, -account.value)));
+    const debt = sum(scenarioCash.map(account => Math.max(0, -account.value)));
     const nonpositive = netEquity <= 0 && (knownGross > 0 || debt > 0);
     const percentageKnown = netEquity <= 0 || finite(worst.loss / netEquity * 100);
     if (!percentageKnown) wholeScope = false;
-    const point = !base || day(asOf) === null || !finite(netEquity) || !percentageKnown ? null : netEquity > 0 ? score(worst.loss / netEquity) : nonpositive ? 100 : knownGross === 0 && wholeScope ? 0 : null;
+    const point = !loansKnown || !base || day(asOf) === null || !finite(netEquity) || !percentageKnown ? null : netEquity > 0 ? score(worst.loss / netEquity) : nonpositive ? 100 : knownGross === 0 && wholeScope ? 0 : null;
     const lossPercent = point === null || nonpositive ? null : netEquity > 0 ? worst.loss / netEquity * 100 : 0;
     const proxyGross = sum([...proxyRoots].map(item => Math.abs(values.get(item) || 0)));
     return {
       provisional_model:MODEL, provisional_basis:"asset_aware_scenarios", provisional_score:point,
-      provisional_loss:nonpositive ? null : worst.loss,
+      provisional_loss:!loansKnown || nonpositive ? null : worst.loss,
       provisional_loss_pct:wholeScope ? lossPercent : null,
       provisional_known_loss_pct:wholeScope ? null : lossPercent,
-      provisional_net_equity:finite(netEquity) && (knownGross || cash.some(account => account.value !== 0) || wholeScope) ? netEquity : null,
+      provisional_net_equity:loansKnown && finite(netEquity) && (knownGross || scenarioCash.some(account => account.value !== 0) || wholeScope) ? netEquity : null,
       provisional_proxy_gross:finite(proxyGross) ? proxyGross : null,
       provisional_assumptions:assumptions, provisional_scope:wholeScope ? "portfolio" : "known_values",
       ...(!wholeScope ? {provisional_range:{min:0, max:100}} : {}),

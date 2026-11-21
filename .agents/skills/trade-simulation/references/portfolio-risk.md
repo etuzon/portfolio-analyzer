@@ -32,7 +32,7 @@ with the scenario; current settings or other accounts' cash must not rewrite it.
 Actual option/futures terms and account-bound collateral determine supported
 derivative projections, independently of the legacy v4 unsupported-payoff state.
 
-For positive net equity `E = signed securities + signed account cash`, calculate
+For positive net equity `E = signed securities + signed account cash - registered loans`, calculate
 each common scenario's signed base-currency P&L. Let
 `L = max(0, max_s(-pooled_P&L_s))`, then `loss_pct = 100 * L / E` and
 `score = round(min(100, loss_pct))`. The factor 100 converts a fraction to percent;
@@ -72,6 +72,27 @@ insolvency or zero risk. Positive cash dilutes market exposure; borrowing reduce
 equity and remains separately summed by account even when consolidated cash is
 positive. There is no ten-component sum, excess/insufficient cash penalty,
 horizon penalty, borrowing-point multiplier or 75/25 account blend in v4.
+
+## Registered loan scope (21/11/2026)
+
+Optional `loanAccounts` summaries contain reporting-currency liability `value`
+(principal plus unpaid accrued interest), with original currency retained for
+FX. An authoritative empty loan ledger is zero; missing values/FX stay unknown.
+Contexts supplying this array carry `liability_model=registered-loans-v1`.
+Legacy frozen contexts without it retain their original recorded scope.
+
+Registered loans reduce equity independently of signed negative cash. Scenarios
+apply opposite-sign native-currency FX to fixed current loan balances; no future
+interest, amortization or broker permission is inferred. Gross asset exposure
+and score units/thresholds are unchanged. New cash50/debt50 leaves equity and
+same-currency market loss unchanged. For diversified native stocks100 and debt50,
+E50 and unchanged loss40 gives loss80%, score80. Cash150 minus foreign debt50
+gives E100; foreign-currency appreciation15% costs7.5, score8. Current accrued
+interest is already a liability; paying it reduces both cash and liability,
+without expensing it twice. Loan corrections are data revisions, not returns.
+Frozen numerical observations remain immutable. See the detailed
+[booking contract](../../../../docs/account-loans.md) and
+[dimensional model extension](../../../../docs/financial-risk-assessment-v1.md).
 
 ## Scenario and instrument contract
 

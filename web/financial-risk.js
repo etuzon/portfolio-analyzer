@@ -152,6 +152,15 @@
     const sourceUnknown=Array.isArray(options.sourceIssues) && options.sourceIssues.length>0;
     const normalize=options.normalizeField || ((item,name)=>item.holding?.[name]),gaps=[],securities=[],leaves=[],valuationStates=new Map(),collateralAssets=[];
     const cash=Array.isArray(options.cashAccounts)?options.cashAccounts:[{account_id:"",currency:options.cashCurrency || base,value:options.cash ?? 0}];
+    // Independent registered liabilities are not a second copy of negative cash.
+    // All supplied amounts are reporting-currency values; currency tags retain
+    // the obligation's native denomination for joint FX shocks/history.
+    const loanAccounts=Array.isArray(options.loanAccounts)?options.loanAccounts:[];
+    const loansKnown=loanAccounts.every(row=>row.complete===true && finite(row.value) && row.value>=0
+      && (row.value===0 || /^[A-Z]{3}$/.test(row.currency || "")));
+    const recordedLoans=loansKnown?sum(loanAccounts.map(row=>row.value)):null;
+    const loanCash=loanAccounts.filter(row=>row.complete===true && finite(row.value) && row.value>=0)
+      .map(row=>({...row,value:-row.value}));
     const gap=(code,item)=>{const row={code,security_key:item?.financial_risk?.security_key || item?.stress_risk?.security_key || "",symbol:item?.holding?.symbol || ""};if(!gaps.some(g=>g.code===row.code && g.security_key===row.security_key && g.symbol===row.symbol))gaps.push(row);};
     const kinds=instrumentKind;
     function economicFx(item,kind,contract) {
@@ -289,7 +298,8 @@
       addLeaf(item,value,item);
     }
     if (cash.some(row=>!finite(row.value) || !row.currency && row.value!==0)) {equityKnown=false;gap("cash",null);}
-    const netEquity=equityKnown?sum(securities.map(s=>s.market_value))+sum(cash.map(c=>c.value)):null;
+    if(!loansKnown)gap("loan_balance",null);
+    const netEquity=equityKnown && loansKnown?sum(securities.map(s=>s.market_value))+sum(cash.map(c=>c.value))-recordedLoans:null;
     const gross=!sourceUnknown && securities.every(s=>s.market_value!==null && (!s.requires_notional || finite(s.notional)))?sum(securities.map(s=>Math.abs(s.notional ?? s.market_value))):null;
     const buckets={issuers:new Map(),sectors:new Map(),countries:new Map(),currencies:new Map()};
     const currencySources=[],currencyUnmapped=[];
@@ -325,6 +335,10 @@
     for(const c of collateralAssets) {
       buckets.currencies.set(c.currency,(buckets.currencies.get(c.currency)||0)+c.value);
       currencySources.push({currency:c.currency,kind:"collateral",...sourceIdentity(c.item),value:c.value});
+    }
+    for(const c of loanCash) if(c.value!==0) {
+      buckets.currencies.set(c.currency,(buckets.currencies.get(c.currency)||0)+c.value);
+      currencySources.push({currency:c.currency,kind:"loan",symbol:"",account_id:String(c.account_id || ""),security_key:"",value:c.value});
     }
     const exposures=Object.fromEntries(Object.entries(buckets).map(([name,rows])=>[name,[...rows].map(([key,value])=>({key,value,weight_pct:denominator>0?Math.abs(value)/denominator*100:null})).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value))]));
     exposures.unresolved_value=gross===null?null:unresolved;
@@ -365,7 +379,7 @@
     exposures.currency_values_source_unknown=sourceUnknown;
     exposures.currency_values_include_external_collateral=exposures.external_collateral>0;
     const scenarios=[];
-    const currencies=[...new Set([...leaves.flatMap(r=>r.fx?Object.keys(r.fx):[r.item.holding?.currency]),...cash.map(c=>c.currency)].filter(c=>c && c!==base))];
+    const currencies=[...new Set([...leaves.flatMap(r=>r.fx?Object.keys(r.fx):[r.item.holding?.currency]),...cash.map(c=>c.currency),...loanCash.map(c=>c.currency)].filter(c=>c && c!==base))];
     const paths=[{name:"fixed",fx:{}}];
     for(const direction of [-1,1]) paths.push({name:direction<0?"fx_down":"fx_up",fx:Object.fromEntries(currencies.map(c=>[c,direction*.15]))});
     const shocks=[{name:"market_down",move:-.4},{name:"market_up",move:.4}];
@@ -441,8 +455,8 @@
     shocks.push({name:"volatility_up",move:0,vol:.1},{name:"volatility_down",move:0,vol:-.1});
     for(const shock of shocks) for(const path of paths) {
       const contributions=leaves.map(row=>({security_key:row.parent.financial_risk?.security_key || row.parent.stress_risk?.security_key || "",account_id:String(row.parent.holding?.account_id || ""),kind:row.kind,pnl:leafPnl(row,shock,path.fx)}));
-      const complete=!sourceUnknown && contributions.every(c=>finite(c.pnl)) && cash.every(c=>finite(c.value));
-      const pnl=complete?sum(contributions.map(c=>c.pnl))+sum(cash.map(c=>c.value*(path.fx[c.currency] || 0))):null;
+      const complete=!sourceUnknown && loansKnown && contributions.every(c=>finite(c.pnl)) && cash.every(c=>finite(c.value));
+      const pnl=complete?sum(contributions.map(c=>c.pnl))+sum([...cash,...loanCash].map(c=>c.value*(path.fx[c.currency] || 0))):null;
       scenarios.push({name:shock.name+(path.name==="fixed"?"":":"+path.name),pnl,loss:pnl===null?null:Math.max(0,-pnl),loss_pct:pnl!==null && netEquity>0?100*Math.max(0,-pnl)/netEquity:null,complete,contributions});
     }
     const supported=scenarios.filter(s=>s.complete && finite(s.loss));
@@ -454,7 +468,12 @@
       const f=options.funding?.[String(c.account_id)] || {},current=eligible(f,asOf,31),negative=finite(c.value)?Math.max(0,-c.value):null;
       const confirmed=current && f.cash_status==="confirmed_borrowing"?negative:null;
       const annual=current && confirmed!==null && finite(f.annual_rate) && f.annual_rate>=0?confirmed*f.annual_rate:null;
-      const hasContract=securities.some(s=>s.account_id===String(c.account_id) && ["option","future"].includes(s.kind));
+      const hasFuture=securities.some(s=>s.account_id===String(c.account_id) && s.kind==="future");
+      const accountLoans=loanAccounts.filter(row=>String(row.account_id)===String(c.account_id));
+      const loanKnown=accountLoans.every(row=>row.complete===true && finite(row.value) && row.value>=0);
+      const loanCount=accountLoans.reduce((n,row)=>n+(Number.isInteger(row.loan_count)?row.loan_count:0),0);
+      const loanAmount=field=>loanKnown && accountLoans.every(row=>finite(row[field]) && row[field]>=0)?sum(accountLoans.map(row=>row[field])):null;
+      const loanAnnual=loanCount===0 && loanKnown?null:loanAmount("annual_interest");
       const money=value=>!finite(value)?null:typeof options.convertAmount==="function"?options.convertAmount(value,c.currency):c.currency===base?value:null;
       const collateral=current?money(f.eligible_collateral):null,maintenance=current?money(f.maintenance_requirement):null;
       const marginCall=collateral!==null && maintenance!==null?Math.max(0,maintenance-collateral):null;
@@ -462,16 +481,24 @@
       const variation=futures.some(rows=>rows.some(r=>!finite(r.pnl)))?null:Math.max(0,...futures.map(rows=>-sum(rows.map(r=>r.pnl))));
       return {account_id:String(c.account_id || ""),currency:base,account_currency:c.currency,signed_cash:c.value,negative_cash:negative,confirmed_borrowing:confirmed,
         cash_status:current?f.cash_status || "unknown":"unknown",annual_interest:annual,repayment_date:current?f.repayment_date || null:null,
-        margin_call:marginCall,variation_margin:sourceUnknown?null:variation,collateral_status:marginCall!==null?"user_entered":"unknown",transferable:current && f.transferable===true,
+        margin_call:hasFuture?marginCall:null,variation_margin:hasFuture?(sourceUnknown?null:variation):null,
+        margin_call_status:hasFuture?(marginCall!==null?"available":"unknown"):"not_applicable",
+        variation_margin_status:hasFuture?(sourceUnknown || variation===null?"unknown":"available"):"not_applicable",
+        recorded_loans:loanAmount("value"),loan_principal:loanAmount("principal"),loan_interest:loanAmount("accrued_interest"),loan_count:loanCount,
+        loan_balance_status:loanKnown?"available":"unknown",loan_annual_interest:loanAnnual,
+        annual_interest_status:!loanKnown?"unknown":loanCount===0?"not_applicable":finite(loanAnnual)?"available":"unknown",
+        collateral_status:hasFuture?(marginCall!==null?"user_entered":"unknown"):"not_applicable",transferable:current && f.transferable===true,
         available_cash:current?money(f.available_cash):null,
-        gaps:sourceUnknown?["source_positions_unknown"]:(negative>0 && annual===null || hasContract && marginCall===null)?["funding_terms"]:[]};
+        gaps:sourceUnknown?["source_positions_unknown"]:!loanKnown?["loan_balance"]:(negative>0 && annual===null || hasFuture && marginCall===null)?["funding_terms"]:[]};
     });
     const historical=sourceUnknown?{...historicalStatistics([],options.selection===undefined?DEFAULT_SELECTION:options.selection,netEquity),reason:"source_positions_unknown",gaps:["source_positions_unknown"]}:securities.some(s=>s.valuation_status!=="current")
       ?{...historicalStatistics([],options.selection===undefined?DEFAULT_SELECTION:options.selection,netEquity),reason:"valuation_stale",gaps:["valuation_stale"]}
-      :historyFor(items || [],cash,normalize,base,asOf,netEquity,options);
+      :!loansKnown?{...historicalStatistics([],options.selection===undefined?DEFAULT_SELECTION:options.selection,netEquity),reason:"loan_balance",gaps:["loan_balance"]}
+      :historyFor(items || [],[...cash,...loanCash],normalize,base,asOf,netEquity,options);
     return {model:MODEL,as_of:asOf,base_currency:base,source_revision:options.sourceRevision || "",net_equity:netEquity,gross_exposure:gross,
       leverage:netEquity>0 && gross!==null?gross/netEquity:null,exposures,companies:securities.map(s=>({security_key:s.security_key,symbol:s.symbol,...s.company})),
-      securities,funding,severe,historical,gaps};
+      securities,funding,severe,historical,gaps,recorded_loans:recordedLoans,
+      ...(Array.isArray(options.loanAccounts)?{liability_model:"registered-loans-v1"}: {})};
   }
   function historyFor(items,cash,normalize,base,asOf,equity,options) {
     const selection=options.selection===undefined?DEFAULT_SELECTION:options.selection;
