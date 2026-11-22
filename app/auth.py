@@ -12,6 +12,8 @@ from threading import RLock
 from typing import Any
 from uuid import uuid4
 
+from .sqlite_connection import ClosingConnection
+
 
 AUTH_ROLES = ("Admin", "Operator", "Viewer")
 SESSION_COOKIE_NAME = "__Host-portfolio_session"
@@ -138,10 +140,14 @@ class AuthStore:
         self._initialized = False
 
     def _connect(self) -> sqlite3.Connection:
-        connection = sqlite3.connect(self.path, timeout=30)
-        connection.row_factory = sqlite3.Row
-        connection.execute("pragma foreign_keys=on")
-        connection.execute("pragma busy_timeout=30000")
+        connection = sqlite3.connect(self.path, timeout=30, factory=ClosingConnection)
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute("pragma foreign_keys=on")
+            connection.execute("pragma busy_timeout=30000")
+        except BaseException:
+            connection.close()
+            raise
         return connection
 
     def initialize(self) -> None:

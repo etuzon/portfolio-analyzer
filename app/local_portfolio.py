@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from .config import data_dir
+from .sqlite_connection import ClosingConnection
 from .metrics import moving_averages, price_range_metrics, support_resistance, technical_signals, volume_metrics
 from .models import Holding, Ohlcv, SymbolAnalysis, Trend
 from .outlook_scoring import OUTLOOK_EVALUATION_VERSION, OUTLOOK_MODEL_VERSION
@@ -271,10 +272,14 @@ class LocalPortfolioStore:
         self.normalize_source_data()
 
     def _connect(self):
-        conn = sqlite3.connect(self.path, timeout=30)
-        conn.row_factory = sqlite3.Row
-        conn.execute("pragma foreign_keys=on")
-        conn.execute("pragma busy_timeout=30000")
+        conn = sqlite3.connect(self.path, timeout=30, factory=ClosingConnection)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("pragma foreign_keys=on")
+            conn.execute("pragma busy_timeout=30000")
+        except BaseException:
+            conn.close()
+            raise
         return conn
 
     def _init_db(self) -> None:
@@ -1241,7 +1246,7 @@ class LocalPortfolioStore:
             with tempfile.NamedTemporaryFile(prefix="portfolio-snapshot-", suffix=".sqlite3", delete=False) as snapshot:
                 snapshot_path = Path(snapshot.name)
             with self._sync_lock:
-                with self._connect() as source, sqlite3.connect(snapshot_path) as target:
+                with self._connect() as source, sqlite3.connect(snapshot_path, factory=ClosingConnection) as target:
                     source.backup(target)
             return snapshot_path.read_bytes()
         finally:

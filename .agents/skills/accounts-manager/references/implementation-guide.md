@@ -108,6 +108,10 @@ Keep issuer discovery, source validation and model eligibility separate:
   filings, including foreign 20-F/40-F/6-K disclosures. Follow an exhibit only
   through an actually fetched parent link and the exact issuer/accession. A
   cover's filing or report date does not date a linked exhibit's financial facts.
+- Application-owned storage contexts must close their connections after commit
+  or rollback, including setup failures. Concurrent research must not rely on
+  cyclic garbage collection to release file descriptors; borrowed connections
+  remain owned by the enclosing transaction. This grants no database access to AI.
 - Queue planner calls within the shared bridge capacity and existing deadlines.
   A child-local failure must not prevent independent remaining securities or
   branches from being checked. Retain failure diagnostics and completed results;

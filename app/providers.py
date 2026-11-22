@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from .config import data_dir
+from .sqlite_connection import ClosingConnection
 from .models import Ohlcv
 from .postgres import connect_postgres
 
@@ -599,8 +600,12 @@ class SqliteCache:
         self._init_db()
 
     def _connect(self):
-        conn = sqlite3.connect(self.path, timeout=30)
-        conn.execute("pragma busy_timeout=30000")
+        conn = sqlite3.connect(self.path, timeout=30, factory=ClosingConnection)
+        try:
+            conn.execute("pragma busy_timeout=30000")
+        except BaseException:
+            conn.close()
+            raise
         return conn
 
     def _init_db(self) -> None:
