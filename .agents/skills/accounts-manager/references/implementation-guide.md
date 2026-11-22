@@ -98,6 +98,45 @@ Google Finance:
 - Avoid Google Sheets as a backend data provider for this dashboard because historical data access is limited and operationally fragile.
 - Use Google Finance only as an explicitly enabled experimental fallback for display-oriented fields when the user accepts scraping/provider risk.
 
+### Bounded AI Risk Research
+
+Keep issuer discovery, source validation and model eligibility separate:
+
+- Resolve the exact listing and issuer before reading facts. Discovery queries
+  may use saved verified issuer names; this does not authorize a different
+  issuer's facts. Keep the latest annual foundation and bounded relevant interim
+  filings, including foreign 20-F/40-F/6-K disclosures. Follow an exhibit only
+  through an actually fetched parent link and the exact issuer/accession. A
+  cover's filing or report date does not date a linked exhibit's financial facts.
+- Queue planner calls within the shared bridge capacity and existing deadlines.
+  A child-local failure must not prevent independent remaining securities or
+  branches from being checked. Retain failure diagnostics and completed results;
+  authentication failures still stop new work. Resume only unfinished checks.
+- Every cached window still spends an operation under the existing eight-call
+  ceilings. Start the public-network deadline with the first network operation;
+  expiry blocks fresh network access, not inspection of retained snapshots.
+  Reuse parsed records only for the same request, immutable document and verified
+  issuer/date/prerequisite context. Validate each quotation against the actual
+  returned window, including at finalization. Section hints identify locations,
+  not verified facts that the planner has already read.
+- An explicit narrative read can omit tables in an oversized SEC HTML report.
+  Keep its partial-source limitation visible. It can supply identity and scoped
+  descriptive facts, never numerical allocations, model country/bond inputs or
+  a claim that information does not exist.
+- Store `company_facts` separately from parameters and economic exposure maps.
+  Functional/reporting currency, revenue/expense currency and operating geography
+  retain their own scope, qualifiers, denominators, dates and source quotations.
+  Merge independently scoped observations without refreshing their dates or
+  overwriting manual inputs. Compare conflicts by the same issuer, substantive
+  scope and period; compatible qualifiers are not contradictory currencies.
+  These facts do not change numerical risk policy or close model gaps by
+  themselves.
+- Distinguish unattempted work, source failures, partial facts and model
+  limitations. Successful source access is not evidence of complete inputs or
+  universal absence. Verify real authenticated model/tool retrieval against the
+  reviewing agent's supported facts; parser fixtures alone do not establish
+  application acceptance.
+
 ## Metric Definitions
 
 Price high/min:

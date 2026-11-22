@@ -25,6 +25,10 @@ MARKET_TYPES = {"prices", "profile"}
 DATA_TYPES = MARKET_TYPES | {"company_ratings", "risk_inputs", "country_ratings"}
 BRANCH_FIELDS = {"credit": "credit_ratings", "risk": "risk_inputs", "country": "country_ratings"}
 REFRESH_POLICIES = {"missing", "stale", "refresh_existing"}
+# These failures affect the initiating user's entire workflow. Other child
+# failures are scoped to that attempt and must not hide unrelated candidates.
+FATAL_CHILD_CODES = {"owner_not_authorized", "authentication_required", "authentication_expired", "read_only", "csrf_failed",
+                     "ai_disabled", "ai_unavailable", "ai_bridge_missing", "ai_bridge_unavailable"}
 
 
 def _now():
@@ -375,6 +379,7 @@ class PortfolioAIResearch:
         # Later branches retain their prerequisite ordering: risk and country
         # inventories may depend on identity/country facts found earlier.
         offset, failure, failed_subject, failed_child = 0, None, None, None
+        first_child_failure = None
         active = parent["_active_children"]
         while offset < len(batches) or active:
             while failure is None and offset < len(batches) and len(active) < parent["max_parallel_children"]:
@@ -432,7 +437,11 @@ class PortfolioAIResearch:
                     code = (child.get("code") or "check_incomplete") if child["status"] != "completed" else (
                         "public_research_not_attempted" if branch in {"credit", "country"} and
                         not int(child.get("counts", {}).get("web_requests", 0)) else "check_incomplete")
-                    failure, failed_subject, failed_child = HTTPException(502, code), batch[0], child
+                    record = (HTTPException(502, code), batch[0], child)
+                    if code in FATAL_CHILD_CODES:
+                        failure, failed_subject, failed_child = record
+                    elif first_child_failure is None:
+                        first_child_failure = record
             with self._lock:
                 self._publish_active(parent, branch)
             if failure is not None and not active:
@@ -443,6 +452,7 @@ class PortfolioAIResearch:
                 raise failure
             if active:
                 time.sleep(self.poll_seconds)
+        return first_child_failure
 
     def run(self, identifier, headers, language):
         with self._lock:
@@ -471,7 +481,8 @@ class PortfolioAIResearch:
                 if self.country_jobs is None:
                     raise HTTPException(503, "country_research_unavailable")
                 branches.append(("country", self.country_jobs))
-            for branch, manager in branches:
+            first_child_failure = None
+            for branch_index, (branch, manager) in enumerate(branches):
                 if branch in {"risk", "country"}:
                     with self._lock:
                         if branch not in parent["_captured_branches"]:
@@ -480,8 +491,10 @@ class PortfolioAIResearch:
                                 current_security=None, current_securities=[])
                         self._capture_auxiliary(parent, branch)
                 with self._lock:
+                    # Failed attempts in an earlier branch remain resumable,
+                    # but are not planned again inside this same run.
                     remaining = sum((len(self._pending(parent, name)) + self._batch_size(name) - 1) // self._batch_size(name)
-                                    for name, _ in branches)
+                                    for name, _ in branches[branch_index:])
                     parent["_planned_children"] = len(parent["_children"]) + remaining
                     parent["coverage"]["listed_candidates"] = sum(map(len, parent["_targets"].values()))
                     self._recount(parent)
@@ -497,17 +510,27 @@ class PortfolioAIResearch:
                     parent["_active_branch"] = branch
                     self._event(parent, "branch_started", branch=branch)
                 size = self._batch_size(branch)
-                self._run_batches(parent, branch, manager,
+                branch_failure = self._run_batches(parent, branch, manager,
                     [pending[offset:offset + size] for offset in range(0, len(pending), size)], headers, language)
+                if branch_failure and first_child_failure is None:
+                    first_child_failure = (branch, stage, *branch_failure)
                 with self._lock:
                     if branch != "market":
-                        panel["status"] = "completed"
+                        panel["status"] = "failed" if branch_failure else "completed"
                         panel["progress"]["current_security"] = None
                     parent["current_child"] = None
                     parent["_active_security"] = None
                     self._event(parent, "branch_finished", branch=branch)
             with self._lock:
                 self._refresh_risk_outcomes(parent)
+                if first_child_failure:
+                    branch, stage, error, subject, child = first_child_failure
+                    parent["_active_branch"] = branch
+                    parent["_active_security"] = subject
+                    parent["current_child"] = snapshot(child, branch=branch, parent_request_id=parent["request_id"])
+                    parent["progress"].update(stage=stage, completed=len(parent["_done"][branch]),
+                        total=len(parent["_targets"][branch]), current_security=None)
+                    raise error
                 parent["credit_ratings"]["status"] = "completed"
                 parent["credit_ratings"]["progress"]["current_security"] = None
                 empty = not any(parent["_targets"].values())

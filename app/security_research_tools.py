@@ -47,7 +47,7 @@ class WebRequestBudget:
     limit: int = 8
     timeout_seconds: float = 240
     used: int = 0
-    _started: float = field(default_factory=time.monotonic, repr=False)
+    _started: float | None = field(default=None, repr=False)
     _lock: Any = field(default_factory=RLock, repr=False, compare=False)
 
     def __post_init__(self):
@@ -61,14 +61,19 @@ class WebRequestBudget:
 
     @property
     def remaining_seconds(self):
-        return max(0, self._started + self.timeout_seconds - time.monotonic())
+        # Discovery metadata and planner latency before the first web action
+        # must not expire a network allowance that has not been used yet.
+        return self.timeout_seconds if self._started is None else max(0, self._started + self.timeout_seconds - time.monotonic())
 
-    def consume(self):
+    def consume(self, *, network=True):
         with self._lock:
             if not self.remaining:
                 raise ResearchFailure("request_limit", "The research web request limit was reached.")
-            if not self.remaining_seconds:
-                raise ResearchFailure("timeout", "The research request time limit was reached.")
+            if network:
+                if self._started is None:
+                    self._started = time.monotonic()
+                if not self.remaining_seconds:
+                    raise ResearchFailure("timeout", "The public-network time limit was reached. You may still inspect already retained source windows within the remaining operation limit.")
             self.used += 1
 
 
@@ -195,8 +200,8 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
         return {**_direct_document(url, compatible=True), "reader": "compatible"}
     if reader == "direct":
         return {**_direct_document(url), "reader": "direct"}
-    if reader not in {"auto", "jina"}:
-        raise ResearchFailure("reader_not_configured", "Choose auto, jina, direct or compatible for the source reader.")
+    if reader not in {"auto", "jina", "narrative"}:
+        raise ResearchFailure("reader_not_configured", "Choose auto, jina, direct, compatible or narrative for the source reader.")
     headers = {"Accept": "application/json", "X-Respond-With": "markdown", "X-With-Links-Summary": "true",
                "X-Retain-Images": "none", "X-With-Generated-Alt": "false", "X-Timeout": "20",
                "X-No-Cache": "true", "DNT": "1"}
@@ -207,7 +212,9 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
     # this is not a retry or another uncounted fetch.
     sec_filing = parsed.hostname in {"www.sec.gov", "sec.gov"} and re.fullmatch(
         r"/Archives/edgar/data/[0-9]+/[0-9]+/[A-Za-z0-9_.-]+\.html?", parsed.path, re.I)
-    static_engine = reader == "auto" and (
+    if reader == "narrative" and not sec_filing:
+        raise ResearchFailure("invalid_request", "The narrative reader supports SEC HTML filings only.")
+    static_engine = reader == "narrative" or reader == "auto" and (
         parsed.hostname in {"www.ubs.com", "ubs.com"} and "/investor-relations/" in parsed.path
             and not parsed.path.lower().endswith(".pdf")
         or sec_filing)
@@ -217,6 +224,13 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
         # Hidden inline-XBRL context can precede the entire visible filing and
         # consume the existing 40k evidence window before its cover page.
         headers["X-Remove-Selector"] = 'ix\\:header, ix\\:hidden, [hidden], [style*="display:none"], [style*="display: none"]'
+    if reader == "narrative":
+        # A separate, explicit budgeted read of prose can recover descriptive
+        # company facts from oversized filings. Omitted tables may contain
+        # qualifications, so this projection can never establish allocations
+        # or other numerical model inputs. Keep the existing byte ceilings.
+        headers["X-Remove-Selector"] = "table, " + headers["X-Remove-Selector"]
+        headers.pop("X-With-Links-Summary", None)
     # Only the public URL is sent. No application identity, credentials, cookies,
     # arbitrary headers, instructions, custom script or model feature is exposed.
     with httpx.Client(timeout=25, follow_redirects=False, trust_env=False) as client:
@@ -227,7 +241,7 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
             for chunk in response.iter_bytes():
                 raw.extend(chunk)
                 if len(raw) > 1_000_000:
-                    raise ResearchFailure("source_read_failed", "The rendered source exceeds the evidence size limit.")
+                    raise ResearchFailure("source_size_limit", "The rendered response exceeds the size limit. For a SEC HTML filing, try reader=narrative for descriptive facts only, or choose another primary document.")
     payload = json.loads(raw)
     data = payload.get("data") if isinstance(payload, dict) and payload.get("code") == 200 else None
     if not isinstance(data, dict) or not isinstance(data.get("url"), str) or not isinstance(data.get("content"), str):
@@ -236,14 +250,15 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
         raise ResearchFailure("source_read_failed", "The rendered source reader returned a different or unavailable source.")
     return {"url": data.get("finalUrl") or data["url"], "text": data["content"], "title": data.get("title", ""),
             "links": data.get("links") or {}, "structured_data": [], "reader": "jina",
-            "reader_engine": "direct" if static_engine else "rendered"}
+            "reader_engine": "direct" if static_engine else "rendered",
+            **({"source_scope": "narrative_without_tables"} if reader == "narrative" else {})}
 
 
 def search_query_matches_identity(query: str, candidate: dict[str, Any]) -> bool:
     """Bind discovery to complete registered words, allowing punctuation only."""
     if not isinstance(query, str) or not isinstance(candidate, dict):
         return False
-    identifiers = [str(candidate.get(field) or "").strip() for field in ("symbol", "secondary_symbol", "name")]
+    identifiers = [str(candidate.get(field) or "").strip() for field in ("symbol", "secondary_symbol", "name", "researched_issuer_name")]
     query_words = " " + " ".join(re.findall(r"[^\W_]+", query.casefold())) + " "
     for value in identifiers:
         words = " ".join(re.findall(r"[^\W_]+", value.casefold()))
@@ -442,17 +457,20 @@ class ResearchSession:
 
     def read(self, candidate: dict[str, Any], source_id: str, *, reader: str | None = None,
              query: str | None = None, offset: int | None = None) -> dict[str, Any]:
-        if reader is not None and reader not in {"auto", "jina", "direct", "compatible"}:
+        if reader is not None and reader not in {"auto", "jina", "direct", "compatible", "narrative"}:
             raise ResearchFailure("invalid_request", "Choose an allowed page reader.")
         self._section_arguments(query, offset)
         key, source = self._source(candidate, source_id)
-        self.budget.consume()
+        cache_key = (source_id, str(reader or self.settings.get("reader") or "auto"))
+        document = self._documents.get(self._latest_documents.get(cache_key)) if query is not None or offset is not None else None
+        if isinstance(self.budget, WebRequestBudget):
+            self.budget.consume(network=document is None)
+        else:
+            self.budget.consume()
         self.diagnostics["source_requests"] += 1
         try:
-            cache_key = (source_id, str(reader or self.settings.get("reader") or "auto"))
             # Plain reads preserve the existing explicit-refresh behavior.
             # Section reads reuse only this request's fetched public snapshot.
-            document = self._documents.get(self._latest_documents.get(cache_key)) if query is not None or offset is not None else None
             if document is not None:
                 return self._evidence_window(key, source_id, document, query=query, offset=offset, cached=True)
             url = public_source_url(source["url"], resolver=self._resolver)
@@ -480,6 +498,12 @@ class ResearchSession:
                     continue
                 link_id = "link-" + uuid4().hex
                 source.setdefault("links", {})[link_id] = linked_source
+                # Server-owned lineage from an actually fetched document. A
+                # model cannot manufacture a parent URL or an exhibit binding.
+                parent = {"url": actual, "source_id": source_id}
+                parents = self._sources[linked_source].setdefault("parents", [])
+                if parent not in parents:
+                    parents.append(parent)
                 links.append({"link_id": link_id, "url": self._sources[linked_source]["url"], "title": str(row.get("title") or "")[:300]})
             structured = document.get("structured_data") or []
             if not isinstance(structured, list) or len(json.dumps(structured)) > 16_000:
@@ -505,6 +529,10 @@ class ResearchSession:
                         "reader": str(document.get("reader") or reader or self.settings.get("reader") or "auto")[:20]}
             if document.get("reader_engine"):
                 fetched["reader_engine"] = str(document["reader_engine"])[:20]
+            if document.get("source_scope") == "narrative_without_tables":
+                fetched["source_scope"] = document["source_scope"]
+            if source.get("parents"):
+                fetched["source_parents"] = deepcopy(source["parents"])
             if document.get("reference_cache_status") in {"fresh", "cached", "refresh_failed_using_saved"}:
                 fetched["reference_cache_status"] = document["reference_cache_status"]
             self._retain_document(cache_key, fetched)

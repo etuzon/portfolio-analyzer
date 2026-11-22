@@ -3,10 +3,13 @@ from __future__ import annotations
 
 from copy import deepcopy
 import asyncio
+import re
+import json
 from datetime import datetime, timezone
 from threading import RLock, Thread
 import time
 from uuid import uuid4
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfoNotFoundError
 import httpx
 
@@ -52,6 +55,12 @@ POLICY = WEB_RESEARCH_POLICY + (
     "For country_currency, use the official ISO4217 reference hint and read its exact country name with query. "
     "It supplies a country's currency-shock axis, never a company's economic FX weights or economic country allocation. "
     "For long reports, use query or offset on read_security_source to inspect later sections; do not treat the opening window as the entire report. "
+    "Returned section_hints identify offsets of independently parsed facts outside the visible window. Read those offsets to inspect the actual source wording before finalizing. "
+    "Prioritize unread section_hints for requested fields in a retained annual before opening more interim covers or other sources. Cached section reads need no new network access but still spend one of the existing operations. "
+    "Use annual and relevant interim sources in source_hints, including foreign 20-F and linked 6-K financial exhibits. A 6-K cover date is not the financial observation date. "
+    "Keep verified descriptive company_facts even when they cannot supply model allocations; these are saved separately and do not change scores. "
+    "After source_size_limit on a SEC HTML filing, an explicit reader=narrative read omits tables within the same budget. It can support descriptive facts only, never complete model allocations or absence. "
+    "Use recovery_hint to correct rejected queries or choose another source. Do not repeat the same unsuccessful operation. Preserve a finalization call within the existing budgets. "
 )
 
 
@@ -184,7 +193,7 @@ class RiskEvidenceResearch:
         self.changed = changed or (lambda:None)
         self.credit_service, self.sovereign_service = credit_service, sovereign_service
         self.reference_reader = reference_reader or CountryCurrencyReference()
-        self._sessions, self._outcomes, self._lock = {}, {}, RLock()
+        self._sessions, self._outcomes, self._contexts, self._attempts, self._parsed_sources, self._lock = {}, {}, {}, {}, {}, RLock()
 
     def candidates(self, position_scope="open", security_keys=None, refresh_policy="missing"):
         if position_scope not in {"open", "all"} or refresh_policy not in REFRESH_POLICIES:
@@ -242,19 +251,94 @@ class RiskEvidenceResearch:
                 self._sessions[key] = ResearchSession(settings,WebRequestBudget(limit=limit,timeout_seconds=90),fetch=self.reference_reader.fetch_document)
                 for old in list(self._sessions)[:-100]:
                     self._sessions.pop(old,None)
+                    for context_key in list(self._contexts):
+                        if context_key[0] == old:
+                            self._contexts.pop(context_key,None)
+                            self._attempts.pop(context_key,None)
+                    for parsed_key in list(self._parsed_sources):
+                        if parsed_key[0] == old:
+                            self._parsed_sources.pop(parsed_key,None)
             return self._sessions[key]
+
+    def _context(self, candidate, request_id=None):
+        """Request-owned, verified prerequisites; never model-authored aliases."""
+        key = (request_id or candidate.get("_request_id") or "", candidate["security_key"])
+        with self._lock:
+            return self._contexts.setdefault(key, deepcopy(candidate))
+
+    def _bind_exhibit(self, source, candidate):
+        # A child link must have actually been observed on an exact registered
+        # filing, remain within the issuer/accession, and name one HTML exhibit.
+        # Public search URLs or model-supplied parent strings cannot grant trust.
+        parsed = urlsplit(str(source.get("url") or ""))
+        match = re.fullmatch(r"/Archives/edgar/data/([0-9]+)/([0-9]{18})/([A-Za-z0-9_.-]+\.html?)", parsed.path, re.I)
+        if (parsed.hostname not in {"sec.gov", "www.sec.gov"} or parsed.query or not match
+                or candidate.get("researched_issuer_id") != "sec:" + str(int(match[1]))):
+            return
+        manifests = [filing for row in candidate.get("source_evidence", []) if row.get("field") == "filing_sources"
+            for filing in row.get("value", [])]
+        if any(row.get("url") == source["url"] for row in manifests):
+            return
+        for parent in source.get("source_parents", []):
+            original = next((row for row in manifests if row.get("url") == parent.get("url")), None)
+            if not original:
+                continue
+            parent_path = urlsplit(original["url"]).path
+            if parent_path.rsplit("/", 1)[0] != parsed.path.rsplit("/", 1)[0]:
+                continue
+            child = {**original, "url": source["url"], "parent_url": original["url"], "linked_exhibit": True}
+            # A cover's reporting period does not date linked exhibits: an
+            # annual can also attach an older agreement or subsidiary report.
+            # A fact's own financial date must be read in the exhibit.
+            child.pop("as_of", None)
+            candidate.setdefault("source_evidence", []).append({"field": "filing_sources", "value": [child]})
+            return
+
+    @staticmethod
+    def _model_source(source):
+        """Keep the actual text window while bounding duplicate metadata.
+
+        The assistant's 80k tool-response guard otherwise replaces an entire
+        useful report with an error. Validation always uses the immutable
+        server-owned snapshot, never this compact description of record IDs.
+        """
+        size=lambda: len(json.dumps(source,ensure_ascii=False,default=str))
+        if size() <= 70_000:
+            return source
+        for record in source.get("context_records", []):
+            if record.get("field") == "company_facts":
+                record["value"]=[{key: value for key,value in fact.items()
+                    if key in {"fact_type","value","as_of","published_at","source_scope","model_eligibility","fact_status"}}
+                    for fact in record.get("value",[])]
+                record.pop("evidence_quote",None)
+        if size() > 70_000:
+            links=source.get("links",[])
+            source["links"]=links[:20]
+            source["links_truncated"]=len(links)>20
+        if size() > 70_000:
+            records=source.get("context_records",[])
+            source["context_records"]=[]
+            for record in records:
+                source["context_records"].append(record)
+                if size()>70_000:
+                    source["context_records"].pop()
+            source["context_records_truncated"]=len(source["context_records"])<len(records)
+        return source
 
     def research_tool(self,candidate,action,arguments):
         latest = self.inputs.candidate(candidate["security_key"])
         if self.inputs.identity(latest) != candidate.get("identity_token"):
             return {"evidence":[],"source_status":"identity_changed"}
         session = self._session(candidate)
+        candidate = self._context(candidate)
+        attempt_key = (candidate.get("_request_id") or "", candidate["security_key"])
         try:
             if action == "discover":
                 leads = [(row.get("source_url"),"Previously verified primary risk input source") for row in candidate.get("source_evidence",[])]
                 for row in candidate.get("source_evidence",[]):
                     if row.get("field") == "filing_sources":
-                        leads = [(filing["url"],"Exact SEC filing with bound reporting date") for filing in row.get("value",[])] + leads
+                        leads = [(filing["url"],f"Exact SEC {filing.get('form') or 'filing'}; "
+                            + (f"report period {filing['as_of']}" if filing.get("as_of") else "read financial period from document/exhibit")) for filing in row.get("value",[])] + leads
                 leads += [(candidate.get(field),"Issuer source; discovery only") for field in ("website","issuer_website")]
                 from .credit_rating_service import ISSUER_SOURCES, AGENCY_SOURCE_LEADS
                 from .credit_ratings import _matches_entity
@@ -266,7 +350,9 @@ class RiskEvidenceResearch:
                     country = country_descriptor(candidate["country_code"])
                     if country:
                         leads.insert(0,(SIX_CURRENCY_URL,"Official ISO4217 country currency reference; read with query="+country["country_name"]))
-                sources=[]
+                # Include the market's maintained exact-identifier discovery
+                # routes as well as SEC/issuer sources. These remain leads.
+                sources=session.discover(candidate)
                 seen=set()
                 for url,title in leads:
                     if not url or url in seen:
@@ -277,22 +363,55 @@ class RiskEvidenceResearch:
                     except ResearchFailure:
                         continue
                     sources.append({"source_id":identifier,"url":url,"title":title,"discovery_only":True})
-                return {"sources":sources[:3],"evidence":[],"source_status":"sources_found","web_requests":session.budget.used}
+                return {"sources":sources[:6],"evidence":[],"source_status":"sources_found","web_requests":session.budget.used}
             if action == "search":
                 result=session.search(candidate,arguments.get("query",""),provider=arguments.get("provider","auto"))
+                self._attempts.setdefault(attempt_key, []).append({"action": action, "code": "search_results"})
                 return {**result,"evidence":[],"source_status":"search_results","web_requests":session.budget.used}
             options = {key:arguments[key] for key in ("reader","query","offset") if arguments.get(key) is not None}
             source = (session.read(candidate,arguments["source_id"],**options) if action == "read"
                 else session.follow(candidate,arguments["source_id"],arguments["link_id"],**options))
-            validation=self._validation_source(source,candidate)
-            records=[record for record in extract_risk_records(validation,candidate)
+            self._bind_exhibit(session.validation_source(candidate, source["source_id"], source["document_id"]), candidate)
+            validation,all_records,source_ratings=self._parsed_source(source,candidate)
+            records=[record for record in all_records
                 if self._quote_visible(record,source)]
+            # Fact locations make long-document navigation useful within the
+            # same call ceiling. Hints supply no values and cannot validate a
+            # fact until that contiguous source section is actually returned.
+            hints=[]
+            seen_offsets=set()
+            for record in all_records:
+                if record["field"] in {"issuer_id","issuer_name","issuer_classification","country_basis"} or self._quote_visible(record,source):
+                    continue
+                quote=str(record.get("evidence_quote") or "")
+                words=quote.split()
+                match=re.search(r"\s+".join(re.escape(word) for word in words[:15]),validation.get("text", "")) if words else None
+                if not match or match.start() in seen_offsets:
+                    continue
+                seen_offsets.add(match.start())
+                hints.append({"offset":max(0,match.start()-200),"fields":[fact.get("fact_type") for fact in record.get("value",[]) if isinstance(fact,dict)] if record["field"] == "company_facts" else [record["field"]]})
+                if len(hints)==6:
+                    break
+            source["section_hints"]=hints
             source["context_records"]=[{**r,"kind":"risk_input","security_key":candidate["security_key"]} for r in records]
             source["context_records"].extend({**record,"kind":"credit_rating","security_key":candidate["security_key"]}
-                for _,record,_,_ in self._rating_records(validation,candidate) if self._quote_visible(record,source))
-            return {"evidence":[source],"source_status":"evidence_found","web_requests":session.budget.used,"diagnostics":dict(session.diagnostics)}
+                for _,record,_,_ in source_ratings if self._quote_visible(record,source))
+            # Resolve an economic country before dependent currency discovery
+            # in the same bounded request. Domicile/addresses cannot set it.
+            countries={r["value"] for r in records if r["field"] == "country_code" and r.get("basis") != "issuer_domicile_proxy"}
+            if len(countries) == 1:
+                candidate["country_code"] = next(iter(countries))
+            reason = "reported_facts_only" if any(r["field"] == "company_facts" for r in records) else "identity_only" if records and all(r["field"] in {"issuer_id","issuer_name","issuer_classification"} for r in records) else "supported_records" if records else "no_supported_records"
+            self._attempts.setdefault(attempt_key, []).append({"action": action, "code": "evidence_found", "reason_code": reason})
+            return {"evidence":[self._model_source(source)],"source_status":"evidence_found","reason_code":reason,"web_requests":session.budget.used,"diagnostics":dict(session.diagnostics)}
         except (ResearchFailure,SearchFailure,ValueError,OSError,TimeoutError) as exc:
-            return {"evidence":[],"source_status":getattr(exc,"code","source_read_failed"),"web_requests":session.budget.used,"diagnostics":dict(session.diagnostics)}
+            code=getattr(exc,"code","source_read_failed")
+            self._attempts.setdefault(attempt_key, []).append({"action": action, "code": code})
+            # Only our controlled tool exceptions can supply planner guidance;
+            # provider exception messages can contain URLs or sensitive text.
+            guidance=str(exc) if isinstance(exc,ResearchFailure) else "The public source operation failed. Choose another primary source within the remaining budget."
+            return {"evidence":[],"source_status":code,"reason_code":code,"recovery_hint":guidance,
+                "web_requests":session.budget.used,"diagnostics":dict(session.diagnostics)}
 
     @staticmethod
     def _quote_visible(record, source):
@@ -307,6 +426,24 @@ class RiskEvidenceResearch:
         if session is None:
             raise ResearchFailure("invalid_source","The source snapshot is no longer available for validation.")
         return self._dated_source(session.validation_source(candidate,source["source_id"],source["document_id"]),candidate)
+
+    def _parsed_source(self, source, candidate, request_id=None):
+        validation=self._validation_source(source,candidate,request_id)
+        # Cache only exact immutable snapshots and their verified issuer/date
+        # context. The ISO list depends on a country resolved mid-request and
+        # must be parsed against that current prerequisite instead.
+        identifier=request_id or candidate.get("_request_id") or ""
+        context={key:candidate.get(key) for key in ("symbol","secondary_symbol","name","issuer_name",
+            "researched_issuer_name","researched_issuer_id","asset_class","asset_sub_class","stock_market",
+            "cusip","isin","verified_issuer_domains","country_code","as_of_date","captured_at")}
+        cache_key=(identifier,candidate["security_key"],source.get("source_id"),source.get("document_id"),
+            validation.get("observation_date"),validation.get("published_at"),json.dumps(context,sort_keys=True,default=str))
+        cached=self._parsed_sources.get(cache_key) if source.get("document_id") and source.get("url") != SIX_CURRENCY_URL else None
+        if cached is None:
+            cached=(validation,extract_risk_records(validation,candidate),self._rating_records(validation,candidate))
+            if source.get("document_id") and source.get("url") != SIX_CURRENCY_URL:
+                self._parsed_sources[cache_key]=cached
+        return cached
 
     def _rating_records(self,source,candidate):
         output=[]
@@ -338,7 +475,7 @@ class RiskEvidenceResearch:
             if evidence.get("field") == "filing_sources":
                 for filing in evidence.get("value",[]):
                     if source.get("url") == filing.get("url"):
-                        return {**source,"observation_date":filing["as_of"],"published_at":filing["published_at"]}
+                        return {**source,**({"observation_date":filing["as_of"]} if filing.get("as_of") and not str(filing.get("form") or "").startswith("6-K") else {}),"published_at":filing["published_at"]}
         return source
 
     def finalize(self,outcomes,user_id,request_id,*,proposal=None,evidence_by_key=None,candidates=None,**_):
@@ -349,6 +486,7 @@ class RiskEvidenceResearch:
         claims=claims[:100] if isinstance(claims,list) else []
         finalized=[]
         for key,candidate in (candidates or {}).items():
+            candidate=self._context(candidate,request_id)
             accepted=[]
             ratings={"security":[],"country":[]}
             rating_subjects={}
@@ -364,13 +502,13 @@ class RiskEvidenceResearch:
                 document_key=(source.get("source_id"),source.get("document_id")) if source.get("document_id") else None
                 cached=validated_documents.get(document_key) if document_key else None
                 if cached is None:
-                    validation=self._validation_source(source,candidate,request_id)
-                    cached=(validation,extract_risk_records(validation,candidate),self._rating_records(validation,candidate),{})
+                    validation,source_records,source_ratings=self._parsed_source(source,candidate,request_id)
+                    cached=(validation,source_records,source_ratings,{})
                     if document_key:
                         validated_documents[document_key]=cached
                 validation,source_records,source_ratings,source_claims=cached
                 accepted.extend(r for r in source_records if self._quote_visible(r,source)
-                    and (key,source.get("source_id"),r["record_id"]) in choices)
+                    and (r["field"] == "company_facts" or (key,source.get("source_id"),r["record_id"]) in choices))
                 for claim_index,claim in enumerate(claims):
                     if isinstance(claim,dict) and claim.get("security_key")==key and claim.get("source_id")==source.get("source_id"):
                         quote=" ".join(str(claim.get("evidence_quote") or "").split())
@@ -383,7 +521,11 @@ class RiskEvidenceResearch:
                         ratings[category].append(normalized)
                         rating_subjects[category]=subject
             code="data_unavailable"
-            current_country=(self.inputs.read(latest).get("country") or {}).get("country_code")
+            before=self.inputs.read(latest)
+            current_country=(before.get("country") or {}).get("country_code")
+            countries={r["value"] for r in accepted if r["field"] == "country_code" and r.get("basis") != "issuer_domicile_proxy"}
+            if len(countries) == 1 and not (before.get("local_parameters") or {}).get("country_code"):
+                current_country=next(iter(countries))
             accepted=[record for record in accepted if record.get("basis") != "iso4217_country_reference"
                 or record.get("country_code") == current_country]
             if accepted:
@@ -401,12 +543,37 @@ class RiskEvidenceResearch:
                     self.changed()
                     code="data_found"
             current=self.inputs.read(self.inputs.candidate(key))
+            # Keep execution/retrieval state separate from numerical model
+            # completeness. A successful document read is not proof of absence.
+            attempts=self._attempts.get((request_id,key),[])
+            errors=[item["code"] for item in attempts if item["code"] not in {"evidence_found","search_results"}]
+            missing=missing_fields(current,candidate)
+            facts=[fact for record in accepted if record["field"] == "company_facts" for fact in record.get("value",[])]
+            states={}
+            for field in candidate.get("requested_fields",candidate.get("missing_fields",[])):
+                if field not in missing:
+                    states[field]={"state":"verified_fact","reason_code":"supported_model_input"}
+                elif facts and field in {"fx","country","country_exposure"}:
+                    relevant=[fact for fact in facts if (fact.get("fact_type") == "operating_geography") == (field != "fx")]
+                    worldwide=any((fact.get("value") or {}).get("extent") == "worldwide" for fact in relevant)
+                    conflict=any(fact.get("fact_status") == "conflicting" for fact in relevant)
+                    states[field]={"state":"conflicting" if conflict else "model_unsupported" if worldwide else "partial","reason_code":"descriptive_facts_not_model_allocation"} if relevant else {"state":"partial","reason_code":"other_reported_facts_only"}
+                elif errors:
+                    rejected_query=errors[-1] in {"invalid_request","invalid_source"}
+                    read_succeeded=any(item["code"] == "evidence_found" for item in attempts)
+                    states[field]={"state":("partial" if read_succeeded else "not_checked") if rejected_query else "source_unavailable","reason_code":errors[-1]}
+                elif any(item["code"] == "evidence_found" for item in attempts):
+                    states[field]={"state":"partial","reason_code":"no_supported_model_fact"}
+                else:
+                    states[field]={"state":"not_checked","reason_code":"no_substantive_source_read"}
+            if not accepted and not rating_fields:
+                code=errors[-1] if errors else "research_incomplete" if attempts else "public_research_not_attempted"
             row={**candidate,"status":"partial" if accepted or rating_fields else "unavailable","code":code,
-                "available_fields":sorted({r["field"] for r in accepted}|set(rating_fields)),"missing_fields":missing_fields(current,candidate),
+                "available_fields":sorted({r["field"] for r in accepted}|set(rating_fields)),"missing_fields":missing,"field_states":states,
                 "sources":[{"url":r["source_url"],"source_kind":r["source_kind"],"retrieved_at":r["retrieved_at"],"as_of":r.get("as_of"),
                     "basis":r.get("basis"),"reference_published_at":r.get("reference_published_at"),
                     "reference_cache_status":r.get("reference_cache_status"),"fields":[r["field"]]} for r in accepted],
-                "attempted":bool((evidence_by_key or {}).get(key)),"retrieval_mode":"public_ai"}
+                "attempted":bool(attempts or (evidence_by_key or {}).get(key)),"retrieval_mode":"public_ai"}
             finalized.append(row)
             with self._lock:
                 self._outcomes[key]=deepcopy(row)
@@ -661,6 +828,7 @@ class RiskInputRetrieval:
                     result["attempted"] |= bool(outcome.get("attempted"))
                     result["available_fields"]=sorted(set(result["available_fields"])|set(outcome.get("available_fields",[])))
                     result["sources"].extend(outcome.get("sources",[]))
+                    result["field_states"]=deepcopy(outcome.get("field_states") or {})
                     result["ai"]={"status":child["status"],"code":outcome.get("code") or child.get("code","data_unavailable"),
                         "request_id":child["request_id"],"failure":safe_failure(child.get("failure")),"counts":deepcopy(child.get("counts",{}))}
                     if outcome.get("diagnostic") or child.get("failure"):

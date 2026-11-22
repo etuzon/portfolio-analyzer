@@ -71,6 +71,59 @@ function stressRiskDisplay(risk) {
     statusLabel: unknownScope ? stressRiskText("Uncertain scope") : (automatic && provisional || estimated) ? stressRiskText("Estimate") : provisional ? stressRiskText("Partial data") : "" };
 }
 
+function stressRiskCompanyFactsHtml(response) {
+  const text = stressRiskText, escape = stressRiskEscape;
+  const date = value => /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(String(value || ""))
+    ? String(value).slice(0,10).split("-").reverse().join("/") : "";
+  const types = {functional_currency:"Functional currency",reporting_currency:"Reporting currency",revenue_currency:"Revenue currencies",
+    expense_currency:"Expense currencies",operating_geography:"Operating geography"};
+  const scopes = {issuer_consolidated:"Consolidated company",issuer:"Issuer",specified_entities:"Specified entities",specified_segment:"Specified segment",
+    specified_assets:"Specified assets",unclear:"Scope not established"};
+  const qualifiers = {all:"All",majority:"Majority",primarily:"Primarily",approximately:"Approximately",substantial:"Substantial",unspecified:"Unquantified"};
+  const relationships = {functional:"Functional",presentation:"Presentation",denominated_in:"Denominated in",incurred_in:"Incurred in",incurred_in_or_linked_to:"Incurred in or linked to"};
+  const extents = {worldwide:"Worldwide",single_country:"Single country",multiple_countries:"Multiple countries",region:"Reported region",unspecified:"Geography not established"};
+  const facts = (Array.isArray(response?.company_facts) ? response.company_facts : []).filter(fact => fact?.verification_status === "verified"
+    && fact.model_eligibility === "descriptive_only" && types[fact.fact_type]);
+  const rows = facts.map(fact => {
+    const value = fact.value || {};
+    const currencies = (Array.isArray(value.currencies) ? value.currencies : []).filter(row => /^[A-Z]{3}$/.test(row?.code || "")).map(row => {
+      const name = typeof currencyDisplayLabel === "function" ? currencyDisplayLabel(row.code) : row.code;
+      const percent = typeof row.fraction === "number" ? row.fraction * 100 : NaN;
+      const fraction = Number.isFinite(percent) && percent >= 0 && percent <= 100
+        ? ` ${stressRiskNumber(percent,Math.abs(percent - Math.round(percent)) < 1e-8 ? 0 : 2)}%` : "";
+      const relationship = relationships[row.relationship] && !["functional","presentation","denominated_in"].includes(row.relationship)
+        ? ` · ${text(relationships[row.relationship])}` : "";
+      return `${name}${fraction}${relationship}`;
+    });
+    const countries = (Array.isArray(value.country_codes) ? value.country_codes : []).map(code => typeof countryDisplayLabel === "function" ? countryDisplayLabel(code) : code);
+    const excluded = (Array.isArray(value.excluded_currency_codes) ? value.excluded_currency_codes : []).filter(code => /^[A-Z]{3}$/.test(code))
+      .map(code => typeof currencyDisplayLabel === "function" ? currencyDisplayLabel(code) : code);
+    const regionLabels = {"worldwide":"Worldwide","continental u.s.":"Continental United States","contiguous u.s.":"Contiguous United States"};
+    const regions = (Array.isArray(value.regions) ? value.regions : []).filter(region => typeof region === "string"
+      && !(value.extent === "worldwide" && region.toLowerCase() === "worldwide"))
+      .map(region => regionLabels[region.toLowerCase()] ? text(regionLabels[region.toLowerCase()]) : region);
+    const denominator = {reported_revenue:"Share of reported revenue",reported_expenses:"Share of reported expenses"}[value.denominator];
+    const detail = [text(scopes[value.scope] || "Scope not established"), value.qualifier && value.qualifier !== "unspecified" ? text(qualifiers[value.qualifier] || "Unquantified") : "",
+      ...currencies, excluded.length ? text("Currencies other than {currencies}", {currencies:excluded.join(", ")}) : "",
+      value.extent ? text(extents[value.extent] || "Geography not established") : "", ...countries, ...regions,
+      denominator ? text(denominator) : ""].filter(Boolean);
+    const observed = date(fact.as_of);
+    const dates = [observed ? text("Observed {date}",{date:observed}) : text("Observation date not established"),
+      date(fact.report_period_end) ? text("Report period ended {date}",{date:date(fact.report_period_end)}) : "",
+      date(fact.published_at) ? text("Published {date}",{date:date(fact.published_at)}) : ""].filter(Boolean);
+    let source = "";
+    try {
+      const url = new URL(fact.source_url);
+      if (url.protocol === "https:" && !url.username && !url.password) source = `<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">${escape(text("Source"))}</a>`;
+    } catch (_) { /* Invalid links are never made actionable. */ }
+    const limitation = fact.source_scope === "narrative_without_tables" ? `<p>${escape(text("Narrative only; report tables were not reviewed."))}</p>` : "";
+    const conflict = fact.fact_status === "conflicting" ? `<p><strong>${escape(text("Conflicting reported facts; no single current value was adopted."))}</strong></p>` : "";
+    const wording = [value.scope_text, fact.evidence_quote].filter(item => typeof item === "string" && item.trim());
+    return `<li><strong>${escape(text(types[fact.fact_type]))}</strong>${conflict}<p><bdi dir="auto">${escape(detail.join(" · "))}</bdi></p><p>${escape(dates.join(" · "))}${source ? ` · ${source}` : ""}</p>${limitation}${wording.length ? `<details><summary class="section-note">${escape(text("Source wording"))}</summary>${wording.map(item => `<p><bdi dir="auto">${escape(item)}</bdi></p>`).join("")}</details>` : ""}</li>`;
+  }).join("");
+  return rows ? `<section class="stress-risk-company-facts"><h3>${escape(text("Reported company facts"))}</h3><p>${escape(text("These reported facts describe the company. They do not supply complete economic allocations or change the risk calculation."))}</p><ul>${rows}</ul></section>` : "";
+}
+
 function stressRiskProvisionalExplanation(risk) {
   const display = stressRiskDisplay(risk);
   if (display.automatic) {
@@ -479,7 +532,8 @@ function stressRiskGapsHtml(risk) {
         return text(names[value] || String(value));
       };
       const rows = Object.entries(response.researched_parameters || {}).filter(([key])=>labels[key]);
-      research.hidden = !rows.length;
+      const companyFacts = stressRiskCompanyFactsHtml(response);
+      research.hidden = !rows.length && !companyFacts;
       const seen = new Set();
       const links = (response.source_evidence || []).filter(row => {
         if (!row?.source_url || seen.has(row.source_url)) return false;
@@ -497,7 +551,7 @@ function stressRiskGapsHtml(risk) {
           return `<li><a href="${stressRiskEscape(url.href)}" target="_blank" rel="noopener noreferrer">${stressRiskEscape(text("Source {number}",{number:index+1}))}</a>${[dateText,retrieved,saved].filter(Boolean).map(value=>` · ${stressRiskEscape(value)}`).join("")}</li>`;
         } catch { return ""; }
       }).filter(Boolean);
-      research.innerHTML = rows.length ? `<h3>${stressRiskEscape(text("Researched risk evidence"))}</h3><p>${stressRiskEscape(text("These read-only researched values keep their source dates. The editable fields below contain local overrides only."))}</p><dl>${rows.map(([key,value])=>`<div><dt>${stressRiskEscape(text(labels[key]))}</dt><dd>${stressRiskEscape(show(key,value))}</dd></div>`).join("")}</dl>${links.length ? `<ul>${links.join("")}</ul>` : ""}` : "";
+      research.innerHTML = companyFacts + (rows.length ? `<h3>${stressRiskEscape(text("Researched risk evidence"))}</h3><p>${stressRiskEscape(text("These read-only researched values keep their source dates. The editable fields below contain local overrides only."))}</p><dl>${rows.map(([key,value])=>`<div><dt>${stressRiskEscape(text(labels[key]))}</dt><dd>${stressRiskEscape(show(key,value))}</dd></div>`).join("")}</dl>${links.length ? `<ul>${links.join("")}</ul>` : ""}` : "");
     }
     refreshControls();
   }

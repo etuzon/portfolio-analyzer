@@ -86,13 +86,13 @@ def test_queue_resume_owner_no_overlap_and_explicit_country_selection():
     assert busy.value.status_code == 409
     children.fail_call = 2
     Deferred.callbacks.pop(0)()
-    assert research.get(job["request_id"], "owner")["progress"]["completed"] == 1
+    assert research.get(job["request_id"], "owner")["progress"]["completed"] == 3
     with pytest.raises(HTTPException) as foreign:
         research.get(job["request_id"], "other")
     assert foreign.value.status_code == 404
     research.start("owner", {}, "en", "all", resume_request_id=job["request_id"])
     Deferred.callbacks.pop(0)()
-    assert [item[4] for item in children.calls] == [["COUNTRY:IL"], ["COUNTRY:US"], ["COUNTRY:US"], ["COUNTRY:GB"], ["COUNTRY:FR"]]
+    assert [item[4] for item in children.calls] == [["COUNTRY:IL"], ["COUNTRY:US"], ["COUNTRY:GB"], ["COUNTRY:FR"], ["COUNTRY:US"]]
     single = research.start("owner", {}, "en", "all", country_codes=["GB", "GB"])
     Deferred.callbacks.pop(0)()
     assert research.get(single["request_id"], "owner")["outcomes"][0]["country_code"] == "GB"

@@ -341,6 +341,33 @@ class StressRiskInputs:
             for record in records:
                 field = record["field"]
                 previous = fields.get(field)
+                if field == "company_facts":
+                    from .company_risk_facts import company_fact_comparison_key, company_fact_comparable_value
+                    # Descriptive observations have independent scopes and
+                    # dates. An older scoped fact must not disappear because
+                    # a different scope was observed more recently. They are
+                    # never included in PARAMETERS or allocation coverage.
+                    bank = {}
+                    for row in (previous, record):
+                        for fact in (row or {}).get("value", []):
+                            if (not isinstance(fact, dict) or not isinstance(fact.get("record_id"), str)
+                                    or fact.get("model_eligibility") != "descriptive_only" or fact.get("verification_status") != "verified"):
+                                continue
+                            older=bank.get(fact["record_id"])
+                            if not older or (older.get("retrieved_at") or "") <= (fact.get("retrieved_at") or ""):
+                                bank[fact["record_id"]]=deepcopy(fact)
+                    groups={}
+                    for fact in bank.values():
+                        group=company_fact_comparison_key(fact)
+                        groups.setdefault(group,[]).append(fact)
+                    for group in groups.values():
+                        if len({_digest(company_fact_comparable_value(fact)) for fact in group}) > 1:
+                            for fact in group:
+                                fact["fact_status"]="conflicting"
+                    retained = sorted(bank.values(), key=lambda fact: (fact.get("retrieved_at") or "", fact["record_id"]))[-200:]
+                    fields[field] = {**deepcopy(record), "value": retained,
+                        "record_id": "company-facts-bank-" + _digest(sorted(bank))[:24]}
+                    continue
                 # A new read does not make an older observation newer.
                 if previous and (previous.get("as_of") or "") > (record.get("as_of") or ""):
                     continue
@@ -519,6 +546,7 @@ class StressRiskInputs:
             "issuer_name_key": _entity(researched.get("issuer_name") or (candidate.get("issuer_name") if candidate.get("issuer_identity_verified") else None)) or None,
             "currency_exposures": deepcopy(researched.get("currency_exposures")),
             "country_exposures": deepcopy(researched.get("country_exposures")),
+            "company_facts": deepcopy(researched.get("company_facts") or []),
             **(lookthrough or {}),
             "unsupported_bond": researched.get("unsupported_bond") is True,
             "requires_recovery_model": recovery is not None, "recovery_evidence": recovery,

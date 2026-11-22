@@ -31,7 +31,7 @@ US_STATE_NAMES = ("Alabama", "Alaska", "Arizona", "Arkansas", "California", "Col
 SOURCE_FIELDS = frozenset({"issuer_id", "issuer_name", "country_code", "country_basis", "country_currency",
     "currency_exposures", "instrument_kind", "maturity_date", "plain_nominal_noncallable", "zero_coupon_confirmed",
     "sovereign_currency_basis", "pricing_model", "country_exposures", "continuous_yield", "current_spread_bps",
-    "country_sensitivity", "cashflows", "fund_holdings", "industry_classification"})
+    "country_sensitivity", "cashflows", "fund_holdings", "industry_classification", "company_facts"})
 
 _CURRENCIES = {"usd":"USD", "u.s. dollars":"USD", "us dollars":"USD", "united states dollars":"USD",
     "eur":"EUR", "euro":"EUR", "euros":"EUR", "gbp":"GBP", "pounds sterling":"GBP", "sterling":"GBP",
@@ -392,6 +392,121 @@ def _cusip(candidate):
     return next(iter(values)) if len(values) == 1 else None
 
 
+def _sec_filing_sources(payload, cik):
+    """Keep an annual foundation as well as the latest interim disclosures.
+
+    Recent submissions are not all interchangeable: two new quarters must not
+    evict the annual business/FX discussion, and a furnished 6-K's reportDate
+    dates its cover rather than every linked financial exhibit. These are
+    discovery leads only; readers still bind the exact issuer and document.
+    """
+    recent = (payload.get("filings") or {}).get("recent") or {}
+    annual_forms = {"10-K", "20-F", "40-F"}
+    interim_forms = {"10-Q", "6-K"}
+    rows = []
+    for index, form in enumerate(recent.get("form", [])):
+        if not isinstance(form, str) or form.removesuffix("/A") not in annual_forms | interim_forms:
+            continue
+        try:
+            accession = recent["accessionNumber"][index]
+            document = recent["primaryDocument"][index]
+            report_dates = recent.get("reportDate") or []
+            reported = _day(report_dates[index]) if index < len(report_dates) else None
+            published = _day(recent["filingDate"][index])
+        except (KeyError, IndexError, TypeError):
+            continue
+        if (not published or not isinstance(accession, str)
+                or not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession)
+                or not isinstance(document, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,239}", document)
+                or form.removesuffix("/A") != "6-K" and not reported):
+            continue
+        rows.append({"url": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-', '')}/{document}",
+            "as_of": None if form.removesuffix("/A") == "6-K" else reported,
+            "report_date": reported, "published_at": published, "form": form, "accession": accession,
+            "issuer_id": "sec:" + str(int(cik)), "primary_document": document,
+            "period_binding": "document_required" if form.removesuffix("/A") == "6-K" else "report_period"})
+    rows.sort(key=lambda row: (row["published_at"], row["report_date"] or "", row["accession"]), reverse=True)
+    annuals = [row for row in rows if row["form"] in annual_forms]
+    if not annuals:
+        annuals = [row for row in rows if row["form"].removesuffix("/A") in annual_forms]
+    # Pick the latest fiscal period, not a late amendment of an older year.
+    annual = max(annuals, key=lambda row: (row["as_of"], row["published_at"]), default=None)
+    selected = [annual] if annual else []
+    if annual and "/A" not in annual["form"]:
+        amendment = next((row for row in rows if row["form"] == annual["form"] + "/A"
+            and row["as_of"] == annual["as_of"] and row["published_at"] >= annual["published_at"]), None)
+        if amendment:
+            selected.append(amendment)
+    interims = [row for row in rows if row["form"].removesuffix("/A") in interim_forms
+        and (not annual or row["published_at"] >= annual["published_at"])]
+    # An interim amendment retains the underlying report alongside it when
+    # both fit, rather than replacing an original report with a cover-only fix.
+    selected.extend(interims[:2])
+    return list({row["url"]: row for row in selected}.values())
+
+
+def sec_filing_url_identity(url):
+    """Return issuer/accession for a plain exact SEC archive document URL.
+
+    This alone grants no trust. A derived exhibit must also have been linked
+    from an already fetched exact manifest document, within that accession.
+    """
+    parts = urlsplit(str(url or ""))
+    if (parts.scheme != "https" or parts.netloc not in {"www.sec.gov", "sec.gov"}
+            or parts.query or parts.fragment):
+        return None
+    match = re.fullmatch(r"/Archives/edgar/data/([0-9]+)/([0-9]{18})/[A-Za-z0-9][A-Za-z0-9_.-]{0,239}", parts.path)
+    if not match:
+        return None
+    return "sec:" + str(int(match[1])), match[2]
+
+
+def _filing_entity(value):
+    """Harmless registry spelling variants, used only after filing binding.
+
+    Apostrophes within a word and SEC's trailing /STATE/ disambiguator do not
+    change the legal entity. Parent/bank/holdings and all other name tokens do.
+    This is deliberately separate from the broad credit-rating name matcher.
+    """
+    value = re.sub(r"(?<=\w)['’](?=\w)", "", str(value or ""))
+    value = re.sub(r"\b(?:[A-Za-z]\.){2,}", lambda match: match[0].replace(".", ""), value)
+    value = re.sub(r"\s*/(" + "|".join(sorted(US_STATES)) + r")/\s*$", "", value, flags=re.I)
+    return _entity(value)
+
+
+def _matched_source_name(text, candidate, *, bound_filing=False, issuer_domain=False):
+    names = [candidate.get(key) for key in ("researched_issuer_name", "issuer_name", "name")]
+    if bound_filing:
+        # Prefer the actual cover spelling for later statement/heading scope
+        # checks. The alias is accepted only when it equals a canonical name
+        # after this limited normalization and this exact filing is bound.
+        cover = text[:12000].splitlines()
+        for index, line in enumerate(cover):
+            if not re.search(r"Exact\s+name\s+of\s+(?:the\s+)?registrant", line, re.I):
+                continue
+            previous = next((value.strip().strip("#*_ ") for value in reversed(cover[:index]) if value.strip()), "")
+            if (3 <= len(_filing_entity(previous)) <= 240
+                    and any(_filing_entity(previous) == _filing_entity(name) for name in names if name)):
+                return previous
+        normalized = " " + _filing_entity(text) + " "
+        return next((name for name in names if name and len(_filing_entity(name)) >= 6
+            and _filing_entity(name) != _filing_entity(candidate.get("symbol"))
+            and " " + _filing_entity(name) + " " in normalized), None)
+    normalized = " " + _entity(text) + " "
+    for name in names:
+        entity = _entity(name)
+        if not entity or entity == _entity(candidate.get("symbol")):
+            continue
+        if len(entity) >= 6 and " " + entity + " " in normalized:
+            return name
+        # A short local-language legal/display name is not a substring match.
+        # This path is reachable only for an already verified issuer domain.
+        if (issuer_domain and 3 <= len(entity) < 6 and any(char.isalpha() for char in entity)
+                and any(_entity(line.strip().strip("#*_ ")) == entity for line in text.splitlines())):
+            return name
+    return None
+
+
 class PublicRiskAPIs:
     def __init__(self, *, transport=None):
         self.transport = transport
@@ -433,24 +548,7 @@ class PublicRiskAPIs:
                 records = [_record("issuer_id","sec:"+str(int(cik)),source), _record("issuer_name",payload["name"],source)]
                 if classification := _sec_industry_record(payload, source):
                     records.append(classification)
-                recent = (payload.get("filings") or {}).get("recent") or {}
-                filing_sources=[]
-                for index,form in enumerate(recent.get("form", [])):
-                    if form not in {"10-K", "10-Q"}:
-                        continue
-                    try:
-                        accession=recent["accessionNumber"][index]
-                        document=recent["primaryDocument"][index]
-                        observed=_day(recent["reportDate"][index])
-                        published=_day(recent["filingDate"][index])
-                        if not observed or not published or not re.fullmatch(r"[0-9-]+",accession) or not re.fullmatch(r"[A-Za-z0-9_.-]+",document):
-                            continue
-                        filing_sources.append({"url":f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accession.replace('-','')}/{document}",
-                            "as_of":observed,"published_at":published,"form":form,"accession":accession})
-                    except (KeyError,IndexError,TypeError):
-                        continue
-                    if len(filing_sources)==2:
-                        break
+                filing_sources = _sec_filing_sources(payload, cik)
                 if filing_sources:
                     records.append(_record("filing_sources",filing_sources,source))
                 address = (payload.get("addresses") or {}).get("business") or {}
@@ -609,7 +707,7 @@ def _operating_country_quotes(text, legal, observed, *, registrant_sections=Fals
     for block_index, block in enumerate(re.split(r"\n\s*\n", text)):
         for line in block.splitlines():
             heading = re.sub(r"^[#*\s]+|[*\s]+$", "", line).rstrip(".")
-            if _entity(heading) == _entity(legal) or _entity(heading) == _entity(legal) + "andsubsidiaries":
+            if _entity(heading) == _entity(legal) or _entity(heading) == _entity(legal) + " and subsidiaries":
                 issuer_context = True
             elif registrant_sections and re.fullmatch(r"ITEM\s+(?:1\.?\s*BUSINESS|2\.?\s*MANAGEMENT['’]S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS)", heading, re.I):
                 # Top-level filing sections return to the bound registrant's
@@ -723,8 +821,8 @@ def extract_risk_records(source, candidate):
                     or not any(filing.get("url")==source.get("url") for filing in manifests)):
                 return []
             bound_filing=True
-    legal = next((value for value in (candidate.get("researched_issuer_name"),candidate.get("issuer_name"),candidate.get("name"))
-        if len(_entity(value))>=6 and _entity(value)!=_entity(candidate.get("symbol")) and _entity(value) in _entity(text)),None)
+    legal = _matched_source_name(text, candidate, bound_filing=bound_filing,
+        issuer_domain=any(host == domain or host.endswith("."+domain) for domain in domains if domain))
     legal=source_legal or legal
     if not legal:
         return []
@@ -733,6 +831,21 @@ def extract_risk_records(source, candidate):
     records = [_record("issuer_id",source_issuer or candidate.get("researched_issuer_id") or "issuer:"+_entity(legal),public),_record("issuer_name",legal,public)]
     if source_issuer and (classification := _sec_industry_record(payload, public)):
         records.append(classification)
+    allocation_text = "\n".join(line+"." if _entity(line) == _entity(legal) and not line.rstrip().endswith((".","!","?")) else line
+        for line in text.splitlines())
+    fund = str(candidate.get("asset_class") or "").upper() in {"ETF","MUTUALFUND","FUND"}
+    operating = [] if fund else _operating_country_quotes(allocation_text, legal, observed or date.today().isoformat(), registrant_sections=bound_filing)
+    from .company_risk_facts import extract_company_facts
+    facts = [] if fund else extract_company_facts(public, candidate, legal=legal, issuer_id=records[0]["value"],
+        registrant_sections=bound_filing, operating_quotes=operating)
+    records.extend({**_record("company_facts", [fact], {**public, "evidence_quote": fact["evidence_quote"]},
+        as_of=fact["as_of"], basis=fact["basis"]), "source_scope": fact["source_scope"], "model_eligibility": "descriptive_only"}
+        for fact in facts)
+    if source.get("source_scope") == "narrative_without_tables":
+        # Omitted tables cannot be checked for conflicting terms/allocations.
+        # This reader can retain identity and scoped facts, never model input
+        # eligibility, whole-country promotion, bond values or absence.
+        return records
     if bound_filing and _day(observed):
         # A dated registrant cover-page address supplies an explicit domicile
         # proxy only. It says nothing about investment-country/currency weights.
@@ -754,9 +867,6 @@ def extract_risk_records(source, candidate):
     currency_conflict = country_conflict = False
     # A legal-name heading is a document boundary even without punctuation.
     # Do not introduce boundaries inside arbitrary qualified issuer statements.
-    allocation_text = "\n".join(line+"." if _entity(line) == _entity(legal) and not line.rstrip().endswith((".","!","?")) else line
-        for line in text.splitlines())
-    fund = str(candidate.get("asset_class") or "").upper() in {"ETF","MUTUALFUND","FUND"}
     for statement, quote, explicitly_dated, current in _current_allocation_statements(allocation_text, observed):
         if fund:
             # First-person prose from the manager is not a fund-specific
@@ -794,8 +904,7 @@ def extract_risk_records(source, candidate):
             ("country_code",code),("country_basis","economic_exposure"))]
         if code == "US":
             records.append(_record("country_currency","USD",source_quote,as_of=observed,basis="reported_allocation"))
-    if not fund:
-        operating = _operating_country_quotes(allocation_text, legal, observed, registrant_sections=bound_filing)
+    if not fund and _day(observed):
         for quote, code in operating:
             public_quote = {**public, "evidence_quote": quote}
             records += [_record(field, value, public_quote, as_of=observed, basis="reported_operating_country")
@@ -806,7 +915,7 @@ def extract_risk_records(source, candidate):
             and row.get("basis") == "issuer_domicile_proxy")]
     # Conflicting source-local facts cannot be resolved by whichever row the
     # model happens to select or the order in which a document was parsed.
-    conflicting = {field for field in {row["field"] for row in records}
+    conflicting = {field for field in {row["field"] for row in records} - {"company_facts"}
         if len({json.dumps(row["value"],sort_keys=True) for row in records if row["field"] == field}) > 1}
     if "country_code" in conflicting:
         conflicting |= {"country_basis","country_currency"}

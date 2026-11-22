@@ -88,17 +88,23 @@ def test_failed_public_searches_spend_web_budget_and_next_attempt_makes_no_reque
 def test_public_budget_timeout_is_240_seconds_and_does_not_expand_ordinary_provider_limits(monkeypatch):
     from app import security_research_tools
     from app.us_market_providers import RequestBudget
+    clock = [100.0]
+    monkeypatch.setattr(security_research_tools.time, "monotonic", lambda: clock[0])
     budget = WebRequestBudget(limit=99, timeout_seconds=9999)
     assert budget.limit == 8 and budget.timeout_seconds == 240
     provider_budget = RequestBudget(limit=99, timeout_seconds=9999)
     assert provider_budget.limit == 5 and provider_budget.timeout_seconds == 40
-    monkeypatch.setattr(security_research_tools.time, "monotonic", lambda: budget._started + 239.99)
+    clock[0] += 300  # Planning before the first network operation spends no allowance.
+    assert budget.remaining_seconds == 240 and budget.used == 0
     budget.consume()
-    assert budget.used == 1
-    monkeypatch.setattr(security_research_tools.time, "monotonic", lambda: budget._started + 240)
+    assert budget.used == 1 and budget.remaining_seconds == 240
+    clock[0] += 239.99
+    budget.consume()
+    assert budget.used == 2 and budget.remaining_seconds == pytest.approx(0.01)
+    clock[0] = 640.0  # Exactly 240 seconds after the first network operation.
     with pytest.raises(ResearchFailure) as failure:
         budget.consume()
-    assert failure.value.code == "timeout" and budget.used == 1
+    assert failure.value.code == "timeout" and budget.used == 2
 
 
 @pytest.mark.parametrize("value,expected", [(None, 8), (99, 8), (5, 5)])

@@ -24,7 +24,7 @@
   const fieldLabels = {issuer_identity:"Issuer identity",issuer_id:"Issuer identity",issuer_name:"Issuer name",issuer_domicile:"Issuer domicile",industry_classification:"SEC industry classification",
     country:"Country exposure",country_code:"Issuer country",country_basis:"Country exposure basis",country_exposure:"Country exposure",country_exposures:"Country exposure",filing_sources:"Regulatory filing sources",
     country_rating:"Sovereign rating",credit_rating:"Security credit rating",sovereign_rating:"Sovereign rating",
-    country_currency:"Country crisis currency",currency_exposures:"Economic currency exposure",fx:"Economic currency exposure",
+    country_currency:"Country crisis currency",currency_exposures:"Economic currency exposure",fx:"Economic currency exposure",company_facts:"Reported company facts",
     instrument_kind:"Instrument type",bond_kind:"Instrument type",bond_terms:"Bond terms",pricing_model:"Bond pricing model",
     plain_nominal_noncallable:"Plain nominal noncallable bond",zero_coupon_confirmed:"Confirmed zero coupon",bond_maturity:"Redemption date",
     maturity_date:"Redemption date",bond_cashflows:"Future bond payments",cashflows:"Future bond payments",
@@ -35,7 +35,12 @@
     rating_stale:"Current rating evidence",rating_unverified:"Verified rating evidence"};
   const fields = values => (Array.isArray(values) ? values : []).map(value => text(fieldLabels[String(value).split(":")[0]] || "Other required risk inputs")).join(", ") || text("None");
   const outcomeMessage = code => text({data_found:"Supported risk evidence was saved.",partial_data:"Some evidence was found; remaining inputs stay missing.",
-    data_unavailable:"No supported public evidence was found for the requested inputs.",fund_underlying_inputs_missing:"Fund holdings were found; some underlying risk inputs remain missing.",provider_unavailable:"The public source could not be reached. Retry later.",
+    data_unavailable:"The requested inputs remain unverified.",fund_underlying_inputs_missing:"Fund holdings were found; some underlying risk inputs remain missing.",provider_unavailable:"The public source could not be reached. Retry later.",
+    source_read_failed:"A source could not be read. Saved facts are retained; retry the remaining checks.",
+    source_size_limit:"The source exceeded the reader limit. Any retained narrative facts exclude report tables.",
+    validation_rejected:"The source did not establish the required issuer, date or fact. The input remains unverified.",
+    research_incomplete:"Research did not establish the requested inputs. Review the field states before retrying.",
+    public_research_not_attempted:"This check did not complete primary-source research. Retry the remaining checks.",
     ai_unavailable:"AI research is unavailable. Review the configured assistant, then retry.",request_limit:"The request budget was reached. Review saved results before retrying.",
     ai_provider_timeout:"The AI check timed out. Saved results are retained; retry the remaining checks.",
     ai_provider_unavailable:"The AI connection is unavailable. Check the assistant connection, then retry the remaining checks.",
@@ -47,6 +52,20 @@
     evidence_rejected:"The retrieved evidence did not meet the validation requirements.",identity_changed:"The security identity changed. Reload candidates before retrying.",
     owner_not_authorized:"The schedule owner no longer has editing permission.",enrichment_busy:"Another research request is active. Check progress before retrying.",
     queued:"Waiting for its bounded research batch.",invalid_schedule:"The schedule settings could not be used. Reload and review the schedule."}[code] || "The requested risk inputs remain missing.");
+
+  function fieldStateDetails(row) {
+    const labels = {verified_fact:"Verified fact",partial:"Partial evidence",source_unavailable:"Source check failed",not_checked:"Not checked",
+      not_reported_in_reviewed_sources:"Not reported in reviewed sources",model_unsupported:"Current model cannot use the reported facts",conflicting:"Conflicting evidence"};
+    const explanations = {verified_fact:"A supported fact was verified for this field.",partial:"Some reported facts were found; the required allocation or model input remains unverified.",
+      source_unavailable:"Access or reader limits prevented this check from completing. Retry is available.",not_checked:"No completed source check is recorded for this field.",
+      not_reported_in_reviewed_sources:"The bounded review did not find this fact in the sources checked. This does not prove that it does not exist.",
+      model_unsupported:"The reported facts do not fit the current model input; a complete allocation was not inferred.",conflicting:"Applicable source facts disagree. Review the sources before using this input."};
+    const states = row?.field_states;
+    if (!states || typeof states !== "object" || Array.isArray(states)) return "";
+    const rows = Object.entries(states).filter(([,result]) => labels[result?.state]).map(([field,result]) =>
+      `<li><strong>${escape(fields([field]))}: ${escape(text(labels[result.state]))}</strong><p>${escape(text(explanations[result.state]))}</p></li>`);
+    return rows.length ? `<ul class="risk-retrieval-field-states" aria-label="${escape(text("Research by field"))}">${rows.join("")}</ul>` : "";
+  }
 
   const selectionValues = container => [...(container?.querySelectorAll("input:checked") || [])].map(input => input.value);
   function capture() {
@@ -146,7 +165,7 @@
     const resultList = el("riskRetrievalResults"), scrollTop = resultList.scrollTop;
     const focusKey = document.activeElement?.getAttribute?.("data-risk-inputs-security-key");
     const resultHtml = (job?.outcomes || []).map(row => `<li><div class="risk-retrieval-result-heading"><bdi dir="auto">${escape(row.symbol || row.security_key)}</bdi><strong>${escape(text(statusLabels[row.status] || "Unavailable"))}</strong></div>
-      <p>${escape(outcomeMessage(row.code))}</p><p>${escape(text("Available inputs"))}: ${escape(fields(row.available_fields))}</p><p>${escape(text("Remaining research"))}: ${escape(fields(row.missing_fields))}</p>
+      <p>${escape(outcomeMessage(row.code))}</p><p>${escape(text("Available inputs"))}: ${escape(fields(row.available_fields))}</p><p>${escape(text("Remaining research"))}: ${escape(fields(row.missing_fields))}</p>${fieldStateDetails(row)}
       <div class="risk-retrieval-sources">${(row.sources || []).map(sourceLink).filter(Boolean).join(" · ")}</div>
       ${row.security_key ? `<button type="button" class="secondary compact-button" data-risk-inputs-security-key="${escape(row.security_key)}" data-risk-inputs-symbol="${escape(row.symbol || "")}">${escape(text("Review risk inputs"))}</button>` : ""}</li>`).join("");
     if(resultList.innerHTML !== resultHtml){

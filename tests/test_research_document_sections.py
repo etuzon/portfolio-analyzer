@@ -139,6 +139,27 @@ def test_missing_section_still_consumes_an_operation_without_refetching():
     assert session.budget.used == 8 and len(calls) == 1
 
 
+def test_planner_delay_cannot_expire_unspent_network_budget_or_block_retained_sections(monkeypatch):
+    clock=[100.0]
+    monkeypatch.setattr("app.security_research_tools.time.monotonic",lambda:clock[0])
+    calls=[]
+    session=research(lambda url,_: calls.append(url) or {"url":url,"text":"Example Company\n"+"padding\n"*6000+"Revenue currencies: USD"})
+    source_id=register(session)
+    clock[0]+=300  # Hint discovery/planning has not used the public network.
+    first=session.read(CANDIDATE,source_id)
+    clock[0]+=300  # The existing public-network deadline has now expired.
+    section=session.read(CANDIDATE,source_id,query="Revenue currencies")
+    assert "Revenue currencies: USD" in section["text"] and section["document_id"]==first["document_id"]
+    assert len(calls)==1 and session.budget.used==2
+    with pytest.raises(ResearchFailure) as failure:
+        session.read(CANDIDATE,source_id)  # Explicit fresh HTTP remains blocked.
+    assert failure.value.code=="timeout" and session.budget.used==2
+    for _ in range(6):session.read(CANDIDATE,source_id,offset=0)
+    with pytest.raises(ResearchFailure) as failure:
+        session.read(CANDIDATE,source_id,offset=0)
+    assert failure.value.code=="request_limit" and session.budget.used==8
+
+
 @pytest.mark.parametrize("query,offset", [(" ", None), ("x" * 201, None), (1, None), (None, True), (None, -1), (None, 1000001)])
 def test_invalid_section_arguments_fail_before_network(query, offset):
     session = research(lambda *_a: pytest.fail("Invalid arguments must not fetch"))

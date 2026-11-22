@@ -52,6 +52,7 @@ def test_transport_timeout_does_not_assert_that_model_or_signin_is_invalid(monke
 def test_bridge_http_errors_are_structured_and_release_only_acquired_slots(tmp_path,monkeypatch,busy):
     releases=[]
     monkeypatch.setattr(codex_bridge,'_slots',SimpleNamespace(acquire=lambda **_:not busy,release=lambda:releases.append(True)))
+    monkeypatch.setattr(codex_bridge,'_COMPLETION_TIMEOUT',.03)
     def fail(*_,**__):
         raise codex_bridge.CodexBridgeError('Local Codex timed out.',code='ai_provider_timeout')
     monkeypatch.setattr(codex_bridge,'codex_completion',fail)
@@ -63,7 +64,7 @@ def test_bridge_http_errors_are_structured_and_release_only_acquired_slots(tmp_p
         with httpx.Client(transport=httpx.HTTPTransport(uds=str(path)),base_url='http://codex-local',timeout=2) as client:
             response=client.post('/completion',json={'messages':[],'tools':[]})
         assert response.status_code==503
-        assert response.json()['error']['code']==('ai_provider_busy' if busy else 'ai_provider_timeout')
+        assert response.json()['error']['code']=='ai_provider_timeout'
         assert response.headers['content-type']=='application/json'
         assert releases==([] if busy else [True])
     finally:

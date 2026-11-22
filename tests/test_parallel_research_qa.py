@@ -101,21 +101,22 @@ def test_failure_drains_running_sibling_and_resume_skips_its_success():
         eventually(lambda: len(credit.calls) == 2)
         credit.failures.add("1")
         credit.releases["1"].set()
-        eventually(lambda: len(status()["children"]) == 1)
+        eventually(lambda: len(credit.calls) == 3)
         assert status()["status"] == "running"
-        assert len(credit.calls) == 2
+        assert len(credit.calls) == 3
         credit.releases["2"].set()
+        eventually(lambda: len(credit.calls) == 4)
+        eventually(lambda: {child["request_id"] for child in status()["current_children"]} == {"3", "4"})
+        credit.release_all()
         eventually(lambda: status()["status"] == "failed")
-        assert status()["credit_ratings"]["progress"]["completed"] == 1
+        assert status()["credit_ratings"]["progress"]["completed"] == 3
         assert status()["progress"]["current_securities"] == []
         parent.start("qa-owner", {}, "en", resume_request_id=request["request_id"])
-        eventually(lambda: len(credit.calls) == 4)
-        assert security(2)["security_key"] not in credit.calls[2:]
-        credit.release_all()
         eventually(lambda: len(credit.calls) == 5)
+        eventually(lambda: any(child["request_id"] == "5" for child in status()["current_children"]))
         credit.release_all()
         eventually(lambda: status()["status"] == "completed")
-        assert set(credit.calls[2:]) == {security(n)["security_key"] for n in (1, 3, 4)}
+        assert credit.calls[4:] == [security(1)["security_key"]]
     finally:
         credit.release_all()
 

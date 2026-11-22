@@ -117,7 +117,9 @@ def test_risk_failure_resume_does_not_repeat_successful_subjects_or_lose_scope()
     Deferred.callbacks.pop(0)()
     failed = parent.get(started['request_id'], 'owner')
     assert failed['status'] == 'failed'
-    assert failed['risk_inputs']['progress']['completed'] == 1
+    assert failed['risk_inputs']['progress']['completed'] == 6
+    assert len(risk.calls) == 7
+    assert failed['risk_inputs']['outcomes'][1]['diagnostic']['code'] == 'provider_unavailable'
     with pytest.raises(HTTPException) as changed:
         parent.start('owner', {}, 'en', data_types=['risk_inputs'], risk_mode='ai', resume_request_id=started['request_id'])
     assert changed.value.status_code == 409

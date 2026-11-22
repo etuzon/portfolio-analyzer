@@ -78,8 +78,8 @@ def test_failure_resume_reuses_completed_keys_and_owner_scope_boundaries():
     Deferred.callbacks.pop(0)()
     failed=parent.get(started['request_id'],'owner')
     assert failed['status']=='failed'
-    assert len(credit.calls)==2
-    completed=set(credit.calls[0])
+    assert len(credit.calls)==7
+    completed={key for batch in credit.calls for key in batch}-set(credit.calls[1])
     assert failed['credit_ratings']['progress']['completed']==len(completed)
     assert failed['credit_ratings']['summary']['not_attempted']==7-len(completed)
     with pytest.raises(HTTPException) as wrong:
@@ -95,7 +95,7 @@ def test_failure_resume_reuses_completed_keys_and_owner_scope_boundaries():
     Deferred.callbacks.pop(0)()
     result=parent.get(started['request_id'],'owner')
     assert result['status']=='completed'
-    resumed=[key for keys in credit.calls[2:] for key in keys]
+    resumed=[key for keys in credit.calls[7:] for key in keys]
     assert set(resumed)=={row(n)['security_key'] for n in range(1,8)}-completed
     assert len(resumed)==len(set(resumed))
     assert not completed & set(resumed)
@@ -108,12 +108,12 @@ def test_partial_success_in_failed_child_is_preserved_on_resume():
     parent,credit,started=make(fail_call=2,partial_failure=True)
     Deferred.callbacks.pop(0)()
     failed=parent.get(started['request_id'],'owner')
-    completed=set(credit.calls[0])|{credit.calls[1][0]}
+    completed={key for batch in credit.calls for key in batch}
     assert failed['credit_ratings']['progress']['completed']==len(completed)
     parent.start('owner',{},'en',resume_request_id=started['request_id'])
     Deferred.callbacks.pop(0)()
     assert parent.get(started['request_id'],'owner')['status']=='completed'
-    resumed=[key for keys in credit.calls[2:] for key in keys]
+    resumed=[key for keys in credit.calls[7:] for key in keys]
     assert set(resumed)=={row(n)['security_key'] for n in range(1,8)}-completed
     assert len(resumed)==len(set(resumed))
     assert not completed & set(resumed)
@@ -231,20 +231,21 @@ def test_concurrent_failure_drains_started_work_and_resume_skips_successful_sibl
     try:
         assert child.two_started.wait(5)
         child.releases['child-1'].set()
-        wait_job(parent, identifier, lambda value: len(value['children']) == 1)
+        wait_job(parent, identifier, lambda value: len(child.calls) == 3)
         state = parent.get(identifier, 'owner')
-        assert state['status'] == 'running' and len(child.calls) == 2
+        assert state['status'] == 'running' and len(child.calls) == 3
         # The parent must not fail or allow resume while a sibling can save.
         assert parent.start('owner', {}, 'en')['request_id'] == identifier
         child.releases['child-2'].set()
+        child.releases['child-3'].set()
         failed = wait_job(parent, identifier, lambda value: value['status'] == 'failed')
-        assert len(child.calls) == 2
-        assert failed['credit_ratings']['progress']['completed'] == 1
+        assert len(child.calls) == 3
+        assert failed['credit_ratings']['progress']['completed'] == 2
         assert failed['failure']['security_key'] == row(1)['security_key']
-        assert failed['counts']['model_requests'] == 4
+        assert failed['counts']['model_requests'] == 6
         parent.start('owner', {}, 'en', resume_request_id=identifier)
         wait_job(parent, identifier, lambda value: len(child.calls) == 4)
-        assert {key for call in child.calls[2:] for key in call} == {row(1)['security_key'], row(3)['security_key']}
+        assert {key for call in child.calls[3:] for key in call} == {row(1)['security_key']}
         for release in list(child.releases.values()):
             release.set()
         result = wait_job(parent, identifier, lambda value: value['status'] == 'completed')

@@ -2026,39 +2026,39 @@ function ensureHierarchicalNav() {
   const defaultOpen = "";
   nav.innerHTML = `
     <details class="nav-menu"${defaultOpen}>
-      ${navMenuSummary("portfolio", t("Portfolio"))}
+      ${navMenuSummary("portfolio", t("Portfolio Data"))}
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="positionsModal">${esc(t("positions"))}</button>
         <button class="nav-item" type="button" data-modal="instrumentCatalogModal">${esc(t("Securities"))}</button>
-        <button id="openCountryRatings" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="countryRatingsModal">${esc(t("Country ratings"))}</button>
         <button class="nav-item" type="button" data-modal="securitiesModal">${esc(t("Transactions"))}</button>
         <button class="nav-item" type="button" data-modal="tradingJournalModal">${esc(t("Trading Journal"))}</button>
-        <button class="nav-item" type="button" data-modal="eventsModal">${esc(t("Dividends & Events"))}</button>
+        <button class="nav-item" type="button" data-modal="eventsModal" data-dividends-section="calendar">${esc(t("Dividends & Events"))}</button>
         <button class="nav-item" type="button" data-modal="pricesModal">${esc(t("prices"))}</button>
-        <button class="nav-item" type="button" data-modal="reportsModal">${esc(t("Portfolio Reports"))}</button>
         <span data-ai-enrichment-slot hidden></span>
       </div>
     </details>
     <details class="nav-menu">
-      ${navMenuSummary("research", t("research"))}
+      ${navMenuSummary("calculations", t("Portfolio Analysis"))}
       <div class="nav-children">
-        <button class="nav-item" type="button" data-modal="marketModal">${esc(t("marketScreener"))}</button>
-        <button class="nav-item" type="button" data-modal="researchModal" data-research-section="finance">${esc(t("Company Analysis"))}</button>
-        <button class="nav-item" type="button" data-modal="researchModal" data-research-section="signals">${esc(t("signalRules"))}</button>
-        <button class="nav-item" type="button" data-modal="macroScenarioModal">${esc(t("Macro Scenarios"))}</button>
+        <button class="nav-item" type="button" data-modal="researchModal" data-research-section="signals">${esc(t("Portfolio Signals"))}</button>
+        <button class="nav-item" type="button" data-modal="reportsModal">${esc(t("Portfolio Reports"))}</button>
+        <button class="nav-item" type="button" data-modal="benchmarkModal">${esc(t("Benchmark Comparison"))}</button>
+        <button class="nav-item" type="button" data-open-financial-risk="" aria-haspopup="dialog" aria-controls="financialRiskModal">${esc(t("Financial risk"))}</button>
+        <button class="nav-item" type="button" data-modal="riskHistoryModal">${esc(t("Risk history"))}</button>
+        <button class="nav-item" type="button" data-modal="varModal">${esc(t("Value at Risk"))}</button>
+        <button class="nav-item" type="button" data-modal="correlationModal">${esc(t("Correlation Matrix"))}</button>
+        <button class="nav-item" type="button" data-modal="xrayModal">${esc(t("X-Ray"))}</button>
+        <button class="nav-item" type="button" data-modal="tradeSimulatorModal">${esc(t("Trade Simulation"))}</button>
+        <button class="nav-item" type="button" data-modal="optimizationModal">${esc(t("Portfolio Optimization"))}</button>
       </div>
     </details>
     <details class="nav-menu">
-      ${navMenuSummary("calculations", t("Analysis & Risk"))}
+      ${navMenuSummary("research", t("Market Research"))}
       <div class="nav-children">
-        <button class="nav-item" type="button" data-modal="riskHistoryModal">${esc(t("Risk history"))}</button>
-        <button class="nav-item" type="button" data-open-financial-risk="" aria-haspopup="dialog" aria-controls="financialRiskModal">${esc(t("Financial risk"))}</button>
-        <button class="nav-item" type="button" data-modal="tradeSimulatorModal">${esc(t("Trade Simulation"))}</button>
-        <button class="nav-item" type="button" data-modal="varModal">${esc(t("Value at Risk"))}</button>
-        <button class="nav-item" type="button" data-modal="correlationModal">${esc(t("Correlation Matrix"))}</button>
-        <button class="nav-item" type="button" data-modal="benchmarkModal">${esc(t("Benchmark Comparison"))}</button>
-        <button class="nav-item" type="button" data-modal="optimizationModal">${esc(t("Portfolio Optimization"))}</button>
-        <button class="nav-item" type="button" data-modal="xrayModal">${esc(t("X-Ray"))}</button>
+        <button class="nav-item" type="button" data-modal="marketModal">${esc(t("marketScreener"))}</button>
+        <button class="nav-item" type="button" data-modal="researchModal" data-research-section="finance">${esc(t("Company Analysis"))}</button>
+        <button class="nav-item" type="button" data-modal="macroScenarioModal">${esc(t("Macro Scenarios"))}</button>
+        <button id="openCountryRatings" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="countryRatingsModal">${esc(t("Country ratings"))}</button>
       </div>
     </details>
     <details class="nav-menu">
@@ -3717,7 +3717,7 @@ function securityDataRouteHint(item) {
   }
   if (route.owner === "ai") {
     if (route.reason === "api_access_denied") return `${t("API access denied")}${provider}\n${t("No other usable API route is available. AI research can use public sources; dashboard Refresh retries API access.")}`;
-    return `${t("No supported price/reference API route")}\n${t("For an open holding, use Portfolio → Find missing data with AI to research unavailable information.")}`;
+    return `${t("No supported price/reference API route")}\n${t("For an open holding, use Portfolio Data → Find missing data with AI to research unavailable information.")}`;
   }
   return t("This instrument is excluded from automatic price research. Its saved valuation is retained.");
 }
@@ -13954,15 +13954,28 @@ function renderAlerts(data, { signalsOnly = false } = {}) {
     </article>`;
   }).join("") : '<div class="empty signal-empty">No saved rules. The example above starts with dividend yield &gt; 2.5%.</div>';
 
-  $("alertRunHistory").innerHTML = runs.length ? runs.slice(0, 12).map((run) => {
+  const history = $("alertRunHistory");
+  const historyScrollTop = history.scrollTop;
+  const historyBounds = history.getBoundingClientRect?.();
+  const readingRow = historyScrollTop > 0 && historyBounds
+    ? [...history.querySelectorAll("[data-alert-run]")].find((row) => row.getBoundingClientRect().bottom > historyBounds.top + 2)
+    : null;
+  const readingKey = readingRow?.dataset.alertRun;
+  const readingOffset = readingRow ? readingRow.getBoundingClientRect().top - historyBounds.top : 0;
+  history.innerHTML = runs.length ? runs.map((run, index) => {
     const providerErrors = run.metadata?.provider_errors?.length || 0;
-    return `<article class="signal-card signal-run-card${run.status === "failed" ? " is-failed" : ""}">
+    return `<article class="signal-card signal-run-card${run.status === "failed" ? " is-failed" : ""}" data-alert-run="${esc(run.id || run.run_at || index)}">
       <div class="signal-card-head"><h5>${esc(formatDateTime(run.run_at))}</h5><span class="run-state">${esc(alertRunStatusText(run.status))}</span></div>
       ${run.error ? `<p class="signal-missing">${esc(alertRunStatusText(run.error))}</p>` : ""}
       ${run.status === "running" ? `<p class="signal-run-progress">${esc(alertRunProgressText(run.progress))}</p>` : ""}
       <div class="signal-run-stats"><span><b>${fmt(run.evaluated_symbols || 0, 0)}</b> ${t("stocks checked")}</span><span><b>${fmt(run.matched_signals || 0, 0)}</b> ${t("matches")}</span><span><b>${fmt(providerErrors, 0)}</b> ${t("data errors")}</span></div>
     </article>`;
   }).join("") : '<div class="empty signal-empty">No run history yet.</div>';
+  const replacement = readingKey === undefined ? null
+    : [...history.querySelectorAll("[data-alert-run]")].find((row) => row.dataset.alertRun === readingKey);
+  if (replacement) {
+    history.scrollTop += replacement.getBoundingClientRect().top - history.getBoundingClientRect().top - readingOffset;
+  } else if (Number.isFinite(historyScrollTop)) history.scrollTop = historyScrollTop;
   if (wasRunning && !alertRunIsActive(data)) {
     const latestRun = runs[0];
     $("alertStatus").textContent = latestRun?.status === "failed" ? t("Rule check failed.") : t("Rule check finished.");

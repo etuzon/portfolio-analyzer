@@ -680,6 +680,7 @@ def test_local_provider_http_forwards_research_purpose_only_in_research_mode(mon
 
 @pytest.mark.parametrize("provider", ["local_codex", "local_claude"])
 def test_bridge_uses_dedicated_research_planner_policy_for_both_backends_without_native_calls(monkeypatch, provider):
+    import socket
     from app import claude_bridge, codex_bridge
     seen, statuses = [], []
     def completion(messages, tools, **options):
@@ -696,7 +697,10 @@ def test_bridge_uses_dedicated_research_planner_policy_for_both_backends_without
     handler.send_response = statuses.append
     handler.send_header = lambda *_args: None
     handler.end_headers = lambda: None
-    handler.do_POST()
+    connection, peer = socket.socketpair()
+    with connection, peer:
+        handler.connection = connection
+        handler.do_POST()
     assert statuses == [200] and len(seen) == 1
     assert seen[0][2]["policy"] == codex_bridge.SECURITY_RESEARCH_PLANNER_POLICY
     assert "nested research proposal object" in seen[0][2]["policy"]

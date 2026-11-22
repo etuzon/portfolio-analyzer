@@ -370,6 +370,41 @@ def codex_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]]
 
 
 _slots = BoundedSemaphore(4)
+_COMPLETION_TIMEOUT = 110.0
+
+
+def _disconnected(connection: socket.socket) -> bool:
+    """Do not spend a model call on an abandoned queued HTTP request."""
+    try:
+        return connection.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b""
+    except BlockingIOError:
+        return False
+    except (ConnectionResetError, OSError):
+        return True
+
+
+def _acquire_completion_slot(connection: socket.socket, deadline: float) -> float:
+    # Research concurrency and other chat users share this process-wide
+    # capacity. Waiting consumes the existing request deadline, not another
+    # model request or a fresh timeout. In particular, a fifth research worker
+    # must not receive an immediate failure while the first four are running.
+    while True:
+        if _disconnected(connection):
+            raise CodexBridgeError("The local AI request was disconnected.")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise CodexBridgeError("The local AI planning request timed out while waiting for capacity.",
+                                   code="ai_provider_timeout")
+        if _slots.acquire(timeout=min(remaining, .1)):
+            if _disconnected(connection):
+                _slots.release()
+                raise CodexBridgeError("The local AI request was disconnected.")
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                _slots.release()
+                raise CodexBridgeError("The local AI planning request timed out while waiting for capacity.",
+                                       code="ai_provider_timeout")
+            return remaining
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -403,15 +438,15 @@ class _Handler(BaseHTTPRequestHandler):
                     or payload.get("purpose", "portfolio_chat") not in {"portfolio_chat", "security_research", "financial_risk_chat"}
                     or payload.get("reasoning_effort", "medium") not in {"none", "minimal", "low", "medium", "high", "xhigh", "max"}):
                 raise ValueError()
-            if not _slots.acquire(blocking=False):
-                raise CodexBridgeError("The local AI bridge is busy.", code="ai_provider_busy")
+            remaining = _acquire_completion_slot(self.connection, time.monotonic() + _COMPLETION_TIMEOUT)
             try:
                 if payload.get("provider") == "local_claude":
                     from .claude_bridge import claude_completion
                     completion = claude_completion
                 else:
                     completion = codex_completion
-                options = {"model": payload.get("model", ""), "reasoning_effort": payload.get("reasoning_effort", "medium")}
+                options = {"model": payload.get("model", ""), "reasoning_effort": payload.get("reasoning_effort", "medium"),
+                           "timeout": remaining}
                 if payload.get("purpose") == "financial_risk_chat":
                     options["risk_chat"] = True
                 if payload.get("purpose") == "security_research":
@@ -427,11 +462,14 @@ class _Handler(BaseHTTPRequestHandler):
                 "code": exc.code if isinstance(exc, CodexBridgeError) else "ai_provider_unavailable",
                 "message": str(exc) if isinstance(exc, CodexBridgeError) else "Local Codex is unavailable or rejected the request."}}).encode()
             status = 503
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
 
 class _Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):

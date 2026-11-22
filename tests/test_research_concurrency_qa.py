@@ -67,12 +67,15 @@ def test_failed_parent_resume_keeps_original_configured_window():
     try:
         eventually(lambda: len(children.calls) == 3)
         children.failures.add('1')
-        children.release_all()
-        eventually(lambda: parent.get(started['request_id'], 'qa-owner')['status'] == 'failed')
+        def failed_after_all_independent_checks():
+            children.release_all()
+            return parent.get(started['request_id'], 'qa-owner')['status'] == 'failed'
+        eventually(failed_after_all_independent_checks)
+        assert len(children.calls) == 6
         settings['research_concurrency'] = 1
         resumed = parent.start('qa-owner', {}, 'en', data_types=['company_ratings'], resume_request_id=started['request_id'])
         assert resumed['max_parallel_children'] == 3
-        eventually(lambda: len(children.calls) == 6)
+        eventually(lambda: len(children.calls) == 7)
         finish_parent(parent, resumed, children.release_all)
     finally:
         children.release_all()

@@ -30,12 +30,14 @@ def test_failed_partial_risk_is_preserved_and_retried_with_underlying_child_reas
     outcome = failed["risk_inputs"]["outcomes"][1]
     assert outcome["status"] == "partial" and outcome["available_fields"] == ["issuer_id"]
     assert outcome["sources"] and outcome["code"] == "request_limit"
-    assert failed["risk_inputs"]["progress"]["completed"] == 1
+    assert failed["risk_inputs"]["progress"]["completed"] == 6
+    assert len(risk.calls) == 7  # A failed listing does not hide later checks.
     assert failed["failure"]["branch"] == "risk" and failed["failure"]["symbol"] == "QA2"
     assert failed["failure"]["child_request_id"] == "risk-2"
     assert failed["failure"]["child_failure"]["stage"] == "researching"
     diagnostic = parent.diagnostics(started["request_id"], "owner")
-    assert diagnostic["children"][-1]["failure"]["code"] == "request_limit"
+    failed_child = next(row for row in diagnostic["children"] if row["request_id"] == "risk-2")
+    assert failed_child["failure"]["code"] == "request_limit"
     assert all(type(row["elapsed_ms"]) is int and row["elapsed_ms"] >= 0 for row in diagnostic["events"])
     assert events[-1]["event"] == "research_parent_failed"
     assert "https://example" not in json.dumps(diagnostic)
@@ -212,7 +214,11 @@ def test_finalize_reuses_immutable_document_parse_but_preserves_window_visibilit
     assert result["available_fields"] == ["issuer_id"] and len(parsed)==len(validations)==1
     hidden_result=finalize([hidden,hidden])
     assert hidden_result["available_fields"] == []
-    assert len(parsed)==2,"Cache must not cross finalization requests"
+    assert len(parsed)==1,"The same request may reuse its immutable parse without reusing window visibility"
+    evidence.finalize([],"owner","different-request",proposal=proposal,
+        evidence_by_key={key:[visible]},candidates={key:candidate})
+    assert len(parsed)==2,"The parse cache must not cross authenticated request identities"
     parsed.clear();validations.clear()
     finalize([hidden,{**visible,"document_id":"another-immutable-document"}])
-    assert len(parsed)==len(validations)==2,"Different retained document versions require fresh validation"
+    assert len(validations)==2
+    assert parsed==[("another-immutable-document",key)],"Each new retained version requires its own parse; prior versions stay reusable"

@@ -74,7 +74,7 @@ def event(job, writer, name, **fields):
     limits = counts(job.get("per_request_limits") or job.get("per_batch_limits"))
     if limits:
         entry["limits"] = limits
-    for key in ("parent_request_id", "child_request_id", "branch", "code", "security_key", "symbol", "action", "tool", "error_type"):
+    for key in ("parent_request_id", "child_request_id", "branch", "code", "security_key", "symbol", "action", "tool", "error_type", "reason_code"):
         clean = label(fields.get(key, job.get(key)))
         if clean is not None:
             entry[key] = clean
@@ -84,7 +84,7 @@ def event(job, writer, name, **fields):
         value = fields.get(key)
         if isinstance(value, str) and re.fullmatch(r"(?:source|document|link|operation)-[0-9a-f]{32}", value):
             entry[key] = value
-    for key, allowed in (("reader", {"auto", "jina", "direct", "compatible", "official_reference"}),
+    for key, allowed in (("reader", {"auto", "jina", "direct", "compatible", "narrative", "official_reference"}),
                          ("reader_engine", {"direct", "rendered"}),
                          ("search_provider", {"yahoo", "duckduckgo", "brave"})):
         if isinstance(fields.get(key), str) and fields[key] in allowed:

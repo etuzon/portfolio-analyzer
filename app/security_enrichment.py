@@ -54,14 +54,14 @@ WEB_CATALOG = {
     },
     "read_security_source": {
         "path": PREFIX + "/web/read",
-        "description": "Open a discovered source_id and inspect its fetched page text, facts and links. Use optional query (literal text, up to 200 characters) to find a later report section or offset to read its next contiguous window; document_window returns absolute match positions and next_offset. Sections reuse this request's public snapshot, retaining its actual retrieval time. Every request still spends one research operation. reader=auto uses static HTTP for Google Finance and static Jina reading for SEC HTML filings and UBS investor-relations pages; other pages use the configured reader. You may explicitly choose compatible, jina or direct to try another reader. document_context is a separate identity hint, never part of a fact quotation. Match identity, price basis, date, currency and units.",
-        "parameters": {"type": "object", "properties": {"security_key": {"type": "string"}, "source_id": {"type": "string"}, "reader": {"type": "string", "enum": ["auto", "jina", "direct", "compatible"]},
+        "description": "Open a discovered source_id and inspect its fetched page text, facts and links. Use optional query (literal text, up to 200 characters) to find a later report section or offset to read its next contiguous window; document_window returns absolute match positions and next_offset. Sections reuse this request's public snapshot, retaining its actual retrieval time. Every request still spends one research operation. reader=auto uses static HTTP for Google Finance and static Jina reading for SEC HTML filings and UBS investor-relations pages; other pages use the configured reader. You may explicitly choose compatible, jina or direct to try another reader. After a SEC HTML size-limit failure, reader=narrative omits tables and can return descriptive company facts only; it cannot establish complete allocations or other numerical model inputs. This is a separate counted read. document_context is a separate identity hint, never part of a fact quotation. Match identity, price basis, date, currency and units.",
+        "parameters": {"type": "object", "properties": {"security_key": {"type": "string"}, "source_id": {"type": "string"}, "reader": {"type": "string", "enum": ["auto", "jina", "direct", "compatible", "narrative"]},
             "query": {"type": "string", "minLength": 1, "maxLength": 200}, "offset": {"type": "integer", "minimum": 0, "maximum": 1_000_000}}, "required": ["security_key", "source_id"]},
     },
     "follow_security_source": {
         "path": PREFIX + "/web/follow",
         "description": "Read one link_id returned by a previously read source_id in this request, for example a report or price-history page. Optional query/offset select a contiguous section in the linked public document. Never invent links or IDs.",
-        "parameters": {"type": "object", "properties": {"security_key": {"type": "string"}, "source_id": {"type": "string"}, "link_id": {"type": "string"}, "reader": {"type": "string", "enum": ["auto", "jina", "direct", "compatible"]},
+        "parameters": {"type": "object", "properties": {"security_key": {"type": "string"}, "source_id": {"type": "string"}, "link_id": {"type": "string"}, "reader": {"type": "string", "enum": ["auto", "jina", "direct", "compatible", "narrative"]},
             "query": {"type": "string", "minLength": 1, "maxLength": 200}, "offset": {"type": "integer", "minimum": 0, "maximum": 1_000_000}}, "required": ["security_key", "source_id", "link_id"]},
     },
 }
@@ -744,7 +744,7 @@ class EnrichmentJobs:
                         "reader_engine": document.get("reader_engine"), "search_provider": result.get("search_provider"),
                         "source_counts": diagnostics, "window_start": window.get("start"), "window_end": window.get("end")}
                     self._event(job, "source_finished", action=action, security_key=security_key, symbol=candidate.get("symbol"),
-                                code=code, failure=diagnostic, evidence_count=len(entries), source_count=len(result.get("sources") or []),
+                                code=code, reason_code=result.get("reason_code"), failure=diagnostic, evidence_count=len(entries), source_count=len(result.get("sources") or []),
                                 context_record_count=sum(len(source.get("context_records") or []) for source in entries if isinstance(source, dict)),
                                 **completed_operation)
                     if not skipped:
