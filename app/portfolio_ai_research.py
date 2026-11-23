@@ -16,7 +16,7 @@ from pydantic import Field, StrictBool
 
 from .security_enrichment import EnrichmentStart, MAX_SELECTED
 from .research_concurrency import research_concurrency
-from .research_diagnostics import event as diagnostic_event, failure as safe_failure, receipt, snapshot
+from .research_diagnostics import event as diagnostic_event, failure as safe_failure, outcome_metadata, receipt, snapshot
 
 PREFIX = "/api/securities/enrichment"
 AGENCIES = ("moodys", "sp", "fitch")
@@ -92,6 +92,18 @@ class PortfolioAIResearch:
         return {"total_candidates": len(rows), "selected": len(rows), **{
             status: sum(row.get("status") == status for row in rows)
             for status in ("updated", "partial", "unavailable", "not_attempted")}}
+
+    @staticmethod
+    def _completed_no_rating(row):
+        """A completed search is not an available grade or unresolved work."""
+        researched=row.get("researched_agencies") or []
+        states=row.get("agency_research_statuses") or {}
+        opinions=row.get("agency_statuses") or {}
+        return (row.get("code")=="no_rating_found" and row.get("attempted") is True
+                and not row.get("missing_fields") and not row.get("missing_agencies")
+                and any(states.get(agency)=="completed_no_rating" for agency in AGENCIES)
+                and all((agency in researched and states.get(agency) in {"completed","completed_no_rating"})
+                        or opinions.get(agency) in {"rated","unrated","withdrawn"} for agency in AGENCIES))
 
     def _pending(self, job, branch):
         return [row for row in job["_targets"][branch] if row["security_key"] not in job["_done"][branch]]
@@ -244,7 +256,7 @@ class PortfolioAIResearch:
                 completed = [key for key, value in self._jobs.items() if value["status"] not in {"queued", "running"}]
                 for key in completed[:-97]:
                     self._jobs.pop(key, None)
-            self._event(job, "parent_queued")
+            self._event(job, "parent_queued",data_types=effective_types,refresh_policy=refresh_policy,risk_mode=risk_mode)
             cleanup = None
             if scheduled_credentials is not None:
                 try:
@@ -346,8 +358,11 @@ class PortfolioAIResearch:
             candidate = self.risk_jobs.evidence.inputs.candidate(row["security_key"])
             current = self.risk_jobs.evidence.inputs.read(candidate)
             needed = missing_fields(current, candidate)
+            resolved = set(row.get("missing_fields",[])) - set(needed)
             if "country_rating" in row.get("missing_fields", []) and "country_rating" not in needed and current.get("country_rating"):
                 row["available_fields"] = sorted(set(row.get("available_fields", [])) | {"country_rating"})
+            for field in resolved:
+                row.setdefault("field_states",{})[field] = {"state":"verified_fact","reason_code":"supported_model_input"}
             row["missing_fields"] = needed
             row["status"] = ("updated" if not needed else "partial") if row.get("available_fields") else "unavailable"
             if row["status"] != "unavailable":
@@ -471,7 +486,8 @@ class PortfolioAIResearch:
                 with self._lock:
                     for key in ("_targets", "outcomes", "credit_ratings", "summary", "captured_at", "_captured"):
                         parent[key] = captured[key]
-                    self._event(parent, "inventory_captured", selected=sum(map(len, parent["_targets"].values())))
+                    self._event(parent, "inventory_captured", selected=sum(map(len, parent["_targets"].values())),
+                                data_types=parent["data_types"],refresh_policy=parent["refresh_policy"],risk_mode=parent["risk_mode"])
             branches = [("market", self.market_jobs), ("credit", self.credit_jobs)]
             if "risk_inputs" in parent["data_types"]:
                 if self.risk_jobs is None:
@@ -508,7 +524,10 @@ class PortfolioAIResearch:
                     if branch != "market":
                         panel["status"] = "running"
                     parent["_active_branch"] = branch
-                    self._event(parent, "branch_started", branch=branch)
+                    enabled = (bool(set(parent["data_types"]) & MARKET_TYPES) if branch == "market" else
+                               "company_ratings" in parent["data_types"] if branch == "credit" else True)
+                    self._event(parent, "branch_started", branch=branch,selected=len(pending),
+                                reason_code="not_selected" if not enabled else "no_eligible_candidates" if not pending else "research_requested")
                 size = self._batch_size(branch)
                 branch_failure = self._run_batches(parent, branch, manager,
                     [pending[offset:offset + size] for offset in range(0, len(pending), size)], headers, language)
@@ -520,9 +539,14 @@ class PortfolioAIResearch:
                         panel["progress"]["current_security"] = None
                     parent["current_child"] = None
                     parent["_active_security"] = None
-                    self._event(parent, "branch_finished", branch=branch)
+                    self._event(parent, "branch_finished", branch=branch, selected=len(pending),
+                                branch_status="failed" if branch_failure else "completed" if pending else "skipped",
+                                reason_code="not_selected" if not enabled else "no_eligible_candidates" if not pending else "research_finished")
             with self._lock:
                 self._refresh_risk_outcomes(parent)
+                for branch in ("market","credit","risk","country"):
+                    for row in self._branch(parent,branch)["outcomes"]:
+                        self._event(parent,"security_completed",branch=branch,**outcome_metadata(row))
                 if first_child_failure:
                     branch, stage, error, subject, child = first_child_failure
                     parent["_active_branch"] = branch
@@ -534,7 +558,8 @@ class PortfolioAIResearch:
                 parent["credit_ratings"]["status"] = "completed"
                 parent["credit_ratings"]["progress"]["current_security"] = None
                 empty = not any(parent["_targets"].values())
-                unresolved = any(row.get("missing_fields") or row.get("status") in {"partial", "unavailable"}
+                unresolved = any((row.get("missing_fields") or row.get("status") in {"partial", "unavailable"})
+                    and not self._completed_no_rating(row)
                     for field in BRANCH_FIELDS.values() for row in parent[field]["outcomes"])
                 parent.update(status="completed", code="nothing_missing" if empty else "research_partial" if unresolved else "research_complete", finished_at=_now())
                 parent["progress"]["stage"] = "completed"

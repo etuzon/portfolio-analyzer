@@ -392,7 +392,7 @@ class ResearchSession:
             hints.insert(0, {"source_id": self._add(key, url, title), "url": url, "title": title, "discovery_only": True})
         return hints
 
-    def search(self, candidate: dict[str, Any], query: str = "", *, provider: str = "auto") -> dict[str, Any]:
+    def search(self, candidate: dict[str, Any], query: str = "", *, provider: str = "auto", native_search=None) -> dict[str, Any]:
         key = self._key(candidate)
         identity = [str(candidate.get(field) or "").strip() for field in ("symbol", "secondary_symbol", "name", "stock_market")]
         query = query or " ".join(value for value in identity if value) + " price date currency company industry"
@@ -404,13 +404,20 @@ class ResearchSession:
         # facts still undergo their independent exact-entity validation.
         if not search_query_matches_identity(query, candidate):
             raise ResearchFailure("invalid_request", "Keep the security identifier or name in the search query.")
-        if provider not in {"auto", "brave", "duckduckgo", "yahoo"}:
+        if provider not in {"auto", "brave", "duckduckgo", "yahoo", "ai"} or provider=="ai" and not callable(native_search):
             raise ResearchFailure("invalid_request", "Choose an allowed search provider.")
         settings = self.settings if provider == "auto" else {**self.settings, "search_provider": provider}
-        self.last_search_provider = selected_search_provider(settings)
+        self.last_search_provider = "ai" if provider=="ai" else selected_search_provider(settings)
         self.budget.consume()
         self.diagnostics["search_requests"] += 1
-        rows = self._search(query, settings)
+        native={}
+        if provider=="ai":
+            native=native_search(query,timeout=self.budget.remaining_seconds)
+            if not isinstance(native,dict) or native.get("search_executed") is not True:
+                raise ResearchFailure("ai_search_unavailable","The AI search did not execute.")
+            rows=native.get("sources")
+        else:
+            rows = self._search(query, settings)
         if not isinstance(rows, list):
             raise ResearchFailure("search_failed", "The search provider returned invalid results.")
         sources = []
@@ -423,7 +430,10 @@ class ResearchSession:
                 continue
             source = self._sources[source_id]
             sources.append({"source_id": source_id, "url": source["url"], "title": source["title"]})
-        return {"sources": sources, "discovery_only": True, "search_result_count": len(rows), "search_provider": self.last_search_provider, "diagnostics": dict(self.diagnostics)}
+        return {"sources": sources, "discovery_only": True,
+                "search_result_count": native.get("search_result_count",len(rows)),
+                "search_provider": self.last_search_provider,"diagnostics": dict(self.diagnostics),
+                **{key:native[key] for key in ("search_executed","search_query_hash","searched_at","native_model_requests","native_web_requests") if key in native}}
 
     @staticmethod
     def _section_arguments(query, offset):

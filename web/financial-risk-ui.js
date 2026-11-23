@@ -97,7 +97,7 @@ function financialRiskSecurityMetric(row, field, currency) {
 function financialRiskCreditEvidence(row) {
   const credit=row.credit || {},research=credit.research || {};
   const names={moodys:"Moody’s",sp:"S&P",fitch:"Fitch"};
-  const labels={completed_no_rating:"No rating found",unrated:"Unrated",withdrawn:"Withdrawn",
+  const labels={completed_no_rating:"No public rating found",unrated:"Unrated",withdrawn:"Withdrawn",
     conflicting:"Conflicting evidence",stale:"Stale evidence",wrong_scope:"Rating not eligible for this calculation",lookthrough_required:"Underlying ratings required"};
   const primary=credit.opinions?.length?credit.opinions.map(record=>`<bdi dir="ltr">${esc(names[record.agency] || record.agency)}: ${esc(record.rating)}</bdi>`).join(" · ")
     :esc(t(labels[credit.status] || "Unknown"));
@@ -106,12 +106,12 @@ function financialRiskCreditEvidence(row) {
     return stamp && Number.isFinite(stamp.getTime())?new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jerusalem",day:"2-digit",month:"2-digit",year:"numeric"}).format(stamp):t("Unknown");
   };
   const agencies=Array.isArray(research.agencies)?research.agencies:[];
-  const agencyLabel=record=>record.research_status==="completed_no_rating"?t("No rating found")
+  const agencyLabel=record=>record.research_status==="completed_no_rating"?t("No public rating found")
     :record.stale?t("Stale evidence"):t(({rated:"Rating available",unrated:"Unrated",withdrawn:"Withdrawn",conflicting:"Conflicting evidence"})[record.status] || "Unknown");
   const lines=agencies.map(record=>`${names[record.agency] || record.agency}: ${agencyLabel(record)}${record.checked_at?` · ${t("Last checked")}: ${date(record.checked_at)}`:""}`);
-  const explanation=[credit.required?t("A suitable bond rating is required. No rating found does not complete the credit-risk inputs.")
+  const explanation=[credit.required?t("A suitable bond rating is required. No public rating found does not complete the credit-risk inputs.")
     :credit.applicability==="optional"?t("Issuer ratings are optional for ordinary-stock scenarios. A completed search does not establish low risk."):t("Credit evidence must match the instrument and rating scope."),
-    t("No rating found is a search result, not confirmation that a rating does not exist.")].join(" ");
+    t("No public rating found is a search result, not confirmation that a rating does not exist.")].join(" ");
   if(!research.checked_at && research.status==="not_checked")return primary;
   const stale=research.research_stale?` · ${t("Old search result")}`:"";
   return `<details class="financial-risk-credit-details"><summary title="${esc([explanation,...lines].join("\n"))}">${primary}${esc(stale)}</summary><p class="section-note">${esc(explanation)}</p><ul>${agencies.map(record=>`<li><bdi dir="ltr">${esc(names[record.agency] || record.agency)}</bdi>: ${esc(agencyLabel(record))}${record.checked_at?` · ${esc(t("Last checked"))}: <bdi>${esc(date(record.checked_at))}</bdi>`:""}</li>`).join("")}</ul></details>`;

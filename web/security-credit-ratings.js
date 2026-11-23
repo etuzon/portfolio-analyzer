@@ -41,13 +41,13 @@ function creditRatingsNoRatingFound(record = {}) {
 }
 
 function creditRatingsStatusLabel(record = {}, ratedLabel = "Verified rating") {
-  if (creditRatingsNoRatingFound(record)) return t("No rating found");
+  if (creditRatingsNoRatingFound(record)) return t("No public rating found");
   return t({ rated: ratedLabel, unrated: "Unrated", withdrawn: "Withdrawn", conflicting: "Conflicting evidence" }[record.status] || "Unknown");
 }
 
 function creditRatingsReason(code, status) {
   return t({
-    no_rating_found: "No rating found is a search result, not confirmation that a rating does not exist.",
+    no_rating_found: "No public rating found is a search result, not confirmation that a rating does not exist.",
     not_checked: "This agency has not been checked yet.",
     not_found: "No matching public rating was found. This does not establish that the issuer is unrated.",
     rating_not_found: "No matching public rating was found. This does not establish that the issuer is unrated.",
@@ -209,11 +209,15 @@ function creditRatingsAvailability(context, editable = canWrite()) {
   if (!context) return "";
   const rows = Array.isArray(context.retrieved_ratings) ? context.retrieved_ratings : Array.isArray(context.ratings) ? context.ratings : [];
   const unchecked = rows.length && rows.every((row) => row.status === "not_checked");
-  const incomplete = rows.some((row) => ["not_checked", "unavailable", "not_found", "conflicting"].includes(row.status));
+  const unknown = rows.some((row) => !creditRatingsNoRatingFound(row)
+    && ["not_checked", "unavailable", "not_found", "conflicting"].includes(row.status));
+  const oldSearch = rows.some((row) => creditRatingsNoRatingFound(row) && row.research_stale);
+  const incomplete = unknown || rows.some((row) => row.stale || row.research_stale || row.forward_signal_stale);
   const messages = [];
   if (unchecked) messages.push(t("No retrieved rating checks are saved. Unknown does not mean Unrated."));
-  else if (rows.some(creditRatingsNoRatingFound)) messages.push(t("No rating found is a search result, not confirmation that a rating does not exist."));
-  if (!unchecked && rows.some((row) => !creditRatingsNoRatingFound(row) && ["not_checked", "unavailable", "not_found", "conflicting"].includes(row.status))) messages.push(t("Some agency information has not been verified. Unknown does not establish that the issuer is unrated."));
+  else if (rows.some(creditRatingsNoRatingFound)) messages.push(t("No public rating found is a search result, not confirmation that a rating does not exist."));
+  if (!unchecked && unknown) messages.push(t("Some agency information has not been verified. Unknown does not establish that the issuer is unrated."));
+  if (oldSearch) messages.push(t("One or more public rating searches are old. Refresh ratings to check again."));
   if (unchecked || incomplete) messages.push(t(editable
     ? "Choose Refresh ratings to research public sources, or Add manually to record your own information."
     : "An Admin or Operator can research ratings or add a manual entry."));
@@ -276,7 +280,7 @@ function renderSecurityCreditRatings() {
   const status = $("securityCreditRatingsStatus");
   if (status.textContent !== message) status.textContent = message;
   status.hidden = !message;
-  $("securityCreditRatingsScope").textContent = t("Issuer ratings assess a company; issue ratings assess a specific debt obligation. Outlook and watch are agency assessments. Incomplete research stays Unknown; completed searches without a suitable rating show No rating found.");
+  $("securityCreditRatingsScope").textContent = t("Issuer ratings assess a company; issue ratings assess a specific debt obligation. Outlook and watch are agency assessments. Incomplete research stays Unknown; completed searches without a suitable public rating show No public rating found.");
   if (typeof renderManualCreditEditor === "function") renderManualCreditEditor();
   if (typeof renderCreditRatingHistory === "function") renderCreditRatingHistory(context);
 }
@@ -312,7 +316,7 @@ function acceptCreditRatingsJob(entry, job) {
   entry.pending = ["queued", "running"].includes(job.status);
   entry.resume = false;
   entry.message = entry.pending ? "" : job.status === "failed" ? "Rating research could not finish. Saved evidence is retained; refresh ratings to retry."
-    : "Rating check finished. Unverified agency information remains unknown.";
+    : "Rating research finished. Review the agency results below.";
   renderSecurityCreditRatings();
   if (!entry.pending) { document.dispatchEvent(new CustomEvent("stress-risk-inputs-changed"));loadSecurityCreditRatings(entry, { force: true }); }
 }

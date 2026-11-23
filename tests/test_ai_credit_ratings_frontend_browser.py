@@ -6,6 +6,74 @@ import pytest
 from test_account_cash_update_qa import browser_wait
 from test_ai_enrichment_frontend import ready, choose_ai_target
 from test_native_account_history_qa import chromium
+from test_risk_scale_v4_browser_qa import press
+
+
+@pytest.mark.parametrize("language,width", [("en", 1440), ("he", 1440), ("en", 390), ("he", 390)])
+def test_completed_public_negative_is_visible_and_blocked_or_stale_searches_keep_recovery(tmp_path, chromium, language, width):
+    command, evaluate = ready(tmp_path, chromium, language, width)
+    command("Emulation.setFocusEmulationEnabled", {"enabled": True})
+    evaluate(r'''
+qa.negative=agency=>({agency,status:'unavailable',research_status:'completed_no_rating',reason_code:'no_rating_found',
+ checked_at:'2026-11-23T10:00:00Z',research_stale:false,outlook:'unknown',watch:'unknown'});
+qa.ratings=['moodys','sp','fitch'].map(qa.negative);
+qa.creditContext={schema_version:'credit-ratings-v1',security_key:'CMDB|TASE|ILS',symbol:'CMDB',stock_market:'TASE',currency:'ILS',
+ issuer_name:'Synthetic issuer',ratings:qa.ratings,retrieved_ratings:qa.ratings,rating_history:[]};
+const holding={symbol:'CMDB',name:'Synthetic issuer',stock_market:'TASE',platform:'TASE',currency:'ILS',asset_class:'EQUITY',
+ account:'Synthetic account',account_id:'synthetic',quantity:1,market_value:10,cost_basis:9};
+state.items=state.allPortfolioItems=[{holding,missing:[],price_ranges:{},moving_averages:{},support_resistance:{},api_data_route:{owner:'api'}}];
+const cache=holdingsCreditRatingsSession();cache.portfolioVersion=state.portfolioLoadVersion||0;cache.requested.add('CMDB|TASE|ILS');
+const summary=holdingsCreditRatingsEntry('CMDB|TASE|ILS');summary.state='ready';summary.context=qa.creditContext;
+renderRows(state.items);applyLanguage();renderHoldingsCreditRatings();
+qa.cell=document.querySelector('.holding-credit-ratings-cell');qa.opener=qa.cell.querySelector('[data-holdings-credit-key]');qa.cell.scrollIntoView({block:'center'});
+const label=document.createElement('div');label.textContent='ISOLATED SYNTHETIC FIXTURE';Object.assign(label.style,{position:'fixed',bottom:0,left:0,zIndex:20000,font:'10px sans-serif',background:'#000',color:'#fff',padding:'3px',pointerEvents:'none'});document.body.append(label);
+''')
+    assert evaluate("[...qa.cell.querySelectorAll('.holding-credit-grade')].every(node=>node.textContent===t('No public rating found'))")
+    assert evaluate("qa.cell.scrollWidth<=qa.cell.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1")
+    (tmp_path / f"public-negative-holdings-{language}-{width}.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+    evaluate(r'''
+qa.openRequests=[];loadSecurityDetail=async()=>{};
+api=async(path,options={})=>{qa.openRequests.push({path,method:options.method||'GET'});return path.startsWith('/api/securities/credit-ratings?')?qa.creditContext:{items:[]}};
+qa.opener.click();
+''')
+    browser_wait(evaluate, "!$('securityDetailModal').hidden&&creditRatingsEntry().context?.security_key==='CMDB|TASE|ILS'")
+    assert evaluate("qa.openRequests.every(row=>row.method==='GET')"), "opening saved ratings must not start research"
+    assert evaluate("!$('securityCreditRatingsAvailability').textContent.includes(t('Choose Refresh ratings to research public sources, or Add manually to record your own information.'))")
+    assert evaluate("!$('securityCreditRatingsAvailability').textContent.includes(t('Some agency information has not been verified. Unknown does not establish that the issuer is unrated.'))")
+    evaluate("$('securityCreditRatings').scrollIntoView({block:'start'});$('securityCreditRatingsRows').querySelector('summary').focus()")
+    press(command, "Enter", "Enter", 13, text="\r")
+    assert evaluate("$('securityCreditRatingsRows').querySelector('details').open")
+    assert '23/11/2026' in evaluate("$('securityCreditRatingsRows').textContent")
+    assert evaluate("$('securityDetailModal').querySelector('.modal-card').scrollWidth<=$('securityDetailModal').querySelector('.modal-card').clientWidth+1")
+    (tmp_path / f"public-negative-overview-{language}-{width}.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+    evaluate(r'''
+qa.mixed=[qa.negative('moodys'),{...qa.negative('sp'),research_status:'unavailable',reason_code:'source_read_failed'},
+ {...qa.negative('fitch'),status:'not_checked',research_status:'not_checked',reason_code:'not_checked'}];
+creditRatingsEntry().context={...qa.creditContext,ratings:qa.mixed,retrieved_ratings:qa.mixed};renderSecurityCreditRatings();
+''')
+    assert evaluate("[...$('securityCreditRatingsRows').querySelectorAll('.credit-rating-value>.badge.neutral')].map(n=>n.textContent)") == [evaluate("t('No public rating found')"), evaluate("t('Unknown')"), evaluate("t('Unknown')")]
+    assert evaluate("$('securityCreditRatingsAvailability').textContent.includes(t('Choose Refresh ratings to research public sources, or Add manually to record your own information.'))")
+    assert evaluate("$('securityCreditRatingsRows').textContent.includes(t('A source page could not be read. Refresh ratings to try again.'))")
+    (tmp_path / f"public-negative-mixed-{language}-{width}.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+    evaluate("qa.old=qa.ratings.map(row=>({...row,research_stale:true}));creditRatingsEntry().context={...qa.creditContext,ratings:qa.old,retrieved_ratings:qa.old};renderSecurityCreditRatings();")
+    assert evaluate("$('securityCreditRatingsAvailability').textContent.includes(t('One or more public rating searches are old. Refresh ratings to check again.'))")
+    assert evaluate("$('securityCreditRatingsRows').textContent.includes(t('Old search result'))")
+    (tmp_path / f"public-negative-stale-{language}-{width}.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+    evaluate(r'''
+closeModal($('securityDetailModal'));
+state.aiEnrichment.job={request_id:'synthetic-clean-negative',status:'completed',data_types:['company_ratings'],
+ credit_ratings:{status:'completed',progress:{completed:1,total:1},summary:{updated:0,partial:0,unavailable:1,not_attempted:0},
+ outcomes:[{security_key:'CMDB|TASE|ILS',symbol:'CMDB',stock_market:'TASE',currency:'ILS',status:'unavailable',code:'no_rating_found',attempted:true,
+ verified_agencies:[],agency_statuses:{moodys:'unavailable',sp:'unavailable',fitch:'unavailable'},agency_research_statuses:{moodys:'completed_no_rating',sp:'completed_no_rating',fitch:'completed_no_rating'}}]}};
+renderAIEnrichment();openModal('aiEnrichmentModal');$('aiCreditRatings').scrollIntoView({block:'center'});
+''')
+    assert evaluate("$('aiCreditRatingsSummary').textContent.includes(t('No public rating found')+': 1')")
+    assert evaluate("$('aiCreditRatingsResults').textContent.includes(t('No public rating found'))")
+    assert evaluate("document.documentElement.scrollWidth<=innerWidth+1&&$('aiCreditRatings').scrollWidth<=$('aiCreditRatings').clientWidth+1")
+    if language == 'he':
+        assert not any(token in evaluate("$('aiCreditRatings').textContent") for token in ('No public rating found', 'Unknown', 'Open ratings', 'completed_no_rating'))
+    (tmp_path / f"public-negative-ai-results-{language}-{width}.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+    assert evaluate('qa.errors') == []
 
 
 @pytest.mark.parametrize("language,width", [("en", 1440), ("he", 1440), ("en", 390), ("he", 390)])

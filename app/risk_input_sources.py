@@ -6,10 +6,12 @@ issuer addresses are deliberately not economic exposure/current market inputs.
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import math
 import re
+from xml.etree import ElementTree
 from urllib.parse import urlsplit
 
 import httpx
@@ -513,7 +515,8 @@ class PublicRiskAPIs:
 
     def fetch(self, candidate):
         result = {"records":[], "sources":[], "status":"unavailable", "code":"no_public_api", "requests":0}
-        def get(url, params=None):
+        schedule_source, flows = None, None
+        def get(url, params=None, *, xml=False):
             result["requests"] += 1
             with httpx.Client(timeout=15, follow_redirects=False, trust_env=False, transport=self.transport,
                 headers={"User-Agent":"accounts-manager/1.0 contact@example.local", "Accept":"application/json"}) as client:
@@ -521,7 +524,7 @@ class PublicRiskAPIs:
                 response.raise_for_status()
                 if len(response.content) > 5_000_000:
                     raise ValueError("source_limit")
-                return response.json(), str(response.url)
+                return (response.text if xml else response.json()), str(response.url)
         try:
             asset = str(candidate.get("asset_class") or "").upper()
             if asset in {"EQUITY", "STOCK", "RSU"} and no_registration_fields(candidate):
@@ -560,6 +563,20 @@ class PublicRiskAPIs:
                 rows = [r for r in rows if isinstance(r,dict) and r.get("cusip") == cusip and _day(r.get("issueDate"))] if isinstance(rows,list) else []
                 if not rows:
                     return {**result,"code":"data_unavailable"}
+                def contractual_terms(item):
+                    values = [str(item.get(key) or "").strip() for key in (
+                        "securityType","floatingRate","inflationProtected","callable","frequencyOfInterestPayments")]
+                    values += [str(item.get(key) or "")[:10] for key in ("maturityDate","datedDate")]
+                    for key in ("interestRate","standardInterestPayment","standardInterestPaymentPerAmount"):
+                        raw = str(item.get(key) or "").strip()
+                        try:
+                            number = Decimal(raw)
+                            values.append(str(number.normalize()) if number.is_finite() else raw)
+                        except InvalidOperation:
+                            values.append(raw)
+                    return tuple(values)
+                if len({contractual_terms(item) for item in rows}) > 1:
+                    return {**result,"code":"source_terms_conflicting"}
                 row = max(rows,key=lambda r:r["issueDate"])
                 source = {"url":url,"retrieved_at":now(),"source_kind":"government_public","text":json.dumps(row)}
                 observed = _day(row.get("issueDate"))
@@ -579,11 +596,42 @@ class PublicRiskAPIs:
                         and row.get("inflationProtected") == "No"):
                     records += [_record(field,value,source,as_of=observed) for field,value in (
                         ("plain_nominal_noncallable",True),("zero_coupon_confirmed",True),("pricing_model","zero_coupon_continuous"))]
+                if (row.get("securityType") in {"Note","Bond"}
+                        and all(row.get(field) == "No" for field in ("floatingRate","inflationProtected","callable"))):
+                    records.append(_record("plain_nominal_noncallable",True,source,as_of=observed))
+                    from .treasury_cashflows import fixed_coupon_cashflows
+                    flows, schedule_source = None, None
+                    filename = str(row.get("treasuryOfferingAnnouncementXmlFileName") or "")
+                    if re.fullmatch(r"A_[0-9]{8}_[0-9]+\.xml",filename):
+                        try:
+                            xml_text, xml_url = get("https://www.treasurydirect.gov/xml/"+filename,xml=True)
+                            if len(xml_text) > 100_000 or "<!" in xml_text:
+                                raise ValueError("invalid_treasury_announcement")
+                            announcement = ElementTree.fromstring(xml_text).find("AuctionAnnouncement")
+                            if announcement is not None and all(announcement.findtext(key) == value for key,value in (
+                                    ("CUSIP",cusip),("MaturityDate",maturity),("IssueDate",str(row.get("issueDate"))[:10]),
+                                    ("DatedDate",str(row.get("datedDate"))[:10]),("FrequencyInterestPayment","SEMI-ANNUAL"),
+                                    ("Callable","N"),("FloatingRate","N"),("InflationIndexSecurity","N"))):
+                                flows = fixed_coupon_cashflows(row,as_of=date.today(),first_payment=announcement.findtext("FirstInterestPaymentDate"))
+                                schedule_source = {"url":xml_url,"retrieved_at":now(),"source_kind":"government_public","text":xml_text}
+                        except (httpx.HTTPError,ValueError,ElementTree.ParseError):
+                            pass  # Static verified terms survive an unreadable coupon anchor.
+                    if flows:
+                        for field,value in (("cashflows",flows),("zero_coupon_confirmed",False),("pricing_model","cashflows_continuous")):
+                            derived = _record(field,value,source,as_of=observed,basis="derived_treasury_contract")
+                            derived["derivation_sources"] = [{key:item[key] for key in ("url","retrieved_at","source_kind")}
+                                for item in (source,schedule_source)]
+                            if field == "cashflows":
+                                derived["derivation_as_of"] = date.today().isoformat()
+                            records.append(derived)
                 if any(row.get(field) == "Yes" for field in ("floatingRate","inflationProtected","callable")):
                     records.append(_record("unsupported_bond",True,source,as_of=observed))
             else:
                 return result
-            result.update(records=records,sources=[{**source,"fields":[r["field"] for r in records]}],status="updated",code="data_found")
+            sources=[{**source,"fields":[r["field"] for r in records]}]
+            if schedule_source and flows:
+                sources.append({**schedule_source,"fields":["cashflows","pricing_model"]})
+            result.update(records=records,sources=sources,status="updated",code="data_found")
             return result
         except (httpx.HTTPError,ValueError,TypeError,KeyError,OverflowError):
             return {**result,"code":"provider_unavailable"}

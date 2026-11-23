@@ -111,6 +111,149 @@ for(const language of ['en','he']){
 ''')
 
 
+def test_completed_public_negative_is_finished_while_mixed_blocked_and_stale_results_keep_recovery():
+    run_ui(r'''
+const negative=agency=>({agency,status:'unavailable',reason_code:'no_rating_found',research_status:'completed_no_rating',
+ checked_at:'2026-11-23T10:00:00Z',research_stale:false,outlook:'unknown',watch:'unknown'});
+const agencies=['moodys','sp','fitch'];
+for(const language of ['en','he']){
+ state.language=language;
+ const ratings=agencies.map(negative),clean=context({ratings,retrieved_ratings:ratings});
+ const label=t('No public rating found'),recovery=t('Choose Refresh ratings to research public sources, or Add manually to record your own information.');
+ const unverified=t('Some agency information has not been verified. Unknown does not establish that the issuer is unrated.');
+ const html=creditRatingsRows(clean),message=creditRatingsAvailability(clean,true);
+ assert.equal((html.match(new RegExp('badge neutral">'+label,'g'))||[]).length,3);
+ assert.ok(message.includes(t('No public rating found is a search result, not confirmation that a rating does not exist.')));
+ assert.ok(!message.includes(recovery));assert.ok(!message.includes(unverified));
+ assert.ok(html.includes('23/11/2026'));
+ for(const row of [{...negative('sp'),research_status:'unavailable',reason_code:'source_read_failed'},
+                  {...negative('sp'),research_status:'unavailable',reason_code:'research_incomplete'},
+                  {...negative('sp'),research_status:'not_checked',reason_code:'not_checked'}]){
+  assert.equal(creditRatingsStatusLabel(row),t('Unknown'));
+  const mixed=context({ratings:[negative('moodys'),row,negative('fitch')],retrieved_ratings:[negative('moodys'),row,negative('fitch')]});
+  const availability=creditRatingsAvailability(mixed,true);
+  assert.ok(availability.includes(unverified));assert.ok(availability.includes(recovery));
+ }
+ const stale=ratings.map(row=>({...row,research_stale:true}));
+ const old=context({ratings:stale,retrieved_ratings:stale});
+ const oldMessage=creditRatingsAvailability(old,true);
+ assert.ok(oldMessage.includes(t('One or more public rating searches are old. Refresh ratings to check again.')));
+ assert.ok(oldMessage.includes(recovery));assert.ok(!oldMessage.includes(unverified));
+ assert.ok(creditRatingsRows(old).includes(t('Old search result')));
+ assert.ok(creditRatingsAvailability(old,false).includes(t('An Admin or Operator can research ratings or add a manual entry.')));
+ const known={...context().ratings[0],stale:true};
+ assert.ok(creditRatingsAvailability(context({ratings:[known],retrieved_ratings:[known]}),true).includes(recovery));
+ if(language==='he'){
+  assert.ok(!message.includes('No public rating found'));
+  assert.ok(!oldMessage.includes('Refresh ratings'));
+ }
+}
+''')
+
+
+def test_completed_rating_job_uses_neutral_completion_copy_after_clean_negative_reload():
+    run_ui(r'''
+(async()=>{
+for(const language of ['en','he']){
+ state.language=language;
+ const ratings=['moodys','sp','fitch'].map(agency=>({agency,status:'unavailable',reason_code:'no_rating_found',research_status:'completed_no_rating',research_stale:false}));
+ const saved=context({ratings,retrieved_ratings:ratings}),entry=creditRatingsEntry();entry.context=saved;
+ acceptCreditRatingsJob(entry,{request_id:'clean-negative',status:'completed'});
+ assert.equal(entry.message,'Rating research finished. Review the agency results below.');
+ assert.equal(entry.pending,false);assert.equal(requests.at(-1).path.startsWith('/api/securities/credit-ratings?'),true);
+ requests.at(-1).resolve(saved);await flush();
+ assert.equal($('securityCreditRatingsStatus').textContent,t('Rating research finished. Review the agency results below.'));
+ assert.ok(!$('securityCreditRatingsAvailability').textContent.includes(t('Choose Refresh ratings to research public sources, or Add manually to record your own information.')));
+}
+})().catch(error=>{console.error(error);process.exitCode=1});
+''')
+
+
+def test_help_distinguishes_public_negative_search_and_separate_company_rating_target():
+    html = (ROOT / 'web/index.html').read_text()
+    paragraph = html.split('<p>In saved company ratings and AI results, ', 1)[1].split('</p>', 1)[0]
+    for phrase in ('No public rating found', "clears that agency's missing research task until it becomes stale",
+                   'A Risk inputs run does not start the separate company-rating check.', 'Choose Company credit ratings or Complete portfolio update'):
+        assert phrase in paragraph
+    import json
+    run_ui('const help=' + json.dumps('In saved company ratings and AI results, ' + paragraph) + r''';
+state.language='he';const translated=t(help);assert.notEqual(translated,help);
+assert.ok(translated.includes('לא נמצא דירוג במקורות ציבוריים'));
+assert.ok(!translated.includes('Company credit ratings'));
+''')
+
+
+def test_help_describes_treasury_payment_conventions_and_durable_research_results():
+    html = (ROOT / 'web/index.html').read_text()
+    treasury = 'For nominal, fixed-rate, noncallable U.S. Treasury notes and bonds' + html.split('<p>For nominal, fixed-rate, noncallable U.S. Treasury notes and bonds', 1)[1].split('</p>', 1)[0]
+    logs = 'Durable research logs retain' + html.split('<p>Durable research logs retain', 1)[1].split('</p>', 1)[0]
+    for phrase in ('standard semiannual coupons', 'verified original coupon calendar', 'per $100 face value',
+                   'next Federal Reserve business day without extra interest', 'market yield or spread must be verified separately',
+                   'neither the coupon rate nor auction yield substitutes'):
+        assert phrase in treasury
+    for phrase in ('requested data categories', 'reasons for skipped checks', 'each field or agency',
+                   'starts, completes or fails', 'search-provider failure reason', 'actual model and Internet request counts',
+                   'omit AI prompts and source text', 'existing log rotation limits'):
+        assert phrase in logs
+    import json
+    run_ui('const paragraphs=' + json.dumps([treasury, logs]) + r''';
+state.language='he';for(const paragraph of paragraphs){const translated=t(paragraph);assert.notEqual(translated,paragraph);assert.ok(/[א-ת]/.test(translated));}
+assert.ok(t(paragraphs[0]).includes('100 דולר ערך נקוב'));
+assert.ok(t(paragraphs[0]).includes('ללא ריבית נוספת'));
+assert.ok(t(paragraphs[1]).includes('תחלופת היומנים'));
+''')
+
+
+def test_help_explains_automatic_ai_search_fallback_without_resetting_limits_or_claiming_a_result():
+    html = (ROOT / 'web/index.html').read_text()
+    prefix = 'When an Internet search provider fails during AI research, '
+    paragraph = prefix + html.split('<p>' + prefix, 1)[1].split('</p>', 1)[0]
+    for phrase in ('automatically tries AI Internet search if the selected AI service supports it',
+                   'Later searches in that check use AI', 'shares the existing limits', 'failed requests and AI calls',
+                   'Sources must still be read and verified', 'unresolved fields stay missing and ratings remain Unknown',
+                   'Public API only does not start AI research'):
+        assert phrase in paragraph
+    import json
+    run_ui('const paragraph=' + json.dumps(paragraph) + r''';
+state.language='he';const translated=t(paragraph);assert.notEqual(translated,paragraph);
+assert.ok(translated.includes('מנסה אוטומטית'));
+assert.ok(translated.includes('המגבלות הקיימות'));
+assert.ok(translated.includes('API ציבורי בלבד'));
+assert.ok(!translated.includes('Unknown'));assert.ok(!translated.includes('Public API only'));
+''')
+
+
+def test_financial_credit_search_labels_match_overview_without_clearing_bond_requirements():
+    import re
+    source = (ROOT / 'web/financial-risk-ui.js').read_text()
+    start = source.index('function financialRiskCreditEvidence(')
+    end = start + re.search(r'^}', source[start:], re.M).end()
+    run_ui(source[start:end] + r'''
+for(const language of ['en','he']){
+ state.language=language;
+ const agencies=['moodys','sp','fitch'].map(agency=>({agency,status:'unavailable',research_status:'completed_no_rating',reason_code:'no_rating_found',checked_at:'2026-11-23T10:00:00Z'}));
+ const research={status:'completed_no_rating',checked_at:'2026-11-23T10:00:00Z',research_stale:false,agencies};
+ const credit={status:'completed_no_rating',required:false,applicability:'optional',research,opinions:[]};
+ const html=financialRiskCreditEvidence({credit}),label=creditRatingsStatusLabel(agencies[0]);
+ assert.ok(html.includes('<summary title='));assert.ok(html.includes(label));
+ assert.ok(html.includes(t('Issuer ratings are optional for ordinary-stock scenarios. A completed search does not establish low risk.')));
+ assert.ok(!html.includes(t('A suitable bond rating is required. No public rating found does not complete the credit-risk inputs.')));
+ assert.ok(!html.includes('Refresh ratings'));assert.ok(!html.includes('Some required evidence is missing.'));
+ assert.ok(html.includes('23/11/2026'));
+ const bond=financialRiskCreditEvidence({credit:{...credit,required:true,applicability:'required'}});
+ assert.ok(bond.includes(t('A suitable bond rating is required. No public rating found does not complete the credit-risk inputs.')));
+ const blocked=financialRiskCreditEvidence({credit:{...credit,status:'unknown',research:{...research,status:'unavailable',agencies:agencies.map(row=>({...row,research_status:'unavailable',reason_code:'source_read_failed'}))}}});
+ assert.ok(blocked.includes('>'+t('Unknown')+'</summary>'));
+ const rated=financialRiskCreditEvidence({credit:{...credit,status:'evidence',opinions:[{agency:'sp',rating:'BBB+'}]}});
+ assert.ok(rated.includes('>S&amp;P: BBB+</bdi>'));
+ if(language==='he')assert.ok(!html.includes('No public rating found'));
+}
+const fs=require('node:fs');const page=fs.readFileSync('web/index.html','utf8');
+const help=page.match(/<p>(Credit evidence separates completed searches[^<]*)<\/p>/)[1];
+state.language='he';assert.notEqual(t(help),help);assert.ok(t(help).includes('לא נמצא דירוג במקורות ציבוריים'));
+''')
+
+
 def test_forward_signals_keep_their_own_verification_dates_and_stale_badges():
     run_ui(r'''
 const record={...context().ratings[0],fetched_at:'2026-11-13T09:30:00Z',checked_at:'2026-11-13T10:00:00Z',stale:false,

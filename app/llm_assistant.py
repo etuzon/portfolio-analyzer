@@ -150,6 +150,9 @@ class PortfolioAssistant:
         read_results: dict[str, Any] = {}
         for index in range(self.settings["max_tool_loops"]):
             final_turn = index == self.settings["max_tool_loops"] - 1 or rest_attempts >= self.settings["max_rest_calls"]
+            remaining=self.settings.get("_remaining_model_calls")
+            if callable(remaining) and remaining()<=1:
+                final_turn=True
             if final_turn:
                 final_policy = (
                     "This is the final allowed response. Return the research proposal JSON only, with records, observations, profiles and any task-permitted risk_claims and exposure_contexts arrays. "

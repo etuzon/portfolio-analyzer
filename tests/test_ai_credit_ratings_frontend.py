@@ -140,9 +140,9 @@ for(const language of ['en','he']){
  assert.equal(aiCreditRatingsAgencyStatus('rated','completed_no_rating'),t('Verified rating'));
  assert.equal(aiCreditRatingsAgencyStatus('unavailable','unavailable'),t('Unknown'));
  const summary=$('aiCreditRatingsSummary').textContent;
- assert.ok(summary.includes(t('No rating found')+': 1'));assert.ok(summary.includes(t('Unknown')+': 1'));
+ assert.ok(summary.includes(t('No public rating found')+': 1'));assert.ok(summary.includes(t('Unknown')+': 1'));
  const html=$('aiCreditRatingsResults').innerHTML;
- assert.ok(html.includes(t('No rating found is a search result, not confirmation that a rating does not exist.')));
- if(language==='he')assert.ok(!/\b(?:Unknown|No rating found|completed_no_rating)\b/.test(html));
+ assert.ok(html.includes(t('No public rating found is a search result, not confirmation that a rating does not exist.')));
+ if(language==='he')assert.ok(!/\b(?:Unknown|No public rating found|completed_no_rating)\b/.test(html));
 }
 ''')

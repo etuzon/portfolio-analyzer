@@ -464,6 +464,15 @@ class StressRiskInputs:
         fields = evidence.get("fields") or {}
         researched = {}
         for key,row in fields.items():
+            if key == "cashflows" and row.get("basis") == "derived_treasury_contract":
+                # This is a complete remaining schedule at its captured date.
+                # Never reuse it before that cutoff or leave paid legs in a
+                # later analysis. Static terms do not refresh market yields.
+                cutoff = str(as_of or date.today())[:10]
+                if not row.get("derivation_as_of") or cutoff < row["derivation_as_of"]:
+                    continue
+                researched[key] = [deepcopy(flow) for flow in row.get("value",[]) if flow["date"] > cutoff]
+                continue
             if row.get("basis") == "iso4217_country_reference":
                 # The current reference list cannot supply a fact for a
                 # historical cutoff that predates its publication.

@@ -10,6 +10,32 @@ _LABEL = re.compile(r"^[A-Za-z0-9_.:/|^= +\-]{1,300}$")
 _COUNTS = {"api_requests", "model_requests", "rest_requests", "web_requests", "max_model_requests",
            "max_rest_requests", "max_web_requests", "search_requests", "source_requests", "read_failures",
            "identity_rejections", "empty_pages", "selected", "completed", "total", "model", "rest", "web"}
+_DATA_TYPES = {"prices", "profile", "company_ratings", "risk_inputs", "country_ratings"}
+_FIELDS = {"price", "prices", "profile", "name", "sector", "industry", "country", "fx", "country_exposure",
+           "issuer_identity", "issuer_id", "issuer_name", "country_code", "country_basis", "country_currency",
+           "currency_exposures", "instrument_kind", "maturity_date", "plain_nominal_noncallable", "zero_coupon_confirmed",
+           "sovereign_currency_basis", "pricing_model", "country_exposures", "continuous_yield", "current_spread_bps",
+           "country_sensitivity", "cashflows", "fund_holdings", "fund_lookthrough", "industry_classification",
+           "company_facts", "filing_sources", "country_rating", "credit_rating", "credit_ratings", "bond_kind",
+           "bond_maturity", "bond_terms", "bond_cashflows", "current_spread", "bond_yield", "unsupported_bond",
+           "issuer_domicile", "unsupported_instrument", "parameters_stale", "parameters_unverified",
+           "parameters_unavailable", "asset_class"}
+_AGENCIES = {"moodys", "sp", "fitch"}
+
+
+def outcome_metadata(row):
+    """Retain the decision, never financial values, source text or a proposal."""
+    result = {key: row.get(key) for key in ("security_key", "symbol", "code")}
+    result["outcome_status"] = row.get("status")
+    result["attempted"] = row.get("attempted")
+    for key in ("available_fields", "missing_fields", "field_states", "missing_agencies", "agency_statuses",
+                "agency_research_statuses", "agency_reason_codes"):
+        result[key] = row.get(key)
+    result["available_fields_count"] = len(row.get("available_fields") or [])
+    result["missing_fields_count"] = len(row.get("missing_fields") or [])
+    result["source_count"] = len(row.get("sources") or [])
+    result["failure"] = row.get("diagnostic")
+    return result
 
 
 def label(value, limit=300):
@@ -86,13 +112,36 @@ def event(job, writer, name, **fields):
             entry[key] = value
     for key, allowed in (("reader", {"auto", "jina", "direct", "compatible", "narrative", "official_reference"}),
                          ("reader_engine", {"direct", "rendered"}),
-                         ("search_provider", {"yahoo", "duckduckgo", "brave"})):
+                         ("search_provider", {"yahoo", "duckduckgo", "brave", "ai"})):
         if isinstance(fields.get(key), str) and fields[key] in allowed:
             entry[key] = fields[key]
     if isinstance(fields.get("source_counts"), dict):
         entry["source_counts"] = counts(fields["source_counts"])
+    for key in ("outcome_status", "branch_status", "refresh_policy", "risk_mode", "finalization_status"):
+        if (clean := label(fields.get(key))) is not None:
+            entry[key] = clean
+    if type(fields.get("attempted")) is bool:
+        entry["attempted"] = fields["attempted"]
+    if type(fields.get("search_executed")) is bool:
+        entry["search_executed"] = fields["search_executed"]
+    if isinstance(fields.get("search_query_hash"),str) and re.fullmatch(r"[0-9a-f]{64}",fields["search_query_hash"]):
+        entry["search_query_hash"] = fields["search_query_hash"]
+    if (stamp := label(fields.get("searched_at"))) is not None:
+        entry["searched_at"] = stamp
+    for key, allowed in (("data_types", _DATA_TYPES), ("available_fields", _FIELDS),
+                         ("missing_fields", _FIELDS), ("missing_agencies", _AGENCIES)):
+        if isinstance(fields.get(key), list):
+            entry[key] = sorted({v for v in fields[key] if isinstance(v, str) and v in allowed})
+    if isinstance(fields.get("field_states"), dict):
+        entry["field_states"] = {field: {key: clean for key in ("state", "reason_code")
+            if (clean := label(state.get(key), 100)) is not None}
+            for field, state in fields["field_states"].items() if field in _FIELDS and isinstance(state, dict)}
+    for key in ("agency_statuses", "agency_research_statuses", "agency_reason_codes"):
+        if isinstance(fields.get(key), dict):
+            entry[key] = {agency: clean for agency, value in fields[key].items()
+                          if agency in _AGENCIES and (clean := label(value, 100)) is not None}
     for key in ("selected", "available_fields_count", "missing_fields_count", "evidence_count", "source_count", "record_count",
-                "context_record_count", "window_start", "window_end"):
+                "context_record_count", "window_start", "window_end", "native_model_requests", "native_web_requests"):
         if type(fields.get(key)) is int and fields[key] >= 0:
             entry[key] = fields[key]
     entries = job.setdefault("_diagnostic_events", [])

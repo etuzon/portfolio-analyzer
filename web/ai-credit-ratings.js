@@ -1,6 +1,6 @@
 /* One user-started enrichment job owns market work and all scoped rating batches. */
 function aiCreditRatingsStatus(status, outcome = {}) {
-  if (status === "unavailable" && outcome.code === "no_rating_found") return t("No rating found");
+  if (status === "unavailable" && outcome.code === "no_rating_found") return t("No public rating found");
   return t({ pending: "Waiting for rating research", updated: "Supported facts saved", partial: "Partial rating evidence",
     unavailable: "Unknown", not_attempted: "Not checked" }[status] || "Not checked");
 }
@@ -10,13 +10,13 @@ function aiCreditRatingsMessage(outcome) {
   if (outcome.status === "not_attempted") return t(outcome.attempted === true
     ? "This check did not finish. After an interruption, retry the remaining rating checks."
     : "This security was not researched. After an interruption, retry the remaining rating checks.");
-  if (outcome.code === "no_rating_found") return t("No rating found is a search result, not confirmation that a rating does not exist.");
+  if (outcome.code === "no_rating_found") return t("No public rating found is a search result, not confirmation that a rating does not exist.");
   if (outcome.status === "updated" || outcome.status === "partial") return t("Supported agency facts were saved. Agency results distinguish completed searches from unknown information.");
   return creditRatingsReason(outcome.code, "") || t("Public sources did not verify supported rating evidence. Unknown does not mean Unrated.");
 }
 
 function aiCreditRatingsAgencyStatus(status, researchStatus) {
-  if (["unavailable", "not_found"].includes(status) && researchStatus === "completed_no_rating") return t("No rating found");
+  if (["unavailable", "not_found"].includes(status) && researchStatus === "completed_no_rating") return t("No public rating found");
   return t({ rated: "Verified rating", unrated: "Unrated", withdrawn: "Withdrawn", conflicting: "Conflicting evidence",
     not_found: "Unknown", unavailable: "Unknown", not_checked: "Unknown", pending: "Unknown" }[status] || "Unknown");
 }
@@ -43,7 +43,7 @@ function renderAIEnrichmentCreditRatings() {
   const untouched = outcomes.length ? outcomes.filter((outcome) => outcome.status === "not_attempted").length : summary.not_attempted;
   const noRating = outcomes.filter((outcome) => outcome.status === "unavailable" && outcome.code === "no_rating_found").length;
   $("aiCreditRatingsSummary").textContent = [[summary.updated, "Supported facts saved"], [summary.partial, "Partial rating evidence"],
-    [noRating, "No rating found"], [Math.max(0, Number(summary.unavailable || 0) - noRating), "Unknown"], [waiting, "Waiting for rating research"], [untouched, "Not checked"]]
+    [noRating, "No public rating found"], [Math.max(0, Number(summary.unavailable || 0) - noRating), "Unknown"], [waiting, "Waiting for rating research"], [untouched, "Not checked"]]
     .filter(([count]) => Number.isFinite(Number(count))).map(([count, label]) => `${t(label)}: ${fmt(Number(count), 0)}`).join(" · ");
   const current = ratings.status === "running" && ratings.progress?.current_security;
   $("aiCreditRatingsCurrent").hidden = !current;

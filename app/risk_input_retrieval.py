@@ -25,7 +25,7 @@ from .research_concurrency import research_concurrency
 from .security_research_tools import ResearchSession, ResearchFailure, WebRequestBudget
 from .security_search import SearchFailure, search_is_configured
 from .scheduling import normalize_schedule, schedule_trigger
-from .research_diagnostics import event as diagnostic_event, failure as safe_failure, receipt, snapshot
+from .research_diagnostics import event as diagnostic_event, failure as safe_failure, outcome_metadata, receipt, snapshot
 
 PREFIX = "/api/securities/risk-inputs/retrieval"
 CHILD_PREFIX = "/api/securities/risk-inputs/research"
@@ -389,7 +389,7 @@ class RiskEvidenceResearch:
                 return {"sources":sources[:6],"evidence":[],"source_status":"sources_found","web_requests":session.budget.used,
                     "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
             if action == "search":
-                result=session.search(candidate,arguments.get("query",""),provider=arguments.get("provider","auto"))
+                result=session.search(candidate,arguments.get("query",""),provider=arguments.get("provider","auto"),native_search=arguments.get("_native_search"))
                 self._attempts.setdefault(attempt_key, []).append({"action": action, "code": "search_results"})
                 return {**result,"evidence":[],"source_status":"search_results","web_requests":session.budget.used,
                     "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
@@ -893,6 +893,8 @@ class RiskInputRetrieval:
                     "stage":(child.get("failure") or {}).get("stage") or "ai","branch":"risk_ai", "child_request_id":child["request_id"],
                     "child_status":child["status"],"child_failure":child.get("failure")}) if failed else None
                 job.update(status="failed" if failed else "completed",code=child.get("code","job_failed") if failed else "completed",failure=diagnostic,finished_at=_now())
+                for result in job["outcomes"]:
+                    self._event(job,"security_completed",**outcome_metadata(result))
                 self._event(job,"retrieval_failed" if failed else "retrieval_completed",failure=diagnostic)
                 job["progress"].update(stage=job["status"],completed=len(candidates),current_security=None)
         except Exception as exc:

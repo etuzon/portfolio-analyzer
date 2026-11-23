@@ -369,14 +369,14 @@ def test_real_financial_renderer_localizes_research_and_keeps_funding_values_rea
     rows = evaluate("Array.from($('financialRiskResults').querySelectorAll('tr')).filter(row=>['NO-RATING','NOT-CHECKED','PARTIAL'].includes(row.cells[0]?.innerText)).map(row=>({symbol:row.cells[0].innerText,date:row.cells[3].innerText,credit:row.cells[4].innerText,title:row.cells[4].title+' '+Array.from(row.cells[4].querySelectorAll('[title]')).map(e=>e.title).join(' ')}))")
     assert len(rows) == 3, rows
     by_symbol = {row["symbol"]: row for row in rows}
-    negative = "No rating found" if language == "en" else "לא נמצא דירוג"
+    negative = "No public rating found" if language == "en" else "לא נמצא דירוג במקורות ציבוריים"
     unknown = "Unknown" if language == "en" else "לא ידוע"
     assert negative in by_symbol["NO-RATING"]["credit"], rows
     assert unknown in by_symbol["NOT-CHECKED"]["credit"], rows
     assert unknown in by_symbol["PARTIAL"]["credit"], rows
     assert all("21/11/2026" in row["date"] for row in rows)
     if language == "he":
-        assert not any("Unknown" in row["credit"] or "No rating found" in row["credit"] for row in rows)
+        assert not any("Unknown" in row["credit"] or "No public rating found" in row["credit"] for row in rows)
     assert negative in by_symbol["PARTIAL"]["title"] or negative in by_symbol["PARTIAL"]["credit"], rows
     assert "21/11/2026" in by_symbol["NO-RATING"]["title"] or "21/11/2026" in by_symbol["NO-RATING"]["credit"], rows
     geometry = evaluate(r'''(()=>{
@@ -425,7 +425,7 @@ qa.context={security_key:'QA|NYSE|USD',issuer_name:'Synthetic QA Issuer',ratings
 state.securityDetail={symbol:'QA',stock_market:'NYSE',market_key:'NYSE',currency:'USD',asset_class:'EQUITY'};
 creditRatingsEntry().context=qa.context;renderSecurityCreditRatings();openModal('securityDetailModal');
 ''')
-    negative="No rating found" if language=="en" else "לא נמצא דירוג"
+    negative="No public rating found" if language=="en" else "לא נמצא דירוג במקורות ציבוריים"
     unknown="Unknown" if language=="en" else "לא ידוע"
     unrated="Unrated" if language=="en" else "ללא דירוג"
     rows=evaluate("Array.from($('securityCreditRatingsRows').querySelectorAll('tr')).map(row=>row.cells[1].innerText)")
@@ -455,7 +455,7 @@ renderAIEnrichment();openModal('aiEnrichmentModal');$('aiCreditRatings').scrollI
     assert negative in results and unknown in results,results
     assert negative in evaluate("$('aiCreditRatingsSummary').innerText")
     if language=="he":
-        assert not any(term in results for term in ['No rating found','Unknown','Supported evidence','search result','Open ratings']),results
+        assert not any(term in results for term in ['No public rating found','No rating found','Unknown','Supported evidence','search result','Open ratings']),results
     (tmp_path/'ai-ratings.png').write_bytes(base64.b64decode(command('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})['data']))
     assert evaluate("document.documentElement.scrollWidth-innerWidth")<=1
     assert evaluate('qa.errors')==[]

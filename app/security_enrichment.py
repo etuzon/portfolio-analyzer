@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from .assistant_rest import validate_arguments
 from .research_concurrency import research_concurrency
 from .llm_assistant import AssistantError, PortfolioAssistant
-from .research_diagnostics import event as diagnostic_event, failure as safe_failure, receipt
+from .research_diagnostics import event as diagnostic_event, failure as safe_failure, outcome_metadata, receipt
 
 
 PREFIX = "/api/securities/enrichment"
@@ -283,6 +283,56 @@ class EnrichmentJobs:
     def _event(self, job, name, **fields):
         diagnostic_event(job, self._event_writer, name, **fields)
 
+    def _research_read(self,job,candidate,action,arguments):
+        """Inside the authenticated REST tool, recover discovery with real AI search."""
+        settings=self.settings()
+        native_available=settings.get("provider")=="local_codex" and bool(settings.get("codex_socket"))
+        native_active=action=="search" and native_available and job.get("_native_search_active")
+        if not native_active:
+            result=self._research_tool_fetcher(candidate,action,arguments)
+            code=result.get("source_status") or result.get("code")
+            if action!="search" or not native_available or code not in {
+                    "provider_unavailable","search_blocked","search_failed","search_not_configured","source_read_failed"}:
+                return result
+            with self._lock:
+                job["counts"]["web_requests"]=max(job["counts"].get("web_requests",0),result.get("web_requests",0))
+                job["_native_search_active"]=True
+                self._event(job,"search_provider_failed",code=code,security_key=candidate["security_key"],symbol=candidate.get("symbol"))
+        else:
+            result={"source_status":"provider_unavailable","web_requests":job["counts"].get("web_requests",0)}
+        with self._lock:
+            # Keep one model decision and one source read available after URL
+            # discovery. The existing authenticated finalize REST reserve stays.
+            if (job["counts"]["model_requests"]>=job["counts"]["max_model_requests"]-1
+                    or job["counts"].get("web_requests",0)>=job["counts"]["max_web_requests"]-1):
+                self._event(job,"ai_search_skipped",code="request_limit",reason_code="request_limit",
+                            security_key=candidate["security_key"],symbol=candidate.get("symbol"))
+                return {**result,"source_status":"request_limit","code":"request_limit"}
+            job["counts"]["model_requests"]+=1
+            self._event(job,"ai_search_started",search_provider="ai",security_key=candidate["security_key"],symbol=candidate.get("symbol"))
+        from .native_web_search import search_via_bridge
+        native_usage={}
+        def native(query,*,timeout):
+            # The whole native operation stays inside this existing bounded REST
+            # call; no portfolio tokens or data enter the discovery worker.
+            from .native_web_search import NativeSearchError
+            try:
+                return search_via_bridge(settings,query,timeout=min(30,timeout,settings.get("timeout_seconds",30)))
+            except NativeSearchError as exc:
+                native_usage.update(exc.usage)
+                raise
+        result=self._research_tool_fetcher(candidate,"search",{**arguments,"provider":"ai","_native_search":native})
+        code=result.get("source_status") or result.get("code")
+        with self._lock:
+            job["counts"]["web_requests"]=max(job["counts"].get("web_requests",0),result.get("web_requests",0))
+            self._event(job,"ai_search_completed" if code=="search_results" else "ai_search_failed",code=code,
+                security_key=candidate["security_key"],symbol=candidate.get("symbol"),search_provider="ai",
+                search_executed=result.get("search_executed"),search_query_hash=result.get("search_query_hash"),
+                searched_at=result.get("searched_at"),source_count=len(result.get("sources") or []),
+                native_model_requests=result.get("native_model_requests",native_usage.get("native_model_requests")),
+                native_web_requests=result.get("native_web_requests",native_usage.get("native_web_requests")))
+        return result
+
     def _job(self, identifier: str) -> dict[str, Any]:
         return self._jobs[identifier]
 
@@ -405,6 +455,7 @@ class EnrichmentJobs:
                 settings.update(max_tool_loops=min(settings.get("max_tool_loops", MAX_MODEL_CALLS), job["counts"]["max_model_requests"]),
                                 max_rest_calls=max(0, job["counts"]["max_rest_requests"] - 2), max_context_messages=0,
                                 research_mode=self._research_tool_fetcher is not None)
+                settings["_remaining_model_calls"]=lambda:max(0,job["counts"]["max_model_requests"]-job["counts"]["model_requests"])
                 catalog = deepcopy(self._web_catalog) if self._research_tool_fetcher is not None else CATALOG
                 configured_providers = candidates.get("configured_search_providers")
                 if self._research_tool_fetcher is not None and isinstance(configured_providers, list):
@@ -495,10 +546,14 @@ class EnrichmentJobs:
             self._outcomes(job, failure)
             job["code"] = failure or self._result_code(job)
             job["_ready_to_finalize"] = True
+            self._progress(job,"saving",total=len(job["_candidates"]))
         try:
             self._request(identifier, headers, "POST", self.prefix + "/ai/" + identifier + "/finalize", payload={"proposal": job["_proposal"]})
         except RestError as exc:
             failure = failure or exc.code
+            with self._lock:
+                if not job.get("failure") or job["failure"].get("code") != exc.code:
+                    self._failure(job,exc.code,type(exc).__name__)
         except Exception as exc:
             failure = failure or "job_failed"
             with self._lock:
@@ -507,6 +562,12 @@ class EnrichmentJobs:
             job.update(status="failed" if failure else "completed", finished_at=_now())
             if failure:
                 job["code"] = failure
+            if not job["_finalized"]:
+                for row in job["outcomes"]:
+                    metadata=outcome_metadata(row)
+                    metadata["failure"]=job.get("failure")
+                    self._event(job,"security_completed",**metadata,finalization_status="not_finalized",
+                                reason_code="finalization_failed")
             attempted = sum(bool(item.get("attempted")) for item in job["outcomes"] if item.get("security_key") in job["_candidates"])
             self._progress(job, job["status"], attempted, len(job["_candidates"]))
             self._event(job, "child_failed" if failure else "child_completed", failure=job.get("failure"))
@@ -704,7 +765,7 @@ class EnrichmentJobs:
                     self._progress(job, "researching", len(job.get("_research_completed", set())), job.get("_research_total", len(job["_candidates"])), current=candidate)
                     self._event(job, "source_started", action=action, security_key=security_key, symbol=candidate.get("symbol"), **operation)
                 try:
-                    result = self._research_tool_fetcher(candidate, action, arguments)
+                    result = self._research_read(job,candidate,action,arguments)
                 except Exception as exc:
                     with self._lock:
                         self._failure(job, "source_read_failed", type(exc).__name__)
@@ -818,7 +879,10 @@ class EnrichmentJobs:
                     prior = {row["security_key"]: row for row in pending_outcomes}
                     for row in finalized_outcomes:
                         diagnostic = safe_failure(prior.get(row.get("security_key"), {}).get("diagnostic"))
-                        if diagnostic and "diagnostic" not in row:
+                        resolved=(not row.get("missing_fields") and row.get("code") in {"no_rating_found","data_found","nothing_missing"})
+                        if resolved:
+                            row.pop("diagnostic",None)
+                        elif diagnostic and "diagnostic" not in row:
                             row["diagnostic"] = diagnostic
                     job["outcomes"] = finalized_outcomes
                     for outcome_status in ("updated", "partial", "unavailable", "not_attempted"):
@@ -829,6 +893,8 @@ class EnrichmentJobs:
                         job["code"] = self._result_code(job)
                 job["_finalized"] = True
                 job["_finalizing"] = False
+                for row in job["outcomes"]:
+                    self._event(job, "security_completed", **outcome_metadata(row),finalization_status="completed")
                 self._event(job, "finalize_completed")
             return {"finalized": True}
 

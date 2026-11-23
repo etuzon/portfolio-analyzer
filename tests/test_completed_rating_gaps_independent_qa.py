@@ -205,13 +205,13 @@ renderSecurityCreditRatings();openModal('securityDetailModal');$('securityCredit
 ''')
     evaluate("document.querySelectorAll('#securityCreditRatings details').forEach(detail=>detail.open=true)")
     text = evaluate("$('securityCreditRatings').innerText")
-    assert ("No rating found" if language == "en" else "לא נמצא דירוג") in text
+    assert ("No public rating found" if language == "en" else "לא נמצא דירוג במקורות ציבוריים") in text
     assert "21/11/2026" in text
     assert evaluate("$('refreshSecurityCreditRatings').disabled") is False
     assert evaluate("$('refreshSecurityCreditRatings').textContent") == ("Refresh ratings" if language == "en" else "רענון דירוגים")
     assert ("does not exist" if language == "en" else "אינו קיים") in text
     if language == "he":
-        assert "No rating found" not in text and "Last checked" not in text
+        assert "No public rating found" not in text and "Last checked" not in text
     (tmp_path / "rating-gaps.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": False})["data"]))
     assert evaluate("qa.posts") == []
     assert evaluate("qa.errors") == []

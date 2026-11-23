@@ -64,6 +64,8 @@ POLICY = WEB_RESEARCH_POLICY + (
     "Research Moody's, S&P Global Ratings and Fitch independently for the exact supplied legal issuer or bond issue. "
     "Include the exact supplied registered symbol in every search query, together with the requested issuer and rating fields. "
     "Find agency credit rating, outlook and review/watch independently; never assume Stable or Not Rated from absence. "
+    "When public discovery is needed, search the exact legal issuer with one requested agency and its official domain at a time; "
+    "do not combine Moody's, S&P and Fitch into one broad query. A failed search API automatically uses bounded AI web discovery when available. "
     "Prefer current official agency statements or issuer investor-relations debt/credit-rating tables. "
     "Parent companies, banks and subsidiaries can have different ratings. Never transfer one entity's rating to another. "
     "A bond's exact issue rating differs from issuer, senior unsecured class, deposit, CFR, short-term or national-scale ratings. "
@@ -370,6 +372,7 @@ class CreditRatingService:
         return {"verified_agencies": [row["agency"] for row in rows if row["status"] in history.KNOWN],
                 "agency_statuses": {row["agency"]: row["status"] for row in rows},
                 "agency_research_statuses": {row["agency"]: row.get("research_status","not_checked") for row in rows},
+                "agency_reason_codes": {row["agency"]: row.get("reason_code","data_unavailable") for row in rows},
                 "researched_agencies": [row["agency"] for row in rows
                     if row.get("research_status") in {"completed","completed_no_rating"} and not row.get("research_stale")] }
 
@@ -766,7 +769,7 @@ class CreditRatingService:
                     # query; the shared reader enforces length/budgets and all
                     # source facts still require exact issuer/issue identity.
                     query = str(candidate.get("symbol") or "") + " " + query
-                result = session.search(candidate, query, provider=arguments.get("provider", "auto"))
+                result = session.search(candidate, query, provider=arguments.get("provider", "auto"),native_search=arguments.get("_native_search"))
                 targeted = self._query_agencies(query) & set(self._requested_agencies(candidate))
                 credit_query = bool(re.search(r"credit|ratings?|issuer",query,re.I))
                 self._record_operation(candidate,agencies,

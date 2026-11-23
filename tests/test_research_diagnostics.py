@@ -5,7 +5,7 @@ import json
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.research_diagnostics import EVENT_LIMIT, event, receipt
+from app.research_diagnostics import EVENT_LIMIT, event, outcome_metadata, receipt
 from test_portfolio_ai_research import Deferred
 from test_portfolio_risk_research import manager
 from test_risk_input_retrieval import environment as risk_environment, queue
@@ -94,6 +94,44 @@ def test_child_failure_before_finalize_is_logged_without_exception_or_credential
     assert not any(secret in json.dumps(saved) for secret in ("synthetic-csrf", "synthetic-model-secret", "Bearer operator"))
 
 
+def test_failed_authenticated_finalization_keeps_unsaved_decisions_and_failure_stage(enrichment_environment):
+    from app.security_enrichment import RestError
+    env=enrichment_environment
+    emitted=[]
+    env.manager._event_writer=lambda name,**fields:emitted.append({'event':name,**fields})
+    original=env.manager._request
+    def expire_at_save(identifier,headers,method,path,**kwargs):
+        if method=='POST' and path.endswith('/finalize'):
+            raise RestError('authentication_expired')
+        return original(identifier,headers,method,path,**kwargs)
+    env.manager._request=expire_at_save
+    identifier=start(env)
+    env.run()
+    result=env.manager.get(identifier,'owner')
+    assert result['status']=='failed' and result['failure']['stage']=='saving'
+    terminal=[row for row in emitted if row['event']=='research_security_completed']
+    assert len(terminal)==len(result['outcomes'])
+    assert all(row['finalization_status']=='not_finalized' and row['reason_code']=='finalization_failed' for row in terminal)
+    assert all(row['failure']['code']=='authentication_expired' and row['failure']['stage']=='saving' for row in terminal)
+    assert env.state.saved==[]
+
+
+def test_completed_negative_finalization_clears_recovered_error_from_terminal_outcome(enrichment_environment):
+    env=enrichment_environment
+    original=env.manager._security_fetcher
+    def fetch(*args):
+        return {**original(*args),'diagnostic':{'code':'request_limit','stage':'source_evidence'}}
+    env.manager._security_fetcher=fetch
+    def finalize(rows,*_,**__):
+        return [{**row,'status':'unavailable','code':'no_rating_found','available_fields':[],
+                 'missing_fields':[],'missing_agencies':[]} for row in rows]
+    env.manager._outcome_writer=finalize
+    identifier=start(env)
+    env.run()
+    result=env.manager.get(identifier,'owner')
+    assert all('diagnostic' not in row for row in result['outcomes'])
+
+
 def test_risk_wrapper_keeps_failed_ai_identity_counts_and_stage(risk_environment):
     retrieval, child, _, _ = queue(risk_environment)
     original = child.start
@@ -126,6 +164,62 @@ def test_timeline_drops_untrusted_fields_and_has_fixed_retention():
     assert not any(value in json.dumps(result) for value in ("private prompt","private error","example.test","password","secret"))
 
 
+def test_terminal_outcome_retains_field_and_agency_decisions_without_values_or_source_contents():
+    job={"request_id":"safe","status":"running","progress":{"stage":"saving"}}
+    row={"security_key":"CMDB|YAHOO|USD","symbol":"CMDB","status":"partial","attempted":True,
+         "code":"partial_data","available_fields":["issuer_id","private-source-text"],"missing_fields":["fx"],
+         "field_states":{"fx":{"state":"partial","reason_code":"no_supported_model_fact","value":"secret-value"},
+                         "private-source-text":{"state":"private"}},
+         "agency_statuses":{"moodys":"unavailable","unknown-provider":"private"},
+         "agency_research_statuses":{"moodys":"completed_no_rating","sp":"unavailable"},
+         "agency_reason_codes":{"moodys":"no_rating_found","sp":"search_blocked"},
+         "missing_agencies":["sp","private"],"sources":[{"text":"raw-source","url":"https://example.test/private"}],
+         "proposal":{"value":"secret-value"}}
+    emitted=[]
+    event(job,lambda name,**fields:emitted.append({"event":name,**fields}),"security_completed",**outcome_metadata(row))
+    result=emitted[0]
+    assert result['outcome_status']=='partial' and result['attempted'] is True
+    assert result['available_fields']==['issuer_id'] and result['missing_fields']==['fx']
+    assert result['field_states']=={'fx':{'state':'partial','reason_code':'no_supported_model_fact'}}
+    assert result['agency_research_statuses']=={'moodys':'completed_no_rating','sp':'unavailable'}
+    assert result['agency_reason_codes']=={'moodys':'no_rating_found','sp':'search_blocked'}
+    assert result['missing_agencies']==['sp']
+    assert not any(secret in json.dumps(result) for secret in ('secret-value','raw-source','example.test','private-source-text','unknown-provider'))
+
+
+def test_empty_credit_branch_logs_requested_categories_and_reason_for_skipping():
+    parent,_,_,_=manager()
+    emitted=[]
+    parent._event_writer=lambda name,**fields:emitted.append({'event':name,**fields})
+    parent.start('owner',{},'en',data_types=['risk_inputs'])
+    Deferred.callbacks.pop(0)()
+    queued=next(row for row in emitted if row['event']=='research_parent_queued')
+    assert queued['data_types']==['risk_inputs'] and queued['refresh_policy']=='missing'
+    credit=next(row for row in emitted if row['event']=='research_branch_finished' and row['branch']=='credit')
+    assert credit['selected']==0 and credit['branch_status']=='skipped' and credit['reason_code']=='not_selected'
+    assert any(row['event']=='research_security_completed' and row['branch']=='risk' for row in emitted)
+
+
+def test_final_field_state_matches_dependent_country_recovery_in_job_and_durable_log():
+    parent,risk,_,_=manager()
+    original=risk.start
+    def start_with_missing_country(*args,**kwargs):
+        result=original(*args,**kwargs)
+        for row in result['outcomes']:
+            row['field_states']={'country_rating':{'state':'not_checked','reason_code':'country_rating_missing'}}
+        return result
+    risk.start=start_with_missing_country
+    emitted=[]
+    parent._event_writer=lambda name,**fields:emitted.append({'event':name,**fields})
+    started=parent.start('owner',{},'en',data_types=['risk_inputs'])
+    Deferred.callbacks.pop(0)()
+    result=parent.get(started['request_id'],'owner')['risk_inputs']['outcomes'][0]
+    terminal=next(row for row in emitted if row['event']=='research_security_completed' and row.get('branch')=='risk')
+    for row in (result,terminal):
+        assert 'country_rating' in row['available_fields'] and 'country_rating' not in row['missing_fields']
+        assert row['field_states']['country_rating']=={'state':'verified_fact','reason_code':'supported_model_input'}
+
+
 def test_risk_logger_emits_only_safe_lifecycle_after_finalization(risk_environment, monkeypatch):
     from app.risk_input_retrieval import CHILD_PREFIX
     retrieval, _, app, _ = queue(risk_environment)
@@ -149,6 +243,9 @@ def test_risk_logger_emits_only_safe_lifecycle_after_finalization(risk_environme
     assert "private-raw-risk-model-content" not in json.dumps(logged)
     assert not any("response" in row or "arguments" in row or "candidates" in row for row in logged)
     assert {"finalize_started","finalize_written","finalize_completed"} <= {row["step"] for row in logged}
+    terminal=next(row for row in logged if row['step']=='security_completed')
+    assert terminal['security_key']==risk_environment[1][0]['security_key']
+    assert isinstance(terminal['missing_fields'],list) and isinstance(terminal['field_states'],dict)
     assert "private-raw-risk-model-content" not in json.dumps(manager.diagnostics(started["request_id"],"owner"))
     assert TestClient(app).get(CHILD_PREFIX+"/ai/"+started["request_id"]+"/diagnostics").status_code == 200
 

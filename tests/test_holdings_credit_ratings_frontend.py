@@ -189,19 +189,19 @@ for(const language of ['en','he']){
  state.language=language;
  const negative={agency:'moodys',status:'unavailable',research_status:'completed_no_rating',reason_code:'no_rating_found',checked_at:'2026-11-21T08:00:00Z',research_stale:true};
  const entry={state:'ready',context:context('ACME','A3',{ratings:[negative]})};
- assert.ok(holdingsCreditRatingsContent(entry).includes(t('No rating found')));
+ assert.ok(holdingsCreditRatingsContent(entry).includes(t('No public rating found')));
  const description=holdingsCreditRatingsDescription(entry,'ACME');
  assert.ok(description.includes(t('Last checked')+': 21/11/2026'));
  assert.ok(description.includes(t('Old search result')));
- assert.ok(description.includes(t('No rating found is a search result, not confirmation that a rating does not exist.')));
+ assert.ok(description.includes(t('No public rating found is a search result, not confirmation that a rating does not exist.')));
  for(const status of ['not_checked','unavailable','not_found']){
   assert.equal(creditRatingsStatusLabel({status,reason_code:'data_unavailable'}),t('Unknown'));
  }
  assert.equal(creditRatingsStatusLabel({...negative,research_status:'unavailable'}),t('Unknown'));
- for(const status of ['unrated','withdrawn','conflicting'])assert.notEqual(creditRatingsStatusLabel({...negative,status}),t('No rating found'));
+ for(const status of ['unrated','withdrawn','conflicting'])assert.notEqual(creditRatingsStatusLabel({...negative,status}),t('No public rating found'));
  assert.equal(holdingsCreditRatingStatus({...negative,status:'rated',rating:'A3'}),'A3');
  assert.equal(creditRatingsNoRatingFound({...negative,manual_override:true}),false);
  const overview=creditRatingsRows(entry.context);
- assert.ok(overview.includes(t('No rating found')));assert.ok(overview.includes(t('Old search result')));
+ assert.ok(overview.includes(t('No public rating found')));assert.ok(overview.includes(t('Old search result')));
 }
 ''')

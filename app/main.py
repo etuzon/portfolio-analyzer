@@ -5392,7 +5392,7 @@ def _enrichment_research_tool(candidate: dict[str, Any], action: str, arguments:
         if action == "discover":
             return {"sources": session.discover(current), "evidence": [], "source_status": "search_results", "web_requests": budget.used}
         if action == "search":
-            result = session.search(current, arguments["query"], provider=arguments.get("provider", "auto"))
+            result = session.search(current, arguments["query"], provider=arguments.get("provider", "auto"),native_search=arguments.get("_native_search"))
             return {**result, "evidence": [], "source_status": "search_results", "web_requests": budget.used}
         if action == "read":
             source = session.read(current, arguments["source_id"], **{name:arguments[name] for name in ("reader","query","offset") if arguments.get(name) is not None})

@@ -172,24 +172,35 @@ def planner_config() -> dict[str, Any]:
         "model_providers.portfolio_bounded.request_max_retries": 0,
         "model_providers.portfolio_bounded.stream_max_retries": 0,
         "notify": [],
+        "mcp_servers": {},
     }
     for hook in ("Interrupt", "PermissionRequest", "PostCompact", "PostModelRequest", "PostToolUse", "PreCompact", "PreModelRequest", "PreToolUse", "SessionEnd", "SessionStart", "Stop", "SubagentStart", "SubagentStop", "UserPromptSubmit"):
         config[f"hooks.{hook}"] = []
-    # Preserve CLI-managed authentication; disable every user-configured MCP.
-    # Only server names are used, never credentials or connector configuration.
-    codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    # An empty table alone merges with inherited definitions. Explicitly
+    # disable each connector and supply a valid inert transport, so a host-only
+    # transport cannot be initialized or fail standalone CLI parsing. Inspect
+    # only names/transport kind; never copy credentials into configuration.
+    codex_home=Path(os.environ.get("CODEX_HOME") or Path.home()/".codex")
     try:
-        raw = tomllib.loads((codex_home / "config.toml").read_text())
-        for name in raw.get("mcp_servers", {}):
-            config[f"mcp_servers.{name}.enabled"] = False
-    except (OSError, ValueError):
-        pass
+        raw=tomllib.loads((codex_home/"config.toml").read_text())
+        servers=raw.get("mcp_servers",{})
+    except (OSError,ValueError):servers={}
+    for name,entry in servers.items():
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}",name):
+            raise CodexBridgeError("Inherited connectors could not be isolated.")
+        config[f"mcp_servers.{name}.enabled"]=False
+        if isinstance(entry,dict) and "url" in entry and "command" not in entry:
+            config[f"mcp_servers.{name}.url"]="https://127.0.0.1/disabled"
+        else:
+            config[f"mcp_servers.{name}.command"]="/usr/bin/false"
+            config[f"mcp_servers.{name}.args"]=[]
     return config
 
 
 class _Rpc:
-    def __init__(self, process: subprocess.Popen, deadline: float):
+    def __init__(self, process: subprocess.Popen, deadline: float, *, web_search=False):
         self.process, self.deadline, self.buffer = process, deadline, b""
+        self.web_search = web_search
 
     def send(self, message: dict[str, Any]) -> None:
         self.process.stdin.write(json.dumps(message).encode() + b"\n")
@@ -218,7 +229,7 @@ class _Rpc:
             raise CodexBridgeError("Local Codex attempted a disabled tool.")
         if method in {"item/started", "item/completed"}:
             item = message.get("params", {}).get("item", {})
-            if item.get("type") not in {"userMessage", "reasoning", "agentMessage"}:
+            if item.get("type") not in {"userMessage", "reasoning", "agentMessage", *(["webSearch"] if self.web_search else [])}:
                 raise CodexBridgeError("Local Codex attempted a disabled tool.")
         return message
 
@@ -434,6 +445,8 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if self.path == "/public-search":
+            return self.public_search()
         if self.path != "/completion":
             self.send_error(404)
             return
@@ -481,6 +494,33 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+    def public_search(self):
+        from .native_web_search import codex_public_search, NativeSearchError
+        try:
+            length=int(self.headers.get("Content-Length","0"))
+            if not 1<=length<=4000:raise ValueError()
+            payload=json.loads(self.rfile.read(length))
+            if (not isinstance(payload,dict) or set(payload)-{"query","model","reasoning_effort","timeout_seconds"}
+                    or not isinstance(payload.get("query"),str) or not 1<=len(payload["query"].strip())<=500
+                    or not isinstance(payload.get("model",""),str) or len(payload.get("model",""))>200
+                    or payload.get("reasoning_effort","medium") not in {"none","minimal","low","medium","high","xhigh","max"}
+                    or type(payload.get("timeout_seconds",60)) not in {int,float}
+                    or not 1<=payload.get("timeout_seconds",60)<=110):
+                raise ValueError()
+            remaining=_acquire_completion_slot(self.connection,time.monotonic()+payload.get("timeout_seconds",60))
+            try:
+                result=codex_public_search(payload["query"],model=payload.get("model",""),
+                    reasoning_effort=payload.get("reasoning_effort","medium"),timeout=remaining)
+            finally:_slots.release()
+            body,status=json.dumps(result).encode(),200
+        except Exception as exc:
+            code=exc.code if isinstance(exc,NativeSearchError) else "ai_search_unavailable"
+            body,status=json.dumps({"error":{"code":code},"usage":exc.usage if isinstance(exc,NativeSearchError) else {}}).encode(),503
+        try:
+            self.send_response(status);self.send_header("Content-Type","application/json")
+            self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+        except (BrokenPipeError,ConnectionResetError):pass
 
 
 class _Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):

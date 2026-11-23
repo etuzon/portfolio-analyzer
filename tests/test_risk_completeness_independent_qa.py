@@ -216,11 +216,13 @@ def test_new_sidecar_does_not_change_frozen_stress_economics_or_coverage():
              ([proxy], {}), ([manual], {}), ([unknown], {}),
              ([share(value=100)], {"loanAccounts": [{"value": 50, "currency": "ILS", "complete": True}]})]
     fixture = json.dumps([{"items": items, "options": {"baseCurrency": "ILS", "asOf": AS_OF, **options}} for items, options in cases])
+    # HEAD can already include the sidecar after its release. Exclude only
+    # that additive metadata from both outputs; compare every other field.
     result = node("const vm=require('node:vm');const assert=require('node:assert/strict');const model=require("
                   + json.dumps(str(current)) + ");const oldModule={exports:{}};vm.runInNewContext("
                   + json.dumps(previous) + ",{module:oldModule,exports:oldModule.exports,require:()=>require('./web/stress-risk-estimate.js')});"
                   + "for(const c of " + fixture + "){const now=model.calculate(c.items,c.options);delete now.data_completeness;"
-                  + "const old=oldModule.exports.calculate(c.items,c.options);assert.equal(JSON.stringify(now),JSON.stringify(old));}console.log(true);")
+                  + "const old=oldModule.exports.calculate(c.items,c.options);delete old.data_completeness;assert.equal(JSON.stringify(now),JSON.stringify(old));}console.log(true);")
     assert result is True
 
 
