@@ -162,3 +162,65 @@ def test_removed_account_clears_old_allocation_and_recovers_to_investments():
     run_ui(r'''
 (async()=>{seed();optimizationView.config.account_id='acct-a';optimizationView.overrides={a:999};optimizationView.result=structuredClone(result);const old=loadOptimization();pending[0].reject(new Error('optimization_unknown_account'));await new Promise(resolve=>setImmediate(resolve));assert.equal(optimizationView.config.account_id,'');assert.equal(optimizationView.result,null);assert.equal(optimizationView.data,null);assert.deepEqual(optimizationView.overrides,{});assert.ok(pending[1].path.includes('account_id=&'));pending[1].resolve({...data,accounts:data.accounts.filter(row=>row.id==='acct-b')});await old;assert.equal(optimizationView.data.accounts.length,1);})();
 ''')
+
+
+def test_run_readiness_blocks_one_asset_and_updates_cap_and_numeric_guidance_live():
+    run_ui(r'''
+seed();optimizationView.data.assets=[assets[0]];optimizationView.selected=['a'];renderOptimization();
+assert.equal(nodes.optimizationRun.disabled,true);assert.ok(nodes.optimizationRunHint.textContent.includes('at least two'));
+assert.ok(target.innerHTML.includes('Only one asset is eligible'));assert.ok(target.innerHTML.includes('1 selected · 1 eligible'));
+assert.ok(!nodes.optimizationCapHint.textContent.includes('can accommodate'));
+optimizationView.data.assets=[...assets,{...assets[0],id:'c',symbol:'CCC'}];optimizationView.selected=['a','b','c'];renderOptimization();
+assert.equal(nodes.optimizationRun.disabled,false);assert.ok(nodes.optimizationCapHint.textContent.includes('33.34%'));assert.ok(!nodes.optimizationCapHint.textContent.includes('33.33%'));
+nodes.optimizationMaxWeight.value='33.33';for(const listener of listeners.input)listener({target:nodes.optimizationMaxWeight});
+assert.equal(nodes.optimizationRun.disabled,true);assert.ok(nodes.optimizationRunHint.textContent.includes('cap cannot accommodate'));
+nodes.optimizationMaxWeight.value='33.34';for(const listener of listeners.input)listener({target:nodes.optimizationMaxWeight});assert.equal(nodes.optimizationRun.disabled,false);
+nodes.optimizationMaxWeight.value='-1';for(const listener of listeners.input)listener({target:nodes.optimizationMaxWeight});assert.equal(nodes.optimizationRun.disabled,true);assert.ok(nodes.optimizationRunHint.textContent.includes('maximum weight greater than 0'));
+nodes.optimizationMaxWeight.value='100';nodes.optimizationRiskFree.value='';for(const listener of listeners.input)listener({target:nodes.optimizationRiskFree});assert.equal(nodes.optimizationRun.disabled,true);assert.ok(nodes.optimizationRunHint.textContent.includes('risk-free rate'));
+nodes.optimizationRiskFree.value='0';for(const listener of listeners.input)listener({target:nodes.optimizationRiskFree});assert.equal(nodes.optimizationRun.disabled,false);
+optimizationView.data.assets=Array.from({length:31},(_,i)=>({...assets[0],id:'x'+i}));optimizationView.selected=optimizationView.data.assets.map(a=>a.id);renderOptimization();
+assert.equal(nodes.optimizationRun.disabled,true);assert.ok(nodes.optimizationRunHint.textContent.includes('no more than 30'));assert.ok(!nodes.optimizationCapHint.textContent.includes('can accommodate'));
+''')
+
+
+def test_selection_focus_open_details_and_zero_override_survive_render_without_validation_mutation():
+    run_ui(r'''
+seed();const original=JSON.stringify(optimizationView.overrides);optimizationReadiness();assert.equal(JSON.stringify(optimizationView.overrides),original);
+nodes.optimizationAdvanced.open=true;nodes.optimizationHistoryNotes.open=true;
+const checkbox=nodes['optimizationAsset-1'];document.activeElement=checkbox;checkbox.checked=false;
+for(const listener of listeners.change)listener({target:checkbox});
+assert.equal(document.activeElement.id,'optimizationAsset-1');assert.equal(nodes.optimizationAdvanced.open,true);assert.equal(nodes.optimizationHistoryNotes.open,true);
+document.activeElement.checked=true;for(const listener of listeners.change)listener({target:document.activeElement});
+assert.equal(document.activeElement.id,'optimizationAsset-1');assert.equal(nodes.optimizationRun.disabled,false);
+const input=nodes['optimizationReturn-0'];input.value='0';document.activeElement=input;
+for(const listener of listeners.input)listener({target:input});assert.equal(optimizationPayload().expected_returns.a,0);
+input.value='';for(const listener of listeners.input)listener({target:input});assert.deepEqual(optimizationPayload().expected_returns,{});
+''')
+
+
+def test_workflow_copy_is_localized_and_distinguishes_saved_prices_currency_and_return_units():
+    run_ui(r'''
+seed();for(const language of ['en','he']){
+ state.language=language;renderOptimization();const html=target.innerHTML;
+ for(const key of ['Scope and saved history','Assets and return assumptions','Allocation settings','Historical estimate'])assert.ok(html.includes(optimizationText(key)));
+ assert.ok(html.indexOf('optimizationAssets')<html.indexOf('optimizationSettingsTitle'));
+ assert.ok(html.includes(optimizationText('Reload reads saved prices only. Use dashboard Refresh or Prices to maintain history.')));
+ assert.ok(html.includes(optimizationText('Leave blank for the historical estimate. Enter 5 for 5%, or 0 for a zero-return assumption.')));
+ assert.ok(html.includes('26'));assert.ok(html.includes('data-label="'+optimizationText('Saved history')+'"'));
+ if(language==='he')assert.ok(!html.includes('Scope and saved history'));else assert.ok(!/[א-ת]/.test(html));
+}
+''')
+
+
+def test_optimizer_help_matches_the_guided_workflow_and_translates_all_affected_paragraphs():
+    run_ui('const window={};\n' + (ROOT / 'web/i18n.js').read_text() + r'''
+const fs=require('node:fs'),html=fs.readFileSync('web/index.html','utf8');
+const help=html.split('<h3>Portfolio Optimization</h3>')[1].split('</article>')[0];
+for(const phrase of ['Scope and saved history','Assets and return assumptions','Allocation settings','33.34%','33.33% is insufficient',
+ '0 is an explicit zero-return assumption','Saved price observations do not establish enough common weekly returns','Optimize is unavailable until 2 to 30 assets'])assert.ok(help.includes(phrase),phrase);
+for(const match of help.matchAll(/<p>([^<]+)<\/p>/g)){
+ const english=match[1].replaceAll('&amp;','&'),hebrew=window.PortfolioI18n.translate(english,'he');
+ assert.notEqual(hebrew,english);assert.ok(/[א-ת]/.test(hebrew));
+}
+assert.ok(html.includes('/optimization.css?v=4'));assert.ok(html.includes('/optimization-ui.js?v=2'));
+''')
