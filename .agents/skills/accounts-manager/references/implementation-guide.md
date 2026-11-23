@@ -119,6 +119,9 @@ Keep issuer discovery, source validation and model eligibility separate:
 - Every cached window still spends an operation under the existing eight-call
   ceilings. Start the public-network deadline with the first network operation;
   expiry blocks fresh network access, not inspection of retained snapshots.
+  Schedule needed fresh catalog/fragment reads before revisiting cached annual
+  sections. Advisory remaining network seconds never extend the deadline or
+  operation allowance; all reads remain explicit and counted.
   Reuse parsed records only for the same request, immutable document and verified
   issuer/date/prerequisite context. Validate each quotation against the actual
   returned window, including at finalization. Section hints identify locations,
@@ -127,6 +130,15 @@ Keep issuer discovery, source validation and model eligibility separate:
   Keep its partial-source limitation visible. It can supply identity and scoped
   descriptive facts, never numerical allocations, model country/bond inputs or
   a claim that information does not exist.
+- A bounded SEC generated-table read must follow the actual report link in the
+  same accession's fetched `FilingSummary.xml`. Bind issuer and report metadata
+  independently; require a unique catalog entry whose actual `Report@instance`
+  matches the verified primary document. Missing or ambiguous instance mappings
+  cannot inherit the primary report's identity or dates. Preserve the complete table's headings, units and material
+  notes, and retain its own immutable snapshot and returned window. Label this
+  `selected_table_context`; it supplies source excerpts only, never normalized
+  numerical inputs or a claim that the full report was reviewed. Keep existing
+  call, byte and retained-document ceilings.
 - Store `company_facts` separately from parameters and economic exposure maps.
   Functional/reporting currency, revenue/expense currency and operating geography
   retain their own scope, qualifiers, denominators, dates and source quotations.
@@ -135,6 +147,21 @@ Keep issuer discovery, source validation and model eligibility separate:
   scope and period; compatible qualifiers are not contradictory currencies.
   These facts do not change numerical risk policy or close model gaps by
   themselves.
+- When a useful exposure passage cannot be normalized safely, retain it as
+  `reported_exposure_context`, with quotation provenance distinct from a verified
+  normalized fact. Accept only literal contiguous wording actually returned from
+  the exact issuer-bound primary snapshot. Derive identity, source, report and
+  publication dates, reader limitations and record identifiers on the server.
+  Preserve entity/portfolio scope, strategy language, qualifiers, table units,
+  denominators and material footnotes. An arbitrary filing opening or company
+  mention does not satisfy the useful-evidence requirement. Present it as
+  reported source context, never complete country or net currency weights; it
+  cannot improve risk-input completeness or change model losses.
+- Track issuer ownership at actual line boundaries, including when headings
+  lack blank separators. A generic Item/Notes heading cannot restore a foreign
+  registrant's scope. Contact addresses, multi-row glossaries, structural labels
+  and explicitly described acquisition/JV sections preserve the existing owner;
+  they never restore ownership after a different registrant's report begins.
 - Distinguish unattempted work, source failures, partial facts and model
   limitations. Successful source access is not evidence of complete inputs or
   universal absence. Verify real authenticated model/tool retrieval against the

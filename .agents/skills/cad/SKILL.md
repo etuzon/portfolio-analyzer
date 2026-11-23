@@ -70,7 +70,10 @@ or editing the shortcut is not a request to release anything.
    monitor a release.
    Complete task-specific behavioral QA before release and include any required
    deployment-specific checks that are not covered by the generic source/health
-   checks. Verify `/api/health` and `/api/about` report the version in the release
-   commit. Report the version and bump reason, commit, script result and material
+   checks. Verify public `/api/health` and `/version.txt` report the version in the
+   release commit. The script checks uncached plain-text `/version.txt` directly.
+   `/api/about` remains authenticated and uses the same version constant; check
+   it too when an authorized session is available, without acquiring credentials
+   solely for version verification. Report the version and bump reason, commit, script result and material
    verification limits. Do not push to a remote, merge a
    branch, or change another deployment target unless separately requested.

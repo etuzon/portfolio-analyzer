@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import pytest
 
 from app.risk_input_sources import extract_risk_records, sec_filing_url_identity
-from app.company_risk_facts import company_fact_comparison_key
+from app.company_risk_facts import company_fact_comparison_key, company_fact_is_expense_refinement
 
 
 def parse(body, *, scope="full_document", observed="2025-12-31", retrieved="2026-11-21T12:00:00Z", company_alias=True):
@@ -34,6 +34,17 @@ def test_functional_and_all_revenue_currency_are_separate_denominators_and_model
     assert revenue["as_of"] is None and revenue["report_period_end"] == "2025-12-31"
     assert not {"currency_exposures", "country_exposures", "country_currency"} & {row["field"] for row in rows}
     assert all(fact["model_eligibility"] == "descriptive_only" for fact in facts)
+
+
+@pytest.mark.parametrize('heading', ['ITEM 1. Business', 'NOTES TO CONSOLIDATED FINANCIAL STATEMENTS'])
+def test_normalized_descriptive_facts_keep_foreign_scope_after_generic_heading(heading):
+    prefix = 'Other Registrant Corporation\n\n' + heading + '\n\n'
+    body = 'Our functional currency is the Canadian dollar. We generate all our revenues in CAD.'
+    _, facts = parse(prefix + body)
+    assert not facts
+    _, facts = parse(prefix + 'QA Shipping Holdings Limited\n\n' + body)
+    assert {fact['fact_type'] for fact in facts} == {'functional_currency', 'revenue_currency'}
+    assert all(fact['value']['currencies'][0]['code'] == 'CAD' for fact in facts)
 
 
 def test_partial_revenue_and_expense_ratios_do_not_get_normalized_or_mixed():
@@ -66,6 +77,148 @@ def test_non_usd_expense_qualifier_keeps_exclusion_without_assigning_unrelated_l
     assert expense["value"]["excluded_currency_codes"] == ["USD"]
     assert expense["value"]["qualifier"] == "substantial"
     assert expense["value"]["coverage"] == "unquantified"
+
+
+def test_attached_expense_currency_qualifier_retains_both_scopes_without_numeric_weights():
+    rows, facts = parse("We generate all of our revenue in U.S. dollars, but a substantial portion of our vessel "
+        "operating expenses, primarily crew wages, are in currencies other than U.S. dollars (mainly in Euro), "
+        "and exchange gains or losses are included in vessel operating expenses.")
+    expense = next(fact for fact in facts if fact["fact_type"] == "expense_currency")
+    assert expense["value"]["qualifier"] == "substantial"
+    assert expense["value"]["currencies"] == [{"code": "EUR", "fraction": None,
+        "relationship": "incurred_in", "qualifier": "primarily"}]
+    assert expense["value"]["excluded_currency_codes"] == ["USD"]
+    assert expense["value"]["coverage"] == "unquantified"
+    assert expense["value"]["denominator"] == "reported_expenses"
+    assert expense["model_eligibility"] == "descriptive_only"
+    assert not any(row["field"] in {"currency_exposures", "country_exposures"} for row in rows)
+
+
+@pytest.mark.parametrize("tail", [
+    ". Our loan obligations are mainly in Euros.",
+    " (primarily crew wages). Our loan obligations are in Euros.",
+    " (mainly in Euro and British pounds sterling).",
+])
+def test_expense_currency_does_not_borrow_unrelated_or_ambiguous_parentheticals(tail):
+    _, facts = parse("A substantial portion of our vessel operating expenses, primarily crew wages, "
+        "are in currencies other than U.S. dollars" + tail)
+    expense = next(fact for fact in facts if fact["fact_type"] == "expense_currency")
+    assert expense["value"]["currencies"] == []
+    assert expense["value"]["excluded_currency_codes"] == ["USD"]
+
+
+def test_reparsed_same_expense_quote_refines_saved_fact_without_false_conflict(tmp_path):
+    from app.local_portfolio import LocalPortfolioStore
+    from app.stress_risk_inputs import StressRiskInputs
+    rows, facts = parse("A substantial portion of our vessel operating expenses are incurred in currencies "
+        "other than U.S. dollars (mainly in Euro).")
+    current = next(row for row in rows if row["field"] == "company_facts")
+    previous = deepcopy(current)
+    previous["value"][0]["value"]["currencies"] = []
+    previous["value"][0]["record_id"] = "company-fact-earlier-parser"
+    item = {"security_key": "QACO|NYSE|USD", "symbol": "QACO", "name": "QA Shipping Holdings Limited",
+        "stock_market": "NYSE", "currency": "USD", "asset_class": "EQUITY"}
+    store = LocalPortfolioStore(tmp_path / "isolated.sqlite")
+    inputs = StressRiskInputs(store=lambda: store, inventory=lambda: [item], credit=lambda _: {},
+        sovereign=lambda _: {}, countries=lambda _: {})
+    inputs.publish_evidence(item, [previous])
+    inputs.publish_evidence(item, [current])
+    saved = inputs.evidence(item)["fields"]["company_facts"]["value"]
+    assert len(saved) == 1
+    assert saved[0]["fact_status"] == "verified_fact"
+    assert saved[0]["value"]["currencies"] == facts[0]["value"]["currencies"]
+    assert saved[0]["as_of"] == facts[0]["as_of"]
+    assert saved[0]["retrieved_at"] == facts[0]["retrieved_at"]
+
+
+@pytest.mark.parametrize("scenario", ["late_weaker", "fresh_richer_revalidation", "preserve_richer_conflict"])
+def test_expense_refinement_recovers_replays_without_refreshing_dates_or_clearing_genuine_warnings(tmp_path, scenario):
+    from app.local_portfolio import LocalPortfolioStore
+    from app.stress_risk_inputs import StressRiskInputs
+    rows, _ = parse("A substantial portion of our vessel operating expenses are incurred in currencies "
+        "other than U.S. dollars (mainly in Euro).")
+    richer = next(row for row in rows if row["field"] == "company_facts")
+    weaker = deepcopy(richer)
+    weaker["value"][0]["value"]["currencies"] = []
+    weaker["value"][0]["record_id"] = "company-fact-earlier-parser"
+    expected = deepcopy(richer["value"][0])
+    if scenario == "late_weaker":
+        weaker["value"][0]["retrieved_at"] = "2026-11-20T12:00:00Z"
+        sequence = [richer, weaker]
+    elif scenario == "fresh_richer_revalidation":
+        old_bank = deepcopy(richer)
+        old_bank["value"] += deepcopy(weaker["value"])
+        for fact in old_bank["value"]:
+            fact["fact_status"] = "conflicting"
+        sequence = [old_bank, richer]
+    else:
+        richer["value"][0]["fact_status"] = "conflicting"
+        expected["fact_status"] = "conflicting"
+        weaker["value"][0]["retrieved_at"] = "2026-11-22T12:00:00Z"
+        sequence = [richer, weaker]
+    item = {"security_key": "QACO|NYSE|USD", "symbol": "QACO", "name": "QA Shipping Holdings Limited",
+        "stock_market": "NYSE", "currency": "USD", "asset_class": "EQUITY"}
+    store = LocalPortfolioStore(tmp_path / "isolated.sqlite")
+    inputs = StressRiskInputs(store=lambda: store, inventory=lambda: [item], credit=lambda _: {},
+        sovereign=lambda _: {}, countries=lambda _: {})
+    for record in sequence:
+        inputs.publish_evidence(item, [record])
+    assert inputs.evidence(item)["fields"]["company_facts"]["value"] == [expected]
+
+
+@pytest.mark.parametrize("change", [
+    {"source_url": "https://www.sec.gov/Archives/edgar/data/1234567/000123456726000002/annual.htm"},
+    {"evidence_quote": "A substantial portion of our expenses are incurred in other currencies."},
+    {"as_of": "2024-12-31"},
+    {"report_period_end": "2024-12-31"},
+    {"published_at": "2025-03-30"},
+    {"source_scope": "narrative_without_tables"},
+    {"fact_status": "stale"},
+    {"value": {"currencies": [{"code": "EUR", "fraction": .7,
+        "relationship": "incurred_in", "qualifier": "primarily"}]}},
+    {"value": {"currencies": [{"code": "EUR", "fraction": None,
+        "relationship": "incurred_in", "qualifier": "all"}]}},
+    {"value": {"excluded_currency_codes": ["USD", "EUR"]}},
+    {"value": {"denominator": "reported_revenue"}},
+])
+def test_expense_refinement_preserves_distinct_or_changed_assertions(change):
+    _, facts = parse("A substantial portion of our vessel operating expenses are incurred in currencies "
+        "other than U.S. dollars (mainly in Euro).")
+    current = deepcopy(facts[0])
+    previous = deepcopy(current)
+    previous["value"]["currencies"] = []
+    for key, value in change.items():
+        if key == "value":
+            current[key].update(value)
+        else:
+            current[key] = value
+    assert not company_fact_is_expense_refinement(previous, current)
+
+
+def test_expense_refinement_does_not_erase_a_distinct_conflicting_assertion(tmp_path):
+    from app.local_portfolio import LocalPortfolioStore
+    from app.stress_risk_inputs import StressRiskInputs
+    rows, _ = parse("A substantial portion of our vessel operating expenses are incurred in currencies "
+        "other than U.S. dollars (mainly in Euro).")
+    current = next(row for row in rows if row["field"] == "company_facts")
+    previous = deepcopy(current)
+    previous["value"][0]["value"]["currencies"] = []
+    previous["value"][0]["record_id"] = "company-fact-earlier-parser"
+    other = deepcopy(current)
+    other["value"][0]["record_id"] = "company-fact-distinct-assertion"
+    other["value"][0]["evidence_quote"] += " Expenses primarily use British pounds sterling."
+    other["value"][0]["value"]["currencies"][0]["code"] = "GBP"
+    item = {"security_key": "QACO|NYSE|USD", "symbol": "QACO", "name": "QA Shipping Holdings Limited",
+        "stock_market": "NYSE", "currency": "USD", "asset_class": "EQUITY"}
+    store = LocalPortfolioStore(tmp_path / "isolated.sqlite")
+    inputs = StressRiskInputs(store=lambda: store, inventory=lambda: [item], credit=lambda _: {},
+        sovereign=lambda _: {}, countries=lambda _: {})
+    inputs.publish_evidence(item, [previous])
+    inputs.publish_evidence(item, [current, other])
+    saved = inputs.evidence(item)["fields"]["company_facts"]["value"]
+    assert len(saved) == 2
+    assert {fact["fact_status"] for fact in saved} == {"conflicting"}
+    assert {fact["value"]["currencies"][0]["code"] for fact in saved} == {"EUR", "GBP"}
 
 
 def test_narrative_fallback_can_keep_facts_but_no_country_fx_or_bond_model_records():

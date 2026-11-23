@@ -71,8 +71,23 @@ function stressRiskDisplay(risk) {
     statusLabel: unknownScope ? stressRiskText("Uncertain scope") : (automatic && provisional || estimated) ? stressRiskText("Estimate") : provisional ? stressRiskText("Partial data") : "" };
 }
 
+function stressRiskExposureContexts(response) {
+  const topics = ["business_geography", "revenue_geography", "investment_geography", "asset_geography", "currency_exposure"];
+  return (Array.isArray(response?.company_facts) ? response.company_facts : []).filter(fact =>
+    fact?.fact_type === "reported_exposure_context" && fact.verification_status === "provenance_verified"
+    && fact.verification_scope === "quotation_only" && fact.model_eligibility === "descriptive_only"
+    && fact.fact_status === "source_excerpt" && fact.basis === "literal_reported_exposure_context"
+    && fact.units === "source_text" && fact.value?.scope === "source_excerpt" && topics.includes(fact.value?.topic)
+    && typeof fact.evidence_quote === "string" && fact.evidence_quote.trim());
+}
+
 function stressRiskCompanyFactsHtml(response) {
   const text = stressRiskText, escape = stressRiskEscape;
+  const sourceLimitation = fact => {
+    const label = {narrative_without_tables:"Narrative only; report tables were not reviewed.",
+      selected_table_context:"Selected report table; this source excerpt does not cover the full filing."}[fact.source_scope];
+    return label ? `<p>${escape(text(label))}</p>` : "";
+  };
   const date = value => /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(String(value || ""))
     ? String(value).slice(0,10).split("-").reverse().join("/") : "";
   const types = {functional_currency:"Functional currency",reporting_currency:"Reporting currency",revenue_currency:"Revenue currencies",
@@ -93,7 +108,9 @@ function stressRiskCompanyFactsHtml(response) {
         ? ` ${stressRiskNumber(percent,Math.abs(percent - Math.round(percent)) < 1e-8 ? 0 : 2)}%` : "";
       const relationship = relationships[row.relationship] && !["functional","presentation","denominated_in"].includes(row.relationship)
         ? ` · ${text(relationships[row.relationship])}` : "";
-      return `${name}${fraction}${relationship}`;
+      const qualifiedName = qualifiers[row.qualifier] && row.qualifier !== "unspecified"
+        ? `${text(qualifiers[row.qualifier])}: ${name}${fraction}` : `${name}${fraction}`;
+      return `${qualifiedName}${relationship}`;
     });
     const countries = (Array.isArray(value.country_codes) ? value.country_codes : []).map(code => typeof countryDisplayLabel === "function" ? countryDisplayLabel(code) : code);
     const excluded = (Array.isArray(value.excluded_currency_codes) ? value.excluded_currency_codes : []).filter(code => /^[A-Z]{3}$/.test(code))
@@ -116,12 +133,31 @@ function stressRiskCompanyFactsHtml(response) {
       const url = new URL(fact.source_url);
       if (url.protocol === "https:" && !url.username && !url.password) source = `<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">${escape(text("Source"))}</a>`;
     } catch (_) { /* Invalid links are never made actionable. */ }
-    const limitation = fact.source_scope === "narrative_without_tables" ? `<p>${escape(text("Narrative only; report tables were not reviewed."))}</p>` : "";
+    const limitation = sourceLimitation(fact);
     const conflict = fact.fact_status === "conflicting" ? `<p><strong>${escape(text("Conflicting reported facts; no single current value was adopted."))}</strong></p>` : "";
+    const partial = value.coverage === "partial" ? `<p>${escape(text("Partial reported breakdown; remaining allocations are not established."))}</p>` : "";
     const wording = [value.scope_text, fact.evidence_quote].filter(item => typeof item === "string" && item.trim());
-    return `<li><strong>${escape(text(types[fact.fact_type]))}</strong>${conflict}<p><bdi dir="auto">${escape(detail.join(" · "))}</bdi></p><p>${escape(dates.join(" · "))}${source ? ` · ${source}` : ""}</p>${limitation}${wording.length ? `<details><summary class="section-note">${escape(text("Source wording"))}</summary>${wording.map(item => `<p><bdi dir="auto">${escape(item)}</bdi></p>`).join("")}</details>` : ""}</li>`;
+    return `<li><strong>${escape(text(types[fact.fact_type]))}</strong>${conflict}<p><bdi dir="auto">${escape(detail.join(" · "))}</bdi></p>${partial}<p>${escape(dates.join(" · "))}${source ? ` · ${source}` : ""}</p>${limitation}${wording.length ? `<details><summary class="section-note">${escape(text("Source wording"))}</summary>${wording.map(item => `<p><bdi dir="auto">${escape(item)}</bdi></p>`).join("")}</details>` : ""}</li>`;
   }).join("");
-  return rows ? `<section class="stress-risk-company-facts"><h3>${escape(text("Reported company facts"))}</h3><p>${escape(text("These reported facts describe the company. They do not supply complete economic allocations or change the risk calculation."))}</p><ul>${rows}</ul></section>` : "";
+  const topics = {business_geography:"Business geography",revenue_geography:"Revenue geography",investment_geography:"Investment geography",
+    asset_geography:"Asset or collateral geography",currency_exposure:"Currency exposure context"};
+  const contextRows = stressRiskExposureContexts(response).map(fact => {
+    const observed = date(fact.as_of);
+    const dates = [observed ? text("Observed {date}",{date:observed}) : text("Observation date not established"),
+      date(fact.report_period_end) ? text("Report period ended {date}",{date:date(fact.report_period_end)}) : "",
+      date(fact.published_at) ? text("Published {date}",{date:date(fact.published_at)}) : "",
+      date(fact.retrieved_at) ? text("Retrieved {date}",{date:date(fact.retrieved_at)}) : ""].filter(Boolean);
+    let source = "";
+    try {
+      const url = new URL(fact.source_url);
+      if (url.protocol === "https:" && !url.username && !url.password) source = `<a href="${escape(url.href)}" target="_blank" rel="noopener noreferrer">${escape(text("Source"))}</a>`;
+    } catch (_) { /* Invalid links are never made actionable. */ }
+    const limitation = sourceLimitation(fact);
+    return `<li><strong>${escape(text(topics[fact.value.topic]))}</strong>${limitation}<blockquote class="stress-risk-source-passage" dir="auto">${escape(fact.evidence_quote)}</blockquote><p>${escape(dates.join(" · "))}${source ? ` · ${source}` : ""}</p></li>`;
+  }).join("");
+  const normalized = rows ? `<section class="stress-risk-company-facts"><h3>${escape(text("Reported company facts"))}</h3><p>${escape(text("These reported facts describe the company. They do not supply complete economic allocations or change the risk calculation."))}</p><ul>${rows}</ul></section>` : "";
+  const contexts = contextRows ? `<section class="stress-risk-exposure-context"><h3>${escape(text("Reported exposure context"))}</h3><p>${escape(text("Source wording matched to the retrieved report. Only quotation provenance is verified; these passages do not establish complete economic allocations or change the risk calculation or data completeness."))}</p><ul>${contextRows}</ul></section>` : "";
+  return normalized + contexts;
 }
 
 function stressRiskProvisionalExplanation(risk) {
@@ -203,12 +239,12 @@ function stressRiskGapText(code,detail="") {
     valuation_stale: "The saved value is out of date. Update the price before using it for a current assessment.",
     cash: "An account's cash balance is missing.",
     cash_currency_breakdown: "The currencies of account cash and borrowing are missing.",
-    fx: "A required conversion or economic currency exposure is missing.",
+    fx: "A required conversion rate or complete economic currency allocation is missing.",
     asset_class: "The asset class is missing.",
     unsupported_instrument: "This instrument needs a supported pricing model.",
     issuer_identity: "The legal issuer has not been established.",
     country: "The issuer or underlying country exposure is missing.",
-    country_exposure: "There is not enough information about which countries the investments are exposed to.",
+    country_exposure: "A complete allocation of the investments' country exposures is missing.",
     country_currency: "The currency to use in the country-crisis scenario is missing.",
     sovereign_currency_basis: "The sovereign debt's local- or foreign-currency rating basis is missing.",
     country_rating: "A country credit rating that meets the source, date and currency requirements is missing.",
@@ -289,6 +325,74 @@ function stressRiskProxyAssumptionLines(risk) {
   return lines.length ? [stressRiskText("Estimate assumptions:"), ...lines] : [];
 }
 
+function stressRiskCompletenessLines(risk) {
+  if (risk?.model !== "portfolio-risk-v4") return [];
+  const evidence = risk.data_completeness;
+  const validCount = value => Number.isInteger(value) && value >= 0;
+  const validPercent = value => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+  const percent = value => value > 0 && value < .1 ? `<${stressRiskNumber(.1)}`
+    : value > 99.9 && value < 100 ? `>${stressRiskNumber(99.9)}` : stressRiskNumber(value);
+  const caveat = stressRiskText("Data completeness, not prediction accuracy.");
+  if (evidence?.model !== "risk-input-completeness-v1"
+      || !validCount(evidence.missing_count) || !validCount(evidence.total_count)
+      || evidence.missing_count > evidence.total_count) {
+    return [stressRiskText("Risk data completeness: unavailable"), caveat];
+  }
+  if (evidence.empty === true) {
+    return [stressRiskText("Risk data completeness: not applicable"),
+      stressRiskText("No positions, cash or loans in this assessment."), caveat];
+  }
+  const blockers = Array.isArray(evidence.blockers) ? evidence.blockers : [];
+  const lines = [validPercent(evidence.percent)
+    ? stressRiskText("Risk data completeness: {percent}%", {percent:percent(evidence.percent)})
+    : stressRiskText("Risk data completeness: unavailable"),
+    stressRiskText("Missing input checks: {missing} of {total}", {
+      missing:stressRiskNumber(evidence.missing_count,0), total:stressRiskNumber(evidence.total_count,0),
+    }), stressRiskText("Applicable checks weighted by exposure."), caveat];
+  const blockerText = {
+    source_scope:"The source data do not cover the complete assessment scope.",
+    loan_balance:"A registered loan balance or currency is missing.",
+  };
+  const seen = new Set();
+  for (const blocker of blockers) {
+    const code = typeof blocker?.code === "string" ? blocker.code : "";
+    if (!code || seen.has(code)) continue;
+    seen.add(code);
+    lines.push(stressRiskText("Critical gap: {reason}", {
+      reason:blockerText[code] ? stressRiskText(blockerText[code]) : stressRiskGapText(code),
+    }));
+    if (seen.size === 3) break;
+  }
+  const labels = {valuation:"Valuation and quantities",instrument:"Instrument terms and pricing",issuer:"Issuer identity",
+    currency:"Economic currency exposure",country:"Country exposure and credit",credit:"Security credit evidence",
+    cash:"Cash and borrowing currencies",loan:"Registered loan evidence"};
+  const groups = (Array.isArray(evidence.groups) ? evidence.groups : []).filter(group => labels[group?.code]
+    && validCount(group.missing_count) && validCount(group.total_count)
+    && group.missing_count > 0 && group.missing_count <= group.total_count)
+    .slice().sort((a,b) => (validPercent(b.affected_value_percent) ? b.affected_value_percent : -1)
+      - (validPercent(a.affected_value_percent) ? a.affected_value_percent : -1)
+      || b.missing_count - a.missing_count || a.code.localeCompare(b.code));
+  for (const group of groups.slice(0,3)) {
+    let row = stressRiskText("{group}: {missing} of {total} checks missing", {
+      group:stressRiskText(labels[group.code]), missing:stressRiskNumber(group.missing_count,0),
+      total:stressRiskNumber(group.total_count,0),
+    });
+    if (validPercent(group.affected_value_percent)) row += ` · ${stressRiskText("{percent}% of measured exposure affected", {
+      percent:percent(group.affected_value_percent),
+    })}`;
+    lines.push(`• ${row}`);
+  }
+  if (groups.length > 3) lines.push(stressRiskText("Additional missing input groups: {count}", {
+    count:stressRiskNumber(groups.length-3,0),
+  }));
+  if (validCount(evidence.assumed_count) && evidence.assumed_count > 0) {
+    lines.push(stressRiskText("Assumed input checks: {count}; not counted as verified.", {
+      count:stressRiskNumber(evidence.assumed_count,0),
+    }));
+  }
+  return lines;
+}
+
 function stressRiskTooltip(risk) {
   const display = stressRiskDisplay(risk);
   const { available, estimated, provisional, automatic, unknownScope, range, missing, current } = display;
@@ -304,6 +408,7 @@ function stressRiskTooltip(risk) {
       : provisional ? `${stressRiskText("Provisional stress risk")}: ~${stressRiskNumber(risk.provisional_score, 0)}/100 · ${stressRiskText("Partial data")}`
         : stressRiskText("Risk assessment incomplete"),
     stressRiskText("Legacy scale: twice the modeled loss percentage, capped at 100. Compare only matching model versions and currencies.")];
+  if (current) lines.splice(2,0,...stressRiskCompletenessLines(risk));
   if (current && unknownScope) lines.push(stressRiskText("The whole-portfolio loss percentage is unavailable. A capped index range is not an economic loss bound; leveraged or short positions can lose more than net equity."));
   if (current && Number.isFinite(display.rawLossPct)) lines.push(stressRiskText("Rounded stress-loss score: {score} (0–100), calculated from the unrounded loss percentage. Exact scenario loss: {loss}.", {
     score:display.scoreValue, loss:display.rawLossFullValue,

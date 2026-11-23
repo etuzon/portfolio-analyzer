@@ -30,7 +30,7 @@ from .scheduling import normalize_schedule, schedule_cron, schedule_from_cron, s
 import anyio
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from mcp.server.transport_security import TransportSecuritySettings
@@ -3150,6 +3150,11 @@ def delete_user(user_id: str, request: Request):
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     return {"deleted": True}
+
+
+@app.get("/version.txt", response_class=PlainTextResponse, include_in_schema=False)
+def version_text():
+    return PlainTextResponse(__version__ + "\n", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")

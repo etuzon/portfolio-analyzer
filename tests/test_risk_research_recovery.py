@@ -137,6 +137,32 @@ def test_cached_windows_reuse_parser_and_only_publish_quotes_actually_returned(e
     assert len(parsed)==1 and active.budget.used==2
 
 
+def test_network_time_hint_does_not_extend_deadline_or_allow_hidden_fetch(env, monkeypatch):
+    _, _, research, candidate = env
+    now, fetched = [1000.0], []
+    monkeypatch.setattr('app.security_research_tools.time.monotonic', lambda: now[0])
+
+    def fetch(url, _):
+        fetched.append(url)
+        return {'url': url, 'text': 'Example Corporation. Our functional currency is the U.S. dollar.'}
+
+    active = session(research, fetch)
+    active.budget.timeout_seconds = 90
+    source_id = active._add(candidate['security_key'], ANNUAL)
+    first = research.research_tool(candidate, 'read', {'source_id': source_id})
+    assert first['public_network_seconds_remaining'] == 90
+    now[0] += 91
+    expired = research.research_tool(candidate, 'read', {'source_id': source_id})
+    assert expired['source_status'] == 'timeout'
+    assert expired['public_network_seconds_remaining'] == 0
+    cached = research.research_tool(candidate, 'read', {'source_id': source_id, 'offset': 0})
+    assert cached['source_status'] == 'evidence_found'
+    assert cached['public_network_seconds_remaining'] == 0
+    assert cached['evidence'][0]['cached_document'] is True
+    assert cached['evidence'][0]['document_id'] == first['evidence'][0]['document_id']
+    assert active.budget.used == 2 and fetched == [ANNUAL]
+
+
 def test_company_fact_bank_preserves_multiple_scopes_dates_and_model_gaps(env):
     inputs, item, _, _ = env
     def fact(token, kind, observed):

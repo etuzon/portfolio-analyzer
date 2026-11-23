@@ -467,6 +467,7 @@ class EnrichmentJobs:
                     job["proposal_summary"] = {"valid_json": parsed is not None,
                         "selected_records": len(parsed.get("records", [])) if parsed and isinstance(parsed.get("records", []), list) else 0,
                         "risk_claims": len(parsed.get("risk_claims", [])) if parsed and isinstance(parsed.get("risk_claims", []), list) else 0,
+                        "exposure_contexts": len(parsed.get("exposure_contexts", [])) if parsed and isinstance(parsed.get("exposure_contexts", []), list) else 0,
                         "observations": len(parsed.get("observations", [])) if parsed and isinstance(parsed.get("observations", []), list) else 0,
                         "profiles": len(parsed.get("profiles", [])) if parsed and isinstance(parsed.get("profiles", []), list) else 0}
                     if parsed is None:

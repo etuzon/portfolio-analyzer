@@ -1,4 +1,6 @@
 from pathlib import Path
+from email.message import Message
+import importlib.util
 import subprocess
 
 import pytest
@@ -22,6 +24,8 @@ def test_commit_and_deploy_script_has_safe_release_gates() -> None:
     assert '["up", "--build", "-d", NAME]' in deployment
     assert "https://localhost:6443/api/health" in deployment
     assert "scripts/verify-deployment.py" in deployment
+    verifier = (ROOT / 'scripts/verify-deployment.py').read_text()
+    assert 'https://localhost:6443/version.txt' in verifier
     assert script.index("./scripts/start-codex-bridge.sh --restart") < script.index('git commit -m "$message"')
 
 
@@ -49,3 +53,44 @@ def test_compose_passes_optional_security_research_credentials_to_application():
     environment = compose["services"]["accounts-manager"]["environment"]
     for key in ("BRAVE_SEARCH_API_KEY", "FINNHUB_API_KEY", "EODHD_API_KEY"):
         assert environment[key] == "${" + key + ":-}"
+
+
+@pytest.mark.parametrize('body,content_type,cache_control,valid', [
+    (b'1.7.0\n', 'text/plain; charset=utf-8', 'no-store', True),
+    (b'1.6.1\n', 'text/plain', 'no-store', False),
+    (b'1.7.0\n', 'text/html', 'no-store', False),
+    (b'1.7.0\n', 'text/plain', 'public, max-age=86400', False),
+    (b'1.7.0\nadditional runtime metadata', 'text/plain', 'no-store', False),
+])
+def test_deployed_plain_version_gate_rejects_stale_cached_or_non_text_responses(body, content_type, cache_control, valid):
+    spec = importlib.util.spec_from_file_location('release_source_verifier', ROOT / 'scripts/verify-deployment.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    calls = []
+
+    class Response:
+        def __init__(self):
+            self.headers = Message()
+            self.headers['Content-Type'] = content_type
+            self.headers['Cache-Control'] = cache_control
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self, size):
+            return body[:size]
+
+    class Opener:
+        def open(self, url, timeout):
+            calls.append((url, timeout))
+            return Response()
+
+    if valid:
+        module.verify_public_version(Opener(), '1.7.0')
+    else:
+        with pytest.raises(ValueError, match='version.txt'):
+            module.verify_public_version(Opener(), '1.7.0')
+    assert calls == [('https://localhost:6443/version.txt', 15)]

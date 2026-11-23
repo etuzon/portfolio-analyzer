@@ -3375,10 +3375,11 @@ function riskScoreForItems(items, options = {}) {
     const loans=riskLoanAccounts((state.localAccounts || []).filter(account=>ids.has(String(account.id))),baseCurrency);
     if(loans.length)settings.loanAccounts=loans;
   }
+  settings.sourceIssues = typeof financialRiskSourceIssues === "function" ? financialRiskSourceIssues(items,settings) : options.sourceIssues || [];
   const risk = model.calculate(items || [], settings);
   if (typeof PortfolioFinancialRisk !== "undefined") risk.assessment = PortfolioFinancialRisk.calculate(items || [], {
     ...settings, sourceRevision:options.financialRevision || options.sourceRevision || state.financialRevision || settings.sourceRevision,
-    sourceIssues:typeof financialRiskSourceIssues === "function" ? financialRiskSourceIssues(items,settings) : options.sourceIssues || [],
+    sourceIssues:settings.sourceIssues,
     funding:options.funding || state.financialFunding || {}, fxHistory:options.fxHistory || state.financialFxHistory || {},
     selection:options.selection === undefined ? (typeof financialRiskSelection === "function" ? financialRiskSelection() : PortfolioFinancialRisk.DEFAULT_SELECTION) : options.selection,
     convertAmount:options.convertAmount || ((value,currency)=>riskStrictBaseValue(value,currency,baseCurrency)),
@@ -13086,15 +13087,20 @@ function renderSecurityExposurePresentation(item) {
   $("securityExposureSector").placeholder = optionLabel(direct ? "Company industry" : "Technology / Broad market");
   $("securityExposureSource").placeholder = optionLabel(direct ? "Company filing or your estimate" : "Fund report, provider, or your estimate");
   $("securityExposureFields").setAttribute("aria-label", optionLabel("Local exposure values"));
+  const reportedFacts = $("securityExposureReportedFacts");
+  const reportedHtml = direct && typeof stressRiskCompanyFactsHtml === "function"
+    ? stressRiskCompanyFactsHtml(item.stress_risk || {}) : "";
+  reportedFacts.hidden = !reportedHtml;
+  reportedFacts.innerHTML = reportedHtml;
   if (!direct) return;
   const facts = securityExposureEvidenceFacts(item);
   const row = (label, fact, unavailable) => `<div class="exposure-evidence-fact"><dt>${esc(optionLabel(label))}</dt><dd><span>${esc(fact.value || optionLabel("Unknown"))}</span><small>${fact.value
     ? fact.provider ? `${esc(optionLabel("Provider classification"))} · ${esc(optionLabel("Date not supplied"))}`
       : `${fact.classification ? `${esc(optionLabel("SEC industry classification"))} · ` : ""}${securityExposureSourceMarkup(fact.record, fact.retrieved)}`
     : esc(optionLabel(unavailable))}</small></dd></div>`;
-  $("securityExposureEvidenceFacts").innerHTML = row("Company operating geography", facts.geography, "No verified operating-country evidence.")
+  $("securityExposureEvidenceFacts").innerHTML = row("Company operating geography", facts.geography, reportedHtml ? "Complete operating-country allocation is not established." : "No verified operating-country evidence.")
     + row("Company sector", facts.sector, "No company industry classification is available.")
-    + row("Economic currency exposure", facts.currency, "No verified currency allocation.");
+    + row("Economic currency exposure", facts.currency, reportedHtml ? "Complete economic currency allocation is not established." : "No verified currency allocation.");
 }
 
 function securityExposureCurrencyOptions(selected = "") {

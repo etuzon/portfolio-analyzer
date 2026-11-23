@@ -2,6 +2,8 @@ import hashlib
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from fastapi.testclient import TestClient
 
 from app import admin_cli, main
@@ -623,6 +625,21 @@ def test_health_check_is_public_and_does_not_expose_runtime_paths(tmp_path, monk
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "version": main.__version__}
     assert "config_path" not in response.text
+
+
+@pytest.mark.parametrize('version', ['1.7.0', '2.3.4'])
+def test_version_text_is_public_current_and_not_cached(tmp_path, monkeypatch, version):
+    _auth_environment(tmp_path, monkeypatch)
+    monkeypatch.setattr(main, '__version__', version)
+    client = _client()
+    response = client.get('/version.txt')
+    assert response.status_code == 200
+    assert response.text == version + '\n'
+    assert response.headers['content-type'] == 'text/plain; charset=utf-8'
+    assert response.headers['cache-control'] == 'no-store'
+    assert 'set-cookie' not in response.headers
+    assert client.get('/api/health').json()['version'] == version
+    assert client.get('/api/about').status_code == 401
 
 
 def test_remember_me_cookie_restart_password_change_and_logout(tmp_path, monkeypatch):

@@ -23,7 +23,7 @@ shared list for future work across sessions.
 
 ## Maintaining this list
 
-Next feature ID: `F-007`. Next bug ID: `B-001`.
+Next feature ID: `F-008`. Next bug ID: `B-001`.
 
 - Add an item only when the user defers it or asks to put it on this list.
 - Assign the next ID from its category and advance that category's next-ID value.

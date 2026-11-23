@@ -102,6 +102,16 @@
     const asOf = String(options.asOf || options.as_of || new Date().toISOString()).slice(0, 10);
     const gaps = [], assumptions = [], countries = new Map(), prepared = [];
     const sourceOwners = new Map(), missingSources = new Set();
+    // Evidence completeness is a separate, versioned description of input
+    // checks. Keep object ownership so equal tickers in different accounts,
+    // and gaps in lookthrough children, are never joined by display text.
+    const sourceGapCodes = new Map(), sourceAssumptionCodes = new Map(), sourceAssumedGroups = new Map();
+    const remember = (map, item, code) => {
+      const owner = sourceOwners.get(item);
+      if (!owner) return;
+      if (!map.has(owner)) map.set(owner, new Set());
+      map.get(owner).add(code);
+    };
     const identityFacts = new Map();
     let unscopedGaps = false;
     let valuesKnown = true, knownGross = 0, gapCount = 0;
@@ -111,6 +121,7 @@
       gapCount++;
       const owner = sourceOwners.get(item);
       if (owner) missingSources.add(owner); else unscopedGaps = true;
+      remember(sourceGapCodes, item, code);
       const h = item?.holding || {}, m = item?.stress_risk || {};
       const row = { code, symbol: String(h.symbol || ""), security_key: String(m.security_key || ""), account_id: String(h.account_id || "") };
       if (detail) row.detail = detail;
@@ -119,14 +130,15 @@
       }
     };
     const assume = (code, item) => {
+      remember(sourceAssumptionCodes, item, code);
       const row = { code, symbol: String(item?.holding?.symbol || ""), security_key: String(item?.stress_risk?.security_key || "") };
       if (!assumptions.some(x => x.code === row.code && x.security_key === row.security_key && x.symbol === row.symbol)) assumptions.push(row);
     };
     if (!base || day(asOf) === null) { gap("valuation", null); valuesKnown = false; }
 
-    function selectedRating(row, item, enabled) {
+    function selectedRating(row, item, enabled, requirement = null) {
       if (Array.isArray(row)) {
-        const choices = row.map(x => selectedRating(x, item, enabled)).filter(x => x !== null);
+        const choices = row.map(x => selectedRating(x, item, enabled, requirement)).filter(x => x !== null);
         return choices.length ? choices.reduce((a, b) => a.bucket > b.bucket ? a : b) : null;
       }
       if (!row || row.status !== "rated" || row.scale !== "global" || row.term !== "long_term" || row.stale === true
@@ -135,12 +147,15 @@
       if (bucket === null) return null;
       const manual = row.manual_override === true || row.source_kind === "manual" || row.verification_status === "user_entered" || row.verified === false;
       if (manual && !enabled) return null;
-      if (manual) assume("manual_rating", item);
+      if (manual) {
+        assume("manual_rating", item);
+        if (requirement) remember(sourceAssumedGroups, item, requirement);
+      }
       return { bucket, row, negative: row.negative_signal === true || !row.forward_signal_stale && !row.outlook_stale && row.outlook === "negative"
         || !row.forward_signal_stale && !row.watch_stale && row.watch === "negative" };
     }
-    const ratingFor = (primary, estimate, item, enabled) => selectedRating(primary, item, enabled)
-      || (enabled ? selectedRating(estimate, item, true) : null);
+    const ratingFor = (primary, estimate, item, enabled, requirement) => selectedRating(primary, item, enabled, requirement)
+      || (enabled ? selectedRating(estimate, item, true, requirement) : null);
 
     function identityFact(item) {
       const m = item?.stress_risk || {};
@@ -263,11 +278,11 @@
       const sovereignBasis = p.sovereign_currency_basis;
       const countryRating = kind === "sovereign_bond"
         ? ratingFor(m.sovereign_ratings?.[sovereignBasis] || m.sovereign_rating,
-          m.sovereign_ratings_estimate?.[sovereignBasis] || m.sovereign_rating_estimate, item, enabled)
-        : ratingFor(m.country_rating, m.country_rating_estimate, item, enabled);
+          m.sovereign_ratings_estimate?.[sovereignBasis] || m.sovereign_rating_estimate, item, enabled, "country")
+        : ratingFor(m.country_rating, m.country_rating_estimate, item, enabled, "country");
       const countryFxRating = kind === "sovereign_bond"
         ? ratingFor(m.sovereign_ratings?.foreign_currency || m.country_rating,
-          m.sovereign_ratings_estimate?.foreign_currency || m.country_rating_estimate, item, enabled)
+          m.sovereign_ratings_estimate?.foreign_currency || m.country_rating_estimate, item, enabled, "country")
         : countryRating;
       if (!countryCode && kind !== "cash_like") gap("country", item);
       if (countryCode && !countryRating && kind !== "cash_like") gap("country_rating", item);
@@ -281,8 +296,8 @@
             || day(asOf) - day(currentInputDate) > 7 * 86400000) gap("parameters_stale", item);
         if (p.plain_nominal_noncallable !== true || m.unsupported_bond === true) gap("bond_terms", item);
         credit = kind === "sovereign_bond"
-          ? ratingFor(m.sovereign_rating || m.credit_rating, m.sovereign_rating_estimate || m.credit_rating_estimate, item, enabled)
-          : ratingFor(m.credit_rating, m.credit_rating_estimate, item, enabled);
+          ? ratingFor(m.sovereign_rating || m.credit_rating, m.sovereign_rating_estimate || m.credit_rating_estimate, item, enabled, "credit")
+          : ratingFor(m.credit_rating, m.credit_rating_estimate, item, enabled, "credit");
         if (!credit) gap("credit_rating", item,kind !== "sovereign_bond" && completedNegativeResearch(m.credit_research,asOf)?"no_rating_found":"");
         if (kind === "sovereign_bond") {
           if (!["local_currency", "foreign_currency"].includes(p.sovereign_currency_basis)) gap("sovereign_currency_basis", item);
@@ -436,6 +451,97 @@
       return { covered_value_percent: valuesKnown ? (gross ? Math.min(100, coveredValue / gross * 100) : 100) : null,
         complete:gaps.length === 0, covered_value:coveredValue, known_gross_value:gross };
     }
+    function dataCompleteness() {
+      const groupCodes = ["valuation", "instrument", "issuer", "currency", "country", "credit", "cash", "loan"];
+      const gapGroup = {
+        valuation:"valuation", valuation_stale:"valuation", issuer_identity:"issuer", fx:"currency",
+        country:"country", country_exposure:"country", country_currency:"country", country_rating:"country",
+        sovereign_currency_basis:"country", country_sensitivity:"country", credit_rating:"credit", current_spread:"credit",
+      };
+      const critical = new Set(["valuation", "valuation_stale", "cash", "cash_currency_breakdown", "loan_balance",
+        "unsupported_instrument", "fund_lookthrough", "asset_class", "bond_kind"]);
+      const blockers = new Set(gaps.filter(row => critical.has(row.code)).map(row => row.code));
+      if (Array.isArray(options.sourceIssues) && options.sourceIssues.length) blockers.add("source_scope");
+      if (cashAccounts.some(row => !finite(row.value) || row.value !== 0 && !/^[A-Z]{3}$/.test(upper(row.currency)))) blockers.add("cash");
+      const weightsKnown = valuesKnown && !blockers.has("source_scope") && !blockers.has("cash_currency_breakdown")
+        && cashAccounts.every(row => finite(row.value) && (row.value === 0 || /^[A-Z]{3}$/.test(upper(row.currency))));
+      if (!weightsKnown && !blockers.size) blockers.add("valuation");
+      const entities = [];
+      const preparedSources = new Set(prepared.map(row => row.sourceItem));
+      const { excluded, unsupportedCash } = assessmentExclusions();
+      const sharedCountryGap = new Set();
+      for (const country of countries.values()) if (country.currency !== base && !country.fxVerified) {
+        for (const row of prepared) if (row.fx[country.currency] > 0) sharedCountryGap.add(row.sourceItem);
+      }
+      for (const item of sourceItems) {
+        const h = item?.holding || {}, m = item?.stress_risk || {}, p = m.parameters || {};
+        const value = normalize(item, "market_value"), codes = sourceGapCodes.get(item) || new Set();
+        if (value === 0 && !codes.has("valuation")) continue;
+        const subtype = upper(h.asset_sub_class || h.instrument_type);
+        const derivative = ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"].includes(subtype)
+          || ["OPTION", "FUTURE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION", "DERIVATIVE"].includes(upper(h.asset_class));
+        const declaredKind = p.instrument_kind || m.instrument_kind;
+        const ordinaryEquity = ["EQUITY", "STOCK", "RSU"].includes(upper(h.asset_class)) && !derivative;
+        const kind = ordinaryEquity ? "equity" : derivative ? "" : declaredKind
+          || (["ETF", "MUTUALFUND"].includes(upper(h.asset_class)) ? "fund" : "");
+        const required = ["valuation", "instrument", "issuer", "currency", "country"];
+        if (["corporate_bond", "sovereign_bond"].includes(kind)) required.push("credit");
+        const failed = new Set([...codes].map(code => gapGroup[code] || "instrument"));
+        const assumed = new Set(sourceAssumedGroups.get(item) || []);
+        const assumptionCodes = sourceAssumptionCodes.get(item) || new Set();
+        if (assumptionCodes.has("user_parameters")) assumed.add("instrument");
+        const manualParameters = m.local_parameters || {};
+        if (Object.keys(manualParameters).some(key => ["country_code", "country_currency", "country_basis", "country_sensitivity", "sovereign_currency_basis"].includes(key))
+            || m.country?.source_kind === "risk_input_assumption") assumed.add("country");
+        if (Object.hasOwn(manualParameters, "currency_exposures")) assumed.add("currency");
+        if (assumptionCodes.has("issuer_domicile_proxy")) assumed.add("country");
+        if (assumptionCodes.has("quote_currency_proxy") || assumptionCodes.has("economic_currency_estimate")) assumed.add("currency");
+        if (sharedCountryGap.has(item)) failed.add("country");
+        // Early-returned fund/unknown branches have not validated the absent
+        // underlying checks. No missing gap message can count as evidence.
+        if (!["equity", "corporate_bond", "sovereign_bond", "fund"].includes(kind)
+            || kind === "fund" && (!preparedSources.has(item) || excluded.has(item) || assumptionCodes.size)) {
+          for (const group of required) failed.add(group);
+        }
+        entities.push({value:finite(value) ? Math.abs(value) : null, required, failed, assumed});
+      }
+      const addBalance = (row, group, unsupported) => {
+        if (row.value === 0 && (group !== "loan" || row.complete === true)) return;
+        const valid = finite(row.value) && /^[A-Z]{3}$/.test(upper(row.currency))
+          && (group !== "loan" || row.complete === true && row.value >= 0);
+        entities.push({value:valid ? Math.abs(row.value) : null, required:[group],
+          failed:new Set(valid && !unsupported ? [] : [group]), assumed:new Set()});
+      };
+      const cashGap = gaps.some(row => ["cash", "cash_currency_breakdown"].includes(row.code));
+      cashAccounts.forEach(row => addBalance(row, "cash", cashGap || unsupportedCash.has(row)));
+      loanAccounts.forEach(row => addBalance(row, "loan", [...countries.values()].some(country =>
+        country.currency !== base && !country.fxVerified && country.currency === upper(row.currency))));
+      const denominator = total(entities.map(row => row.value || 0));
+      const canWeight = weightsKnown && entities.every(row => finite(row.value)) && finite(denominator);
+      const grouped = new Map(groupCodes.map(code => [code, {code, total_count:0, missing_count:0, value:0, supported:0, affected:0}]));
+      let missingCount = 0, totalCount = 0, assumedCount = 0, supported = 0;
+      for (const entity of entities) {
+        let completeCount = 0;
+        for (const code of entity.required) {
+          const row = grouped.get(code), missing = entity.failed.has(code) || entity.assumed.has(code);
+          row.total_count++; totalCount++;
+          row.value += entity.value || 0;
+          if (missing) { row.missing_count++; missingCount++; row.affected += entity.value || 0; }
+          else { completeCount++; row.supported += entity.value || 0; }
+          if (entity.assumed.has(code) && !entity.failed.has(code)) assumedCount++;
+        }
+        supported += (entity.value || 0) * completeCount / entity.required.length;
+      }
+      const percent = (part, whole) => canWeight && whole > 0 ? Math.max(0, Math.min(100, part / whole * 100)) : null;
+      return {model:"risk-input-completeness-v1", percent:percent(supported, denominator),
+        missing_count:missingCount, total_count:totalCount, assumed_count:assumedCount,
+        empty:canWeight && denominator === 0 && entities.length === 0,
+        groups:[...grouped.values()].filter(row => row.total_count).map(row => ({code:row.code,
+          percent:percent(row.supported, row.value), missing_count:row.missing_count, total_count:row.total_count,
+          affected_value_percent:percent(row.affected, denominator)})),
+        blockers:[...blockers].map(code => ({code}))};
+    }
+    const withCompleteness = result => ({...result, data_completeness:dataCompleteness()});
     const coverage = inputCoverage();
     const result = {
       model: MODEL, ...SCALE, base_currency: base, source_revision: options.sourceRevision || "", label: options.label || "Stress loss", status: gaps.length ? "incomplete" : "ok", score: null,
@@ -453,9 +559,9 @@
       ...(p.countryFxRating ? [{security_key:p.item.stress_risk?.security_key || "",role:"country_fx",...p.countryFxRating.row}] : []),
     ]);
     if (equity !== null && equity <= 0 && (knownGross > 0 || debt > 0)) {
-      return { ...result, score: 100, status: "ok", worst_scenario: "nonpositive_equity", components: { stress_loss: 100 } };
+      return withCompleteness({ ...result, score: 100, status: "ok", worst_scenario: "nonpositive_equity", components: { stress_loss: 100 } });
     }
-    if (equity === 0 && gross === 0 && !gaps.length) return { ...result, score: 0, loss_pct: 0, stress_loss: 0, components: { stress_loss: 0 }, worst_scenario: "none" };
+    if (equity === 0 && gross === 0 && !gaps.length) return withCompleteness({ ...result, score: 0, loss_pct: 0, stress_loss: 0, components: { stress_loss: 0 }, worst_scenario: "none" });
 
     const currencies = [...new Set([...prepared.flatMap(p => Object.keys(p.fx)), ...scenarioCash.map(a => upper(a.currency))].filter(c => c && c !== base))].sort();
     const paths = [{ name: "fixed", fx: {} }];
@@ -537,7 +643,7 @@
         provisional_loss:null,provisional_loss_pct:null,provisional_known_loss_pct:null,provisional_net_equity:null,provisional_proxy_gross:null,provisional_assumptions:[],
         provisional_scope:"known_values",provisional_range:{min:0,max:100}});
       result.coverage = inputCoverage();
-      return result;
+      return withCompleteness(result);
     }
     const number = scoreOf(worst.loss / equity);
     result.status = assumptions.length ? "estimate" : "ok";
@@ -563,7 +669,7 @@
       result.forward_sensitivity = { score: scoreOf(worstSensitivity.loss / equity), loss_pct: worstSensitivity.loss / equity * 100,
         worst_scenario: worstSensitivity.name, assumption: "one_bucket_downgrade" };
     }
-    return result;
+    return withCompleteness(result);
   }
   return Object.freeze({ MODEL, PROVISIONAL_MODEL, SCALE, calculate, ratingBucket, parameters: Object.freeze({ buckets: BUCKETS, spread: SPREAD, country: COUNTRY, global: GLOBAL }) });
 });

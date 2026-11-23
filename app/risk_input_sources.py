@@ -782,6 +782,8 @@ def _operating_country_quotes(text, legal, observed, *, registrant_sections=Fals
 
 def extract_risk_records(source, candidate):
     """Select literal observations; no AI-authored numeric facts are accepted."""
+    if source.get("source_scope") in {"sec_filing_summary", "selected_table_context"}:
+        return []  # Explicit SEC projections are literal-context evidence only.
     from .country_currency_reference import SIX_CURRENCY_URL, currency_reference_records
     if source.get("url") == SIX_CURRENCY_URL:
         return currency_reference_records(source, candidate)
@@ -931,6 +933,8 @@ def extract_proposed_risk_records(source, candidate, proposal):
     supplies the value only if source-local labels independently reproduce it.
     This method has no network or storage access.
     """
+    if source.get("source_scope") in {"sec_filing_summary", "selected_table_context"}:
+        return []
     if isinstance(proposal,list):
         return [row for claim in proposal[:100] for row in extract_proposed_risk_records(source,candidate,claim)]
     if not isinstance(proposal,dict) or proposal.get("security_key") != candidate.get("security_key") or proposal.get("source_id") != source.get("source_id"):

@@ -67,7 +67,7 @@ The Docker app is served at `https://localhost:6443`.
 
 - Follow [VERSIONING.md](VERSIONING.md) when preparing a release. The application version is `__version__` in `app/__init__.py`.
 - Bump once per application-changing release: patch for compatible fixes or visual changes, minor for compatible features, major for breaking contracts. Use the highest-impact change in the release; instructions, backlog, skill, or test-only changes need no application bump.
-- Include the version file in the explicit release file list and verify the deployed `/api/health` and `/api/about` versions against the release commit. Report the version with the commit and deployment result; do not bump again just to retry the same release.
+- Include the version file in the explicit release file list and verify the deployed `/api/health` and public `/version.txt` versions against the release commit. `/version.txt` returns only the current version as uncached plain text from the same version constant. `/api/about` remains authenticated; verify it too when an authorized session is available, without acquiring new credentials just for version checks. Report the version with the commit and deployment result; do not bump again just to retry the same release.
 
 ## Deferred Features and Bugs
 

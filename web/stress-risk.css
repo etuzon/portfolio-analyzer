@@ -97,6 +97,12 @@ html:has(#riskBadgeExplanation) { scrollbar-gutter: stable; }
 .stress-risk-researched-inputs dl { display: grid; gap: 8px; margin: 0; font-size: 12px; }
 .stress-risk-researched-inputs dl > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
 .stress-risk-researched-inputs dd { margin: 0; overflow-wrap: anywhere; }
+.stress-risk-exposure-context { min-width: 0; }
+.stress-risk-exposure-context ul { padding: 0; list-style: none; }
+.stress-risk-exposure-context li { min-width: 0; padding-block: 12px; border-block-start: 1px solid var(--ux-stroke, #282a2f); }
+.stress-risk-exposure-context p { overflow-wrap: anywhere; line-height: 1.6; }
+.stress-risk-source-passage { margin: 8px 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--ux-stroke, #3d5066); white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; line-height: 1.65; font-size: 13px; }
+.stress-risk-exposure-context a { color: #b3d0ff; text-decoration: underline; text-underline-offset: 2px; }
 .stress-risk-inputs-form { display: grid; gap: 14px; min-width: 0; }
 .stress-risk-inputs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .stress-risk-inputs-fields > .field { min-width: 0; margin: 0; }

@@ -342,7 +342,8 @@ class StressRiskInputs:
                 field = record["field"]
                 previous = fields.get(field)
                 if field == "company_facts":
-                    from .company_risk_facts import company_fact_comparison_key, company_fact_comparable_value
+                    from .company_risk_facts import (company_fact_comparison_key,
+                        company_fact_comparable_value, company_fact_is_expense_refinement)
                     # Descriptive observations have independent scopes and
                     # dates. An older scoped fact must not disappear because
                     # a different scope was observed more recently. They are
@@ -350,14 +351,34 @@ class StressRiskInputs:
                     bank = {}
                     for row in (previous, record):
                         for fact in (row or {}).get("value", []):
+                            excerpt = (isinstance(fact, dict) and fact.get("fact_type") == "reported_exposure_context"
+                                and fact.get("verification_status") == "provenance_verified"
+                                and fact.get("verification_scope") == "quotation_only"
+                                and fact.get("fact_status") == "source_excerpt")
                             if (not isinstance(fact, dict) or not isinstance(fact.get("record_id"), str)
-                                    or fact.get("model_eligibility") != "descriptive_only" or fact.get("verification_status") != "verified"):
+                                    or fact.get("model_eligibility") != "descriptive_only"
+                                    or not excerpt and fact.get("verification_status") != "verified"):
                                 continue
                             older=bank.get(fact["record_id"])
                             if not older or (older.get("retrieved_at") or "") <= (fact.get("retrieved_at") or ""):
+                                # The new parser can restore a literal qualifier
+                                # omitted from the very same source assertion.
+                                # Keep distinct observations/conflicts intact.
+                                redundant = False
+                                for key, prior_fact in list(bank.items()):
+                                    if company_fact_is_expense_refinement(prior_fact, fact):
+                                        del bank[key]
+                                    elif company_fact_is_expense_refinement(fact, prior_fact):
+                                        # A late weaker receipt must not undo
+                                        # the richer assertion or its warnings.
+                                        redundant = True
+                                if redundant:
+                                    continue
                                 bank[fact["record_id"]]=deepcopy(fact)
                     groups={}
                     for fact in bank.values():
+                        if fact.get("fact_type") == "reported_exposure_context":
+                            continue  # Distinct literal passages are not normalized assertions.
                         group=company_fact_comparison_key(fact)
                         groups.setdefault(group,[]).append(fact)
                     for group in groups.values():

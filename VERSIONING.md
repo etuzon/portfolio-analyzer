@@ -1,7 +1,9 @@
 # Application Versioning
 
 The application version is defined in `app/__init__.py` as `__version__`.
-`/api/health`, `/api/about`, and full-backup metadata use that value.
+`/api/health`, `/api/about`, `/version.txt`, and full-backup metadata use that value.
+The public `/version.txt` endpoint returns only the version and a newline as
+uncached plain text, without a second manually maintained version value.
 
 ## Choosing the next version
 
@@ -35,9 +37,12 @@ own contract changes, following the relevant maintained project instructions.
    several commits are being released together.
 3. Complete applicable tests and update affected Help and Hebrew translations.
    Use the established `cad` commit-and-deploy workflow when release is requested.
-4. After deployment, verify that `/api/health` and `/api/about` report the version
-   in the release commit, in addition to the normal deployed-file and functional
-   checks. Report the version, commit, and deployment result.
+4. After deployment, verify that public `/api/health` and `/version.txt` report
+   the version in the release commit, in addition to the normal deployed-file
+   and functional checks. `/api/about` remains authenticated and uses the same
+   version constant; check it too when an authorized session is available.
+   An ordinary version check does not require acquiring new credentials.
+   Report the version, commit, and deployment result.
 5. If tests fail before a commit is created, keep the prepared version while
    fixing the same release. If the commit exists but deployment fails, inspect
    the current state and finish deploying that commit without bumping again

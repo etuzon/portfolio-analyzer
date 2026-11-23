@@ -102,7 +102,7 @@ def test_research_schema_requires_typed_arrays_and_no_unknown_fields_at_every_ob
     schema = codex_bridge.decision_schema([], research=True)
     proposal = schema["properties"]["answer"]
     assert proposal["type"] == "object"
-    assert set(proposal["required"]) == {"records", "observations", "profiles", "risk_claims"}
+    assert set(proposal["required"]) == {"records", "observations", "profiles", "risk_claims", "exposure_contexts"}
     observation = schema["$defs"]["_ResearchObservation"]
     assert set(observation["properties"]) == {"security_key", *ITEM_PROPERTIES}
     def check(value):
@@ -117,6 +117,19 @@ def test_research_schema_requires_typed_arrays_and_no_unknown_fields_at_every_ob
                 check(item)
     check(schema)
     assert codex_bridge.decision_schema([])["properties"]["answer"] == {"type": "string"}
+
+
+def test_research_exposure_selection_is_literal_and_cannot_supply_financial_metadata():
+    context = {"security_key": "QACO|YAHOO|USD", "source_id": "source-request-bound",
+        "topic": "business_geography", "evidence_quote": "Our banking operations serve customers in the northern region and neighboring counties. The loan portfolio includes commercial and retail customers."}
+    proposal = {**RESEARCH_PROPOSAL, "exposure_contexts": [context]}
+    message = codex_bridge.decision_response({**DECISION, "answer": proposal}, [], research=True)["choices"][0]["message"]
+    assert json.loads(message["content"])["exposure_contexts"] == [context]
+    for change in ({"topic": "complete_country_weights"}, {"country_exposures": {"US": 1}},
+            {"as_of": "2026-11-21"}, {"evidence_quote": "USD"}):
+        with pytest.raises(codex_bridge.CodexBridgeError, match="invalid structured research decision"):
+            codex_bridge.decision_response({**DECISION, "answer": {**proposal,
+                "exposure_contexts": [{**context, **change}]}}, [], research=True)
 
 
 @pytest.mark.parametrize("answer", [

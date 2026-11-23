@@ -18,6 +18,7 @@ import re
 import socket
 import ssl
 import time
+import xml.etree.ElementTree as ET
 from threading import RLock
 from typing import Any, Callable
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -145,7 +146,7 @@ class _Document(_PageText):
         super().handle_endtag(tag)
 
 
-def _direct_document(url: str, *, compatible: bool = False) -> dict[str, Any]:
+def _direct_document(url: str, *, compatible: bool = False, xml_allowed: bool = False) -> dict[str, Any]:
     # Pin checked DNS just as the existing public evidence fetcher does.
     from .price_agent import _public_address
     parsed, address = _public_address(url)
@@ -155,7 +156,13 @@ def _direct_document(url: str, *, compatible: bool = False) -> dict[str, Any]:
         target = parsed.path or "/"
         if parsed.query:
             target += "?" + parsed.query
-        headers = {"User-Agent": "AccountsManagerPriceResearch/1.0", "Accept": "text/html,text/plain,application/json"}
+        # SEC rejects the generic price reader's identification on its XML
+        # catalog. Use the same public identification as SEC issuer discovery,
+        # before the single counted request; do not retry a rejected request.
+        headers = {
+            "User-Agent": "accounts-manager/1.0 contact@example.local" if xml_allowed else "AccountsManagerPriceResearch/1.0",
+            "Accept": "application/xml,text/xml,text/plain" if xml_allowed else "text/html,text/plain,application/json",
+        }
         if compatible:
             headers.update({"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
                             "Accept-Language": "en-US,en;q=0.9"})
@@ -164,7 +171,8 @@ def _direct_document(url: str, *, compatible: bool = False) -> dict[str, Any]:
         if response.status != 200:
             raise ResearchFailure("source_read_failed", "The source is unavailable or redirects; select another discovered source.")
         content_type = response.getheader("Content-Type", "").lower()
-        if not any(kind in content_type for kind in ("text/html", "text/plain", "application/json")):
+        allowed=("text/html", "text/plain", "application/json") + (("application/xml", "text/xml") if xml_allowed else ())
+        if not any(kind in content_type for kind in allowed):
             raise ResearchFailure("source_read_failed", "The source is not a supported text page.")
         limit = 2_000_000 if compatible else 1_000_000
         raw = response.read(limit + 1)
@@ -194,6 +202,17 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
     url = public_source_url(url, resolve=False)
     reader = str(settings.get("reader") or "auto").lower()
     parsed = urlsplit(url)
+    from .sec_filing_tables import is_filing_summary, filing_summary_document
+    if is_filing_summary(url):
+        if reader not in {"auto", "direct", "compatible"}:
+            raise ResearchFailure("invalid_request", "Use auto or direct for the SEC report catalog.")
+        # Preserve transport errors. ResearchFailure is a ValueError too, and
+        # must not be mislabeled as malformed XML when the SEC rejects a read.
+        document = _direct_document(url, xml_allowed=True)
+        try:
+            return filing_summary_document(url, document["text"])
+        except (ValueError, ET.ParseError):
+            raise ResearchFailure("source_read_failed", "The SEC report catalog is invalid.") from None
     # Select one compatible transport before the read; never hide retries or
     # fallback requests inside one budget operation. This is HTTP, not JS.
     if reader == "compatible" or reader == "auto" and parsed.hostname in {"www.google.com", "google.com"} and re.fullmatch(r"/finance/(?:beta/)?quote/[^/]+", parsed.path):
@@ -529,13 +548,25 @@ class ResearchSession:
                         "reader": str(document.get("reader") or reader or self.settings.get("reader") or "auto")[:20]}
             if document.get("reader_engine"):
                 fetched["reader_engine"] = str(document["reader_engine"])[:20]
-            if document.get("source_scope") == "narrative_without_tables":
+            if document.get("source_scope") in {"narrative_without_tables", "sec_filing_summary"}:
                 fetched["source_scope"] = document["source_scope"]
             if source.get("parents"):
                 fetched["source_parents"] = deepcopy(source["parents"])
+            from .sec_filing_tables import bind_table_fragment
+            parents=[self._documents[parent["document_id"]] for parent in source.get("parents",[])
+                if isinstance(parent.get("document_id"),str) and parent["document_id"] in self._documents]
+            if binding:=bind_table_fragment(candidate,actual,parents):
+                fetched.update(source_scope="selected_table_context",sec_table_binding=binding,
+                    observation_date=binding["report_period_end"],published_at=binding["published_at"])
             if document.get("reference_cache_status") in {"fresh", "cached", "refresh_failed_using_saved"}:
                 fetched["reference_cache_status"] = document["reference_cache_status"]
             self._retain_document(cache_key, fetched)
+            if fetched.get("source_scope")=="sec_filing_summary":
+                for link in links:
+                    child=self._sources[source["links"][link["link_id"]]]
+                    for parent in child.get("parents",[]):
+                        if parent.get("source_id")==source_id and parent.get("url")==actual:
+                            parent.update(document_id=fetched["document_id"],document_sha256=fetched["document_sha256"])
             return self._evidence_window(key, source_id, fetched, query=query, offset=offset, cached=False)
         except (ValueError, OSError, httpx.HTTPError, http.client.HTTPException) as exc:
             self.diagnostics["read_failures"] += 1

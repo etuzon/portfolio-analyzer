@@ -4,6 +4,7 @@
 Reads source files only; no application imports, configuration or runtime data.
 """
 from pathlib import PurePosixPath
+import ast
 import hashlib
 import json
 import ssl
@@ -27,6 +28,15 @@ def expected_files(paths):
         body = subprocess.check_output(["git", "show", f"HEAD:{name}"])
         result[name] = hashlib.sha256(body).hexdigest()
     return result
+
+
+def verify_public_version(opener, version):
+    with opener.open("https://localhost:6443/version.txt", timeout=15) as response:
+        if (response.headers.get_content_type() != "text/plain"
+                or response.headers.get("Cache-Control") != "no-store"
+                or response.read(128).decode("utf-8") != version + "\n"):
+            raise ValueError("Public version.txt differs from the release version")
+    print("Public version.txt verified: " + version)
 
 
 def verify(paths):
@@ -62,6 +72,14 @@ print("Container source verification passed")
             raise ValueError(f"Served asset differs from commit: {name}")
         count += 1
     print(f"Verified {len(expected)} container sources and {count} served assets against HEAD")
+    # Every application-changing release selects its version source. Keep
+    # docs-only releases compatible with older deployments lacking this URL.
+    if "app/__init__.py" in expected:
+        source = subprocess.check_output(["git", "show", "HEAD:app/__init__.py"], text=True)
+        version = next(ast.literal_eval(node.value) for node in ast.parse(source).body
+                       if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets))
+        verify_public_version(opener, version)
 
 
 if __name__ == "__main__":

@@ -90,27 +90,77 @@ def _scope(scope_text):
     return "issuer"
 
 
-def _paragraphs(text, legal, *, registrant_sections):
+def issuer_owned_ranges(text, legal, *, registrant_sections=True):
+    """Track literal line ownership without treating mentions as registrants."""
     from .risk_input_sources import _filing_entity
+    own = _filing_entity(legal)
     current = True
     heading = re.compile(r"(?:[\w&'’.,/-]+\s+){1,12}(?:Company|Corporation|Corp\.?|Inc\.?|Limited|Ltd\.?|LLC|L\.?P\.?|Trust|Group|plc)\.?", re.I)
-    for block in re.split(r"\n\s*\n", text):
-        for line in block.splitlines():
+    structural = re.compile(r"(?:ITEM\s+\d+[A-Z]?\s*\.?\s*.+|NOTES?\s+TO\s+(?:THE\s+)?(?:CONSOLIDATED\s+)?FINANCIAL\s+STATEMENTS)", re.I)
+    activity = re.compile(r"^(?:Acquisitions?|Sales?|Dispositions?|Investments?|Mergers?|Purchases?)\s+(?:of|in|with)\b", re.I)
+    generic = re.compile(r"^(?:(?:Our|The) (?:Company|Group)|Identity of (?:Person|Individual) or Group|(?:Regulation|Taxation|Failure to Qualify) as (?:an?|the) .+Company|c/o\s+.+)$", re.I)
+    transaction = re.compile(r"^(?:(?:On|In|During)\s+[^\n]{0,80}?\s+)?(?:the Company|we)\s+(?:acquired|invested|entered into|formed|purchased|established)\b", re.I)
+    blocks = list(re.finditer(r"\S(?:.*?\S)?[ \t]*(?=\n\s*\n|\Z)", text, re.S))
+    owned_start, owned_end = None, None
+    for index, block in enumerate(blocks):
+        lines = block[0].splitlines(keepends=True)
+        # Multi-row abbreviation definitions name many organizations without
+        # opening any of their financial statements. Never restore scope here.
+        definition = re.compile(r"^[A-Z][A-Z0-9&]{1,12}\s+.*[a-z]")
+        report_heading = re.compile(r"^(?:(?:CONSOLIDATED\s+)?(?:FINANCIAL STATEMENTS|STATEMENTS? OF|BALANCE SHEETS?)\b|\(?Exact name of (?:the )?registrant\b)", re.I)
+        glossary_context = text[max(0, block.start()-8000):block.start()]
+        glossary = (bool(re.search(r'\b(?:Defined Terms|Glossary|Abbreviations)\b', glossary_context, re.I))
+            and sum(bool(definition.match(line.strip())) for line in lines) >= 3
+            and not any(report_heading.match(line.strip().strip('#*_ ')) for line in lines))
+        following = blocks[index+1][0] if index+1 < len(blocks) else ''
+        venture = (re.search(r'\b(?:was formed as|is) a joint venture\b', following[:1000], re.I)
+            and (re.search(r'\b(?:among the Company|between us)\b', following[:1000], re.I)
+                or re.search(r'\bWe,[\s\S]{0,900}\bco-manage\b', following[:1100], re.I)))
+        offset = block.start()
+        for line in lines:
             label = line.strip().strip("#*_ ").rstrip(".")
             normalized = _filing_entity(label)
-            own = _filing_entity(legal)
             if normalized in {own, own + " and subsidiaries"}:
                 current = True
-            elif registrant_sections and re.fullmatch(r"(?:ITEM\s+\d+[A-Z]?\s*\.?\s*.+|NOTES?\s+TO\s+(?:THE\s+)?(?:CONSOLIDATED\s+)?FINANCIAL\s+STATEMENTS)", label, re.I):
-                current = True
-            elif registrant_sections and re.match(r"[A-Z]\.\s*(?:History and Development|Business Overview)\b", label):
-                # Standard foreign annual subheadings are not legal entities
-                # merely because 'History ... of the Company' ends in Company.
-                continue
+            elif glossary and definition.match(label):
+                pass  # Only a definition row, never another line in its block.
+            elif re.match(r"^To (?:the )?(?:Stockholders|Shareholders|Board of Directors)\b", label, re.I):
+                current = bool(own and normalized.endswith(' of ' + own))
+            elif generic.fullmatch(label) or activity.match(label):
+                pass
+            elif re.search(r'\b(?:is|are|be|been|being|remain|remains|was|were)\s+limited$', label, re.I):
+                pass  # An ordinary risk heading's predicate is not a legal name.
+            elif registrant_sections and (structural.fullmatch(label) or re.match(r"[A-Z]\.\s*(?:History and Development|Business Overview)\b", label)):
+                pass  # A generic structural heading cannot restore ownership.
             elif heading.fullmatch(label):
-                current = False
-        if current:
-            yield " ".join(block.split())
+                # Within the owned report, a named investment followed by the
+                # registrant's acquisition/JV transaction is a business section.
+                # It cannot restore ownership after a foreign report boundary.
+                if not (current and len(lines) == 1 and (transaction.match(following) or venture)):
+                    current = False
+            end = offset + len(line)
+            if current:
+                if owned_start is None:
+                    owned_start = offset
+                owned_end = end
+            elif owned_start is not None:
+                yield owned_start, owned_end
+                owned_start, owned_end = None, None
+            offset = end
+    if owned_start is not None:
+        yield owned_start, owned_end
+
+
+def _paragraphs(text, legal, *, registrant_sections, with_offsets=False):
+    ranges = list(issuer_owned_ranges(text, legal, registrant_sections=registrant_sections))
+    for block in re.finditer(r"\S(?:.*?\S)?[ \t]*(?=\n\s*\n|\Z)", text, re.S):
+        for begin, finish in ranges:
+            start, end = max(block.start(), begin), min(block.end(), finish)
+            if start >= end:
+                continue
+            normalized = ' '.join(text[start:end].split())
+            if normalized:
+                yield (start, end, normalized) if with_offsets else normalized
 
 
 def _fact_date(quote, source, kind):
@@ -159,6 +209,41 @@ def company_fact_comparable_value(fact):
         if isinstance(value.get(key), list):
             value[key] = sorted(value[key])
     return value
+
+
+def company_fact_is_expense_refinement(previous, current):
+    """Recognize one lossless parser repair of the same immutable assertion.
+
+    This is deliberately narrower than a later observation superseding an
+    earlier one. The quote, dates and all already known values must agree;
+    only a previously omitted, unquantified currency qualifier may be restored.
+    """
+    if (current.get("fact_type") != "expense_currency"
+            or current.get("fact_status") not in {"verified_fact", "conflicting"}
+            or previous.get("fact_status") not in {"verified_fact", "conflicting"}):
+        return False
+    immutable = ("issuer_id", "fact_type", "source_url", "as_of", "report_period_end",
+        "published_at", "source_kind", "source_scope", "units", "basis",
+        "verification_status", "model_eligibility")
+    if any(previous.get(key) != current.get(key) for key in immutable):
+        return False
+    quote = " ".join(str(current.get("evidence_quote") or "").split())
+    if not quote or quote != " ".join(str(previous.get("evidence_quote") or "").split()):
+        return False
+    before, after = dict(previous.get("value") or {}), dict(current.get("value") or {})
+    currencies = after.pop("currencies", None)
+    if (before.pop("currencies", None) != [] or not isinstance(currencies, list)
+            or len(currencies) != 1 or not isinstance(currencies[0], dict)
+            or currencies[0].get("code") not in _CURRENCY_WORDS):
+        return False
+    code = currencies[0]["code"]
+    if (currencies[0] != {"code": code, "fraction": None,
+            "relationship": "incurred_in", "qualifier": "primarily"}
+            or code in (after.get("excluded_currency_codes") or [])):
+        return False
+    for value in (before, after):
+        value["scope_text"] = " ".join(str(value.get("scope_text") or "").split())
+    return before == after
 
 
 def extract_company_facts(source, candidate, *, legal, issuer_id, registrant_sections=False, operating_quotes=None):
@@ -286,11 +371,22 @@ def extract_company_facts(source, candidate, *, legal, issuer_id, registrant_sec
                     units="fraction_of_" + denominator)
             # Unknown non-USD expense currencies remain unknown. In particular
             # a later EUR loan/construction obligation is not an EUR expense.
-            expenses = re.search(r"(?P<scope>a (?:substantial|significant) portion of our [^.;]{1,100}?expenses(?: and(?: [A-Za-z]+){0,3} overheads)?) are incurred in currencies other than (?P<excluded>"
+            expenses = re.search(r"(?P<scope>a (?:substantial|significant) portion of our [^.;]{1,100}?expenses(?: and(?: [A-Za-z]+){0,3} overheads)?)(?:,\s*primarily [^,.;]{1,80},)? are(?: incurred)? in currencies other than (?P<excluded>"
                 + "|".join(_CURRENCY_WORDS.values()) + r")(?!\w)", sentence, re.I)
             if expenses and _currency(expenses["excluded"], paragraph)[0]:
                 value = currency_value(expenses["scope"], [], denominator="reported_expenses", qualifier="substantial")
                 value["excluded_currency_codes"] = [_currency(expenses["excluded"], paragraph)[0]]
+                # Only a currency qualification attached to this expense
+                # clause supplies a named currency. A crew-wage apposition or
+                # a later EUR loan cannot establish it. Preserve both scopes:
+                # a substantial expense portion, mainly (not entirely) EUR.
+                parenthetical = re.match(r"\s*\(\s*(?:mainly|primarily)\s+(?:in\s+)?(?P<currency>"
+                    + "|".join(_CURRENCY_WORDS.values()) + r")\s*\)", sentence[expenses.end():], re.I)
+                if parenthetical:
+                    code = _currency(parenthetical["currency"], paragraph)[0]
+                    if code and code not in value["excluded_currency_codes"]:
+                        value["currencies"] = [{"code": code, "fraction": None,
+                            "relationship": "incurred_in", "qualifier": "primarily"}]
                 add("expense_currency", value, sentence)
             worldwide = re.match(r"(?:We are an international (?:owner and )?operator\b[^.;]+\bproviding worldwide\b|"
                 r"We charter (?:our )?[^.;]{0,150}\b(?:vessels?|containerships)\b[^.;]{0,150}\bproviding worldwide\b|"

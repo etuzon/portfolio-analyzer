@@ -35,15 +35,16 @@ MODES = {"api_then_ai", "api", "ai"}
 REFRESH_POLICIES = {"missing", "stale", "refresh_existing"}
 POLICY = WEB_RESEARCH_POLICY + (
     " This task is RISK INPUT evidence, not prices. For refresh_requested=true, re-read current primary sources for requested_fields even when no field is missing. Read exact primary issuer filings, "
-    "government offering documents or the verified issuer website. Select only risk_input/credit_rating context_records "
-    "returned by the application. An address is issuer domicile only; it is never economic allocation. "
+    "government offering documents or the verified issuer website. Select only returned risk_input/credit_rating context_records for normalized inputs; "
+    "the dedicated exposure_contexts list may additionally select literal source passages as explained below. An address is issuer domicile only; it is never economic allocation. "
     "A trading/reporting currency never proves economic currency exposure. Do not manufacture ratings, "
     "duration, current spread/yield, geographic percentages or fund diversification. Unknowns remain unknown. "
     "Return records:[{security_key,source_id,record_id}] using actual returned IDs. "
     "For additional explicitly reported facts, return risk_claims:[{security_key,source_id,field,value,as_of,units,evidence_quote}]. "
     "When the local planner schema uses value_json, encode that value as JSON text there; the application decodes it before validation. "
     "Copy the exact complete dated source sentence or table including its headings into evidence_quote; the server parses and validates it. "
-    "For direct equities, look for statements covering all of the issuer's business operations or its whole revenue-producing property business, not just an address, office, factory, subsidiary or domestic segment. "
+    "For normalized whole-company model claims on direct equities, require statements covering all of the issuer's business operations or its whole revenue-producing property business, not just an address, office, factory, subsidiary or domestic segment. "
+    "That whole-company restriction does NOT apply to exposure_contexts: retain meaningful bank, subsidiary, portfolio, collateral, business-strategy and revenue/expense passages with their original limited scopes and caveats. "
     "Keep the immediately preceding issuer revenue/property sentence with a statement such as 'these properties are all located' so its scope is verifiable. "
     "A documented operating country supplies a country axis, not a geographic percentage or economic FX weight. Do not invent either weight to finish the request. "
     "Industry classification records retain literal SEC SIC metadata only; they do not establish a sector mapping, economic exposure, or a filing observation date. "
@@ -59,7 +60,23 @@ POLICY = WEB_RESEARCH_POLICY + (
     "Prioritize unread section_hints for requested fields in a retained annual before opening more interim covers or other sources. Cached section reads need no new network access but still spend one of the existing operations. "
     "Use annual and relevant interim sources in source_hints, including foreign 20-F and linked 6-K financial exhibits. A 6-K cover date is not the financial observation date. "
     "Keep verified descriptive company_facts even when they cannot supply model allocations; these are saved separately and do not change scores. "
+    "Also retain meaningful literal exposure context when the narrow normalized parser has no matching record. Return exposure_contexts:[{security_key,source_id,topic,evidence_quote}]. "
+    "Allowed topics are business_geography, revenue_geography, investment_geography, asset_geography, currency_exposure; the label organizes a quotation, never verifies economic scope or weights. "
+    "Copy a complete contiguous source passage of 100 to 8000 characters from an actually returned window. The server preserves its complete paragraphs, adjacent qualifications and table headers/footnotes; never paraphrase or stitch sentences. "
+    "Seek useful business/operating/investment/asset geography AND currency or hedge context when reported, even when complete numerical country/FX inputs remain unknown. "
+    "Prefer the latest annual for BOTH topics when it contains them; interims supplement rather than replace available annual context. Retain at least one useful annual geography passage and a separate annual currency/hedge passage when reported. "
+    "For geography, prioritize observed dated portfolio/collateral composition and its definitions over general investment strategy when both are available. For currency, prioritize direct issuer/portfolio functional, denomination, revenue/expense and FX-hedge statements over generic macro volatility. "
+    "Complete those two source-context topics before spending operations on an ISO country-currency reference for a domicile proxy; that reference cannot resolve company economic FX weights. Reserve the final answer to actually select your complete quotations. "
+    "Use context_section_hints for relevant later annual sections, prioritizing a geography topic and a currency topic before opening more interim covers. These offsets contain no verified values; read the window first. "
+    "The public-network deadline continues during model decisions. When a narrative projection omits a needed observed geography table, fetch its catalog and narrow native fragment early, BEFORE revisiting cached annual sections. Do not spend that network window on cached currency/geography reads first. "
+    "After those fresh table reads, inspect the retained annual's currency_exposure context_section_hint and any other needed geography hint. Repeat the original reader=narrative for its cached windows. Cached reads remain allowed after the public-network deadline but still spend the same operation budget. A narrative read contains currency prose, so a catalog is not needed for that topic. "
+    "public_network_seconds_remaining is advisory server timing, never an extra allowance or evidence. Preserve the final answer within the existing limits. "
+    "Preserve strategy, historical and future tense, subsidiary/portfolio scope, headquarters or loan-count denominators, and any stated inability to allocate geography. Excerpts supply no model parameter or missing-data coverage. "
     "After source_size_limit on a SEC HTML filing, an explicit reader=narrative read omits tables within the same budget. It can support descriptive facts only, never complete model allocations or absence. "
+    "Only use the same-accession SEC FilingSummary catalog when a needed observed table is omitted by the narrative projection. Follow an actual relevant generated report link. Each read spends the existing budget. selected_table_context preserves only that native report fragment, not the whole filing; select a literal table passage into exposure_contexts, never risk_claims or numerical parameters. "
+    "Prefer a narrow geography/composition (Details) link over broad Investments (Tables) or investment schedules, which may exceed the evidence size limit. A catalog does not replace unread currency prose in the retained annual. "
+    "If a returned table occupies one large paragraph, a contiguous identifying selection of 100 to 1500 characters is enough: the server retains its complete original paragraph with title/date headers/units and material notes. Do not retype an oversized table or stitch cells. It must all be present in the returned window. "
+    "A table fragment may have no normalized context_records: source_excerpt_only means literal exposure_contexts are permitted. Never invent a report filename or metadata; follow only a catalog link actually returned by the application. "
     "Use recovery_hint to correct rejected queries or choose another source. Do not repeat the same unsuccessful operation. Preserve a finalization call within the existing budgets. "
 )
 
@@ -337,8 +354,14 @@ class RiskEvidenceResearch:
                 leads = [(row.get("source_url"),"Previously verified primary risk input source") for row in candidate.get("source_evidence",[])]
                 for row in candidate.get("source_evidence",[]):
                     if row.get("field") == "filing_sources":
-                        leads = [(filing["url"],f"Exact SEC {filing.get('form') or 'filing'}; "
-                            + (f"report period {filing['as_of']}" if filing.get("as_of") else "read financial period from document/exhibit")) for filing in row.get("value",[])] + leads
+                        from .sec_filing_tables import filing_summary_url
+                        filings=[]
+                        for filing in row.get("value",[]):
+                            filings.append((filing["url"],f"Exact SEC {filing.get('form') or 'filing'}; "
+                                + (f"report period {filing['as_of']}" if filing.get("as_of") else "read financial period from document/exhibit")))
+                            if filing.get('form') in {'10-K','20-F','40-F'} and (summary:=filing_summary_url(filing['url'])):
+                                filings.append((summary,"SEC native table catalog for the same annual/accession; use when large-report tables are omitted"))
+                        leads=filings+leads
                 leads += [(candidate.get(field),"Issuer source; discovery only") for field in ("website","issuer_website")]
                 from .credit_rating_service import ISSUER_SOURCES, AGENCY_SOURCE_LEADS
                 from .credit_ratings import _matches_entity
@@ -363,11 +386,13 @@ class RiskEvidenceResearch:
                     except ResearchFailure:
                         continue
                     sources.append({"source_id":identifier,"url":url,"title":title,"discovery_only":True})
-                return {"sources":sources[:6],"evidence":[],"source_status":"sources_found","web_requests":session.budget.used}
+                return {"sources":sources[:6],"evidence":[],"source_status":"sources_found","web_requests":session.budget.used,
+                    "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
             if action == "search":
                 result=session.search(candidate,arguments.get("query",""),provider=arguments.get("provider","auto"))
                 self._attempts.setdefault(attempt_key, []).append({"action": action, "code": "search_results"})
-                return {**result,"evidence":[],"source_status":"search_results","web_requests":session.budget.used}
+                return {**result,"evidence":[],"source_status":"search_results","web_requests":session.budget.used,
+                    "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
             options = {key:arguments[key] for key in ("reader","query","offset") if arguments.get(key) is not None}
             source = (session.read(candidate,arguments["source_id"],**options) if action == "read"
                 else session.follow(candidate,arguments["source_id"],arguments["link_id"],**options))
@@ -393,6 +418,8 @@ class RiskEvidenceResearch:
                 if len(hints)==6:
                     break
             source["section_hints"]=hints
+            from .reported_exposure_context import context_section_hints
+            source["context_section_hints"]=context_section_hints(validation.get("text", ""))
             source["context_records"]=[{**r,"kind":"risk_input","security_key":candidate["security_key"]} for r in records]
             source["context_records"].extend({**record,"kind":"credit_rating","security_key":candidate["security_key"]}
                 for _,record,_,_ in source_ratings if self._quote_visible(record,source))
@@ -401,9 +428,12 @@ class RiskEvidenceResearch:
             countries={r["value"] for r in records if r["field"] == "country_code" and r.get("basis") != "issuer_domicile_proxy"}
             if len(countries) == 1:
                 candidate["country_code"] = next(iter(countries))
-            reason = "reported_facts_only" if any(r["field"] == "company_facts" for r in records) else "identity_only" if records and all(r["field"] in {"issuer_id","issuer_name","issuer_classification"} for r in records) else "supported_records" if records else "no_supported_records"
+            reason = ("source_excerpt_only" if source.get("source_scope")=="selected_table_context" else
+                "catalog_only" if source.get("source_scope")=="sec_filing_summary" else
+                "reported_facts_only" if any(r["field"] == "company_facts" for r in records) else "identity_only" if records and all(r["field"] in {"issuer_id","issuer_name","issuer_classification"} for r in records) else "supported_records" if records else "no_supported_records")
             self._attempts.setdefault(attempt_key, []).append({"action": action, "code": "evidence_found", "reason_code": reason})
-            return {"evidence":[self._model_source(source)],"source_status":"evidence_found","reason_code":reason,"web_requests":session.budget.used,"diagnostics":dict(session.diagnostics)}
+            return {"evidence":[self._model_source(source)],"source_status":"evidence_found","reason_code":reason,"web_requests":session.budget.used,"diagnostics":dict(session.diagnostics),
+                "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
         except (ResearchFailure,SearchFailure,ValueError,OSError,TimeoutError) as exc:
             code=getattr(exc,"code","source_read_failed")
             self._attempts.setdefault(attempt_key, []).append({"action": action, "code": code})
@@ -411,7 +441,8 @@ class RiskEvidenceResearch:
             # provider exception messages can contain URLs or sensitive text.
             guidance=str(exc) if isinstance(exc,ResearchFailure) else "The public source operation failed. Choose another primary source within the remaining budget."
             return {"evidence":[],"source_status":code,"reason_code":code,"recovery_hint":guidance,
-                "web_requests":session.budget.used,"diagnostics":dict(session.diagnostics)}
+                "web_requests":session.budget.used,"diagnostics":dict(session.diagnostics),
+                "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
 
     @staticmethod
     def _quote_visible(record, source):
@@ -440,7 +471,12 @@ class RiskEvidenceResearch:
             validation.get("observation_date"),validation.get("published_at"),json.dumps(context,sort_keys=True,default=str))
         cached=self._parsed_sources.get(cache_key) if source.get("document_id") and source.get("url") != SIX_CURRENCY_URL else None
         if cached is None:
-            cached=(validation,extract_risk_records(validation,candidate),self._rating_records(validation,candidate))
+            if validation.get("source_scope") in {"sec_filing_summary","selected_table_context"}:
+                # Catalogs/projections can supply quotation provenance only,
+                # never normalized financial parameters or rating records.
+                cached=(validation,[],[])
+            else:
+                cached=(validation,extract_risk_records(validation,candidate),self._rating_records(validation,candidate))
             if source.get("document_id") and source.get("url") != SIX_CURRENCY_URL:
                 self._parsed_sources[cache_key]=cached
         return cached
@@ -484,6 +520,8 @@ class RiskEvidenceResearch:
         choices={(r.get("security_key"),r.get("source_id"),r.get("record_id")) for r in parsed.get("records",[]) if isinstance(r,dict)}
         claims=parsed.get("risk_claims",[])
         claims=claims[:100] if isinstance(claims,list) else []
+        excerpts=parsed.get("exposure_contexts",[])
+        excerpts=excerpts[:6] if isinstance(excerpts,list) else []
         finalized=[]
         for key,candidate in (candidates or {}).items():
             candidate=self._context(candidate,request_id)
@@ -516,6 +554,11 @@ class RiskEvidenceResearch:
                             if claim_index not in source_claims:
                                 source_claims[claim_index]=extract_proposed_risk_records(validation,candidate,claim)
                             accepted.extend(source_claims[claim_index])
+                from .reported_exposure_context import exposure_context_record
+                for excerpt in excerpts:
+                    context = exposure_context_record(validation,source,candidate,excerpt,source_records=source_records)
+                    if context:
+                        accepted.append(context)
                 for category,record,normalized,subject in source_ratings:
                     if self._quote_visible(record,source) and (key,source.get("source_id"),record["record_id"]) in choices:
                         ratings[category].append(normalized)
@@ -554,7 +597,9 @@ class RiskEvidenceResearch:
                 if field not in missing:
                     states[field]={"state":"verified_fact","reason_code":"supported_model_input"}
                 elif facts and field in {"fx","country","country_exposure"}:
-                    relevant=[fact for fact in facts if (fact.get("fact_type") == "operating_geography") == (field != "fx")]
+                    relevant=[fact for fact in facts if (
+                        ((fact.get("value") or {}).get("topic") != "currency_exposure") if fact.get("fact_type") == "reported_exposure_context"
+                        else fact.get("fact_type") == "operating_geography") == (field != "fx")]
                     worldwide=any((fact.get("value") or {}).get("extent") == "worldwide" for fact in relevant)
                     conflict=any(fact.get("fact_status") == "conflicting" for fact in relevant)
                     states[field]={"state":"conflicting" if conflict else "model_unsupported" if worldwide else "partial","reason_code":"descriptive_facts_not_model_allocation"} if relevant else {"state":"partial","reason_code":"other_reported_facts_only"}

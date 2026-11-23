@@ -205,6 +205,63 @@ observation does not refresh its as-of date. Static classification or cashflow
 terms do not expire solely because their source is old. Cash's zero nominal
 market stress is not a guarantee of deposit protection, access or purchasing power.
 
+### Risk input completeness
+
+Fresh calculations also expose the separate `data_completeness` sidecar with
+`model=risk-input-completeness-v1`. Its UI label is **Risk data completeness**,
+never prediction accuracy, confidence, a loss probability or financial risk.
+It does not change scenario shocks, losses, scores, full-model coverage,
+financial policy thresholds or saved historical observations. Legacy results
+without this sidecar have no inferred completeness percentage.
+
+For each nonzero captured security position, count these applicable requirement
+groups once: current valuation; instrument/payoff/pricing support; issuer
+identity; economic currency allocation; and country scenario inputs. Declared
+corporate and sovereign bonds also require a credit-and-spread group. Missing
+aliases in the same group count once per position. For example, missing country,
+country currency and country opinion are one incomplete country group, while
+missing economic FX is a separate group. Optional issuer-rating research for
+ordinary shares and descriptive `company_facts` do not complete any group.
+This includes `reported_exposure_context`: verified quotation provenance is not
+verification of a complete numerical economic exposure or model input.
+
+Let `c_i` be supported applicable groups divided by all applicable groups for
+position `i`, and `A_i` its absolute current base-currency market value. Each
+nonzero cash balance and registered loan has one balance/currency group and its
+absolute balance as weight. Signed cash, shorts and loans cannot offset missing
+data in this denominator. The displayed percentage is
+`100 * sum(A_i * c_i) / sum(A_i)` across these captured entities. This is a
+declared exposure-weighted checklist, not empirically calibrated importance
+weights or measured accuracy. It differs from existing full-model coverage,
+which counts completely modeled gross securities and positive cash.
+
+Unverified manual inputs and proxies give no supported credit to the affected
+group: general user parameters affect instrument/pricing, explicitly local
+country parameters and domicile proxies affect country, and quote-currency or
+estimated economic FX affects currency. Manual ratings affect their actual
+country or bond-credit role. Independently supported other groups remain
+supported. Assumed group counts are disclosed separately. Unknown instrument
+types and funds without a complete verified underlying model receive no group
+credit: an early return is not evidence that unassessed requirements passed.
+
+Unknown or stale current valuations, missing base conversion, unknown cash or
+loan balances/currencies, incomplete cash breakdown and unknown source scope
+leave the weighted percentage unavailable. Counts and blockers remain visible;
+unknown exposure is never sized as zero. Unsupported instruments and missing
+fund lookthrough remain explicit critical blockers even when known values allow
+the checklist fraction to be calculated. Known nonpositive equity does not by
+itself invalidate data completeness. An empty debt-free scope has no applicable
+percentage, rather than a fabricated 100% accuracy result.
+
+Anchors: a position worth 80 missing one of five groups, plus a complete position
+worth 20, gives 84%; moving the same missing group to the 20 position gives 96%.
+Adding complete cash50 and loan50 to the first case gives 92%, using denominator
+200. A fully supported position can have 100% completeness and still be exposed
+to severe modeled losses. Missing valuation yields no percentage. Group details
+contain entity/group counts, supported applicable-exposure percentage and missing
+exposure as a share of this denominator; neither group percentage measures a
+forecast's accuracy.
+
 ### Asset-aware estimates with incomplete evidence
 
 The automatic overlay is `portfolio-risk-provisional-v3`, with
