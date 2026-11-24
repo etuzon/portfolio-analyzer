@@ -28,10 +28,14 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from .ai_failures import native_failure, safe_http_status, safe_reason
+
 
 class CodexBridgeError(ValueError):
-    def __init__(self, message: str, *, code: str = "ai_provider_unavailable"):
+    def __init__(self, message: str, *, code: str = "ai_provider_unavailable", reason_code=None, http_status=None):
         self.code = code if code in {"ai_provider_unavailable", "ai_provider_timeout", "ai_provider_busy"} else "ai_provider_unavailable"
+        self.reason_code = safe_reason(reason_code)
+        self.http_status = safe_http_status(http_status)
         super().__init__(message)
 
 
@@ -187,7 +191,7 @@ def planner_config() -> dict[str, Any]:
     except (OSError,ValueError):servers={}
     for name,entry in servers.items():
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}",name):
-            raise CodexBridgeError("Inherited connectors could not be isolated.")
+            raise CodexBridgeError("Inherited connectors could not be isolated.", reason_code="configuration_rejected")
         config[f"mcp_servers.{name}.enabled"]=False
         if isinstance(entry,dict) and "url" in entry and "command" not in entry:
             config[f"mcp_servers.{name}.url"]="https://127.0.0.1/disabled"
@@ -210,27 +214,29 @@ class _Rpc:
         while b"\n" not in self.buffer:
             remaining = self.deadline - time.monotonic()
             if remaining <= 0 or not select.select([self.process.stdout], [], [], max(remaining, 0))[0]:
-                raise CodexBridgeError("Local Codex timed out.", code="ai_provider_timeout")
+                raise CodexBridgeError("Local Codex timed out.", code="ai_provider_timeout", reason_code="planner_timeout")
             chunk = os.read(self.process.stdout.fileno(), 65_536)
             if not chunk:
-                raise CodexBridgeError("Local Codex stopped before answering.")
+                raise CodexBridgeError("Local Codex stopped before answering.", reason_code="process_stopped")
             self.buffer += chunk
             if len(self.buffer) > 4_000_000:
-                raise CodexBridgeError("Local Codex response exceeds the limit.")
+                raise CodexBridgeError("Local Codex response exceeds the limit.", reason_code="response_too_large")
         line, self.buffer = self.buffer.split(b"\n", 1)
         try:
             message = json.loads(line)
         except ValueError as exc:
-            raise CodexBridgeError("Local Codex returned an invalid protocol response.") from exc
+            raise CodexBridgeError("Local Codex returned an invalid protocol response.", reason_code="invalid_protocol") from exc
+        if not isinstance(message, dict):
+            raise CodexBridgeError("Local Codex returned an invalid protocol response.", reason_code="invalid_protocol")
         method = message.get("method", "")
         if "id" in message and "method" in message:
             # No client-side tool, approval or permission request is executable.
             self.send({"id": message["id"], "error": {"code": -32601, "message": "Tools and approvals are disabled for this planner."}})
-            raise CodexBridgeError("Local Codex attempted a disabled tool.")
+            raise CodexBridgeError("Local Codex attempted a disabled tool.", reason_code="disabled_tool")
         if method in {"item/started", "item/completed"}:
             item = message.get("params", {}).get("item", {})
             if item.get("type") not in {"userMessage", "reasoning", "agentMessage", *(["webSearch"] if self.web_search else [])}:
-                raise CodexBridgeError("Local Codex attempted a disabled tool.")
+                raise CodexBridgeError("Local Codex attempted a disabled tool.", reason_code="disabled_tool")
         return message
 
     def result(self, request_id: int) -> dict[str, Any]:
@@ -238,7 +244,7 @@ class _Rpc:
             message = self.next()
             if message.get("id") == request_id:
                 if "error" in message:
-                    raise CodexBridgeError("Local Codex rejected the isolated planner configuration.")
+                    raise CodexBridgeError("Local Codex rejected the isolated planner configuration.", reason_code="configuration_rejected")
                 return message.get("result", {})
 
 
@@ -273,7 +279,7 @@ def decision_response(decision: dict[str, Any], tools: list[dict[str, Any]], *, 
         try:
             parsed = _ResearchDecision.model_validate(decision)
         except ValidationError:
-            raise CodexBridgeError("Local planner returned an invalid structured research decision.") from None
+            raise CodexBridgeError("Local planner returned an invalid structured research decision.", reason_code="invalid_decision") from None
         decision = parsed.model_dump()
         contexts = decision["answer"].pop("exposure_contexts")
         if contexts:
@@ -285,24 +291,24 @@ def decision_response(decision: dict[str, Any], tools: list[dict[str, Any]], *, 
                     claim["value"] = json.loads(claim.pop("value_json"))
                 json.dumps(claims, allow_nan=False)
             except (ValueError, TypeError):
-                raise CodexBridgeError("Local planner returned an invalid risk claim value.") from None
+                raise CodexBridgeError("Local planner returned an invalid risk claim value.", reason_code="invalid_decision") from None
             decision["answer"]["risk_claims"] = claims
         decision["answer"] = json.dumps(decision["answer"], ensure_ascii=False, allow_nan=False)
         if len(decision["answer"]) > 32_000:
-            raise CodexBridgeError("Local planner research proposal exceeds the response limit.")
+            raise CodexBridgeError("Local planner research proposal exceeds the response limit.", reason_code="response_too_large")
     names = [tool["function"]["name"] for tool in tools]
     if decision.get("action") == "read" and decision.get("tool") in names and isinstance(decision.get("arguments"), str):
         message = {"role": "assistant", "tool_calls": [{"id": "local-" + uuid4().hex, "function": {"name": decision["tool"], "arguments": decision["arguments"]}}]}
     elif decision.get("action") == "answer" and isinstance(decision.get("answer"), str) and decision["answer"].strip():
         message = {"role": "assistant", "content": decision["answer"], "support_status": decision.get("support_status", "answered")}
     else:
-        raise CodexBridgeError("Local planner returned an invalid decision.")
+        raise CodexBridgeError("Local planner returned an invalid decision.", reason_code="invalid_decision")
     if risk_chat and not message.get("tool_calls"):
         fields = decision.get("risk_fields", [])
         if (not isinstance(fields, list) or len(fields) > 40 or any(not isinstance(row, dict)
                 or set(row) != {"field", "value"} or not isinstance(row["field"], str)
                 or not isinstance(row["value"], str) or len(row["value"]) > 4000 for row in fields)):
-            raise CodexBridgeError("Local planner returned invalid risk input proposals.")
+            raise CodexBridgeError("Local planner returned invalid risk input proposals.", reason_code="invalid_decision")
         message["risk_fields"] = fields
     return {"choices": [{"message": message}]}
 
@@ -311,7 +317,7 @@ def codex_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]]
                      model: str = "", reasoning_effort: str = "medium", policy: str | None = None, risk_chat: bool = False) -> dict[str, Any]:
     executable = shutil.which("codex")
     if not executable:
-        raise CodexBridgeError("Codex CLI is not installed.")
+        raise CodexBridgeError("Codex CLI is not installed.", reason_code="cli_missing")
     research = policy == SECURITY_RESEARCH_PLANNER_POLICY
     schema = decision_schema(tools, research=research, risk_chat=risk_chat)
     policy = policy or (
@@ -367,21 +373,30 @@ def codex_completion(messages: list[dict[str, Any]], tools: list[dict[str, Any]]
             }})
             rpc.result(3)
             text = ""
+            last_error = None
             while True:
                 event = rpc.next()
                 params = event.get("params", {})
+                if event.get("method") == "error":
+                    # Retry notifications are not terminal; keep only the
+                    # closed diagnostic tuple if the eventual turn fails.
+                    last_error = native_failure(params.get("error"))
                 if event.get("method") == "item/completed" and params.get("item", {}).get("type") == "agentMessage":
                     text = params["item"].get("text", "")
                 if event.get("method") == "turn/completed":
-                    if params.get("turn", {}).get("status") != "completed":
-                        raise CodexBridgeError("Local Codex did not complete the response.")
+                    turn = params.get("turn", {})
+                    if turn.get("status") != "completed":
+                        reason, status = native_failure(turn.get("error")) if turn.get("error") else last_error or ("turn_failed", None)
+                        if turn.get("status") == "interrupted":
+                            reason, status = "turn_interrupted", None
+                        raise CodexBridgeError("Local Codex did not complete the response.", reason_code=reason, http_status=status)
                     break
             decision = json.loads(text)
             return decision_response(decision, tools, research=research, risk_chat=risk_chat)
         except (KeyError, ValueError, OSError) as exc:
             if isinstance(exc, CodexBridgeError):
                 raise
-            raise CodexBridgeError("Local Codex returned an unsupported response.") from exc
+            raise CodexBridgeError("Local Codex returned an unsupported response.", reason_code="invalid_response") from exc
         finally:
             os.killpg(process.pid, signal.SIGTERM)
             try:
@@ -412,20 +427,20 @@ def _acquire_completion_slot(connection: socket.socket, deadline: float) -> floa
     # must not receive an immediate failure while the first four are running.
     while True:
         if _disconnected(connection):
-            raise CodexBridgeError("The local AI request was disconnected.")
+            raise CodexBridgeError("The local AI request was disconnected.", reason_code="client_disconnected")
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise CodexBridgeError("The local AI planning request timed out while waiting for capacity.",
-                                   code="ai_provider_timeout")
+                                   code="ai_provider_timeout", reason_code="capacity_timeout")
         if _slots.acquire(timeout=min(remaining, .1)):
             if _disconnected(connection):
                 _slots.release()
-                raise CodexBridgeError("The local AI request was disconnected.")
+                raise CodexBridgeError("The local AI request was disconnected.", reason_code="client_disconnected")
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 _slots.release()
                 raise CodexBridgeError("The local AI planning request timed out while waiting for capacity.",
-                                       code="ai_provider_timeout")
+                                       code="ai_provider_timeout", reason_code="capacity_timeout")
             return remaining
 
 
@@ -484,6 +499,8 @@ class _Handler(BaseHTTPRequestHandler):
             # credentials. The app stores this cause in its redacted chat log.
             body = json.dumps({"error": {"type": type(exc).__name__,
                 "code": exc.code if isinstance(exc, CodexBridgeError) else "ai_provider_unavailable",
+                **({"reason_code": exc.reason_code} if isinstance(exc, CodexBridgeError) and exc.reason_code else {}),
+                **({"http_status": exc.http_status} if isinstance(exc, CodexBridgeError) and exc.http_status else {}),
                 "message": str(exc) if isinstance(exc, CodexBridgeError) else "Local Codex is unavailable or rejected the request."}}).encode()
             status = 503
         try:

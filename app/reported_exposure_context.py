@@ -67,8 +67,7 @@ def _owned_passage(text, start, end, legal):
     return not text[cursor:end].strip()
 
 
-def context_section_hints(text, *, limit=8):
-    """Offsets only: a planner must actually read the contiguous section."""
+def _ranked_context_candidates(text):
     candidates = []
     for block in _blocks(text):
         quote = block[0]
@@ -110,8 +109,13 @@ def context_section_hints(text, *, limit=8):
                     score += 12  # An explicit allocation limitation is useful evidence.
                 score -= 3 if re.search(r"risk factors|principal executive offices|forward.looking statements", quote, re.I) else 0
                 candidates.append((score, block.start(), topic))
+    return sorted(candidates, key=lambda row: (-row[0], row[2] != "currency_exposure", row[1]))
+
+
+def context_section_hints(text, *, limit=8):
+    """Offsets only: a planner must actually read the contiguous section."""
     hints, seen = [], set()
-    ranked = sorted(candidates, key=lambda row: (-row[0], row[2] != "currency_exposure", row[1]))
+    ranked = _ranked_context_candidates(text)
     lanes = [[row for row in ranked if row[2] == "currency_exposure"],
         [row for row in ranked if row[2] != "currency_exposure"]]
     while any(lanes) and len(hints) < limit:
@@ -127,6 +131,51 @@ def context_section_hints(text, *, limit=8):
             if len(hints) == limit:
                 break
     return hints
+
+
+def recover_exposure_context_records(source, window, candidate, *, source_records, limit=6):
+    """Retain only complete, already-returned passages after a typed interruption.
+
+    Hints rank passages within this window. They never authorize reading another
+    section, publishing a numerical input, or bypassing the quotation validator.
+    """
+    text = str(window.get("text") or "")
+    blocks = _blocks(text)
+    records, seen = [], set()
+    for hint in context_section_hints(text, limit=limit):
+        for block in blocks:
+            if max(0, block.start()-500) != hint["offset"]:
+                continue
+            proposal = {"security_key": candidate.get("security_key"), "source_id": source.get("source_id"),
+                        "topic": hint["topic"], "evidence_quote": block[0]}
+            record = exposure_context_record(source, window, candidate, proposal, source_records=source_records)
+            if record and record["record_id"] not in seen:
+                records.append(record)
+                seen.add(record["record_id"])
+            if len(records) >= limit:
+                return records
+    return records
+
+
+def prioritize_recovered_context_records(records, *, limit=6):
+    """Apply the passage cap after comparing all already-read windows."""
+    unique = {record["record_id"]: record for record in records}
+
+    def rank(record):
+        fact = record["value"][0]
+        topic = fact["value"]["topic"]
+        scores = [score for score, _, found_topic in _ranked_context_candidates(fact["evidence_quote"]) if found_topic == topic]
+        return (-max(scores, default=-1), topic != "currency_exposure", record["record_id"])
+
+    ranked = sorted(unique.values(), key=rank)
+    lanes = [[record for record in ranked if record["value"][0]["value"]["topic"] == "currency_exposure"],
+             [record for record in ranked if record["value"][0]["value"]["topic"] != "currency_exposure"]]
+    selected = []
+    while any(lanes) and len(selected) < limit:
+        for lane in lanes:
+            if lane and len(selected) < limit:
+                selected.append(lane.pop(0))
+    return selected
 
 
 def exposure_context_record(source, window, candidate, proposal, *, source_records):

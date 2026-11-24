@@ -34,6 +34,9 @@ JOB_ID = "risk-input-retrieval"
 MODES = {"api_then_ai", "api", "ai"}
 REFRESH_POLICIES = {"missing", "stale", "refresh_existing"}
 POLICY = WEB_RESEARCH_POLICY + (
+    " Before searching, use discover_security_sources when issuer identity or exact filing sources are missing. "
+    "This authenticated read can verify SEC ticker/exchange identity and filing prerequisites within the same public request budget. "
+    "Then read the returned annual source and its actual context sections. A filing URL or company name alone cannot establish the issuer binding. "
     " This task is RISK INPUT evidence, not prices. For refresh_requested=true, re-read current primary sources for requested_fields even when no field is missing. Read exact primary issuer filings, "
     "government offering documents or the verified issuer website. Select only returned risk_input/credit_rating context_records for normalized inputs; "
     "the dedicated exposure_contexts list may additionally select literal source passages as explained below. An address is issuer domicile only; it is never economic allocation. "
@@ -311,6 +314,32 @@ class RiskEvidenceResearch:
             candidate.setdefault("source_evidence", []).append({"field": "filing_sources", "value": [child]})
             return
 
+    def _discover_prerequisites(self, candidate, session):
+        """Verify cold SEC prerequisites only after an explicit bounded REST read."""
+        ordinary = str(candidate.get("asset_class") or "").upper() in {"EQUITY", "STOCK", "RSU"}
+        market = str(candidate.get("stock_market") or "").upper()
+        manifests = [row for row in candidate.get("source_evidence", []) if row.get("field") == "filing_sources"]
+        if (not ordinary or market not in {"NASDAQ", "NYSE", "AMEX", "YAHOO"}
+                or candidate.get("_sec_prerequisites_checked")
+                or candidate.get("researched_issuer_id") and manifests):
+            return
+        candidate["_sec_prerequisites_checked"] = True
+        result = self.api_sources.fetch(candidate, budget=session.budget)
+        records = result.get("records") or []
+        issuers = {row["value"] for row in records if row.get("field") == "issuer_id"}
+        names = {row["value"] for row in records if row.get("field") == "issuer_name"}
+        if len(issuers) != 1 or len(names) != 1:
+            return
+        issuer = next(iter(issuers))
+        previous = candidate.get("researched_issuer_id")
+        if previous and previous != issuer:
+            raise ResearchFailure("source_identity_unavailable", "The SEC identity conflicts with this request's verified issuer. Do not use these filing sources.")
+        candidate.update(researched_issuer_id=issuer, researched_issuer_name=next(iter(names)))
+        # Domicile, industry and numerical inputs are intentionally excluded.
+        # The annual must still be read and validated before any publication.
+        candidate.setdefault("source_evidence", []).extend(deepcopy(row) for row in records
+            if row.get("field") in {"issuer_id", "issuer_name", "filing_sources"})
+
     @staticmethod
     def _model_source(source):
         """Keep the actual text window while bounding duplicate metadata.
@@ -351,6 +380,8 @@ class RiskEvidenceResearch:
         attempt_key = (candidate.get("_request_id") or "", candidate["security_key"])
         try:
             if action == "discover":
+                if arguments.get("_resolve_prerequisites") is True:
+                    self._discover_prerequisites(candidate, session)
                 leads = [(row.get("source_url"),"Previously verified primary risk input source") for row in candidate.get("source_evidence",[])]
                 for row in candidate.get("source_evidence",[]):
                     if row.get("field") == "filing_sources":
@@ -387,6 +418,7 @@ class RiskEvidenceResearch:
                         continue
                     sources.append({"source_id":identifier,"url":url,"title":title,"discovery_only":True})
                 return {"sources":sources[:6],"evidence":[],"source_status":"sources_found","web_requests":session.budget.used,
+                    "issuer_identity":{"issuer_id":candidate.get("researched_issuer_id"),"issuer_name":candidate.get("researched_issuer_name")},
                     "public_network_seconds_remaining":round(session.budget.remaining_seconds,2)}
             if action == "search":
                 result=session.search(candidate,arguments.get("query",""),provider=arguments.get("provider","auto"),native_search=arguments.get("_native_search"))
@@ -514,7 +546,7 @@ class RiskEvidenceResearch:
                         return {**source,**({"observation_date":filing["as_of"]} if filing.get("as_of") and not str(filing.get("form") or "").startswith("6-K") else {}),"published_at":filing["published_at"]}
         return source
 
-    def finalize(self,outcomes,user_id,request_id,*,proposal=None,evidence_by_key=None,candidates=None,**_):
+    def finalize(self,outcomes,user_id,request_id,*,proposal=None,evidence_by_key=None,candidates=None,context_recovery_reason=None,**_):
         from .security_web_research import parse_research_proposal
         parsed=parse_research_proposal(proposal) or {}
         choices={(r.get("security_key"),r.get("source_id"),r.get("record_id")) for r in parsed.get("records",[]) if isinstance(r,dict)}
@@ -522,6 +554,10 @@ class RiskEvidenceResearch:
         claims=claims[:100] if isinstance(claims,list) else []
         excerpts=parsed.get("exposure_contexts",[])
         excerpts=excerpts[:6] if isinstance(excerpts,list) else []
+        # An interrupted planner has no final proposal. Preserve literal
+        # descriptive context only; normalized inputs/ratings still require
+        # explicit selections. Invalid proposals are never a recovery signal.
+        recover_context = proposal is None and context_recovery_reason in {"request_limit", "planner_timeout", "planner_unavailable"}
         finalized=[]
         for key,candidate in (candidates or {}).items():
             candidate=self._context(candidate,request_id)
@@ -533,6 +569,7 @@ class RiskEvidenceResearch:
                 finalized.append({**candidate,"status":"not_attempted","code":"identity_changed","attempted":False,"available_fields":[],"missing_fields":candidate.get("missing_fields",[])})
                 continue
             validated_documents={}
+            recovered_contexts=[]
             for source in (evidence_by_key or {}).get(key,[]):
                 # Windows of one retained immutable document have identical
                 # full-source validation. Parse once, then retain the separate
@@ -559,10 +596,16 @@ class RiskEvidenceResearch:
                     context = exposure_context_record(validation,source,candidate,excerpt,source_records=source_records)
                     if context:
                         accepted.append(context)
+                if recover_context:
+                    from .reported_exposure_context import recover_exposure_context_records
+                    recovered_contexts.extend(recover_exposure_context_records(validation,source,candidate,source_records=source_records))
                 for category,record,normalized,subject in source_ratings:
                     if self._quote_visible(record,source) and (key,source.get("source_id"),record["record_id"]) in choices:
                         ratings[category].append(normalized)
                         rating_subjects[category]=subject
+            if recovered_contexts:
+                from .reported_exposure_context import prioritize_recovered_context_records
+                accepted.extend(prioritize_recovered_context_records(recovered_contexts))
             code="data_unavailable"
             before=self.inputs.read(latest)
             current_country=(before.get("country") or {}).get("country_code")
@@ -639,7 +682,7 @@ class RiskEvidenceResearch:
             # model prompt can exceed its existing8k limit after an API update.
             research_metadata={"identity_token","expected_revision","issuer_name","researched_issuer_name","researched_issuer_id","verified_issuer_domains","country_code","captured_at"},
             discovery_subject="official annual report investment country economic currency exposure risk inputs",refresh_portfolio_on_update=False,
-            event_writer=event_writer,persist_research_trace=False)
+            event_writer=event_writer,persist_research_trace=False,discovery_tool=True)
         self._manager=manager
         return manager
 

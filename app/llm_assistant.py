@@ -14,12 +14,16 @@ from collections.abc import Callable
 from typing import Any
 from urllib import error, request
 
+from .ai_failures import safe_http_status, safe_reason
+
 
 class AssistantError(ValueError):
     """A safe error that can be shown to an authenticated user."""
 
-    def __init__(self, message: str, *, code: str | None = None):
+    def __init__(self, message: str, *, code: str | None = None, reason_code=None, http_status=None):
         self.code = code
+        self.reason_code = safe_reason(reason_code)
+        self.http_status = safe_http_status(http_status)
         super().__init__(message)
 
 
@@ -280,14 +284,14 @@ class PortfolioAssistant:
                                 message += " " + cause
                         # Never pass provider-controlled response text into logs
                         # or UI diagnostics, or interpret it as a login failure.
-                        raise AssistantError(message, code=code)
+                        raise AssistantError(message, code=code, reason_code=detail.get("reason_code"), http_status=detail.get("http_status"))
                     return response.json()
             except httpx.TimeoutException as exc:
-                raise AssistantError("The local AI request timed out.", code="ai_provider_timeout") from exc
+                raise AssistantError("The local AI request timed out.", code="ai_provider_timeout", reason_code="planner_timeout") from exc
             except (httpx.HTTPError, ValueError) as exc:
                 if isinstance(exc, AssistantError):
                     raise
-                raise AssistantError("The local AI bridge cannot be reached. Restart the host bridge and retry.", code="ai_bridge_unavailable") from exc
+                raise AssistantError("The local AI bridge cannot be reached. Restart the host bridge and retry.", code="ai_bridge_unavailable", reason_code="bridge_unreachable") from exc
         schema = ANSWER_SCHEMA
         if self.settings.get("risk_chat"):
             from .risk_chat import RISK_FIELDS_SCHEMA

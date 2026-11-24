@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 import re
 import time
 
+from .ai_failures import safe_reason
+
 EVENT_LIMIT = 200
 CHILD_LIMIT = 100
 _LABEL = re.compile(r"^[A-Za-z0-9_.:/|^= +\-]{1,300}$")
@@ -53,12 +55,16 @@ def failure(value):
     result = {key: clean for key in ("code", "stage", "branch", "error_type", "security_key", "symbol",
                                    "child_request_id", "child_status", "parent_request_id")
               if (clean := label(value.get(key))) is not None}
+    if reason := safe_reason(value.get("reason_code")):
+        result["reason_code"] = reason
     if type(value.get("http_status")) is int and 100 <= value["http_status"] <= 599:
         result["http_status"] = value["http_status"]
     result.update(counts(value))
     if isinstance(value.get("child_failure"), dict):
         nested = {key: clean for key in ("code", "stage", "error_type")
                   if (clean := label(value["child_failure"].get(key))) is not None}
+        if reason := safe_reason(value["child_failure"].get("reason_code")):
+            nested["reason_code"] = reason
         nested.update(counts(value["child_failure"]))
         status = value["child_failure"].get("http_status")
         if type(status) is int and 100 <= status <= 599:

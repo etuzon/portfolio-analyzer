@@ -513,12 +513,15 @@ class PublicRiskAPIs:
     def __init__(self, *, transport=None):
         self.transport = transport
 
-    def fetch(self, candidate):
+    def fetch(self, candidate, *, budget=None):
         result = {"records":[], "sources":[], "status":"unavailable", "code":"no_public_api", "requests":0}
         schedule_source, flows = None, None
         def get(url, params=None, *, xml=False):
+            if budget is not None:
+                budget.consume()
             result["requests"] += 1
-            with httpx.Client(timeout=15, follow_redirects=False, trust_env=False, transport=self.transport,
+            timeout = min(15, max(.001, budget.remaining_seconds)) if budget is not None else 15
+            with httpx.Client(timeout=timeout, follow_redirects=False, trust_env=False, transport=self.transport,
                 headers={"User-Agent":"accounts-manager/1.0 contact@example.local", "Accept":"application/json"}) as client:
                 response = client.get(url,params=params)
                 response.raise_for_status()
@@ -633,7 +636,11 @@ class PublicRiskAPIs:
                 sources.append({**schedule_source,"fields":["cashflows","pricing_model"]})
             result.update(records=records,sources=sources,status="updated",code="data_found")
             return result
-        except (httpx.HTTPError,ValueError,TypeError,KeyError,OverflowError):
+        except (httpx.HTTPError,ValueError,TypeError,KeyError,OverflowError) as exc:
+            if budget is not None:
+                from .security_research_tools import ResearchFailure
+                if isinstance(exc, ResearchFailure):
+                    raise
             return {**result,"code":"provider_unavailable"}
 
 

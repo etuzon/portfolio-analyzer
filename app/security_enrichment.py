@@ -156,6 +156,7 @@ class EnrichmentJobs:
                  refresh_portfolio_on_update: bool = True,
                  selection_reader: bool = False,
                  persist_research_trace: bool = True,
+                 discovery_tool: bool = False,
                  worker_factory=Thread):
         self.app, self.settings = app, settings
         self._candidate_reader, self._security_fetcher = candidate_reader, security_fetcher
@@ -171,6 +172,13 @@ class EnrichmentJobs:
         self._refresh_portfolio_on_update = refresh_portfolio_on_update
         self._selection_reader = selection_reader
         self._web_catalog = deepcopy(WEB_CATALOG)
+        if discovery_tool:
+            self._web_catalog["discover_security_sources"] = {
+                "method": "GET", "path": PREFIX + "/web/discover",
+                "description": "Discover verified issuer and filing prerequisites for this security. Missing SEC prerequisites may require bounded public reads, counted in the same web budget. Does not publish financial inputs.",
+                "parameters": {"type": "object", "properties": {"security_key": {"type": "string"}},
+                               "required": ["security_key"], "additionalProperties": False},
+            }
         for tool in self._web_catalog.values():
             tool["path"] = prefix + tool["path"][len(PREFIX):]
         self._worker_factory = worker_factory
@@ -349,10 +357,13 @@ class EnrichmentJobs:
         job["progress"] = {"stage": stage, "completed": min(max(0, int(completed)), total), "total": total,
                            "current_security": {key: str(current.get(key) or "") for key in ("symbol", "stock_market", "currency")} if current else None}
 
-    def _failure(self, job, code, error_type, http_status=None):
+    def _failure(self, job, code, error_type, http_status=None, reason_code=None):
         """Safe diagnostic identifiers only; never retain an exception message."""
         diagnostic = {"stage": job["progress"]["stage"], "code": code,
                       "error_type": str(error_type)[:80], "http_status": http_status}
+        from .ai_failures import safe_reason
+        if reason := safe_reason(reason_code):
+            diagnostic["reason_code"] = reason
         job["failure"] = diagnostic
         self._event(job, "stage_failed", code=code, failure=diagnostic)
         return deepcopy(diagnostic)
@@ -536,8 +547,12 @@ class EnrichmentJobs:
             failure = "request_limit" if "limit" in str(exc) else (exc.code or "ai_unavailable")
             if failure in {"request_limit", "ai_provider_timeout"} or "timed out" in str(exc).lower() or "timeout" in str(exc).lower():
                 job["_context_recovery_reason"] = "request_limit" if failure == "request_limit" else "planner_timeout"
+            else:
+                from .ai_failures import recoverable_provider_failure
+                if recoverable_provider_failure(failure, exc.reason_code, exc.http_status):
+                    job["_context_recovery_reason"] = "planner_unavailable"
             with self._lock:
-                self._failure(job, failure, type(exc).__name__)
+                self._failure(job, failure, type(exc).__name__, http_status=exc.http_status, reason_code=exc.reason_code)
         except Exception as exc:
             failure = "job_failed"
             with self._lock:
@@ -748,7 +763,9 @@ class EnrichmentJobs:
             job = owned(request, request_id)
             if self._research_tool_fetcher is None or job["status"] != "running" or security_key not in job["_candidates"]:
                 raise HTTPException(422, "invalid_enrichment_candidate")
-            name = {"search": "search_security_sources", "read": "read_security_source", "follow": "follow_security_source"}[action]
+            name = {"discover": "discover_security_sources", "search": "search_security_sources", "read": "read_security_source", "follow": "follow_security_source"}[action]
+            if name not in self._web_catalog:
+                raise HTTPException(404, "not_found")
             try:
                 validate_arguments({"security_key": security_key, **arguments}, self._web_catalog[name]["parameters"])
             except (ValueError, TypeError):
@@ -765,7 +782,10 @@ class EnrichmentJobs:
                     self._progress(job, "researching", len(job.get("_research_completed", set())), job.get("_research_total", len(job["_candidates"])), current=candidate)
                     self._event(job, "source_started", action=action, security_key=security_key, symbol=candidate.get("symbol"), **operation)
                 try:
-                    result = self._research_read(job,candidate,action,arguments)
+                    # Only this authenticated, validated REST operation may
+                    # resolve prerequisites. Internal discovery is hints only.
+                    trusted_arguments = {**arguments, "_resolve_prerequisites": True} if action == "discover" else arguments
+                    result = self._research_read(job,candidate,action,trusted_arguments)
                 except Exception as exc:
                     with self._lock:
                         self._failure(job, "source_read_failed", type(exc).__name__)
@@ -813,6 +833,10 @@ class EnrichmentJobs:
                         job.setdefault("_research_completed", set()).add(security_key)
                     self._progress(job, "researching", len(job.get("_research_completed", set())), job.get("_research_total", len(job["_candidates"])))
                 return result
+
+        @router.get(self.prefix + "/web/discover")
+        def discover_source(request_id: str, security_key: str, request: Request):
+            return research_tool("discover", request_id, security_key, request, {})
 
         @router.get(self.prefix + "/web/search")
         def search_source(request_id: str, security_key: str, query: str, request: Request, provider: str = "auto"):
