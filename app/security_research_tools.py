@@ -224,9 +224,10 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
     headers = {"Accept": "application/json", "X-Respond-With": "markdown", "X-With-Links-Summary": "true",
                "X-Retain-Images": "none", "X-With-Generated-Alt": "false", "X-Timeout": "20",
                "X-No-Cache": "true", "DNT": "1"}
-    # SEC HTML filings and UBS IR pages are static documents. Browser execution
-    # can time out on very large filings or navigate UBS tracking scripts away
-    # from the document. Select one static read before spending the operation.
+    # These public reports are static documents. Browser execution can time
+    # out on filings or follow tracking scripts. Moody's public US action page
+    # also reports a redirect status under rendering despite static HTTP200.
+    # Select one static read before spending the operation.
     # Select the documented static engine before the single reader request;
     # this is not a retry or another uncounted fetch.
     sec_filing = parsed.hostname in {"www.sec.gov", "sec.gov"} and re.fullmatch(
@@ -236,7 +237,9 @@ def fetch_research_document(url: str, settings: dict[str, Any]) -> dict[str, Any
     static_engine = reader == "narrative" or reader == "auto" and (
         parsed.hostname in {"www.ubs.com", "ubs.com"} and "/investor-relations/" in parsed.path
             and not parsed.path.lower().endswith(".pdf")
-        or sec_filing)
+        or sec_filing
+        or parsed.hostname in {"www.moodys.com", "moodys.com"}
+            and parsed.path == "/web/en/us/about-us/usrating.html")
     if static_engine:
         headers["X-Engine"] = "direct"
     if sec_filing:

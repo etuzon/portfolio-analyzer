@@ -168,17 +168,28 @@ def extract_rating_records(source, candidate):
         dateline = re.search(r"(?m)^[ \t]*[A-Z][A-Za-z .-]{1,60},\s*(" + _DATE_PATTERN
             + r")\s*[-–—]{1,2}\s*(?:Moody['’]s(?:\s+Ratings)?|Fitch(?:\s+Ratings)?|S&P(?:\s+Global(?:\s+Ratings)?)?)\b", "".join(chars)[:6000])
         observed = _date(dateline[1]) if dateline else None
-    names = sorted({name for name in candidate.get("country_aliases", []) + [candidate["country_name"]]
-                    if len(name) > 2}, key=len, reverse=True)
+    names = {name for name in candidate.get("country_aliases", []) + [candidate["country_name"]] if len(name) > 2}
+    if candidate["country_code"] == "US":
+        # Recognition spelling variants do not change the persisted country
+        # descriptor/binding or hide existing saved opinions and overrides.
+        names.update({"Government of United States of America", "Government of the United States of America",
+                      "Government of the United States"})
+    names = sorted(names, key=len, reverse=True)
     subject = r"(?:" + "|".join(re.escape(name) for name in names) + r")"
+    # Only the named sovereign's own ISO abbreviation may interrupt its
+    # possessive label. This is not an alias for a bank or another country.
+    abbreviations = [candidate["country_code"], _CATALOG[candidate["country_code"]]["alpha3"]]
+    if candidate["country_code"] == "US":
+        abbreviations.append("U.S.")
+    parenthetical = r"(?:\((?:" + "|".join(re.escape(value) for value in abbreviations) + r")\)\s+)?"
     long = r"long[ -]term"
     currency = r"(?:(?:local|foreign)(?:[ -]currency|-(?=\s+and\b))?(?:\s+and\s+(?:local|foreign)(?:[ -]currency)?)?\s+)?"
-    label = long + r"\s+" + currency + r"(?:sovereign\s+(?:credit\s+)?|issuer\s+(?:default\s+|credit\s+)?)(?:rating|ratings|IDR)\b"
+    label = long + r"\s+" + currency + r"(?:sovereign\s+(?:credit\s+)?|issuer\s+(?:default\s+|credit\s+|and\s+senior\s+unsecured\s+)?)(?:rating|ratings|IDR)\b"
     patterns = [
         # Moody's: affirmed Israel's Baa1 long-term local and foreign-currency issuer ratings.
         re.compile(r"(?P<subject>" + subject + r")[’']s\s+(?P<grade>" + _GRADE_TOKEN + r")\s+(?P<label>" + label + r")", re.I),
         # Fitch: Israel's Long-Term Foreign-Currency Issuer Default Rating ... at A.
-        re.compile(r"(?P<subject>" + subject + r")[’']s\s+(?P<label>" + label + r")(?:\s*\([A-Z]+\))?\s+(?:at|to|of|is)\s*['\"‘’]?(?P<grade>" + _GRADE_TOKEN + r")(?![\w+-])", re.I),
+        re.compile(r"(?P<subject>" + subject + r")[’']s\s+" + parenthetical + r"(?P<label>" + label + r")(?:\s*\([A-Z]+\))?\s+(?:at|to|of|is)\s*['\"‘’]?(?P<grade>" + _GRADE_TOKEN + r")(?![\w+-])", re.I),
         # S&P: long-term ... sovereign credit ratings on Israel to A.
         re.compile(r"(?P<label>" + label + r")\s+(?:on|of)\s+(?P<subject>" + subject + r")\s+(?:at|to|of|is)\s*['\"‘’]?(?P<grade>" + _GRADE_TOKEN + r")(?![\w+-])", re.I),
         # S&P: affirmed its A ... long-term ... sovereign credit ratings on Israel.
@@ -204,11 +215,17 @@ def extract_rating_records(source, candidate):
             before_subject = prose[max(0, match.start("subject") - 100):match.start("subject")]
             if match.start("subject") == match.start() and re.search(r"\bof\s+$", before_subject, re.I):
                 continue
-            start = max(0, prose.rfind(". ", 0, match.start()) + 2, prose.rfind("\n", 0, match.start()) + 1)
+            sentence_end = prose.rfind(". ", 0, match.start())
+            start = max(sentence_end + 2 if sentence_end >= 0 else 0,
+                        prose.rfind("\n", 0, match.start()) + 1)
             ends = [pos for pos in (prose.find(". ", match.end()), prose.find("\n", match.end())) if pos >= 0]
             end = min(ends) + 1 if ends else min(len(prose), match.end() + 500)
             clause = prose[start:end]
-            if re.search(r"\b(?:could|may|might|would|previously|formerly|historical|expected to)\b", clause, re.I):
+            # An agency dateline such as May 16, 2025 is not a conditional
+            # "may" claim. Remove verified date tokens only for this check;
+            # keep the original contiguous passage for evidence and dates.
+            claim_language = re.sub(_DATE_PATTERN, lambda item: "" if _date(item[0]) else item[0], clause, flags=re.I)
+            if re.search(r"\b(?:could|may|might|would|previously|formerly|historical|expected to)\b", claim_language, re.I):
                 continue
             # Literal agency qualifiers and a national-scale declaration cannot
             # be stripped off and relabelled as an unqualified global grade.

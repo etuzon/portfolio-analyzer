@@ -27,6 +27,9 @@ def validate_arguments(arguments: Any, schema: dict[str, Any]) -> dict[str, Any]
         }.get(kind, False)
         if not valid or ("enum" in rule and value not in rule["enum"]):
             raise AssistantError("The read tool received an invalid argument.")
+        if kind == "string" and (len(value) < rule.get("minLength", 0)
+                                  or len(value) > rule.get("maxLength", 500)):
+            raise AssistantError(f"The {key} argument must contain between {rule.get('minLength', 0)} and {rule.get('maxLength', 500)} characters.")
         if kind in {"number", "integer"} and (
             ("minimum" in rule and value < rule["minimum"]) or ("maximum" in rule and value > rule["maximum"])
         ):

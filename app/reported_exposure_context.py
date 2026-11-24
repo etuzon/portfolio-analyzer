@@ -22,6 +22,7 @@ _CURRENCY_SCOPE = re.compile(r"\b(?:functional currency|reporting currency|" + _
     r"(?:currenc\w*|dollars?|euros?|USD|EUR|GBP|JPY|NOK)[^.!?]{0,120}(?:revenues?|sales|expenses?|assets?|liabilities|borrowings?|investments?|debt)|"
     r"hedg\w*[^.!?]{0,120}(?:currenc\w*|exchange)|(?:currenc\w*|exchange)[^.!?]{0,120}hedg\w*)\b", re.I)
 _FX_SIGNAL = re.compile(r"\b(?:foreign.currenc\w*|foreign exchange|currency risk|functional currency|reporting currency|cross.currency|currency swap|currency hedg\w*|hedg\w*[^.!?]{0,120}currenc\w*)\b", re.I)
+_CURRENCY_AMOUNT_ROW = re.compile(r"(?im)^[^\n\d]{0,80}\b(USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|NOK|SEK|DKK|CNY|HKD|SGD|ILS|NIS|RON|EUROS?)\b[^\n\d]{0,20}[(−-]?\d[\d,.]*")
 _NAMED_PLACE = re.compile(r"\b(?:" + "|".join(re.escape(name) for name in
     sorted({*US_STATE_NAMES, *(row['name'] for row in COUNTRIES)}, key=len, reverse=True)) + r")\b", re.I)
 
@@ -84,6 +85,15 @@ def context_section_hints(text, *, limit=8):
                     # explicitly a prospective investment policy.
                     direct = re.search(r"\b(?:functional|reporting|presentation)\s+currenc\w*|\b" + _DENOMINATION + r"\b", quote, re.I)
                     score += 12 if direct else 0
+                    currencies = { {"NIS": "ILS", "EURO": "EUR", "EUROS": "EUR"}.get(code.upper(), code.upper())
+                                  for code in _CURRENCY_AMOUNT_ROW.findall(quote)}
+                    monetary = re.search(r"\bmonetary\s+(?:assets?|liabilities)|\bbalance[ -]sheet\s+exposure", quote, re.I)
+                    units = re.search(r"\b(?:thousands?|millions?|billions?)\b", quote, re.I)
+                    if monetary and units and len(currencies) >= 2:
+                        # An observed currency balance table is more useful
+                        # than another accounting-policy paragraph. This is
+                        # a navigation hint only, never a verified allocation.
+                        score += 32
                     if not direct and re.search(r"\b(?:Brexit|macroeconomic|global economy|world trade)\b", quote, re.I):
                         score -= 8
                 else:

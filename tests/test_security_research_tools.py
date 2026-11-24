@@ -233,6 +233,9 @@ def test_rendered_reader_uses_documented_json_and_one_credential_free_request(mo
     ("https://www.sec.gov/Archives/edgar/data/1513363/000119312526449784/fdus-20260930.htm", "jina", False),
     ("https://www.sec.gov/Archives/edgar/data/1513363/000119312526449784/report.pdf", "auto", False),
     ("https://data.sec.gov/submissions/CIK0001513363.json", "auto", False),
+    ("https://www.moodys.com/web/en/us/about-us/usrating.html", "auto", True),
+    ("https://www.moodys.com/web/en/us/about-us/usrating.html", "jina", False),
+    ("https://ratings.moodys.com/ratings-news/458577", "auto", False),
     ("https://example.com/quote", "auto", False),
 ])
 def test_static_issuer_reader_selects_engine_before_one_request_without_extra_access(monkeypatch, url, reader, static):

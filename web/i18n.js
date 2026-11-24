@@ -3349,6 +3349,8 @@
     "Brokers": "גופים מנהלים",
     "Employee Stock Options": "אופציות לעובדים",
     "Securities": "ניירות ערך",
+    "For currency exposure, research prioritizes available dated tables of net monetary balances over general accounting descriptions. Reported exposure context preserves the amounts, units, information date and limited scope. Those balances do not establish a complete equity FX allocation.": "בחיפוש חשיפה למטבע ניתנת עדיפות לטבלאות מתוארכות זמינות של יתרות כספיות נטו על פני תיאורים חשבונאיים כלליים. הקשר חשיפה מדווח שומר את הסכומים, היחידות, תאריך המידע וההיקף המוגבל. יתרות אלה אינן קובעות הקצאת חשיפה מלאה למטבע עבור המניה.",
+    "Country research retains verified agency results even when other agencies remain unavailable. A rating without an explicit local- or foreign-currency basis is kept as Unknown and does not fill either basis. Each country check keeps its own request limits. A completed run can still have partial coverage; review each agency, source and evidence date.": "חיפוש דירוגי מדינה שומר תוצאות מאומתות של חברות דירוג גם כאשר נתונים מחברות אחרות אינם זמינים. דירוג שלא מציין במפורש בסיס של מטבע מקומי או זר נשמר כלא ידוע ואינו משלים אף אחד מהבסיסים. לכל בדיקת מדינה נשמרות מגבלות הבקשות שלה. גם לאחר סיום החיפוש הכיסוי עשוי להיות חלקי; בדקו כל חברת דירוג, מקור ותאריך אסמכתה.",
     "Security exposure": "חשיפת נייר ערך",
     "Edit exposure profile": "עריכת פרופיל חשיפה",
     "Company exposure": "חשיפת החברה",

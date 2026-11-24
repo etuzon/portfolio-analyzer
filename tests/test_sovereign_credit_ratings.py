@@ -8,7 +8,7 @@ import pytest
 
 from app.local_portfolio import LocalPortfolioStore
 from app.providers import SqliteCache
-from app.sovereign_ratings import (COUNTRIES, country_descriptor, extract_rating_records,
+from app.sovereign_ratings import (COUNTRIES, binding, country_descriptor, extract_rating_records,
     normalize_country, normalize_observation)
 from app.sovereign_rating_service import PREFIX, SovereignRatingService
 
@@ -18,6 +18,10 @@ MOODYS = ("New York, January 30, 2026 -- Moody's Ratings (Moody's) has today cha
     "Baa1 long-term local and foreign-currency issuer ratings. We have also affirmed the Baa1 local "
     "and foreign-currency senior unsecured ratings, while the foreign-currency senior unsecured "
     "shelf ratings have been affirmed at (P)Baa1.")
+
+US_MOODYS = ("New York, May 16, 2025 -- Moody's Ratings (Moody's) has downgraded the Government "
+    "of United States of America's (US) long-term issuer and senior unsecured ratings to Aa1 from Aaa "
+    "and changed the outlook to stable from negative.")
 
 
 def source(text=MOODYS, **changes):
@@ -80,6 +84,11 @@ def test_catalog_is_explicit_country_identity_without_currency_or_listing_infere
     assert country_descriptor("Puerto Rico")["sovereign_identity"] is False
 
 
+def test_source_recognition_preserves_existing_us_saved_rating_and_override_identity():
+    # Existing history/manual preferences are keyed by this pre-fix binding.
+    assert binding(country_descriptor("US")) == "04d9ab0947de3db236f001190a9e620836463820d2add0465285e72d548de206"
+
+
 def test_primary_moodys_source_declares_both_currency_bases_and_independent_action_dates():
     candidate = country_descriptor("IL")
     rows = extract_rating_records(source(), candidate)
@@ -90,6 +99,93 @@ def test_primary_moodys_source_declares_both_currency_bases_and_independent_acti
     verified = normalize_observation(rows[0], candidate, source=source())
     assert verified["fetched_at"] == "2026-11-13T12:00:00+00:00"
     assert verified["sources"][0]["source_kind"] == "agency_public"
+
+
+def test_actual_us_moodys_action_preserves_issuer_scope_unknown_currency_and_new_values():
+    candidate = country_descriptor("US")
+    src = source(US_MOODYS, source_id="source-us",
+        url="https://www.moodys.com/web/en/us/about-us/usrating.html",
+        title="The US Sovereign Rating Action", published_at=None)
+    record, = extract_rating_records(src, candidate)
+    assert record["agency"] == "moodys" and record["country_code"] == "US"
+    assert record["rating"] == "Aa1" and record["outlook"] == "stable"
+    assert record["scope"] == "sovereign" and record["rating_type"] == "sovereign_issuer"
+    assert record["scale"] == "global" and record["term"] == "long_term"
+    assert record["currency_basis"] == "unknown" and record["watch"] == "unknown"
+    assert record["observed_at"] == record["rating_date"] == record["outlook_date"] == "2025-05-16"
+    assert record["evidence_quote"] == src["text"]
+    verified = normalize_observation(record, candidate, source=src)
+    assert verified["verification_status"] == "source_verified"
+    assert verified["sources"][0]["url"] == src["url"]
+
+
+@pytest.mark.parametrize("before,after", [
+    ("Government of United States of America", "Bank of United States of America"),
+    ("(US)", "(Canada)"),
+    ("issuer and senior unsecured", "senior unsecured"),
+    ("long-term", "short-term"),
+    ("to Aa1", "to (P)Aa1"),
+    ("to Aa1", "to Aa1.us"),
+    ("has downgraded", "could downgrade"),
+    ("has downgraded", "previously downgraded"),
+])
+def test_coordinated_us_rating_action_keeps_identity_scope_and_qualifier_guards(before, after):
+    src = source(US_MOODYS.replace(before, after),
+        url="https://www.moodys.com/web/en/us/about-us/usrating.html", published_at=None)
+    assert extract_rating_records(src, country_descriptor("US")) == []
+
+
+def test_sovereign_rejected_source_arguments_explain_correction_within_same_budget(environment):
+    from app.security_research_tools import ResearchSession, WebRequestBudget
+    service, inventory, _, _ = environment
+    candidate = {**inventory[0], "_request_id": "correct-source-arguments"}
+    session = ResearchSession({}, WebRequestBudget(8), fetch=lambda url, _settings: {"url": url, "text": MOODYS},
+        resolver=lambda *_a, **_k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    service._sessions[candidate["_request_id"]] = session
+    source_id = session._add(candidate["security_key"], "https://ratings.moodys.com/ratings-news/458577", "Moody's Israel action")
+    rejected = service.research_tool(candidate, "read", {"source_id": source_id, "query": ""})
+    assert rejected["source_status"] == "invalid_request"
+    assert "1 to 200 characters" in rejected["recovery_hint"]
+    assert session.budget.used == 0
+    corrected = service.research_tool(candidate, "read", {"source_id": source_id, "query": "Baa1"})
+    assert corrected["source_status"] == "evidence_found" and session.budget.used == 1
+    assert len(corrected["evidence"][0]["context_records"]) == 2
+
+
+def test_sovereign_ai_discovery_forwards_controller_owned_search_with_same_budget(environment):
+    from app.security_research_tools import ResearchSession, WebRequestBudget
+    service, inventory, _, _ = environment
+    candidate = {**inventory[0], "_request_id": "native-sovereign-discovery"}
+    session = ResearchSession({}, WebRequestBudget(8),
+        resolver=lambda *_a, **_k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    service._sessions[candidate["_request_id"]] = session
+    seen = []
+    def native_search(query, *, timeout):
+        seen.append((query, timeout))
+        return {"search_executed": True, "sources": [{"url": "https://ratings.moodys.com/ratings-news/458577",
+            "title": "Israel sovereign action"}]}
+    result = service.research_tool(candidate, "search", {"query": "Israel sovereign ratings",
+        "provider": "ai", "_native_search": native_search})
+    assert result["source_status"] == "search_results" and result["search_provider"] == "ai"
+    assert result["evidence"] == [] and len(result["sources"]) == 1
+    assert result["web_requests"] == session.budget.used == 1
+    assert len(seen) == 1 and seen[0][0] == "Israel sovereign ratings" and seen[0][1] > 0
+
+
+def test_sovereign_provider_errors_never_copy_exception_secrets_into_guidance(environment):
+    from app.security_research_tools import ResearchSession, WebRequestBudget
+    service, inventory, _, _ = environment
+    candidate = {**inventory[0], "_request_id": "safe-source-error"}
+    def failing_fetch(*args):
+        raise OSError("private-provider-secret")
+    session = ResearchSession({}, WebRequestBudget(8), fetch=failing_fetch,
+        resolver=lambda *_a, **_k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    service._sessions[candidate["_request_id"]] = session
+    source_id = session._add(candidate["security_key"], "https://ratings.moodys.com/ratings-news/458577", "Moody's Israel action")
+    rejected = service.research_tool(candidate, "read", {"source_id": source_id})
+    assert "private-provider-secret" not in str(rejected)
+    assert rejected["source_status"] == "source_read_failed"
+    assert isinstance(rejected["recovery_hint"], str) and rejected["recovery_hint"]
 
 
 def test_native_moodys_city_dateline_is_action_date_but_body_history_dates_are_not():

@@ -365,7 +365,8 @@ class SovereignRatingService(CreditRatingService):
                 query = arguments["query"]
                 if not search_query_matches_identity(query, candidate):
                     query = candidate["country_name"] + " " + query
-                return {**session.search(candidate, query, provider=arguments.get("provider", "auto")),
+                return {**session.search(candidate, query, provider=arguments.get("provider", "auto"),
+                                         native_search=arguments.get("_native_search")),
                         "evidence": [], "source_status": "search_results", "web_requests": session.budget.used}
             section = {key: arguments[key] for key in ("query", "offset") if arguments.get(key) is not None}
             if action == "read":
@@ -387,7 +388,12 @@ class SovereignRatingService(CreditRatingService):
             source.update(source_authority=source_authority(full_source, candidate) or "unverified", context_records=records)
             return {"evidence": [source], "source_status": "evidence_found", "diagnostics": dict(session.diagnostics), "web_requests": session.budget.used}
         except (ResearchFailure, SearchFailure, ProviderFailure, ValueError, OSError, TimeoutError) as exc:
+            # Controlled validation errors contain only application-owned
+            # guidance. Provider/OS errors may contain sensitive URL details.
+            guidance = str(exc) if isinstance(exc, ResearchFailure) else (
+                "The public source operation failed. Choose another primary source within the remaining budget.")
             return {"evidence": [], "source_status": getattr(exc, "code", "source_read_failed"),
+                    "recovery_hint": guidance,
                     "diagnostics": dict(session.diagnostics), "web_requests": session.budget.used}
         finally:
             if session.budget.used > before:
