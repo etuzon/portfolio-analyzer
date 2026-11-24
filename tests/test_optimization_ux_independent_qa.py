@@ -115,11 +115,25 @@ def click(command, evaluate, selector):
 
 
 def edit(command, evaluate, selector, value):
+    evaluate("(()=>{let e=document.querySelector(" + json.dumps(selector) + ");for(let p=e?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;})()")
+    evaluate("document.querySelector(" + json.dumps(selector) + ").scrollIntoView({block:'center',behavior:'instant'})")
     evaluate("document.querySelector(" + json.dumps(selector) + ").focus()")
     press(command, "a", "KeyA", 65, modifiers=2)
     press(command, "Backspace", "Backspace", 8)
     if value:
         command("Input.insertText", {"text": value})
+
+
+def choose_goal(command, evaluate):
+    if evaluate("optimizationView.step") != "goal":
+        click(command, evaluate, "#optimizationStep-goal")
+    assert evaluate("optimizationView.step") == "goal"
+
+
+def choose_assets(command, evaluate):
+    if evaluate("optimizationView.step") != "assets":
+        click(command, evaluate, "#optimizationStep-assets")
+    assert evaluate("optimizationView.step") == "assets"
 
 
 def start(tmp_path, chromium, language="en", width=1187, height=1000):
@@ -140,10 +154,12 @@ def test_count_boundaries_cap_and_live_recovery(tmp_path, chromium, language):
     command, evaluate = start(tmp_path, chromium, language)
     for count in [0, 1]:
         evaluate(f"qa.seed({count})")
-        assert evaluate("$('optimizationRun').disabled") is True
+        assert evaluate("$('optimizationContinue').disabled") is True
         assert evaluate("$('optimizationContent').innerText.length") > 100
     evaluate("qa.seed(2)")
-    assert evaluate("(()=>{const ids=['optimizationAccount','optimizationAssets','optimizationMaxWeight','optimizationRun'];return ids.slice(1).every((id,i)=>!!($(ids[i]).compareDocumentPosition($(id))&Node.DOCUMENT_POSITION_FOLLOWING));})()") is True
+    assert evaluate("optimizationView.step") == "assets"
+    assert evaluate("$('optimizationContinue').disabled") is False
+    choose_goal(command, evaluate)
     assert evaluate("$('optimizationRun').disabled") is False
     edit(command, evaluate, "#optimizationMaxWeight", "49")
     assert evaluate("$('optimizationRun').disabled") is True
@@ -151,6 +167,7 @@ def test_count_boundaries_cap_and_live_recovery(tmp_path, chromium, language):
     edit(command, evaluate, "#optimizationMaxWeight", "50")
     assert evaluate("$('optimizationRun').disabled") is False
     evaluate("qa.seed(3)")
+    choose_goal(command, evaluate)
     edit(command, evaluate, "#optimizationMaxWeight", "33.33")
     assert evaluate("$('optimizationRun').disabled") is True
     assert "33.34" in evaluate("$('optimizationContent').innerText")
@@ -159,9 +176,11 @@ def test_count_boundaries_cap_and_live_recovery(tmp_path, chromium, language):
     evaluate("qa.seed(31)")
     click(command, evaluate, '[data-optimization-asset="qa-30"]')
     assert evaluate("optimizationView.selected.length") == 31
-    assert evaluate("$('optimizationRun').disabled") is True
+    assert evaluate("$('optimizationContinue').disabled") is True
     assert evaluate("document.activeElement.dataset.optimizationAsset") == "qa-30"
     click(command, evaluate, '[data-optimization-asset="qa-30"]')
+    assert evaluate("$('optimizationContinue').disabled") is False
+    choose_goal(command, evaluate)
     assert evaluate("$('optimizationRun').disabled") is False
     assert evaluate("qa.calls.filter(c=>c.method==='POST').length") == 0
     assert evaluate("qa.errors") == []
@@ -170,21 +189,24 @@ def test_count_boundaries_cap_and_live_recovery(tmp_path, chromium, language):
 @pytest.mark.parametrize("language", ["en", "he"])
 def test_numeric_overrides_keyboard_and_preserved_api_units(tmp_path, chromium, language):
     command, evaluate = start(tmp_path, chromium, language)
+    choose_goal(command, evaluate)
     edit(command, evaluate, "#optimizationRiskFree", "")
     assert evaluate("$('optimizationRun').disabled") is True
     edit(command, evaluate, "#optimizationRiskFree", "2.5")
     edit(command, evaluate, '[data-optimization-return="qa-0"]', "0")
     assert evaluate("$('optimizationRun').disabled") is False
     assert evaluate("document.activeElement.dataset.optimizationReturn") == "qa-0"
+    choose_assets(command, evaluate)
     evaluate("document.querySelector('[data-optimization-asset=\"qa-1\"]').focus()")
     press(command, " ", "Space", 32)
     assert evaluate("optimizationView.selected") == ["qa-0"]
     assert evaluate("document.activeElement.dataset.optimizationAsset") == "qa-1"
     press(command, " ", "Space", 32)
     assert evaluate("optimizationView.selected") == ["qa-0", "qa-1"]
+    choose_goal(command, evaluate)
     evaluate("$('optimizationMaxWeight').focus()")
     press(command, "Tab", "Tab", 9)
-    assert evaluate("document.activeElement.id") == "optimizationRiskFree"
+    assert evaluate("$('optimizationGoalView').contains(document.activeElement)&&document.activeElement!==$('optimizationMaxWeight')") is True
     evaluate("$('optimizationRun').focus()")
     press(command, "Enter", "Enter", 13)
     browser_wait(evaluate, "optimizationView.calculating", False)
@@ -194,8 +216,9 @@ def test_numeric_overrides_keyboard_and_preserved_api_units(tmp_path, chromium, 
     assert call["body"]["max_weight_percent"] == 100
     assert call["body"]["expected_returns"] == {"qa-0": 0}
     assert call["body"]["asset_ids"] == ["qa-0", "qa-1"]
-    assert evaluate("document.activeElement.id") == "optimizationRun"
+    assert evaluate("document.activeElement.id") == "optimizationResultTitle"
     assert evaluate("optimizationView.result.status") == "ok"
+    click(command, evaluate, "#optimizationFrontier > summary")
     evaluate("document.querySelector('circle[data-optimization-point=\"1\"]').focus()")
     press(command, "Enter", "Enter", 13)
     assert evaluate("optimizationView.activePoint") == "1"
@@ -205,6 +228,7 @@ def test_numeric_overrides_keyboard_and_preserved_api_units(tmp_path, chromium, 
 @pytest.mark.parametrize("language", ["en", "he"])
 def test_objective_specific_validation_calculation_error_and_close(tmp_path, chromium, language):
     command, evaluate = start(tmp_path, chromium, language)
+    choose_goal(command, evaluate)
     evaluate("$('optimizationObjective').value='target_return';$('optimizationObjective').dispatchEvent(new Event('change',{bubbles:true}))")
     assert evaluate("$('optimizationRun').disabled") is True
     edit(command, evaluate, "#optimizationTarget", "12.5")
@@ -216,7 +240,7 @@ def test_objective_specific_validation_calculation_error_and_close(tmp_path, chr
     evaluate("qa.postMode='hold'")
     click(command, evaluate, "#optimizationRun")
     assert evaluate("optimizationView.calculating") is True
-    assert evaluate("$('optimizationRun').disabled&&$('optimizationAccount').disabled") is True
+    assert evaluate("$('optimizationRun').disabled&&$('optimizationStep-assets').disabled") is True
     evaluate("qa.pending.shift().reject(Error('Synthetic private diagnostic'))")
     browser_wait(evaluate, "optimizationView.calculating", False)
     assert evaluate("$('optimizationTarget').value") == "12.5"
@@ -239,7 +263,9 @@ def test_objective_specific_validation_calculation_error_and_close(tmp_path, chr
 @pytest.mark.parametrize("language", ["en", "he"])
 def test_reload_error_loading_drafts_and_late_response(tmp_path, chromium, language):
     command, evaluate = start(tmp_path, chromium, language)
+    choose_goal(command, evaluate)
     edit(command, evaluate, '[data-optimization-return="qa-0"]', "12.5")
+    choose_assets(command, evaluate)
     click(command, evaluate, '[data-optimization-asset="qa-1"]')
     evaluate("qa.getMode='error'")
     click(command, evaluate, "#optimizationReload")
@@ -253,11 +279,11 @@ def test_reload_error_loading_drafts_and_late_response(tmp_path, chromium, langu
     click(command, evaluate, "#optimizationReload")
     assert evaluate("optimizationView.loading") is True
     assert evaluate("$('optimizationReload').disabled") is True
-    assert evaluate("$('optimizationRun').disabled") is True
+    assert evaluate("$('optimizationContinue').disabled") is True
     evaluate("qa.pending.shift().resolve(structuredClone(qa.data))")
     browser_wait(evaluate, "optimizationView.loading", False)
     assert evaluate("optimizationView.selected") == ["qa-0"]
-    assert evaluate("document.querySelector('[data-optimization-return=\"qa-0\"]').value") == "12.5"
+    assert evaluate("optimizationView.overrides['qa-0']") == "12.5"
     evaluate("qa.getMode='ok';$('optimizationPeriod').value='1y';$('optimizationPeriod').dispatchEvent(new Event('change',{bubbles:true}))")
     browser_wait(evaluate, "optimizationView.loading", False)
     assert evaluate("optimizationView.selected") == ["qa-0", "qa-1"]
@@ -285,7 +311,7 @@ const titleRange=document.createRange();titleRange.selectNodeContents($('optimiz
 const title=titleRange.getBoundingClientRect(),home=$('optimizationModal').querySelector('.modal-home-link')?.getBoundingClientRect();
 const titleHomeOverlap=home?Math.max(0,Math.min(title.right,home.right)-Math.max(title.left,home.left))*Math.max(0,Math.min(title.bottom,home.bottom)-Math.max(title.top,home.top)):0;
 const titleHomeOverlapHeight=home?Math.max(0,Math.min(title.bottom,home.bottom)-Math.max(title.top,home.top)):0;
-const run=$('optimizationRun').getBoundingClientRect();
+const run=$('optimizationContinue').getBoundingClientRect();
 const visible=e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0;
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
 const fields=[...$('optimizationContent').querySelectorAll('input:not([type=checkbox]),select')].filter(visible).map(e=>{
@@ -337,13 +363,15 @@ return{viewport:innerWidth,height:innerHeight,document:document.documentElement.
     # The short original viewport and mobile must expose the action through
     # the dialog's scroll area, then return to a reachable close control.
     scroll_before = evaluate("document.scrollingElement.scrollTop")
-    evaluate("$('optimizationRun').scrollIntoView({block:'center',behavior:'instant'})")
+    evaluate("$('optimizationContinue').scrollIntoView({block:'center',behavior:'instant'})")
     evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-    action = evaluate("(()=>{const e=$('optimizationRun'),r=e.getBoundingClientRect(),p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{top:r.top,bottom:r.bottom,hit:p===e||e.contains(p),scroll:document.scrollingElement.scrollTop};})()")
+    action = evaluate("(()=>{const e=$('optimizationContinue'),r=e.getBoundingClientRect(),p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return{top:r.top,bottom:r.bottom,hit:p===e||e.contains(p),scroll:document.scrollingElement.scrollTop};})()")
     assert 0 <= action["top"] < action["bottom"] <= height, action
     assert action["hit"] is True, action
     assert action["scroll"] == scroll_before, action
     # Focused values must remain visible above any compact sticky action area.
+    evaluate("qa.seed(2)")
+    choose_goal(command, evaluate)
     for selector, value in [("#optimizationMaxWeight", "100"), ("#optimizationRiskFree", "-10000"), ('[data-optimization-return="qa-0"]', "-10000")]:
         edit(command, evaluate, selector, value)
         evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")

@@ -21,7 +21,7 @@ const nodes={},listeners={},pending=[];let datasetInputs=[];
 const document={activeElement:null,addEventListener(type,fn){(listeners[type] ||= []).push(fn);},querySelectorAll(selector){return selector==='[data-optimization-return]'?datasetInputs.filter(node=>node.dataset.optimizationReturn):[];},querySelector(){return {remove(){}};}};
 const target={_html:'',get innerHTML(){return this._html},set innerHTML(html){
  this._html=html;datasetInputs=[];for(const id of Object.keys(nodes))if(!['optimizationContent','optimizationModal'].includes(id))delete nodes[id];
- for(const match of html.matchAll(/<(input|select|details|p|button|div)\b([^>]*)>/g)){
+ for(const match of html.matchAll(/<(input|select|details|p|button|div|h3|h4|section|form|nav)\b([^>]*)>/g)){
   const [,tag,attrs]=match,id=(attrs.match(/\bid="([^"]*)"/)||[])[1];
   const content=tag==='select'?html.slice(match.index+match[0].length).split('</select>')[0]:'';
   let value=decode((attrs.match(/\bvalue="([^"]*)"/)||[])[1]||'');
@@ -62,9 +62,9 @@ for(const language of ['en','he','en']){
  state.language=language;renderOptimization();const html=target.innerHTML;
  assert.ok(html.includes('14.00%'));assert.ok(html.includes('25.00%'));assert.ok(html.includes('75.00%'));assert.ok(html.includes('-35.00'));assert.ok(html.includes('+35.00'));
  assert.ok(html.includes('Name &lt;safe&gt;'));assert.ok(!html.includes('Name <safe>'));assert.ok(html.includes('06/01/2023'));assert.ok(html.includes('13/01/2023'));
- assert.ok(html.includes('data-optimization-point="0"'));assert.ok(html.includes('role="button"'));assert.ok(html.includes('scope="col"'));assert.ok(!html.includes('NaN'));assert.ok(!html.includes('undefined'));
- if(language==='he'){assert.ok(html.includes('תשואה שנתית מוערכת'));assert.ok(!html.includes('Portfolio weights'));assert.ok(!html.includes('Short position'));}
- else{assert.ok(html.includes('Current weight in this currency'));assert.ok(!/[א-ת]/.test(html));}
+ assert.ok(html.includes('class="optimization-result-scope"'));assert.ok(html.includes('class="optimization-intervals-table"'));assert.ok(html.includes('data-optimization-point="0"'));assert.ok(html.includes('role="button"'));assert.ok(html.includes('scope="col"'));assert.ok(!html.includes('NaN'));assert.ok(!html.includes('undefined'));
+ if(language==='he'){assert.ok(html.includes('אומדן תשואה שנתי'));assert.ok(!html.includes('Portfolio weights'));assert.ok(!html.includes('Short position'));}
+ else{assert.ok(html.includes('Current share %'));assert.ok(!/[א-ת]/.test(html));}
 }
 ''')
 
@@ -93,7 +93,7 @@ def test_calculation_success_failure_preserves_assumptions_and_focus():
     run_ui(r'''
 (async()=>{
 seed();nodes.optimizationRiskFree.value='2';document.activeElement=nodes.optimizationRun;
-const run=runOptimization();assert.equal(optimizationView.calculating,true);assert.equal(nodes.optimizationAccount.disabled,true);assert.equal(pending[0].options.method,'POST');pending[0].resolve(result);await run;assert.equal(optimizationView.calculating,false);assert.equal(document.activeElement.id,'optimizationRun');assert.equal(optimizationView.result.status,'ok');assert.equal(nodes.optimizationRiskFree.value,'2');
+const run=runOptimization();assert.equal(optimizationView.calculating,true);assert.equal(nodes.optimizationAccount.disabled,true);assert.equal(pending[0].options.method,'POST');pending[0].resolve(result);await run;assert.equal(optimizationView.calculating,false);assert.equal(document.activeElement.id,'optimizationResultTitle');assert.equal(optimizationView.step,'results');assert.equal(optimizationView.result.status,'ok');assert.equal(nodes.optimizationRiskFree.value,'2');
 const retry=runOptimization();pending[1].reject(new Error('SENSITIVE provider response'));await retry;assert.equal(optimizationView.result,null);assert.equal(nodes.optimizationRiskFree.value,'2');assert.ok(!target.innerHTML.includes('SENSITIVE'));
 })();
 ''')
@@ -135,15 +135,15 @@ seed();const run=runOptimization();assert.equal(pending.length,1);await loadOpti
 ''')
 
 
-def test_mobile_weights_have_localized_cell_labels_and_warnings_precede_metrics():
+def test_mobile_weights_have_localized_labels_and_basis_warning_precedes_allocations():
     run_ui(r'''
 seed();optimizationView.result=structuredClone(result);
 for(const language of ['en','he']){
  state.language=language;renderOptimization();const html=target.innerHTML;
- for(const label of ['Current weight %','Optimized weight %','Change in percentage points'])assert.ok(html.includes('data-label="'+optimizationText(label)+'"'));
- assert.ok(html.includes('class="optimization-weights" role="table"'));assert.ok(html.includes('scope="row" role="rowheader"'));
- assert.ok(html.indexOf(optimizationText(optimizationWarning('unadjusted_prices')))<html.indexOf('class="optimization-kpis"'));
- assert.equal(html.split(optimizationText(optimizationWarning('unadjusted_prices'))).length-1,1);
+ for(const label of ['Current weight %','Proposed share %','Change (percentage points)'])assert.ok(html.includes('data-label="'+optimizationText(label)+'"'));
+ assert.ok(html.includes('class="optimization-weights" role="table"'));assert.ok(html.includes('scope="row"'));
+ assert.ok(html.indexOf(optimizationText(optimizationWarning('unadjusted_prices')))<html.indexOf('class="optimization-weights"'));
+ assert.equal((html.match(/<p class="section-note optimization-result-warning">/g)||[]).length,1);
 }
 ''')
 
@@ -186,10 +186,10 @@ assert.equal(nodes.optimizationRun.disabled,true);assert.ok(nodes.optimizationRu
 def test_selection_focus_open_details_and_zero_override_survive_render_without_validation_mutation():
     run_ui(r'''
 seed();const original=JSON.stringify(optimizationView.overrides);optimizationReadiness();assert.equal(JSON.stringify(optimizationView.overrides),original);
-nodes.optimizationAdvanced.open=true;nodes.optimizationHistoryNotes.open=true;
+nodes.optimizationAdvanced.open=true;nodes.optimizationReturns.open=true;
 const checkbox=nodes['optimizationAsset-1'];document.activeElement=checkbox;checkbox.checked=false;
 for(const listener of listeners.change)listener({target:checkbox});
-assert.equal(document.activeElement.id,'optimizationAsset-1');assert.equal(nodes.optimizationAdvanced.open,true);assert.equal(nodes.optimizationHistoryNotes.open,true);
+assert.equal(document.activeElement.id,'optimizationAsset-1');assert.equal(nodes.optimizationAdvanced.open,true);assert.equal(nodes.optimizationReturns.open,true);
 document.activeElement.checked=true;for(const listener of listeners.change)listener({target:document.activeElement});
 assert.equal(document.activeElement.id,'optimizationAsset-1');assert.equal(nodes.optimizationRun.disabled,false);
 const input=nodes['optimizationReturn-0'];input.value='0';document.activeElement=input;
@@ -202,12 +202,12 @@ def test_workflow_copy_is_localized_and_distinguishes_saved_prices_currency_and_
     run_ui(r'''
 seed();for(const language of ['en','he']){
  state.language=language;renderOptimization();const html=target.innerHTML;
- for(const key of ['Scope and saved history','Assets and return assumptions','Allocation settings','Historical estimate'])assert.ok(html.includes(optimizationText(key)));
- assert.ok(html.indexOf('optimizationAssets')<html.indexOf('optimizationSettingsTitle'));
- assert.ok(html.includes(optimizationText('Reload reads saved prices only. Use dashboard Refresh or Prices to maintain history.')));
- assert.ok(html.includes(optimizationText('Leave blank for the historical estimate. Enter 5 for 5%, or 0 for a zero-return assumption.')));
- assert.ok(html.includes('26'));assert.ok(html.includes('data-label="'+optimizationText('Saved history')+'"'));
- if(language==='he')assert.ok(!html.includes('Scope and saved history'));else assert.ok(!/[א-ת]/.test(html));
+ for(const key of ['Choose assets','Choose goal','Review proposal','Optional return assumptions','Historical estimate'])assert.ok(html.includes(optimizationText(key)));
+ assert.ok(html.indexOf('optimizationAssetsView')<html.indexOf('optimizationGoalView'));assert.ok(html.includes('id="optimizationReturns" class="optimization-returns"'));assert.ok(!html.includes('id="optimizationReturns" class="optimization-returns" open'));
+ assert.ok(html.includes(optimizationText('Reads saved prices without downloading new history. Choosing a longer period does not create missing observations.')));
+ assert.ok(html.includes(optimizationText('Optional annual estimate: 5 means 5%; blank uses history, and 0 means 0%. This changes return assumptions, not saved price history.')));
+ assert.ok(html.includes('26'));assert.ok(html.includes(optimizationText('Price history')));assert.ok(html.includes('data-explanation='));
+ if(language==='he')assert.ok(!html.includes('Choose assets'));else assert.ok(!/[א-ת]/.test(html));
 }
 ''')
 
@@ -216,11 +216,60 @@ def test_optimizer_help_matches_the_guided_workflow_and_translates_all_affected_
     run_ui('const window={};\n' + (ROOT / 'web/i18n.js').read_text() + r'''
 const fs=require('node:fs'),html=fs.readFileSync('web/index.html','utf8');
 const help=html.split('<h3>Portfolio Optimization</h3>')[1].split('</article>')[0];
-for(const phrase of ['Scope and saved history','Assets and return assumptions','Allocation settings','33.34%','33.33% is insufficient',
- '0 is an explicit zero-return assumption','Saved price observations do not establish enough common weekly returns','Optimize is unavailable until 2 to 30 assets'])assert.ok(help.includes(phrase),phrase);
+for(const phrase of ['Choose assets → Choose goal → Review proposal','Calculate proposal','33.34%','33.33% is insufficient',
+ '0 is an explicit zero-return assumption','Saved price observations do not establish enough common weekly returns','Continue to goal requires 2 to 30 selected assets','not your realized portfolio return','optional and closed by default','press Escape','identity-qualified cached profile'])assert.ok(help.includes(phrase),phrase);
 for(const match of help.matchAll(/<p>([^<]+)<\/p>/g)){
  const english=match[1].replaceAll('&amp;','&'),hebrew=window.PortfolioI18n.translate(english,'he');
  assert.notEqual(hebrew,english);assert.ok(/[א-ת]/.test(hebrew));
 }
-assert.ok(html.includes('/optimization.css?v=4'));assert.ok(html.includes('/optimization-ui.js?v=2'));
+assert.ok(html.includes('/optimization.css?v=5'));assert.ok(html.includes('/optimization-ui.js?v=3'));
+''')
+
+
+def test_guided_navigation_invalidates_review_immediately_and_keeps_current_goal():
+    run_ui(r'''
+seed();assert.equal(optimizationView.step,'assets');assert.equal(nodes['optimizationStep-results'].disabled,true);
+optimizationGo('goal');assert.equal(optimizationView.step,'goal');assert.equal(document.activeElement.id,'optimizationGoalTitle');
+optimizationView.result=structuredClone(result);optimizationGo('results');assert.equal(document.activeElement.id,'optimizationResultTitle');assert.equal(nodes['optimizationStep-results'].disabled,false);
+optimizationGo('goal');nodes.optimizationMaxWeight.value='60';for(const listener of listeners.input)listener({target:nodes.optimizationMaxWeight});
+assert.equal(optimizationView.result,null);assert.equal(nodes['optimizationStep-results'].disabled,true);optimizationGo('results');assert.equal(optimizationView.step,'goal');
+nodes.optimizationObjective.value='max_sharpe';for(const listener of listeners.change)listener({target:nodes.optimizationObjective});assert.equal(nodes.optimizationAdvanced.open,true);
+''')
+
+
+def test_negative_tradeoff_zero_dust_and_missing_current_are_honest_in_both_languages():
+    run_ui(r'''
+seed();optimizationView.result=structuredClone(result);optimizationView.result.current={...result.current,expected_return_percent:6.75,volatility_percent:17.15,sharpe:.39};optimizationView.result.solution={...result.solution,expected_return_percent:-9.60,volatility_percent:11.35,sharpe:-.85};
+for(const language of ['en','he']){
+ state.language=language;renderOptimization();let html=target.innerHTML;
+ for(const value of ['-9.60%','6.75%','11.35%','17.15%','-16.35','-5.80','-0.85'])assert.ok(html.includes(value),value);
+ assert.ok(html.includes(optimizationText('Lower estimated volatility, lower return estimate.')));assert.ok(html.includes('optimization-negative-return'));assert.ok(html.indexOf('optimization-comparison')<html.indexOf('optimization-weights'));assert.ok(html.indexOf('optimization-weights')<html.indexOf('id="optimizationFrontier"'));assert.ok(!html.includes('id="optimizationFrontier" class="optimization-frontier-disclosure" open'));
+ optimizationView.result.solution.expected_return_percent=-2.22e-15;renderOptimization();html=target.innerHTML;assert.ok(!html.includes('-0.00%'));assert.ok(!html.includes('optimization-negative-return'));assert.ok(html.includes('0.00%'));
+ optimizationView.result.solution.expected_return_percent=-9.60;
+}
+optimizationView.result.current=null;renderOptimization();const weights=target.innerHTML.split('<table class="optimization-weights"')[1].split('</table>')[0];
+assert.ok(!weights.includes('60.00%'));assert.ok(!weights.includes('40.00%'));assert.ok(weights.includes(optimizationText('Unavailable')));assert.equal(optimizationWeights(null,0,assets[0]),null);
+''')
+
+
+def test_selected_override_provenance_verified_names_and_actual_point_help():
+    run_ui(r'''
+seed();optimizationView.result=structuredClone(result);optimizationView.overrides={unselected:'10'};renderOptimization();assert.ok(target.innerHTML.includes(optimizationText('Using saved-price return estimates')));assert.ok(!target.innerHTML.includes(optimizationText('Using your return assumptions')));
+nodes['optimizationReturn-0'].value='0';optimizationCapture();renderOptimization();assert.ok(target.innerHTML.includes(optimizationText('Using your return assumptions')));
+const provider={...assets[0],name:'Recorded company',stock_market:'YAHOO',resolved_stock_market:'NYSE'};assert.ok(optimizationAssetIdentity(provider).includes('Recorded company'));assert.ok(optimizationAssetIdentity(provider).includes('AAA · NYSE'));assert.ok(!optimizationAssetIdentity(provider).includes('YAHOO'));
+assert.ok(!optimizationAssetIdentity({...provider,resolved_stock_market:''}).includes('YAHOO'));
+const desc=optimizationPointDescription(result.frontier[1],'Proposed allocation',result);for(const value of ['14.40%','12.00%','1.03','100','06/01/2023'])assert.ok(desc.includes(value));
+for(const id of ['optimizationCurrentPoint','optimizationChosenPoint','optimizationFrontierPoint-0'])assert.ok(new RegExp('id="'+id+'"[^>]*data-explanation=').test(target.innerHTML));
+state.language='he';assert.ok(optimizationPointDescription(result.solution,'Proposed allocation',result).includes('\u2066'));
+''')
+
+
+def test_error_recovery_matches_source_or_goal_and_current_cap_comparison_is_conditional():
+    run_ui(r'''
+seed();for(const reason of ['insufficient_common_history','ineligible_assets','invalid_returns','constant_returns']){
+ optimizationView.result={status:'unavailable',reason};assert.ok(optimizationResultHtml(optimizationView.result).includes('data-optimization-step="assets"'));
+}
+optimizationView.result={status:'unavailable',reason:'optimization_infeasible_target'};assert.ok(optimizationResultHtml(optimizationView.result).includes('data-optimization-step="goal"'));
+optimizationView.result=structuredClone(result);nodes.optimizationMaxWeight.value='50';optimizationCapture();renderOptimization();assert.ok(target.innerHTML.includes('optimization-cap-comparison'));
+nodes.optimizationMaxWeight.value='60';optimizationCapture();renderOptimization();assert.ok(!target.innerHTML.includes('class="optimization-notice optimization-cap-comparison"'));
 ''')

@@ -101,7 +101,7 @@ def _history(store, market_hub, asset, start, today):
     manual = store.manual_security(symbol, market)
     # Cache identity is supported for US/USD and Israeli/ILS listings. Other
     # exchanges require currency-qualified local evidence, never a bare US alias.
-    resolved_market = market
+    resolved_market, profile = market, {}
     if market in PROVIDER_MARKETS:
         # Imported portfolios sometimes persist the DATA SOURCE as the market.
         # Saved exchange metadata establishes listing identity; never assume a
@@ -114,6 +114,13 @@ def _history(store, market_hub, asset, start, today):
     asset["resolved_stock_market"] = resolved_market
     cache_qualified = (resolved_market in US_MARKETS and asset["currency"] == "USD") or (resolved_market in IL_MARKETS and asset["currency"] == "ILS")
     asset["history_identity"] = "verified" if cache_qualified else "local_only"
+    # Reuse the identity-qualified profile already read for imported provider
+    # labels. Display enrichment must not fetch data or change the asset ID.
+    profile_name = profile.get("name")
+    display_name = asset.get("name")
+    if (cache_qualified and isinstance(display_name, str) and display_name.strip().upper() == symbol
+            and isinstance(profile_name, str) and profile_name.strip()):
+        asset["name"] = profile_name.strip()
     saved = []
     if cache_qualified and not (manual and not manual.get("secondary_symbol")):
         saved, _ = market_hub.cached_prices(symbol, start, today, stock_market=resolved_market,
