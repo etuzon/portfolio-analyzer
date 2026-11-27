@@ -41,6 +41,7 @@ class AssistantRestGateway:
     def __init__(self, app: Any, catalog: dict[str, Any], headers: dict[str, str], *, max_calls: int = 5):
         self.app, self.catalog = app, catalog
         self.max_calls, self.calls = min(max(int(max_calls), 1), 5), 0
+        self.on_attempt = None
         # Reuse the caller's authentication, never a privileged service identity.
         self.headers = {key: value for key, value in headers.items() if key.lower() in {"authorization", "cookie"}}
 
@@ -48,6 +49,8 @@ class AssistantRestGateway:
         if self.calls >= self.max_calls:
             raise AssistantError("The assistant reached its REST request limit.")
         self.calls += 1
+        if self.on_attempt:
+            self.on_attempt()
         entry = self.catalog.get(name)
         if not entry or entry.get("method", "GET") != "GET":
             raise AssistantError("The LLM requested an unavailable read tool.")

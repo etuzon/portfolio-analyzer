@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=20261127-analytics-help" />
+  <link rel="stylesheet" href="/styles.css?v=20261127-live-chat" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=3" />
@@ -900,9 +900,11 @@
               <label class="management-field"><span>Company Status *</span><select id="employeeWizardCompanyStatus"><option value="PRIVATE">Private Company</option><option value="PUBLIC">Public Company</option></select></label>
               <label class="management-field"><span>Company Location *</span><select id="employeeWizardLocation" autocomplete="country-name" aria-required="true"></select></label>
               <label class="management-field"><span>Currency *</span><select id="employeeWizardCurrency" aria-required="true"></select></label>
-              <label class="management-field"><span>Grant Date *</span><input id="employeeWizardGrantDate" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
-              <label class="management-field"><span>Expiration Date *</span><input id="employeeWizardExpiration" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
-              <label class="management-field"><span>Strike Price *</span><input id="employeeWizardStrikePrice" type="number" min="0.0001" step="0.0001" inputmode="decimal" aria-required="true" placeholder="Price per option" /></label>
+              <div class="employee-grant-dates">
+                <label class="management-field"><span>Grant Date *</span><input id="employeeWizardGrantDate" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
+                <label class="management-field"><span>Expiration Date *</span><input id="employeeWizardExpiration" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
+                <label class="management-field"><span>Strike Price *</span><input id="employeeWizardStrikePrice" type="number" min="0.0001" step="0.0001" inputmode="decimal" aria-required="true" placeholder="Price per option" /></label>
+              </div>
               <label class="management-field" data-employee-wizard-public hidden><span>Public Symbol *</span><input id="employeeWizardPublicSymbol" placeholder="Ticker" /></label>
               <label class="management-field" data-employee-wizard-public hidden><span>Stock Market *</span><input id="employeeWizardPublicMarket" list="marketOptions" placeholder="NASDAQ, NYSE, TASE…" /></label>
             </div>
@@ -1702,6 +1704,8 @@
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Portfolio chat</h3>
+                <p>While a question runs, its live status shows the current processing stage, elapsed time, AI steps and data checks. Stages can include preparing, thinking, reading saved data, writing, waiting to retry a busy provider, and saving. Counts include failed attempts and use the existing call limits; no estimated completion percentage is shown. A status-read failure does not resend your question. Progress is private to your user and temporary; restarting the app can remove it, while saved conversations remain available.</p>
+                <p>Ask for a table or chart when comparing available data. Answers support headings, lists, tables and formatted code or JSON. Supported charts are bars for categories and lines for dated values, with up to 40 points and one measure and currency per chart. Open Show chart values for the exact numbers and dates; missing values remain gaps. Charts use the values in the answer and retain their evidence limitations; they do not fetch live prices or establish investment returns from balance changes. If a chart cannot be displayed, its content remains readable for review or a request for a table.</p>
                 <p>Type a question in the header or Open chat to ask about available portfolio and market data. The assistant uses approved read tools and cannot edit your portfolio. Chats are saved separately for each user; select a saved chat to continue, or New chat to start again. Change the saved-chat limit in Settings.</p>
                 <p>Choose Ask AI beside a financial risk to discuss that risk in a separate saved conversation. The context shows its scope and assessment date. Review or replace the starter question, then Send; opening chat does not send a question. Ask what is unknown, which fields need evidence, or explain the information you can provide. This uses the configured assistant and approved saved app data; it does not enable live Internet research. A failed request keeps your question for Retry. Return to risk preserves your unsaved evidence-form entries.</p>
                 <p>Admin and Operator can choose Review suggested information to compare current and proposed field values. Select the fields to copy, then Apply to form. This only fills the evidence form: review the values, units, source and dates, use its explicit Save action, and Reload analysis. The usual validation and conflicting-revision checks still apply. Suggestions are drafts, and unsupported values stay unknown. Viewers can discuss risks but cannot apply or save evidence.</p>
@@ -3458,11 +3462,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261127-analytics-help"></script>
+  <script src="/i18n.js?v=20261127-live-chat"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=0.9.7"></script>
-  <script src="/assistant-format.js?v=1"></script>
+  <script src="/assistant-format.js?v=2"></script>
+  <script src="/assistant-progress.js?v=1"></script>
   <script src="/trade-planner.js?v=20261121-account-loans"></script>
   <script src="/trade-planner-ui.js?v=20261114-stress-loss-v4"></script>
   <script src="/trade-simulator.js?v=20261121-account-loans"></script>
@@ -3503,6 +3508,6 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=20261127-analytics-help"></script>
+  <script src="/app.js?v=20261127-live-chat"></script>
   </body>
 </html>

@@ -23,7 +23,7 @@ from threading import RLock, Thread
 import time
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from apscheduler.triggers.cron import CronTrigger
 from .scheduling import normalize_schedule, schedule_cron, schedule_from_cron, schedule_trigger
@@ -39,6 +39,7 @@ import yaml
 from . import __version__
 from .alerts import ALERT_JOB_ID, AlertStore, alert_rule_options, start_scheduler
 from .assistant_chats import AssistantChats, ChatError
+from .assistant_progress import AssistantProgress
 from .assistant_rest import AssistantRestGateway
 from .auth import API_ACCESS_MODES, AUTH_ROLES, PASSWORD_MIN_LENGTH, REMEMBER_SESSION_DAYS, SESSION_COOKIE_NAME, AuthStore
 from .portfolio_notifications import PortfolioNotifications
@@ -149,6 +150,7 @@ alert_store = AlertStore()
 local_store = LocalPortfolioStore()
 auth_store = AuthStore(local_store.path)
 assistant_chats = AssistantChats(lambda key, default: local_store.get_preference(key, default), lambda key, value: local_store.set_preference(key, value))
+assistant_progress = AssistantProgress()
 _diagnostics_lock = RLock()
 _diagnostics_instance = None
 
@@ -3185,6 +3187,14 @@ def assistant_read_tools():
     return {"items": PortfolioAssistant(assistant_settings(config.raw), ASSISTANT_READ_TOOLS).status()["tools"]}
 
 
+@app.get("/api/assistant/progress")
+async def assistant_question_progress(request: Request, request_id: str):
+    receipt = assistant_progress.get(request.state.auth_user["id"], request_id)
+    if receipt is None:
+        raise HTTPException(status_code=404, detail="assistant_progress_not_found")
+    return receipt
+
+
 @app.get("/api/assistant/workflows/world-event-impact")
 def event_impact_workflow():
     """Read the versioned research contract; no provider calls or local writes."""
@@ -3371,13 +3381,22 @@ async def assistant_question(payload: dict[str, Any], request: Request):
     prompt = payload.get("prompt")
     started = time.monotonic()
     begun = False
+    progress_started = False
+    progress_id = payload.get("request_id", request_id)
     def audit(event, **fields):
+        if progress_started:
+            assistant_progress.event(user_id, progress_id, event, **fields)
         _record_log("chat", event, request_id=request_id, user_id=user_id, **fields)
     def failure(status, code):
         return HTTPException(status_code=status, detail={"code": code, "message": _chat_notice(code, language, request_id), "request_id": request_id})
     assistant = PortfolioAssistant(assistant_settings(config.raw), ASSISTANT_READ_TOOLS)
     audit("request_received", chat_id=payload.get("chat_id"), language=language, prompt=prompt)
     try:
+        try:
+            if not isinstance(progress_id, str) or str(UUID(progress_id)) != progress_id:
+                raise ValueError()
+        except (ValueError, AttributeError):
+            raise failure(400, "assistant_invalid_request") from None
         if not assistant.status()["enabled"]:
             audit("request_failed", code="assistant_unavailable", error_type="AssistantNotConfigured")
             raise failure(503, "assistant_unavailable")
@@ -3397,8 +3416,12 @@ async def assistant_question(payload: dict[str, Any], request: Request):
                 raise failure(400, "assistant_invalid_request") from None
         chat = await run_in_threadpool(assistant_chats.begin, user_id, chat_id, risk_context)
         begun = True
+        if not assistant_progress.start(user_id, progress_id):
+            raise failure(409, "assistant_invalid_request")
+        progress_started = True
         audit("context_loaded", chat_id=chat["id"], context=chat["messages"][-assistant.settings["max_context_messages"]:] if assistant.settings["max_context_messages"] else [])
         gateway = _assistant_gateway(request)
+        gateway.on_attempt = lambda: assistant_progress.event(user_id, progress_id, "rest_request")
         risk_context = chat.get("risk_context")
         evidence = {}
         preflight_reads = []
@@ -3422,6 +3445,7 @@ async def assistant_question(payload: dict[str, Any], request: Request):
             result["answer"] = _chat_notice("assistant_unsupported", language, request_id)
             if risk_context:
                 result["risk_fields"] = []
+        audit("answer_saving")
         saved = await run_in_threadpool(assistant_chats.finish, user_id, chat["id"], prompt.strip(), result)
         audit("request_completed", chat_id=chat["id"], status=result.get("support_status", "answered"), answer=result["answer"], model_requests=result["model_requests"], tool_calls=result["tool_calls"], elapsed_ms=round((time.monotonic() - started) * 1000, 1))
         return {**result, **saved, "context_messages": min(len(saved["chat"]["messages"]), assistant.settings["max_context_messages"])}
@@ -3442,6 +3466,10 @@ async def assistant_question(payload: dict[str, Any], request: Request):
         audit("request_failed", code="assistant_failed", error_type=type(exc).__name__, exception=traceback.format_exc())
         raise failure(500, "assistant_failed") from exc
     finally:
+        if progress_started:
+            # Covers cancelled requests and HTTP errors as well. Terminal states
+            # are immutable, so a successful receipt remains completed.
+            assistant_progress.event(user_id, progress_id, "request_failed")
         if begun:
             assistant_chats.end(user_id)
 

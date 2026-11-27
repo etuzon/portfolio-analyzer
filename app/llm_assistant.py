@@ -34,6 +34,25 @@ ANSWER_SCHEMA = {
     "required": ["answer", "support_status"],
 }
 
+CHAT_PRESENTATION_POLICY = (
+    " Use readable Markdown headings, short paragraphs, lists and tables for comparisons; label units and currencies. "
+    "When a graph helps or is requested, you may include a fenced chart code block containing only JSON with exactly "
+    "these keys: type (bar or line), title (at most 120 characters), unit (amount, price, percent, count or shares), "
+    "currency (ISO code required for amount or price, otherwise null), "
+    "labels (at most 40 strings, each at most 80 characters), values (same length, finite numbers or null). "
+    "Use only values actually returned by approved app reads and retain their scope, observation dates, "
+    "reported/manual/unverified status, stale labels and limitations in nearby text. "
+    "One chart has one measure, unit and currency; do not mix currencies or invent conversions. Unknown values are null, never zero. "
+    "Counts must be nonnegative safe integers; shares may be fractional or negative, and percentages may be negative or exceed 100. "
+    "Percent values are percentage points (5 means 5%), not decimal fractions. Prefer a returned percent field; "
+    "if only a fractional rate is available, use a table with its original unit rather than relabelling it. "
+    "Price means a monetary price: preserve quoted currency units. Bond percent-of-par uses percent, not price. "
+    "For line charts labels must be unique chronological real ISO dates (yyyy-mm-dd); the renderer displays dd/mm/yyyy. Categorical data uses bars. "
+    "Never fabricate dates, points, forecasts, probabilities or risk measures for a chart. Balance changes are not investment returns. "
+    "Keep chart JSON below 16 KB. Unsupported charts must be explained in text or a table. "
+    "Do not output executable graphics, HTML, JavaScript, external assets or Mermaid."
+)
+
 
 def clean_answer(content: str) -> str:
     """Keep evidence attribution in diagnostics, not ordinary chat answers."""
@@ -143,6 +162,8 @@ class PortfolioAssistant:
         }]
         if self.system_policy:
             messages[0]["content"] = self.system_policy
+        if not self.settings.get("research_mode"):
+            messages[0]["content"] += CHAT_PRESENTATION_POLICY
         for item in ((history or [])[-self.settings["max_context_messages"]:] if self.settings["max_context_messages"] else []):
             if not isinstance(item, dict) or item.get("role") not in {"user", "assistant"}:
                 continue

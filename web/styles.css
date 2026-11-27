@@ -1809,21 +1809,13 @@ textarea.muted-control {
 
 .retirement-scenario-card {
   display: grid;
+  container: retirement-card / inline-size;
   min-width: 0;
-  gap: 12px;
-  padding: 12px;
+  gap: 8px;
+  padding: 10px;
   border: 1px solid #303743;
   border-radius: 8px;
   background: #171a20;
-}
-
-.retirement-scenario-kicker {
-  display: block;
-  margin-bottom: 3px;
-  color: #8492a7;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
 }
 
 .retirement-scenario-card h4 {
@@ -1832,29 +1824,20 @@ textarea.muted-control {
 }
 
 .retirement-scenario-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(95px, 1.15fr) 78px minmax(105px, 1.1fr) repeat(2, minmax(66px, .7fr));
+  gap: 6px;
   margin: 0;
 }
 
 .retirement-scenario-facts > div {
-  flex: 1 1 145px;
   min-width: 0;
-  padding: 8px;
+  padding: 6px;
   border-radius: 7px;
   background: #202329;
 }
 
-.retirement-scenario-facts > div:nth-child(2) {
-  flex: 0 0 105px;
-}
-
 .retirement-scenario-facts > div:nth-child(2) dd { white-space: nowrap; }
-
-.retirement-scenario-facts > div:nth-child(n + 4) {
-  flex: 1 1 130px;
-}
 
 .retirement-scenario-facts dt,
 .retirement-scenario-facts dd {
@@ -4789,6 +4772,22 @@ textarea.muted-control {
 .employee-option-wizard .employee-wizard-grid > :has(.date-field) { flex-basis: 160px; }
 .employee-option-wizard .employee-wizard-grid > :has(#employeeWizardVestingStyle) { flex-basis: 230px; }
 .employee-option-wizard .employee-wizard-grid > .field-wide { flex: 0 1 600px; }
+
+.employee-option-wizard .employee-grant-terms-grid { gap:8px; }
+.employee-option-wizard .employee-grant-terms-grid > .employee-grant-company { flex-basis:240px; }
+.employee-option-wizard .employee-grant-terms-grid > .employee-grant-id { flex-basis:150px; }
+.employee-option-wizard .employee-grant-terms-grid > :has(#employeeWizardCompanyStatus) { flex-basis:160px; }
+.employee-option-wizard .employee-grant-terms-grid > :has(#employeeWizardLocation) { flex-basis:175px; }
+.employee-option-wizard .employee-grant-terms-grid > .employee-grant-dates {
+  display:flex;
+  flex:1 0 100%;
+  flex-wrap:wrap;
+  align-items:end;
+  gap:8px;
+  min-width:0;
+}
+.employee-grant-dates > .management-field { flex:0 1 145px; min-width:130px; max-width:100%; }
+.employee-grant-dates .management-field > input { width:100%; min-width:0; box-sizing:border-box; }
 
 .employee-vesting-sentence {
   display: grid;
@@ -10710,24 +10709,6 @@ html[dir="rtl"] .settings-menu-button.active {
     grid-template-columns: 1fr;
   }
 
-  .retirement-scenario-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .retirement-scenario-facts > div,
-  .retirement-scenario-facts > div:nth-child(2),
-  .retirement-scenario-facts > div:nth-child(n + 4) {
-    grid-column: span 1;
-  }
-
-  .retirement-scenario-facts > div:first-child {
-    grid-column: 1 / -1;
-    flex-basis: 100%;
-  }
-
-  .retirement-scenario-facts > div:nth-child(2) { flex-basis: 96px; }
-  .retirement-scenario-facts > div:nth-child(3) { flex-basis: 110px; }
-  .retirement-scenario-facts > div:nth-child(n + 4) { flex-basis: 96px; }
   .retirement-action-hint { flex: 0 1 auto; }
 
   .retirement-list-header-actions {
@@ -12634,3 +12615,35 @@ html[dir="rtl"] #correlationModal .correlation-legend { border-image:linear-grad
   #correlationModal .correlation-controls { display:grid; grid-template-columns:minmax(0,1fr) 100px; }
   #correlationModal .correlation-actions { grid-column:1 / -1; }
 }
+
+/* Card-relative wrapping keeps compact scenario facts readable in narrow panels. */
+@container retirement-card (max-width: 460px) {
+  .retirement-scenario-facts { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .retirement-scenario-facts > div:nth-child(n) { grid-column:span 2; }
+  .retirement-scenario-facts > div:nth-child(n + 4) { grid-column:span 3; }
+}
+
+/* Live chat updates touch this small status card, preserving the reader's place. */
+.assistant-live-progress { display:flex; align-items:flex-start; gap:10px; margin:10px 0 14px; padding:12px; border:1px solid #485b88; border-radius:9px; background:#172238; color:#e4edff; }
+.assistant-live-progress > div { min-width:0; }
+.assistant-live-progress p { margin:0; overflow-wrap:anywhere; line-height:1.6; font-size:12px; }
+.assistant-live-progress #assistantLiveDetails { margin-top:3px; color:#a7b9d8; font-size:10px; }
+.assistant-live-dot { flex:0 0 9px; width:9px; height:9px; margin-top:5px; border-radius:50%; background:#9cbcff; box-shadow:0 0 0 4px #9cbcff20; animation:assistant-live-pulse 1.5s ease-in-out infinite; }
+@keyframes assistant-live-pulse { 50% { opacity:.4; } }
+@media(prefers-reduced-motion:reduce) { .assistant-live-dot { animation:none; } }
+.assistant-chart { min-width:0; margin:14px 0; padding:12px; border:1px solid #3d4a63; border-radius:8px; background:#111a29; }
+.assistant-chart figcaption { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:8px; }
+.assistant-chart figcaption > span { color:#aebdd5; font-size:11px; }
+.assistant-chart-plot { width:100%; overflow-x:auto; }
+.assistant-chart svg { display:block; width:100%; min-width:440px; height:auto; direction:ltr; overflow:visible; }
+.assistant-chart text { fill:#c1cde0; font-size:11px; direction:ltr; unicode-bidi:plaintext; }
+.assistant-chart-grid { stroke:#344158; stroke-width:1; }
+.assistant-chart-line { fill:none; stroke:#9fc4ff; stroke-width:3; }
+.assistant-chart-point,.assistant-chart-bar { fill:#9fc4ff; }
+.assistant-message-rich .assistant-chart-note,.assistant-chart-notice { color:#b6c4db; margin:8px 0; font-size:10px; }
+.assistant-chart-values summary { cursor:pointer; font-size:11px; font-weight:700; color:#dbe8ff; }
+.assistant-chart-values summary:focus-visible { outline:2px solid #a2afff; outline-offset:4px; }
+.assistant-chart-values .assistant-table-wrap { margin-bottom:0; }
+@media(max-width:700px) { .assistant-chart { padding:8px; } .assistant-chart svg { min-width:360px; } }
+
+.assistant-chart-plot:focus-visible { outline:2px solid #a2afff; outline-offset:2px; }

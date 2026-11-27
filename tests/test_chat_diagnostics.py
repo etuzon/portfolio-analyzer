@@ -136,7 +136,7 @@ def test_tool_and_model_roundtrips_share_request_uuid(diagnostic_chat_env):
     request_id = _id(response)
     events = [row for row in _logs(env) if row["request_id"] == request_id]
     names = [row["event"] for row in events if row["event"] != "context_loaded"]
-    assert names == ["request_received", "model_request", "model_response", "tool_request", "tool_response", "model_request", "model_response", "request_completed"]
+    assert names == ["request_received", "model_request", "model_response", "tool_request", "tool_response", "model_request", "model_response", "answer_saving", "request_completed"]
     http_events = [row for row in _logs(env, "http") if row["request_id"] == request_id]
     assert any(row["path"] == "/api/assistant/questions" for row in http_events)
     assert any(row["path"] == "/api/local/accounts" for row in http_events)

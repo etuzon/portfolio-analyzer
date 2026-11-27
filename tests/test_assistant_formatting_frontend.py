@@ -94,3 +94,44 @@ assert.equal(format.prettyJson(deep),deep);
 const oversized='Numbers remain '+ '1234567890'.repeat(25000);
 assert.ok(format.render(oversized).includes(oversized));
 """)
+
+
+def test_charts_use_bounded_values_units_missing_gaps_and_actual_dates():
+    _run(r'''
+const chart={type:'line',title:'Saved balance',unit:'amount',currency:'USD',labels:['2026-01-01','2026-01-02','2026-01-11'],values:[100,null,130]};
+const html=format.render('```chart\n'+JSON.stringify(chart)+'\n```');
+assert.ok(html.includes('<figure class="assistant-chart">'));
+assert.ok(html.includes('01/01/2026')&&html.includes('11/01/2026'));
+assert.ok(html.includes('Amount · USD')&&html.includes('<details'));
+assert.ok(html.includes('<bdi dir="ltr">100</bdi>')&&html.includes('Not available'));
+const path=html.match(/class="assistant-chart-line" d="([^"]+)"/)[1];
+assert.equal((path.match(/M/g)||[]).length,2);assert.ok(!path.includes('L'));
+chart.values=[100,105,130];const points=format.render('```chart\n'+JSON.stringify(chart)+'\n```').match(/class="assistant-chart-line" d="([^"]+)"/)[1];
+const xs=[...points.matchAll(/[ML]([\d.]+),/g)].map(match=>Number(match[1]));assert.ok(Math.abs((xs[1]-xs[0])/(xs[2]-xs[0])-.1)<1e-12);
+const bar=format.render('```chart\n'+JSON.stringify({...chart,type:'bar',unit:'percent',currency:null,labels:['Loss','Gain','Missing'],values:[-20,10,null]})+'\n```');
+assert.equal((bar.match(/class="assistant-chart-bar"/g)||[]).length,2);assert.ok(bar.includes('-20')&&bar.includes('10'));
+''')
+
+
+def test_chart_rejection_keeps_source_as_inert_readable_text():
+    _run(r'''
+const base={type:'bar',title:'Source amounts',unit:'amount',currency:'USD',labels:['One'],values:[123.45678901234567]};
+for(const patch of [{type:'pie'},{extra:'not allowed'},{values:['123']},{values:[true]},{values:[Infinity]},{values:[null]}, {currency:null},{currency:'ZZZ'},{unit:'count',currency:null,values:[-1]},{unit:'count',currency:null,values:[1.5]},{labels:Array(41).fill('One'),values:Array(41).fill(1)}, {type:'line',labels:['2026-02-30']},{type:'line',labels:['later']},{type:'line',labels:['2026-02-01','2026-01-01'],values:[1,2]}]){
+ const raw=JSON.stringify({...base,...patch});const html=format.render('```chart\n'+raw+'\n```');
+ assert.ok(!html.includes('<figure'),raw);assert.ok(html.includes('chart could not be displayed'),raw);assert.ok(html.includes('<pre'),raw);
+}
+const tokens='{"type":"bar","title":"<img src=x onerror=bad>","unit":"amount","currency":"USD","labels":["<script>bad</script>"],"values":[123.45678901234567]}';
+const html=format.render('```chart\n'+tokens+'\n```');assert.ok(html.includes('123.45678901234567'));assert.ok(!html.includes('<img')&&!html.includes('<script>'));
+assert.ok(html.includes('&lt;img')&&html.includes('&lt;script&gt;'));
+''')
+
+
+def test_chart_currency_uses_safe_localized_presentation_in_caption_table_and_name():
+    _run(r'''
+const data={type:'bar',title:'Saved amounts',unit:'amount',currency:'USD',labels:['One'],values:[10]};
+const html=format.render('```chart\n'+JSON.stringify(data)+'\n```',{units:{amount:'סכום'},currencyLabel:code=>'\u2067דולר אמריקאי $\u2069'});
+assert.ok(html.includes('סכום · \u2067דולר אמריקאי $\u2069'));assert.ok(!html.includes(' · USD'));
+assert.ok((html.match(/דולר אמריקאי/g)||[]).length>=3);
+const malicious=format.render('```chart\n'+JSON.stringify(data)+'\n```',{currencyLabel:()=>'<img src=x onerror=bad>'});
+assert.ok(!malicious.includes('<img'));assert.ok(malicious.includes('&lt;img'));
+''')

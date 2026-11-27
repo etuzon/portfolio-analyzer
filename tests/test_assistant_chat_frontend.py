@@ -33,6 +33,7 @@ const $ = id => nodes[id] ||= {
 };
 const t = text => window.PortfolioI18n.translate(text, state.language);
 const fmt = value => String(value);
+const currencyDisplayLabel = code => code;
 const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const formatDateTime = value => '30/10/2026, 12:00';
 const requestAnimationFrame = fn => fn();
@@ -46,7 +47,7 @@ let api;
 """
     function_names = (
         "assistantUi", "assistantText", "assistantChatLabel", "assistantUserName", "assistantReferenceId",
-        "assistantAnswerText", "assistantMessageText", "assistantMessageMetadata", "assistantMessageHtml", "assistantStatusText",
+        "assistantAnswerText", "assistantMessageText", "assistantMessageMetadata", "assistantMessageHtml", "assistantLiveStageText", "assistantLiveProgressHtml", "updateAssistantLiveProgress", "assistantStatusText",
         "renderAssistantChat", "saveAssistantDraft", "requestAssistantChatDeletion", "cancelAssistantChatDeletion", "deleteAssistantChat", "assistantFailure", "setAssistantFailure", "selectAssistantChat",
         "loadAssistantChats", "newAssistantChat", "askPortfolioAssistant", "openAssistantFromLauncher",
         "loadAssistantSettings", "saveAssistantSettings", "loggingSettingsUi", "renderLoggingSettings", "loadLoggingSettings", "saveLoggingSettings",

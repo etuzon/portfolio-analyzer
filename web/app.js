@@ -647,10 +647,11 @@ async function api(path, options = {}) {
 function assistantUi() {
   const owner = currentUser()?.id || "";
   if (!state.assistant || state.assistant.owner !== owner) {
+    state.assistant?.liveProgress?.stop?.();
     state.assistant = {
       owner, chats: [], chat: null, enabled: null, maxChats: 10,
       loading: false, selecting: false, creating: false, sending: false, pendingPrompt: "", status: "", requestId: "", retry: "",
-      deleteChatId: "", deleting: false,
+      deleteChatId: "", deleting: false, liveProgress: null,
       loadVersion: 0, selectVersion: 0, drafts: {}, settingsVersion: 0,
     };
     if ($("assistantPrompt")) $("assistantPrompt").value = "";
@@ -701,14 +702,43 @@ function assistantMessageHtml(message) {
   const text = assistantMessageText(message);
   if (message.role === "user" || message.support_status === "unsupported" || !window.PortfolioAssistantFormat) return esc(text);
   return window.PortfolioAssistantFormat.render(text, {
+    locale: state.language,
+    currencyLabel: code => currencyDisplayLabel(code),
+    chartFallback: t("The chart could not be displayed. Ask for a table instead."),
+    chartTableLabel: t("Show chart values"), chartTableHint: t("Exact values are available in the table below."),
+    chartSummary: t("Chart uses the values in the answer; missing values remain gaps."),
+    missingLabel: t("Not available"), dateLabel: t("Date"), categoryLabel: t("Category"),
+    units: {amount:t("Amount"),price:t("Price"),percent:t("Percent"),count:t("Count"),shares:t("Shares")},
     tableLabel: t("Answer table. Scroll horizontally to see all columns."),
     codeLabel: t("Code block. Scroll to read all code."), columnLabel: t("Column {count}"),
     tones: { positive: t("Positive"), negative: t("Negative"), warning: t("Warning"), info: t("Information"), muted: t("Note") },
   });
 }
 
+function assistantLiveStageText(ui) {
+  const progress = ui.liveProgress?.state;
+  if (progress?.unavailable) return t("Live status is temporarily unavailable. Waiting for the question response.");
+  return t({sending:"Sending your question…", queued:"Waiting to start…", preparing:"Preparing your question…", model:"Thinking about your question…", reading:"Reading saved portfolio data…", writing:"Writing your answer…", retrying:"The AI service is busy. Retrying…", saving:"Saving the answer…", completed:"Answer ready.", failed:"Request stopped."}[progress?.stage] || "Sending your question…");
+}
+
+function assistantLiveProgressHtml(ui) {
+  if (!ui.sending) return "";
+  const progress = ui.liveProgress?.state;
+  return `<article id="assistantLiveProgress" class="assistant-live-progress" aria-label="${esc(t("Current request status"))}"><span class="assistant-live-dot" aria-hidden="true"></span><div><p id="assistantLiveStage" role="status" aria-live="polite">${esc(assistantLiveStageText(ui))}</p><p id="assistantLiveDetails" aria-live="off">${esc(assistantText("Elapsed: {seconds}s",{seconds:fmt(progress?.elapsed_seconds || 0,0)}))}${progress ? ` · ${esc(assistantText("AI steps: {count} · Data checks: {reads}",{count:fmt(progress.model_requests,0),reads:fmt(progress.rest_requests,0)}))}` : ""}</p></div></article>`;
+}
+
+function updateAssistantLiveProgress(ui) {
+  if (assistantUi() !== ui || !ui.sending) return;
+  const stage = $("assistantLiveStage"), details = $("assistantLiveDetails");
+  if (stage && stage.textContent !== assistantLiveStageText(ui)) stage.textContent = assistantLiveStageText(ui);
+  const progress = ui.liveProgress?.state;
+  if (details && progress) details.textContent = assistantText("Elapsed: {seconds}s",{seconds:fmt(progress.elapsed_seconds,0)}) + " · " + assistantText("AI steps: {count} · Data checks: {reads}",{count:fmt(progress.model_requests,0),reads:fmt(progress.rest_requests,0)});
+  const status = $("assistantStatus");
+  if (status && status.textContent !== assistantLiveStageText(ui)) status.textContent = assistantLiveStageText(ui);
+}
+
 function assistantStatusText(ui) {
-  if (ui.sending) return t("Reading approved portfolio data…");
+  if (ui.sending) return assistantLiveStageText(ui);
   if (ui.loading) return t("Loading your chats…");
   if (ui.status) {
     const reference = assistantReferenceId(ui.requestId);
@@ -746,6 +776,7 @@ function renderAssistantChat() {
       ${assistantMessageMetadata(message)}
       ${typeof riskChatProposalHtml === "function" ? riskChatProposalHtml(message, index) : ""}
     </article>`).join("") : `<div class="assistant-empty"><p>${esc(t("Ask a question about your portfolio."))}</p><p>${esc(t("Answers use approved app data. If the data is missing, the assistant will say so."))}</p></div>`;
+  if (ui.sending) $("assistantMessages").innerHTML += assistantLiveProgressHtml(ui);
   $("assistantMessages").setAttribute("aria-busy", String(ui.sending || ui.loading));
   $("assistantStatus").textContent = assistantStatusText(ui);
   $("newAssistantChat").disabled = busy;
@@ -970,11 +1001,17 @@ async function askPortfolioAssistant() {
   ui.requestId = "";
   ui.deleteChatId = "";
   ui.retry = "";
+  ui.liveProgress?.stop?.();
+  ui.liveProgress = window.PortfolioAssistantProgress?.begin({
+    poll: requestId => api(`/api/assistant/progress?request_id=${encodeURIComponent(requestId)}`),
+    isCurrent: () => assistantUi() === ui && ui.sending,
+    onUpdate: () => updateAssistantLiveProgress(ui),
+  }) || null;
   renderAssistantChat();
   $("assistantMessages").scrollTop = $("assistantMessages").scrollHeight;
   try {
     const result = await api("/api/assistant/questions", {
-      method: "POST", body: JSON.stringify({ prompt, language: state.language, ...(ui.chat?.id ? { chat_id: ui.chat.id } : {}), ...(ui.pendingRiskContext ? { risk_context: ui.pendingRiskContext } : {}) }),
+      method: "POST", body: JSON.stringify({ prompt, language: state.language, ...(ui.liveProgress?.requestId ? {request_id:ui.liveProgress.requestId} : {}), ...(ui.chat?.id ? { chat_id: ui.chat.id } : {}), ...(ui.pendingRiskContext ? { risk_context: ui.pendingRiskContext } : {}) }),
     });
     if (assistantUi() !== ui) return;
     delete ui.drafts[ui.chat?.id || ui.riskDraftKey || "new"];
@@ -989,6 +1026,7 @@ async function askPortfolioAssistant() {
     setAssistantFailure(ui, error, "Could not send your question. Your draft is kept. Retry when ready.");
     ui.retry = "send";
   } finally {
+    ui.liveProgress?.stop?.();
     if (assistantUi() === ui) {
       ui.sending = false;
       ui.pendingPrompt = "";
@@ -12470,7 +12508,6 @@ function renderPensionScenarios() {
       <article class="retirement-scenario-card" aria-label="Scenario ${esc(scenario.name)}">
         <div class="retirement-scenario-card-head">
           <div>
-            <span class="retirement-scenario-kicker">Saved scenario</span>
             <h4>${esc(scenario.name)}</h4>
           </div>
         </div>
