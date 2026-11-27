@@ -7022,6 +7022,15 @@ tbody tr:hover {
   overflow: auto;
 }
 
+#brokersModal > .modal-card {
+  display: flex;
+  flex-direction: column;
+  height: min(820px, 90dvh);
+}
+#brokersModal .section-head,
+#brokersModal #brokerStatus { flex-shrink: 0; }
+#brokersList { flex: 1 1 auto; min-height: 0; max-height: none; }
+
 .broker-header-actions,
 .broker-row-actions,
 .broker-editor-actions { display:flex; align-items:center; gap:8px; }

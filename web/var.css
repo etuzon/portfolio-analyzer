@@ -53,3 +53,14 @@
  .var-assets td::before { content:attr(data-label); color:var(--ux-muted); font-size:12px; white-space:normal; }
  .var-assets td>bdi { text-align:end; }
 }
+
+.var-help { padding:0; min-width:18px; min-height:18px; vertical-align:middle; margin-inline-start:4px; }
+.var-help::after {
+ position:fixed;
+ inset-block-start:auto;
+ inset-block-end:20px;
+ inset-inline-start:max(20px, calc(50vw - 190px));
+ inset-inline-end:auto;
+ width:min(380px, calc(100vw - 40px));
+ box-sizing:border-box;
+}

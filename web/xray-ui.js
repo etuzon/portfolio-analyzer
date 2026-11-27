@@ -76,16 +76,23 @@ function renderXray() {
   const rows = data.overlaps.map(row => `<tr><th scope="row">${securityHtml(row)}</th><td>${directHtml(row)}</td><td>${pathsHtml(row)}</td></tr>`).join("");
   const cards = `<ul class="xray-mobile-overlaps">${data.overlaps.map(row => `<li><h4>${securityHtml(row)}</h4><dl><dt>${esc(t("Held directly"))}</dt><dd>${directHtml(row)}</dd><dt>${esc(t("Held through funds"))}</dt><dd>${pathsHtml(row)}</dd></dl></li>`).join("")}</ul>`;
   const statusLabels = {missing:"Holdings unavailable; overlap unknown.", undated:"Holdings date unknown", stale:"Report older than 45 days", available:"Dated report available"};
-  $("xrayResults").innerHTML = `${data.has_shorts ? `<p class="info-strip">${esc(t("Includes short positions. Shared holdings show membership, not net exposure or hedge effectiveness."))}</p>` : ""}
-    <h3>${esc(t("Shared securities"))} · ${data.overlaps.length}</h3>
-    ${rows ? `<div class="table-wrap xray-scroll" tabindex="0" role="region" aria-label="${esc(t("Shared securities"))}"><table class="xray-table"><thead><tr><th scope="col">${esc(t("Security"))}</th><th scope="col">${esc(t("Held directly"))}</th><th scope="col">${esc(t("Held through funds"))}</th></tr></thead><tbody>${rows}</tbody></table></div>${cards}` : `<p>${esc(t(data.fund_count ? "No overlaps found in the available reports. Review fund coverage before drawing conclusions." : "No ETF or mutual fund holdings in this account scope."))}</p>`}
-    ${data.fund_pairs.length ? `<h3>${esc(t("Fund overlap"))}</h3><ul class="xray-pairs">${data.fund_pairs.map(pair => `<li><bdi>${esc(xrayListing(pair.left))} / ${esc(xrayListing(pair.right))}</bdi> · <b>${fmt(pair.observed_overlap_percent, 4)}%</b> ${esc(t("observed overlap"))} · ${pair.shared_count} ${esc(t("shared securities"))}</li>`).join("")}</ul>` : ""}
-    <h3>${esc(t("Fund coverage"))}</h3><ul class="xray-coverage">${data.funds.map(fund => `<li><bdi><strong>${esc(xrayListing(fund))}</strong></bdi> · ${esc(t(statusLabels[fund.status]))}
-      <div>${fund.constituent_count} ${esc(t("reported constituents"))} · ${fmt(fund.covered_weight_percent, 4)}% ${esc(t("reported allocation"))}</div>
+  const coverageComplete = data.funds.length > 0 && data.funds.every(fund => fund.status === "available" && Number(fund.covered_weight_percent) >= 100 && !fund.nested_constituents);
+  const reportAction = fund => canWrite() ? `<div><button class="secondary compact-button" type="button" data-xray-add-report="${esc(xrayFundKey(fund))}"${view.busy || view.editorLoading || view.fileLoading ? " disabled" : ""}>${esc(t(fund.status === "missing" ? "Add holdings report" : "Review holdings report"))}</button></div>` : "";
+  const coverageCard = fund => `<li><bdi><strong>${esc(xrayListing(fund))}</strong></bdi>${fund.name ? `<div dir="auto">${esc(fund.name)}</div>` : ""}
+    ${fund.status === "missing" ? `<p><strong>${esc(t("Holdings report needed"))}</strong></p><p>${esc(t("No holdings report is saved for this fund. Its underlying holdings and overlap are unknown."))}</p><p class="section-note">${esc(t(canWrite() ? "Add a dated fund report with constituent weights to compare it with direct holdings and other funds." : "Ask an editor to add a dated fund report with constituent weights."))}</p>` : `<div>${esc(t(statusLabels[fund.status] || "Holdings date unknown"))}</div>
+      <div>${fund.constituent_count} ${esc(t("reported constituents"))} · ${fmt(fund.covered_weight_percent, 4)}% ${esc(t("of the fund covered by this report"))}</div>
+      ${Number(fund.covered_weight_percent) < 100 ? `<p class="section-note">${esc(t("The remaining fund allocation is unknown. The reported weights are not scaled to 100%."))}</p>` : ""}
       <div>${esc(t("Holdings as of"))}: ${fund.as_of ? esc(formatDate(fund.as_of)) : esc(t("Unknown"))} · ${esc(t("Retrieved on"))}: ${esc(xrayTimestamp(fund.retrieved_at))}</div>
-      <div>${esc(t(fund.source_kind === "issuer" ? "Official issuer report" : fund.source_kind ? "Locally entered report" : "No saved report"))} · ${xraySource(fund)}</div>
-      ${fund.nested_constituents ? `<div>${fund.nested_constituents} ${esc(t("nested funds not expanded"))}</div>` : ""}</li>`).join("")}</ul>
-    ${data.excluded.length ? `<p>${data.excluded.length} ${esc(t("unsupported holdings excluded"))}: ${data.excluded.map(row => `<bdi>${esc(xrayListing(row))}</bdi>`).join(", ")}</p>` : ""}`;
+      <div>${esc(t(fund.source_kind === "issuer" ? "Official issuer report" : "Locally entered report"))} · ${xraySource(fund)}</div>
+      ${fund.nested_constituents ? `<div>${fund.nested_constituents} ${esc(t("nested funds not expanded"))}</div>` : ""}`}
+    ${reportAction(fund)}</li>`;
+  $("xrayResults").innerHTML = `${data.has_shorts ? `<p class="info-strip">${esc(t("Includes short positions. Shared holdings show membership, not net exposure or hedge effectiveness."))}</p>` : ""}
+    ${data.fund_count && !coverageComplete ? `<div class="info-strip"><h3>${esc(t("Overlap cannot be determined yet"))}</h3><p>${esc(t("Some fund holdings are missing, partial, outdated or not expanded. Matches below cover only the saved reports."))}</p></div>` : ""}
+    ${data.overlaps.length ? `<h3>${esc(t("Matches found in saved reports"))} · ${data.overlaps.length}</h3>` : coverageComplete ? `<h3>${esc(t("No shared securities found in the saved reports"))}</h3>` : ""}
+    ${rows ? `<div class="table-wrap xray-scroll" tabindex="0" role="region" aria-label="${esc(t("Shared securities"))}"><table class="xray-table"><thead><tr><th scope="col">${esc(t("Security"))}</th><th scope="col">${esc(t("Held directly"))}</th><th scope="col">${esc(t("Held through funds"))}</th></tr></thead><tbody>${rows}</tbody></table></div>${cards}` : `<p>${esc(t(data.fund_count ? (coverageComplete ? "No overlaps found in the available reports. Review fund coverage before drawing conclusions." : "Review the fund reports below to see what is missing and how to complete the check.") : "No ETF or mutual fund holdings in this account scope."))}</p>`}
+    ${data.fund_pairs.length ? `<h3>${esc(t("Fund overlap"))}</h3><ul class="xray-pairs">${data.fund_pairs.map(pair => `<li><bdi>${esc(xrayListing(pair.left))} / ${esc(xrayListing(pair.right))}</bdi> · <b>${fmt(pair.observed_overlap_percent, 4)}%</b> ${esc(t("observed overlap"))} · ${pair.shared_count} ${esc(t("shared securities"))}</li>`).join("")}</ul>` : ""}
+    <h3>${esc(t("Fund holdings reports"))}</h3><ul class="xray-coverage">${data.funds.map(coverageCard).join("")}</ul>
+    ${data.excluded.length ? `<details><summary>${esc(t("Not included in this overlap check"))} · ${data.excluded.length}</summary><p>${esc(t("These holdings are outside this overlap check; they are not compared with fund holdings. They remain in your portfolio."))}</p><ul>${data.excluded.map(row => `<li><bdi>${esc(xrayListing(row))}</bdi> · ${esc(t(row.asset_class || "Unknown"))}</li>`).join("")}</ul></details>` : ""}`;
   const selected = $("xrayFund").value;
   $("xrayFund").innerHTML = data.funds.map(fund => `<option value="${esc(xrayFundKey(fund))}">${esc(xrayListing(fund))}</option>`).join("");
   $("xrayFund").value = funds.has(selected) ? selected : data.funds.length ? xrayFundKey(data.funds[0]) : "";
@@ -254,5 +261,11 @@ document.addEventListener("click", event => {
   if (event.target.closest("#chooseXrayReportFile")) $("xrayReportFile").click();
   if (event.target.closest("#xrayReload")) { if (!xrayView.loading && !xrayView.busy) { loadXray().then(() => { if (xrayView.editorLoading === false && !$("xrayReportCsv").value) selectXrayFund(true); }); } }
   if (event.target.closest("#fetchXrayIssuer")) writeXrayReport(true);
+  const reportButton = event.target.closest("[data-xray-add-report]");
+  if (reportButton && canWrite() && !xrayView.busy && !xrayView.editorLoading) {
+    $("xrayReportEditor").open = true;
+    $("xrayFund").value = reportButton.dataset.xrayAddReport;
+    selectXrayFund().then(() => { $("xrayReportEditor").scrollIntoView?.({behavior:"smooth",block:"nearest"}); $("xrayReportDate").focus?.({preventScroll:true}); });
+  }
 });
 document.addEventListener("submit", event => { if (event.target.id === "xrayReportForm") { event.preventDefault(); writeXrayReport(); } });

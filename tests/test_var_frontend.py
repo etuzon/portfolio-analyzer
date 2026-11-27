@@ -55,7 +55,7 @@ for(const language of ['en','he','en']){
 
 def test_incomplete_scope_never_displays_a_partial_var_or_zero_as_whole_risk():
     run_ui(r'''
-seed();varView.data={...data,status:'unavailable',scope_complete:false,reason:'coverage_incomplete',var_ils:12000,portfolio_value_ils:100,issues:[{code:'missing_fx_history',currency:'USD'}]};renderVar();assert.ok(!target.innerHTML.includes('var-kpis'));assert.ok(target.innerHTML.includes('Whole-scope VaR is unavailable'));assert.ok(!target.innerHTML.includes('₪ 12000'));
+seed();varView.data={...data,status:'unavailable',scope_complete:false,reason:'coverage_incomplete',var_ils:12000,portfolio_value_ils:100,issues:[{code:'missing_fx_history',currency:'USD'}]};renderVar();assert.ok(!target.innerHTML.includes('var-kpis'));assert.ok(target.innerHTML.includes('VaR is not ready yet'));assert.ok(!target.innerHTML.includes('₪ 12000'));
 varView.data={...data,status:'ok',scope_complete:false};renderVar();assert.ok(!target.innerHTML.includes('var-kpis'));
 varView.data={...data,status:'empty',scope_complete:true,var_ils:0};renderVar();assert.ok(!target.innerHTML.includes('var-kpis'));assert.ok(target.innerHTML.includes('No recorded holdings or cash'));
 varView.data={...data,status:'ok',scope_complete:true,var_ils:0,warnings:['no_observed_tail_loss']};renderVar();assert.ok(target.innerHTML.includes('₪ 0'));assert.ok(target.innerHTML.includes('does not establish zero future risk'));
@@ -167,4 +167,24 @@ def test_var_is_only_accessible_under_portfolio_analysis_and_not_requested_by_da
 (async()=>{assert.equal(pending.length,0);seed();assert.equal(pending.length,0);
 const load=loadVar();assert.equal(pending.length,1);pending[0].resolve(data);await load;
 assert.ok(target.innerHTML.includes('₪ 12000'));})();
+''')
+
+
+def test_blocked_scenario_count_is_not_evaluated_and_help_is_localized():
+    run_ui(r'''
+seed();
+for(const language of ['en','he']){
+ state.language=language;
+ varView.data={...data,status:'unavailable',scope_complete:false,reason:'coverage_incomplete',sample_count:0,issues:[{code:'stale_price',symbol:'121899CH9'}]};
+ renderVar();const html=target.innerHTML;
+ assert.ok(html.includes('class="ux-tooltip var-help"'));assert.ok(html.includes('data-tooltip='));
+ assert.ok(html.includes(language==='he'?'טרם נבדק':'Not evaluated'));
+ assert.ok(html.includes(language==='he'?'7 ימים קלנדריים':'7 calendar days'));
+ assert.ok(html.includes(language==='he'?'ספירת התרחישים':'Scenario counting starts'));
+ assert.ok(html.includes('aria-label='));
+ varView.data={...varView.data,reason:'insufficient_monthly_history',scope_complete:true};
+ renderVar();assert.ok(!target.innerHTML.includes(language==='he'?'טרם נבדק':'Not evaluated'));
+ varView.data={...varView.data,reason:'coverage_incomplete',scope_complete:false,sample_count:145};
+ renderVar();assert.ok(target.innerHTML.includes('<b>145</b>'));assert.ok(!target.innerHTML.includes(language==='he'?'טרם נבדק':'Not evaluated'));
+}
 ''')

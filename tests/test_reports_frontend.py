@@ -90,6 +90,7 @@ const trend={accounts:[{account:{label:'One',currency:'ILS'},points:[
   {date:'2026-10-11',value:110,profit_percent:10,native_available:true,native_currency:'ILS'}]}]};
 renderAccountTrend(trend);
 let chart=$('accountTrendChart').innerHTML;
+assert.match(chart, /class="report-trend-account" title="One"/);
 const coordinates=chart.match(/d="M ([\d.]+) ([\d.]+) L ([\d.]+) ([\d.]+) L ([\d.]+) ([\d.]+)"/);
 assert.ok(coordinates);assert.equal(Number(coordinates[1]),100);assert.equal(Number(coordinates[3]),178); // one day is 1/10 of the plot width
 assert.ok(Math.abs(Number(coordinates[2])-40.54545)<0.051); // SVG coordinates are rounded to one decimal.

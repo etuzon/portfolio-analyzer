@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from pathlib import Path
 from collections.abc import Callable
 from typing import Any
@@ -152,7 +153,10 @@ class PortfolioAssistant:
         calls: list[dict[str, Any]] = []
         rest_attempts = 0
         read_results: dict[str, Any] = {}
-        for index in range(self.settings["max_tool_loops"]):
+        model_requests = 0
+        overload_retries = 0
+        while model_requests < self.settings["max_tool_loops"]:
+            index = model_requests
             final_turn = index == self.settings["max_tool_loops"] - 1 or rest_attempts >= self.settings["max_rest_calls"]
             remaining=self.settings.get("_remaining_model_calls")
             if callable(remaining) and remaining()<=1:
@@ -168,7 +172,20 @@ class PortfolioAssistant:
                 messages.append({"role": "system", "content": final_policy})
             if audit:
                 audit("model_request", exchange=index + 1, tools_enabled=not final_turn, message_count=len(messages))
-            message = self._completion(messages, final_turn=final_turn)
+            model_requests += 1
+            try:
+                message = self._completion(messages, final_turn=final_turn)
+            except AssistantError as exc:
+                if (exc.code == "ai_provider_unavailable" and exc.reason_code == "provider_overloaded"
+                        and overload_retries < 3 and model_requests < self.settings["max_tool_loops"]
+                        and (not callable(remaining) or remaining() > 0)):
+                    overload_retries += 1
+                    if audit:
+                        audit("model_retry", retry=overload_retries, reason_code="provider_overloaded", delay_seconds=1)
+                    time.sleep(1)
+                    continue
+                raise
+            overload_retries = 0
             if audit:
                 audit("model_response", exchange=index + 1, response=message)
             messages.append(message)
@@ -180,7 +197,7 @@ class PortfolioAssistant:
                 answer = content if self.settings.get("research_mode") else clean_answer(content)
                 if not answer:
                     raise AssistantError("The LLM returned an empty answer.")
-                return {"answer": answer, "support_status": message.get("support_status", "answered"), "tool_calls": calls, "max_tool_loops": self.settings["max_tool_loops"], "model_requests": index + 1, "rest_requests": rest_attempts, **({"risk_fields": message.get("risk_fields", [])} if self.settings.get("risk_chat") else {})}
+                return {"answer": answer, "support_status": message.get("support_status", "answered"), "tool_calls": calls, "max_tool_loops": self.settings["max_tool_loops"], "model_requests": model_requests, "rest_requests": rest_attempts, **({"risk_fields": message.get("risk_fields", [])} if self.settings.get("risk_chat") else {})}
             if final_turn:
                 break
             if not isinstance(tool_calls, list) or len(tool_calls) != 1 or not isinstance(tool_calls[0], dict):

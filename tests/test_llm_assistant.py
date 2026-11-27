@@ -128,3 +128,72 @@ def test_fifth_exchange_answers_without_more_tools():
     assert len(reads) == 4
     assert requests[-1] == []
     assert result["answer"] == "The available evidence is complete."
+
+
+def test_overload_retries_three_times_with_one_second_wait_and_counts(monkeypatch):
+    import pytest
+    from app import llm_assistant
+
+    for failures in (1, 3, 4):
+        sleeps, attempts, events = [], [], []
+        monkeypatch.setattr(llm_assistant.time, 'sleep', sleeps.append)
+
+        def provider(**kwargs):
+            attempts.append(kwargs)
+            if len(attempts) <= failures:
+                raise AssistantError('Overloaded', code='ai_provider_unavailable', reason_code='provider_overloaded')
+            return {'choices': [{'message': {'role': 'assistant', 'content': 'Recovered'}}]}
+
+        assistant = PortfolioAssistant(_settings(), CATALOG, caller=provider)
+        if failures == 4:
+            with pytest.raises(AssistantError) as error:
+                assistant.ask('Check', 'en', lambda *_: {}, audit=lambda event, **_: events.append(event))
+            assert error.value.reason_code == 'provider_overloaded'
+        else:
+            result = assistant.ask('Check', 'en', lambda *_: {}, audit=lambda event, **_: events.append(event))
+            assert result['answer'] == 'Recovered'
+            assert result['model_requests'] == failures + 1
+        assert len(attempts) == min(failures + 1, 4)
+        assert sleeps == [1] * min(failures, 3)
+        assert events.count('model_request') == len(attempts)
+
+
+def test_overload_retries_respect_remaining_budget_and_final_turn(monkeypatch):
+    import pytest
+    from app import llm_assistant
+
+    for budget in (1, 2):
+        sleeps, attempts = [], []
+        monkeypatch.setattr(llm_assistant.time, 'sleep', sleeps.append)
+        settings = _settings(max_tool_loops=budget)
+        settings['_remaining_model_calls'] = lambda: budget - len(attempts)
+
+        def provider(**kwargs):
+            attempts.append(kwargs)
+            raise AssistantError('Overloaded', code='ai_provider_unavailable', reason_code='provider_overloaded')
+
+        with pytest.raises(AssistantError) as error:
+            PortfolioAssistant(settings, CATALOG, caller=provider).ask('Check', 'en', lambda *_: {})
+        assert error.value.reason_code == 'provider_overloaded'
+        assert len(attempts) == budget
+        assert sleeps == [1] * (budget - 1)
+        assert attempts[-1]['tools'] == []
+
+
+def test_other_provider_errors_are_not_retried(monkeypatch):
+    import pytest
+    from app import llm_assistant
+
+    sleeps = []
+    monkeypatch.setattr(llm_assistant.time, 'sleep', sleeps.append)
+    for reason in ('rate_limited', 'provider_unauthorized', 'model_unavailable', 'planner_timeout'):
+        attempts = []
+
+        def provider(**kwargs):
+            attempts.append(kwargs)
+            raise AssistantError('Failure', code='ai_provider_unavailable', reason_code=reason)
+
+        with pytest.raises(AssistantError):
+            PortfolioAssistant(_settings(), CATALOG, caller=provider).ask('Check', 'en', lambda *_: {})
+        assert len(attempts) == 1
+    assert sleeps == []

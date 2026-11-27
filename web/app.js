@@ -10758,7 +10758,7 @@ function renderAccountTrend(trend) {
     }).join("");
     const legend = accounts.map((entry) => {
       const point = entry.points.at(-1);
-      return `<div class="report-trend-account"><b><i style="--line-color:${entry.color}"></i>${esc(accountLabel(entry.account))}</b><span>${esc(display(point?.plotted))}${point ? ` · ${esc(formatDate(point.date))}` : ""}</span></div>`;
+      return `<div class="report-trend-account" title="${esc(accountLabel(entry.account))}"><b><i style="--line-color:${entry.color}"></i>${esc(accountLabel(entry.account))}</b><span>${esc(display(point?.plotted))}${point ? ` · ${esc(formatDate(point.date))}` : ""}</span></div>`;
     }).join("");
     return `${header}${gapNote}<div class="report-plot-scroll"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(`${metricLabel} · ${isAmount ? selection.currency : "%"}`)}"><title>${esc(t("Account history"))} · ${esc(period)}</title>${grid}${lines}<text x="${left}" y="256">${esc(formatDate(startDate))}</text>${startDate !== endDate ? `<text x="${width-right}" y="256" text-anchor="end">${esc(formatDate(endDate))}</text>` : ""}</svg></div><div class="report-trend-legend">${legend}</div>${note}`;
   };

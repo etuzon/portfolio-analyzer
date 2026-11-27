@@ -55,3 +55,18 @@
  .benchmark-plot { padding:8px; }
  .benchmark-plot svg { min-height:0; }
 }
+
+/* Keep short metadata compact without leaving the return basis on a new row. */
+.benchmark-index-editor { display:grid; grid-template-columns:minmax(190px,1.15fr) 100px minmax(190px,1fr) minmax(150px,.55fr); }
+.benchmark-index-editor .field { width:100%; min-width:0; }
+.benchmark-index-editor .field:has(textarea) { grid-column:1 / -1; }
+.benchmark-index-editor #benchmarkIndexCurrency { direction:ltr; text-align:start; }
+@media(max-width:900px) {
+ .benchmark-index-editor { grid-template-columns:minmax(0,1fr) 110px; }
+ .benchmark-index-editor .field:has(#benchmarkIndexSource) { grid-column:1; }
+ .benchmark-index-editor .field:has(#benchmarkIndexBasis) { grid-column:2; }
+}
+@media(max-width:480px) {
+ .benchmark-index-editor { grid-template-columns:minmax(0,1fr); }
+ .benchmark-index-editor .field:has(#benchmarkIndexSource),.benchmark-index-editor .field:has(#benchmarkIndexBasis) { grid-column:1; }
+}

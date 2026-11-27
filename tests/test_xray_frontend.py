@@ -20,7 +20,7 @@ const formatDateTime=formatDate;
 const parseDateInput=value=>value.split('/').reverse().join('-');
 const accountLabel=row=>row.account_id;
 const nodes={};const $=id=>nodes[id]||=( {value:'',innerHTML:'',textContent:'',hidden:false,disabled:false,setAttribute(name,value){this[name]=value;}} );
-const document={addEventListener(){}};
+const listeners={};const document={addEventListener(type,listener){(listeners[type] ||= []).push(listener);}};
 const pending=[];const api=(path,options)=>new Promise((resolve,reject)=>pending.push({path,options,resolve,reject}));
 const fund={symbol:'ONE',stock_market:'NYSE',status:'available',positions:[{account_id:'a',quantity:1}],covered_weight_percent:7.5,constituent_count:1,as_of:'2026-10-30',retrieved_at:'2026-11-03T12:00:00Z',source_name:'Example',source_kind:'local',source_url:'https://example.com/',nested_constituents:0};
 const data={account_id:'',accounts:[{id:'a',type:'Investment',account_id:'First'}],fund_count:1,funds:[fund],fund_pairs:[],excluded:[],has_shorts:false,overlaps:[{symbol:'AAPL',market:'US',name:'Apple',direct:[{account_id:'a',quantity:2}],funds:[{symbol:'ONE',stock_market:'NYSE',weight_percent:7.5,nested:false}]}]};
@@ -42,7 +42,12 @@ for(const lang of ['en','he','en']){
  assert.equal($('xrayReportEditor').hidden,true);assert.equal($('saveXrayReport').disabled,true);
 }
 xrayView.data={...data,overlaps:[],funds:[{...fund,status:'missing',as_of:null,retrieved_at:null}]};renderXray();
-assert.ok($('xrayResults').innerHTML.includes('overlap unknown'));
+assert.ok($('xrayResults').innerHTML.includes('Overlap cannot be determined yet'));
+assert.ok(!$('xrayResults').innerHTML.includes('Shared securities · 0'));
+assert.ok($('xrayResults').innerHTML.includes('Holdings report needed'));
+assert.ok(!$('xrayResults').innerHTML.includes('reported constituents'));
+assert.ok(!$('xrayResults').innerHTML.includes('Holdings as of'));
+assert.ok(!$('xrayResults').innerHTML.includes('0%'));
 ''')
 
 
@@ -166,4 +171,51 @@ assert.ok(html.includes('All investment accounts'));
 def test_removed_account_recovers_to_investment_scope():
     run_ui(r'''
 (async()=>{nodes.xrayAccount=$('xrayAccount');nodes.xrayAccount.value='removed';const old=loadXray();pending[0].reject(new Error('xray_unknown_account'));await new Promise(resolve=>setImmediate(resolve));assert.equal(nodes.xrayAccount.value,'');assert.equal(xrayView.data,null);pending[1].resolve(data);await old;assert.equal(xrayView.data.fund_count,1);})();
+''')
+
+
+def test_missing_report_action_opens_correct_existing_editor_without_saving():
+    run_ui(r'''
+(async()=>{
+ editable=true;xrayView.data={...data,overlaps:[],funds:[{...fund,status:'missing',constituent_count:0,covered_weight_percent:0,as_of:null,retrieved_at:null}]};
+ renderXray();pending[0].resolve({snapshot:null});await new Promise(r=>setImmediate(r));
+ const html=$('xrayResults').innerHTML;
+ assert.ok(html.includes('Overlap cannot be determined yet'));assert.ok(html.includes('Add holdings report'));
+ assert.ok(!html.includes('0%'));assert.ok(!html.includes('Shared securities'));
+ const button={dataset:{xrayAddReport:xrayFundKey(fund)}};
+ const target={closest:selector=>selector==='[data-xray-add-report]'?button:null};
+ for(const listener of listeners.click)listener({target});
+ assert.equal($('xrayReportEditor').open,true);assert.equal($('xrayFund').value,xrayFundKey(fund));
+ assert.equal(pending.length,1); // Reopen the already loaded draft; do not fetch or save it again.
+ await new Promise(r=>setImmediate(r));
+ assert.equal(xrayView.target,xrayFundKey(fund));assert.equal($('xrayReportCsv').value,'');
+})();
+''')
+
+
+def test_partial_reports_retain_matches_and_exclusions_do_not_mean_zero_overlap():
+    run_ui(r'''
+xrayView.data={...data,excluded:[{symbol:'TESTBOND',stock_market:'MANUAL',asset_class:'BOND'}]};renderXray();
+let html=$('xrayResults').innerHTML;
+assert.ok(html.includes('Overlap cannot be determined yet'));assert.ok(html.includes('Matches found in saved reports'));
+assert.ok(html.includes('Apple'));assert.ok(html.includes('7.5%'));assert.ok(!html.includes('100% reported'));
+assert.ok(html.includes('Not included in this overlap check'));assert.ok(html.includes('They remain in your portfolio.'));
+assert.ok(html.includes('TESTBOND'));
+xrayView.data={...data,overlaps:[],funds:[{...fund,covered_weight_percent:100,nested_constituents:0}]};renderXray();
+html=$('xrayResults').innerHTML;assert.ok(!html.includes('Overlap cannot be determined yet'));
+assert.ok(html.includes('No shared securities found in the saved reports'));
+''')
+
+
+def test_missing_report_and_excluded_holdings_guidance_is_localized():
+    run_ui(r'''
+xrayView.data={...data,overlaps:[],funds:[{...fund,status:'missing',constituent_count:0,covered_weight_percent:0,as_of:null,retrieved_at:null}],excluded:[{symbol:'TESTBOND',stock_market:'MANUAL',asset_class:'BOND'}]};
+for(const language of ['he','en']){
+ state.language=language;renderXray();const html=$('xrayResults').innerHTML;
+ if(language==='he'){
+  assert.ok(html.includes('עדיין לא ניתן לקבוע את החפיפה'));assert.ok(html.includes('נדרש דוח החזקות'));
+  assert.ok(!html.includes('Ask an editor'));assert.ok(!html.includes('Not included in this overlap check'));
+ }else{assert.ok(html.includes('Holdings report needed'));assert.ok(!/[א-ת]/.test(html));}
+ assert.ok(!html.includes('0%'));assert.ok(!html.includes('Holdings as of'));
+}
 ''')

@@ -149,3 +149,27 @@ def test_removed_account_recovers_to_investment_aggregate_without_old_draft():
     run_ui(r'''
 (async()=>{seed('a');nodes.benchmarkSource.value='PRIVATE removed account draft';benchmarkCapture();const old=loadBenchmarkComparison();pending[0].reject(new Error('benchmark_unknown_account'));await new Promise(resolve=>setImmediate(resolve));assert.equal(benchmarkView.filters.account_id,'');assert.equal(benchmarkView.data,null);assert.ok(!target.innerHTML.includes('PRIVATE removed account draft'));assert.ok(!pending[1].path.includes('account_id=a'));pending[1].resolve({...data,accounts:data.accounts.filter(row=>row.id==='b'),dataset:{...data.dataset,source:'Investment aggregate evidence'}});await old;assert.equal(nodes.benchmarkSource.value,'Investment aggregate evidence');assert.ok(!benchmarkView.drafts.a);})();
 ''')
+
+
+def test_index_name_combobox_switches_identity_without_overwriting_other_draft():
+    run_ui(r'''
+(async()=>{
+seed();assert.ok(target.innerHTML.includes('list="benchmarkIndexNames"'));
+assert.ok(target.innerHTML.includes('<option value="TA-25">'));
+nodes.benchmarkIndexName.value='My custom saved label';nodes.benchmarkIndexSource.value='Unsaved sourced report';
+nodes.benchmarkLevels.value='date,level\n01/01/2025,123';benchmarkCapture();
+nodes.benchmarkIndexName.value='TA-25';nodes.benchmarkIndexName.id='benchmarkIndexName';nodes.benchmarkIndexName.matches=()=>false;
+for(const listener of listeners.change)listener({target:nodes.benchmarkIndexName});
+assert.equal(benchmarkView.filters.benchmark_id,'ta25');
+assert.equal(benchmarkView.indexDrafts.sp500.name,'My custom saved label');
+assert.equal(benchmarkView.indexDrafts.sp500.source,'Unsaved sourced report');
+assert.equal(benchmarkView.indexDrafts.sp500.levels,'date,level\n01/01/2025,123');
+assert.ok(pending[0].path.includes('benchmark_id=ta25'));
+pending[0].resolve({...data,index_dataset:{name:'TA-25',currency:'ILS',basis:'price',source:'Legacy report',levels:[]}});
+await new Promise(r=>setImmediate(r));assert.equal(nodes.benchmarkIndexName.value,'TA-25');
+assert.equal(nodes.benchmarkIndexSource.value,'Legacy report');
+benchmarkView.filters.benchmark_id='sp500';renderBenchmarkComparison();
+assert.equal(nodes.benchmarkIndexName.value,'My custom saved label');
+assert.equal(nodes.benchmarkIndexSource.value,'Unsaved sourced report');
+})();
+''')
