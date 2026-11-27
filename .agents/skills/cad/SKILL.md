@@ -64,6 +64,11 @@ or editing the shortcut is not a request to release anything.
    files and served assets against the commit using `scripts/verify-deployment.py`.
    Let these deterministic checks run in the script; do not repeatedly read full
    test/build logs or recreate the same checks with ad hoc AI-generated commands.
+   Quiet mode emits a script-generated status once per minute, with the latest
+   actual pytest percentage during tests and stage plus elapsed time otherwise.
+   Prepare the explicit file list, commit message and version once, then run the
+   script and wait. Forward its progress without interpreting verbose logs or
+   sending additional model requests to estimate completion.
    Wait for the running tool to finish with a small output budget; tool-status
    waits may still be needed by the client. Inspect the log only on failure or
    when a task-specific concern remains. Do not call Codex/another model to

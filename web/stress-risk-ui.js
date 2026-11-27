@@ -531,7 +531,7 @@ function stressRiskExplanationSections(risk) {
   } else {
     why.push(text(display.rawLossPct > 100
       ? "The badge is capped at 100, but the modeled loss is {percent}. Losses can exceed net equity."
-      : "The score is {score} because the largest tested loss is {percent}, rounded to a whole number.", {score, percent}));
+      : "The score is {score} because the largest tested loss is {percent}.", {score, percent}));
     if (risk?.intrinsic === true) {
       why.push(text("This is the instrument's standalone loss percentage. Holding fewer units does not change this score."));
     } else {

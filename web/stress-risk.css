@@ -65,7 +65,7 @@ html:has(#riskBadgeExplanation) { scrollbar-gutter: stable; }
 .stress-risk-gaps button { margin-block-start: 5px; white-space: normal; }
 .risk-retrieval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 10px; }
 .risk-retrieval-actions button { flex: 0 1 auto; width: auto; white-space: normal; }
-#riskRetrievalModal .risk-retrieval-card { width: min(840px, 100%); min-width: 0; }
+#riskRetrievalModal .risk-retrieval-card { --dialog-width: 1160px; min-width: 0; }
 #riskRetrievalModal .section-head h2 { margin: 0; }
 .risk-retrieval-fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; }
 .risk-retrieval-fields .field { min-width: 0; margin: 0; }
@@ -87,7 +87,7 @@ html:has(#riskBadgeExplanation) { scrollbar-gutter: stable; }
 #riskRetrievalProgress { width: 100%; height: 8px; }
 #riskRetrievalProgress[hidden] { display: none; }
 #riskRetrievalModal :is(button, input, select, summary):focus-visible { outline: 2px solid var(--ux-blue, #21a7ff); outline-offset: 3px; }
-#stressRiskInputsModal .stress-risk-inputs-card { width: min(780px, 100%); min-width: 0; }
+#stressRiskInputsModal .stress-risk-inputs-card { --dialog-width: 1080px; min-width: 0; }
 #stressRiskInputsModal .section-head h2 { margin: 0; }
 #stressRiskInputsModal #stressRiskInputsSecurity { overflow-wrap: anywhere; margin-block: 8px; }
 .stress-risk-researched-inputs { margin-block: 12px; padding: 12px; border: 1px solid var(--ux-stroke, #282a2f); border-radius: 6px; }

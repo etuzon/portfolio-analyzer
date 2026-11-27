@@ -536,7 +536,10 @@ def test_real_cash_form_keyboard_retry_stale_cancel_and_field_layout(tmp_path, c
         amount:rect('accountCashTarget'),currency:rect('accountCashCurrency'),date:rect('accountCashDate'),
         actionTop:Math.abs(a.top-b.top),actionGap:Math.min(Math.abs(a.right-b.left),Math.abs(b.right-a.left))};
     })()""")
-    assert layout["card"] <= 560, layout  # Includes the complete shared CSS cascade.
+    if width > 1000:
+        assert layout["card"] == 740, layout
+    else:
+        assert width - 40 <= layout["card"] < width, layout
     assert 80 <= layout["currency"]["width"] <= 100, layout
     assert 130 <= layout["date"]["width"] <= 150, layout
     assert 220 <= layout["amount"]["width"] <= 300, layout

@@ -267,7 +267,7 @@ html[dir="rtl"] .funds-overview-panel {
   z-index: 3000;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 12px;
   background: rgba(4, 6, 10, 0.72);
   backdrop-filter: blur(3px);
 }
@@ -280,7 +280,7 @@ html[dir="rtl"] .funds-overview-panel {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  width: min(360px, calc(100vw - 48px));
+  width: min(480px, 100%);
   min-height: 88px;
   padding: 18px;
   border: 1px solid #344050;
@@ -426,9 +426,14 @@ h2 {
 
 .modal-home-link {
   position: fixed;
+  width: 44px;
+  height: 44px;
   z-index: 1;
   background: var(--ux-bg);
 }
+
+body:has(.modal:not([hidden])) #dashboardHome { visibility: hidden; }
+.modal-home-link .brand-version { display: none; }
 
 .header-status h1[tabindex="-1"]:focus {
   outline: none;
@@ -637,9 +642,9 @@ html[dir="rtl"] .nav-menu:not([open]) summary::after {
 .modal-card.wide.assistant-card {
   display: flex;
   flex-direction: column;
-  width: min(1100px, 96vw);
+  --dialog-width: 1480px;
   height: min(800px, 90dvh);
-  max-height: 90dvh;
+  max-height: calc(100dvh - var(--dialog-top) - var(--dialog-bottom));
   gap: 12px;
   overflow: hidden;
 }
@@ -792,8 +797,7 @@ html[dir="rtl"] .assistant-table-wrap table { direction: rtl; }
 @media (max-width: 700px) {
   .assistant-launcher { flex-basis: 100%; max-width: none; margin-inline-start: 0; }
   .assistant-launcher input { min-height: 44px; }
-  #assistantModal { padding: 3dvh 10px; }
-  .modal-card.wide.assistant-card { width: 96vw; height: 94dvh; max-height: 94dvh; padding: 14px; gap: 8px; }
+  .modal-card.wide.assistant-card { height: 94dvh; padding: 14px; gap: 8px; }
   .assistant-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
   .assistant-history { border-inline-end: 0; border-bottom: 1px solid var(--ux-stroke); padding: 0 0 8px; max-height: 150px; }
   .assistant-history-head h3 { font-size: 12px; }
@@ -849,7 +853,7 @@ html[dir="rtl"] .assistant-table-wrap table { direction: rtl; }
 .ai-enrichment-action button { white-space: normal; text-align: start; }
 #enrichMissingData { white-space: nowrap; }
 #enrichMissingData.is-running::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 8px; border-radius: 50%; background: var(--ux-blue); }
-.modal-card.ai-enrichment-card { width: min(760px, 100%); display: grid; gap: 16px; }
+.modal-card.ai-enrichment-card { --dialog-width: 1040px; display: grid; gap: 16px; }
 .ai-enrichment-card .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0; }
 .ai-enrichment-card .modal-header h2 { margin: 0; }
 .ai-enrichment-card .modal-header button { flex: 0 0 auto; }
@@ -1667,7 +1671,7 @@ textarea.muted-control {
 .retirement-scenario-form > .management-field:has(#simRetireAge, #simFactor) { flex: 0 1 140px; min-width: 0; }
 
 .modal-card.retirement-scenario-modal {
-  width: min(680px, 100%);
+  --dialog-width: 920px;
   overflow-x: hidden;
 }
 
@@ -2068,7 +2072,7 @@ textarea.muted-control {
 }
 
 #fundEditModal > .modal-card {
-  width: min(760px, 100%);
+  --dialog-width: 1040px;
 }
 
 .fund-form > .field {
@@ -2126,10 +2130,6 @@ textarea.muted-control {
   width: auto;
   flex: 0 1 auto;
   white-space: normal;
-}
-
-.fund-history-card {
-  max-width: 1180px;
 }
 
 .fund-history-summary {
@@ -4181,7 +4181,7 @@ textarea.muted-control {
 .data-gaps-trigger { color:inherit; text-align:start; cursor:pointer; }
 .data-gaps-trigger:hover, .data-gaps-trigger:focus-visible { border-color:#72c4ff; }
 .data-gaps-trigger:focus-visible { outline:2px solid #72c4ff; outline-offset:2px; }
-#dataGapsModal > .data-gaps-card { width:min(700px,100%); display:grid; gap:12px; }
+#dataGapsModal > .data-gaps-card { --dialog-width: 960px; display:grid; gap:12px; }
 .data-gaps-content { display:grid; gap:12px; max-height:60vh; overflow:auto; min-width:0; padding:3px; }
 .data-gaps-content:focus-visible { outline:2px solid #72c4ff; outline-offset:1px; }
 .data-gaps-field-counts { white-space:pre-line; color:#c4d1e6; font-size:12px; line-height:1.6; }
@@ -4329,7 +4329,7 @@ textarea.muted-control {
 }
 
 .market-screener-card {
-  width: min(1460px, 100%);
+  --dialog-width: 1840px;
 }
 
 .market-screener-controls {
@@ -5305,7 +5305,7 @@ textarea.muted-control {
 
 /* Keep the security summary and chart settings compact within a wider dialog. */
 #securityDetailModal > .modal-card {
-  width: min(1800px, 100%);
+  --dialog-width: 2048px;
 }
 
 #securityDetailOverview {
@@ -5396,9 +5396,7 @@ textarea.muted-control {
     grid-auto-columns: auto;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   }
-}
 
-@media (max-width: 760px) {
   #securityDetailModal .management-section > .section-head {
     flex-direction: column;
     align-items: stretch;
@@ -5407,6 +5405,13 @@ textarea.muted-control {
   #securityDetailModal .security-chart-controls {
     flex: 0 0 auto;
     width: 100%;
+    flex-wrap: wrap;
+  }
+
+  #securityDetailModal .chart-multi-toggle,
+  #securityDetailModal .security-chart-toggle {
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 }
 
@@ -5733,7 +5738,7 @@ textarea.muted-control {
   grid-template-columns: repeat(4, minmax(150px, 1fr)) minmax(180px, auto);
 }
 
-#accountsModal:has(#accountNewPanel:not([hidden])) > .modal-card { width:min(900px,100%); }
+#accountsModal:has(#accountNewPanel:not([hidden])) > .modal-card { --dialog-width: 1200px; }
 .management-form.account-create-form { grid-template-columns:minmax(0,1fr); gap:14px; }
 .account-create-basics { display:flex; flex-wrap:wrap; align-items:end; gap:12px; }
 .account-create-basics > .field { flex:0 1 200px; max-width:100%; }
@@ -5762,7 +5767,7 @@ textarea.muted-control {
  .account-create-basics > .field:nth-child(4) { width:180px; max-width:100%; }
 }
 
-#accountEditModal > .modal-card { width:min(100%,960px); min-width:0; overflow-x:hidden; }
+#accountEditModal > .modal-card { --dialog-width: 1280px; min-width:0; overflow-x:hidden; }
 #accountEditModal .account-edit-form { grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start; gap:12px; }
 #accountEditModal .account-edit-form > .field { min-width:0; }
 #accountEditModal .account-edit-country { max-width:280px; }
@@ -5801,7 +5806,7 @@ textarea.muted-control {
 @media (max-width:600px), (pointer:coarse) {
   .account-current-cash .account-cash-edit { min-height:44px; }
 }
-#accountCashModal > .account-cash-card { width:min(100%,560px); }
+#accountCashModal > .account-cash-card { --dialog-width: 740px; }
 .account-cash-account { overflow-wrap:anywhere; color:#c6cede; }
 .account-cash-current { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:12px; background:#1b1b1d; border-radius:8px; }
 .account-cash-current strong { color:#f7f9ff; font-size:20px; overflow-wrap:anywhere; }
@@ -5821,7 +5826,7 @@ textarea.muted-control {
 .trade-simulator-assessment .table-scroll { max-width:100%; overflow-x:auto; }
 .trade-simulator-assessment table { width:100%; min-width:420px; }
 .trade-simulator-assessment th, .trade-simulator-assessment td { min-width:90px; vertical-align:top; }
-.account-cash-fields { display:grid; grid-template-columns:minmax(220px,1fr) 88px 140px; align-items:end; gap:10px; }
+.account-cash-fields { display:grid; grid-template-columns:minmax(220px,300px) 88px 140px; align-items:end; gap:10px; }
 .account-cash-fields > .field { min-width:0; }
 .account-cash-form input { width:100%; min-width:0; box-sizing:border-box; }
 .account-cash-form input[readonly] { color:#aeb8c8; }
@@ -6548,7 +6553,11 @@ tbody tr:hover {
   z-index: 20;
   display: grid;
   place-items: start center;
-  padding: 5vh 20px;
+  grid-template-columns: minmax(0, 1fr);
+  /* Leave the dashboard shortcut its own row above the dialog in both directions. */
+  --dialog-top: max(60px, 5dvh, calc(env(safe-area-inset-top) + 60px));
+  --dialog-bottom: max(12px, 3dvh, env(safe-area-inset-bottom));
+  padding: var(--dialog-top) max(12px, env(safe-area-inset-right)) var(--dialog-bottom) max(12px, env(safe-area-inset-left));
 }
 
 .modal[hidden] {
@@ -6563,23 +6572,24 @@ tbody tr:hover {
 
 .modal-card {
   position: relative;
-  width: min(860px, 100%);
-  max-height: 90vh;
+  width: min(100%, var(--dialog-width, 1120px));
+  min-width: 0;
+  max-height: calc(100dvh - var(--dialog-top) - var(--dialog-bottom));
   overflow: auto;
   padding: 16px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
 }
 
 .modal-card.wide {
-  width: min(1180px, 100%);
+  width: min(100%, var(--dialog-width, 1680px));
 }
 
 .industry-classification-card {
-  width: min(560px, 100%);
+  --dialog-width: 760px;
 }
 
 .exposure-profile-card {
-  width: min(720px, 100%);
+  --dialog-width: 980px;
 }
 
 .exposure-profile-card > p {
@@ -6815,7 +6825,7 @@ tbody tr:hover {
 }
 
 .position-closed-card {
-  width: min(430px, 100%);
+  --dialog-width: 600px;
   padding: 28px;
   text-align: center;
 }
@@ -7051,7 +7061,7 @@ tbody tr:hover {
 .broker-name-button:not(:disabled):hover { text-decoration:underline; }
 .broker-name-button:focus-visible { outline:2px solid var(--ux-blue); outline-offset:4px; }
 .broker-row-actions { flex-wrap:wrap; justify-content:flex-end; }
-#brokerEditorModal > .broker-editor-card { width:min(100%,540px); min-width:0; }
+#brokerEditorModal > .broker-editor-card { --dialog-width: 760px; min-width:0; }
 .broker-editor-form { display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:14px; }
 .broker-editor-form .field { min-width:0; }
 .broker-editor-form .field:first-child,
@@ -7416,7 +7426,7 @@ tbody tr:hover {
 #familyMembersList { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .family-member-item .attached-account-list > * { min-width: 0; max-width: 100%; }
 
-#familyMemberModal > .family-member-editor { width: min(100%,620px); min-width:0; }
+#familyMemberModal > .family-member-editor { --dialog-width: 840px; min-width:0; }
 .family-member-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items:end; gap: 14px; margin-top: 16px; }
 .family-member-fields > .field { min-width: 0; grid-column:span 3; }
 .family-member-fields > [for="familyMemberGender"],
@@ -8151,6 +8161,12 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
   padding-top: 14px;
 }
 
+@media (min-width: 761px) and (max-width: 1100px) {
+  .report-history-editor .history-form {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+}
+
 .report-history-editor > summary {
   cursor: pointer;
   font-size: 13px;
@@ -8208,8 +8224,6 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 }
 
 .research-card {
-  width: min(1240px, calc(100vw - 48px));
-  max-width: none;
   padding: 0;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -9594,10 +9608,6 @@ html[dir="rtl"] .signal-condition-help::after {
   margin-top: 14px;
 }
 
-.users-card {
-  width: min(1040px, 100%);
-}
-
 .users-intro {
   max-width: 78ch;
   margin: 2px 0 16px;
@@ -9690,7 +9700,7 @@ html[dir="rtl"] .signal-condition-help::after {
 }
 
 .about-card {
-  width: min(720px, 100%);
+  --dialog-width: 960px;
 }
 
 .about-content {
@@ -9794,7 +9804,7 @@ html[dir="rtl"] .signal-condition-help::after {
 }
 
 .help-card {
-  width: min(960px, 100%);
+  --dialog-width: 1360px;
 }
 
 .help-intro {
@@ -10532,7 +10542,7 @@ html[dir="rtl"] .settings-menu-button.active {
 }
 
 .schedule-card {
-  width: min(760px, 100%);
+  --dialog-width: 1040px;
 }
 
 .schedule-form {
@@ -11179,10 +11189,6 @@ html[dir="rtl"] .settings-menu-button.active {
     width: 100%;
   }
 
-  .research-card {
-    width: calc(100vw - 24px);
-  }
-
   .research-modal-top {
     padding: 14px 14px 12px;
   }
@@ -11409,7 +11415,7 @@ html[dir="rtl"] .settings-menu-button.active {
 }
 
 .macro-scenario-card {
-  width: min(1460px, 100%) !important;
+  --dialog-width: 1840px;
   min-width: 0;
   overflow-x: hidden;
   display: grid;
@@ -11713,6 +11719,8 @@ html[dir="rtl"] .settings-menu-button.active {
 .macro-network-edge.mixed {
   border-inline-end-color: #f0d86a;
 }
+
+.macro-probability-table-wrap { position: relative; }
 
 .macro-probability-table {
   min-width: 1180px;
@@ -12036,7 +12044,7 @@ html[dir="rtl"] .settings-menu-button.active {
   .macro-scenario-tabs,
   .macro-scenario-overview,
   .macro-end-states {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .macro-prior-grid {
@@ -12121,7 +12129,7 @@ html[dir="rtl"] .settings-menu-button.active {
   .instrument-list-controls { grid-template-columns:minmax(0,1fr); }
 }
 
-#priceEntryModal > .modal-card { width:min(760px,100%); }
+#priceEntryModal > .modal-card { --dialog-width: 1040px; }
 #priceEntryModal > .modal-card > .section-head { flex-direction:row; align-items:flex-start; }
 #priceEntryModal > .modal-card > .section-head h2 { margin:0; }
 #priceEntryModal > .modal-card > .section-head > button { flex:0 0 auto; }
@@ -12170,7 +12178,7 @@ html[dir="rtl"] .settings-menu-button.active {
 .holdings-table-wrap .holdings-table td.holding-risk-cell { text-align:center; padding-inline:6px; }
 .holdings-table-wrap .holding-risk-cell .risk-badge { padding:4px 6px; gap:5px; white-space:nowrap; }
 
-#transactionEntryModal > .modal-card { width:min(960px,100%); }
+#transactionEntryModal > .modal-card { --dialog-width: 1280px; }
 #transactionEntryModal > .modal-card > .section-head { flex-direction:row; align-items:flex-start; }
 #transactionEntryModal #accountTransactionSection { margin:0; padding:0; border:0; background:transparent; }
 #transactionEntryModal #accountTransactionSection .transaction-identity-fields { grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) 132px 180px; }
@@ -12215,7 +12223,7 @@ html[dir="rtl"] .settings-menu-button.active {
   .modal,
   #assistantModal {
     /* Keep the existing fixed return-to-dashboard control above the card. */
-    padding: 64px 12px 12px;
+    padding: 64px max(6px, env(safe-area-inset-right)) 12px max(6px, env(safe-area-inset-left));
     padding-top: max(64px, calc(env(safe-area-inset-top) + 52px));
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
@@ -12305,7 +12313,7 @@ html[dir="rtl"] .settings-menu-button.active {
 .automatic-schedule-panel .modal-toolbar { flex-wrap:wrap; }
 
 /* Interactive, independent risk-reduction alternatives. */
-.modal-card.risk-scenarios-card { width:min(960px,100%); }
+.modal-card.risk-scenarios-card { --dialog-width: 1360px; }
 .risk-scenarios-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-block:14px; }
 .risk-scenarios-controls .field { flex:1 1 240px; min-width:min(240px,100%); }
 .risk-scenarios-controls .risk-scenarios-maximum, .risk-scenarios-controls .field:has(#riskScenariosMax) { flex:0 1 150px; min-width:130px; }
@@ -12366,7 +12374,7 @@ html[dir="rtl"] .settings-menu-button.active {
 @media (max-width: 600px) { .ai-schedule-overview { grid-template-columns: minmax(0, 1fr); } }
 
 /* Searchable market-banner instruments retain their type and financial identity. */
-#bannerModal > .modal-card { width:min(860px,100%); }
+#bannerModal > .modal-card { --dialog-width: 1160px; }
 #bannerModal .banner-form {
   grid-template-columns:150px minmax(220px,1fr) minmax(160px,.7fr) auto;
   align-items:start;
@@ -12512,7 +12520,7 @@ html[dir="rtl"] .settings-menu-button.active {
 .ticker-panel .banner-market-icon.quote-icon b { inset-inline-end:1px; inset-block-end:1px; font-size:6.5px; }
 
 /* Saved-price correlation analysis: one vertical page, with a secondary compact grid. */
-#correlationModal .correlation-card { width:min(1080px,100%); overflow-x:hidden; }
+#correlationModal .correlation-card { overflow-x:hidden; }
 #correlationModal .section-head h2 { margin:0; }
 #correlationModal .section-head .section-note { margin:6px 0 0; }
 #correlationModal .correlation-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin-block:18px 4px; }

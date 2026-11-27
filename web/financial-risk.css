@@ -1,6 +1,36 @@
-.financial-risk-card{max-width:1080px}.financial-risk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;margin-block:12px}.financial-risk-fields input,.financial-risk-fields select{width:100%;min-width:170px;box-sizing:border-box}.financial-risk-fields .date-field{min-width:145px}.financial-risk-fields button{justify-self:start;align-self:end}.financial-risk-card fieldset{border:1px solid var(--border,#35445f);border-radius:10px;margin-block:18px;padding:14px;min-width:0}.financial-risk-card legend{font-weight:700}.financial-risk-card details{margin-block:12px}.financial-risk-card summary{cursor:pointer;font-weight:600}.financial-risk-card table{width:100%;font-size:12px}.financial-risk-card td,.financial-risk-card th{padding:9px 12px;text-align:start;white-space:normal;min-width:90px}.financial-risk-card details,.financial-risk-card #financialRiskResults{overflow-x:auto}.financial-risk-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-block:14px}.financial-risk-facts dt{font-size:12px;color:var(--muted,#a8b4cd)}.financial-risk-facts dd{margin:4px 0;font-weight:700;font-variant-numeric:tabular-nums}.financial-risk-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-block:8px}.financial-risk-card textarea{width:100%;box-sizing:border-box;min-height:80px}@media(max-width:600px){.financial-risk-card{padding:14px}.financial-risk-fields{grid-template-columns:1fr}.financial-risk-fields input,.financial-risk-fields select{min-width:0}.financial-risk-facts{grid-template-columns:1fr 1fr}.financial-risk-card table{font-size:11px}.financial-risk-card th,.financial-risk-card td{padding:7px 8px}.financial-risk-actions button{width:auto}}
+.financial-risk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;margin-block:12px}.financial-risk-fields input,.financial-risk-fields select{width:100%;min-width:170px;box-sizing:border-box}.financial-risk-fields .date-field{min-width:145px}.financial-risk-fields button{justify-self:start;align-self:end}.financial-risk-card fieldset{border:1px solid var(--border,#35445f);border-radius:10px;margin-block:18px;padding:14px;min-width:0}.financial-risk-card legend{font-weight:700}.financial-risk-card details{margin-block:12px}.financial-risk-card summary{cursor:pointer;font-weight:600}.financial-risk-card table{width:100%;font-size:12px}.financial-risk-card td,.financial-risk-card th{padding:9px 12px;text-align:start;white-space:normal;min-width:90px}.financial-risk-card details,.financial-risk-card #financialRiskResults{overflow-x:auto}.financial-risk-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-block:14px}.financial-risk-facts dt{font-size:12px;color:var(--muted,#a8b4cd)}.financial-risk-facts dd{margin:4px 0;font-weight:700;font-variant-numeric:tabular-nums}.financial-risk-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-block:8px}.financial-risk-card textarea{width:100%;box-sizing:border-box;min-height:80px}@media(max-width:600px){.financial-risk-card{padding:14px}.financial-risk-fields{grid-template-columns:1fr}.financial-risk-fields input,.financial-risk-fields select{min-width:0}.financial-risk-facts{grid-template-columns:1fr 1fr}.financial-risk-card table{font-size:11px}.financial-risk-card th,.financial-risk-card td{padding:7px 8px}.financial-risk-actions button{width:auto}}
+
+/* Reserve space for account names while keeping the two short numeric inputs together. */
+#financialRiskControls { container: financial-risk-controls / inline-size; }
+#financialRiskSelectionForm {
+  grid-template-columns: minmax(10rem, 26rem) minmax(7rem, 9rem) minmax(8rem, 11rem) minmax(12rem, 16rem) max-content;
+}
+#financialRiskSelectionForm :is(select, input) { min-width: 0; }
+.financial-risk-facts > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ux-stroke);
+  border-radius: 8px;
+  background: var(--ux-panel-soft);
+  overflow-wrap: anywhere;
+}
+@container financial-risk-controls (max-width: 46rem) {
+  #financialRiskSelectionForm { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #financialRiskSelectionForm .field:has([name="account"], [name="loss_definition"]) { grid-column: span 2; }
+}
+@container financial-risk-controls (max-width: 32rem) {
+  #financialRiskSelectionForm .field { grid-column: span 2; }
+  #financialRiskSelectionForm .field:has([name="account"]) { grid-column: 1 / -1; }
+  #financialRiskSelectionForm .field:has([name="loss_definition"]) { grid-column: span 3; }
+  #financialRiskSelectionForm button { justify-self: stretch; padding-inline: 4px; }
+}
+@container financial-risk-controls (max-width: 16.5rem) {
+  #financialRiskSelectionForm .field:has([name="loss_definition"]) { grid-column: 1 / -1; }
+  #financialRiskSelectionForm button { grid-column: span 2; justify-self: start; padding-inline: 14px; }
+}
 
 /* Keep wide financial tables inside their own scroll region, not the dialog. */
+#financialRiskModal { background: rgba(5, 8, 12, 0.72); }
 .financial-risk-card { min-width:0; overflow-x:hidden; }
 .financial-risk-card table { min-width:0; }
 .financial-risk-card #financialRiskEvidence, .financial-risk-card #financialRiskSecurityEvidence { min-width:0; max-width:100%; }

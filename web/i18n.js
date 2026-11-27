@@ -9,7 +9,7 @@
     "Calculation details groups repeated gaps and assumptions under one heading, with bullet points for the affected securities and their details.": "פרטי החישוב מרכזים פערים והנחות שחוזרים על עצמם תחת כותרת אחת, עם נקודות לכל נייר ערך ולפרטיו.",
     "Why is the score {score}?": "מדוע הציון הוא {score}?",
     "What does this result mean?": "מה משמעות התוצאה?",
-    "The score is {score} because the largest tested loss is {percent}, rounded to a whole number.": "הציון הוא {score} כי ההפסד הגדול ביותר בתרחישים שנבדקו הוא {percent}, בעיגול למספר שלם.",
+    "The score is {score} because the largest tested loss is {percent}.": "הציון הוא {score} כי ההפסד הגדול ביותר בתרחישים שנבדקו הוא {percent}.",
     "The badge is capped at 100, but the modeled loss is {percent}. Losses can exceed net equity.": "התווית מוגבלת ל־100, אך ההפסד בתרחיש הוא {percent}. ההפסד עלול לעלות על השווי הנקי.",
     "This is the instrument's standalone loss percentage. Holding fewer units does not change this score.": "זהו אחוז ההפסד של המכשיר בפני עצמו. החזקה בפחות יחידות אינה משנה את הציון הזה.",
     "Modeled loss {loss} divided by net value after debt {equity} gives {percent}.": "הפסד בתרחיש של {loss}, חלקי השווי נטו לאחר חובות — {equity}, נותן {percent}.",

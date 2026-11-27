@@ -15,16 +15,7 @@ if [[ "${1:-}" == "--quiet" ]]; then
   umask 077
   release_log=$(mktemp "$release_root/.runtime/releases/release.XXXXXXXX.log")
   echo "Release running; detailed log: $release_log"
-  release_status=0
-  bash "${BASH_SOURCE[0]}" "$@" >"$release_log" 2>&1 || release_status=$?
-  if (( release_status == 0 )); then
-    tail -n 3 -- "$release_log"
-  else
-    echo "Release failed (exit $release_status). Last 40 log lines:" >&2
-    tail -n 40 -- "$release_log" >&2
-  fi
-  echo "Detailed log: $release_log"
-  exit "$release_status"
+  exec python3 "$release_root/scripts/release-progress.py" --log "$release_log" -- bash "${BASH_SOURCE[0]}" "$@"
 fi
 
 if (( $# < 2 )); then

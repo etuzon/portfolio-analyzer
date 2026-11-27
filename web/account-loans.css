@@ -1,4 +1,3 @@
-#accountLoansModal .loan-modal-card{width:min(1160px,calc(100vw - 28px));max-width:1160px}
 #accountLoansContent{min-width:0}
 #accountLoansContent .loan-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-block:6px 12px}
 #accountLoansContent .loan-toolbar>.field{flex:1 1 250px;max-width:560px;min-width:180px}
@@ -37,6 +36,6 @@
 #accountLoansContent .loan-empty{padding:20px 0;color:var(--ux-muted,#91a2b7)}
 #accountLoansContent .error{color:#ff9292}
 @media(max-width:760px){#accountLoansContent .loan-form-grid{grid-template-columns:repeat(2,minmax(145px,1fr))}#accountLoansContent .loan-field-wide{grid-column:1/-1}#accountLoansContent .loan-facts{grid-template-columns:repeat(2,minmax(120px,1fr))}#accountLoansContent .loan-detail>.section-head{align-items:flex-start;flex-wrap:wrap}}
-@media(max-width:430px){#accountLoansModal .loan-modal-card{width:calc(100vw - 20px);padding:12px}#accountLoansContent .loan-form-grid{grid-template-columns:minmax(0,1fr)}#accountLoansContent .loan-detail,#accountLoansContent .loan-editor{padding:11px}#accountLoansContent .loan-facts{grid-template-columns:minmax(0,1fr)}#accountLoansContent .loan-toolbar>.field{max-width:none;flex-basis:100%}}
+@media(max-width:430px){#accountLoansModal .loan-modal-card{padding:12px}#accountLoansContent .loan-form-grid{grid-template-columns:minmax(0,1fr)}#accountLoansContent .loan-detail,#accountLoansContent .loan-editor{padding:11px}#accountLoansContent .loan-facts{grid-template-columns:minmax(0,1fr)}#accountLoansContent .loan-toolbar>.field{max-width:none;flex-basis:100%}}
 
 #accountLoansContent .loan-notes{border-inline-start:3px solid #d6aa5b;padding-inline-start:12px;margin-block:12px}

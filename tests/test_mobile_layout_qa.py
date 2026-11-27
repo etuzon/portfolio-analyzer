@@ -194,3 +194,32 @@ def test_desktop_computed_layout_unchanged_by_phone_rules(tmp_path,chromium,widt
     assert evaluate(measure)==before
     evaluate("qaStyle.textContent="+json.dumps(baseline_css))
     assert evaluate(measure)==before
+
+
+@pytest.mark.parametrize("width,language", [(390, "he"), (768, "en"), (1920, "he")])
+def test_popup_width_and_dashboard_shortcut_clearance(tmp_path, chromium, width, language):
+    _, evaluate = load(tmp_path, chromium, width, language, height=900)
+    # Financial risk creates its dialog lazily. Exercise the same shared chrome
+    # for each static and dynamic dialog without starting their research jobs.
+    measurements = evaluate("""(() => {
+      financialRiskModal();
+      return [...document.querySelectorAll('.modal')].map(modal => {
+        modal.hidden = false;
+        mountModalHomeLink(modal);
+        const home = modal.querySelector('.modal-home-link').getBoundingClientRect();
+        const card = modal.querySelector('.modal-card').getBoundingClientRect();
+        modal.hidden = true;
+        return {id: modal.id, width: card.width, left: card.left, right: card.right,
+                top: card.top, bottom: card.bottom, shortcutBottom: home.bottom};
+      });
+    })()""")
+    by_id = {item["id"]: item for item in measurements}
+    for item in measurements:
+        assert 0 <= item["left"] < item["right"] <= width, item
+        assert item["shortcutBottom"] <= item["top"] < item["bottom"] <= 900, item
+    # Data-heavy views use the available workspace. Single-purpose editors
+    # keep a content-specific ceiling on larger displays.
+    assert by_id["financialRiskModal"]["width"] == min(1680, evaluate("document.documentElement.clientWidth") - (12 if width <= 760 else 24))
+    if width == 1920:
+        assert by_id["brokerEditorModal"]["width"] == 760
+        assert by_id["securitiesModal"]["width"] == 1840

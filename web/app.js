@@ -15490,9 +15490,7 @@ function positionModalHomeLinks() {
   const rect = brand.getBoundingClientRect();
   document.querySelectorAll(".modal-home-link").forEach((link) => {
     link.style.left = `${Math.min(Math.max(rect.left, 8), Math.max(8, window.innerWidth - rect.width - 8))}px`;
-    link.style.top = "8px";
-    link.style.width = `${rect.width}px`;
-    link.style.height = `${rect.height}px`;
+    link.style.top = "max(8px, env(safe-area-inset-top))";
   });
 }
 
