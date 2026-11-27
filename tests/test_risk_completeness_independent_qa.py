@@ -260,10 +260,15 @@ def test_scoped_completeness_is_near_top_localized_and_keyboard_touch_scroll_rea
     selector = '[data-account-summary="qa-a"] .risk-badge'
     click(command, evaluate, selector)
     browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
+    assert evaluate("$('riskBadgeExplanation').children.length") == 5
+    assert evaluate("Array.from($('riskBadgeExplanation').querySelectorAll('details')).every(d=>!d.open)")
+    press(command, "Tab", "Tab", 9)
+    press(command, "Tab", "Tab", 9)
+    press(command, "Enter", "Enter", 13, "\r")
+    browser_wait(evaluate, "$('riskBadgeExplanation').querySelector('details:last-child').open")
     popup = evaluate("(()=>{const p=$('riskBadgeExplanation'),r=p.getBoundingClientRect();return{text:p.innerText,left:r.left,right:r.right,top:r.top,bottom:r.bottom,client:p.clientHeight,scroll:p.scrollHeight};})()")
     expected = "Risk data completeness: 80.0%" if language == "en" else "שלמות נתוני הסיכון: 80.0%"
     assert expected in popup["text"], popup["text"]
-    assert expected in popup["text"].splitlines()[2]
     assert ("Data completeness, not prediction accuracy." if language == "en" else "שלמות נתונים, לא דיוק תחזית.") in popup["text"]
     if language == "he":
         for forbidden in ["Risk data completeness", "Missing input checks", "Applicable checks", "Country exposure", "prediction accuracy", "Full-model input coverage"]:
@@ -283,6 +288,9 @@ def test_scoped_completeness_is_near_top_localized_and_keyboard_touch_scroll_rea
     assert evaluate("document.activeElement.matches(" + json.dumps(selector) + ")")
     press(command, "Enter", "Enter", 13, "\r")
     browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
+    press(command, "Tab", "Tab", 9)
+    press(command, "Tab", "Tab", 9)
+    press(command, "Enter", "Enter", 13, "\r")
     assert expected in evaluate("$('riskBadgeExplanation').innerText")
     press(command, "Escape", "Escape", 27)
     browser_wait(evaluate, "$('riskBadgeExplanation').hidden")
@@ -290,6 +298,7 @@ def test_scoped_completeness_is_near_top_localized_and_keyboard_touch_scroll_rea
         command("Emulation.setTouchEmulationEnabled", {"enabled": True})
         tap(command, evaluate, selector)
         browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
+        tap(command, evaluate, '#riskBadgeExplanation details:last-child summary')
         assert expected in evaluate("$('riskBadgeExplanation').innerText")
         tap(command, evaluate, selector)
         browser_wait(evaluate, "$('riskBadgeExplanation').hidden")

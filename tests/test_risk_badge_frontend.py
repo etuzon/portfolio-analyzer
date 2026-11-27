@@ -48,11 +48,13 @@ const handlers={};let mutation,pendingHide;
 global.setTimeout=fn=>{pendingHide=fn;return 1};global.clearTimeout=()=>{pendingHide=null};
 const finishPointerExit=()=>{const next=pendingHide;pendingHide=null;if(next)next()};
 const popup={hidden:true,textContent:'',style:{},contains:n=>n===popup,getBoundingClientRect:()=>({width:300,height:Math.min(400,parseFloat(popup.style.maxHeight)||400)})};
+popup.classList={remove(){},add(){}};popup.setAttribute=()=>{};popup.removeAttribute=()=>{};
 let scrollOffset=0;
 Object.defineProperty(popup,'scrollTop',{get:()=>popup.hidden?0:scrollOffset,set:value=>{if(!popup.hidden)scrollOffset=value}});
 const outside={};
 const control={dataset:{riskExplanation:'Moderate risk · 29\nModel explanation'},isConnected:true,
  contains:n=>n===control,closest:()=>control,getBoundingClientRect:()=>({left:340,top:640,bottom:680})};
+control.setAttribute=()=>{};
 global.document={body:{},activeElement:null,getElementById:()=>popup,addEventListener:(name,fn)=>{(handlers[name]??=[]).push(fn)}};
 global.window={addEventListener:(name,fn)=>{(handlers[name]??=[]).push(fn)}};
 global.innerWidth=390;global.innerHeight=720;

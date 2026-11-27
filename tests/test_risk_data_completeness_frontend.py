@@ -63,7 +63,8 @@ for(const language of ['en','he']) {
   blockers:[{code:'loan_balance'},{code:'source_scope'},{code:'loan_balance'}],groups:[]}};
  const blockedLines=stressRiskCompletenessLines(blocked);
  assert.equal(blockedLines[0],unavailable,'the engine withholds a percentage when the scope cannot be measured');
- assert.equal(blockedLines.filter(line=>line.includes(optionLabel('Critical gap: {reason}').split('{reason}')[0])).length,2);
+ assert.equal(blockedLines.filter(line=>line===optionLabel('Critical gaps:')).length,1);
+ assert.equal(blockedLines.filter(line=>line.startsWith('• ')).length,2);
  assert.ok(blockedLines.some(line=>line.includes(optionLabel('A registered loan balance or currency is missing.'))));
  assert.ok(blockedLines.some(line=>line.includes(optionLabel('The source data do not cover the complete assessment scope.'))));
  const knownUnsupported={...base,data_completeness:{...blocked.data_completeness,percent:50,
@@ -130,12 +131,18 @@ def test_phone_tooltip_completeness_is_visible_by_focus_and_tap(tmp_path, chromi
     browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
     prefix = "Risk data completeness" if language == "en" else "שלמות נתוני הסיכון"
     state = evaluate("(()=>{const p=$('riskBadgeExplanation'),r=p.getBoundingClientRect();return{text:p.innerText,left:r.left,right:r.right,top:r.top,bottom:r.bottom,scroll:p.scrollTop,description:document.activeElement.getAttribute('aria-describedby')}})()")
-    assert prefix + ": 75.0%" in state["text"]
+    assert "108.00%" in state["text"]
+    assert prefix + ": 75.0%" not in state["text"], "Detailed coverage belongs below the score explanation"
     assert state["description"] == "riskBadgeExplanation"
     assert 0 <= state["left"] < state["right"] <= 390
     assert 0 <= state["top"] < state["bottom"] <= 800
     assert state["scroll"] == 0
-    assert state["text"].splitlines()[2].startswith(prefix)
+    press(command, "Enter", "Enter", 13, "\r")  # Pin the focused explanation.
+    press(command, "Tab", "Tab", 9)
+    press(command, "Tab", "Tab", 9)
+    press(command, "Enter", "Enter", 13, "\r")
+    browser_wait(evaluate, "$('riskBadgeExplanation').querySelector('details:last-child').open")
+    assert prefix + ": 75.0%" in evaluate("$('riskBadgeExplanation').innerText")
     press(command, "End", "End", 35)
     if evaluate("$('riskBadgeExplanation').scrollHeight>$('riskBadgeExplanation').clientHeight"):
         assert evaluate("$('riskBadgeExplanation').scrollTop") > 0
@@ -143,6 +150,7 @@ def test_phone_tooltip_completeness_is_visible_by_focus_and_tap(tmp_path, chromi
     browser_wait(evaluate, "$('riskBadgeExplanation').hidden")
     tap(command, evaluate, '[data-account-summary="qa-leveraged"] .risk-badge')
     browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
+    tap(command, evaluate, '#riskBadgeExplanation details:last-child summary')
     assert prefix in evaluate("$('riskBadgeExplanation').innerText")
     screenshot = command("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
     (tmp_path / "risk-completeness-phone.png").write_bytes(base64.b64decode(screenshot["data"]))

@@ -126,7 +126,7 @@ def test_dashboard_badges_gaps_history_and_recovery_use_real_renderers(tmp_path,
     click(command, evaluate, selector)
     (tmp_path / "after-badge-click.json").write_text(json.dumps(evaluate("({hidden:$('riskBadgeExplanation').hidden,text:$('riskBadgeExplanation').innerText,active:document.activeElement.outerHTML,events:qa.events,clickProbes:qa.clickProbes,errors:qa.errors})"),ensure_ascii=False,indent=2))
     browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
-    assert "108.0%" in evaluate("$('riskBadgeExplanation').innerText")
+    assert "108.00%" in evaluate("$('riskBadgeExplanation').innerText")
     popup = evaluate("(()=>{const p=$('riskBadgeExplanation'),r=p.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,text:p.innerText};})()")
     assert 0 <= popup["left"] <= popup["right"] <= width
     assert 0 <= popup["top"] < popup["bottom"] <= 1000
@@ -153,7 +153,7 @@ def test_dashboard_badges_gaps_history_and_recovery_use_real_renderers(tmp_path,
         command("Emulation.setTouchEmulationEnabled", {"enabled": True})
         tap(command, evaluate, selector)
         browser_wait(evaluate, "!$('riskBadgeExplanation').hidden")
-        assert "108.0%" in evaluate("$('riskBadgeExplanation').innerText")
+        assert "108.00%" in evaluate("$('riskBadgeExplanation').innerText")
         tap(command, evaluate, selector)
         browser_wait(evaluate, "$('riskBadgeExplanation').hidden")
         command("Emulation.setTouchEmulationEnabled", {"enabled": False})

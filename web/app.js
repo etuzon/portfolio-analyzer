@@ -3305,7 +3305,9 @@ function riskBadge(risk) {
   const colorBand = current && Number.isFinite(number)
     ? ` risk-${colorScore <= 10 ? "low" : colorScore <= 30 ? "moderate" : colorScore <= 50 ? "elevated" : colorScore <= 70 ? "high" : "extreme"}` : "";
   const label = `${metricLabel}: ${value}${status ? ` · ${status}` : ""}${missing && status !== optionLabel("Partial data") ? ` · ${optionLabel("Partial data")}` : ""}${current ? "" : ` · ${band.label}`}`;
-  return `<button class="risk-badge risk-${band.key}${colorBand}${missing ? " has-missing-risk-data" : ""}${presentation?.nonpositiveEquity ? " risk-funding-boundary" : ""}" type="button" data-risk-badge="${esc(risk.label || presentation?.metricLabel || "Risk")}" data-risk-explanation="${esc(riskTooltip(risk))}" aria-label="${esc(label)}" aria-describedby="riskBadgeExplanation"><b><bdi dir="ltr">${esc(value)}</bdi></b>${missing ? '<span class="risk-data-warning" aria-hidden="true">⚠</span>' : ""}${status ? `<small class="risk-data-status">${esc(status)}</small>` : ""}</button>`;
+  const sections = typeof stressRiskExplanationSections === "function" ? stressRiskExplanationSections(risk) : null;
+  const sectionData = Array.isArray(sections) && sections.length ? ` data-risk-explanation-sections="${esc(JSON.stringify(sections))}"` : "";
+  return `<button class="risk-badge risk-${band.key}${colorBand}${missing ? " has-missing-risk-data" : ""}${presentation?.nonpositiveEquity ? " risk-funding-boundary" : ""}" type="button" data-risk-badge="${esc(risk.label || presentation?.metricLabel || "Risk")}" data-risk-explanation="${esc(riskTooltip(risk))}"${sectionData} aria-label="${esc(label)}" aria-describedby="riskBadgeExplanation"><b><bdi dir="ltr">${esc(value)}</bdi></b>${missing ? '<span class="risk-data-warning" aria-hidden="true">⚠</span>' : ""}${status ? `<small class="risk-data-status">${esc(status)}</small>` : ""}</button>`;
 }
 
 function riskTooltip(risk) {

@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=20261127-live-chat" />
+  <link rel="stylesheet" href="/styles.css?v=20261127-risk-explanation" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=3" />
@@ -1482,6 +1482,7 @@
                 <h4>Stress-loss calculations</h4>
                 <p>Risk-score badge colors follow the displayed whole-number score: 0–10 dark green, 11–30 green, 31–50 yellow, 51–70 red and 71–100 dark red. Estimate labels and missing-data warning symbols remain visible. Unavailable assessments keep their separate incomplete state.</p>
                 <p>Stress-loss score rounds the largest modeled scenario loss as a percentage of positive net equity to a whole number, capped at 100. The uncapped percentage is available in the badge explanation: for example, 36.47% gives 36. A small positive loss can round to zero, and a loss above 100% remains available in the explanation even though the score stops at 100. Badges omit the percent and approximation signs; estimate labels and missing-data warnings remain visible. This is a scenario-loss severity score, not a probability, forecast, VaR, expected shortfall or validated general risk rating. The scenarios revalue current exposures immediately; no one-year prediction is implied. Sorting, alerts and sizing policies use the unrounded loss percentage.</p>
+                <p>Open a score to see why it has that value, which scenario drives it and what portfolio changes you can compare. Improve the estimate separately lists missing or assumed inputs; completing them can raise or lower the result and does not itself reduce exposure. Calculation details retains the detailed calculation explanation and evidence. Calculation details groups repeated gaps and assumptions under one heading, with bullet points for the affected securities and their details. Select the badge to keep it open, then use Tab to reach the expandable sections and Enter or Space to open them. Escape closes the explanation and returns focus to the badge. A holding score measures standalone instrument risk; reducing its quantity can change portfolio impact without lowering its own score. Compare alternatives before relying on a reduction, because a different scenario can become the worst case. No trades are placed.</p>
                 <p>The current portfolio-risk-v4 model keeps the uncapped loss percentage in explanations and detailed results, without general Low–Extreme risk bands. Earlier portfolio-risk-v3 observations used twice the modeled loss percentage, capped at 100; portfolio-risk-v2 observations used a heuristic score. Saved history keeps those original meanings. Compare only matching model versions, methods and currencies.</p>
                 <code class="help-command" dir="ltr" data-i18n-skip>stress_loss_pct = 100 × largest_modeled_loss / positive_net_equity</code>
                 <p>The scenario set includes recession, inflation and rising rates, market rallies that can hurt shorts, currency moves, issuer distress and country crises. Native-currency prices are repriced first, then currency changes are compounded. The score uses the largest portfolio loss across these scenarios. Shock magnitudes and rating-to-spread mappings are declared analyst assumptions and have not been calibrated as loss probabilities.</p>
@@ -3462,7 +3463,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261127-live-chat"></script>
+  <script src="/i18n.js?v=20261127-risk-explanation"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=0.9.7"></script>
@@ -3496,18 +3497,18 @@
   <script src="/sovereign-credit-ratings.js?v=1"></script>
   <script src="/holdings-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/ai-credit-ratings.js?v=20261121-rating-work-refresh"></script>
-  <script src="/risk-badge-ui.js?v=20261114-stress-loss-v4"></script>
+  <script src="/risk-badge-ui.js?v=20261127-structured-explanation"></script>
   <script src="/stress-risk-estimate.js?v=20261121-account-loans"></script>
   <script src="/stress-risk.js?v=20261121-risk-work-list"></script>
   <script src="/financial-risk.js?v=20261121-rating-research"></script>
   <script src="/financial-risk-ui.js?v=20261121-rating-research"></script>
   <script src="/risk-chat-ui.js?v=20261121-account-loans"></script>
-  <script src="/stress-risk-ui.js?v=20261122-risk-research-recovery"></script>
+  <script src="/stress-risk-ui.js?v=20261127-structured-explanation"></script>
   <script src="/risk-input-retrieval-ui.js?v=20261122-risk-research-recovery"></script>
   <script src="/ai-research-targets.js?v=20261121-risk-work-list"></script>
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=20261127-live-chat"></script>
+  <script src="/app.js?v=20261127-risk-explanation"></script>
   </body>
 </html>

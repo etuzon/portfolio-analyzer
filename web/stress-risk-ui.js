@@ -291,7 +291,7 @@ function stressRiskProxyAssumptionLines(risk) {
     const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ""));
     return match ? `${match[3]}/${match[2]}/${match[1]}` : "";
   };
-  const lines = [], seen = new Set();
+  const lines = [], seen = new Set(), assumptionGroups = new Map();
   for (const assumption of Array.isArray(risk?.provisional_assumptions) ? risk.provisional_assumptions : []) {
     const code = typeof assumption === "string" ? assumption : assumption?.code;
     const label = stressRiskText(names[code] || "Additional scenario assumption");
@@ -318,7 +318,18 @@ function stressRiskProxyAssumptionLines(risk) {
     }
     if (observed) details.push(`${stressRiskText(code === "stale_valuation" ? "Saved price date" : "Source observation date")}: ${observed}`);
     const row = `${symbol ? `${symbol}: ` : ""}${label}${details.length ? ` · ${details.join(" · ")}` : ""}`;
-    if (!seen.has(row)) { seen.add(row); lines.push(`• ${row}`); }
+    if (!seen.has(row)) {
+      seen.add(row);
+      if (!assumptionGroups.has(label)) assumptionGroups.set(label, []);
+      assumptionGroups.get(label).push({row, detail:[symbol, ...details].filter(Boolean).join(" · ")});
+    }
+  }
+  for (const [label, rows] of assumptionGroups) {
+    if (rows.length === 1) lines.push(`• ${rows[0].row}`);
+    else {
+      lines.push(`${label}:`);
+      lines.push(...rows.map(row => `• ${row.detail}`));
+    }
   }
   const observed = dateText(risk?.provisional_valuation_date);
   if (observed) lines.unshift(`${stressRiskText("Saved price date")}: ${observed}`);
@@ -353,16 +364,15 @@ function stressRiskCompletenessLines(risk) {
     source_scope:"The source data do not cover the complete assessment scope.",
     loan_balance:"A registered loan balance or currency is missing.",
   };
-  const seen = new Set();
+  const seen = new Set(), criticalGaps = [];
   for (const blocker of blockers) {
     const code = typeof blocker?.code === "string" ? blocker.code : "";
     if (!code || seen.has(code)) continue;
     seen.add(code);
-    lines.push(stressRiskText("Critical gap: {reason}", {
-      reason:blockerText[code] ? stressRiskText(blockerText[code]) : stressRiskGapText(code),
-    }));
+    criticalGaps.push(blockerText[code] ? stressRiskText(blockerText[code]) : stressRiskGapText(code));
     if (seen.size === 3) break;
   }
+  if (criticalGaps.length) lines.push(stressRiskText("Critical gaps:"), ...criticalGaps.map(reason => `• ${reason}`));
   const labels = {valuation:"Valuation and quantities",instrument:"Instrument terms and pricing",issuer:"Issuer identity",
     currency:"Economic currency exposure",country:"Country exposure and credit",credit:"Security credit evidence",
     cash:"Cash and borrowing currencies",loan:"Registered loan evidence"};
@@ -372,8 +382,9 @@ function stressRiskCompletenessLines(risk) {
     .slice().sort((a,b) => (validPercent(b.affected_value_percent) ? b.affected_value_percent : -1)
       - (validPercent(a.affected_value_percent) ? a.affected_value_percent : -1)
       || b.missing_count - a.missing_count || a.code.localeCompare(b.code));
+  if (groups.length) lines.push(stressRiskText("Missing checks by category:"));
   for (const group of groups.slice(0,3)) {
-    let row = stressRiskText("{group}: {missing} of {total} checks missing", {
+    let row = stressRiskText("{group}: {missing} of {total}", {
       group:stressRiskText(labels[group.code]), missing:stressRiskNumber(group.missing_count,0),
       total:stressRiskNumber(group.total_count,0),
     });
@@ -474,17 +485,138 @@ function stressRiskTooltip(risk) {
     lines.push(stressRiskText("Borrowing reduces net equity. Cash in another account does not establish transferable funding."));
   }
   if (!current && risk?.net_equity <= 0 && available && risk.score === 100) lines.push(stressRiskText("Exposure or borrowing with nonpositive net equity is scored 100."));
-  const seen = new Set();
+  const seen = new Set(), gapGroups = new Map();
   for (const gap of Array.isArray(risk?.gaps) ? risk.gaps : []) {
-    const key = `${gap?.code || gap}:${gap?.symbol || ""}`;
+    const reason = stressRiskGapText(gap?.code || gap,gap?.detail);
+    const key = JSON.stringify([reason, gap?.symbol || ""]);
     if (seen.has(key)) continue;
     seen.add(key);
-    lines.push(`• ${gap?.symbol ? `${gap.symbol}: ` : ""}${stressRiskGapText(gap?.code || gap,gap?.detail)}`);
+    if (!gapGroups.has(reason)) gapGroups.set(reason, []);
+    gapGroups.get(reason).push(gap?.symbol || "");
+  }
+  for (const [reason, symbols] of gapGroups) {
+    if (symbols.length === 1) lines.push(`• ${symbols[0] ? `${symbols[0]}: ` : ""}${reason}`);
+    else {
+      lines.push(`${reason}:`);
+      lines.push(...symbols.map(symbol => `• ${symbol || stressRiskText("Scope not specified")}`));
+    }
   }
   lines.push(stressRiskText(current
     ? "Scenario sizes and rating mappings are explicit assumptions. Liquidity, custody, deposit protection, purchasing power and personal suitability are assessed separately."
     : "Scenario sizes and rating mappings are explicit assumptions. Liquidity, deposit protection and personal suitability are assessed separately."));
   return lines.join("\n");
+}
+
+function stressRiskExplanationSections(risk) {
+  const display = stressRiskDisplay(risk);
+  // Frozen legacy observations retain their recorded scale and explanation.
+  if (!display.current) return [];
+  const text = stressRiskText;
+  const finite = value => typeof value === "number" && Number.isFinite(value);
+  const nonnegative = value => finite(value) && value >= 0;
+  const score = Number.isFinite(display.compatibilityScore) ? stressRiskNumber(display.compatibilityScore, 0) : "";
+  const percent = nonnegative(display.rawLossPct) ? display.rawLossFullValue || stressRiskExactPercent(display.rawLossPct) : "";
+  const currency = risk?.base_currency || (typeof state !== "undefined" ? state.baseCurrency : "");
+  const moneyText = value => {
+    const unit = typeof currencyDisplayLabel === "function" ? currencyDisplayLabel(currency) : currency;
+    const amount = value > 0 && value < .000001 ? `<${stressRiskNumber(.000001,6)}`
+      : stressRiskNumber(value,value > 0 && value < .0001 ? 6 : value > 0 && value < .01 ? 4 : 2);
+    return `\u2068${amount} ${unit}\u2069`;
+  };
+  const sections = [], why = [];
+  if (display.nonpositiveEquity) {
+    why.push(text("This is a funding warning, not a measured 100% loss. Net equity is zero or negative, so a loss percentage cannot be calculated."));
+  } else if (display.unknownScope || !percent) {
+    why.push(text("A score for the whole scope cannot be established from the available inputs. Missing values are not treated as zero."));
+  } else {
+    why.push(text(display.rawLossPct > 100
+      ? "The badge is capped at 100, but the modeled loss is {percent}. Losses can exceed net equity."
+      : "The score is {score} because the largest tested loss is {percent}, rounded to a whole number.", {score, percent}));
+    if (risk?.intrinsic === true) {
+      why.push(text("This is the instrument's standalone loss percentage. Holding fewer units does not change this score."));
+    } else {
+      const loss = display.automatic ? risk?.provisional_loss : risk?.stress_loss;
+      const equity = display.automatic ? risk?.provisional_net_equity : risk?.net_equity;
+      if (nonnegative(loss) && finite(equity) && equity > 0 && currency) {
+        why.push(text("Modeled loss {loss} divided by net value after debt {equity} gives {percent}.", {
+          loss:moneyText(loss), equity:moneyText(equity), percent,
+        }));
+      }
+    }
+  }
+  why.push(text("This is a stress-test estimate, not a probability or forecast."));
+  sections.push({title:score && percent && !display.nonpositiveEquity && !display.unknownScope ? text("Why is the score {score}?", {score}) : text("What does this result mean?"), lines:why});
+
+  const scenario = !display.nonpositiveEquity && !display.unknownScope
+    ? String(display.automatic ? risk?.provisional_worst_scenario || "" : risk?.worst_scenario || "") : "";
+  const drivers = [];
+  if (scenario && scenario !== "none") {
+    drivers.push(text("The largest loss comes from: {scenario}.", {scenario:stressRiskScenarioLabel(scenario)}));
+    if (scenario.startsWith("issuer_distress")) {
+      drivers.push(text("For ordinary shares, this case assumes a 60% fall at the affected issuer; bonds use their own pricing terms. The exposure mix and cash determine the whole-portfolio percentage."));
+    } else if (scenario.startsWith("issuer_rally")) {
+      drivers.push(text("For ordinary shares, this case assumes a 100% issuer price increase, which can cause losses on shorts; bonds use their own pricing terms."));
+    } else if (scenario.startsWith("country_crisis") || scenario.startsWith("sovereign_crisis")) {
+      drivers.push(text("This case combines the affected country's market or credit shock with the currency movement declared by the model."));
+    } else if (scenario.startsWith("inflation")) {
+      drivers.push(text("This case stresses market prices, interest rates and credit spreads together."));
+    } else if (scenario.startsWith("fx_only")) {
+      drivers.push(text("This case changes exchange rates relative to the reporting currency."));
+    } else {
+      drivers.push(text("The model applies the price and currency shocks in this case together, then measures the combined loss."));
+    }
+    const contributions = (Array.isArray(risk?.position_contributions) ? risk.position_contributions : [])
+      .filter(row => typeof row?.symbol === "string" && finite(row.pnl) && row.pnl < 0 && nonnegative(row.loss_contribution_pct))
+      .slice().sort((a,b) => a.pnl-b.pnl);
+    if (contributions.length && !risk.intrinsic) {
+      const top = contributions[0];
+      drivers.push(text("Largest holding contribution in this case: {symbol}, {percent} percentage points of net equity.", {
+        symbol:top.symbol, percent:stressRiskNumber(top.loss_contribution_pct),
+      }));
+    }
+  } else if (display.nonpositiveEquity) {
+    drivers.push(text("Borrowing and liabilities must be reviewed against the assets in this scope before interpreting a loss percentage."));
+  } else if (scenario === "none" && display.rawLossPct === 0) {
+    drivers.push(text("The tested scenarios show no modeled loss for this scope. This does not establish that it is risk-free."));
+  } else {
+    drivers.push(text("The available result does not establish a main driver for the whole scope. Review the missing inputs first."));
+  }
+  sections.push({title:text("What drives the risk?"), lines:drivers});
+
+  const actions = [];
+  if (display.unknownScope || !percent && !display.nonpositiveEquity) {
+    actions.push(text("Complete the missing valuations, exposure or instrument inputs before comparing changes to the whole portfolio."));
+  } else if (display.nonpositiveEquity) {
+    actions.push(text("Review recorded borrowing, loan balances, cash and asset values. A separate funding calculation is needed before comparing alternatives."));
+  } else if (display.rawLossPct === 0) {
+    actions.push(text("The tested scenarios already show zero modeled loss. There is no lower result to target here; other risks remain outside this measure."));
+  } else {
+    if (risk?.intrinsic === true) actions.push(text("To change portfolio impact, compare the amount held and other exposures. A smaller position does not lower this instrument's standalone score."));
+    if (scenario.startsWith("issuer_")) actions.push(text("Test less dependence on this issuer in Explore lower risk, where supported."));
+    else if (scenario.startsWith("country_") || scenario.startsWith("sovereign_")) actions.push(text("Review the country allocation and compare portfolios with different country concentrations."));
+    else if (scenario.startsWith("fx_only") || /(?:all_foreign|[A-Z]{3})_(?:up|down)$/.test(scenario)) actions.push(text("Review economic currency exposure and compare portfolio alternatives with different currency exposure."));
+    else if (scenario.startsWith("inflation")) actions.push(text("Review rate and credit exposure, then compare alternatives using their actual instrument terms."));
+    else actions.push(text("Use Explore lower risk to compare supported portfolio alternatives without changing your holdings."));
+    const debt = risk?.funding?.total_debt ?? risk?.funding?.cash_debt ?? risk?.cash_debt;
+    if (finite(debt) && debt > 0) actions.push(text("Borrowing and loans reduce net value, making the same market loss a larger percentage. Review funding before comparing changes."));
+    actions.push(text("Compare the money loss as well as the percentage. Recalculate alternatives: another scenario may become worse; a reduction is not guaranteed."));
+  }
+  sections.push({title:text("What can you compare?"), lines:actions.slice(0,4)});
+
+  const quality = [];
+  if (display.estimated || display.provisional || display.unknownScope || display.missing) {
+    const completeness = risk?.data_completeness;
+    if (Number.isInteger(completeness?.missing_count) && Number.isInteger(completeness?.total_count)
+        && completeness.missing_count >= 0 && completeness.total_count >= completeness.missing_count) {
+      quality.push(text("{missing} of {total} required input checks are missing or assumed. They do not add points to the score.", {
+        missing:stressRiskNumber(completeness.missing_count,0), total:stressRiskNumber(completeness.total_count,0),
+      }));
+    } else quality.push(text("Some inputs are missing or assumed. Missing data does not add points to the score."));
+    quality.push(text("Use Review risk inputs to replace assumptions with evidence. Better evidence can raise or lower the estimate; it does not itself reduce the investment's exposure."));
+  } else quality.push(text("This calculation has the inputs required by the model. That does not establish that future losses are limited to this amount."));
+  sections.push({title:text("Improve the estimate separately"), lines:quality, collapsed:true});
+  sections.push({title:text("Calculation details"), lines:[], collapsed:true, technical:true});
+  return sections;
 }
 
 function stressRiskSummaryHtml(risk, options = {}) {
