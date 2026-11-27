@@ -295,7 +295,8 @@ def browser_fixture(directory, language):
     permission_start = source.index('const rolePermissionObserver =')
     permissions = source[permission_start:source.index('\n\nfunction setAppAuthenticationLock', permission_start)]
     extra = app_functions(
-        "renderAlerts", "alertRunIsActive", "setResearchSection", "setMobileNavigation",
+        "renderAlerts", "renderMacroMonitor", "macroMonitorAlarms", "macroMonitorStatusText", "macroMonitorRunText",
+        "macroPercent", "alertRunIsActive", "setResearchSection", "setMobileNavigation",
         "openModal", "closeModal", "mountModalHomeLink", "positionModalHomeLinks",
         "focusModalDestination", "moveWorkspaceTab", "preserveRenderedInteraction",
         "currentUser", "canWrite", "canAdmin", "isWriteControl", "applyRolePermissions", "riskTooltip",
@@ -313,6 +314,9 @@ async function dismissAlertSignal(symbol,signal){
 }
 const loadCompanyOutlookHistory=async()=>{};
 const formatDateTime=()=> '06/11/2026';
+const signedMoney=(value,currency)=>money(value,currency);
+const renderMacroScenario=()=>{};
+state.macroScenarioSettings={};
 const alertReasonText=()=>'';
 const alertMetric=key=>({label:key});
 const renderAlertConditions=()=>{};
@@ -335,7 +339,7 @@ $('clearAlarms').addEventListener('click',clearAlarms);
 renderAlarms();
 '''
     setup += f"state.language={json.dumps(language)};window.PortfolioI18n.applyToDocument(state.language);window.PortfolioI18n.observe();applyRolePermissions();\n"
-    html = html.replace('</body>', '<script>' + (ROOT / 'web/i18n.js').read_text() + '\n' + setup + source_js(browser=True) + '\n' + constants + '\n' + extra + '\n' + permissions + '\n' + handlers + '</script></body>')
+    html = html.replace('</body>', '<script>' + (ROOT / 'web/i18n.js').read_text() + '\n' + setup + (ROOT / 'web/scenario-model.js').read_text() + '\n' + source_js(browser=True) + '\n' + constants + '\n' + extra + '\n' + permissions + '\n' + handlers + '</script></body>')
     # declarations are hoisted, but constants used by renderAlarms must precede setup.
     html = html.replace('renderAlarms();\nstate.language=', 'window.addEventListener("load",()=>{renderAlarms();\nstate.language=')
     html = html.replace('applyRolePermissions();\n', 'applyRolePermissions();});\n')
@@ -489,6 +493,28 @@ def test_browser_header_modal_navigation_viewer_and_keyboard(tmp_path, width, la
             assert evaluate("$('alarmsCount').textContent") == '3'
             status = evaluate("$('alarmsStatus').textContent")
             assert ('reopen Alarms to retry' in status) if language == 'en' else not re.search('[A-Za-z]',status)
+            if width == 1440:
+                evaluate("""(() => {
+                  state.auth.user.id = "operator";
+                  state.alertRuleFilter = "";
+                  state.alertData.macro_monitor = {
+                    rule: {enabled: true, scope: "china_stimulus", threshold: .4, sides: ["upside", "downside"]},
+                    runs: [],
+                    alarms: [{key: "china_stimulus:upside", episode: "one", side: "upside", scenario: "china_stimulus",
+                      scenario_label: "China stimulus", outcome: "Metals demand rises", amount: 1.701, pct: .42525,
+                      threshold: .4, probability: .189, magnitude: .09, currency: "ILS", holdings: ["MAT"],
+                      observed_on: "2026-11-06", horizon: "2026-12-06", checked_at: "2026-11-06T12:00:00Z",
+                      evidence: [{url: "https://example.org/source"}]}],
+                  };
+                  renderAlerts(state.alertData, {signalsOnly:true});
+                })()""")
+                assert evaluate("""$('macroActiveSignals').querySelector('[data-open-macro-alarm]').dataset.alarmTone""") == "green"
+                assert evaluate("""$('alarmsList').querySelector('[data-open-macro-alarm]') !== null""")
+                evaluate("""$('alarmsList').querySelector('[data-open-macro-alarm]').click()""")
+                assert evaluate("state.macroScenarioSettings.selected") == "china_stimulus"
+                assert evaluate("!$('macroScenarioModal').hidden && !$('macroMonitorSelectedAlert').hidden")
+                assert evaluate("$('macroMonitorSelectedAlert').textContent.includes('MAT')")
+                assert evaluate("$('macroMonitorSelectedAlert').querySelector('a').hostname") == "example.org"
             assert evaluate('qaNetwork') == []
             assert evaluate('qaErrors') == []
     finally:

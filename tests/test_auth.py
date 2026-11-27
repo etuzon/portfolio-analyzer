@@ -701,3 +701,40 @@ def test_remember_me_requires_explicit_boolean_and_default_cookie_is_temporary(t
     response = client.post('/api/auth/login', json={'username': 'admin', 'password': 'admin'})
     assert response.status_code == 200
     assert 'Max-Age' not in response.headers['set-cookie']
+
+
+def test_macro_monitor_rule_uses_authenticated_scheduler_path(tmp_path, monkeypatch):
+    from app.macro_monitor import MacroMonitor
+
+    _auth_environment(tmp_path, monkeypatch)
+    today = main._macro_monitor_today()
+    positions = [
+        {"item": {"holding": {"symbol": "MAT", "sector": "Materials"}}, "value": 100},
+        {"item": {"holding": {"symbol": "OTHER", "sector": "Health Care"}}, "value": 300},
+    ]
+    service = MacroMonitor(main.local_store, main._macro_monitor_authorized, lambda: (positions, "ILS"),
+                           lambda scope: {"status": "estimated", "scope": scope, "probabilities": {scope: .5},
+                                          "observed_on": today.isoformat(), "calculated_on": today.isoformat(),
+                                          "horizon": (today + timedelta(days=7)).isoformat()}, lambda: today)
+    monkeypatch.setattr(main, "macro_monitor_service", service)
+    path = "/api/market-research/macro-monitor"
+    rule = {"scope": "china_stimulus", "sides": ["upside", "downside"], "threshold": .4, "enabled": True}
+    client = _client()
+    assert client.put(path, json=rule).status_code == 401
+
+    session = _login(client)
+    _change_password(client, session, "admin", "Macro-Test-Password-2026!")
+    session = client.get("/api/auth/session").json()
+    assert client.put(path, json=rule).status_code == 403
+    headers = {"X-CSRF-Token": session["csrf_token"]}
+    assert client.put(path, headers=headers, json={**rule, "threshold": 0}).status_code == 422
+    saved = client.put(path, headers=headers, json=rule)
+    assert saved.status_code == 200
+    assert saved.json()["rule"]["scope"] == "china_stimulus"
+
+    service.run()
+    output = client.get("/api/alerts").json()["macro_monitor"]
+    assert output["alarms"][0]["side"] == "upside"
+    assert output["alarms"][0]["holdings"] == ["MAT"]
+    assert output["runs"][0]["status"] == "complete"
+    assert "owner" not in output["rule"]

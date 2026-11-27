@@ -2,6 +2,9 @@
 const ALARM_PRIORITY = Object.freeze({ red: 0, amber: 1, green: 2, blue: 3, purple: 4, neutral: 5 });
 
 function alarmAppearance(alarm) {
+  if (alarm.kind === "macro") return alarm.side === "upside"
+    ? { tone: "green", icon: "↑", label: "Modeled upside" }
+    : { tone: "amber", icon: "↓", label: "Modeled downside" };
   if (alarm.kind === "signal") {
     const appearance = {
     sell: { tone: "red", icon: "↓", label: "Sell signal" },
@@ -213,7 +216,7 @@ function riskAlarmDismissalId(alarm) {
 
 function visiblePriorityAlarms() {
   const dismissed = new Set(state.dismissedAlarmIds || []);
-  return [...portfolioSignalAlarms(), ...portfolioRiskAlarms().map((alarm) => ({ ...alarm, dismissalId: riskAlarmDismissalId(alarm) }))]
+  return [...portfolioSignalAlarms(), ...(typeof macroMonitorAlarms === "function" ? macroMonitorAlarms() : []), ...portfolioRiskAlarms().map((alarm) => ({ ...alarm, dismissalId: riskAlarmDismissalId(alarm) }))]
     .filter((alarm) => alarm.kind !== "risk" || !dismissed.has(alarm.dismissalId));
 }
 
@@ -223,6 +226,7 @@ function displayedAlarms() {
 }
 
 function alarmClearKey(alarm) {
+  if (alarm.kind === "macro") return alarm.dismissalId;
   if (alarm.kind === "maturity") return `maturity:${alarm.key}`;
   return alarm.kind === "signal" ? `signal:${alarm.key}` : alarm.kind === "risk" ? alarm.dismissalId : alarmDismissalId(alarm);
 }
@@ -306,6 +310,9 @@ async function clearSelectedAlarms({ all = false, key = "" } = {}) {
       } catch { failed += 1; }
     }
     if (!sameSession()) return;
+    if (selected.some((alarm) => alarm.kind === "macro")) {
+      if (typeof renderMacroMonitor === "function" && state.alertData) renderAlerts(state.alertData, { signalsOnly: true });
+    }
     state.clearedAlarmCount = cleared;
     state.alarmClearMessage = { template: failed ? "Cleared {count} alarms. {failed} could not be cleared; try again." : "Cleared {count} alarms.", values: { count: cleared, failed } };
   } finally {
@@ -338,6 +345,7 @@ if (typeof document !== "undefined") document.addEventListener("click", (event) 
 });
 
 function alarmActionAttributes(alarm) {
+  if (alarm.kind === "macro") return `data-open-macro-alarm="${esc(alarm.key)}"`;
   if (alarm.kind === "signal") return `data-open-signal-alarm="${esc(alarm.symbol)}" data-alarm-signal-type="${esc(alarm.signalType)}"`;
   if (alarm.kind === "risk") return `data-open-risk-alarm="${esc(alarm.key)}"`;
   if (alarm.kind === "maturity") return `data-open-maturity-alarm="${esc(alarm.key)}"`;

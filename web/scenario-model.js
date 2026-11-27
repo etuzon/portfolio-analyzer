@@ -425,5 +425,54 @@
     return { complete, total, valid: complete && Math.abs(total - 1) < 0.0001 };
   }
 
-  return { SCENARIOS, TRIGGER_MODULES, WORKFLOWS, defaultSettings, normalizeSettings, calculateScenario, pathTo, priorStatus, researchExpired };
+  function holdingMatchesTags(item, tags = {}) {
+    const holding = item?.holding || {};
+    const descriptive = [
+      holding.symbol, holding.secondary_symbol, holding.name, holding.company_name,
+      holding.sector, holding.industry, item?.sector, item?.industry,
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    const countryText = (value) => {
+      const name = String(value || "").trim().toLowerCase();
+      if (["usa", "us", "u.s.", "u.s.a.", "united states", "united states of america"].includes(name)) return "united states";
+      if (["israel", "il", "state of israel"].includes(name)) return "israel";
+      return String(value || "").toLowerCase();
+    };
+    const country = [holding.country, holding.location].filter(Boolean).map(countryText).join(" ");
+    const currency = String(holding.currency || "").toLocaleLowerCase();
+    const assetClass = [holding.asset_class, holding.instrument_type].filter(Boolean).join(" ").toLocaleLowerCase();
+    const descriptiveTerms = [...(tags.sectors || []), ...(tags.keywords || [])]
+      .map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
+    const classTerms = (tags.assetClasses || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
+    const currencyTerms = (tags.currencies || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
+    const countryTerms = (tags.countries || []).map(countryText).filter(Boolean);
+    const axisMatches = [
+      descriptiveTerms.length > 0 && descriptiveTerms.some((term) => descriptive.includes(term)),
+      classTerms.length > 0 && classTerms.some((term) => assetClass === term || assetClass.includes(term)),
+      currencyTerms.length > 0 && currencyTerms.includes(currency),
+    ];
+    if (!axisMatches.some(Boolean)) return false;
+    if (countryTerms.length && country && !countryTerms.some((term) => country.includes(term))) return false;
+    return true;
+  }
+
+  function portfolioExposure(entry, totalPortfolioValue, positions) {
+    const matched = positions.filter(({ item }) => holdingMatchesTags(item, entry.tags));
+    const holdings = matched.map(({ item }) => item);
+    const values = matched.map(({ value }) => value);
+    const exposedValue = values.reduce((total, value) => total + Math.abs(value), 0);
+    const netValue = values.reduce((total, value) => total + value, 0);
+    const probability = entry.absolute === null ? entry.conditional : entry.absolute;
+    const directionFactor = entry.direction === "positive" ? 1 : entry.direction === "negative" ? -1 : 0;
+    return {
+      entry,
+      holdings,
+      exposedValue,
+      exposurePercent: totalPortfolioValue > 0 ? exposedValue / totalPortfolioValue : 0,
+      probability,
+      probabilityBasis: entry.absolute === null ? "Conditional" : "Absolute",
+      estimatedImpact: netValue * probability * entry.impactMagnitude * directionFactor,
+    };
+  }
+
+  return { SCENARIOS, TRIGGER_MODULES, WORKFLOWS, defaultSettings, normalizeSettings, calculateScenario, pathTo, priorStatus, researchExpired, portfolioExposure };
 });

@@ -11633,6 +11633,21 @@ html[dir="rtl"] .settings-menu-button.active {
   margin-top: 12px;
 }
 
+#macroMonitorPanel > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#macroMonitorForm .field {
+  flex: 0 1 230px;
+  min-width: min(100%, 10rem);
+}
+#macroMonitorForm .field:has(#macroMonitorThreshold) {
+  flex-basis: 8rem;
+}
+#macroMonitorForm .macro-ai-tools:last-of-type {
+  align-items: center;
+}
+
 .macro-ai-tools .field {
   flex: 0 1 360px;
   min-width: 0;

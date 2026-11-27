@@ -37,6 +37,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 import yaml
 
 from . import __version__
+from . import macro_monitor
 from .alerts import ALERT_JOB_ID, AlertStore, alert_rule_options, start_scheduler
 from .assistant_chats import AssistantChats, ChatError
 from .assistant_progress import AssistantProgress
@@ -103,6 +104,10 @@ async def application_lifespan(_app: FastAPI):
     local_store.capture_daily_snapshots()
     if scheduler is None:
         scheduler = start_scheduler(alert_store, _run_portfolio_alerts, config.alerts, local_store.capture_daily_snapshots)
+    macro_trigger = CronTrigger.from_crontab(str(config.alerts.get("schedule") or "0 7 * * *"),
+                                             timezone=config.alerts.get("timezone") or "UTC")
+    scheduler.add_job(macro_monitor_service.run, macro_trigger, id=macro_monitor.JOB_ID,
+                      replace_existing=True, max_instances=1, coalesce=True)
     configure_account_loan_job()
     configure_backup_job()
     configure_dividend_job()
@@ -5764,19 +5769,88 @@ def _enrichment_assistant_settings():
             "max_web_calls": configured["max_web_calls"], "timeout_seconds": configured["timeout_seconds"]}
 
 
-@app.post("/api/market-research/macro-probability")
-def research_macro_probability(scope: str = Query(max_length=48), language: str = Query(default="en", pattern="^(en|he)$")):
+def _research_macro_probability(scope: str, language: str):
     from .price_agent import price_agent_settings
 
     price_settings = price_agent_settings(config.raw)
     settings = {**assistant_settings(config.raw), **price_settings,
                 "provider": "local_codex" if price_settings["provider"] == "codex" else "local_claude"}
+    return research_probability(scope, language, settings)
+
+
+@app.post("/api/market-research/macro-probability")
+def research_macro_probability(scope: str = Query(max_length=48), language: str = Query(default="en", pattern="^(en|he)$")):
     try:
-        return research_probability(scope, language, settings)
+        return _research_macro_probability(scope, language)
     except MacroResearchError as exc:
         code = str(exc)
         status = {"unknown_scenario": 422, "research_busy": 409, "ai_unavailable": 503}[code]
         raise HTTPException(status_code=status, detail={"code": code}) from exc
+
+
+def _macro_monitor_today():
+    return datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+
+
+def _macro_monitor_authorized(user_id):
+    return any(user["id"] == user_id and user["enabled"] and not user["must_change_password"]
+               and user["role"] in {"Admin", "Operator"} for user in auth_store.list_users())
+
+
+def _macro_monitor_portfolio():
+    currency = str(config.dashboard.get("base_currency") or "ILS").upper()
+    before = portfolio_cache_signature()
+    items, _ = _portfolio_alert_source_items()
+    today = _macro_monitor_today()
+    quotes = _risk_history_saved_fx(currency, items, [])["quotes"]
+    wanted = {str((item.get("holding") or {}).get("currency") or "").upper() for item in items}
+    missing = wanted.difference(macro_monitor.current_fx_rates(quotes, currency, today))
+    for source in sorted(missing):
+        if not re.fullmatch(r"[A-Z]{3}", source):
+            continue
+        pair = f"{source}/{currency}"
+        quote, _ = hub().fx(pair)
+        if quote:
+            quotes.append({"pair": pair, "quote": quote})
+    if not before or before != portfolio_cache_signature():
+        return None, currency
+    return macro_monitor.positions_for_monitor(items, quotes, currency, today), currency
+
+
+def _scheduled_macro_research(scope):
+    try:
+        return _research_macro_probability(scope, "en")
+    except MacroResearchError:
+        return {"status": "search_unavailable"}
+
+
+macro_monitor_service = macro_monitor.MacroMonitor(
+    local_store, _macro_monitor_authorized, _macro_monitor_portfolio,
+    _scheduled_macro_research, _macro_monitor_today,
+)
+
+
+def _macro_monitor_status():
+    status = macro_monitor_service.public_state()
+    job = scheduler.get_job(macro_monitor.JOB_ID) if scheduler else None
+    status["next_run"] = job.next_run_time.isoformat() if job and job.next_run_time else None
+    return status
+
+
+@app.put("/api/market-research/macro-monitor")
+def save_macro_monitor(payload: dict[str, Any], request: Request):
+    try:
+        macro_monitor_service.save(payload, request.state.auth_user["id"])
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "invalid_macro_monitor"}) from exc
+    return _macro_monitor_status()
+
+
+@app.post("/api/market-research/macro-monitor/run", status_code=202)
+def run_macro_monitor():
+    if not macro_monitor_service.start():
+        raise HTTPException(status_code=409, detail={"code": "macro_monitor_unavailable"})
+    return _macro_monitor_status()
 
 
 security_enrichment = EnrichmentJobs(app, lambda: _enrichment_assistant_settings(),
@@ -7271,6 +7345,7 @@ def list_alerts():
     return {
         "rules": rules,
         "runs": runs,
+        "macro_monitor": _macro_monitor_status(),
         "active_signals": active_signals,
         "dismissal_days": alert_store.settings()["dismissal_days"],
         "dismissals": alert_store.list_dismissals(),

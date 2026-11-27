@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=20261127-macro-probabilities" />
+  <link rel="stylesheet" href="/styles.css?v=20261127-macro-monitor" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
@@ -1606,8 +1606,9 @@
               </article>
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
-                <p>Open Market Research → Macro Scenarios. Enter probabilities manually or choose a scenario and select Research probabilities with AI. Admins and Operators can review the estimate, calculation date, evidence date, horizon, and source before applying it. Research leaves your inputs available. If search fails, retry. If evidence is insufficient, keep or enter a manual value. Editing an applied probability removes its AI date. An estimate stops contributing on its horizon date.</p>
+                <p>Open Market Research → Macro Scenarios. Enter probabilities manually or choose one scenario or All scenarios and select Research probabilities with AI. For Admins and Operators, supported estimates automatically fill the trigger probability fields as each search finishes. Hover over a filled field to see its retrieval date, evidence date and horizon; source details remain available below. Research runs one scenario at a time and leaves inputs editable. Failed, unsupported or expired results keep existing values; inputs edited during research are also kept. Retry or enter a manual value. Editing an applied probability removes its AI date. An estimate stops contributing on its horizon date.</p>
                 <p>Fed research covers the next scheduled decision and applies all three outcomes together. They must total 100%. The Israeli shock input is conditional on a Fed hold. Country and global events can overlap. The US inflation scenario checks whether the next headline CPI release shows at least 4% year-over-year inflation. The Bank of Israel cut scenario covers its next decision.</p>
+                <p>In Market Research → Macro Scenarios, open Monitor portfolio impact. Admins and Operators can select all scenarios or one, choose upside, downside or both, and enter a threshold as a percentage of gross monitored holdings. Save monitoring rule enables checks on the Portfolio Signals schedule. Use Check now to run an enabled rule. Save again after editing model assumptions to use them in future checks. Review Active signals, the alarm bell or Run history. An alert shows the strongest qualifying outcome in each direction per scenario, with affected holdings and evidence dates. Outcomes may overlap. Monitoring uses dated prices and exchange rates. Cash and employee equity are excluded. Unsupported assets such as options or futures, or missing prices or rates, make the valuation unavailable. A check with insufficient evidence or unavailable valuation does not generate a new alert. Select an alert to review the saved check and scenario. These modeled impacts support review before trading.</p>
                 <p>Choose a scenario to see its trigger probability, modeled outcome, and portfolio exposure. A 15% path probability and a 40% trigger probability give a 6% chance including the trigger. Exposure shows gross position value. Estimated impact uses signed net position value, so shorts reverse the effect of price changes. Positions without a value or exchange rate are excluded. Open the dependency network or probability breakdown to inspect and adjust the model assumptions.</p>
               </article>
               <article class="help-feature">
@@ -2689,16 +2690,19 @@
               <p id="alertSignalFilterCount" class="status-line" role="status" aria-live="polite"></p>
             </div>
             <p id="alertSignalStatus" class="status-line" role="status" aria-live="polite" tabindex="-1"></p>
+            <div id="macroActiveSignals" class="signal-card-list" hidden></div>
             <div id="alertsSignals" class="signal-card-list" role="region" aria-labelledby="activeSignalsTitle" tabindex="0"></div>
           </section>
 
           <div class="signal-lower-grid">
             <section class="signal-section" aria-labelledby="savedRulesTitle">
               <div class="section-head compact-head"><div><h4 id="savedRulesTitle" tabindex="-1">Saved rules</h4></div></div>
+              <div id="macroSavedRule" class="signal-card-list" hidden></div>
               <div id="alertsList" class="signal-card-list"></div>
             </section>
             <section class="signal-section" aria-labelledby="ruleHistoryTitle">
               <div class="section-head compact-head"><div><h4 id="ruleHistoryTitle">Run history</h4></div></div>
+              <div id="macroRunHistory" class="signal-card-list" hidden></div>
               <div id="alertRunHistory" class="signal-card-list" role="region" aria-labelledby="ruleHistoryTitle" tabindex="0"></div>
             </section>
           </div>
@@ -3124,11 +3128,10 @@
 
     <div id="macroScenarioModal" class="modal" hidden>
       <div class="modal-backdrop" data-close></div>
-      <section class="modal-card wide macro-scenario-card" role="dialog" aria-modal="true" aria-labelledby="macroScenarioTitle" aria-describedby="macroScenarioIntro">
+      <section class="modal-card wide macro-scenario-card" role="dialog" aria-modal="true" aria-labelledby="macroScenarioTitle">
         <div class="section-head macro-scenario-heading">
           <div>
             <h2 id="macroScenarioTitle" tabindex="-1" data-modal-initial-focus>Macro Scenarios</h2>
-            <p id="macroScenarioIntro" class="section-note">Set trigger probabilities and see how each scenario could affect your portfolio.</p>
           </div>
           <button class="icon-button" type="button" data-close aria-label="Close">×</button>
         </div>
@@ -3156,6 +3159,31 @@
           <p id="macroResearchStatus" class="status-line" role="status"></p>
           <div id="macroResearchPreview"></div>
         </section>
+
+        <div id="macroMonitorSelectedAlert" class="macro-prior-panel" hidden></div>
+
+        <details class="macro-prior-panel" id="macroMonitorPanel">
+          <summary>Monitor portfolio impact</summary>
+          <form id="macroMonitorForm">
+            <div class="macro-ai-tools">
+              <label class="field"><span>Scenarios to monitor</span><select id="macroMonitorScope"></select></label>
+              <label class="field"><span>Alert direction</span><select id="macroMonitorDirection">
+                <option value="both">Upside and downside</option>
+                <option value="upside">Upside only</option>
+                <option value="downside">Downside only</option>
+              </select></label>
+              <label class="field"><span>Impact threshold</span><span class="probability-input"><input id="macroMonitorThreshold" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" required value="1" /><b>%</b></span></label>
+            </div>
+            <p class="section-note">Threshold as a share of the gross value of monitored holdings.</p>
+            <div class="macro-ai-tools">
+              <label><input id="macroMonitorEnabled" type="checkbox" checked /> <span>Enable scheduled checks</span></label>
+              <button id="saveMacroMonitor" type="submit">Save monitoring rule</button>
+              <button id="runMacroMonitor" type="button" class="secondary">Check now</button>
+            </div>
+            <p id="macroMonitorStatus" class="status-line" role="status"></p>
+            <p id="macroMonitorFeedback" class="status-line" role="status"></p>
+          </form>
+        </details>
 
         <div id="macroScenarioTabs" class="macro-scenario-tabs" role="tablist" aria-label="Federal Reserve scenarios"></div>
 
@@ -3462,10 +3490,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261127-macro-probabilities"></script>
+  <script src="/i18n.js?v=20261127-macro-monitor"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
-  <script src="/scenario-model.js?v=20261127-macro-probabilities"></script>
+  <script src="/scenario-model.js?v=20261127-macro-monitor"></script>
   <script src="/assistant-format.js?v=2"></script>
   <script src="/assistant-progress.js?v=1"></script>
   <script src="/trade-planner.js?v=20261121-account-loans"></script>
@@ -3487,7 +3515,7 @@
   <script src="/holdings-sort.js?v=1"></script>
   <script src="/transaction-list.js?v=1"></script>
   <script src="/price-input-units.js?v=1"></script>
-  <script src="/alarm-priority-ui.js?v=20261114-stress-loss-v4"></script>
+  <script src="/alarm-priority-ui.js?v=20261127-macro-monitor"></script>
   <script src="/account-cash-ui.js?v=20261120-future-features"></script>
   <script src="/account-loans-ui.js?v=20261121-loans"></script>
   <script src="/security-credit-ratings.js?v=20261121-rating-research"></script>
@@ -3508,6 +3536,6 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=20261127-macro-probabilities"></script>
+  <script src="/app.js?v=20261127-macro-monitor"></script>
   </body>
 </html>

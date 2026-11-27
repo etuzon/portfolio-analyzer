@@ -1665,6 +1665,7 @@ function renderCurrentUser() {
 
 function setAuthenticatedSession(payload) {
   if (state.auth.user?.id !== payload?.user?.id) {
+    resetMacroMonitorSession();
     resetPriceEntry();
     if (typeof resetTransactionEntry === "function") resetTransactionEntry();
     resetAIEnrichment();
@@ -1697,6 +1698,7 @@ function setAuthenticatedSession(payload) {
 }
 
 function showLogin(message = "") {
+  resetMacroMonitorSession();
   clearMacroResearch();
   if (typeof resetAccountLoans === "function") resetAccountLoans();
   resetPriceEntry();
@@ -4417,7 +4419,7 @@ function preserveRenderedInteraction(root) {
   const rowKey = active?.closest("[data-portfolio-position]")?.dataset.portfolioPosition;
   const accountKey = active?.closest("[data-account-summary]")?.dataset.accountSummary;
   const riskGapKey = active?.closest("[data-risk-gap-key]")?.dataset.riskGapKey;
-  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
+  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
   const detailKey = (node) => JSON.stringify([node.closest?.("[data-account-summary]")?.dataset.accountSummary || "", node.id, node.className]);
   const detailStates = new Map();
   root.querySelectorAll("details").forEach((node) => {
@@ -13899,6 +13901,128 @@ function alertRunProgressText(progress) {
   return total ? `${label} ${fmt(completed, 0)}/${fmt(total, 0)}` : label;
 }
 
+function resetMacroMonitorSession() {
+  state.macroMonitorSaving = false;
+  state.alertData = null;
+  clearTimeout(state.alertRefreshTimer);
+  state.alertRefreshTimer = null;
+}
+
+function macroMonitorStatusText(monitor) {
+  if (!monitor?.rule) return t("No monitoring rule saved.");
+  if (monitor.running) return t("Checking macro scenarios…");
+  if (!monitor.rule.enabled) return t("Monitoring paused.");
+  return monitor.next_run ? `${t("Next check")} · ${formatDateTime(monitor.next_run)}` : t("Not scheduled");
+}
+
+function macroMonitorRunText(run) {
+  const labels = {
+    complete: "Macro check complete", partial: "Some scenarios had insufficient evidence",
+    valuation_unavailable: "Current portfolio values unavailable", failed: "Macro check failed",
+  };
+  const status = t(labels[run.status] || labels.failed);
+  const detail = run.total ? ` · ${t("Scenarios checked")} ${run.checked}/${run.total}` : "";
+  return `${status}${detail} · ${t("Macro alerts")} ${run.matches} · ${formatDateTime(run.run_at)}`;
+}
+
+function macroMonitorAlarms() {
+  const user = currentUser()?.id;
+  if (!user) return [];
+  const dismissed = new Set(state.dismissedAlarmIds || []);
+  return (state.alertData?.macro_monitor?.alarms || []).map((item) => ({
+    kind: "macro", key: item.key, side: item.side, scenario: item.scenario, snapshot: item,
+    dismissalId: `macro:${user}:${item.episode}`,
+    title: optionLabel(item.scenario_label),
+    body: `${optionLabel(item.outcome)} · ${signedMoney(item.amount, item.currency)} (${fmt(item.pct, 2)}%)`,
+    meta: `${t("Evidence date")} ${formatDate(item.observed_on)} · ${t("Estimate through")} ${formatDate(item.horizon)} · ${item.holdings.join(", ")}`,
+  })).filter((alarm) => !dismissed.has(alarm.dismissalId));
+}
+
+function renderMacroMonitor({ hydrate = false } = {}) {
+  const select = $("macroMonitorScope");
+  const model = window.PortfolioScenarioModel;
+  if (!select || !model) return;
+  const monitor = state.alertData?.macro_monitor;
+  const rule = monitor?.rule;
+  if (!select.options.length || select.dataset.language !== state.language) {
+    const selection = select.value || "all";
+    select.innerHTML = `<option value="all">${esc(t("All scenarios"))}</option>` +
+      model.WORKFLOWS.map(({ id, label }) => `<option value="${esc(id)}">${esc(optionLabel(label))}</option>`).join("");
+    select.value = selection;
+    select.dataset.language = state.language;
+  }
+  if (hydrate && !$("macroMonitorForm").dataset.dirty) {
+    select.value = rule?.scope || "all";
+    $("macroMonitorDirection").value = rule?.sides.length === 1 ? rule.sides[0] : "both";
+    $("macroMonitorThreshold").value = String(rule?.threshold ?? 1);
+    $("macroMonitorEnabled").checked = rule?.enabled ?? true;
+  }
+  for (const id of ["macroMonitorScope", "macroMonitorDirection", "macroMonitorThreshold", "macroMonitorEnabled", "saveMacroMonitor"]) {
+    $(id).disabled = !canWrite() || Boolean(state.macroMonitorSaving);
+  }
+  $("runMacroMonitor").disabled = !canWrite() || !rule?.enabled || monitor.running ||
+    Boolean(state.macroMonitorSaving || $("macroMonitorForm").dataset.dirty);
+  $("macroMonitorStatus").textContent = [macroMonitorStatusText(monitor), monitor?.runs?.[0] && macroMonitorRunText(monitor.runs[0])].filter(Boolean).join(" · ");
+
+  const signals = $("macroActiveSignals");
+  const alarms = !state.alertRuleFilter || state.alertRuleFilter === "macro-monitor" ? macroMonitorAlarms() : [];
+  signals.hidden = !alarms.length;
+  const restore = preserveRenderedInteraction(signals);
+  signals.innerHTML = alarms.map(renderAlarmListItem).join("");
+  restore();
+  const saved = $("macroSavedRule");
+  saved.hidden = !rule;
+  const savedFocus = preserveRenderedInteraction(saved);
+  const direction = rule?.sides.length === 1
+    ? rule.sides[0] === "upside" ? "Upside only" : "Downside only" : "Upside and downside";
+  const scope = rule?.scope === "all" ? t("All scenarios") : optionLabel(model.WORKFLOWS.find(({ id }) => id === rule?.scope)?.label || "");
+  saved.innerHTML = rule ? `<button type="button" class="alarm-item" data-open-macro-monitor="true">
+    <b>${esc(t("Monitor portfolio impact"))}</b>
+    <span>${esc([scope, t(direction), `${fmt(rule.threshold, 2)}%`, macroMonitorStatusText(monitor)].join(" · "))}</span>
+  </button>` : "";
+  savedFocus();
+  const history = $("macroRunHistory");
+  history.hidden = !monitor?.runs?.length;
+  history.innerHTML = (monitor?.runs || []).map((run) => `<p>${esc(macroMonitorRunText(run))}</p>`).join("");
+}
+
+async function updateMacroMonitor(run = false) {
+  if (!canWrite() || state.macroMonitorSaving) return;
+  const user = currentUser()?.id;
+  const session = state.auth?.csrfToken;
+  const same = () => currentUser()?.id === user && state.auth?.csrfToken === session;
+  state.alertDismissRevision = (state.alertDismissRevision || 0) + 1;
+  const direction = $("macroMonitorDirection").value;
+  const { overrides, impactOverrides } = state.macroScenarioSettings;
+  state.macroMonitorSaving = true;
+  renderMacroMonitor();
+  $("macroMonitorFeedback").textContent = "";
+  try {
+    const monitor = await api(`/api/market-research/macro-monitor${run ? "/run" : ""}`, {
+      method: run ? "POST" : "PUT",
+      ...(run ? {} : { body: JSON.stringify({
+        scope: $("macroMonitorScope").value, sides: direction === "both" ? ["upside", "downside"] : [direction],
+        threshold: Number($("macroMonitorThreshold").value), enabled: $("macroMonitorEnabled").checked,
+        assumptions: { overrides, impactOverrides },
+      }) }),
+    });
+    if (!same()) return;
+    state.alertDismissRevision = (state.alertDismissRevision || 0) + 1;
+    state.alertData = { ...state.alertData, macro_monitor: monitor };
+    delete $("macroMonitorForm").dataset.dirty;
+    $("macroMonitorFeedback").textContent = t(run ? "Macro check started." : "Monitoring rule saved.");
+    renderAlarms();
+    renderAlerts(state.alertData, { signalsOnly: true });
+  } catch {
+    if (same()) $("macroMonitorFeedback").textContent = t("Could not update macro monitoring. Try again.");
+  } finally {
+    if (same()) {
+      state.macroMonitorSaving = false;
+      renderMacroMonitor({ hydrate: true });
+    }
+  }
+}
+
 function renderAlerts(data, { signalsOnly = false } = {}) {
   $("saveAlert").textContent = t(state.editingAlertId ? "Update rule" : "Save rule");
   const wasRunning = alertRunIsActive(state.alertData);
@@ -13919,6 +14043,7 @@ function renderAlerts(data, { signalsOnly = false } = {}) {
   for (const signal of activeSignals) {
     if (!filterRules.has(ruleKey(signal))) filterRules.set(ruleKey(signal), signal.rule_name || t("Unknown rule"));
   }
+  if (data.macro_monitor?.rule) filterRules.set("macro-monitor", t("Monitor portfolio impact"));
   const nameCounts = new Map(), nameOrdinals = new Map();
   for (const name of filterRules.values()) nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
   const filterLabels = new Map([...filterRules].map(([id, name]) => {
@@ -13929,20 +14054,23 @@ function renderAlerts(data, { signalsOnly = false } = {}) {
   if (state.alertRuleFilter && !filterRules.has(state.alertRuleFilter)) state.alertRuleFilter = "";
   const selectedRule = state.alertRuleFilter || "";
   const signals = selectedRule ? activeSignals.filter((signal) => ruleKey(signal) === selectedRule) : activeSignals;
+  const macroCount = data.macro_monitor ? macroMonitorAlarms().length : 0;
+  const visibleMacroCount = !selectedRule || selectedRule === "macro-monitor" ? macroCount : 0;
+  if (data.macro_monitor) renderMacroMonitor({ hydrate: true });
   const filter = $("alertRuleFilter");
   if (filter) {
     filter.innerHTML = `<option value="">${esc(t("All rules"))}</option>${[...filterLabels].map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join("")}`;
     filter.value = selectedRule;
   }
   if ($("alertSignalFilterCount")) $("alertSignalFilterCount").textContent = t("Signals shown: {shown} of {total}")
-    .replace("{shown}", fmt(signals.length, 0)).replace("{total}", fmt(activeSignals.length, 0));
+    .replace("{shown}", fmt(signals.length + visibleMacroCount, 0)).replace("{total}", fmt(activeSignals.length + macroCount, 0));
   const runs = data.runs || [];
   const dismissalDays = Number.isInteger(Number(data.dismissal_days)) && Number(data.dismissal_days) >= 1 ? Number(data.dismissal_days) : 60;
   if ($("alertSignalStatus")) {
     const message = state.alertDismissStatus;
     $("alertSignalStatus").textContent = message ? Object.entries(message.values || {}).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, value), t(message.template)) : "";
   }
-  $("alertActiveSummary").textContent = fmt(activeSignals.length, 0);
+  $("alertActiveSummary").textContent = fmt(activeSignals.length + macroCount, 0);
   $("alertRuleSummary").textContent = `${rules.filter((rule) => rule.enabled).length} of ${rules.length}`;
   $("alertScheduleSummary").textContent = data.schedule?.next_run ? formatDateTime(data.schedule.next_run) : t("Not scheduled");
   $("alertRunSummary").textContent = runs[0]?.run_at
@@ -13950,6 +14078,7 @@ function renderAlerts(data, { signalsOnly = false } = {}) {
     : t("Not run");
 
   const restoreSignalInteraction = typeof preserveRenderedInteraction === "function" ? preserveRenderedInteraction($("alertsSignals")) : () => {};
+  $("alertsSignals").hidden = !signals.length && visibleMacroCount > 0;
   $("alertsSignals").innerHTML = signals.length ? signals.map((signal, index) => {
     const signalType = ["buy", "sell", "watch"].includes(signal.signal) ? signal.signal : "watch";
     const reasons = (signal.reasons || []).map((reason) => `<li>${esc(alertReasonText(reason))}</li>`).join("");
@@ -14039,7 +14168,7 @@ function alertRunIsActive(data) {
 function scheduleAlertRefresh() {
   if (state.alertRefreshTimer) clearTimeout(state.alertRefreshTimer);
   state.alertRefreshTimer = null;
-  if (!alertRunIsActive(state.alertData)) return;
+  if (!alertRunIsActive(state.alertData) && !state.alertData?.macro_monitor?.rule?.enabled) return;
   state.alertRefreshTimer = window.setTimeout(async () => {
     state.alertRefreshTimer = null;
     try {
@@ -14048,19 +14177,23 @@ function scheduleAlertRefresh() {
       $("alertStatus").textContent = t("Connection interrupted. Retrying run updates…");
       scheduleAlertRefresh();
     }
-  }, 1500);
+  }, alertRunIsActive(state.alertData) ? 1500 : state.alertData?.macro_monitor?.running ? 4000 : 60000);
 }
 
 async function loadAlerts() {
+  const userId = state.auth?.user?.id;
+  const session = state.auth?.csrfToken;
+  const same = () => state.auth?.user?.id === userId && state.auth?.csrfToken === session;
   const revision = state.alertDismissRevision || 0;
   let data;
   try { data = await api("/api/alerts"); }
   catch (error) {
+    if (!same()) return;
     state.alarmSignalsLoadFailed = true;
     if (typeof renderAlarms === "function") renderAlarms();
     throw error;
   }
-  if (revision !== (state.alertDismissRevision || 0)) return;
+  if (!same() || revision !== (state.alertDismissRevision || 0)) return;
   renderAlerts(data);
 }
 
@@ -14289,6 +14422,9 @@ function renderMacroPriorStatus() {
   setMacroProbabilityInput("macroPriorDecrease", settings.priors.decrease);
   setMacroProbabilityInput("macroPriorUnchanged", settings.priors.unchanged);
   setMacroProbabilityInput("macroLocalTrigger", settings.localTrigger);
+  ["macroPriorIncrease", "macroPriorDecrease", "macroPriorUnchanged", "macroLocalTrigger"].forEach((id) => {
+    $(id).title = macroProbabilityTooltip(settings.research[id === "macroLocalTrigger" ? "local" : "fed"]);
+  });
   const prior = model.priorStatus(settings);
   const invalidTotal = prior.complete && !prior.valid;
   ["macroPriorIncrease", "macroPriorDecrease", "macroPriorUnchanged"].forEach((id) => {
@@ -14316,9 +14452,14 @@ const macroResearch = { scope: "fed", pending: false, result: null, status: "" }
 
 function macroResearchLabel(scope) {
   const model = window.PortfolioScenarioModel;
+  if (scope === "all") return optionLabel("All scenarios");
   if (scope === "fed") return optionLabel("Next Fed decision");
   if (scope === "local") return optionLabel("Israeli shock if the Fed holds rates");
   return optionLabel(model.TRIGGER_MODULES.find((definition) => definition.id === scope)?.label || "Selected scenario");
+}
+
+function macroProbabilityTooltip(estimate) {
+  return estimate ? `${optionLabel("AI estimate calculated on")} ${formatDate(estimate.calculated_on)} · ${optionLabel("Evidence date")} ${formatDate(estimate.observed_on)} · ${optionLabel("Estimate through")} ${formatDate(estimate.horizon)}` : "";
 }
 
 function macroResearchEvidence(estimate) {
@@ -14358,7 +14499,7 @@ function renderMacroResearch() {
     return result;
   }, {});
   const option = (scope) => `<option value="${esc(scope)}">${esc(macroResearchLabel(scope))}</option>`;
-  const options = option("fed") + option("local") + Object.entries(groups).map(([category, definitions]) =>
+  const options = option("all") + option("fed") + option("local") + Object.entries(groups).map(([category, definitions]) =>
     `<optgroup label="${esc(optionLabel(category))}">${definitions.map(({ id }) => option(id)).join("")}</optgroup>`).join("");
   if (select.dataset.language !== state.language || !select.options.length) {
     select.innerHTML = options;
@@ -14380,6 +14521,13 @@ function renderMacroResearch() {
   </div>` : "";
 }
 
+function macroResearchScopeIsEditing(scope) {
+  const input = document.activeElement;
+  if (scope === "fed") return ["macroPriorIncrease", "macroPriorDecrease", "macroPriorUnchanged"].includes(input?.id);
+  if (scope === "local") return input?.id === "macroLocalTrigger";
+  return input?.dataset?.macroTriggerPrior === scope;
+}
+
 async function runMacroProbabilityResearch() {
   if (!canWrite() || macroResearch.pending) return;
   const scope = macroResearch.scope;
@@ -14390,18 +14538,35 @@ async function runMacroProbabilityResearch() {
   macroResearch.result = null;
   macroResearch.status = "Searching public sources for a probability estimate…";
   renderMacroResearch();
+  const scopes = scope === "all" ? ["fed", "local", ...window.PortfolioScenarioModel.TRIGGER_MODULES.map(({ id }) => id)] : [scope];
+  const snapshot = (key) => {
+    const settings = state.macroScenarioSettings;
+    return JSON.stringify(key === "fed" ? settings.priors : key === "local" ? settings.localTrigger : settings.triggerPriors[key]);
+  };
+  const originals = Object.fromEntries(scopes.map((key) => [key, snapshot(key)]));
+  let applied = 0;
+  let failed = 0;
   try {
-    const params = new URLSearchParams({ scope, language: state.language === "he" ? "he" : "en" });
-    const estimate = await api(`/api/market-research/macro-probability?${params}`, { method: "POST", signal: request.signal });
-    if (macroResearch.request !== request || currentUser()?.id !== user) return;
-    macroResearch.result = estimate.status === "estimated" ? estimate : null;
-    macroResearch.status = estimate.status === "estimated" ? "Review the estimate before applying it."
-      : estimate.status === "search_unavailable" ? "Public search is unavailable. Try again."
-        : "Public sources did not support an estimate for this scenario. You can enter a probability manually.";
-  } catch (error) {
-    if (macroResearch.request !== request || currentUser()?.id !== user) return;
-    macroResearch.status = error.status === 409 ? "Probability research is busy. Try again shortly."
-      : "AI probability research is unavailable. Try again.";
+    for (const key of scopes) {
+      if (macroResearch.request !== request || currentUser()?.id !== user || !canWrite()) return;
+      macroResearch.status = `${optionLabel("Researching scenario")} ${scopes.indexOf(key) + 1}/${scopes.length}: ${macroResearchLabel(key)}`;
+      renderMacroResearch();
+      try {
+        const params = new URLSearchParams({ scope: key, language: state.language === "he" ? "he" : "en" });
+        const estimate = await api(`/api/market-research/macro-probability?${params}`, { method: "POST", signal: request.signal });
+        if (macroResearch.request !== request || currentUser()?.id !== user || !canWrite()) return;
+        if (estimate.status === "estimated" && estimate.scope === key && !macroResearchScopeIsEditing(key) && snapshot(key) === originals[key] && !window.PortfolioScenarioModel.researchExpired(estimate)) {
+          applyMacroProbabilityResearch(estimate, true);
+          applied += 1;
+        } else {
+          failed += 1;
+        }
+      } catch (error) {
+        if (macroResearch.request !== request || currentUser()?.id !== user) return;
+        failed += 1;
+      }
+    }
+    macroResearch.status = `${optionLabel("AI estimates applied.")} ${applied}/${scopes.length}${failed ? ` · ${optionLabel("Some scenarios were not updated. Existing values were kept; retry or enter probabilities manually.")}` : ""}`;
   } finally {
     if (macroResearch.request === request) {
       macroResearch.request = null;
@@ -14416,26 +14581,25 @@ function clearMacroResearch() {
   Object.assign(macroResearch, { request: null, scope: "fed", pending: false, result: null, status: "" });
 }
 
-function applyMacroProbabilityResearch() {
-  const estimate = macroResearch.result;
+function applyMacroProbabilityResearch(estimate = macroResearch.result, automatic = false) {
   const settings = state.macroScenarioSettings;
   if (!canWrite() || !estimate || !settings || window.PortfolioScenarioModel.researchExpired(estimate)) return;
   if (estimate.scope === "fed") {
     Object.assign(settings.priors, estimate.probabilities);
-    if (!window.PortfolioScenarioModel.SCENARIOS.some(({ id }) => id === settings.selected)) settings.selected = "increase";
+    if (!automatic && !window.PortfolioScenarioModel.SCENARIOS.some(({ id }) => id === settings.selected)) settings.selected = "increase";
   } else if (estimate.scope === "local") {
     settings.localTrigger = estimate.probabilities.local;
-    settings.selected = "unchanged";
+    if (!automatic) settings.selected = "unchanged";
   } else {
     settings.triggerPriors[estimate.scope] = estimate.probabilities[estimate.scope];
-    settings.selected = estimate.scope;
+    if (!automatic) settings.selected = estimate.scope;
   }
   settings.research[estimate.scope] = estimate;
   macroResearch.result = null;
   macroResearch.status = "AI estimates applied.";
   saveMacroScenarioSettings();
   renderMacroScenario();
-  $("runMacroProbabilityResearch").focus({ preventScroll: true });
+  if (!automatic) $("runMacroProbabilityResearch").focus({ preventScroll: true });
 }
 
 function renderMacroScenarioOverview(result) {
@@ -14470,6 +14634,17 @@ function renderMacroTriggerLibrary() {
   const library = $("macroTriggerLibrary");
   if (!model || !settings || !library) return;
   const focused = library.contains(document.activeElement) ? document.activeElement : null;
+  if (focused?.dataset.macroTriggerPrior) {
+    library.querySelectorAll("[data-macro-trigger-prior]").forEach((input) => {
+      const scope = input.dataset.macroTriggerPrior;
+      if (input !== focused) {
+        const prior = settings.triggerPriors[scope];
+        input.value = prior === null ? "" : String(Number((prior * 100).toFixed(4)));
+      }
+      input.title = macroProbabilityTooltip(settings.research[scope]);
+    });
+    return;
+  }
   const groups = model.TRIGGER_MODULES.reduce((result, definition) => {
     (result[definition.category] ||= []).push(definition);
     return result;
@@ -14487,7 +14662,7 @@ function renderMacroTriggerLibrary() {
               <b>${esc(optionLabel(definition.label))}</b>
               <small>${esc(optionLabel(definition.triggerLabel))}</small>
             </button>
-            <label><span>${esc(optionLabel("Trigger P"))}</span><span class="probability-input compact"><input type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${prior === null ? "" : esc(Number((prior * 100).toFixed(4)))}" data-macro-trigger-prior="${esc(definition.id)}" aria-label="${esc(`${optionLabel("Trigger probability")}: ${optionLabel(definition.label)}`)}" placeholder="${esc(optionLabel("Set prior"))}" /><b>%</b></span>${settings.research[definition.id] ? `<small>${esc(optionLabel("AI estimate calculated on"))} ${esc(formatDate(settings.research[definition.id].calculated_on))}</small>` : ""}</label>
+            <label><span>${esc(optionLabel("Trigger P"))}</span><span class="probability-input compact"><input type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${prior === null ? "" : esc(Number((prior * 100).toFixed(4)))}" data-macro-trigger-prior="${esc(definition.id)}" title="${esc(macroProbabilityTooltip(settings.research[definition.id]))}" aria-label="${esc(`${optionLabel("Trigger probability")}: ${optionLabel(definition.label)}`)}" placeholder="${esc(optionLabel("Set prior"))}" /><b>%</b></span>${settings.research[definition.id] ? `<small>${esc(optionLabel("AI estimate calculated on"))} ${esc(formatDate(settings.research[definition.id].calculated_on))}</small>` : ""}</label>
           </article>`;
         }).join("")}
       </div>
@@ -14496,7 +14671,10 @@ function renderMacroTriggerLibrary() {
   if (focused?.dataset.macroScenario) {
     library.querySelector(`[data-macro-scenario="${CSS.escape(focused.dataset.macroScenario)}"]`)?.focus({ preventScroll: true });
   } else if (focused?.dataset.macroTriggerPrior) {
-    library.querySelector(`[data-macro-trigger-prior="${CSS.escape(focused.dataset.macroTriggerPrior)}"]`)?.focus({ preventScroll: true });
+    const input = library.querySelector(`[data-macro-trigger-prior="${CSS.escape(focused.dataset.macroTriggerPrior)}"]`);
+    if (input) {
+      input.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -14517,51 +14695,6 @@ function renderMacroScenarioRows(result) {
       <td data-label="Path P"><b>${esc(macroPercent(entry.conditional))}</b></td>
       <td data-label="Absolute P">${entry.absolute === null ? `<span class="muted-inline">${esc(optionLabel("Set trigger priors"))}</span>` : `<b>${esc(macroPercent(entry.absolute))}</b>`}</td>
     </tr>`).join("");
-}
-
-function macroHoldingMatchesTags(item, tags = {}) {
-  const holding = item?.holding || {};
-  const descriptive = [
-    holding.symbol, holding.secondary_symbol, holding.name, holding.company_name,
-    holding.sector, holding.industry, item?.sector, item?.industry,
-  ].filter(Boolean).join(" ").toLocaleLowerCase();
-  const countryText = (value) => preferredCurrencyForLocation(value) === "USD" ? "united states"
-    : preferredCurrencyForLocation(value) === "ILS" ? "israel" : String(value || "").toLocaleLowerCase();
-  const country = [holding.country, holding.location].filter(Boolean).map(countryText).join(" ");
-  const currency = String(holding.currency || "").toLocaleLowerCase();
-  const assetClass = [holding.asset_class, holding.instrument_type].filter(Boolean).join(" ").toLocaleLowerCase();
-  const descriptiveTerms = [...(tags.sectors || []), ...(tags.keywords || [])]
-    .map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
-  const classTerms = (tags.assetClasses || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
-  const currencyTerms = (tags.currencies || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
-  const countryTerms = (tags.countries || []).map(countryText).filter(Boolean);
-  const axisMatches = [
-    descriptiveTerms.length > 0 && descriptiveTerms.some((term) => descriptive.includes(term)),
-    classTerms.length > 0 && classTerms.some((term) => assetClass === term || assetClass.includes(term)),
-    currencyTerms.length > 0 && currencyTerms.includes(currency),
-  ];
-  if (!axisMatches.some(Boolean)) return false;
-  if (countryTerms.length && country && !countryTerms.some((term) => country.includes(term))) return false;
-  return true;
-}
-
-function macroPortfolioExposure(entry, totalPortfolioValue, positions) {
-  const matched = positions.filter(({ item }) => macroHoldingMatchesTags(item, entry.tags));
-  const holdings = matched.map(({ item }) => item);
-  const values = matched.map(({ value }) => value);
-  const exposedValue = sum(values.map(Math.abs));
-  const netValue = sum(values);
-  const probability = entry.absolute === null ? entry.conditional : entry.absolute;
-  const directionFactor = entry.direction === "positive" ? 1 : entry.direction === "negative" ? -1 : 0;
-  return {
-    entry,
-    holdings,
-    exposedValue,
-    exposurePercent: totalPortfolioValue > 0 ? exposedValue / totalPortfolioValue : 0,
-    probability,
-    probabilityBasis: entry.absolute === null ? "Conditional" : "Absolute",
-    estimatedImpact: netValue * probability * entry.impactMagnitude * directionFactor,
-  };
 }
 
 function renderMacroPortfolioImpact(result) {
@@ -14586,7 +14719,7 @@ function renderMacroPortfolioImpact(result) {
   const totalPortfolioValue = sum(positions.map(({ value }) => Math.abs(value)));
   const excluded = allItems.length - positions.length;
   const exposures = macroLeafNodes(result)
-    .map((entry) => macroPortfolioExposure(entry, totalPortfolioValue, positions))
+    .map((entry) => window.PortfolioScenarioModel.portfolioExposure(entry, totalPortfolioValue, positions))
     .filter((item) => item.exposedValue > 0)
     .sort((left, right) => right.exposedValue - left.exposedValue)
     .slice(0, 12);
@@ -15849,8 +15982,15 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
     Promise.all([loadLocalAccounts(), loadFamilyMembers(), loadFunds()]);
   }
   if (id === "macroScenarioModal") {
+    $("macroMonitorSelectedAlert").hidden = true;
+    delete $("macroMonitorForm").dataset.dirty;
+    $("macroMonitorFeedback").textContent = "";
+    renderMacroMonitor({ hydrate: true });
+    loadAlerts().catch(() => {});
     renderMacroScenario();
-    requestAnimationFrame(() => modal.querySelector("[data-modal-initial-focus]")?.focus());
+    requestAnimationFrame(() => {
+      if (!returnFocus?.dataset?.openMacroMonitor) modal.querySelector("[data-modal-initial-focus]")?.focus();
+    });
   }
   if (id === "bannerModal") renderBannerSettings();
   if (id === "usersModal") {
@@ -16218,6 +16358,39 @@ document.addEventListener("click", (event) => {
 
   const dividendAlarmId = event.target.closest("[data-open-dividend-alarm]")?.dataset.openDividendAlarm;
   if (dividendAlarmId) openDividendAlarm(dividendAlarmId);
+
+  if (event.target.id === "runMacroMonitor") updateMacroMonitor(true);
+  const monitorLink = event.target.closest("[data-open-macro-monitor]");
+  if (monitorLink) {
+    openModal("macroScenarioModal", monitorLink);
+    $("macroMonitorPanel").open = true;
+    $("macroMonitorPanel").querySelector("summary").focus();
+  }
+  const macroAlarm = event.target.closest("[data-open-macro-alarm]");
+  if (macroAlarm && state.macroScenarioSettings) {
+    const alarm = macroMonitorAlarms().find(({ key }) => key === macroAlarm.dataset.openMacroAlarm);
+    if (!alarm) return;
+    if (!$("alarmsModal").hidden) closeModal($("alarmsModal"));
+    state.macroScenarioSettings.selected = alarm.scenario;
+    openModal("macroScenarioModal");
+    const details = $("macroMonitorSelectedAlert");
+    details.hidden = false;
+    const snapshot = alarm.snapshot;
+    const sources = (snapshot.evidence || []).flatMap(({ url }) => {
+      try {
+        const source = new URL(url);
+        return source.protocol === "https:" ? [`<a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">${esc(source.hostname)}</a>`] : [];
+      } catch { return []; }
+    });
+    const weights = [
+      `${t("Outcome chance")} ${macroPercent(snapshot.probability, 2)}`,
+      `${t("Impact assumption")} ${macroPercent(snapshot.magnitude, 2)}`,
+      `${t("Impact threshold")} ${fmt(snapshot.threshold, 2)}%`,
+    ];
+    details.innerHTML = `<h3>${esc(t("Saved macro check"))} · ${esc(t(alarmAppearance(alarm).label))}</h3>
+      <p>${esc(alarm.body)}</p><p>${esc(alarm.meta)} · ${esc(formatDateTime(snapshot.checked_at))}</p>
+      <p>${esc(weights.join(" · "))}</p>${sources.length ? `<p>${[...new Set(sources)].join(" · ")}</p>` : ""}`;
+  }
 
   const maturityAlarm = event.target.closest("[data-open-maturity-alarm]");
   if (maturityAlarm) openBondMaturityAlarm(maturityAlarm.dataset.openMaturityAlarm, maturityAlarm).catch(() => { $("positionTransactionStatus").textContent = t("Could not load transaction history. Reopen the alarm to retry."); });
@@ -17210,4 +17383,15 @@ document.addEventListener("click", event => {
   const detail=state.securityDetail;
   openStressRiskInputs({security_key:detail.item?.stress_risk?.security_key,
     symbol:detail.symbol,stock_market:detail.market_key,currency:detail.currency},event.target.closest("button"));
+});
+
+document.addEventListener("input", (event) => {
+  if (!event.target.closest("#macroMonitorForm")) return;
+  $("macroMonitorForm").dataset.dirty = "true";
+  renderMacroMonitor();
+});
+document.addEventListener("submit", (event) => {
+  if (event.target.id !== "macroMonitorForm") return;
+  event.preventDefault();
+  updateMacroMonitor();
 });
