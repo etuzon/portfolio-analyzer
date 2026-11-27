@@ -7898,7 +7898,7 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 .position-sort-button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
   width: 100%;
   min-height: 24px;
@@ -7908,7 +7908,7 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: start;
+  text-align: center;
 }
 
 .position-header-label { display: block; margin-bottom: 5px; }
@@ -7938,6 +7938,8 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 }
 
 .holdings-table.trade-history-table th {
+  text-align: center;
+  vertical-align: middle;
   width: auto;
   white-space: normal;
   min-width: 95px;

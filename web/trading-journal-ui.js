@@ -13,8 +13,8 @@ const TRADING_JOURNAL_HE = Object.freeze({
   "Due for review": "הגיע מועד הסקירה", "Search reasons or symbols": "חיפוש סיבות או סימולים", "Reload": "טעינה מחדש",
   "Loading saved journal…": "טוען את היומן השמור…", "Could not load the journal. Your draft is retained. Use Reload to retry.": "לא ניתן לטעון את היומן. הטיוטה נשמרה. לחצו על טעינה מחדש כדי לנסות שוב.",
   "Record why you made a trade, then revisit the decision and what you learned.": "רשמו מדוע ביצעתם עסקה, ובהמשך חזרו להחלטה וללקחים ממנה.",
-  "Choose a recorded trade": "בחירת עסקה רשומה", "Select a buy, sell or short transaction": "בחרו עסקת קנייה, מכירה או מכירה בחסר",
-  "No recorded buy, sell or short transactions are available. Record a transaction in Positions first.": "אין עסקאות קנייה, מכירה או מכירה בחסר רשומות. תחילה רשמו עסקה במסך החזקות.",
+  "Choose a recorded trade": "בחירת עסקה רשומה", "Security": "נייר ערך", "Account": "חשבון", "Select a buy, sell or short transaction": "בחרו עסקת קנייה, מכירה או מכירה בחסר",
+  "No recorded buy, sell or short transactions are available. Record a transaction in Portfolio Data → Transactions first.": "אין עסקאות קנייה, מכירה או מכירה בחסר רשומות. תחילה רשמו עסקה דרך נתוני התיק ← עסקאות.",
   "No journal entries yet. Choose a recorded trade to add its reason.": "עדיין אין רשומות ביומן. בחרו עסקה רשומה כדי להוסיף את הסיבה לה.",
   "No entries match these filters.": "אין רשומות התואמות למסננים האלה.", "journal entries": "רשומות ביומן", "Open entry": "פתיחת רשומה", "Journal": "יומן",
   "Captured trade": "העסקה בעת הרישום", "Current ledger trade": "העסקה הנוכחית ביומן העסקאות", "Units": "יחידות", "Unit price": "מחיר ליחידה",
@@ -99,8 +99,9 @@ function tradingJournalFailure(error,fallback) {
     journal_invalid_saved_entry:"Saved journal data could not be read. Restore a valid local backup or ask an administrator for help.",
   })[code] || fallback;
 }
-function tradingJournalTradeLabel(trade) {
-  return [trade?.symbol, tradingJournalAction(trade?.action), trade?.trade_date ? formatDate(trade.trade_date) : "", trade?.account_label].filter(Boolean).join(" · ");
+function tradingJournalTradeChoices(transactions, disabled) {
+  const headers=["Security", "Action", "Trade date", "Account"];
+  return `<fieldset id="journalTransaction" class="journal-transaction-picker"${disabled}><legend>${tradingJournalEsc("Choose a recorded trade")}</legend><div class="journal-trade-columns" aria-hidden="true">${headers.map(label=>`<span>${tradingJournalEsc(label)}</span>`).join("")}</div><div id="journalTradeChoices" class="journal-trade-choices">${transactions.map((trade,index)=>`<button id="journalTradeChoice-${index}" type="button" class="journal-trade-choice${tradingJournalView.selected===trade.id ? " selected" : ""}" data-journal-transaction="${esc(trade.id)}" aria-pressed="${tradingJournalView.selected===trade.id}"${disabled}><span class="journal-choice-security"><span class="sr-only">${tradingJournalEsc("Security")} </span><bdi>${esc(trade.symbol || "—")}</bdi>${trade.name && trade.name!==trade.symbol ? `<small dir="auto">${esc(trade.name)}</small>` : ""}</span><span><span class="journal-choice-label">${tradingJournalEsc("Action")}</span>${esc(tradingJournalAction(trade.action))}</span><span><span class="journal-choice-label">${tradingJournalEsc("Trade date")}</span><bdi>${esc(formatDate(trade.trade_date || ""))}</bdi></span><span class="journal-choice-account"><span class="journal-choice-label">${tradingJournalEsc("Account")}</span><span dir="auto">${esc(trade.account_label || "—")}</span></span></button>`).join("")}</div></fieldset>`;
 }
 function tradingJournalFiltered() {
   const v=tradingJournalView,f=v.filters,query=f.query.trim().toLocaleLowerCase();
@@ -130,7 +131,7 @@ function renderTradingJournal() {
   tradingJournalCapture();
   const activeId=typeof document!=="undefined" ? document.activeElement?.id : "";
   const activeStart=document.activeElement?.selectionStart,activeEnd=document.activeElement?.selectionEnd;
-  const transactionScrollTop=$("journalTransaction")?.scrollTop;
+  const transactionScrollTop=target.querySelector?.(".journal-trade-choices")?.scrollTop;
   const v=tradingJournalView,d=v.data,f=v.filters,disabled=v.busy ? " disabled" : "",read=tradingJournalCanWrite() ? "" : " readonly";
   let html=`<p class="section-note">${tradingJournalEsc("Record why you made a trade, then revisit the decision and what you learned.")}</p>`;
   const accounts=new Map((d?.accounts || []).filter(row=>row.type==="Investment").map(row=>[row.id,{id:row.id,label:accountLabel(row)}]));
@@ -139,8 +140,8 @@ function renderTradingJournal() {
     const transactions=[...(d.transactions || [])];
     const selected=tradingJournalSelected();
     if(selected && !transactions.some(tx=>tx.id===selected.id)) transactions.push({...selected.trade,id:selected.id});
-    if(transactions.length) html+=`<label class="field journal-transaction-picker"><span>${tradingJournalEsc("Choose a recorded trade")}</span><select id="journalTransaction" size="6"${disabled}><option value=""${!v.selected ? " selected" : ""}>${tradingJournalEsc("Select a buy, sell or short transaction")}</option>${transactions.map(tx=>`<option value="${esc(tx.id)}"${v.selected===tx.id ? " selected" : ""}>${esc(tradingJournalTradeLabel(tx))}</option>`).join("")}</select></label>`;
-    else html+=`<p class="journal-empty">${tradingJournalEsc("No recorded buy, sell or short transactions are available. Record a transaction in Positions first.")}</p>`;
+    if(transactions.length) html+=tradingJournalTradeChoices(transactions,disabled);
+    else html+=`<p class="journal-empty">${tradingJournalEsc("No recorded buy, sell or short transactions are available. Record a transaction in Portfolio Data → Transactions first.")}</p>`;
     const rows=tradingJournalFiltered();
     html+=`<p class="section-note journal-count">${rows.length} ${tradingJournalEsc("journal entries")}</p><div class="journal-layout"><div class="journal-list" aria-label="${tradingJournalEsc("Trading Journal")}">${rows.length ? rows.map(row=>`<article class="journal-list-entry${v.selected===row.id ? " selected" : ""}"><div class="journal-entry-heading"><bdi>${esc(row.trade.symbol)}</bdi><span class="journal-rating journal-rating-${esc(row.review_status)}">${esc(tradingJournalRating(row.review_status))}</span></div><p>${esc(tradingJournalAction(row.trade.action))} · <bdi>${esc(formatDate(row.trade.trade_date))}</bdi></p><p dir="auto">${esc(row.trade.account_label || "")}</p><p class="journal-entry-reason" dir="auto">${esc(row.reason || "")}</p>${row.review_date ? `<p class="section-note">${tradingJournalEsc(tradingJournalDue(row) ? "Due for review" : "Review date")}: <bdi>${esc(formatDate(row.review_date))}</bdi></p>` : ""}<div class="row-actions"><button type="button" class="secondary compact-button" data-journal-entry="${esc(row.id)}"${disabled}>${tradingJournalEsc("Open entry")}</button></div></article>`).join("") : `<p class="journal-empty">${tradingJournalEsc(d.items?.length ? "No entries match these filters." : "No journal entries yet. Choose a recorded trade to add its reason.")}</p>`}</div><div id="journalDetail" class="journal-detail">`;
     const trade=tradingJournalTrade();
@@ -162,7 +163,8 @@ function renderTradingJournal() {
   if(!tradingJournalCanWrite()) html+=`<p class="section-note">${tradingJournalEsc("Viewer access: you can read saved decisions and reviews. An operator or administrator can add or update them.")}</p>`;
   html+=`<p id="journalSaveStatus" class="status-line" role="status" aria-live="polite">${tradingJournalEsc(v.busy ? "Saving…" : v.message)}</p>`;
   target.innerHTML=html;v.rendered=v.selected;
-  if(Number.isFinite(transactionScrollTop) && $("journalTransaction")) $("journalTransaction").scrollTop=transactionScrollTop;
+  const choices=target.querySelector?.(".journal-trade-choices");
+  if(Number.isFinite(transactionScrollTop) && choices) choices.scrollTop=transactionScrollTop;
   if(activeId && $(activeId)) {
     $(activeId).focus?.({preventScroll:true});
     if(Number.isInteger(activeStart) && Number.isInteger(activeEnd)) $(activeId).setSelectionRange?.(activeStart,activeEnd);
@@ -251,13 +253,17 @@ document.addEventListener("change",event=>{
   const v=tradingJournalView;if(v.busy) return;
   const filter={journalAccount:"account",journalAction:"action",journalReviewFilter:"review"}[event.target.id];
   if(filter) {tradingJournalCapture();v.filters[filter]=event.target.value;renderTradingJournal();}
-  if(event.target.id==="journalTransaction") {tradingJournalCapture();v.selected=event.target.value;v.message="";tradingJournalDraft();renderTradingJournal();}
 });
 document.addEventListener("submit",event=>{
   if(event.target.id==="journalReasonForm") {event.preventDefault();saveTradingJournal("reason");}
   if(event.target.id==="journalReviewForm") {event.preventDefault();saveTradingJournal("review");}
 });
 document.addEventListener("click",event=>{
+  const choice=event.target.closest?.("[data-journal-transaction]");
+  if(choice && !tradingJournalView.busy) {
+    tradingJournalCapture();tradingJournalView.selected=choice.dataset.journalTransaction;tradingJournalView.message="";
+    tradingJournalDraft();renderTradingJournal();$("journalDetail")?.scrollIntoView?.({block:"nearest"});return;
+  }
   const shortcut=event.target.closest?.("[data-trading-journal]");if(shortcut) {openTradingJournal(shortcut.dataset.tradingJournal,shortcut);return;}
   const entry=event.target.closest?.("[data-journal-entry]");if(entry && !tradingJournalView.busy) {tradingJournalCapture();tradingJournalView.selected=entry.dataset.journalEntry;tradingJournalView.message="";tradingJournalDraft();renderTradingJournal();$("journalDetail")?.scrollIntoView?.({block:"nearest"});return;}
   if(event.target.closest?.("#journalReload") && !tradingJournalView.busy) loadTradingJournal();

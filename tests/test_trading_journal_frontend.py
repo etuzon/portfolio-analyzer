@@ -21,9 +21,9 @@ const formatDate=value=>{const iso=parseDateInput(value);return iso?iso.split('-
 const formatDateTime=value=>formatDate(value.slice(0,10))+' 12:00';
 const nodes={},listeners={},pending=[];
 const document={activeElement:null,addEventListener(type,fn){(listeners[type] ||= []).push(fn);}};
-const target={_html:'',get innerHTML(){return this._html},set innerHTML(html){
+const target={querySelector(selector){return selector==='.journal-trade-choices'?nodes.journalTradeChoices:null;},_html:'',get innerHTML(){return this._html},set innerHTML(html){
  this._html=html;for(const id of Object.keys(nodes))if(!['tradingJournalContent','tradingJournalModal'].includes(id))delete nodes[id];
- for(const match of html.matchAll(/<(input|select|textarea|details|p|button|div)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){
+ for(const match of html.matchAll(/<(input|select|textarea|details|p|button|div|fieldset)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){
   const [,tag,attrs,id]=match;const content=['select','textarea'].includes(tag)?html.slice(match.index+match[0].length).split('</'+tag+'>')[0]:'';
   let value=decode((attrs.match(/\bvalue="([^"]*)"/)||[])[1]||'');
   if(tag==='textarea')value=decode(content);
@@ -138,7 +138,7 @@ def test_stale_requests_logout_permissions_and_shortcut_single_load():
     run_ui(r'''
 (async()=>{
  openTradingJournal('tx-b');assert.equal(opened,1);assert.equal(pending.length,1);assert.equal(tradingJournalView.selected,'tx-b');
- pending[0].resolve(data);await new Promise(r=>setImmediate(r));assert.equal(nodes.journalTransaction.value,'tx-b');
+ pending[0].resolve(data);await new Promise(r=>setImmediate(r));assert.ok(target.innerHTML.includes('data-journal-transaction="tx-b" aria-pressed="true"'));
  const first=loadTradingJournal();const second=loadTradingJournal();pending[2].resolve(data);await second;pending[1].resolve({...data,items:[]});await first;
  assert.equal(tradingJournalView.data.items.length,1);
  const late=loadTradingJournal();resetTradingJournal();pending[3].resolve(data);await late;assert.equal(tradingJournalView.data,null);assert.deepEqual(tradingJournalView.drafts,{});
@@ -152,7 +152,7 @@ def test_changed_deleted_trade_and_localized_machine_errors():
     run_ui(r'''
 seed();tradingJournalView.data.items[0].link_status='changed';tradingJournalView.data.items[0].current_trade={...trade,price:150};renderTradingJournal();
 assert.ok(target.innerHTML.includes('trade changed'));assert.ok(target.innerHTML.includes('150.0000'));assert.ok(target.innerHTML.includes('100.0000'));
-tradingJournalView.data.items[0].link_status='deleted';tradingJournalView.data.transactions=[];renderTradingJournal();assert.ok(target.innerHTML.includes('transaction was deleted'));assert.equal(nodes.journalTransaction.value,'tx-a');
+tradingJournalView.data.items[0].link_status='deleted';tradingJournalView.data.transactions=[];renderTradingJournal();assert.ok(target.innerHTML.includes('transaction was deleted'));assert.ok(target.innerHTML.includes('data-journal-transaction="tx-a" aria-pressed="true"'));
 for(const language of ['en','he']){
  state.language=language;
  for(const code of ['journal_conflict','journal_reason_required','journal_invalid_date','journal_invalid_rating','journal_review_notes_required','journal_invalid_transaction','journal_not_found','journal_history_limit','journal_entry_limit']){
@@ -195,24 +195,27 @@ def test_reclassified_journal_account_cannot_reappear_through_captured_trade():
 ''')
 
 
-def test_recorded_trade_picker_is_visible_scrollable_and_retains_selection_and_scroll():
+def test_recorded_trade_picker_has_readable_rows_and_retains_selection_and_scroll():
     run_ui(r'''
 seed();
-assert.ok(target.innerHTML.includes('id="journalTransaction" size="6"'));
-assert.equal(nodes.journalTransaction.value,'tx-a');
-nodes.journalTransaction.scrollTop=84;
-nodes.journalTransaction.value='tx-b';
-for(const handler of listeners.change)handler({target:nodes.journalTransaction});
+assert.ok(target.innerHTML.includes('<fieldset id="journalTransaction"'));
+assert.ok(!target.innerHTML.includes('Select a buy, sell or short transaction'));
+assert.ok(target.innerHTML.includes('data-journal-transaction="tx-a" aria-pressed="true"'));
+nodes.journalReason.value='My first draft';
+nodes.journalTradeChoices.scrollTop=84;
+const choice={dataset:{journalTransaction:'tx-b'}};
+for(const handler of listeners.click)handler({target:{closest:selector=>selector==='[data-journal-transaction]'?choice:null}});
 assert.equal(tradingJournalView.selected,'tx-b');
-assert.equal(nodes.journalTransaction.value,'tx-b');
-assert.equal(nodes.journalTransaction.scrollTop,84);
+assert.ok(target.innerHTML.includes('data-journal-transaction="tx-b" aria-pressed="true"'));
+assert.equal(nodes.journalTradeChoices.scrollTop,84);
+assert.equal(tradingJournalView.drafts['tx-a'].reason,'My first draft');
 assert.ok(nodes.journalReason);
 tradingJournalView.selected='';renderTradingJournal();
-assert.equal(nodes.journalTransaction.value,'');
-assert.ok(target.innerHTML.includes('<option value="" selected>'));
+assert.ok(!target.innerHTML.includes('aria-pressed="true"'));
 state.language='he';renderTradingJournal();
 assert.ok(target.innerHTML.includes('בחירת עסקה רשומה'));
-assert.ok(target.innerHTML.includes('id="journalTransaction" size="6"'));
+assert.ok(target.innerHTML.includes('<fieldset id="journalTransaction"'));
 tradingJournalView.busy=true;renderTradingJournal();
 assert.equal(nodes.journalTransaction.disabled,true);
+assert.equal(nodes['journalTradeChoice-0'].disabled,true);
 ''')
