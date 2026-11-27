@@ -61,6 +61,7 @@ from .dividend_calendar import build_dividend_calendar
 from .external_import import ExternalImportClient
 from .local_portfolio import ACCOUNT_TYPES, ASSET_CLASSES, FUND_KINDS, INSTRUMENT_TYPES, ISSUER_LISTING_STATUSES, OPTION_TYPES, SUPPORTED_MANAGEMENT_CURRENCIES, CashBalanceError, LocalPortfolioStore, validate_portfolio_ownership, normalize_price
 from .llm_assistant import AssistantError, PortfolioAssistant, assistant_settings
+from .macro_probability_research import MacroResearchError, research_probability
 from .security_prices import price_router
 from .security_market_data import SecurityMarketData, security_market_router, normalize_identifier, SNAPSHOT_VERSION
 from .security_web_research import research_sources, validate_proposals
@@ -5761,6 +5762,21 @@ def _enrichment_assistant_settings():
             "research_concurrency": configured["research_concurrency"],
             "max_tool_loops": configured["max_model_calls"], "max_rest_calls": configured["max_rest_calls"],
             "max_web_calls": configured["max_web_calls"], "timeout_seconds": configured["timeout_seconds"]}
+
+
+@app.post("/api/market-research/macro-probability")
+def research_macro_probability(scope: str = Query(max_length=48), language: str = Query(default="en", pattern="^(en|he)$")):
+    from .price_agent import price_agent_settings
+
+    price_settings = price_agent_settings(config.raw)
+    settings = {**assistant_settings(config.raw), **price_settings,
+                "provider": "local_codex" if price_settings["provider"] == "codex" else "local_claude"}
+    try:
+        return research_probability(scope, language, settings)
+    except MacroResearchError as exc:
+        code = str(exc)
+        status = {"unknown_scenario": 422, "research_busy": 409, "ai_unavailable": 503}[code]
+        raise HTTPException(status_code=status, detail={"code": code}) from exc
 
 
 security_enrichment = EnrichmentJobs(app, lambda: _enrichment_assistant_settings(),

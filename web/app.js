@@ -1697,6 +1697,7 @@ function setAuthenticatedSession(payload) {
 }
 
 function showLogin(message = "") {
+  clearMacroResearch();
   if (typeof resetAccountLoans === "function") resetAccountLoans();
   resetPriceEntry();
   resetAIEnrichment();
@@ -14293,7 +14294,13 @@ function renderMacroPriorStatus() {
   ["macroPriorIncrease", "macroPriorDecrease", "macroPriorUnchanged"].forEach((id) => {
     $(id)?.setAttribute("aria-invalid", String(invalidTotal));
   });
-  const status = !prior.complete
+  const outdated = model.researchExpired(settings.research.fed) || model.researchExpired(settings.research.local);
+  const mismatched = settings.research.fed && settings.research.local && settings.research.fed.horizon !== settings.research.local.horizon;
+  const status = outdated
+    ? optionLabel("An AI estimate has expired. Research it again or enter a manual assumption.")
+    : mismatched
+      ? optionLabel("The Fed and Israeli shock estimates cover different decisions. Update the shock estimate to combine them.")
+      : !prior.complete
     ? optionLabel("Enter all three Fed priors to calculate absolute probabilities.")
     : !prior.valid
       ? `${optionLabel("Fed priors total")} ${macroPercent(prior.total)}. ${optionLabel("They must total 100%.")}`
@@ -14302,27 +14309,159 @@ function renderMacroPriorStatus() {
         : optionLabel("Trigger priors are valid. Absolute probabilities are enabled.");
   $("macroPriorStatus").textContent = status;
   $("macroPriorStatus").classList.toggle("negative", invalidTotal);
-  $("macroPriorStatus").classList.toggle("positive", prior.valid && settings.localTrigger !== null);
+  $("macroPriorStatus").classList.toggle("positive", !outdated && !mismatched && prior.valid && settings.localTrigger !== null);
 }
 
-function renderMacroScenarioOverview() {
+const macroResearch = { scope: "fed", pending: false, result: null, status: "" };
+
+function macroResearchLabel(scope) {
+  const model = window.PortfolioScenarioModel;
+  if (scope === "fed") return optionLabel("Next Fed decision");
+  if (scope === "local") return optionLabel("Israeli shock if the Fed holds rates");
+  return optionLabel(model.TRIGGER_MODULES.find((definition) => definition.id === scope)?.label || "Selected scenario");
+}
+
+function macroResearchEvidence(estimate) {
+  const date = (label, value) => `<span>${esc(optionLabel(label))} <time datetime="${esc(value)}">${esc(formatDate(value))}</time></span>`;
+  const sources = Array.isArray(estimate.evidence) ? estimate.evidence : [];
+  const links = sources.map(({ url, quote }) => {
+    try {
+      const source = new URL(url);
+      if (source.protocol !== "https:") return "";
+      return `<li><a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">${esc(source.hostname)}</a>${quote ? `<p dir="auto">${esc(quote)}</p>` : ""}</li>`;
+    } catch {
+      return "";
+    }
+  }).join("");
+  const methods = {
+    fed_futures: "Market-implied Fed probabilities grouped from the futures distribution.",
+    cpi_market_trade: "Market-implied estimate from the latest verified Yes trade on the matching CPI contract.",
+    boi_market_prices: "Market-implied estimate from the sum of the two rate-cut contract prices.",
+    published_probability: "Published probability matched to this scenario and horizon.",
+  };
+  const expired = window.PortfolioScenarioModel.researchExpired(estimate);
+  return `<details class="macro-research-evidence">
+    <summary>${date("AI estimate calculated on", estimate.calculated_on)}</summary>
+    <div class="macro-research-dates">${date("Evidence date", estimate.observed_on)}${date("Estimate through", estimate.horizon)}</div>
+    <p>${esc(optionLabel(methods[estimate.method] || methods.published_probability))}</p>
+    ${expired ? `<p>${esc(optionLabel("An AI estimate has expired. Research it again or enter a manual assumption."))}</p>` : ""}
+    ${links ? `<ul>${links}</ul>` : ""}
+  </details>`;
+}
+
+function renderMacroResearch() {
+  const model = window.PortfolioScenarioModel;
+  const select = $("macroResearchScope");
+  if (!model || !select) return;
+  const groups = model.TRIGGER_MODULES.reduce((result, definition) => {
+    (result[definition.category] ||= []).push(definition);
+    return result;
+  }, {});
+  const option = (scope) => `<option value="${esc(scope)}">${esc(macroResearchLabel(scope))}</option>`;
+  const options = option("fed") + option("local") + Object.entries(groups).map(([category, definitions]) =>
+    `<optgroup label="${esc(optionLabel(category))}">${definitions.map(({ id }) => option(id)).join("")}</optgroup>`).join("");
+  if (select.dataset.language !== state.language || !select.options.length) {
+    select.innerHTML = options;
+    select.dataset.language = state.language;
+  }
+  select.value = macroResearch.scope;
+  select.disabled = macroResearch.pending || !canWrite();
+  const button = $("runMacroProbabilityResearch");
+  button.disabled = macroResearch.pending || !canWrite();
+  $("macroResearchStatus").textContent = optionLabel(canWrite() ? macroResearch.status : "AI probability research requires Admin or Operator access.");
+  const estimate = macroResearch.result;
+  const labels = { increase: "Fed raises rates", decrease: "Fed cuts rates", unchanged: "Fed stays unchanged" };
+  $("macroResearchPreview").innerHTML = estimate && canWrite() ? `<div class="macro-research-preview">
+    <strong>${esc(macroResearchLabel(estimate.scope))}</strong>
+    <div class="macro-research-dates">${Object.entries(estimate.probabilities).map(([key, value]) =>
+      `<span>${esc(optionLabel(labels[key] || "Trigger probability"))} <bdi dir="ltr">${esc(macroPercent(value, 4))}</bdi></span>`).join("")}</div>
+    ${macroResearchEvidence(estimate)}
+    <button id="applyMacroProbabilityResearch" type="button" class="secondary compact-button"${model.researchExpired(estimate) ? " disabled" : ""}>${esc(optionLabel("Apply estimates"))}</button>
+  </div>` : "";
+}
+
+async function runMacroProbabilityResearch() {
+  if (!canWrite() || macroResearch.pending) return;
+  const scope = macroResearch.scope;
+  const user = currentUser()?.id;
+  const request = new AbortController();
+  macroResearch.request = request;
+  macroResearch.pending = true;
+  macroResearch.result = null;
+  macroResearch.status = "Searching public sources for a probability estimate…";
+  renderMacroResearch();
+  try {
+    const params = new URLSearchParams({ scope, language: state.language === "he" ? "he" : "en" });
+    const estimate = await api(`/api/market-research/macro-probability?${params}`, { method: "POST", signal: request.signal });
+    if (macroResearch.request !== request || currentUser()?.id !== user) return;
+    macroResearch.result = estimate.status === "estimated" ? estimate : null;
+    macroResearch.status = estimate.status === "estimated" ? "Review the estimate before applying it."
+      : estimate.status === "search_unavailable" ? "Public search is unavailable. Try again."
+        : "Public sources did not support an estimate for this scenario. You can enter a probability manually.";
+  } catch (error) {
+    if (macroResearch.request !== request || currentUser()?.id !== user) return;
+    macroResearch.status = error.status === 409 ? "Probability research is busy. Try again shortly."
+      : "AI probability research is unavailable. Try again.";
+  } finally {
+    if (macroResearch.request === request) {
+      macroResearch.request = null;
+      macroResearch.pending = false;
+      renderMacroResearch();
+    }
+  }
+}
+
+function clearMacroResearch() {
+  macroResearch.request?.abort();
+  Object.assign(macroResearch, { request: null, scope: "fed", pending: false, result: null, status: "" });
+}
+
+function applyMacroProbabilityResearch() {
+  const estimate = macroResearch.result;
+  const settings = state.macroScenarioSettings;
+  if (!canWrite() || !estimate || !settings || window.PortfolioScenarioModel.researchExpired(estimate)) return;
+  if (estimate.scope === "fed") {
+    Object.assign(settings.priors, estimate.probabilities);
+    if (!window.PortfolioScenarioModel.SCENARIOS.some(({ id }) => id === settings.selected)) settings.selected = "increase";
+  } else if (estimate.scope === "local") {
+    settings.localTrigger = estimate.probabilities.local;
+    settings.selected = "unchanged";
+  } else {
+    settings.triggerPriors[estimate.scope] = estimate.probabilities[estimate.scope];
+    settings.selected = estimate.scope;
+  }
+  settings.research[estimate.scope] = estimate;
+  macroResearch.result = null;
+  macroResearch.status = "AI estimates applied.";
+  saveMacroScenarioSettings();
+  renderMacroScenario();
+  $("runMacroProbabilityResearch").focus({ preventScroll: true });
+}
+
+function renderMacroScenarioOverview(result) {
   const model = window.PortfolioScenarioModel;
   const settings = state.macroScenarioSettings;
   if (!model || !settings) return;
-  const results = model.SCENARIOS.map((definition) => model.calculateScenario(definition.id, settings));
-  $("macroScenarioTabs").innerHTML = results.map((result) => {
-    const active = result.id === settings.selected;
-    return `<button class="macro-scenario-tab ${active ? "active" : ""}" type="button" role="tab" aria-selected="${String(active)}" data-macro-scenario="${esc(result.id)}">
-      <b>${esc(optionLabel(result.label))}</b>
-      <span>${esc(optionLabel("Headline path"))}: ${esc(macroPercent(result.headline?.conditional))}</span>
+  const focused = document.activeElement?.dataset.macroScenario;
+  $("macroScenarioTabs").innerHTML = model.SCENARIOS.map((definition) => {
+    const active = definition.id === result.id;
+    return `<button class="macro-scenario-tab ${active ? "active" : ""}" type="button" role="tab" aria-selected="${String(active)}" data-macro-scenario="${esc(definition.id)}">
+      <b>${esc(optionLabel(definition.label))}</b>
     </button>`;
   }).join("");
-  $("macroScenarioOverview").innerHTML = results.map((result) => `<article class="macro-overview-card ${esc(result.id)}">
-    <span>${esc(optionLabel(result.label))}</span>
-    <b>${esc(macroPercent(result.headline?.conditional))}</b>
-    <small>${esc(optionLabel("Conditional headline outcome"))}</small>
-    <em>${result.headline?.absolute === null ? esc(optionLabel("Set trigger priors for absolute P")) : `${esc(optionLabel("Absolute P"))} ${esc(macroPercent(result.headline.absolute))}`}</em>
-  </article>`).join("");
+  if (focused) $("macroScenarioTabs").querySelector(`[data-macro-scenario="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  const probability = (label, value) => `<div><span>${esc(optionLabel(label))}</span><bdi dir="auto">${esc(value === null ? optionLabel("Not available") : macroPercent(value))}</bdi></div>`;
+  const evidence = result.kind === "independent" ? settings.research[result.id] : null;
+  $("macroScenarioOverview").innerHTML = `<article class="macro-overview-card ${esc(result.id)}">
+    <div><h3>${esc(optionLabel(result.label))}</h3><p>${esc(optionLabel(result.triggerLabel))}</p></div>
+    <div class="macro-overview-probabilities">
+      ${probability("Trigger probability", result.triggerProbability)}
+      ${probability("If the event occurs", result.headline.conditional)}
+      ${probability("Including event chance", result.headline.absolute)}
+    </div>
+    <p>${esc(optionLabel("Modeled outcome"))} · ${esc(optionLabel(result.headline.label))}</p>
+    ${evidence ? macroResearchEvidence(evidence) : ""}
+  </article>`;
 }
 
 function renderMacroTriggerLibrary() {
@@ -14330,6 +14469,7 @@ function renderMacroTriggerLibrary() {
   const settings = state.macroScenarioSettings;
   const library = $("macroTriggerLibrary");
   if (!model || !settings || !library) return;
+  const focused = library.contains(document.activeElement) ? document.activeElement : null;
   const groups = model.TRIGGER_MODULES.reduce((result, definition) => {
     (result[definition.category] ||= []).push(definition);
     return result;
@@ -14342,19 +14482,22 @@ function renderMacroTriggerLibrary() {
         ${definitions.map((definition) => {
           const selected = settings.selected === definition.id;
           const prior = settings.triggerPriors[definition.id];
-          const result = model.calculateScenario(definition.id, settings);
           return `<article class="macro-trigger-card${selected ? " active" : ""}">
             <button type="button" data-macro-scenario="${esc(definition.id)}" aria-pressed="${String(selected)}">
               <b>${esc(optionLabel(definition.label))}</b>
               <small>${esc(optionLabel(definition.triggerLabel))}</small>
-              <span>${esc(optionLabel("Headline path"))}: ${esc(macroPercent(result.headline?.conditional))}</span>
             </button>
-            <label><span>${esc(optionLabel("Trigger P"))}</span><span class="probability-input compact"><input type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${prior === null ? "" : esc(Number((prior * 100).toFixed(4)))}" data-macro-trigger-prior="${esc(definition.id)}" aria-label="${esc(`${optionLabel("Trigger probability")}: ${optionLabel(definition.label)}`)}" placeholder="${esc(optionLabel("Set prior"))}" /><b>%</b></span></label>
+            <label><span>${esc(optionLabel("Trigger P"))}</span><span class="probability-input compact"><input type="number" min="0" max="100" step="0.1" inputmode="decimal" value="${prior === null ? "" : esc(Number((prior * 100).toFixed(4)))}" data-macro-trigger-prior="${esc(definition.id)}" aria-label="${esc(`${optionLabel("Trigger probability")}: ${optionLabel(definition.label)}`)}" placeholder="${esc(optionLabel("Set prior"))}" /><b>%</b></span>${settings.research[definition.id] ? `<small>${esc(optionLabel("AI estimate calculated on"))} ${esc(formatDate(settings.research[definition.id].calculated_on))}</small>` : ""}</label>
           </article>`;
         }).join("")}
       </div>
     </section>`;
   }).join("");
+  if (focused?.dataset.macroScenario) {
+    library.querySelector(`[data-macro-scenario="${CSS.escape(focused.dataset.macroScenario)}"]`)?.focus({ preventScroll: true });
+  } else if (focused?.dataset.macroTriggerPrior) {
+    library.querySelector(`[data-macro-trigger-prior="${CSS.escape(focused.dataset.macroTriggerPrior)}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 function macroImpactLabel(entry) {
@@ -14382,14 +14525,16 @@ function macroHoldingMatchesTags(item, tags = {}) {
     holding.symbol, holding.secondary_symbol, holding.name, holding.company_name,
     holding.sector, holding.industry, item?.sector, item?.industry,
   ].filter(Boolean).join(" ").toLocaleLowerCase();
-  const country = [holding.country, holding.location].filter(Boolean).join(" ").toLocaleLowerCase();
+  const countryText = (value) => preferredCurrencyForLocation(value) === "USD" ? "united states"
+    : preferredCurrencyForLocation(value) === "ILS" ? "israel" : String(value || "").toLocaleLowerCase();
+  const country = [holding.country, holding.location].filter(Boolean).map(countryText).join(" ");
   const currency = String(holding.currency || "").toLocaleLowerCase();
   const assetClass = [holding.asset_class, holding.instrument_type].filter(Boolean).join(" ").toLocaleLowerCase();
   const descriptiveTerms = [...(tags.sectors || []), ...(tags.keywords || [])]
     .map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
   const classTerms = (tags.assetClasses || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
   const currencyTerms = (tags.currencies || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
-  const countryTerms = (tags.countries || []).map((value) => String(value).toLocaleLowerCase()).filter(Boolean);
+  const countryTerms = (tags.countries || []).map(countryText).filter(Boolean);
   const axisMatches = [
     descriptiveTerms.length > 0 && descriptiveTerms.some((term) => descriptive.includes(term)),
     classTerms.length > 0 && classTerms.some((term) => assetClass === term || assetClass.includes(term)),
@@ -14400,9 +14545,12 @@ function macroHoldingMatchesTags(item, tags = {}) {
   return true;
 }
 
-function macroPortfolioExposure(entry, totalPortfolioValue) {
-  const holdings = (state.items || []).filter((item) => macroHoldingMatchesTags(item, entry.tags));
-  const exposedValue = sum(holdings.map((item) => Math.abs(normalizedField(item, "market_value"))));
+function macroPortfolioExposure(entry, totalPortfolioValue, positions) {
+  const matched = positions.filter(({ item }) => macroHoldingMatchesTags(item, entry.tags));
+  const holdings = matched.map(({ item }) => item);
+  const values = matched.map(({ value }) => value);
+  const exposedValue = sum(values.map(Math.abs));
+  const netValue = sum(values);
   const probability = entry.absolute === null ? entry.conditional : entry.absolute;
   const directionFactor = entry.direction === "positive" ? 1 : entry.direction === "negative" ? -1 : 0;
   return {
@@ -14412,7 +14560,7 @@ function macroPortfolioExposure(entry, totalPortfolioValue) {
     exposurePercent: totalPortfolioValue > 0 ? exposedValue / totalPortfolioValue : 0,
     probability,
     probabilityBasis: entry.absolute === null ? "Conditional" : "Absolute",
-    estimatedImpact: exposedValue * probability * entry.impactMagnitude * directionFactor,
+    estimatedImpact: netValue * probability * entry.impactMagnitude * directionFactor,
   };
 }
 
@@ -14423,9 +14571,22 @@ function renderMacroPortfolioImpact(result) {
     panel.innerHTML = `<div class="macro-panel-head"><div><h3 id="macroPortfolioImpactTitle">${esc(optionLabel("Portfolio exposure"))}</h3><p>${esc(optionLabel("Portfolio holdings are still loading."))}</p></div></div>`;
     return;
   }
-  const totalPortfolioValue = sum((state.items || []).map((item) => Math.abs(normalizedField(item, "market_value"))));
+  const allItems = state.items || [];
+  const positions = allItems.flatMap((item) => {
+    const holding = item.holding;
+    if (!holding || holding.market_value === null || holding.market_value === undefined || holding.market_value === "") return [];
+    const currency = holding.currency || state.baseCurrency;
+    const forward = Number(state.fxRates[`${currency}/${state.baseCurrency}`]);
+    const reverse = Number(state.fxRates[`${state.baseCurrency}/${currency}`]);
+    const rate = currency === state.baseCurrency ? 1 : forward > 0 && Number.isFinite(forward)
+      ? forward : reverse > 0 && Number.isFinite(reverse) ? 1 / reverse : null;
+    const value = Number(holding.market_value);
+    return rate !== null && Number.isFinite(value) ? [{ item, value: value * rate }] : [];
+  });
+  const totalPortfolioValue = sum(positions.map(({ value }) => Math.abs(value)));
+  const excluded = allItems.length - positions.length;
   const exposures = macroLeafNodes(result)
-    .map((entry) => macroPortfolioExposure(entry, totalPortfolioValue))
+    .map((entry) => macroPortfolioExposure(entry, totalPortfolioValue, positions))
     .filter((item) => item.exposedValue > 0)
     .sort((left, right) => right.exposedValue - left.exposedValue)
     .slice(0, 12);
@@ -14437,7 +14598,7 @@ function renderMacroPortfolioImpact(result) {
     const symbols = item.holdings.map((holding) => holding.holding?.symbol).filter(Boolean).join(", ");
     const estimate = item.entry.direction === "mixed"
       ? `<span class="muted-inline">${esc(optionLabel("Direction not quantified"))}</span>`
-      : `<b class="${esc(item.entry.direction)}">${esc(signedMoney(item.estimatedImpact, state.baseCurrency))}</b>`;
+      : `<b class="${item.estimatedImpact > 0 ? "positive" : item.estimatedImpact < 0 ? "negative" : ""}">${esc(signedMoney(item.estimatedImpact, state.baseCurrency))}</b>`;
     return `<tr>
       <td data-label="Outcome"><b>${esc(optionLabel(item.entry.label))}</b><small title="${esc(symbols)}">${esc(fmt(item.holdings.length, 0))} ${esc(optionLabel("matching holdings"))}</small></td>
       <td data-label="Exposed value">${esc(money(item.exposedValue, state.baseCurrency))}</td>
@@ -14448,7 +14609,8 @@ function renderMacroPortfolioImpact(result) {
     </tr>`;
   }).join("");
   panel.innerHTML = `
-    <div class="macro-panel-head"><div><h3 id="macroPortfolioImpactTitle">${esc(optionLabel("Portfolio exposure"))}</h3><p>${esc(optionLabel("Impact magnitude is an editable directional portfolio-value shock assumption, not a forecast. Estimated impact equals probability × impact magnitude × exposed portfolio value."))}</p></div><div class="macro-portfolio-total"><span>${esc(optionLabel("Portfolio value analyzed"))}</span><b>${esc(money(totalPortfolioValue, state.baseCurrency))}</b></div></div>
+    <div class="macro-panel-head"><div><h3 id="macroPortfolioImpactTitle">${esc(optionLabel("Portfolio exposure"))}</h3><p>${esc(optionLabel("Exposure shows gross position value. Estimated impact equals probability × signed impact assumption × net position value."))}</p></div><div class="macro-portfolio-total"><span>${esc(optionLabel("Portfolio value analyzed"))}</span><b>${esc(money(totalPortfolioValue, state.baseCurrency))}</b></div></div>
+    ${excluded ? `<p class="macro-exposure-note">${esc(optionLabel("Positions excluded for missing value or exchange rate: {count}").replace("{count}", fmt(excluded, 0)))}</p>` : ""}
     ${rows ? `<p id="macroProbabilityContext" class="macro-probability-context">${esc(probabilityContext)}</p><div class="table-wrap"><table class="macro-exposure-table" aria-describedby="macroProbabilityContext"><thead><tr><th>${esc(optionLabel("Outcome"))}</th><th>${esc(optionLabel("Exposed value"))}</th><th>${esc(optionLabel("Portfolio share"))}</th><th>${esc(optionLabel("Outcome chance"))}</th><th>${esc(optionLabel("Impact assumption"))}</th><th>${esc(optionLabel("Probability-weighted impact"))}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty">${esc(optionLabel("No holdings matched this workflow's terminal exposure tags."))}</div>`}
     <p class="macro-exposure-note">${esc(optionLabel("Do not add these rows together: outcomes can overlap, share holdings, and be correlated. Matching uses available holding country, sector, industry, currency, asset class, symbol, and name metadata."))}</p>`;
 }
@@ -14463,7 +14625,7 @@ function renderMacroMathSummary(result) {
     ? optionLabel("Set trigger priors to calculate the unconditional end-state probability.")
     : `P(${optionLabel(result.headline.label)}) = ${macroPercent(result.triggerProbability)} × ${macroPercent(result.headline.conditional)} = ${macroPercent(result.headline.absolute)}`;
   $("macroMathSummary").innerHTML = `
-    <div class="macro-panel-head"><div><h3 id="macroMathTitle">${esc(optionLabel("Mathematical summary"))}</h3><p>${esc(optionLabel("Multiplication follows the selected parent chain; sibling outcomes are not multiplied together."))}</p></div></div>
+    <p class="section-note">${esc(optionLabel("Multiplication follows the selected parent chain; sibling outcomes are not multiplied together."))}</p>
     <div class="macro-equation" dir="ltr">P(${esc(optionLabel(result.headline?.label || result.label))} | ${esc(optionLabel(result.triggerLabel))}) = ${esc(equation)} = <b>${esc(macroPercent(result.headline?.conditional))}</b></div>
     <div class="macro-equation" dir="ltr">${esc(absolute)}</div>
     <div class="macro-end-states">
@@ -14476,14 +14638,18 @@ function renderMacroScenario() {
   const model = window.PortfolioScenarioModel;
   if (!model || !$("macroScenarioModal")) return;
   state.macroScenarioSettings = model.normalizeSettings(state.macroScenarioSettings || {});
+  const settings = state.macroScenarioSettings;
   renderMacroPriorStatus();
-  renderMacroScenarioOverview();
+  $("macroFedEvidence").innerHTML = ["fed", "local"].filter((scope) => settings.research[scope]).map((scope) =>
+    `<div><b>${esc(macroResearchLabel(scope))}</b>${macroResearchEvidence(settings.research[scope])}</div>`).join("");
+  const result = model.calculateScenario(settings.selected, settings);
+  renderMacroResearch();
+  renderMacroScenarioOverview(result);
   renderMacroTriggerLibrary();
-  const result = model.calculateScenario(state.macroScenarioSettings.selected, state.macroScenarioSettings);
   renderMacroScenarioRows(result);
   renderMacroPortfolioImpact(result);
   renderMacroMathSummary(result);
-  renderMacroScenarioDiagram(result);
+  if ($("macroNetworkDetails").open) renderMacroScenarioDiagram(result);
 }
 
 function updateMacroScenarioProbability(target) {
@@ -14503,9 +14669,16 @@ function updateMacroScenarioProbability(target) {
     return;
   }
   target.removeAttribute("aria-invalid");
-  if (priorIds[target.id]) settings.priors[priorIds[target.id]] = value;
-  else if (target.id === "macroLocalTrigger") settings.localTrigger = value;
-  else if (target.dataset.macroTriggerPrior) settings.triggerPriors[target.dataset.macroTriggerPrior] = value;
+  if (priorIds[target.id]) {
+    settings.priors[priorIds[target.id]] = value;
+    delete settings.research.fed;
+  } else if (target.id === "macroLocalTrigger") {
+    settings.localTrigger = value;
+    delete settings.research.local;
+  } else if (target.dataset.macroTriggerPrior) {
+    settings.triggerPriors[target.dataset.macroTriggerPrior] = value;
+    delete settings.research[target.dataset.macroTriggerPrior];
+  }
   else if (target.dataset.macroImpact) {
     if (value === null) delete settings.impactOverrides[target.dataset.macroImpact];
     else settings.impactOverrides[target.dataset.macroImpact] = value;
@@ -14520,6 +14693,7 @@ function updateMacroScenarioProbability(target) {
 
 function resetMacroScenario() {
   if (!window.confirm(optionLabel("Reset all trigger priors and conditional probabilities to their defaults?"))) return;
+  clearMacroResearch();
   state.macroScenarioSettings = window.PortfolioScenarioModel.defaultSettings();
   saveMacroScenarioSettings();
   renderMacroScenario();
@@ -15984,10 +16158,15 @@ document.addEventListener("click", (event) => {
   const macroScenario = event.target.closest("[data-macro-scenario]")?.dataset.macroScenario;
   if (macroScenario && window.PortfolioScenarioModel?.WORKFLOWS.some((item) => item.id === macroScenario)) {
     state.macroScenarioSettings.selected = macroScenario;
+    if (!macroResearch.pending && !macroResearch.result) {
+      macroResearch.scope = window.PortfolioScenarioModel.SCENARIOS.some(({ id }) => id === macroScenario) ? "fed" : macroScenario;
+    }
     saveMacroScenarioSettings();
     renderMacroScenario();
   }
   if (event.target.id === "resetMacroScenario") resetMacroScenario();
+  if (event.target.id === "runMacroProbabilityResearch") runMacroProbabilityResearch();
+  if (event.target.id === "applyMacroProbabilityResearch") applyMacroProbabilityResearch();
 
   const investigateSignal = event.target.closest("[data-investigate-signal]")?.dataset.investigateSignal;
   if (investigateSignal) {
@@ -16426,6 +16605,12 @@ document.addEventListener("change", (event) => {
   }
   const alertMetricSelect = event.target.closest("[data-alert-condition-metric]");
   if (alertMetricSelect) updateAlertConditionGuidance(alertMetricSelect.closest("[data-alert-condition]"));
+  if (event.target.id === "macroResearchScope") {
+    macroResearch.scope = event.target.value;
+    macroResearch.result = null;
+    macroResearch.status = "";
+    renderMacroResearch();
+  }
   if (["macroPriorIncrease", "macroPriorDecrease", "macroPriorUnchanged", "macroLocalTrigger"].includes(event.target.id)
     || event.target.matches("[data-macro-node], [data-macro-trigger-prior], [data-macro-impact]")) {
     updateMacroScenarioProbability(event.target);
@@ -17014,6 +17199,11 @@ document.addEventListener("stress-risk-inputs-changed", () => {
   stressRiskReloadTimer = setTimeout(() => {
     if (currentUser()) loadPortfolio({notification:true}).catch(reportBackgroundError);
   }, 100);
+});
+$("macroNetworkDetails")?.addEventListener("toggle", (event) => {
+  if (!event.target.open || !state.macroScenarioSettings) return;
+  const settings = state.macroScenarioSettings;
+  renderMacroScenarioDiagram(window.PortfolioScenarioModel.calculateScenario(settings.selected, settings));
 });
 document.addEventListener("click", event => {
   if (!event.target.closest?.("#openSecurityRiskInputs") || !state.securityDetail) return;

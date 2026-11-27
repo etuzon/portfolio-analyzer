@@ -271,9 +271,23 @@
       node("isf_finance", "isf_yields", "Banks and non-bank lenders", "Funding costs, credit losses, and housing pressure rise", 0.70, "negative", "assumption", { impactMagnitude: 0.09, tags: { countries: ["Israel"], sectors: ["Financial Services", "Banks", "Credit Services", "Real Estate"], keywords: ["bank", "credit", "card", "lender", "real estate"] } }),
       node("isf_money_fund", "isf_yields", "Shekel money-market funds", "Shekel money-market fund yields rise", 0.85, "positive", "assumption", { impactMagnitude: 0.04, tags: { currencies: ["ILS"], assetClasses: ["MUTUALFUND"], keywords: ["money market", "shekel fund", "cash fund"] } }),
     ]),
+    independentScenario("us_inflation_reacceleration", "US inflation reacceleration", "US headline CPI reaches 4% year over year in the next release", "United States", "uscpi_duration", [
+      node("uscpi_yields", "", "Interest rates", "US Treasury yields move higher as easing expectations fade", 0.70, "negative", "assumption", { impactMagnitude: 0.04, tags: { countries: ["United States"], assetClasses: ["BOND"], keywords: ["Treasury"] } }),
+      node("uscpi_duration", "uscpi_yields", "Government bonds", "Long-duration US Treasury prices fall", 0.80, "negative", "assumption", { impactMagnitude: 0.06, tags: { countries: ["United States"], keywords: ["long treasury", "long-term treasury", "20+ year", "7-10 year"] } }),
+      node("uscpi_dollar", "uscpi_yields", "Currencies", "A stronger dollar raises Israeli import costs", 0.55, "negative", "assumption", { impactMagnitude: 0.03, tags: { countries: ["Israel"], sectors: ["Retail"], keywords: ["import", "retail"] } }),
+    ]),
+    independentScenario("israel_rate_cut", "Bank of Israel rate cut", "Bank of Israel lowers its policy rate at the next decision", "Israel", "ilcut_duration", [
+      node("ilcut_yields", "", "Interest rates", "Israeli short-term market yields fall", 0.75, "positive", "assumption", { impactMagnitude: 0.02, tags: { countries: ["Israel"], assetClasses: ["BOND"], keywords: ["short-term bond"] } }),
+      node("ilcut_duration", "ilcut_yields", "Government bonds", "Fixed-rate Israeli government bond prices rise", 0.65, "positive", "assumption", { impactMagnitude: 0.035, tags: { countries: ["Israel"], keywords: ["government bond", "fixed rate", "שחר", "ממשל שקלית"] } }),
+    ]),
   ]);
 
   const WORKFLOWS = Object.freeze([...SCENARIOS, ...TRIGGER_MODULES]);
+  const researchClock = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" });
+
+  function researchExpired(evidence) {
+    return Boolean(evidence?.horizon && evidence.horizon <= researchClock.format(new Date()));
+  }
 
   function finiteProbability(value) {
     if (value === "" || value === null || value === undefined) return null;
@@ -289,6 +303,7 @@
       triggerPriors: Object.fromEntries(TRIGGER_MODULES.map((item) => [item.id, null])),
       overrides: {},
       impactOverrides: {},
+      research: {},
     };
   }
 
@@ -309,7 +324,20 @@
       const normalized = finiteProbability(magnitude);
       if (validIds.has(id) && normalized !== null) impactOverrides[id] = normalized;
     });
-    return { selected, priors, localTrigger: finiteProbability(input.localTrigger), triggerPriors, overrides, impactOverrides };
+    const localTrigger = finiteProbability(input.localTrigger);
+    const activeProbabilities = { ...priors, ...triggerPriors, local: localTrigger };
+    const scopes = new Set(["fed", "local", ...Object.keys(triggerPriors)]);
+    const research = {};
+    for (const [scope, evidence] of Object.entries(input.research || {})) {
+      if (!scopes.has(scope) || !evidence || evidence.scope !== scope) continue;
+      const keys = scope === "fed" ? Object.keys(priors) : [scope];
+      const dates = [evidence.calculated_on, evidence.observed_on, evidence.horizon];
+      if (!dates.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day || ""))) continue;
+      if (keys.every((key) => activeProbabilities[key] !== null && activeProbabilities[key] === evidence.probabilities?.[key])) {
+        research[scope] = evidence;
+      }
+    }
+    return { selected, priors, localTrigger, triggerPriors, overrides, impactOverrides, research };
   }
 
   function scenarioById(id) {
@@ -323,12 +351,20 @@
   }
 
   function triggerProbability(definition, settings) {
-    if (definition.kind === "independent") return settings.triggerPriors[definition.id];
+    if (definition.kind === "independent") {
+      return researchExpired(settings.research[definition.id]) ? null : settings.triggerPriors[definition.id];
+    }
+    const fed = settings.research.fed;
+    if (researchExpired(fed)) return null;
     const fedPriors = SCENARIOS.map((item) => settings.priors[item.id]);
     if (fedPriors.some((value) => value === null)
       || Math.abs(fedPriors.reduce((sum, value) => sum + value, 0) - 1) >= 0.0001) return null;
     const fedPrior = settings.priors[definition.id];
     if (definition.id !== "unchanged") return fedPrior;
+    if (fedPrior === 0) return 0;
+    const local = settings.research.local;
+    if (researchExpired(local) || (local && fed && local.horizon !== fed.horizon)) return null;
+    if (settings.localTrigger === 0) return 0;
     return settings.localTrigger === null ? null : fedPrior * settings.localTrigger;
   }
 
@@ -389,5 +425,5 @@
     return { complete, total, valid: complete && Math.abs(total - 1) < 0.0001 };
   }
 
-  return { SCENARIOS, TRIGGER_MODULES, WORKFLOWS, defaultSettings, normalizeSettings, calculateScenario, pathTo, priorStatus };
+  return { SCENARIOS, TRIGGER_MODULES, WORKFLOWS, defaultSettings, normalizeSettings, calculateScenario, pathTo, priorStatus, researchExpired };
 });

@@ -11526,8 +11526,7 @@ html[dir="rtl"] .settings-menu-button.active {
   width: 148px;
 }
 
-.macro-scenario-tabs,
-.macro-scenario-overview {
+.macro-scenario-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
@@ -11606,19 +11605,75 @@ html[dir="rtl"] .settings-menu-button.active {
   font-weight: 800;
 }
 
+.macro-trigger-card > label > small {
+  color: #a7b8cf;
+  font-size: 11px;
+}
+
+.macro-trigger-panel > summary,
+.macro-network-panel > summary,
+.macro-breakdown-panel > summary,
+.macro-math-summary > summary,
+.macro-research-evidence > summary {
+  cursor: pointer;
+  color: #eaf1fb;
+  font-weight: 700;
+}
+
+.macro-ai-tools,
+.macro-research-dates,
+#macroFedEvidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.macro-ai-tools {
+  align-items: end;
+  margin-top: 12px;
+}
+
+.macro-ai-tools .field {
+  flex: 0 1 360px;
+  min-width: 0;
+}
+
+.macro-ai-tools select {
+  width: 100%;
+}
+
+.macro-research-preview {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #354055;
+  border-radius: 7px;
+}
+
+.macro-research-dates,
+.macro-research-evidence {
+  color: #a7b8cf;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.macro-research-dates time {
+  white-space: nowrap;
+}
+
+.macro-research-evidence a {
+  color: #8fddff;
+}
+
 .macro-scenario-tab {
   display: grid;
   gap: 4px;
-  min-height: 62px;
+  min-height: 44px;
   border: 1px solid #303b4b;
   background: #151c27;
   color: #e8efff;
   text-align: start;
-}
-
-.macro-scenario-tab span {
-  color: #8fa0b8;
-  font-size: 11px;
 }
 
 .macro-scenario-tab.active {
@@ -11629,8 +11684,7 @@ html[dir="rtl"] .settings-menu-button.active {
 
 .macro-overview-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 12px;
+  gap: 8px;
   padding: 11px 13px;
   border: 1px solid #2d3746;
   border-inline-start: 3px solid #f0d86a;
@@ -11646,24 +11700,33 @@ html[dir="rtl"] .settings-menu-button.active {
   border-inline-start-color: #6ee787;
 }
 
-.macro-overview-card span,
-.macro-overview-card small {
-  color: #9baac0;
-  font-size: 11px;
+.macro-overview-card h3,
+.macro-overview-card p {
+  margin: 0;
 }
 
-.macro-overview-card b {
-  grid-row: 1 / span 2;
-  grid-column: 2;
+.macro-overview-card p,
+.macro-overview-probabilities span {
+  color: #a7b8cf;
+  font-size: 12px;
+}
+
+.macro-overview-probabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.macro-overview-probabilities > div {
+  display: grid;
+  gap: 4px;
+}
+
+.macro-overview-probabilities bdi {
   color: #f5f8ff;
-  font-size: 21px;
-}
-
-.macro-overview-card em {
-  grid-column: 1 / -1;
-  color: #c6d3e6;
-  font-size: 11px;
-  font-style: normal;
+  font-size: 18px;
+  font-weight: 700;
+  justify-self: start;
 }
 
 .macro-scenario-diagram {
@@ -12044,7 +12107,6 @@ html[dir="rtl"] .settings-menu-button.active {
 
 @media (max-width: 900px) {
   .macro-scenario-tabs,
-  .macro-scenario-overview,
   .macro-end-states {
     grid-template-columns: minmax(0, 1fr);
   }

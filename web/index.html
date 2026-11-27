@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=20261127-centered-position-headers" />
+  <link rel="stylesheet" href="/styles.css?v=20261127-macro-probabilities" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
@@ -1606,8 +1606,9 @@
               </article>
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
-                <p>Set the Fed raise, cut, and unchanged probabilities to total 100%. Country and global triggers can overlap and do not need to total 100%. Select a trigger, inspect its dependency network, and adjust conditional assumptions; results describe your scenario assumptions, not guaranteed forecasts.</p>
-                <p>In Portfolio exposure, "If the event occurs" shows the outcome's modeled path probability assuming the selected event happens. "Including event chance" multiplies that probability by the event probability you entered. For example, a 15% path probability and a 40% event probability give 6%. Missing or invalid event probabilities leave the display conditional. These values describe scenario assumptions, not validated forecasts.</p>
+                <p>Open Market Research → Macro Scenarios. Enter probabilities manually or choose a scenario and select Research probabilities with AI. Admins and Operators can review the estimate, calculation date, evidence date, horizon, and source before applying it. Research leaves your inputs available. If search fails, retry. If evidence is insufficient, keep or enter a manual value. Editing an applied probability removes its AI date. An estimate stops contributing on its horizon date.</p>
+                <p>Fed research covers the next scheduled decision and applies all three outcomes together. They must total 100%. The Israeli shock input is conditional on a Fed hold. Country and global events can overlap. The US inflation scenario checks whether the next headline CPI release shows at least 4% year-over-year inflation. The Bank of Israel cut scenario covers its next decision.</p>
+                <p>Choose a scenario to see its trigger probability, modeled outcome, and portfolio exposure. A 15% path probability and a 40% trigger probability give a 6% chance including the trigger. Exposure shows gross position value. Estimated impact uses signed net position value, so shorts reverse the effect of price changes. Positions without a value or exchange rate are excluded. Open the dependency network or probability breakdown to inspect and adjust the model assumptions.</p>
               </article>
               <article class="help-feature">
                 <h3>Country ratings</h3>
@@ -3126,9 +3127,8 @@
       <section class="modal-card wide macro-scenario-card" role="dialog" aria-modal="true" aria-labelledby="macroScenarioTitle" aria-describedby="macroScenarioIntro">
         <div class="section-head macro-scenario-heading">
           <div>
-            <p class="eyebrow">Bayesian scenario workflow</p>
-            <h2 id="macroScenarioTitle" tabindex="-1" data-modal-initial-focus>US–Israel transmission scenarios</h2>
-            <p id="macroScenarioIntro" class="section-note">Model how Federal Reserve decisions and independent country or global shocks transmit to sectors, currencies, commodities, bonds, funds, credit ratings, and this portfolio.</p>
+            <h2 id="macroScenarioTitle" tabindex="-1" data-modal-initial-focus>Macro Scenarios</h2>
+            <p id="macroScenarioIntro" class="section-note">Set trigger probabilities and see how each scenario could affect your portfolio.</p>
           </div>
           <button class="icon-button" type="button" data-close aria-label="Close">×</button>
         </div>
@@ -3137,7 +3137,7 @@
           <div class="macro-panel-head">
             <div>
               <h3 id="macroPriorsTitle">Trigger probabilities</h3>
-              <p>Enter your current scenario priors. Fed probabilities must total 100%; values are never normalized silently.</p>
+              <p>Enter probabilities or research an estimate below. The three Fed outcomes must total 100%.</p>
             </div>
             <button id="resetMacroScenario" class="secondary compact-button" type="button">Reset assumptions</button>
           </div>
@@ -3148,48 +3148,47 @@
             <label class="field"><span>War, geopolitical, or fiscal shock given unchanged Fed</span><span class="probability-input"><input id="macroLocalTrigger" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
           </div>
           <p id="macroPriorStatus" class="status-line" role="status" aria-live="polite"></p>
+          <div id="macroFedEvidence"></div>
+          <div class="macro-ai-tools">
+            <label class="field" for="macroResearchScope"><span>Scenario to research</span><select id="macroResearchScope"></select></label>
+            <button id="runMacroProbabilityResearch" type="button">Research probabilities with AI</button>
+          </div>
+          <p id="macroResearchStatus" class="status-line" role="status"></p>
+          <div id="macroResearchPreview"></div>
         </section>
 
         <div id="macroScenarioTabs" class="macro-scenario-tabs" role="tablist" aria-label="Federal Reserve scenarios"></div>
-        <div id="macroScenarioOverview" class="macro-scenario-overview" aria-live="polite"></div>
 
-        <section class="macro-trigger-panel" aria-labelledby="macroTriggerLibraryTitle">
-          <div class="macro-panel-head">
-            <div>
-              <h3 id="macroTriggerLibraryTitle">Country and global trigger library</h3>
-              <p>Select an independent trigger and enter its own probability. These events can overlap, so their probabilities do not need to total 100%.</p>
-            </div>
-          </div>
+        <details class="macro-trigger-panel">
+          <summary>Country and global scenarios</summary>
+          <p class="section-note">Choose a scenario and set its trigger probability. These events can overlap.</p>
           <div id="macroTriggerLibrary" class="macro-trigger-library"></div>
-        </section>
+        </details>
 
-        <section class="macro-network-panel" aria-labelledby="macroNetworkTitle">
-          <div class="macro-panel-head">
-            <div>
-              <h3 id="macroNetworkTitle">Visual dependency network</h3>
-              <p>Each arrow is a conditional probability; each node shows its cumulative probability within the selected trigger.</p>
-            </div>
-          </div>
+        <div id="macroScenarioOverview" class="macro-scenario-overview" aria-live="polite"></div>
+        <section id="macroPortfolioImpact" class="macro-portfolio-panel" aria-labelledby="macroPortfolioImpactTitle" aria-live="polite"></section>
+
+        <details id="macroNetworkDetails" class="macro-network-panel">
+          <summary>Visual dependency network</summary>
+          <p class="section-note">Each arrow is a conditional probability; each node shows its cumulative probability within the selected trigger.</p>
           <div id="macroScenarioDiagram" class="macro-scenario-diagram" aria-live="polite"></div>
-        </section>
+        </details>
 
-        <section class="macro-breakdown-panel" aria-labelledby="macroBreakdownTitle">
-          <div class="macro-panel-head">
-            <div>
-              <h3 id="macroBreakdownTitle">Conditional probability breakdown</h3>
-              <p>Provided probabilities come from your transmission rules. Added sector values are editable model assumptions—not forecasts.</p>
-            </div>
-          </div>
+        <details class="macro-breakdown-panel">
+          <summary>Conditional probability breakdown</summary>
+          <p class="section-note">Provided probabilities come from your transmission rules. Added sector values are editable model assumptions—not forecasts.</p>
           <div class="table-wrap macro-probability-table-wrap">
             <table class="macro-probability-table">
               <thead><tr><th>Group</th><th>Outcome node</th><th>Direction</th><th>Prior event</th><th>Conditional P</th><th>Path P</th><th>Absolute P</th></tr></thead>
               <tbody id="macroScenarioRows"></tbody>
             </table>
           </div>
-        </section>
+        </details>
 
-        <section id="macroPortfolioImpact" class="macro-portfolio-panel" aria-labelledby="macroPortfolioImpactTitle" aria-live="polite"></section>
-        <section id="macroMathSummary" class="macro-math-summary" aria-labelledby="macroMathTitle"></section>
+        <details class="macro-math-summary">
+          <summary>Mathematical summary</summary>
+          <div id="macroMathSummary"></div>
+        </details>
         <p class="macro-disclaimer">Decision-support model only. Probabilities describe assumptions and conditional pathways; they are not investment advice or guaranteed forecasts.</p>
         <details class="macro-method-note">
           <summary>Model scope and official mechanism references</summary>
@@ -3463,10 +3462,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261127-readable-trades"></script>
+  <script src="/i18n.js?v=20261127-macro-probabilities"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
-  <script src="/scenario-model.js?v=0.9.7"></script>
+  <script src="/scenario-model.js?v=20261127-macro-probabilities"></script>
   <script src="/assistant-format.js?v=2"></script>
   <script src="/assistant-progress.js?v=1"></script>
   <script src="/trade-planner.js?v=20261121-account-loans"></script>
@@ -3509,6 +3508,6 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=20261127-wider-dialogs"></script>
+  <script src="/app.js?v=20261127-macro-probabilities"></script>
   </body>
 </html>

@@ -185,7 +185,7 @@ def test_macro_scenario_surface_is_localized_and_accessible() -> None:
     assert "localStorage.setItem(MACRO_SCENARIO_STORAGE_KEY" in script
     assert "data-macro-trigger-prior" in script
     assert "data-macro-impact" in script
-    assert "Estimated impact equals probability × impact magnitude × exposed portfolio value." in script
+    assert "Estimated impact equals probability × signed impact assumption × net position value." in script
     assert '"Artificial intelligence": "בינה מלאכותית"' in translations
     assert '"Quantum computing": "מחשוב קוונטי"' in translations
     assert '"War sharply reduces tourism and aviation activity"' in translations
@@ -220,3 +220,41 @@ def test_holding_metric_rows_use_compact_unboxed_single_line_layout() -> None:
     assert "background: transparent;" in metric_rule
     assert "white-space: nowrap;" in metric_value_rule
     assert "grid-column: auto;" in metric_date_rule
+
+
+def test_dated_priors_keep_provenance_and_do_not_cross_horizons_or_expire_silently() -> None:
+    result = run_model(
+        """
+        const model = require('./web/scenario-model.js');
+        const settings = {
+          priors: {increase: 0.2, decrease: 0.3, unchanged: 0.5},
+          localTrigger: 0.4,
+          triggerPriors: {us_inflation_reacceleration: 0.25, israel_rate_cut: 0.4},
+        };
+        const evidence = (scope, probabilities, horizon) =>
+          ({scope, probabilities, calculated_on: "2026-11-27", observed_on: "2026-11-26", horizon});
+        settings.research = {
+          fed: evidence("fed", settings.priors, "2099-07-01"),
+          local: evidence("local", {local: 0.4}, "2099-08-01"),
+          israel_rate_cut: evidence("israel_rate_cut", {israel_rate_cut: 0.4}, "2000-08-01")
+        };
+        const saved = model.normalizeSettings(JSON.parse(JSON.stringify(settings)));
+        console.log(JSON.stringify({
+          saved: saved.research.fed.calculated_on,
+          editRemovesProvenance: !model.normalizeSettings({...saved,
+            priors: {...saved.priors, increase: 0.3}}).research.fed,
+          differentHorizons: model.calculateScenario('unchanged', settings).triggerProbability,
+          expired: model.calculateScenario('israel_rate_cut', settings).triggerProbability,
+          cpi: model.calculateScenario('us_inflation_reacceleration', settings).headline.absolute,
+          zeroHold: model.calculateScenario('unchanged', {priors: {increase: 0.6, decrease: 0.4, unchanged: 0}}).triggerProbability,
+        }));
+        """
+    )
+    assert result == {
+        "saved": "2026-11-27",
+        "editRemovesProvenance": True,
+        "differentHorizons": None,
+        "expired": None,
+        "cpi": pytest.approx(.25 * .70 * .80),
+        "zeroHold": 0,
+    }
