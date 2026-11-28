@@ -1,5 +1,6 @@
 """Scheduled macro monitoring: public research, then deterministic portfolio evaluation."""
 from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
 import json
 import math
 import os
@@ -46,6 +47,15 @@ def research_scopes(scope):
     if scope == "unchanged":
         return ["fed", "local"]
     return ["fed" if scope in FED_WORKFLOWS else scope]
+
+
+def _estimate_id(estimate):
+    # A browser returns JSON 0.0 as 0. Hash the same numeric representation
+    # on issuance and approval, including every source, explanation and date.
+    fields = {key: value for key, value in estimate.items() if key not in {"approval_id", "selected_case"}}
+    numbers_normalized = json.loads(json.dumps(fields, allow_nan=False), parse_int=float)
+    canonical = json.dumps(numbers_normalized, allow_nan=False, sort_keys=True, separators=(",", ":"))
+    return sha256(canonical.encode()).hexdigest()
 
 
 def current_fx_rates(quotes, currency, today):
@@ -120,6 +130,16 @@ class MacroMonitor:
     def state(self):
         return self.store.get_preference(PREFERENCE, {})
 
+    def remember_estimate(self, estimate, owner):
+        estimate_id = _estimate_id(estimate)
+        key = f"macro_ai_estimates:{owner}"
+        with self.lock:
+            today = self.today().isoformat()
+            issued = {token: end for token, end in self.store.get_preference(key, {}).items() if end > today}
+            issued[estimate_id] = estimate["horizon"]
+            self.store.set_preference(key, issued)
+        return {**estimate, "approval_id": estimate_id}
+
     def public_state(self):
         with self.lock:
             saved = self.state()
@@ -137,6 +157,29 @@ class MacroMonitor:
         rule = validate_rule(payload, owner)
         with self.lock:
             saved = self.state()
+            approvals = payload.get("approved_ai_estimates", {})
+            if not isinstance(approvals, dict) or approvals.keys() - set(research_scopes(rule["scope"])):
+                raise ValueError("invalid_approval")
+            if approvals:
+                issued = self.store.get_preference(f"macro_ai_estimates:{owner}", {})
+                previous = (saved.get("rule") or {}).get("approved_ai_estimates", {})
+                today = self.today().isoformat()
+                for scope, estimate in approvals.items():
+                    if (not isinstance(estimate, dict) or estimate.get("scope") != scope
+                        or estimate.get("method") != "ai_assumption" or estimate.get("status") != "estimated"
+                        or estimate.get("selected_case", "central") not in ("low", "central", "high")
+                        or not isinstance(estimate.get("horizon"), str) or estimate["horizon"] <= today):
+                        raise ValueError("invalid_approval")
+                    token = _estimate_id(estimate)
+                    # Other operators can retain an already approved shared rule
+                    # unchanged. Choosing another case requires an issued copy.
+                    shared = previous.get(scope, {})
+                    retain = (shared.get("approval_id") == token
+                              and shared.get("selected_case", "central") == estimate.get("selected_case", "central"))
+                    if (estimate.get("approval_id") != token
+                        or (issued.get(token) != estimate["horizon"] and not retain)):
+                        raise ValueError("invalid_approval")
+            rule["approved_ai_estimates"] = approvals
             saved.update(rule=rule, alarms=[])
             self.store.set_preference(PREFERENCE, saved)
 
@@ -180,8 +223,13 @@ class MacroMonitor:
                 if not self.authorized(rule["owner"]):
                     return
                 estimate = self.research(scope)
-                if estimate.get("status") == "estimated" and estimate.get("scope") == scope:
+                if (estimate.get("status") == "estimated" and estimate.get("scope") == scope
+                    and estimate.get("method") != "ai_assumption"):
                     estimates[scope] = estimate
+                else:
+                    approved = rule.get("approved_ai_estimates", {}).get(scope)
+                    if approved and approved["horizon"] > self.today().isoformat():
+                        estimates[scope] = approved
             positions, currency = self.portfolio()
             if positions is None:
                 status = "valuation_unavailable"

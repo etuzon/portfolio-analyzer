@@ -4,9 +4,12 @@ const model = require("../web/scenario-model.js");
 const { rules, estimates, positions, currency } = JSON.parse(fs.readFileSync(0, "utf8"));
 const settings = { ...model.defaultSettings(), ...rules.assumptions, research: estimates };
 if (estimates.fed) settings.priors = estimates.fed.probabilities;
-if (estimates.local) settings.localTrigger = estimates.local.probabilities.local;
+if (estimates.local) settings.localTrigger = estimates.local.method === "ai_assumption"
+  ? model.assumptionValue(estimates.local, estimates.local.selected_case) : estimates.local.probabilities.local;
 for (const { id } of model.TRIGGER_MODULES) {
-  if (estimates[id]) settings.triggerPriors[id] = estimates[id].probabilities[id];
+  const estimate = estimates[id];
+  if (estimate) settings.triggerPriors[id] = estimate.method === "ai_assumption"
+    ? model.assumptionValue(estimate, estimate.selected_case) : estimate.probabilities[id];
 }
 const gross = positions.reduce((total, position) => total + Math.abs(position.value), 0);
 const results = [];
@@ -15,6 +18,8 @@ for (const definition of model.WORKFLOWS) {
   if (rules.scope !== "all" && rules.scope !== id) continue;
   const required = definition.kind === "independent" ? [id] : id === "unchanged" ? ["fed", "local"] : ["fed"];
   const evidence = required.map((scope) => estimates[scope]);
+  const aiAssumptions = Object.fromEntries(required.filter((scope) => estimates[scope]?.method === "ai_assumption")
+    .map((scope) => [scope, estimates[scope]]));
   const result = model.calculateScenario(id, settings);
   if (evidence.some((item) => !item || model.researchExpired(item)) || result.triggerProbability === null) {
     results.push({ id, status: "unavailable", matches: [] });
@@ -33,6 +38,7 @@ for (const definition of model.WORKFLOWS) {
       key: `${id}:${side}`, side, scenario: id, scenario_label: definition.label, outcome: node.label,
       amount: impact.estimatedImpact, pct, currency, threshold: rules.threshold,
       probability: node.absolute, magnitude: node.impactMagnitude,
+      ai_assumption_scopes: Object.keys(aiAssumptions), ai_assumptions: aiAssumptions,
       evidence: evidence.flatMap((item) => item.evidence || []).slice(0, 6),
       holdings: [...new Set(impact.holdings.map(({ holding }) => holding.symbol).filter(Boolean))],
       observed_on: evidence.map((item) => item.observed_on).sort()[0],

@@ -98,3 +98,45 @@ def test_stale_quotes_or_missing_currency_cannot_inflate_threshold():
     assert positions[0]["value"] == 35
     quote["quote"]["time"] = (TODAY - timedelta(days=8)).isoformat()
     assert monitor.positions_for_monitor([item], [quote], "ILS", TODAY) is None
+
+
+def test_alert_uses_only_approved_case_until_expiry_and_prefers_fresh_published_estimate():
+    scope = "china_stimulus"
+    today = TODAY
+    proposal = {**estimate(scope, .5), "method": "ai_assumption", "range": {"low": .25, "high": .75}}
+    latest = proposal
+    portfolio = [position("MAT", 100, "Materials"), position("OTHER", 300, "Health Care")]
+    service = monitor.MacroMonitor(MemoryStore(), lambda _: True, lambda: (portfolio, "ILS"),
+                                   lambda _: latest, lambda: today)
+    payload = {"scope": scope, "sides": ["upside"], "threshold": .01, "enabled": True}
+    issued = service.remember_estimate(proposal, "alice")
+    service.save(payload, "alice")
+    service.run()
+    assert service.public_state()["runs"][0]["checked"] == 0
+
+    high = {**issued, "selected_case": "high"}
+    for changed, owner in [({**high, "probabilities": {scope: .9}}, "alice"),
+                           ({**high, "selected_case": "unknown"}, "alice"), (high, "bob")]:
+        with pytest.raises(ValueError, match="invalid_approval"):
+            service.save({**payload, "approved_ai_estimates": {scope: changed}}, owner)
+    service.save({**payload, "approved_ai_estimates": {scope: high}}, "alice")
+    with pytest.raises(ValueError, match="invalid_approval"):
+        service.save({**payload, "approved_ai_estimates": {scope: {**issued, "selected_case": "low"}}}, "bob")
+    service.save({**payload, "approved_ai_estimates": {scope: high}}, "bob")
+    service.run()
+    alarm, = service.public_state()["alarms"]
+    assert alarm["amount"] == pytest.approx(1.701 * .75 / .5)
+    assert alarm["ai_assumptions"][scope] == high
+    assert alarm["ai_assumption_scopes"] == [scope]
+
+    latest = estimate(scope, .25)
+    service.run()
+    alarm, = service.public_state()["alarms"]
+    assert alarm["ai_assumption_scopes"] == []
+    assert alarm["amount"] == pytest.approx(1.701 * .25 / .5)
+    latest = {"status": "insufficient_evidence"}
+    today = TODAY + timedelta(days=7)
+    service.run()
+    assert service.public_state()["runs"][0]["checked"] == 0
+    with pytest.raises(ValueError, match="invalid_approval"):
+        service.save({**payload, "approved_ai_estimates": {scope: high}}, "alice")

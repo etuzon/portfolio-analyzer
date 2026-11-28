@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from test_native_account_history_qa import chromium
+
 
 def test_macro_research_batch_and_auto_application():
     node = shutil.which("node")
@@ -43,6 +45,18 @@ const tick=()=>new Promise(r=>setImmediate(r));
  t=setup('local');p=t.c.runMacroProbabilityResearch();t.setWrite(false);t.pending.shift().resolve(t.estimate('local'));await p;assert.equal(t.saved.length,0);
  t=setup('local');p=t.c.runMacroProbabilityResearch();t.c.document.activeElement={id:'macroLocalTrigger'};t.pending.shift().resolve(t.estimate('local'));await p;assert.equal(t.saved.length,0);console.log('PASS active draft and permission guards');
  t=setup('local');p=t.c.runMacroProbabilityResearch();let e=t.estimate('local');e.horizon='2000-01-01';t.pending.shift().resolve(e);await p;assert.equal(t.saved.length,0);console.log('PASS expired estimate');
+
+ t=setup('china_downturn');
+ const published=t.estimate('china_downturn');published.method='published_probability';
+ const settings=t.c.state.macroScenarioSettings;
+ settings.triggerPriors.china_downturn=.4;settings.research.china_downturn=published;
+ p=t.c.runMacroProbabilityResearch();
+ const assumption={...t.estimate('china_downturn'),method:'ai_assumption',probabilities:{china_downturn:.3},range:{low:.1,high:.6},approval_id:'fixture'};
+ t.pending.shift().resolve(assumption);await p;
+ assert.equal(t.c.macroResearch.outcomes.china_downturn,'kept');assert.equal(settings.triggerPriors.china_downturn,.4);
+ settings.triggerPriors.taiwan_conflict=.22;model.setAssumptionCase(settings,'high');
+ assert.equal(settings.triggerPriors.china_downturn,.4);assert.equal(settings.triggerPriors.taiwan_conflict,.22);
+ console.log('PASS current published and manual priors survive AI assumptions and scale changes');
  const tooltip=vm.runInNewContext('('+fn('macroProbabilityTooltip')+')',{optionLabel:x=>x,formatDate:d=>d.split('-').reverse().join('/')});assert.match(tooltip(t.estimate('local')),/27\/11\/2026/);assert.match(tooltip(t.estimate('local')),/26\/11\/2026/);assert.equal(tooltip(null),'');console.log('PASS date tooltip');
  const first=model.TRIGGER_MODULES[0].id,second=model.TRIGGER_MODULES[1].id;
  const focused={dataset:{macroTriggerPrior:first},value:'79',title:''},other={dataset:{macroTriggerPrior:second},value:'',title:''};
@@ -55,3 +69,81 @@ const tick=()=>new Promise(r=>setImmediate(r));
 })().catch(e=>{console.error(e.message);process.exitCode=1});
 
 '''
+
+@pytest.mark.parametrize(("language", "width"), [("he", 390), ("en", 1440)])
+def test_ai_case_reprices_study_and_requires_separate_alarm_approval(tmp_path, language, width, chromium):
+    from test_account_cash_update_qa import browser_wait, cash_browser_document
+
+    fixture = cash_browser_document(tmp_path, language)
+    script = tmp_path / "cash-app.js"
+    script.write_text(script.read_text() + r"""
+state.macroScenarioSettings = PortfolioScenarioModel.defaultSettings();
+state.items = [];
+state.alertData = {macro_monitor: {rule: null, runs: [], alarms: []}};
+qa.estimate = {
+  status:"estimated", scope:"china_downturn", method:"ai_assumption", approval_id:"synthetic-estimate-1",
+  probabilities:{china_downturn:.30},range:{low:.10,high:.60},calculated_on:"2026-11-28",observed_on:"2026-11-24",
+  horizon:"2099-12-31",rationale:"Fixture rationale",limitation:"Fixture uncertainty",
+  anchor:{relation:"subset",probability:.0000027,definition:"Synthetic <untrusted-source> benchmark",observed_on:"2026-11-24"},
+  evidence:[{url:"https://example.org/fixture",quote:"Fixture evidence"}]
+};
+qa.estimate2 = {...qa.estimate, approval_id:"synthetic-estimate-2"};
+api=async(path,options={})=>{
+  if(path.startsWith("/api/market-research/macro-probability"))return qa.estimate;
+  if(path.endsWith("/macro-monitor") && options.method==="PUT"){
+    const rule=JSON.parse(options.body);qa.posts.push(rule);return {rule,alarms:[],runs:[]};
+  }
+  return state.alertData;
+};
+$("macroScenarioModal").hidden=false;
+renderMacroScenario();
+renderMacroMonitor({hydrate:true});
+qa.change=(id,value)=>{const el=$(id);el.value=value;el.dispatchEvent(new Event("change",{bubbles:true}));};
+qa.change("macroResearchScope","china_downturn");
+qa.pct=()=>Number(document.querySelector("[data-macro-trigger-prior=china_downturn]").value);
+qa.readyToStudy=true;
+""")
+    command, evaluate = chromium
+    command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 920, "deviceScaleFactor": 1, "mobile": False})
+    command("Page.navigate", {"url": fixture.as_uri()})
+    browser_wait(evaluate, "window.qa?.readyToStudy")
+    if language == "he":
+        assert evaluate("[...$('macroAiCase').options].map(o=>o.textContent)") == ["נמוכה", "בינונית", "גבוהה"]
+    evaluate("$('runMacroProbabilityResearch').click()")
+    browser_wait(evaluate, "qa.pct()", 30)
+    assert evaluate("document.querySelector('[data-macro-trigger-prior=china_downturn]').title.includes('28/11/2026')")
+    assert evaluate("$('macroApprovalOptions').textContent.includes('0.00027%')")
+    assert evaluate("$('macroApprovalOptions').querySelector('untrusted-source') === null")
+    assert evaluate("!$('macroApproveAll').checked")
+    evaluate("qa.change('macroAiCase','low')")
+    assert evaluate("qa.pct()") == 10
+    evaluate("loadMacroScenarioSettings();renderMacroScenario()")
+    assert evaluate("qa.pct()") == 10
+    assert evaluate("PortfolioScenarioModel.calculateScenario('china_downturn',state.macroScenarioSettings).triggerProbability") == .10
+    evaluate("$('macroMonitorPanel').open=true;$('macroApproveEstimates').open=true;$('macroApproveAll').click()")
+    assert evaluate("$('macroApprove-china_downturn').checked")
+    evaluate("$('saveMacroMonitor').click()")
+    browser_wait(evaluate, "qa.posts.length", 1)
+    approval = evaluate("qa.posts[0].approved_ai_estimates.china_downturn")
+    assert approval["selected_case"] == "low" and approval["probabilities"]["china_downturn"] == .3
+    assert evaluate("$('macroApprove-china_downturn').checked")
+    evaluate("qa.change('macroAiCase','high')")
+    assert evaluate("qa.pct()") == 60
+    assert evaluate("!$('macroApprove-china_downturn').checked")
+    evaluate("qa.change('macroAiCase','low');qa.estimate=qa.estimate2;$('runMacroProbabilityResearch').click()")
+    browser_wait(evaluate, "state.macroScenarioSettings.research.china_downturn.approval_id", "synthetic-estimate-2")
+    assert evaluate("!$('macroApprove-china_downturn').checked")
+    evaluate("$('saveMacroMonitor').click()")
+    browser_wait(evaluate, "qa.posts.length", 2)
+    assert "approved_ai_estimates" not in evaluate("qa.posts[1]")
+    evaluate("const input=document.querySelector('[data-macro-trigger-prior=china_downturn]');input.value='23';input.dispatchEvent(new Event('change',{bubbles:true}));$('runMacroProbabilityResearch').click()")
+    browser_wait(evaluate, "macroResearch.outcomes.china_downturn", "kept")
+    assert evaluate("qa.pct()") == 23
+    if width < 500:
+        assert evaluate("""(() => { const el=document.querySelector('[data-macro-trigger-prior=china_downturn]');
+          el.closest('details').open=true;
+          const row=el.closest('label'), label=row.firstElementChild.getBoundingClientRect(), field=el.parentElement.getBoundingClientRect();
+          return label.right <= field.left + 1 || field.right <= label.left + 1;
+        })()""")
+    assert evaluate("qa.errors") == []
+    assert evaluate("$('macroScenarioModal').querySelector('.modal-card').scrollWidth <= $('macroScenarioModal').querySelector('.modal-card').clientWidth + 1")

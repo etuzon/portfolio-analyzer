@@ -11595,6 +11595,8 @@ html[dir="rtl"] .settings-menu-button.active {
   justify-items: end;
   gap: 5px;
   min-width: 0;
+  max-width: 12rem;
+  text-align: end;
   padding: 8px;
   border-inline-start: 1px solid #303b4b;
 }
@@ -11633,6 +11635,28 @@ html[dir="rtl"] .settings-menu-button.active {
   margin-top: 12px;
 }
 
+#macroApproveEstimates {
+  margin-block: 12px;
+}
+#macroApproveEstimates summary {
+  cursor: pointer;
+}
+#macroApprovalOptions {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+.macro-approval-row {
+  padding: 8px;
+  border: 1px solid #303b4b;
+  border-radius: 7px;
+}
+.macro-approval-row label,
+#macroApproveEstimates > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 #macroMonitorPanel > summary {
   cursor: pointer;
   font-weight: 700;
@@ -12152,11 +12176,17 @@ html[dir="rtl"] .settings-menu-button.active {
   }
 
   .macro-trigger-card > label {
+    max-width: none;
+    text-align: start;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     justify-items: start;
     border-inline-start: 0;
     border-top: 1px solid #303b4b;
+  }
+
+  .macro-trigger-card > label > small {
+    grid-column: 1 / -1;
   }
 }
 

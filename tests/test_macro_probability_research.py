@@ -202,3 +202,278 @@ def test_exhausting_web_budget_after_finding_leads_is_not_evidence_absence(monke
     assert macro.research_probability("china_trade", "en", {"provider": "local_codex", "max_web_calls": 1,
                                      "timeout_seconds": 30, "max_model_calls": 1}) == {
         "status": "search_unavailable", "reason": "request_limit"}
+
+
+def test_forecast_query_identifies_region_and_forward_window():
+    query = macro._forecast_query("israel_war", TODAY, None)
+    assert "Israel" in query and "Middle East" in query
+    assert "November 27, 2026 through February 25, 2027" in query
+    query = macro._forecast_query("local", TODAY, FED_DAY)
+    assert "December 09, 2026" in query and "Fed" in query
+
+
+def test_original_market_quote_precedes_external_discovery(monkeypatch):
+    tomorrow = datetime.now(macro.ZoneInfo("Asia/Jerusalem")).date() + macro.timedelta(days=1)
+    calls = []
+    def read(url):
+        calls.append(url)
+        return {"url": url, "text": f"Next decision date: {tomorrow:%d/%m/%Y}"}
+    monkeypatch.setattr(macro, "_read_document", read)
+    monkeypatch.setattr(macro, "_boi_market_estimate", lambda *_: {"status": "estimated"})
+    monkeypatch.setattr(macro, "_discover", lambda *args: pytest.fail("Unnecessary web search"))
+    result = macro.research_probability(macro.BOI_SCOPE, "he", {"max_web_calls": 8, "timeout_seconds": 30})
+    assert result == {"status": "estimated"}
+    assert calls == [macro.BOI_CALENDAR]
+
+
+@pytest.mark.parametrize("unit", ["per cent", "percent", "%"])
+def test_original_forecast_can_have_a_separately_published_date(unit):
+    quote = f"We estimate a 14 {unit} probability of euro area recession by Dec. 9, 2026."
+    header = "Published on November 26, 2026"
+    docs = [{"url": "https://example.org", "text": f"{header}\n" + "Context. " * 500 + quote}]
+    answer = {"method": "published_probability", "quote": quote, "observed_on": "2026-11-26",
+              "horizon": "2026-12-09", "source_index": 0, "percentages": {"europe_recession": 14}}
+    assert macro._validate_answer("europe_recession", answer, docs, TODAY, None) is None
+    result = macro._validate_answer("europe_recession", {**answer, "observation_quote": header}, docs, TODAY, None)
+    assert result["probabilities"] == {"europe_recession": .14}
+    assert result["evidence"] == [{"url": docs[0]["url"], "quote": quote, "observation_quote": header}]
+
+
+@pytest.mark.parametrize(("header", "forecast"), [
+    ("Retrieved on November 26, 2026", "A 14 percent chance of euro area recession by December 9, 2026."),
+    ("Published elsewhere; retrieved November 26, 2026", "A 14 percent chance of euro area recession by December 9, 2026."),
+    ("Published on November 26, 2026", "On April 13, 2026 there was a 14 percent chance of euro area recession by December 9, 2026."),
+])
+def test_recent_page_byline_cannot_replace_missing_or_superseded_forecast_date(header, forecast):
+    answer = {"method": "published_probability", "quote": forecast, "observed_on": "2026-11-26",
+              "horizon": "2026-12-09", "source_index": 0, "percentages": {"europe_recession": 14}, "observation_quote": header}
+    assert macro._validate_answer("europe_recession", answer, [{"url": "https://example.org", "text": f"{header}\n{forecast}"}], TODAY, None) is None
+
+
+def test_later_search_result_can_supply_verified_probability(monkeypatch):
+    urls = [f"https://example{i}.org/report" for i in range(8)]
+    monkeypatch.setattr(macro, "_discover", lambda *args: ([{"url": u} for u in urls], None))
+    quote = "As of November 26, 2026, a 14 percent chance of euro area recession by December 9, 2026."
+    reads = []
+    def read(url, reader=None):
+        reads.append(url)
+        return {"url": url, "text": quote if url == urls[5] else "No probability."}
+    monkeypatch.setattr(macro, "_read_document", read)
+    class Extractor:
+        def __init__(self, *args):
+            pass
+
+        def status(self):
+            return {"enabled": True}
+
+        def _completion(self, messages, final_turn):
+            docs = json.loads(messages[1]["content"])["sources"]
+            index = next(doc["index"] for doc in docs if quote in doc["text"])
+            return {"content": json.dumps({"source_index": index, "quote": quote, "observed_on": "2026-11-26",
+                    "horizon": "2026-12-09", "method": "published_probability", "percentages": {"europe_recession": 14}})}
+    monkeypatch.setattr(macro, "PortfolioAssistant", Extractor)
+    class FixedTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(TODAY.year, TODAY.month, TODAY.day, tzinfo=tz)
+    monkeypatch.setattr(macro, "datetime", FixedTime)
+    result = macro.research_probability("europe_recession", "en", {"max_web_calls": 6, "timeout_seconds": 30})
+    assert result["probabilities"] == {"europe_recession": .14}
+    assert result["evidence"][0]["url"] == urls[5]
+    assert set(reads) == set(urls[:6])
+
+
+@pytest.mark.parametrize("url", [
+    "https://example.org/Report.PDF?lang=en",
+    "https://economy-finance.ec.europa.eu/document/download/id_en?filename=ip348_en.pdf&prefLang=hr",
+])
+def test_pdf_uses_renderer_on_first_and_only_attempt(monkeypatch, url):
+    readers = []
+    monkeypatch.setattr(macro, "public_source_url", lambda u: u)
+    def fetch(url, settings):
+        readers.append(settings["reader"])
+        raise ValueError("Public document unavailable")
+    monkeypatch.setattr(macro, "fetch_research_document", fetch)
+    documents, tried = macro._read_sources([url], macro.WebRequestBudget(8), 0)
+    assert readers == ["auto"] and tried == [url] and not documents
+
+
+@pytest.mark.parametrize("body", [
+    "As of November 26, 2026, there is a 14 percent chance of euro area recession by December 31, 2027. Our next briefing is December 9, 2026.",
+    "Our withdrawn forecast put a 14 percent chance of euro area recession by December 9, 2026.",
+    "Our old forecast, which has since been withdrawn, estimated a 14 percent probability of euro area recession by December 9, 2026.",
+])
+def test_unrelated_horizon_and_withdrawn_forecast_cannot_supply_estimate(body):
+    header = "Published on November 26, 2026"
+    answer = {"method": "published_probability", "quote": body, "observed_on": "2026-11-26",
+              "horizon": "2026-12-09", "source_index": 0, "percentages": {"europe_recession": 14}, "observation_quote": header}
+    doc = {"url": "https://example.org", "text": header + ". " + body}
+    assert macro._validate_answer("europe_recession", answer, [doc], TODAY, None) is None
+
+
+def test_regional_forecast_ranked_ahead_of_unrelated_news():
+    titles = ["A NATO row", "The return of El Niño", "New pharmaceutical rules", "Mideast news",
+              "Iran war tracker", "MENA Regional Security Assessment", "Our forecasts"]
+    rows = [{"url": f"https://example{i}.org", "title": title} for i, title in enumerate(titles)]
+    urls = macro._source_urls(rows, [], "israel_war")
+    assert urls[:2] == ["https://example4.org/", "https://example5.org/"]
+
+
+def test_language_preferences_of_one_commission_download_share_one_read():
+    base = "https://economy-finance.ec.europa.eu/document/download/id_en?filename=ip348_en.pdf"
+    assert macro._source_urls([{"url": base + "&prefLang=" + lang} for lang in ["hr", "en", "de"]], []) == [base + "&prefLang=hr"]
+
+
+def _what_if_case():
+    anchor = {"url": "https://prices.example/market", "quote": "A qualifying blockade denies foreign commercial access.",
+              "probability": .0245, "relation": "subset", "observed_on": "2026-11-26", "horizon": "2026-12-31",
+              "definition": "Enforced commercial blockade by December 31, 2026"}
+    driver = "Taiwan's latest release describes elevated regional tensions affecting its trade outlook."
+    docs = [{"url": anchor["url"], "text": "Market data", "verified_anchor": anchor},
+            {"url": "https://ministry.example/statement", "text": "Ministry release\n2026.11.25\n" + driver}]
+    answer = {"scope": "taiwan_conflict", "method": "ai_assumption", "horizon": "2026-12-31",
+              "low": 3, "base": 5, "high": 8, "rationale": "The broader scenario also includes disruptions beyond a blockade.",
+              "limitation": "A binary contract for an enforced blockade prices only one branch of this scenario.",
+              "driver": {"source_index": 1, "quote": driver, "date_quote": "Ministry release\n2026.11.25", "observed_on": "2026-11-25"}}
+    return docs, answer
+
+
+def test_what_if_retains_original_anchor_and_oldest_source_date():
+    docs, answer = _what_if_case()
+    result = macro._validate_assumption("taiwan_conflict", answer, docs, TODAY, "en")
+    assert result["probabilities"] == {"taiwan_conflict": .05}
+    assert result["range"] == {"low": .03, "high": .08}
+    assert result["method_version"] == 1 and result["observed_on"] == "2026-11-25"
+    assert result["anchor"]["probability"] == .0245 and result["anchor"]["relation"] == "subset"
+    assert [e["observed_on"] for e in result["evidence"]] == ["2026-11-26", "2026-11-25"]
+
+
+@pytest.mark.parametrize("low,base,high", [(0,5,8), (3,95,100), (3,5,100), (3,4.9,8), (3,3,8)])
+def test_what_if_rejects_wrong_bound_unsupported_or_overprecise_numbers(low, base, high):
+    docs, answer = _what_if_case()
+    answer.update(low=low, base=base, high=high)
+    assert macro._validate_assumption("taiwan_conflict", answer, docs, TODAY, "en") is None
+
+
+def test_assumptions_need_explicit_permission_independent_dated_driver_and_supported_language(monkeypatch):
+    docs, answer = _what_if_case()
+    class Planner:
+        def __init__(self, *args):
+            pass
+        def status(self):
+            return {"enabled": True}
+        def _completion(self, *args, **kwargs):
+            return {"content": json.dumps(answer)}
+    monkeypatch.setattr(macro, "PortfolioAssistant", Planner)
+    assert macro._model_estimate("taiwan_conflict", docs, TODAY, None, "en", {}) is None
+    assert macro._model_estimate("taiwan_conflict", docs, TODAY, None, "en", {"allow_ai_assumptions": True})["method"] == "ai_assumption"
+    assert macro._validate_assumption("taiwan_conflict", answer, docs, TODAY, "he") is None
+    assert macro._validate_assumption("local", {**answer, "scope": "local"}, docs, TODAY, "en") is None
+    docs[1]["url"] = "https://www.prices.example/press"
+    assert macro._validate_assumption("taiwan_conflict", answer, docs, TODAY, "en") is None
+    docs[1]["url"] = "https://ministry.example/release"
+    answer["driver"]["quote"] += " This unseen sentence was invented."
+    assert macro._validate_assumption("taiwan_conflict", answer, docs, TODAY, "en") is None
+
+
+def test_historical_frequency_reproduces_same_event_per_nonoverlapping_window():
+    event = "Material euro area demand contraction"
+    quote = f"From January 1, 2024 to August 22, 2025, {event} occurred in 3 of 20 consecutive 30-day windows."
+    docs = [{"url": "https://study.example/report", "text": f"Published on November 25, 2026\n{quote}"}]
+    item = {"kind": "historical_frequency", "source_index": 0, "quote": quote, "observed_on": "2026-11-25",
+            "date_quote": "Published on November 25, 2026", "sample_start": "2024-01-01", "sample_end": "2025-08-22",
+            "event_definition": event}
+    result = macro._frequency_anchor("europe_recession", item, docs, TODAY)
+    assert result["probability"] == .15 and result["events"] == 3 and result["periods"] == 20
+    assert result["window_days"] == 30 and result["horizon"] == "2026-12-27"
+    for original, replacement in [("30-day", "90-day"), ("consecutive", "overlapping"), ("3 of 20", "0 of 20"),
+                                  ("3 of 20", "3 of 5"), ("windows", "articles"), ("euro area", "US"), ("Material ", "Possible ")]:
+        changed = quote.replace(original, replacement)
+        assert macro._frequency_anchor("europe_recession", {**item, "quote": changed, "event_definition": event.replace(original, replacement)},
+                                       [{**docs[0], "text": docs[0]["text"].replace(quote, changed)}], TODAY) is None
+
+
+def test_live_market_adapter_checks_local_cutoff_and_uses_requested_bucket():
+    url = macro._market_anchor_url("taiwan_conflict", TODAY)
+    rules = "Aerial or naval blockade: foreign commercial traffic denied by threat or use of force for ≥ 24 hours through December 31, 2026, 11:59 PM ET."
+    market = {"active": True, "closed": False, "question": "Will China blockade Taiwan by December 31, 2026?",
+              "groupItemTitle": "December 31, 2026", "id": "1234", "outcomes": '["Yes","No"]',
+              "outcomePrices": '["0.0245","0.9755"]', "description": rules.replace("Aerial", "aerial"),
+              "endDate": "2027-01-01T04:59:00Z", "updatedAt": "2026-11-26T12:00:00Z"}
+    event = {"slug": url.rsplit("/", 1)[1], "active": True, "closed": False,
+             "markets": [market, {**market, "groupItemTitle": "June 30, 2027", "outcomePrices": '["0.2","0.8"]'}]}
+    now = datetime(2026, 11, 27, 12, tzinfo=timezone.utc)
+    def parse():
+        return macro._market_anchor("taiwan_conflict", {"url": url, "text": json.dumps(event)}, TODAY, now)
+    assert parse()["probability"] == .0245
+    market["endDate"] = "2026-12-31T03:59:00Z"
+    assert parse() is None
+    market["endDate"] = "2027-01-01T04:59:00Z"
+    market["updatedAt"] = "2026-11-20T12:00:00Z"
+    assert parse() is None
+
+
+def test_extreme_tail_can_use_tenths_without_implying_zero_or_certainty():
+    docs, answer = _what_if_case()
+    docs[0]["verified_anchor"].update(relation="comparable", probability=.0045)
+    answer.update(low=.3, base=.8, high=2)
+    assert macro._validate_assumption("taiwan_conflict", answer, docs, TODAY, "en")["range"] == {"low": .003, "high": .02}
+    for low, base, high in [(0, 1, 2), (.32, .8, 2), (.3, 3, 5), (.3, .8, 100)]:
+        assert macro._validate_assumption("taiwan_conflict", {**answer, "low": low, "base": base, "high": high},
+                                          docs, TODAY, "en") is None
+
+
+def test_israel_forecast_card_binds_probability_age_window_and_resolution_rules():
+    text = ("Israel–Iran war\n27\n%\nDown 6 points from 33% on 6 Nov\nRange 16–40%, made 2026-11-11\n"
+            "Will Israel and Iran exchange direct strikes in the next 90 days? Paragraph. Exactly what counts\n"
+            "Yes if, within 90 days of the assessment date, within any 14-day period Israel carries out a strike and "
+            "Iranian state forces also carry out a strike. Not counted: proxies.")
+    def parse(body):
+        return macro._israel_forecast_anchor({"url": macro.ISRAEL_TRACKER, "text": body}, TODAY)
+    assert parse(text)["probability"] == .27
+    assert parse(text)["horizon"] == "2027-02-09"
+    assert parse(text)["relation"] == "comparable"
+    assert parse(text.replace("2026-11-11", "2025-11-11")) is None
+    assert parse(text.replace("14-day", "3-day")) is None
+    assert parse(text.replace("next 90 days", "next year")) is None
+
+
+def test_frequency_anchor_can_support_full_gated_result_but_not_a_wrong_horizon():
+    _, answer = _what_if_case()
+    event = "Material euro area demand contraction"
+    quote = f"From January 1, 2024 through August 22, 2025, {event} occurred in 3 of 20 consecutive 30-day windows."
+    driver = "The euro area growth outlook weakened in the latest survey."
+    docs = [{"url": "https://study.example/report", "text": f"Published on November 25, 2026\n{quote}"},
+            {"url": "https://driver.example/forecast", "text": f"Published on November 26, 2026\n{driver}"}]
+    answer.update(scope="europe_recession", low=10, base=15, high=20, horizon="2026-12-27",
+                  anchor={"kind": "historical_frequency", "source_index": 0, "quote": quote, "observed_on": "2026-11-25",
+                          "date_quote": "Published on November 25, 2026", "sample_start": "2024-01-01",
+                          "sample_end": "2025-08-22", "event_definition": event},
+                  driver={"source_index": 1, "quote": driver, "date_quote": "Published on November 26, 2026",
+                          "observed_on": "2026-11-26"})
+    assert macro._validate_assumption("europe_recession", answer, docs, TODAY, "en")["anchor"]["events"] == 3
+    assert macro._validate_assumption("europe_recession", {**answer, "horizon": "2026-12-31"}, docs, TODAY, "en") is None
+
+
+def test_taiwan_issuer_driver_accepts_only_actual_dated_report_and_bound_pointer():
+    docs, answer = _what_if_case()
+    url = "https://www.mnd.gov.tw/en/news/plaact/88366"
+    text = ("PLA activities in the waters and airspace around Taiwan\nPLA Activities\n2026.11.25\n"
+            "Issuing Authority：Political Warfare Bureau\n"
+            "33 sorties of PLA aircraft and 8 PLAN ships operating around Taiwan were detected as of 6 a.m. Further details.")
+    article = {"url": url, "text": text}
+    verified = macro._taiwan_official_observation(article, TODAY)
+    assert verified["quote"].endswith("around Taiwan were detected")
+    assert verified["observation_quote"] == "2026.11.25"
+    docs[1] = {**article, "verified_driver": verified}
+    full_byline = "PLA Activities\n2026.11.25\nIssuing Authority：Political Warfare Bureau"
+    literal = {"source_index": 1, "observed_on": "2026-11-25", "quote": verified["quote"], "date_quote": full_byline}
+    assert macro._dated_fact(literal, docs, TODAY)["observed_on"] == "2026-11-25"
+    pointer = {"source_index": 1, "use_verified_driver": True}
+    result = macro._validate_assumption("taiwan_conflict", {**answer, "driver": pointer}, docs, TODAY, "en")
+    assert result["evidence"][1] == verified
+    for broken in [{**pointer, "source_index": 0}, {**pointer, "quote": "An invented detail."}, {**pointer, "use_verified_driver": False}]:
+        assert macro._validate_assumption("taiwan_conflict", {**answer, "driver": broken}, docs, TODAY, "en") is None
+    for doc in [{**article, "url": "https://other.example/en/news/plaact/88366"}, {**article, "text": text.replace("2026.11.25", "2026.10.25")},
+                {**article, "text": text.replace("Issuing Authority", "Retrieved by")}, {**article, "text": text.replace("were detected", "were forecast")}]:
+        assert macro._taiwan_official_observation(doc, TODAY) is None

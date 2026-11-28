@@ -298,6 +298,7 @@
   function defaultSettings() {
     return {
       selected: "increase",
+      aiCase: "central",
       priors: { increase: null, decrease: null, unchanged: null },
       localTrigger: null,
       triggerPriors: Object.fromEntries(TRIGGER_MODULES.map((item) => [item.id, null])),
@@ -307,9 +308,26 @@
     };
   }
 
+  function assumptionValue(estimate, selectedCase = "central") {
+    if (selectedCase === "low" || selectedCase === "high") return finiteProbability(estimate.range?.[selectedCase]);
+    return finiteProbability(estimate.probabilities?.[estimate.scope]);
+  }
+
+  function setAssumptionCase(settings, selectedCase) {
+    if (!["low", "central", "high"].includes(selectedCase)) return;
+    settings.aiCase = selectedCase;
+    for (const [scope, estimate] of Object.entries(settings.research)) {
+      if (estimate.method !== "ai_assumption") continue;
+      const probability = assumptionValue(estimate, selectedCase);
+      if (scope === "local") settings.localTrigger = probability;
+      else settings.triggerPriors[scope] = probability;
+    }
+  }
+
   function normalizeSettings(value) {
     const defaults = defaultSettings();
     const input = value && typeof value === "object" ? value : {};
+    const aiCase = ["low", "central", "high"].includes(input.aiCase) ? input.aiCase : defaults.aiCase;
     const selected = WORKFLOWS.some((item) => item.id === input.selected) ? input.selected : defaults.selected;
     const priors = Object.fromEntries(SCENARIOS.map((item) => [item.id, finiteProbability(input.priors?.[item.id])]));
     const triggerPriors = Object.fromEntries(TRIGGER_MODULES.map((item) => [item.id, finiteProbability(input.triggerPriors?.[item.id])]));
@@ -330,14 +348,25 @@
     const research = {};
     for (const [scope, evidence] of Object.entries(input.research || {})) {
       if (!scopes.has(scope) || !evidence || evidence.scope !== scope) continue;
+      if (evidence.method === "ai_assumption") {
+        const low = assumptionValue(evidence, "low");
+        const base = assumptionValue(evidence);
+        const high = assumptionValue(evidence, "high");
+        if (scope === "fed" || [low, base, high].includes(null) || !(low < base && base < high)) continue;
+      }
       const keys = scope === "fed" ? Object.keys(priors) : [scope];
       const dates = [evidence.calculated_on, evidence.observed_on, evidence.horizon];
       if (!dates.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day || ""))) continue;
-      if (keys.every((key) => activeProbabilities[key] !== null && activeProbabilities[key] === evidence.probabilities?.[key])) {
+      const matchesValue = (key) => {
+        const expected = evidence.method === "ai_assumption"
+          ? assumptionValue(evidence, evidence.selected_case || aiCase) : evidence.probabilities?.[key];
+        return activeProbabilities[key] !== null && activeProbabilities[key] === expected;
+      };
+      if (keys.every(matchesValue)) {
         research[scope] = evidence;
       }
     }
-    return { selected, priors, localTrigger, triggerPriors, overrides, impactOverrides, research };
+    return { selected, aiCase, priors, localTrigger, triggerPriors, overrides, impactOverrides, research };
   }
 
   function scenarioById(id) {
@@ -474,5 +503,5 @@
     };
   }
 
-  return { SCENARIOS, TRIGGER_MODULES, WORKFLOWS, defaultSettings, normalizeSettings, calculateScenario, pathTo, priorStatus, researchExpired, portfolioExposure };
+  return { SCENARIOS, TRIGGER_MODULES, WORKFLOWS, defaultSettings, normalizeSettings, assumptionValue, setAssumptionCase, calculateScenario, pathTo, priorStatus, researchExpired, portfolioExposure };
 });

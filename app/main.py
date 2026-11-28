@@ -5769,19 +5769,23 @@ def _enrichment_assistant_settings():
             "max_web_calls": configured["max_web_calls"], "timeout_seconds": configured["timeout_seconds"]}
 
 
-def _research_macro_probability(scope: str, language: str):
+def _research_macro_probability(scope: str, language: str, *, allow_ai_assumptions=False):
     from .price_agent import price_agent_settings
 
     price_settings = price_agent_settings(config.raw)
     settings = {**assistant_settings(config.raw), **price_settings, "macro_probability": True,
+                "allow_ai_assumptions": allow_ai_assumptions,
                 "provider": "local_codex" if price_settings["provider"] == "codex" else "local_claude"}
     return research_probability(scope, language, settings)
 
 
 @app.post("/api/market-research/macro-probability")
-def research_macro_probability(scope: str = Query(max_length=48), language: str = Query(default="en", pattern="^(en|he)$")):
+def research_macro_probability(request: Request, scope: str = Query(max_length=48), language: str = Query(default="en", pattern="^(en|he)$")):
     try:
-        return _research_macro_probability(scope, language)
+        result = _research_macro_probability(scope, language, allow_ai_assumptions=True)
+        if result.get("method") == "ai_assumption" and result.get("status") == "estimated":
+            return macro_monitor_service.remember_estimate(result, request.state.auth_user["id"])
+        return result
     except MacroResearchError as exc:
         code = str(exc)
         status = {"unknown_scenario": 422, "research_busy": 409, "ai_unavailable": 503}[code]

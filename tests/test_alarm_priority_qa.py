@@ -296,6 +296,7 @@ def browser_fixture(directory, language):
     permissions = source[permission_start:source.index('\n\nfunction setAppAuthenticationLock', permission_start)]
     extra = app_functions(
         "renderAlerts", "renderMacroMonitor", "macroMonitorAlarms", "macroMonitorStatusText", "macroMonitorRunText",
+        "renderMacroAlertApprovals", "macroAlertAssumptions", "selectedMacroAlertAssumptions",
         "macroPercent", "alertRunIsActive", "setResearchSection", "setMobileNavigation",
         "openModal", "closeModal", "mountModalHomeLink", "positionModalHomeLinks",
         "focusModalDestination", "moveWorkspaceTab", "preserveRenderedInteraction",
