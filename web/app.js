@@ -1665,6 +1665,7 @@ function renderCurrentUser() {
 
 function setAuthenticatedSession(payload) {
   if (state.auth.user?.id !== payload?.user?.id) {
+    clearMacroResearch();
     resetMacroMonitorSession();
     resetPriceEntry();
     if (typeof resetTransactionEntry === "function") resetTransactionEntry();
@@ -14448,7 +14449,26 @@ function renderMacroPriorStatus() {
   $("macroPriorStatus").classList.toggle("positive", !outdated && !mismatched && prior.valid && settings.localTrigger !== null);
 }
 
-const macroResearch = { scope: "fed", pending: false, result: null, status: "" };
+const macroResearch = { scope: "fed", pending: false, outcomes: {}, active: "", progress: "" };
+const macroOutcomeLabels = {
+  applied: "Estimate applied",
+  no_matching_probability: "No verified probability matched this event and time window.",
+  no_search_results: "The search returned no sources.",
+  missing_schedule: "The next decision or release date could not be verified.",
+  discovery_failed: "Public search was unavailable.",
+  source_read_failed: "The source pages could not be read.",
+  partial_source_read: "Some sources could not be read. The others gave no matching probability.",
+  request_limit: "The research call limit was reached.",
+  timeout: "The search timed out.",
+  ai_unavailable: "The AI service was unavailable.",
+  research_busy: "Another probability check was running.",
+  edited: "Field in use or edited. Your value was kept.",
+  expired: "The estimate had already expired.",
+  failed: "The request failed. Try again.",
+  permission: "Permission to run research is required.",
+};
+const retryableMacroOutcomes = new Set(["discovery_failed", "source_read_failed", "partial_source_read", "request_limit", "timeout",
+  "ai_unavailable", "research_busy", "failed"]);
 
 function macroResearchLabel(scope) {
   const model = window.PortfolioScenarioModel;
@@ -14509,16 +14529,18 @@ function renderMacroResearch() {
   select.disabled = macroResearch.pending || !canWrite();
   const button = $("runMacroProbabilityResearch");
   button.disabled = macroResearch.pending || !canWrite();
-  $("macroResearchStatus").textContent = optionLabel(canWrite() ? macroResearch.status : "AI probability research requires Admin or Operator access.");
-  const estimate = macroResearch.result;
-  const labels = { increase: "Fed raises rates", decrease: "Fed cuts rates", unchanged: "Fed stays unchanged" };
-  $("macroResearchPreview").innerHTML = estimate && canWrite() ? `<div class="macro-research-preview">
-    <strong>${esc(macroResearchLabel(estimate.scope))}</strong>
-    <div class="macro-research-dates">${Object.entries(estimate.probabilities).map(([key, value]) =>
-      `<span>${esc(optionLabel(labels[key] || "Trigger probability"))} <bdi dir="ltr">${esc(macroPercent(value, 4))}</bdi></span>`).join("")}</div>
-    ${macroResearchEvidence(estimate)}
-    <button id="applyMacroProbabilityResearch" type="button" class="secondary compact-button"${model.researchExpired(estimate) ? " disabled" : ""}>${esc(optionLabel("Apply estimates"))}</button>
-  </div>` : "";
+  const rows = Object.entries(macroResearch.outcomes);
+  const applied = rows.filter(([, outcome]) => outcome === "applied").length;
+  const progress = macroResearch.pending && macroResearch.active
+    ? `${optionLabel("Researching scenario")} ${macroResearch.progress}: ${macroResearchLabel(macroResearch.active)}`
+    : rows.length ? optionLabel("Applied estimates for {count} of {total} targets.")
+      .replace("{count}", fmt(applied, 0)).replace("{total}", fmt(rows.length, 0)) : "";
+  $("macroResearchStatus").textContent = canWrite() ? progress : optionLabel("AI probability research requires Admin or Operator access.");
+  $("macroResearchReport").hidden = !canWrite() || !rows.length;
+  $("macroResearchOutcomes").innerHTML = rows.map(([key, outcome]) =>
+    `<li><b>${esc(macroResearchLabel(key))}</b> · ${esc(optionLabel(macroOutcomeLabels[outcome]))}</li>`).join("");
+  $("retryMacroResearch").hidden = !canWrite() || !rows.some(([, outcome]) => retryableMacroOutcomes.has(outcome));
+  $("retryMacroResearch").disabled = macroResearch.pending;
 }
 
 function macroResearchScopeIsEditing(scope) {
@@ -14528,45 +14550,53 @@ function macroResearchScopeIsEditing(scope) {
   return input?.dataset?.macroTriggerPrior === scope;
 }
 
-async function runMacroProbabilityResearch() {
+async function runMacroProbabilityResearch(retry = false) {
   if (!canWrite() || macroResearch.pending) return;
   const scope = macroResearch.scope;
+  const scopes = retry ? Object.keys(macroResearch.outcomes).filter((key) => retryableMacroOutcomes.has(macroResearch.outcomes[key]))
+    : scope === "all" ? ["fed", "local", ...window.PortfolioScenarioModel.TRIGGER_MODULES.map(({ id }) => id)] : [scope];
+  if (!scopes.length) return;
   const user = currentUser()?.id;
   const request = new AbortController();
   macroResearch.request = request;
   macroResearch.pending = true;
-  macroResearch.result = null;
-  macroResearch.status = "Searching public sources for a probability estimate…";
-  renderMacroResearch();
-  const scopes = scope === "all" ? ["fed", "local", ...window.PortfolioScenarioModel.TRIGGER_MODULES.map(({ id }) => id)] : [scope];
+  if (!retry) macroResearch.outcomes = {};
   const snapshot = (key) => {
     const settings = state.macroScenarioSettings;
     return JSON.stringify(key === "fed" ? settings.priors : key === "local" ? settings.localTrigger : settings.triggerPriors[key]);
   };
   const originals = Object.fromEntries(scopes.map((key) => [key, snapshot(key)]));
-  let applied = 0;
-  let failed = 0;
   try {
-    for (const key of scopes) {
+    for (const [index, key] of scopes.entries()) {
       if (macroResearch.request !== request || currentUser()?.id !== user || !canWrite()) return;
-      macroResearch.status = `${optionLabel("Researching scenario")} ${scopes.indexOf(key) + 1}/${scopes.length}: ${macroResearchLabel(key)}`;
+      macroResearch.active = key;
+      macroResearch.progress = `${index + 1}/${scopes.length}`;
       renderMacroResearch();
       try {
         const params = new URLSearchParams({ scope: key, language: state.language === "he" ? "he" : "en" });
         const estimate = await api(`/api/market-research/macro-probability?${params}`, { method: "POST", signal: request.signal });
         if (macroResearch.request !== request || currentUser()?.id !== user || !canWrite()) return;
-        if (estimate.status === "estimated" && estimate.scope === key && !macroResearchScopeIsEditing(key) && snapshot(key) === originals[key] && !window.PortfolioScenarioModel.researchExpired(estimate)) {
-          applyMacroProbabilityResearch(estimate, true);
-          applied += 1;
+        let outcome;
+        if (estimate.status === "insufficient_evidence" || estimate.status === "search_unavailable") {
+          const fallback = estimate.status === "search_unavailable" ? "discovery_failed" : "no_matching_probability";
+          outcome = Object.hasOwn(macroOutcomeLabels, estimate.reason) ? estimate.reason : fallback;
+        } else if (estimate.status !== "estimated" || estimate.scope !== key) {
+          outcome = "failed";
+        } else if (window.PortfolioScenarioModel.researchExpired(estimate)) {
+          outcome = "expired";
+        } else if (macroResearchScopeIsEditing(key) || snapshot(key) !== originals[key]) {
+          outcome = "edited";
         } else {
-          failed += 1;
+          applyMacroProbabilityResearch(estimate);
+          outcome = "applied";
         }
+        macroResearch.outcomes[key] = outcome;
       } catch (error) {
-        if (macroResearch.request !== request || currentUser()?.id !== user) return;
-        failed += 1;
+        if (macroResearch.request !== request || currentUser()?.id !== user || !canWrite()) return;
+        macroResearch.outcomes[key] = error.code === "ai_unavailable" ? "ai_unavailable"
+          : error.status === 409 ? "research_busy" : error.status === 403 ? "permission" : "failed";
       }
     }
-    macroResearch.status = `${optionLabel("AI estimates applied.")} ${applied}/${scopes.length}${failed ? ` · ${optionLabel("Some scenarios were not updated. Existing values were kept; retry or enter probabilities manually.")}` : ""}`;
   } finally {
     if (macroResearch.request === request) {
       macroResearch.request = null;
@@ -14578,28 +14608,22 @@ async function runMacroProbabilityResearch() {
 
 function clearMacroResearch() {
   macroResearch.request?.abort();
-  Object.assign(macroResearch, { request: null, scope: "fed", pending: false, result: null, status: "" });
+  Object.assign(macroResearch, { request: null, scope: "fed", pending: false, outcomes: {}, active: "", progress: "" });
 }
 
-function applyMacroProbabilityResearch(estimate = macroResearch.result, automatic = false) {
+function applyMacroProbabilityResearch(estimate) {
   const settings = state.macroScenarioSettings;
   if (!canWrite() || !estimate || !settings || window.PortfolioScenarioModel.researchExpired(estimate)) return;
   if (estimate.scope === "fed") {
     Object.assign(settings.priors, estimate.probabilities);
-    if (!automatic && !window.PortfolioScenarioModel.SCENARIOS.some(({ id }) => id === settings.selected)) settings.selected = "increase";
   } else if (estimate.scope === "local") {
     settings.localTrigger = estimate.probabilities.local;
-    if (!automatic) settings.selected = "unchanged";
   } else {
     settings.triggerPriors[estimate.scope] = estimate.probabilities[estimate.scope];
-    if (!automatic) settings.selected = estimate.scope;
   }
   settings.research[estimate.scope] = estimate;
-  macroResearch.result = null;
-  macroResearch.status = "AI estimates applied.";
   saveMacroScenarioSettings();
   renderMacroScenario();
-  if (!automatic) $("runMacroProbabilityResearch").focus({ preventScroll: true });
 }
 
 function renderMacroScenarioOverview(result) {
@@ -16305,8 +16329,8 @@ document.addEventListener("click", (event) => {
     renderMacroScenario();
   }
   if (event.target.id === "resetMacroScenario") resetMacroScenario();
+  if (event.target.id === "retryMacroResearch") runMacroProbabilityResearch(true);
   if (event.target.id === "runMacroProbabilityResearch") runMacroProbabilityResearch();
-  if (event.target.id === "applyMacroProbabilityResearch") applyMacroProbabilityResearch();
 
   const investigateSignal = event.target.closest("[data-investigate-signal]")?.dataset.investigateSignal;
   if (investigateSignal) {
@@ -16780,8 +16804,7 @@ document.addEventListener("change", (event) => {
   if (alertMetricSelect) updateAlertConditionGuidance(alertMetricSelect.closest("[data-alert-condition]"));
   if (event.target.id === "macroResearchScope") {
     macroResearch.scope = event.target.value;
-    macroResearch.result = null;
-    macroResearch.status = "";
+    macroResearch.outcomes = {};
     renderMacroResearch();
   }
   if (["macroPriorIncrease", "macroPriorDecrease", "macroPriorUnchanged", "macroLocalTrigger"].includes(event.target.id)

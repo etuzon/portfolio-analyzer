@@ -118,3 +118,87 @@ def test_all_frontend_trigger_ids_are_available_in_research():
         cwd=ROOT, text=True,
     )
     assert set(macro.EVENTS) == {"fed", "local", *json.loads(output)}
+
+
+def test_source_selection_diversifies_publishers_and_recovers_rendered_evidence(monkeypatch):
+    urls = [f"https://one.example/forecast?lang={i}" for i in range(4)]
+    second = "https://two.example/outlook"
+    third = "https://three.example/poll"
+    fixed = [macro.FED_CALENDAR]
+    ordered = macro._source_urls([{"url": u} for u in [*urls, second, third]], fixed)
+    assert ordered[:4] == [*fixed, urls[0], second, third]
+    calls = []
+
+    def read(url, reader=None):
+        calls.append((url, reader))
+        if url in fixed or (url, reader) == (urls[0], "auto"):
+            return {"url": url, "text": "readable"}
+        return None
+
+    monkeypatch.setattr(macro, "_read_document", read)
+    budget = macro.WebRequestBudget(8)
+    budget.consume()  # discovery
+    docs, selected = macro._read_sources(ordered, budget, reserve=2)
+    assert {d["url"] for d in docs} == {*fixed, urls[0]}
+    assert set(selected) == {*fixed, urls[0], second, third}
+    assert len(calls) == 5 and budget.remaining == 2
+
+
+@pytest.mark.parametrize(("sources", "search_error", "readable", "status", "reason"), [
+    ([], "discovery_failed", False, "search_unavailable", "discovery_failed"),
+    ([], None, False, "insufficient_evidence", "no_search_results"),
+    ([{"url": "https://example.org/outlook"}], None, False, "search_unavailable", "source_read_failed"),
+    ([{"url": "https://example.org/outlook"}], None, True, "insufficient_evidence", "no_matching_probability"),
+])
+def test_search_outcome_follows_actual_research_stage(monkeypatch, sources, search_error, readable, status, reason):
+    monkeypatch.setattr(macro, "_discover", lambda *args: (sources, search_error))
+    monkeypatch.setattr(macro, "_read_document", lambda url, reader=None: {"url": url, "text": "No odds"} if readable else None)
+    monkeypatch.setattr(macro, "_model_estimate", lambda *args: None)
+    result = macro.research_probability("europe_recession", "en", {"max_web_calls": 8, "timeout_seconds": 20})
+    assert result == {"status": status, "reason": reason}
+
+
+def test_small_fed_budget_reserved_for_the_two_required_sources(monkeypatch):
+    called = []
+    monkeypatch.setattr(macro, "_discover", lambda *args: pytest.fail("irrelevant search"))
+    def read(url):
+        called.append(url)
+        return {"url": url, "text": "no scheduled meeting"}
+    monkeypatch.setattr(macro, "_read_document", read)
+    result = macro.research_probability("fed", "en", {"max_web_calls": 2, "timeout_seconds": 20})
+    assert set(called) == {macro.FED_CALENDAR, macro.FED_FUTURES}
+    assert result == {"status": "insufficient_evidence", "reason": "missing_schedule"}
+
+
+def test_planner_receives_actual_probability_deep_in_a_long_report():
+    sentence = "November 26, 2026 through January 10, 2027: a 14% chance of euro area recession."
+    page = "Autumn outlook. " + "Section introduction. " * 1500 + sentence
+    window = macro._planner_source_text("europe_recession", page)
+    assert window.startswith("Autumn outlook.")
+    assert sentence in window
+    assert len(window) <= 18_000
+
+
+def test_validator_binds_labeled_probability_to_its_own_value():
+    quote = "As of November 26, 2026, probability of euro area recession by December 9, 2026: 14%."
+    answer = {"method": "published_probability", "observed_on": "2026-11-26", "horizon": "2026-12-09",
+              "percentages": {"europe_recession": 14}, "source_index": 0, "quote": quote}
+    assert macro._validate_answer("europe_recession", answer, [{"url": "https://example.org", "text": quote}],
+                                  TODAY, None)["probabilities"] == {"europe_recession": .14}
+
+
+def test_usable_but_unmatched_source_and_failed_read_still_offer_retry(monkeypatch):
+    sources = [{"url": "https://readable.example/report"}, {"url": "https://unavailable.example/report"}]
+    monkeypatch.setattr(macro, "_discover", lambda *args: (sources, None))
+    monkeypatch.setattr(macro, "_read_document", lambda url, reader=None: {"url": url, "text": "Commentary"}
+                        if "readable.example" in url else None)
+    monkeypatch.setattr(macro, "_model_estimate", lambda *args: None)
+    assert macro.research_probability("china_trade", "en", {"max_web_calls": 8, "timeout_seconds": 30}) == {
+        "status": "search_unavailable", "reason": "partial_source_read"}
+
+
+def test_exhausting_web_budget_after_finding_leads_is_not_evidence_absence(monkeypatch):
+    monkeypatch.setattr(macro, "search_web", lambda *args: [{"url": "https://example.org/poll"}])
+    assert macro.research_probability("china_trade", "en", {"provider": "local_codex", "max_web_calls": 1,
+                                     "timeout_seconds": 30, "max_model_calls": 1}) == {
+        "status": "search_unavailable", "reason": "request_limit"}

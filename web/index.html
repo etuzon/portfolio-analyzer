@@ -1607,6 +1607,7 @@
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
                 <p>Open Market Research → Macro Scenarios. Enter probabilities manually or choose one scenario or All scenarios and select Research probabilities with AI. For Admins and Operators, supported estimates automatically fill the trigger probability fields as each search finishes. Hover over a filled field to see its retrieval date, evidence date and horizon; source details remain available below. Research runs one scenario at a time and leaves inputs editable. Failed, unsupported or expired results keep existing values; inputs edited during research are also kept. Retry or enter a manual value. Editing an applied probability removes its AI date. An estimate stops contributing on its horizon date.</p>
+                <p>Open Research results to see the outcome for each scenario. Retry failed checks repeats only technical failures and keeps successful estimates. For published forecasts, the source must give a probability for the same event, dated within the past 30 days and ending within the next 90 days. If no estimate qualifies, you can enter a manual assumption.</p>
                 <p>Fed research covers the next scheduled decision and applies all three outcomes together. They must total 100%. The Israeli shock input is conditional on a Fed hold. Country and global events can overlap. The US inflation scenario checks whether the next headline CPI release shows at least 4% year-over-year inflation. The Bank of Israel cut scenario covers its next decision.</p>
                 <p>In Market Research → Macro Scenarios, open Monitor portfolio impact. Admins and Operators can select all scenarios or one, choose upside, downside or both, and enter a threshold as a percentage of gross monitored holdings. Save monitoring rule enables checks on the Portfolio Signals schedule. Use Check now to run an enabled rule. Save again after editing model assumptions to use them in future checks. Review Active signals, the alarm bell or Run history. An alert shows the strongest qualifying outcome in each direction per scenario, with affected holdings and evidence dates. Outcomes may overlap. Monitoring uses dated prices and exchange rates. Cash and employee equity are excluded. Unsupported assets such as options or futures, or missing prices or rates, make the valuation unavailable. A check with insufficient evidence or unavailable valuation does not generate a new alert. Select an alert to review the saved check and scenario. These modeled impacts support review before trading.</p>
                 <p>Choose a scenario to see its trigger probability, modeled outcome, and portfolio exposure. A 15% path probability and a 40% trigger probability give a 6% chance including the trigger. Exposure shows gross position value. Estimated impact uses signed net position value, so shorts reverse the effect of price changes. Positions without a value or exchange rate are excluded. Open the dependency network or probability breakdown to inspect and adjust the model assumptions.</p>
@@ -3157,7 +3158,11 @@
             <button id="runMacroProbabilityResearch" type="button">Research probabilities with AI</button>
           </div>
           <p id="macroResearchStatus" class="status-line" role="status"></p>
-          <div id="macroResearchPreview"></div>
+          <details id="macroResearchReport" hidden>
+            <summary>Research results</summary>
+            <ul id="macroResearchOutcomes"></ul>
+            <button id="retryMacroResearch" class="secondary compact-button" type="button" hidden>Retry failed checks</button>
+          </details>
         </section>
 
         <div id="macroMonitorSelectedAlert" class="macro-prior-panel" hidden></div>
@@ -3490,7 +3495,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=20261127-macro-monitor"></script>
+  <script src="/i18n.js?v=20261128-macro-research"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261127-macro-monitor"></script>
@@ -3536,6 +3541,6 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=20261127-macro-monitor"></script>
+  <script src="/app.js?v=20261128-macro-research"></script>
   </body>
 </html>

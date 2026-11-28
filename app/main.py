@@ -5773,7 +5773,7 @@ def _research_macro_probability(scope: str, language: str):
     from .price_agent import price_agent_settings
 
     price_settings = price_agent_settings(config.raw)
-    settings = {**assistant_settings(config.raw), **price_settings,
+    settings = {**assistant_settings(config.raw), **price_settings, "macro_probability": True,
                 "provider": "local_codex" if price_settings["provider"] == "codex" else "local_claude"}
     return research_probability(scope, language, settings)
 

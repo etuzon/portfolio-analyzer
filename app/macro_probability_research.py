@@ -2,10 +2,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from itertools import zip_longest
 import json
 import re
 from threading import BoundedSemaphore
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -192,6 +193,8 @@ def _cpi_market_estimate(horizon, period, budget, *, now=None):
         budget.consume()
     with ThreadPoolExecutor(max_workers=2) as pool:
         market_data, trade_data = pool.map(_read_document, (market_url, trades_url))
+    if market_data is None or trade_data is None:
+        raise ResearchFailure("source_read_failed", "Market evidence unavailable")
     now = now or datetime.now(timezone.utc)
     try:
         market = json.loads(market_data["text"])["market"]
@@ -223,7 +226,7 @@ def _boi_market_estimate(horizon, budget, *, now=None):
     budget.consume()
     doc = _read_document(url)
     if not doc:
-        return None
+        raise ResearchFailure("source_read_failed", "Market evidence unavailable")
     now = now or datetime.now(timezone.utc)
     try:
         event = json.loads(doc["text"])
@@ -262,11 +265,13 @@ def _boi_market_estimate(horizon, budget, *, now=None):
                      [{"url": url, "quote": quote}, {"url": BOI_CALENDAR, "quote": ""}])
 
 
-def _read_document(url):
+def _read_document(url, reader=None):
     try:
-        reader = "auto" if url in {BLS_CPI_CALENDAR, BOI_CALENDAR, FED_FUTURES} else "compatible"
-        document = fetch_research_document(public_source_url(url, resolve=False), {"reader": reader})
-        if document["url"] == url and len(document["text"].strip()) > 120:
+        if reader is None:
+            reader = "auto" if url in {BLS_CPI_CALENDAR, BOI_CALENDAR, FED_FUTURES} else "compatible"
+        document = fetch_research_document(public_source_url(url), {"reader": reader})
+        if (document["url"] == url and len(document["text"].strip()) > 120
+                and not re.search(r"\bERR_BLOCKED_BY_(?:CLIENT|RESPONSE)\b", document["text"])):
             return {"url": url, "text": document["text"]}
     except (OSError, ValueError, KeyError, httpx.HTTPError):
         pass
@@ -274,20 +279,63 @@ def _read_document(url):
 
 
 def _discover(query, settings, budget, keep_reads):
+    searched = False
     try:
         budget.consume()
         results = search_web(query, settings)
+        searched = True
         if results:
-            return results
+            return results, None
     except SearchFailure:
         pass
     if settings["provider"] == "local_codex" and settings["max_model_calls"] >= 2 and budget.remaining >= max(2, keep_reads + 1):
         budget.consume()
         try:
-            return search_via_bridge(settings, query, timeout=min(35, budget.remaining_seconds))["sources"]
+            return search_via_bridge(settings, query, timeout=min(35, budget.remaining_seconds))["sources"], None
         except NativeSearchError:
             pass
-    return []
+    return [], None if searched else "discovery_failed"
+
+
+def _source_urls(sources, fixed):
+    # Search often returns the same document in several language variants.
+    # Give each publisher one slot before taking further leads from any host.
+    groups = {}
+    seen = set(fixed)
+    for source in sources:
+        try:
+            url = public_source_url(source.get("url"), resolve=False)
+        except (AttributeError, ValueError):
+            continue
+        if url in seen:
+            continue
+        seen.add(url)
+        groups.setdefault(urlsplit(url).hostname, []).append(url)
+    ordered = list(fixed)
+    for by_rank in zip_longest(*groups.values()):
+        ordered.extend(url for url in by_rank if url is not None)
+    return ordered
+
+
+def _read_sources(urls, budget, reserve):
+    selected = urls[:min(4, max(0, budget.remaining - reserve))]
+    for _ in selected:
+        budget.consume()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        first = list(pool.map(_read_document, selected))
+    failed = [url for url, doc in zip(selected, first) if doc is None]
+    # A second transport costs a separate operation. Primary market API reads
+    # and schedules keep their fixed transport and identity validation.
+    fixed = {url for sources in FIXED_SOURCES.values() for url in sources}
+    retry = [url for url in failed if url not in fixed]
+    retry = retry[:max(0, budget.remaining - reserve)]
+    if not budget.remaining_seconds:
+        retry = []
+    for _ in retry:
+        budget.consume()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        more = list(pool.map(lambda url: _read_document(url, "auto"), retry))
+    return [doc for doc in [*first, *more] if doc], selected
 
 
 def _matches_event_probability(scope, value, quote):
@@ -297,7 +345,7 @@ def _matches_event_probability(scope, value, quote):
     odds = r"(?:probability|odds|chance|likelihood)"
     patterns = (
         rf"{amount}\s+{odds}\s+(?:of|that|for)\s+(.+)",
-        rf"\b{odds}\s+(?:of|that|for)\s+(.+?)\s+(?:(?:is|are|at|was|were)\s+|[:=]\s*){amount}",
+        rf"\b{odds}\s+(?:of|that|for)\s+(.+?)(?:\s+(?:is|are|at|was|were)\s+|\s*[:=]\s*){amount}",
         rf"\b{odds}\s+(?:is|are|was|were|at)\s+{amount}\s+(?:of|that|for)\s+(.+)",
     )
     clauses = re.split(r"(?<!\b[A-Z]\.)(?<=[.!?])\s+|\s*[;|]\s*", quote)
@@ -354,6 +402,38 @@ def _validate_answer(scope, answer, documents, today, required_horizon):
     return _estimate(scope, {k: float(v) for k, v in values.items()}, observed, horizon, method, evidence)
 
 
+def _planner_source_text(scope, text):
+    """Fit published odds beyond a long document's first page in the existing input limit."""
+    limit = 18_000
+    if len(text) <= limit:
+        return text
+    candidates = []
+    for match in re.finditer(r"\b(?:probabilit(?:y|ies)|odds|chance|likelihood)\b", text, re.I):
+        start, end = max(0, match.start() - 900), min(len(text), match.end() + 900)
+        window = text[start:end]
+        if not re.search(r"\d(?:\.\d+)?\s*%", window):
+            continue
+        relevance = sum(bool(re.search(marker, window, re.I)) for marker in EVENT_MARKERS[scope])
+        if relevance:
+            candidates.append((-relevance, start, end))
+    if not candidates:
+        return text[:limit]
+    # Keep publication context, then prioritize distinct passages about the
+    # event. A proposed quote still must occur verbatim in the original page.
+    excerpts = [text[:7000]]
+    spans = [(0, 7000)]
+    for _, start, end in sorted(candidates):
+        if any(start < right and end > left for left, right in spans):
+            continue
+        excerpts.append(text[start:end])
+        spans.append((start, end))
+        if len(excerpts) == 7:
+            break
+    if len(excerpts) == 1:
+        return text[:limit]
+    return "\n[…]\n".join(excerpts)[:limit]
+
+
 def _model_estimate(scope, documents, today, horizon, language, settings):
     # The generic bridge returns a structured outer answer with a string payload.
     # This inner JSON is checked against text the application actually fetched.
@@ -377,7 +457,7 @@ def _model_estimate(scope, documents, today, horizon, language, settings):
     request = {"event": EVENTS[scope], "cutoff": today.isoformat(),
                "horizon": horizon.isoformat() if horizon else "explicit source horizon within 90 days",
                "keys": [scope],
-               "language": language, "sources": [{"index": i, **doc, "text": doc["text"][:18_000]} for i, doc in enumerate(documents)]}
+               "language": language, "sources": [{"index": i, **doc, "text": _planner_source_text(scope, doc["text"])} for i, doc in enumerate(documents)]}
     try:
         message = assistant._completion([{"role": "system", "content": policy},
                                          {"role": "user", "content": json.dumps(request, ensure_ascii=False)}],
@@ -386,8 +466,10 @@ def _model_estimate(scope, documents, today, horizon, language, settings):
         answer = json.loads(content.removeprefix("```json").removesuffix("```").strip())
     except AssistantError as exc:
         raise MacroResearchError("ai_unavailable") from exc
-    except ValueError:
-        return None
+    except ValueError as exc:
+        raise MacroResearchError("ai_unavailable") from exc
+    if not isinstance(answer, dict):
+        raise MacroResearchError("ai_unavailable")
     return _validate_answer(scope, answer, documents, today, horizon)
 
 
@@ -401,52 +483,65 @@ def research_probability(scope, language, settings):
         budget = WebRequestBudget(settings["max_web_calls"], settings["timeout_seconds"])
         # Reserve reads for the known authoritative schedule and an original
         # market calculation even when the configured search engine is blocked.
-        urls = list(FIXED_SOURCES.get(scope, ()))[:max(0, budget.remaining - 1)]
+        fixed = FIXED_SOURCES.get(scope, ())
         market_reads = {CPI_SCOPE: 2, BOI_SCOPE: 1}.get(scope, 0)
-        reserved = len(urls) + market_reads
-        query = EVENTS[scope] if scope == "fed" else f"{EVENTS[scope]} probability forecast {today:%B %Y}"
-        if scope == CPI_SCOPE:
-            query += " Kalshi"
-        sources = _discover(query, settings, budget, reserved)
-        for source in sources:
-            try:
-                url = public_source_url(source.get("url"), resolve=False)
-            except (AttributeError, ValueError):
-                continue
-            if url not in urls:
-                urls.append(url)
-        # For CPI the BLS release determines the market identity. Retain two
-        # operations for reading the exact market and its actual trade.
-        remaining = max(1, budget.remaining - market_reads)
-        selected = urls[:min(4, remaining)]
-        for _ in selected:
-            budget.consume()
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            documents = [doc for doc in pool.map(_read_document, selected) if doc]
+        reserved = len(fixed) + market_reads
+        sources, search_error = [], None
+        if scope != "fed" and budget.remaining > reserved:
+            query = EVENTS[scope] if scope == "fed" else f"{EVENTS[scope]} probability forecast {today:%B %Y}"
+            if scope == CPI_SCOPE:
+                query += " Kalshi"
+            sources, search_error = _discover(query, settings, budget, reserved)
+        urls = _source_urls(sources, fixed)
+        documents, selected = _read_sources(urls, budget, min(market_reads, max(0, budget.remaining - len(fixed))))
+        if urls and not selected:
+            return {"status": "search_unavailable", "reason": "request_limit"}
         by_url = {doc["url"]: doc for doc in documents}
         estimate = None
+        market_error = None
         if scope in {"fed", "local"}:
             horizon = next_fed_decision(by_url.get(FED_CALENDAR, {}).get("text", ""), today)
             if scope == "fed":
                 estimate = _fed_futures_estimate(by_url.get(FED_FUTURES), horizon, today)
         elif scope == BOI_SCOPE:
             horizon = next_boi_decision(by_url.get(BOI_CALENDAR, {}).get("text", ""), today)
-            estimate = _boi_market_estimate(horizon, budget)
+            try:
+                estimate = _boi_market_estimate(horizon, budget)
+            except ResearchFailure as exc:
+                market_error = exc.code
         elif scope == CPI_SCOPE:
             horizon, period = next_cpi_release(by_url.get(BLS_CPI_CALENDAR, {}).get("text", ""), today)
             if period is not None:
-                estimate = _cpi_market_estimate(horizon, period, budget)
+                try:
+                    estimate = _cpi_market_estimate(horizon, period, budget)
+                except ResearchFailure as exc:
+                    market_error = exc.code
         else:
             horizon = None
         if scope in CALENDAR_SOURCES and horizon is None:
-            return {"status": "insufficient_evidence"}
+            if CALENDAR_SOURCES[scope] not in by_url:
+                return {"status": "search_unavailable", "reason": "source_read_failed"}
+            return {"status": "insufficient_evidence", "reason": "missing_schedule"}
         documents = [doc for doc in documents if doc["url"] not in CALENDAR_SOURCES.values()]
         if scope != "fed" and estimate is None and documents:
             estimate = _model_estimate(scope, documents, today, horizon, language, settings)
         if estimate:
             return estimate
-        return {"status": "insufficient_evidence" if documents or sources else "search_unavailable"}
-    except ResearchFailure:
-        return {"status": "search_unavailable"}
+        if budget.limit < reserved:
+            return {"status": "search_unavailable", "reason": "request_limit"}
+        if market_error in {"timeout", "request_limit"}:
+            return {"status": "search_unavailable", "reason": market_error}
+        incomplete_reads = market_error or any(url not in by_url for url in selected)
+        if incomplete_reads:
+            reason = "partial_source_read" if documents else "source_read_failed"
+            return {"status": "search_unavailable", "reason": reason}
+        if search_error:
+            return {"status": "search_unavailable", "reason": search_error}
+        if documents or scope in {BOI_SCOPE, CPI_SCOPE}:
+            return {"status": "insufficient_evidence", "reason": "no_matching_probability"}
+        return {"status": "insufficient_evidence", "reason": "no_search_results"}
+    except ResearchFailure as exc:
+        reason = exc.code if exc.code in {"request_limit", "timeout"} else "discovery_failed"
+        return {"status": "search_unavailable", "reason": reason}
     finally:
         CAPACITY.release()

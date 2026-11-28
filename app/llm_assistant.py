@@ -291,6 +291,8 @@ class PortfolioAssistant:
                     payload = {"messages": messages, "tools": tools, "provider": self.settings["provider"], "model": self.settings["model"], "reasoning_effort": self.settings["reasoning_effort"]}
                     if self.settings.get("research_mode"):
                         payload["purpose"] = "security_research"
+                    elif self.settings.get("macro_probability"):
+                        payload["purpose"] = "macro_probability"
                     elif self.settings.get("risk_chat"):
                         payload["purpose"] = "financial_risk_chat"
                     response = client.post("/completion", json=payload)

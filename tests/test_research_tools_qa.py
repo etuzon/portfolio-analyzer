@@ -653,8 +653,8 @@ def test_proposal_parser_accepts_whole_json_fence_only_without_unsupported_keys(
 
 
 @pytest.mark.parametrize("provider", ["local_codex", "local_claude"])
-@pytest.mark.parametrize("research_mode", [False, True])
-def test_local_provider_http_forwards_research_purpose_only_in_research_mode(monkeypatch, provider, research_mode):
+@pytest.mark.parametrize("purpose", [None, "security_research", "macro_probability"])
+def test_local_provider_http_forwards_requested_research_purpose(monkeypatch, provider, purpose):
     import httpx
     payloads = []
     class Client:
@@ -670,16 +670,18 @@ def test_local_provider_http_forwards_research_purpose_only_in_research_mode(mon
             return httpx.Response(200, json=final())
     monkeypatch.setattr(httpx, "Client", Client)
     settings = assistant_settings({"llm": {"provider": provider, "enabled": True}})
-    settings["research_mode"] = research_mode
+    settings["research_mode"] = purpose == "security_research"
+    settings["macro_probability"] = purpose == "macro_probability"
     assistant = PortfolioAssistant(settings, WEB_CATALOG)
     response = assistant._call_provider(messages=[{"role": "system", "content": "Synthetic policy"}], tools=[])
     assert response == final()
     assert payloads[0]["provider"] == provider
-    assert payloads[0].get("purpose") == ("security_research" if research_mode else None)
+    assert payloads[0].get("purpose") == purpose
 
 
 @pytest.mark.parametrize("provider", ["local_codex", "local_claude"])
-def test_bridge_uses_dedicated_research_planner_policy_for_both_backends_without_native_calls(monkeypatch, provider):
+@pytest.mark.parametrize("purpose", ["security_research", "macro_probability"])
+def test_bridge_uses_dedicated_research_planner_policy_for_both_backends_without_native_calls(monkeypatch, provider, purpose):
     import socket
     from app import claude_bridge, codex_bridge
     seen, statuses = [], []
@@ -689,7 +691,7 @@ def test_bridge_uses_dedicated_research_planner_policy_for_both_backends_without
     monkeypatch.setattr(codex_bridge, "codex_completion", completion)
     monkeypatch.setattr(claude_bridge, "claude_completion", completion)
     payload = {"messages": [{"role": "system", "content": "Synthetic research context"}], "tools": [],
-               "provider": provider, "purpose": "security_research", "model": "synthetic-model", "reasoning_effort": "medium"}
+               "provider": provider, "purpose": purpose, "model": "synthetic-model", "reasoning_effort": "medium"}
     body = json.dumps(payload).encode()
     handler = object.__new__(codex_bridge._Handler)
     handler.path, handler.headers = "/completion", {"Content-Length": str(len(body))}
@@ -702,10 +704,14 @@ def test_bridge_uses_dedicated_research_planner_policy_for_both_backends_without
         handler.connection = connection
         handler.do_POST()
     assert statuses == [200] and len(seen) == 1
-    assert seen[0][2]["policy"] == codex_bridge.SECURITY_RESEARCH_PLANNER_POLICY
-    assert "nested research proposal object" in seen[0][2]["policy"]
-    assert "never a JSON string" in seen[0][2]["policy"]
-    assert "no native tools" in seen[0][2]["policy"]
+    if purpose == "security_research":
+        assert seen[0][2]["policy"] == codex_bridge.SECURITY_RESEARCH_PLANNER_POLICY
+        assert "nested research proposal object" in seen[0][2]["policy"]
+        assert "never a JSON string" in seen[0][2]["policy"]
+        assert "no native tools" in seen[0][2]["policy"]
+    else:
+        assert seen[0][1] == []
+        assert seen[0][2]["policy"] == codex_bridge.MACRO_PROBABILITY_POLICY
     assert json.loads(handler.wfile.getvalue()) == final()
 
 
