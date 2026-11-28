@@ -3577,6 +3577,7 @@
     "Low likelihood": "נמוכה",
     "Medium likelihood": "בינונית",
     "High likelihood": "גבוהה",
+    "For AI estimates, this choice sets the probability used to calculate portfolio impact. Low uses the bottom of the AI range. Medium uses the AI’s main estimate. High uses the top of the range.": "באומדני AI, הבחירה קובעת את ההסתברות שמשמשת לחישוב ההשפעה על התיק. נמוכה משתמשת בקצה התחתון של טווח ה־AI. בינונית משתמשת באומדן העיקרי של ה־AI. גבוהה משתמשת בקצה העליון של הטווח.",
     "Likelihood within each AI range": "הסתברות בטווח ה־AI של כל תרחיש",
     "Odds for a narrower event": "הסתברות שפורסמה לאירוע מצומצם יותר",
     "Odds for a related event": "הסתברות שפורסמה לאירוע קשור",

@@ -11635,6 +11635,23 @@ html[dir="rtl"] .settings-menu-button.active {
   margin-top: 12px;
 }
 
+.macro-ai-case-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.macro-ai-case-help {
+  position: static;
+  min-height: 18px;
+  padding: 0;
+}
+
+.macro-ai-case-help::after {
+  inset-inline: 0 auto;
+}
+
 #macroApproveEstimates {
   margin-block: 12px;
 }

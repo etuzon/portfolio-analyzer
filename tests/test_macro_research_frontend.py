@@ -104,11 +104,26 @@ qa.pct=()=>Number(document.querySelector("[data-macro-trigger-prior=china_downtu
 qa.readyToStudy=true;
 """)
     command, evaluate = chromium
+    command("Emulation.setFocusEmulationEnabled", {"enabled": True})
     command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 920, "deviceScaleFactor": 1, "mobile": False})
     command("Page.navigate", {"url": fixture.as_uri()})
     browser_wait(evaluate, "window.qa?.readyToStudy")
     if language == "he":
         assert evaluate("[...$('macroAiCase').options].map(o=>o.textContent)") == ["נמוכה", "בינונית", "גבוהה"]
+    tooltip = evaluate("$('macroAiCaseHelp').getAttribute('data-tooltip')")
+    assert ("באומדן העיקרי" if language == "he" else "main estimate") in tooltip
+    assert evaluate("$('macroAiCase').getAttribute('aria-describedby')") == "macroAiCaseHelp"
+    evaluate("$('macroAiCaseHelp').focus()")
+    assert evaluate("document.activeElement.id") == "macroAiCaseHelp"
+    browser_wait(evaluate, "getComputedStyle($('macroAiCaseHelp'), '::after').opacity", "1")
+    assert evaluate("""(() => {
+      const anchor = $('macroAiCaseHelp').parentElement.getBoundingClientRect();
+      const tooltip = getComputedStyle($('macroAiCaseHelp'), '::after');
+      const width = ['width', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth']
+        .reduce((sum, key) => sum + parseFloat(tooltip[key]), 0);
+      return document.documentElement.dir === 'rtl' ? anchor.right - width >= 0
+        : anchor.left + width <= window.innerWidth;
+    })()""")
     evaluate("$('runMacroProbabilityResearch').click()")
     browser_wait(evaluate, "qa.pct()", 30)
     assert evaluate("document.querySelector('[data-macro-trigger-prior=china_downturn]').title.includes('28/11/2026')")
