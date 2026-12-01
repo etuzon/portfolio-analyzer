@@ -111,7 +111,7 @@ qa.readyToStudy=true;
     if language == "he":
         assert evaluate("[...$('macroAiCase').options].map(o=>o.textContent)") == ["נמוכה", "בינונית", "גבוהה"]
     tooltip = evaluate("$('macroAiCaseHelp').getAttribute('data-tooltip')")
-    assert ("באומדן העיקרי" if language == "he" else "main estimate") in tooltip
+    assert ("בבינונית ב־10%" if language == "he" else "Medium uses 10%") in tooltip
     assert evaluate("$('macroAiCase').getAttribute('aria-describedby')") == "macroAiCaseHelp"
     evaluate("$('macroAiCaseHelp').focus()")
     assert evaluate("document.activeElement.id") == "macroAiCaseHelp"
