@@ -6,6 +6,7 @@ from contextlib import closing, nullcontext
 from threading import RLock
 from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
+from functools import cache
 import hashlib
 import json
 import math
@@ -4028,7 +4029,8 @@ class LocalPortfolioStore:
                 holding.platform = account["management_company"]
         return holdings
 
-    def reports(self, filters: dict[str, Any] | None = None, *, valuation_items: list[dict] | None = None) -> dict[str, Any]:
+    def reports(self, filters: dict[str, Any] | None = None, *, valuation_items: list[dict] | None = None,
+                cached_closes=None) -> dict[str, Any]:
         filters = filters or {}
         holdings = self.holdings()
         valuation_ranges = _valuation_ranges(valuation_items)
@@ -4163,23 +4165,56 @@ class LocalPortfolioStore:
         }
         if filters.get("performance_from") and filters.get("performance_to"):
             report["performance"] = self._period_performance(
-                account_rows, filters["performance_from"], filters["performance_to"], valuation_ranges,
+                account_rows, filters["performance_from"], filters["performance_to"], valuation_ranges, cached_closes,
             )
         return report
 
-    def _period_performance(self, accounts, start, end, valuation_ranges):
+    def _period_price_reader(self, opening, end, cached_closes):
+        earliest = date.fromordinal(max(1, opening.toordinal() - MAX_MARK_AGE_DAYS))
+
+        @cache
+        def read(symbol, market, currency, asset_class, location):
+            # One series per listing and denomination within this report, including holdings sold since.
+            rows = self.price_history(symbol, market, from_date=earliest, to_date=end)
+            local = self._price_rows_in_currency(rows, currency)
+            if cached_closes is None:
+                return local
+            security = self.manual_security(symbol, market)
+            if security and (security["currency"] != currency or security["asset_class"] != asset_class):
+                return local
+            listing = {"symbol": symbol, "stock_market": market, "currency": currency,
+                       "location": location, "asset_class": asset_class, "data_source": "LOCAL"}
+            if security:
+                listing.update(symbol=security["symbol"], secondary_symbol=security["secondary_symbol"],
+                               location=security["location"], instrument_type=security["instrument_type"], data_source="MANUAL")
+            closes = cached_closes(listing, earliest, end)
+            if not closes:
+                return local
+            by_day = {day.isoformat(): {"price_date": day.isoformat(), "price": price}
+                      for day, price in closes.items()}
+            by_day.update((row["price_date"], row) for row in local)
+            return [by_day[day] for day in sorted(by_day)]
+
+        return read
+
+    def _period_performance(self, accounts, start, end, valuation_ranges, cached_closes=None):
         from .var_fx import load_fx_histories
 
         opening = start - timedelta(days=1)
+        period_prices = self._period_price_reader(opening, end, cached_closes)
+        # A dashboard aggregate can predate a price correction or lack verified units.
+        # With the market cache available, resolve both boundaries directly from dated evidence.
+        if cached_closes is not None:
+            valuation_ranges = {}
         with self._connect() as conn:
             conn.execute("begin")
-            inputs = [self._period_account_inputs(conn, account, start, opening, end, valuation_ranges)
+            inputs = [self._period_account_inputs(conn, account, start, opening, end, valuation_ranges, period_prices)
                       for account in accounts]
             fx_histories = (load_fx_histories(self, connection=conn)
                             if len({item["currency"] for item in inputs}) > 1 else {})
         return summarize_period(inputs, opening, end, fx_histories)
 
-    def portfolio_card(self, period, today, valuation_items, *, cached_dividends):
+    def portfolio_card(self, period, today, valuation_items, *, cached_dividends, cached_closes=None):
         from .account_performance import dashboard_period_details
         from .upcoming_cash import upcoming_cash_movements
         from .var_fx import load_fx_histories
@@ -4190,13 +4225,14 @@ class LocalPortfolioStore:
             end = start - timedelta(days=1)
             start = end.replace(month=1, day=1)
         opening = start - timedelta(days=1)
+        period_prices = self._period_price_reader(opening, end, cached_closes)
         dates = [opening + timedelta(days=i) for i in range((end - opening).days + 1)]
-        ranges = _valuation_ranges(valuation_items)
+        ranges = _valuation_ranges(valuation_items) if cached_closes is None else {}
         with self._connect() as conn:
             conn.execute("begin")
             accounts = [self._account_out(row) for row in conn.execute(
                 "select * from accounts where type != 'ESOP' order by management_company, username, account_id")]
-            inputs = [self._period_account_inputs(conn, account, start, opening, end, ranges, chart_dates=dates)
+            inputs = [self._period_account_inputs(conn, account, start, opening, end, ranges, period_prices, chart_dates=dates)
                       for account in accounts]
             histories = load_fx_histories(self, connection=conn)
             upcoming = upcoming_cash_movements(conn, accounts, valuation_items, today, cached_dividends=cached_dividends)
@@ -4205,7 +4241,7 @@ class LocalPortfolioStore:
                 "opening_date": opening.isoformat(), "date_to": end.isoformat(), "total": summary["total"],
                 **dashboard_period_details(inputs, dates, summary, histories), "upcoming": upcoming}
 
-    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges, *, chart_dates=None):
+    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges, period_prices, *, chart_dates=None):
         account_id = account["id"]
         currency = str(account.get("currency") or "").strip().upper()
         result = {"account_id": account_id, "label": _account_label(account) or account_id,
@@ -4271,7 +4307,7 @@ class LocalPortfolioStore:
         if missing and not linked_funds and not imported:
             calculated = {point["date"]: point for point in self._computed_trend_for_account(
                 account, opening, end, connection=conn, valuation_ranges=valuation_ranges,
-                boundary_transactions=transactions, extra_dates=missing,
+                boundary_transactions=transactions, extra_dates=missing, period_prices=period_prices,
             )}
         created = _parse_date(account.get("created_at"))
         first_activity = min(transaction_days, default=None)
@@ -4738,7 +4774,7 @@ class LocalPortfolioStore:
     def _computed_trend_for_account(
         self, account: dict[str, Any], from_date: date, to_date: date, *,
         connection: sqlite3.Connection | None = None, extra_dates: list[date] | None = None,
-        valuation_ranges: dict | None = None, boundary_transactions: list[dict] | None = None,
+        valuation_ranges: dict | None = None, boundary_transactions: list[dict] | None = None, period_prices=None,
     ) -> list[dict[str, Any]]:
         if boundary_transactions is not None:
             transactions = boundary_transactions
@@ -4794,9 +4830,10 @@ class LocalPortfolioStore:
                     continue
                 listing = (position["symbol"], position["stock_market"])
                 if listing not in prices_by_listing:
-                    rows = self.price_history(*listing, to_date=to_date)
-                    if boundary_transactions is not None:
-                        rows = self._price_rows_in_currency(rows, currency)
+                    if period_prices:
+                        rows = period_prices(*listing, currency, position["asset_class"], position["location"])
+                    else:
+                        rows = self.price_history(*listing, to_date=to_date)
                     ranges = (valuation_ranges or {}).get(_valuation_key({**position, "account_id": account["id"]}))
                     field = "current_close" if boundary_transactions is not None else "current"
                     prices_by_listing[listing] = ([row["price_date"] for row in rows], rows, valuation_quote(ranges, price_field=field))

@@ -35,6 +35,65 @@ PERSISTENT_CACHE_PREFIXES = (
 SEC_FUNDAMENTALS_PARSER_VERSION = "sec-periods-v2"
 
 
+def stock_market_key(value: Any) -> str:
+    text = str(value or "").upper().strip().replace(" ", "").replace("-", "").replace("_", "")
+    aliases = {
+        "NASDAQGS": "NASDAQ", "NASDAQGM": "NASDAQ", "NASDAQCM": "NASDAQ",
+        "NAS": "NASDAQ", "NMS": "NASDAQ", "NYSEAMERICAN": "AMEX", "NYSEMKT": "AMEX",
+        "ARCA": "NYSEARCA", "OTCMKTS": "OTC", "TLV": "TASE", "TELAVIV": "TASE",
+    }
+    return aliases.get(text, text)
+
+
+_US_LISTINGS = {"NASDAQ", "NYSE", "AMEX", "NYSEARCA", "OTC", "US"}
+_PROVIDER_MARKET_LABELS = {"YAHOO", "YAHOOFINANCE", "ALPHAVANTAGE", "FINANCIALMODELINGPREP"}
+_VALUATION_PROVIDERS = {"alpha_vantage", "financial_modeling_prep", "yahoo_finance"}
+_SHARE_CLASSES = {"EQUITY", "STOCK", "RSU", "ETF", "MUTUALFUND", "FUND"}
+_VALUATION_EXCHANGE_ALIASES = {
+    "NEWYORKSTOCKEXCHANGE": "NYSE", "NEWYORKSTOCKEXCHANGEINC": "NYSE", "NYQ": "NYSE",
+    "NYSEMKTLLC": "AMEX", "NYSEAMERICANLLC": "AMEX", "ASE": "AMEX",
+    "NYSEARCAINC": "NYSEARCA", "PCX": "NYSEARCA",
+    "NGM": "NASDAQ", "NCM": "NASDAQ", "NASDAQGLOBALSELECTMARKET": "NASDAQ",
+    "NASDAQGLOBALMARKET": "NASDAQ", "NASDAQCAPITALMARKET": "NASDAQ",
+}
+
+
+def _valuation_market_key(value: Any) -> str:
+    key = stock_market_key(value).removesuffix(".")
+    return _VALUATION_EXCHANGE_ALIASES.get(key, key)
+
+
+def _valuation_listing_matches(candidate, market, currency, snapshots):
+    """The price cache records only provider and ticker. Reject conflicting evidence."""
+    declared = market not in _PROVIDER_MARKET_LABELS
+    exchanges = set()
+    for provider, row in snapshots:
+        if row.get("symbol") and str(row["symbol"]).strip().upper() != candidate:
+            return False
+        for field in ("currency", "source_currency"):
+            code = str(row.get(field) or "").strip()
+            # Only Yahoo's historical adapter normalizes agorot on ingestion.
+            if code and code != currency and not (provider == "yahoo_finance" and code == "ILA" and currency == "ILS"):
+                return False
+        if row.get("instrument_type") and str(row["instrument_type"]).upper() not in _SHARE_CLASSES:
+            return False
+        if row.get("quote_unit") and row["quote_unit"] != "currency_units":
+            return False
+        exchange = _valuation_market_key(row.get("exchange"))
+        if exchange:
+            exchanges.add(exchange)
+    if currency == "USD":
+        if not exchanges <= _US_LISTINGS:
+            return False
+        exchanges.discard("US")
+    elif not exchanges <= {"TASE"}:
+        return False
+    if not declared:
+        # A data source label names no venue. Require one concrete cached exchange.
+        return len(exchanges) == 1
+    return len(exchanges) <= 1 and (not exchanges or market == "US" or market in exchanges)
+
+
 def _usable_fx(value: Any, pair: str) -> bool:
     """Only an actual positive rate can stop the configured fallback chain."""
     if not (isinstance(value, dict) and type(value.get("rate")) in (int, float)
@@ -196,6 +255,61 @@ class MarketDataHub:
         self, symbol: str, from_date: date, to_date: date, *, secondary_symbol: str = "", stock_market: str = "",
     ) -> tuple[list[Ohlcv], dict[str, str]]:
         return CachedMarketDataHub(self).prices(symbol, from_date, to_date, secondary_symbol, stock_market)
+
+    def cached_valuation_closes(
+        self, symbol: str, from_date: date, to_date: date, *, stock_market: str, currency: str,
+        asset_class: str, secondary_symbol: str = "",
+    ) -> dict[date, float]:
+        """Raw, per-share prices in the listing's currency, in configured provider order."""
+        market = _valuation_market_key(stock_market)
+        currency = str(currency or "").strip().upper()
+        source_label = market in _PROVIDER_MARKET_LABELS
+        if str(asset_class or "").strip().upper() not in _SHARE_CLASSES:
+            return {}
+        if currency == "USD" and (source_label or market in _US_LISTINGS):
+            venue = "US"
+        elif currency == "ILS" and (source_label or market == "TASE"):
+            venue = "TASE"
+        else:
+            return {}
+
+        evidence_providers = [provider.name for provider in self.providers
+                              if provider.name in _VALUATION_PROVIDERS or provider.name in {"sec_company_facts", "nasdaq_quote"}]
+        pattern = r"[A-Z0-9-]+\.TA" if venue == "TASE" else r"[A-Z]+(?:[.-][AB])?"
+        # Yahoo is the only eligible adapter for TASE. US candidates have the
+        # same spelling across all three adapters.
+        for candidate in _provider_symbol_candidates("yahoo_finance", symbol, secondary_symbol, venue):
+            if not re.fullmatch(pattern, candidate):
+                continue
+            snapshots = None
+            closes = {}
+            for provider in self.providers:
+                # Stooq's Close and the external source's marketPrice do not
+                # establish an unadjusted currency-per-share basis for valuation.
+                if provider.name not in _VALUATION_PROVIDERS or (venue == "TASE" and provider.name != "yahoo_finance"):
+                    continue
+                saved = self.cache.get_prices(provider.name, candidate, from_date, to_date)
+                if not saved:
+                    continue
+                if snapshots is None:
+                    snapshots = self.cache.get_listing_snapshots(candidate, evidence_providers)
+                own_evidence = [(name, row) for name, row in snapshots if name == provider.name]
+                own_venue = any(_valuation_market_key(row.get("exchange")) == market for _, row in own_evidence)
+                own_currency = any(row.get("currency") for _, row in own_evidence)
+                # Bare prices cannot overrule a contradictory identity in
+                # another feed. A source with its own exact venue and currency
+                # can independently establish the requested listing.
+                evidence = own_evidence if not source_label and market != "US" and own_venue and own_currency else snapshots
+                if not _valuation_listing_matches(candidate, market, currency, evidence):
+                    continue
+                for row in saved:
+                    if from_date <= row.date <= to_date and math.isfinite(row.close) and row.close > 0:
+                        closes.setdefault(row.date, row.close)
+            if closes:
+                # An alternate ticker may identify a different share class or
+                # listing. Never splice it into a partly covered primary series.
+                return closes
+        return {}
 
     def fundamentals(
         self,
@@ -801,6 +915,25 @@ class SqliteCache:
             return json.loads(row[0])
         except json.JSONDecodeError:
             return None
+
+    def get_listing_snapshots(self, symbol: str, providers: list[str]) -> list[tuple[str, dict]]:
+        """Read saved exchange and unit evidence for this exact provider ticker."""
+        placeholders = ",".join("?" for _ in providers)
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""select provider, value from security_snapshot
+                    where provider in ({placeholders}) and symbol = ? and data_type in ('profile', 'quote')""",
+                (*providers, symbol),
+            ).fetchall()
+        result = []
+        for provider, value in rows:
+            try:
+                record = json.loads(value)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(record, dict):
+                result.append((provider, record))
+        return result
 
     def set_security_snapshot(self, provider: str, symbol: str, data_type: str, value: Any) -> None:
         if value in (None, {}, []):

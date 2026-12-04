@@ -78,7 +78,7 @@ from .metrics import analyze_holding, moving_averages, screen, support_resistanc
 from .mcp_server import create_portfolio_mcp_server
 from .models import Ohlcv
 from .outlook_scoring import OUTLOOK_MODEL_VERSION, OUTLOOK_EVALUATION_VERSION, OUTLOOK_FISCAL_ALIGNMENT_DAYS, OUTLOOK_MINIMUM_PEERS, OUTLOOK_MINIMUM_RANK_WEIGHT, OUTLOOK_METRICS, OUTLOOK_TOTAL_WEIGHT, evaluation_contract
-from .providers import MarketDataHub, ProviderError
+from .providers import MarketDataHub, ProviderError, stock_market_key as _stock_market_key
 from .portfolio_refresh import PRICE_ANALYSIS_FIELDS, attach_market_analysis, prefer_recorded_prices, refresh_positions, revalue_holding, security_key
 from .report_pdf import build_portfolio_report_pdf
 from . import risk_history, risk_scenarios
@@ -1554,29 +1554,6 @@ def _company_outlook_backtest_batch(request: dict[str, Any] | None = None) -> di
         "review": _batch_prediction_review(predictions, phase),
         "scorecard": local_store.company_report_scorecard(prediction_ids),
     }
-
-
-def _stock_market_key(value: Any) -> str:
-    text = str(value or "").upper().strip().replace(" ", "").replace("-", "").replace("_", "")
-    aliases = {
-        "NASDAQGS": "NASDAQ",
-        "NASDAQGM": "NASDAQ",
-        "NASDAQCM": "NASDAQ",
-        "NAS": "NASDAQ",
-        "NMS": "NASDAQ",
-        "NYSEAMERICAN": "AMEX",
-        "NYSEMKT": "AMEX",
-        "NYSEARCA": "NYSEARCA",
-        "ARCA": "NYSEARCA",
-        "AMEX": "AMEX",
-        "NYSE": "NYSE",
-        "OTC": "OTC",
-        "OTCMKTS": "OTC",
-        "TASE": "TASE",
-        "TLV": "TASE",
-        "TELAVIV": "TASE",
-    }
-    return aliases.get(text, text)
 
 
 def _quote_market(quote: dict[str, Any]) -> str:
@@ -6280,6 +6257,16 @@ def local_reports(
     ))
 
 
+def _cached_period_closes(listing, start, end):
+    alias = listing.get("secondary_symbol") or ""
+    if listing["data_source"] == "MANUAL" and not alias and not _normal_manual_api(listing):
+        return {}
+    return hub().cached_valuation_closes(
+        listing["symbol"], start, end, secondary_symbol=alias, stock_market=listing["stock_market"],
+        currency=listing["currency"], asset_class=listing["asset_class"],
+    )
+
+
 @app.get("/api/local/portfolio-card")
 def local_portfolio_card(period: str = "month"):
     if period not in {"month", "ytd", "last_year"}:
@@ -6287,6 +6274,7 @@ def local_portfolio_card(period: str = "month"):
     today = datetime.now(ZoneInfo("Asia/Jerusalem")).date()
     return _with_local_valuation(lambda items: local_store.portfolio_card(
         period, today, items, cached_dividends=hub().cached_view().dividend_calendar,
+        cached_closes=_cached_period_closes,
     ))
 
 
@@ -6313,7 +6301,7 @@ def local_report_view(
     snapshot_filters = {**history_filters, "from": (from_date - timedelta(days=1)).isoformat()}
     return _with_local_valuation(lambda items: {
         "report": local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
-                                      valuation_items=items),
+                                      valuation_items=items, cached_closes=_cached_period_closes),
         "trend": local_store.account_trends(history_filters, valuation_items=items, calculation_start=HISTORY_START_DATE),
         "snapshots": {"items": local_store.list_account_snapshots(snapshot_filters, valuation_items=items)},
     })
@@ -6351,7 +6339,7 @@ def local_reports_pdf(
     }
     report, trend = _with_local_valuation(lambda items: (
         local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
-                            valuation_items=items),
+                            valuation_items=items, cached_closes=_cached_period_closes),
         local_store.account_trends({**filters, "from": from_date.isoformat(), "to": to_date.isoformat()},
                                    valuation_items=items, calculation_start=HISTORY_START_DATE),
     ))
