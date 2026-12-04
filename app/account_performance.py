@@ -2,12 +2,53 @@
 from __future__ import annotations
 
 from bisect import bisect_right
+from calendar import monthrange
 from collections import defaultdict
 from datetime import date, timedelta
 import math
 
 
 MAX_MARK_AGE_DAYS = 7
+MAX_CARD_RANGE_DAYS = 3660
+
+
+def card_period_dates(period, today, start=None, end=None):
+    if period == "custom":
+        if (start is None or end is None or not date.min < start <= end <= today
+                or (end - start).days >= MAX_CARD_RANGE_DAYS):
+            raise ValueError("Invalid portfolio card date range")
+        return start, end
+    if start is not None or end is not None:
+        raise ValueError("Explicit dates require a custom period")
+    month_start = today.replace(day=1)
+    year_start = today.replace(month=1, day=1)
+    if period == "month":
+        return month_start, today
+    if period == "last_month":
+        last_day = month_start - timedelta(days=1)
+        return last_day.replace(day=1), last_day
+    if period == "last_365_days":
+        return today - timedelta(days=364), today
+    if period == "ytd":
+        return year_start, today
+    if period == "last_year":
+        last_day = year_start - timedelta(days=1)
+        return last_day.replace(month=1, day=1), last_day
+    raise ValueError("Invalid portfolio card period")
+
+
+def average_monthly_profit(profit, start, end):
+    if profit is None:
+        return None
+    cursor = start
+    fractions = []
+    while cursor <= end:
+        days = monthrange(cursor.year, cursor.month)[1]
+        last = min(cursor.replace(day=days), end)
+        fractions.append(((last - cursor).days + 1) / days)
+        cursor = last + timedelta(days=1)
+    average = profit / math.fsum(fractions)
+    return average if math.isfinite(average) else None
 
 
 def _historical_rate_reader(histories):

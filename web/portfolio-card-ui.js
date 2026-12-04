@@ -1,16 +1,110 @@
 "use strict";
 
-const portfolioCardPeriods = { month: "This month", ytd: "Year to date", last_year: "Last calendar year" };
-const portfolioCardState = { period: "month", scope: "", key: "", request: null, data: null, table: null, error: false };
+const portfolioCardPeriods = {
+  month: "This month", last_month: "Previous month", last_365_days: "Last 365 days",
+  ytd: "Year to date", last_year: "Last calendar year",
+};
+const portfolioCardDateChoices = {
+  specific_month: "Specific month", specific_year: "Specific year", multi_year: "Multiple years", custom: "Custom dates",
+};
+
+function initialPortfolioCardState() {
+  return { period: "month", choice: "month", appliedRange: null, inputs: {}, rangeError: null,
+    draftChanged: false, scope: "", key: "", request: null, data: null, table: null, error: false };
+}
+const portfolioCardState = initialPortfolioCardState();
 
 function resetPortfolioCard() {
   portfolioCardState.request?.abort();
-  Object.assign(portfolioCardState, { period: "month", scope: "", key: "", request: null, data: null, table: null, error: false });
+  Object.assign(portfolioCardState, initialPortfolioCardState());
   paintPortfolioCard();
 }
 
+function portfolioCardQuery(today = reportCalendarToday()) {
+  const { period, appliedRange } = portfolioCardState;
+  const params = new URLSearchParams({ period });
+  if (period === "custom") {
+    params.set("date_from", appliedRange.from);
+    params.set("date_to", appliedRange.to > today ? today : appliedRange.to);
+  }
+  return params;
+}
+
 function portfolioCardScope() {
-  return JSON.stringify([currentUser()?.id, reportCalendarToday(), portfolioCardState.period]);
+  const today = reportCalendarToday();
+  return JSON.stringify([currentUser()?.id, today, portfolioCardQuery(today).toString()]);
+}
+
+function portfolioCardDraft() {
+  const today = reportCalendarToday(), year = today.slice(0, 4);
+  return { month: today.slice(5, 7), year, fromYear: String(Number(year) - 1), toYear: year,
+    from: formatDate(portfolioCardState.data?.date_from || today.slice(0, 8) + "01"),
+    to: formatDate(portfolioCardState.data?.date_to || today), ...portfolioCardState.inputs };
+}
+
+function portfolioCardRangeFields() {
+  const { choice, rangeError, draftChanged } = portfolioCardState;
+  if (!Object.hasOwn(portfolioCardDateChoices, choice)) return "";
+  const draft = portfolioCardDraft();
+  const attrs = (field) => `id="pc${field[0].toUpperCase() + field.slice(1)}" data-pc-field="${field}" aria-describedby="pcRangeStatus"${rangeError?.field === field ? ' aria-invalid="true"' : ""}`;
+  const field = (name, label, date = false) => `<label><span>${esc(t(label))}</span><input ${attrs(name)} type="text" dir="ltr" inputmode="numeric" autocomplete="off" ${date ? 'class="date-field" placeholder="dd/mm/yyyy"' : 'class="pc-year" maxlength="4"'} value="${esc(draft[name])}"></label>`;
+  let fields;
+  if (choice === "specific_month") {
+    const formatter = new Intl.DateTimeFormat(locale(), { month: "long", calendar: "gregory", timeZone: "UTC" });
+    const months = Array.from({ length: 12 }, (_, index) => {
+      const month = String(index + 1).padStart(2, "0");
+      return `<option value="${month}"${month === draft.month ? " selected" : ""}>${esc(formatter.format(Date.UTC(2024, index, 1)))}</option>`;
+    }).join("");
+    fields = `<label><span>${esc(t("Month"))}</span><select ${attrs("month")}>${months}</select></label>` + field("year", "Year");
+  } else if (choice === "specific_year") {
+    fields = field("year", "Year");
+  } else if (choice === "multi_year") {
+    fields = field("fromYear", "From year") + field("toYear", "Through year");
+  } else {
+    fields = field("from", "From", true) + field("to", "To", true);
+  }
+  const message = rangeError?.message || (draftChanged ? "Select Apply to update the figures." : "");
+  return `<form id="pcRangeForm" class="pc-range" novalidate>${fields}<button type="submit" id="pcApply" class="secondary compact-button">${esc(t("Apply"))}</button></form>
+    <p class="pc-note" id="pcRangeStatus" role="status">${esc(t(message))}</p>`;
+}
+
+function readPortfolioCardRange() {
+  const { choice } = portfolioCardState;
+  const draft = portfolioCardDraft(), today = reportCalendarToday();
+  const error = (field, message) => ({ error: { field, message } });
+  let from, to;
+  if (choice === "custom") {
+    from = parseDateInput(draft.from);
+    to = parseDateInput(draft.to);
+    if (!from || !to) return error(!from ? "from" : "to", "Enter valid dates in dd/mm/yyyy format.");
+    if (from > to) return error("to", "From date must be on or before To date.");
+    if (to > today) return error("to", "Choose a date on or before today.");
+  } else {
+    const multi = choice === "multi_year";
+    const first = multi ? draft.fromYear : draft.year, last = multi ? draft.toYear : first;
+    const yearField = multi ? "fromYear" : "year";
+    for (const [value, field] of [[first, yearField], [last, multi ? "toYear" : "year"]]) {
+      if (!/^\d{4}$/.test(value) || Number(value) === 0) return error(field, "Enter a four-digit year.");
+      if (value > today.slice(0, 4)) return error(field, "Choose the current year or an earlier year.");
+    }
+    if (first > last) return error("toYear", "The ending year must be on or after the starting year.");
+    if (choice === "specific_month") {
+      from = first + "-" + draft.month + "-01";
+      if (from > today) return error("month", "Choose the current month or an earlier month.");
+      const end = new Date(from + "T00:00:00Z");
+      end.setUTCMonth(end.getUTCMonth() + 1, 0);
+      to = end.toISOString().slice(0, 10);
+    } else {
+      from = first + "-01-01";
+      to = last + "-12-31";
+    }
+  }
+  if (from === "0001-01-01") return error(choice === "custom" ? "from" : choice === "multi_year" ? "fromYear" : "year", "Opening equity requires a date before the start.");
+  const measuredEnd = to > today ? today : to;
+  if ((Date.parse(measuredEnd) - Date.parse(from)) / 86400000 >= 3660) {
+    return error(choice === "multi_year" ? "toYear" : "to", "Choose a range of up to 3,660 days.");
+  }
+  return { from, to };
 }
 
 function portfolioCardKey() {
@@ -108,13 +202,14 @@ function portfolioCardMovements(data) {
 }
 
 function portfolioCardContent() {
-  const { period, data, error, scope } = portfolioCardState;
+  const { data, error, scope } = portfolioCardState;
   const active = scope === portfolioCardScope();
-  const options = Object.entries(portfolioCardPeriods).map(([value, label]) =>
-    `<option value="${value}"${period === value ? " selected" : ""}>${esc(t(label))}</option>`).join("");
+  const optionGroup = (name, choices) => `<optgroup label="${esc(t(name))}">${Object.entries(choices).map(([value, label]) =>
+    `<option value="${value}"${portfolioCardState.choice === value ? " selected" : ""}>${esc(t(label))}</option>`).join("")}</optgroup>`;
+  const options = optionGroup("Quick ranges", portfolioCardPeriods) + optionGroup("Choose dates", portfolioCardDateChoices);
   const header = `<header class="pc-header"><h3 id="portfolioCardTitle">${esc(t("Account equity · excludes ESOP"))}</h3>
     <select id="portfolioCardPeriod" aria-label="${esc(t("Performance period"))}">${options}</select>
-    ${data && active ? `<button class="pc-report" id="portfolioCardReport" type="button" data-from="${esc(data.date_from)}" data-to="${esc(data.date_to)}">${esc(t("Open period report"))}</button>` : ""}</header>`;
+    ${data && active ? `<button class="pc-report" id="portfolioCardReport" type="button" data-from="${esc(data.date_from)}" data-to="${esc(data.date_to)}">${esc(t("Open period report"))}</button>` : ""}</header>${portfolioCardRangeFields()}`;
   const failure = active && error ? `<div role="status" class="pc-status">${esc(t(data ? "Could not refresh. Showing the last figures loaded for this period." : "Could not load account performance."))} <button type="button" class="secondary compact-button" id="portfolioCardRetry">${esc(t("Retry"))}</button></div>` : "";
   if (!active || !data) {
     return header + (failure || `<p class="pc-note" role="status">${esc(t("Loading account performance…"))}</p>`);
@@ -122,16 +217,18 @@ function portfolioCardContent() {
   const total = data.total, fx = data.fx_impact;
   const colored = (value) => Number.isFinite(value) ? value > 0 ? "positive" : value < 0 ? "negative" : "" : "";
   const ret = Number.isFinite(total.return_percent) ? (total.return_percent > 0 ? "+" : "") + pct(total.return_percent) : t("Not available");
-  const metric = (label, value, result) => `<div><dt>${esc(t(label))}</dt><dd class="${colored(value)}"><bdi dir="ltr">${esc(result)}</bdi></dd></div>`;
+  const monthlyHint = "Period profit divided by the number of calendar months covered. Partial months count in proportion to the days included.";
+  const metric = (label, value, result, hint = "") => `<div${hint ? ` title="${esc(t(hint))}"` : ""}><dt>${esc(t(label))}</dt><dd class="${colored(value)}"><bdi dir="ltr">${esc(result)}</bdi></dd></div>`;
   const reason = total.reasons?.length ? reportPerformanceReason(total.reasons[0])
     : Number.isFinite(total.profit) && !Number.isFinite(fx?.amount) ? t("Historical exchange rates are missing") : "";
   const equation = [["Opening equity", total.opening_value], ["Net capital flows", total.net_flows], ["Period profit", total.profit], ["Closing equity", total.closing_value]];
   return header + failure + `<div class="pc-period"><bdi dir="ltr">${esc(formatDate(data.date_from))} – ${esc(formatDate(data.date_to))}</bdi></div>
     <dl class="pc-metrics">${metric("Period profit", total.profit, portfolioCardAmount(total.profit, total.currency, true))}
+      ${metric("Average monthly profit", data.average_monthly_profit, portfolioCardAmount(data.average_monthly_profit, total.currency, true), monthlyHint)}
       ${metric("Estimated return", total.return_percent, ret)}${metric("Account currency impact (ILS)", fx?.amount, portfolioCardAmount(fx?.amount, "ILS", true))}</dl>
     ${reason ? `<p class="pc-note">${esc(reason)}</p>` : ""}
     <details id="portfolioCardCalculation" class="pc-calculation"><summary id="portfolioCardCalcSummary">${esc(t("How equity changed"))}</summary><dl>
-    ${equation.map(([label, value], i) => `<div><dt>${i ? `<span aria-hidden="true">${i === 3 ? "=" : "+"}</span> ` : ""}${esc(t(label))}</dt><dd><bdi dir="ltr">${esc(portfolioCardAmount(value, total.currency))}</bdi></dd></div>`).join("")}</dl><p class="pc-note">${esc(t("Currency impact compares profit in ILS with native-currency profit converted at the closing rate."))}</p></details>
+    ${equation.map(([label, value], i) => `<div><dt>${i ? `<span aria-hidden="true">${i === 3 ? "=" : "+"}</span> ` : ""}${esc(t(label))}</dt><dd><bdi dir="ltr">${esc(portfolioCardAmount(value, total.currency))}</bdi></dd></div>`).join("")}</dl><p class="pc-note">${esc(t(monthlyHint))}</p><p class="pc-note">${esc(t("Currency impact compares profit in ILS with native-currency profit converted at the closing rate."))}</p></details>
     <div class="pc-lower">${portfolioCardTrend(data)}${portfolioCardMovements(data)}</div>`;
 }
 
@@ -197,21 +294,67 @@ async function syncPortfolioCard() {
   Object.assign(portfolioCardState, { request, key });
   if (changedScope) paintPortfolioCard();
   $("portfolioCardInsights").setAttribute("aria-busy", "true");
-  const data = await api(`/api/local/portfolio-card?period=${portfolioCardState.period}`, { signal: request.signal }).catch(() => null);
+  const params = portfolioCardQuery();
+  const data = await api(`/api/local/portfolio-card?${params}`, { signal: request.signal }).catch(() => null);
   if (portfolioCardState.request !== request) return;
   portfolioCardState.request = null;
   $("portfolioCardInsights")?.removeAttribute("aria-busy");
   if (portfolioCardKey() !== key) return;
-  if (validPortfolioCard(data, portfolioCardState.period)) {
+  if (validPortfolioCard(data, portfolioCardState.period) && (portfolioCardState.period !== "custom"
+      || (data.date_from === params.get("date_from") && data.date_to === params.get("date_to")))) {
     Object.assign(portfolioCardState, { data, table: null, error: false });
   } else portfolioCardState.error = true;
   paintPortfolioCard();
 }
 
+function updatePortfolioCardDraft(input) {
+  const name = input.dataset.pcField;
+  if (!name) return;
+  portfolioCardState.inputs[name] = input.value;
+  portfolioCardState.draftChanged = true;
+  portfolioCardState.rangeError = null;
+  $("pcRangeForm")?.querySelector("[aria-invalid]")?.removeAttribute("aria-invalid");
+  $("pcRangeStatus").textContent = t("Select Apply to update the figures.");
+}
+
+document.addEventListener("input", (event) => updatePortfolioCardDraft(event.target));
 document.addEventListener("change", (event) => {
-  if (event.target.id !== "portfolioCardPeriod" || !Object.hasOwn(portfolioCardPeriods, event.target.value)) return;
-  portfolioCardState.period = event.target.value;
-  syncPortfolioCard();
+  const choice = event.target.value;
+  if (event.target.dataset.pcField) return updatePortfolioCardDraft(event.target);
+  if (event.target.id !== "portfolioCardPeriod") return;
+  portfolioCardState.choice = choice;
+  portfolioCardState.rangeError = null;
+  if (Object.hasOwn(portfolioCardDateChoices, choice)) {
+    portfolioCardState.inputs = portfolioCardDraft();
+    portfolioCardState.draftChanged = true;
+    paintPortfolioCard();
+  } else if (Object.hasOwn(portfolioCardPeriods, choice)) {
+    portfolioCardState.period = choice;
+    portfolioCardState.appliedRange = null;
+    portfolioCardState.draftChanged = false;
+    if (portfolioCardKey() === portfolioCardState.key) paintPortfolioCard();
+    else syncPortfolioCard();
+  }
+});
+document.addEventListener("submit", (event) => {
+  if (event.target.id !== "pcRangeForm") return;
+  event.preventDefault();
+  // Read current controls as well as input events, including autofill.
+  for (const element of event.target.elements) {
+    if (element.dataset.pcField) portfolioCardState.inputs[element.dataset.pcField] = element.value;
+  }
+  const range = readPortfolioCardRange();
+  portfolioCardState.rangeError = range.error || null;
+  if (range.error) {
+    paintPortfolioCard();
+    focusWithoutDatePicker($("pcRangeForm").querySelector('[aria-invalid="true"]'));
+    return;
+  }
+  portfolioCardState.period = "custom";
+  portfolioCardState.appliedRange = range;
+  portfolioCardState.draftChanged = false;
+  if (portfolioCardKey() === portfolioCardState.key) paintPortfolioCard();
+  else syncPortfolioCard();
 });
 document.addEventListener("toggle", (event) => {
   if (event.target.id === "portfolioCardChartData" && event.target.open) populatePortfolioChartRows();

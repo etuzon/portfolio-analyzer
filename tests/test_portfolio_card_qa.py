@@ -60,6 +60,7 @@ def test_mixed_equity_cashflows_translation_and_unknown_days(card_evidence):
     ])
     assert total["return_percent"] == pytest.approx(84.4 / (1300 + 112 * 10 / 12) * 100)
     assert month["fx_impact"]["amount"] == pytest.approx(100 * (3.4 - 3) + 35 * (3.4 - 3.2))
+    assert month["average_monthly_profit"] == pytest.approx(84.4 * 31 / 12)
     assert [(r["date"], r["amount"]) for r in month["flows"]] == [("2025-03-02", 160), ("2025-03-02", -48)]
     assert [r["date"] for r in month["trend"] if r["value"] is None] == ["2025-03-10", "2025-03-11"]
     assert len(cards["last_year"]["trend"]) == 367
@@ -103,7 +104,7 @@ def test_dashboard_card_report_and_recovery_in_chromium(tmp_path, chromium, card
     """)
     browser_wait(evaluate, "!!$('portfolioCardReport')")
     text = evaluate("$('portfolioCardInsights').innerText")
-    assert all(value in text for value in ("84.40", "6.06%", "47.00", "12/03/2025")), text
+    assert all(value in text for value in ("84.40", "218.03", "6.06%", "47.00", "12/03/2025")), text
     assert all(value in text for value in (("Period profit", "External inflow", "Dividend") if language == "en"
                                            else ("רווח לתקופה", "השפעת המטבע", "דיבידנד"))), text
     assert ("שקל חדש" if language == "he" else "ILS") in evaluate("document.querySelector('.pc-history h4').innerText")
@@ -157,7 +158,7 @@ def test_dashboard_card_report_and_recovery_in_chromium(tmp_path, chromium, card
     evaluate("renderAnalytics([]);$('portfolioCardRetry').focus();")
     enter(command)
     browser_wait(evaluate, "!!$('portfolioCardReport')")
-    assert evaluate("document.querySelectorAll('.pc-metrics dd').length") == 3
+    assert evaluate("document.querySelectorAll('.pc-metrics dd').length") == 4
     assert not evaluate("qa.errors")
 
 

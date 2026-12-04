@@ -4214,16 +4214,12 @@ class LocalPortfolioStore:
                             if len({item["currency"] for item in inputs}) > 1 else {})
         return summarize_period(inputs, opening, end, fx_histories)
 
-    def portfolio_card(self, period, today, valuation_items, *, cached_dividends, cached_closes=None):
-        from .account_performance import dashboard_period_details
+    def portfolio_card(self, period, today, valuation_items, *, cached_dividends, cached_closes=None, period_dates=None):
+        from .account_performance import average_monthly_profit, card_period_dates, dashboard_period_details
         from .upcoming_cash import upcoming_cash_movements
         from .var_fx import load_fx_histories
 
-        start = today.replace(day=1) if period == "month" else today.replace(month=1, day=1)
-        end = today
-        if period == "last_year":
-            end = start - timedelta(days=1)
-            start = end.replace(month=1, day=1)
+        start, end = period_dates if period_dates is not None else card_period_dates(period, today)
         opening = start - timedelta(days=1)
         period_prices = self._period_price_reader(opening, end, cached_closes)
         dates = [opening + timedelta(days=i) for i in range((end - opening).days + 1)]
@@ -4239,6 +4235,7 @@ class LocalPortfolioStore:
         summary = summarize_period(inputs, opening, end, histories)
         return {"period": period, "as_of": today.isoformat(), "date_from": start.isoformat(),
                 "opening_date": opening.isoformat(), "date_to": end.isoformat(), "total": summary["total"],
+                "average_monthly_profit": average_monthly_profit(summary["total"]["profit"], start, end),
                 **dashboard_period_details(inputs, dates, summary, histories), "upcoming": upcoming}
 
     def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges, period_prices, *, chart_dates=None):

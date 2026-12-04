@@ -1975,10 +1975,20 @@ function nativeDatePicker() {
   return picker;
 }
 
+function focusWithoutDatePicker(input) {
+  if (!input) return;
+  input.dataset.suppressDatePicker = "true";
+  try {
+    input.focus({ preventScroll: true });
+  } finally {
+    delete input.dataset.suppressDatePicker;
+  }
+}
+
 function pickerBoundsForDateField(input) {
   const min = input.id === "securityChartStartDate" ? HISTORY_START_DATE : "";
   const max = input.id === "accountCashDate" ? state.accountCash?.context?.effective_date || ""
-    : ["reportFrom", "reportTo"].includes(input.id) ? reportCalendarToday()
+    : ["reportFrom", "reportTo", "pcFrom", "pcTo"].includes(input.id) ? reportCalendarToday()
     : ["familyMemberBirthDate", "simBirthDate"].includes(input.id) ? todayString() : "";
   return { min, max };
 }
@@ -2029,9 +2039,11 @@ function openDatePickerFor(input) {
   positionNativeDatePicker(picker, input);
   picker.onchange = () => {
     if (!picker.value) return;
-    input.value = formatDate(picker.value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+    const target = !input.isConnected && input.dataset.pcField ? $(input.id) : input;
+    if (!target) return;
+    target.value = formatDate(picker.value);
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    target.dispatchEvent(new Event("change", { bubbles: true }));
   };
   try {
     if (typeof picker.showPicker === "function") {
@@ -4448,6 +4460,8 @@ function preserveRenderedInteraction(root) {
     detailStates.get(key).push({open: node.open, top: scroller?.scrollTop || 0, left: scroller?.scrollLeft || 0});
   });
   const tagName = active?.tagName, className = active?.className;
+  const caret = active?.dataset?.pcField && typeof active.selectionStart === "number"
+    ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null;
   return () => {
     const detailOffsets = new Map();
     root.querySelectorAll("details").forEach((node) => {
@@ -4468,7 +4482,9 @@ function preserveRenderedInteraction(root) {
     const replacement = [...(focusScope?.querySelectorAll(tagName) || [])].find((node) => identity.length
       ? identity.every(([name, value]) => node.getAttribute(name) === value)
       : node.className === className);
-    replacement?.focus({ preventScroll: true });
+    if (replacement?.dataset?.pcField) focusWithoutDatePicker(replacement);
+    else replacement?.focus({ preventScroll: true });
+    if (caret && replacement?.value === active.value) replacement.setSelectionRange(...caret);
   };
 }
 
@@ -4721,7 +4737,7 @@ function filterAccountTrendPoints(points, range = accountTrendDateRange()) {
 }
 
 function accountTrendDateControls(range) {
-  return `<div class="account-trend-date-controls">${[["From", "from", range.rawFrom], ["To", "to", range.rawTo]].map(([label, field, value]) => `<label class="history-currency-control account-trend-date"><span>${esc(t(label))}</span><input id="dashboardAccountTrend${field === "from" ? "From" : "To"}" class="date-field" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" dir="ltr" data-account-trend-date="${field}" value="${esc(value)}" aria-describedby="accountTrendDateStatus"${range.error ? ' aria-invalid="true"' : ""} /></label>`).join("")}<button class="secondary compact-button" type="button" data-account-trend-clear>${esc(t("Clear dates"))}</button></div><p id="accountTrendDateStatus" class="status-line" role="status" aria-live="polite">${esc(t(range.error))}</p>`;
+  return `${[["From", "from", range.rawFrom], ["To", "to", range.rawTo]].map(([label, field, value]) => `<label class="history-currency-control account-trend-date"><span>${esc(t(label))}</span><input id="dashboardAccountTrend${field === "from" ? "From" : "To"}" class="date-field" type="text" inputmode="numeric" placeholder="dd/mm/yyyy" dir="ltr" data-account-trend-date="${field}" value="${esc(value)}" aria-describedby="accountTrendDateStatus"${range.error ? ' aria-invalid="true"' : ""} /></label>`).join("")}<button class="secondary compact-button" type="button" data-account-trend-clear>${esc(t("Clear dates"))}</button>`;
 }
 
 document.addEventListener("click", (event) => {
@@ -4770,9 +4786,9 @@ function renderAccountValueTrend() {
   const range = accountTrendDateRange();
   const points = filterAccountTrendPoints(total ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode), range);
   const selectedLabel = t(options.find((option) => option.id === state.dashboard.accountTrendAccountId)?.label || "All accounts");
-  const controls = `<div class="account-trend-controls"><label class="history-currency-control"><span>${esc(t("Account"))}</span><select id="dashboardAccountTrendAccount" data-account-trend-select aria-label="${esc(t("Account trend source"))}">${options.map((option) => `<option value="${esc(option.id)}"${option.id === state.dashboard.accountTrendAccountId ? " selected" : ""}>${esc(t(option.label))}</option>`).join("")}</select></label>${historyCurrencyControl(selection, "dashboardAccountTrendCurrency", "data-account-trend-currency")}</div>`;
+  const controls = `<div class="account-trend-controls"><label class="history-currency-control"><span>${esc(t("Account"))}</span><select id="dashboardAccountTrendAccount" data-account-trend-select title="${esc(selectedLabel)}" aria-label="${esc(t("Account trend source"))}">${options.map((option) => `<option value="${esc(option.id)}"${option.id === state.dashboard.accountTrendAccountId ? " selected" : ""}>${esc(t(option.label))}</option>`).join("")}</select></label>${historyCurrencyControl(selection, "dashboardAccountTrendCurrency", "data-account-trend-currency")}${accountTrendDateControls(range)}</div>`;
   const last = points.at(-1);
-  const header = `<div class="chart-header"><div><div class="chart-title">${esc(t("Account value trend"))}</div><small class="chart-subtitle">${esc(selectedLabel)} · ${esc(selection.currency)}${last ? ` · ${esc(t("Value"))} ${esc(trendAmount(last, "value", selection.currency, selection.mode))} · ${esc(t("Cash"))} ${esc(trendAmount(last, "cash", selection.currency, selection.mode))}` : ""}</small></div></div>${controls}${accountTrendDateControls(range)}`;
+  const header = `<div class="chart-header"><div><div class="chart-title">${esc(t("Account value trend"))}</div><small class="chart-subtitle">${esc(selectedLabel)} · ${esc(selection.currency)}${last ? ` · ${esc(t("Value"))} ${esc(trendAmount(last, "value", selection.currency, selection.mode))} · ${esc(t("Cash"))} ${esc(trendAmount(last, "cash", selection.currency, selection.mode))}` : ""}</small></div></div>${controls}<p id="accountTrendDateStatus" class="status-line" role="status" aria-live="polite">${esc(t(range.error))}</p>`;
   const note = `<p class="section-note">${esc(t("Balance changes include deposits and withdrawals; they are not investment returns."))} ${esc(t(selection.native ? "Recorded account currency removes dashboard conversion, not currency exposure within holdings." : "Historical amounts use current saved exchange rates."))}</p>`;
   const accountSeries = total ? selection.accounts.map((entry) => ({ account: entry.account, points: filterAccountTrendPoints(trendSeriesForAccount(entry, selection.mode), range) })) : [];
   const values = points.flatMap((point) => [point.value, point.cash]).concat(accountSeries.flatMap((entry) => entry.points.map((point) => point.value))).filter(Number.isFinite);
@@ -17286,7 +17302,7 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("focusin", (event) => {
-  if (event.target.classList?.contains("date-field")) {
+  if (event.target.classList?.contains("date-field") && !event.target.dataset.suppressDatePicker) {
     openDatePickerFor(event.target);
   }
 });

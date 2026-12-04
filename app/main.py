@@ -6268,13 +6268,19 @@ def _cached_period_closes(listing, start, end):
 
 
 @app.get("/api/local/portfolio-card")
-def local_portfolio_card(period: str = "month"):
-    if period not in {"month", "ytd", "last_year"}:
-        raise HTTPException(status_code=400, detail="Invalid portfolio card period")
+def local_portfolio_card(period: str = "month", date_from: str = "", date_to: str = ""):
+    from .account_performance import card_period_dates
+
     today = datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+    try:
+        if period != "custom" and (date_from or date_to):
+            raise ValueError("Explicit dates require a custom period")
+        dates = card_period_dates(period, today, _parse_query_date(date_from), _parse_query_date(date_to))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _with_local_valuation(lambda items: local_store.portfolio_card(
         period, today, items, cached_dividends=hub().cached_view().dividend_calendar,
-        cached_closes=_cached_period_closes,
+        cached_closes=_cached_period_closes, period_dates=dates,
     ))
 
 

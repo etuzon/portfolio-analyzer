@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=portfolio-card" />
+  <link rel="stylesheet" href="/styles.css?v=portfolio-periods" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
@@ -1262,7 +1262,8 @@
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Home</h3>
-                <p>In Portfolio value, choose This month, Year to date or Last calendar year. Account equity includes all accounts except ESOP accounts, regardless of Holdings filters. Each period uses Portfolio Reports valuations, which can differ from the headline portfolio value.</p>
+                <p>In Portfolio value, choose This month, Previous month, Last 365 days, Year to date or Last calendar year for an immediate update. For Specific month, Specific year, Multiple years or Custom dates, enter the month and year, year, first and last calendar years, or inclusive From and To dates in dd/mm/yyyy, then select Apply. Current months and years end today in Israel. Custom dates can cover up to 3,660 days and must end on or before today. The figures and Open period report use the last applied dates while you edit.</p>
+                <p>Account equity includes all accounts except ESOP accounts, regardless of Holdings filters. Each period uses Portfolio Reports valuations, which can differ from the headline portfolio value. Average monthly profit divides period profit by the calendar months covered. A full month counts as one, and a partial month counts as its included days divided by the days in that month.</p>
                 <p>Open How equity changed to see opening equity, net capital flows, profit and closing equity. Deposits, withdrawals and transfers are removed from profit. Dividends, interest, fees and taxes affect profit. Estimated return weights flows by the time invested. Account currency impact (ILS) measures the effect of translating account currencies into shekels. Profit and the chart use the shared account currency, or ILS for mixed currencies.</p>
                 <p>The equity chart starts the day before the period and marks external inflows and outflows on their dates. The chart uses recorded prices and saved closing prices for the same listing and currency. Gaps show missing daily values. Open Chart data for exact balances and flows, or Open period report for matching dates, account results and missing inputs. Viewers can use these controls. The card loads independently and retains the last figures for the same period if a refresh fails. Use Retry after a failed read, or dashboard Refresh to reread saved data.</p>
                 <p>Next cash movements shows up to three dated events from today, including dividend payments, scheduled loan repayments and bond maturities. Amounts use each event’s currency. Dividend estimates show gross or expected net amounts. A maturity can have a known date and an unknown redemption amount. Changing the performance period keeps this list anchored to today.</p>
@@ -3531,7 +3532,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=period-history"></script>
+  <script src="/i18n.js?v=portfolio-periods"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3577,7 +3578,7 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/portfolio-card-ui.js?v=1"></script>
-  <script src="/app.js?v=portfolio-card"></script>
+  <script src="/portfolio-card-ui.js?v=periods"></script>
+  <script src="/app.js?v=portfolio-periods"></script>
   </body>
 </html>
