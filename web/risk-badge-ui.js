@@ -96,6 +96,9 @@
   function position() {
     const popup = panel();
     if (!popup || popup.hidden || !source?.isConnected) return;
+    // A browser resize can briefly report a 1px viewport. Keep the active
+    // disclosure and keyboard focus until there is room to position the popup.
+    if (innerHeight <= 24 || innerWidth <= 24) return;
     const rect = source.getBoundingClientRect();
     if (rect.bottom < 0 || rect.top > innerHeight) { hide(); return; }
     const viewportWidth = document.documentElement?.clientWidth || innerWidth;

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from bisect import bisect_right
 from contextlib import closing, nullcontext
 from threading import RLock
 from dataclasses import asdict
@@ -4178,7 +4179,33 @@ class LocalPortfolioStore:
                             if len({item["currency"] for item in inputs}) > 1 else {})
         return summarize_period(inputs, opening, end, fx_histories)
 
-    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges):
+    def portfolio_card(self, period, today, valuation_items, *, cached_dividends):
+        from .account_performance import dashboard_period_details
+        from .upcoming_cash import upcoming_cash_movements
+        from .var_fx import load_fx_histories
+
+        start = today.replace(day=1) if period == "month" else today.replace(month=1, day=1)
+        end = today
+        if period == "last_year":
+            end = start - timedelta(days=1)
+            start = end.replace(month=1, day=1)
+        opening = start - timedelta(days=1)
+        dates = [opening + timedelta(days=i) for i in range((end - opening).days + 1)]
+        ranges = _valuation_ranges(valuation_items)
+        with self._connect() as conn:
+            conn.execute("begin")
+            accounts = [self._account_out(row) for row in conn.execute(
+                "select * from accounts where type != 'ESOP' order by management_company, username, account_id")]
+            inputs = [self._period_account_inputs(conn, account, start, opening, end, ranges, chart_dates=dates)
+                      for account in accounts]
+            histories = load_fx_histories(self, connection=conn)
+            upcoming = upcoming_cash_movements(conn, accounts, valuation_items, today, cached_dividends=cached_dividends)
+        summary = summarize_period(inputs, opening, end, histories)
+        return {"period": period, "as_of": today.isoformat(), "date_from": start.isoformat(),
+                "opening_date": opening.isoformat(), "date_to": end.isoformat(), "total": summary["total"],
+                **dashboard_period_details(inputs, dates, summary, histories), "upcoming": upcoming}
+
+    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges, *, chart_dates=None):
         account_id = account["id"]
         currency = str(account.get("currency") or "").strip().upper()
         result = {"account_id": account_id, "label": _account_label(account) or account_id,
@@ -4219,54 +4246,58 @@ class LocalPortfolioStore:
             metadata = _json_object(tx["comments"]) if source in CASH_UPDATE_SOURCES else {}
             if source == CASH_ADJUSTMENT_SOURCE and delta and not metadata.get("classified_action"):
                 reasons.append("unclassified_cash_adjustment")
+                continue
             if action not in CAPITAL_CASH_ACTIONS or not delta:
                 continue
             flow_currency = str(tx["currency"] or "").strip().upper()
             if flow_currency != currency:
                 reasons.append("mixed_transaction_currencies")
                 continue
-            result["flows"].append({"date": day, "amount": delta, "currency": currency})
+            result["flows"].append({"date": day, "amount": delta, "currency": currency,
+                                    "counterparty": metadata.get("counterparty_account_id")})
+        date_clause = "between ? and ?" if chart_dates else "in (?, ?)"
         statements = dict(conn.execute(
-            """select snapshot_date, value from account_snapshots
-               where account_db_id = ? and snapshot_date in (?, ?) and lower(source) != 'daily'""",
+            f"""select snapshot_date, value from account_snapshots where account_db_id = ?
+                and snapshot_date {date_clause} and lower(source) != 'daily'""",
             (account_id, opening.isoformat(), end.isoformat()),
         ).fetchall())
-        missing_statement = any(day.isoformat() not in statements for day in (opening, end))
-        if missing_statement and conn.execute(
+        dates = chart_dates or [opening, end]
+        missing = [day for day in dates if day.isoformat() not in statements]
+        linked_funds = bool(missing and conn.execute(
             "select 1 from funds where account_id = ? limit 1", (account_id,),
-        ).fetchone():
-            reasons.append("linked_fund_statements_required")
-            result["opening"] = _finite_cash_number(statements.get(opening.isoformat()))
-            result["closing"] = _finite_cash_number(statements.get(end.isoformat()))
-            return result
+        ).fetchone())
+        imported = any(_is_external_import_source(tx["source"]) for tx in transactions)
         calculated = {}
-        if missing_statement:
+        if missing and not linked_funds and not imported:
             calculated = {point["date"]: point for point in self._computed_trend_for_account(
                 account, opening, end, connection=conn, valuation_ranges=valuation_ranges,
-                boundary_transactions=transactions,
+                boundary_transactions=transactions, extra_dates=missing,
             )}
         created = _parse_date(account.get("created_at"))
         first_activity = min(transaction_days, default=None)
-        imported = any(_is_external_import_source(tx["source"]) for tx in transactions)
-        for field, day in (("opening", opening), ("closing", end)):
+        values = {}
+        for day in dates:
             key = day.isoformat()
-            if key in statements:
-                result[field] = _finite_cash_number(statements[key])
-            else:
-                # A local account created with zero cash can start during the period.
-                # Imported balances and a nonzero initial balance lack dated funding.
+            value = _finite_cash_number(statements.get(key))
+            field = "opening" if day == opening else "closing" if day == end else None
+            if key not in statements:
                 has_activity = first_activity is not None and first_activity <= day
                 existed = (created is not None and created <= day) or has_activity
-                unfunded_opening = (field == "opening" and initial == 0 and created is not None
-                                    and opening < created <= end and not has_activity)
+                unfunded = initial == 0 and created is not None and day < created <= end and not has_activity
                 point = calculated.get(key, {})
-                if not imported and (existed or unfunded_opening):
+                if existed or unfunded:
                     if point.get("native_available") and point.get("boundary_marks_available"):
-                        result[field] = _finite_cash_number(point.get("value"))
-                    elif point.get("native_unavailable_reason") == "mixed_transaction_currencies":
+                        value = _finite_cash_number(point.get("value"))
+                    elif field and point.get("native_unavailable_reason") == "mixed_transaction_currencies":
                         reasons.append("mixed_transaction_currencies")
-            if result[field] is None:
-                reasons.append(f"{field}_history_missing")
+            if field:
+                result[field] = value
+                if value is None:
+                    reasons.append("linked_fund_statements_required" if linked_funds else f"{field}_history_missing")
+            if chart_dates:
+                values[day] = value
+        if chart_dates:
+            result["values"] = values
         result["reasons"] = list(dict.fromkeys(reasons))
         return result
 
@@ -4519,7 +4550,9 @@ class LocalPortfolioStore:
         person_name = " ".join(str(filters.get("person_name") or "").split()).casefold()
         if account_id:
             accounts = [item for item in accounts if item["id"] == account_id]
-        if account_type:
+        if account_type == "dashboard_accounts":
+            accounts = [item for item in accounts if item["type"] != "ESOP"]
+        elif account_type:
             accounts = [item for item in accounts if item["type"] == account_type]
         if location:
             location_key = _location_key(location)
@@ -4709,7 +4742,7 @@ class LocalPortfolioStore:
     ) -> list[dict[str, Any]]:
         if boundary_transactions is not None:
             transactions = boundary_transactions
-            dates = sorted({from_date, to_date})
+            dates = sorted({from_date, to_date, *(extra_dates or [])})
         else:
             transactions, dates = self._trend_activity_dates(
                 account["id"], from_date, to_date, connection, extra_dates, valuation_ranges,
@@ -4721,13 +4754,18 @@ class LocalPortfolioStore:
                          if float(tx.get("quantity") or 0) != 0
                          and str(tx.get("currency") or "").strip().upper() != currency]
         first_foreign_date = min(foreign_dates, default=None)
+        from .account_loans import loan_histories, summary_from_histories
+        with (nullcontext(connection) if connection is not None else self._connect()) as conn:
+            loans = loan_histories(conn, account["id"])
         points = []
+        prices_by_listing = {}
+        positions: dict[tuple[str, str], dict[str, Any]] = {}
+        cash = float(account["initial_cash"] or 0)
+        next_tx = 0
         for day in dates:
-            positions: dict[tuple[str, str], dict[str, Any]] = {}
-            cash = float(account["initial_cash"] or 0)
-            for tx in transactions:
-                if date.fromisoformat(tx["trade_date"]) > day:
-                    continue
+            while next_tx < len(transactions) and transactions[next_tx]["trade_date"] <= day.isoformat():
+                tx = transactions[next_tx]
+                next_tx += 1
                 cash += _cash_delta(tx)
                 if tx["action"] in CAPITAL_CASH_ACTIONS or tx.get("source") in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE):
                     continue
@@ -4754,20 +4792,21 @@ class LocalPortfolioStore:
             for position in positions.values():
                 if abs(position["quantity"]) <= 1e-9:
                     continue
-                price_rows = self.price_history(position["symbol"], position["stock_market"], to_date=day)
-                if boundary_transactions is not None:
-                    price_rows = self._price_rows_in_currency(price_rows, currency)
-                prices = self._prices(position["symbol"], position["stock_market"], position["asset_class"], position["location"], position["currency"], day, _rows=price_rows)
-                latest = prices[-1].adjusted_close if prices else abs(position["cost_basis"] / position["quantity"]) if position["quantity"] else 0
-                marked_date = prices[-1].date if prices else None
-                ranges = (valuation_ranges or {}).get(_valuation_key({**position, "account_id": account["id"]}))
-                quote = valuation_quote(ranges, price_field="current_close" if boundary_transactions is not None else "current")
-                # A quote can affect this day only after it was observed.
-                # Explicit evidence-backed corrections win equal-date ties,
-                # as on the dashboard; a newer provider day supersedes them.
-                explicit_override = bool(price_rows and price_rows[-1].get("source") == "web_evidence")
-                if quote and quote[0] <= day and (not prices or quote[0] > prices[-1].date
-                        or (quote[0] == prices[-1].date and not explicit_override)):
+                listing = (position["symbol"], position["stock_market"])
+                if listing not in prices_by_listing:
+                    rows = self.price_history(*listing, to_date=to_date)
+                    if boundary_transactions is not None:
+                        rows = self._price_rows_in_currency(rows, currency)
+                    ranges = (valuation_ranges or {}).get(_valuation_key({**position, "account_id": account["id"]}))
+                    field = "current_close" if boundary_transactions is not None else "current"
+                    prices_by_listing[listing] = ([row["price_date"] for row in rows], rows, valuation_quote(ranges, price_field=field))
+                price_dates, rows, quote = prices_by_listing[listing]
+                index = bisect_right(price_dates, day.isoformat()) - 1
+                local = rows[index] if index >= 0 else None
+                latest = float(local["price"]) if local else abs(position["cost_basis"] / position["quantity"])
+                marked_date = date.fromisoformat(local["price_date"]) if local else None
+                if quote and quote[0] <= day and (marked_date is None or quote[0] > marked_date
+                        or (quote[0] == marked_date and local.get("source") != "web_evidence")):
                     marked_date, latest = quote
                 marks_available = (marks_available and marked_date is not None and latest > 0
                                    and (day - marked_date).days <= MAX_MARK_AGE_DAYS)
@@ -4779,12 +4818,7 @@ class LocalPortfolioStore:
                 else:
                     average = abs(position["cost_basis"] / position["quantity"]) if position["quantity"] else 0
                     unrealized += abs(position["quantity"]) * (average - latest)
-            from .account_loans import summary as loan_summary
-            if connection is not None:
-                loan = loan_summary(connection, account["id"], currency, day)
-            else:
-                with self._connect() as loan_conn:
-                    loan = loan_summary(loan_conn, account["id"], currency, day)
+            loan = summary_from_histories(loans, currency, day)
             value -= loan["total_due"]
             profit = realized + unrealized - loan["interest_cost"]
             native_available = bool(currency) and (first_foreign_date is None or day.isoformat() < first_foreign_date)

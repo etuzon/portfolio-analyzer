@@ -108,3 +108,46 @@ def summarize_period(accounts, opening, closing, fx_histories):
     return {"date_from": (opening + timedelta(days=1)).isoformat(),
             "opening_date": opening.isoformat(), "date_to": closing.isoformat(),
             "accounts": rows, "total": total, "currency_totals": subtotals}
+
+
+def dashboard_period_details(accounts, dates, summary, histories):
+    """Historical account equity in the report currency and denomination translation in ILS."""
+    rate = _historical_rate_reader(histories)
+    currency = summary["total"]["currency"]
+
+    def convert(amount, native, day, target=currency):
+        if amount is None or amount == 0 or native == target:
+            return amount
+        quote = rate(native, day)
+        return amount * quote if quote is not None else None
+
+    def complete_sum(values):
+        if not values or any(v is None for v in values):
+            return None
+        result = sum(values)
+        return result if math.isfinite(result) else None
+
+    trend = [{"date": day.isoformat(), "value": complete_sum([
+        convert(account.get("values", {}).get(day), account["currency"], day)
+        for account in accounts])} for day in dates]
+
+    # Preserve both deposit and withdrawal markers when they fall on the same day.
+    selected = {account["account_id"] for account in accounts}
+    movements = defaultdict(list)
+    for account in accounts:
+        for flow in account["flows"]:
+            if flow.get("counterparty") in selected:
+                continue
+            direction = "in" if flow["amount"] > 0 else "out"
+            movements[flow["date"], direction].append(convert(flow["amount"], flow["currency"], flow["date"]))
+    flows = [{"date": day.isoformat(), "direction": direction, "amount": complete_sum(amounts), "currency": currency}
+             for (day, direction), amounts in sorted(movements.items())]
+
+    # The interaction of native investment returns and exchange rates is assigned
+    # to investment profit by translating native profit at the closing rate.
+    profit_ils = _summary(accounts, "ILS", dates[0], dates[-1], rate)["profit"]
+    translated = [convert(row["profit"], row["currency"], dates[-1], "ILS") for row in summary["currency_totals"]]
+    native_in_ils = complete_sum(translated)
+    fx = profit_ils - native_in_ils if profit_ils is not None and native_in_ils is not None else None
+    return {"trend": trend, "flows": flows,
+            "fx_impact": {"amount": fx if fx is not None and math.isfinite(fx) else None, "currency": "ILS"}}

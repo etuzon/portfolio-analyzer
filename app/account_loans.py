@@ -285,15 +285,23 @@ def output(conn, row, as_of, *, history=False):
     return result
 
 
+def loan_histories(conn, account_id):
+    return [(row, _events(conn, row["id"])) for row in _rows(conn, account_id)]
+
+
 def summary(conn, account_id, currency, as_of=None):
-    as_of=day(as_of) if as_of is not None else today()
-    rows = _rows(conn,account_id)
+    return summary_from_histories(loan_histories(conn, account_id), currency,
+                                  day(as_of) if as_of is not None else today())
+
+
+def summary_from_histories(histories, currency, as_of):
+    rows = [row for row, _ in histories]
     if not rows:
         return {"as_of":as_of.isoformat(),"currency":currency,"currency_digits":CURRENCY_DIGITS.get(currency),
                 "loan_count":0,"total_loan_count":0,"loan_ids":[],"principal":0.0,"accrued_interest":0.0,"total_due":0.0,
                 "interest_cost":0.0,"annual_interest_estimate":None,"annual_interest_status":"not_applicable",
                 "correction_ids":[],"complete":True}
-    states = [(r,state(r,_events(conn,r["id"]),as_of)) for r in rows]
+    states = [(row, state(row, events, as_of)) for row, events in histories]
     active = [(r,s) for r,s in states if money(s["principal"]+s["accrued"], currency=currency) > 0]
     return {"as_of":as_of.isoformat(),"currency":currency,"currency_digits":CURRENCY_DIGITS[currency],"loan_count":len(active),"total_loan_count":len(rows),"loan_ids":[r["id"] for r in rows],
         "principal":amount(sum((money(s["principal"],currency=currency) for _,s in states),ZERO), currency=currency),
@@ -302,7 +310,7 @@ def summary(conn, account_id, currency, as_of=None):
         "interest_cost":amount(sum((money(s["interest_cost"],currency=currency) for _,s in states),ZERO), currency=currency),
         "annual_interest_estimate":amount(sum((money(s["principal"]*s["current_rate"],currency=currency) for _,s in active),ZERO), currency=currency) if active else None,
         "annual_interest_status":"available" if active else "not_applicable",
-        "correction_ids":[e["id"] for r in rows for e in _events(conn,r["id"]) if e["kind"]=="balance_corrected" and day(e["event_date"])<=as_of],
+        "correction_ids":[e["id"] for _, events in histories for e in events if e["kind"]=="balance_corrected" and day(e["event_date"])<=as_of],
         "complete":True}
 
 

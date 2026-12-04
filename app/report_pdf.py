@@ -28,6 +28,7 @@ _HE = {
     "Portfolio report": "דוח תיק השקעות",
     "Entire portfolio": "כל התיק",
     "All people": "כל האנשים",
+    "Dashboard accounts": "חשבונות לוח הבקרה",
     "All account categories": "כל קטגוריות החשבון",
     "All locations": "כל המיקומים",
     "Generated": "הופק",
@@ -282,6 +283,9 @@ def _table(
 
 def _scope_rows(report: dict[str, Any], date_from: str, date_to: str, language: str) -> list[list[str]]:
     scope = report.get("scope") or {}
+    category = scope.get("account_type") or "All account categories"
+    if category == "dashboard_accounts":
+        category = "Dashboard accounts"
     account_label = ""
     if scope.get("account_id"):
         account_label = next(
@@ -291,7 +295,7 @@ def _scope_rows(report: dict[str, Any], date_from: str, date_to: str, language: 
     return [
         [_tr("Report scope", language), account_label or _tr("Entire portfolio", language)],
         [_tr("People", language), scope.get("person_name") or _tr("All people", language)],
-        [_tr("Account category", language), _tr(scope.get("account_type") or "All account categories", language)],
+        [_tr("Account category", language), _tr(category, language)],
         [_tr("Location", language), _tr(scope.get("location") or "All locations", language)],
         [_tr("Period", language), f"{_date_text(date_from)} - {_date_text(date_to)}"],
     ]

@@ -6280,6 +6280,16 @@ def local_reports(
     ))
 
 
+@app.get("/api/local/portfolio-card")
+def local_portfolio_card(period: str = "month"):
+    if period not in {"month", "ytd", "last_year"}:
+        raise HTTPException(status_code=400, detail="Invalid portfolio card period")
+    today = datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+    return _with_local_valuation(lambda items: local_store.portfolio_card(
+        period, today, items, cached_dividends=hub().cached_view().dividend_calendar,
+    ))
+
+
 @app.get("/api/local/report-view")
 def local_report_view(
     account_id: str = "",

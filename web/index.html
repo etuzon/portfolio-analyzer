@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=account-performance" />
+  <link rel="stylesheet" href="/styles.css?v=portfolio-card" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
@@ -1262,6 +1262,10 @@
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Home</h3>
+                <p>In Portfolio value, choose This month, Year to date or Last calendar year. Account equity includes all accounts except ESOP accounts, regardless of Holdings filters. Each period uses Portfolio Reports valuations, which can differ from the headline portfolio value.</p>
+                <p>Open How equity changed to see opening equity, net capital flows, profit and closing equity. Deposits, withdrawals and transfers are removed from profit. Dividends, interest, fees and taxes affect profit. Estimated return weights flows by the time invested. Account currency impact (ILS) measures the effect of translating account currencies into shekels. Profit and the chart use the shared account currency, or ILS for mixed currencies.</p>
+                <p>The equity chart starts the day before the period and marks external inflows and outflows on their dates. Gaps show missing daily values. Open Chart data for exact balances and flows, or Open period report for matching dates, account results and missing inputs. Viewers can use these controls. The card loads independently and retains the last figures for the same period if a refresh fails. Use Retry after a failed read, or dashboard Refresh to reread saved data.</p>
+                <p>Next cash movements shows up to three dated events from today, including dividend payments, scheduled loan repayments and bond maturities. Amounts use each event’s currency. Dividend estimates show gross or expected net amounts. A maturity can have a known date and an unknown redemption amount. Changing the performance period keeps this list anchored to today.</p>
                 <p>Calculated account history reuses the dashboard's available dated quotes. A quote is never applied before its observation date. Generated daily points are recalculated from dated price and transaction evidence; manual and imported statement balances stay as recorded and can differ from a calculated current balance. Use Refresh to reread history after quote updates.</p>
                 <p>In Account value trend, choose an account and Currency display. An individual account starts in Recorded account currency; Dashboard currency converts its history using current saved exchange rates. With All accounts, each recorded currency option includes only accounts in that currency. A grouped total is unavailable on dates when an included account has no valid point. Missing or mixed-currency evidence creates gaps. Switching views uses loaded history, preserves your reading position and is available to viewers. Use Refresh to reread history. Recorded currency removes dashboard conversion, not currency exposure within holdings. Balance changes include deposits and withdrawals; they are not investment returns. Older saved records inherit the account's declared currency; changing that currency does not verify their original denomination.</p>
                 <p>Use From and To in Account value trend to filter every total, cash and account line to an inclusive date range. Enter dd/mm/yyyy; either bound may be empty. Invalid dates or a From date after To show a validation message. Clear dates restores the full loaded history. No account history in this date range means the chosen scope has no records in that interval. Filtering uses loaded data without changing saved history and is available to Viewers.</p>
@@ -1451,6 +1455,7 @@
               </article>
               <article class="help-feature">
                 <h3>Portfolio Reports</h3>
+                <p>Select Dashboard accounts in Account category to match the Portfolio value card. Open period report on the dashboard sets this category and the exact reporting dates.</p>
                 <p>Open Portfolio Reports under Portfolio Analysis. Choose people, account category, account and location, then Generate report. The default range covers up to 30 recent calendar days. Choose Last calendar year or enter From and To in dd/mm/yyyy and select Update period. The range also filters Account history. Current balances use the latest available dated quotes. Download PDF uses the displayed report's filters and date range. Regenerate the preview after changing the filters.</p>
                 <p>Period performance starts with equity at the close of the day before From and ends at the close of To. Profit is the change in equity after removing deposits, withdrawals and transfers. Dividends, interest, fees and taxes affect profit. Equal transfers in the same currency cancel in the total when both accounts are selected. The total removes each side of a cross-currency transfer using its ILS value on the transfer date. Record itemized fees separately. The return estimate uses Modified Dietz and weights external flows by the time invested.</p>
                 <p>Each account's period result uses its own currency. The combined total uses that currency if all selected accounts share it and uses ILS with dated exchange rates if they differ. Calculations use saved security prices and exchange rates from the relevant date or up to seven days earlier. Find missing evidence beside each result and use Calculation details to inspect available values and flows.</p>
@@ -3526,7 +3531,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=account-performance"></script>
+  <script src="/i18n.js?v=portfolio-card"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3560,7 +3565,7 @@
   <script src="/sovereign-credit-ratings.js?v=1"></script>
   <script src="/holdings-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/ai-credit-ratings.js?v=20261121-rating-work-refresh"></script>
-  <script src="/risk-badge-ui.js?v=20261127-structured-explanation"></script>
+  <script src="/risk-badge-ui.js?v=portfolio-card"></script>
   <script src="/stress-risk-estimate.js?v=20261121-account-loans"></script>
   <script src="/stress-risk.js?v=20261121-risk-work-list"></script>
   <script src="/financial-risk.js?v=20261121-rating-research"></script>
@@ -3572,6 +3577,7 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/app.js?v=account-performance"></script>
+  <script src="/portfolio-card-ui.js?v=1"></script>
+  <script src="/app.js?v=portfolio-card"></script>
   </body>
 </html>

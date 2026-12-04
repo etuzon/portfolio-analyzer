@@ -382,6 +382,7 @@ const OPTION_LABELS = {
   PRIVATE_STOCK: "Private Company Shares",
   STOCK_OPTION: "Stock Option (Legacy)",
   RSU: "RSU",
+  dashboard_accounts: "Dashboard accounts",
 };
 
 function optionLabel(value) {
@@ -1665,6 +1666,7 @@ function renderCurrentUser() {
 
 function setAuthenticatedSession(payload) {
   if (state.auth.user?.id !== payload?.user?.id) {
+    if (typeof resetPortfolioCard === "function") resetPortfolioCard();
     clearMacroResearch();
     resetMacroMonitorSession();
     resetPriceEntry();
@@ -1699,6 +1701,7 @@ function setAuthenticatedSession(payload) {
 }
 
 function showLogin(message = "") {
+  if (typeof resetPortfolioCard === "function") resetPortfolioCard();
   resetMacroMonitorSession();
   clearMacroResearch();
   if (typeof resetAccountLoans === "function") resetAccountLoans();
@@ -2576,6 +2579,7 @@ function applyLanguage() {
   if (state.companyOutlook) renderCompanyOutlook(state.companyOutlook);
   if (state.companyOutlookHistoryData) renderCompanyOutlookHistory(state.companyOutlookHistoryData);
   if (state.financeReport) renderFinanceReport(state.financeReport);
+  if (typeof paintPortfolioCard === "function") paintPortfolioCard();
   if (state.activeReport) renderReportSummary(state.activeReport);
   if (state.activeReportTrend) renderAccountTrend(state.activeReportTrend);
   if (state.tradeHistory || state.tradeHistoryLoading) { refreshPositionFilterOptions(); renderTradeHistory(); }
@@ -3960,7 +3964,7 @@ function refreshCountryDatalist() {
 function refreshLocalizedFormOptions() {
   setOptions("localAccountType", state.localOptions.account_types);
   setOptions("editAccountType", state.localOptions.account_types);
-  setOptions("reportAccountType", state.localOptions.account_types, optionLabel("All account categories"));
+  setOptions("reportAccountType", ["dashboard_accounts", ...state.localOptions.account_types], optionLabel("All account categories"));
   setOptions("fundKind", state.localOptions.fund_kinds);
   setOptions("editFundKind", state.localOptions.fund_kinds);
   const assetClasses = state.localOptions.asset_classes || ["EQUITY", "ETF", "MUTUALFUND", "BOND", "OPTION", "FUTURE", "RSU", "EMPLOYEE_STOCK_OPTION", "PRIVATE_STOCK", "STOCK_OPTION"];
@@ -4260,6 +4264,7 @@ function renderPortfolioValueDashboard(items) {
 
             ${typeof riskDataQualityHtml === "function" ? riskDataQualityHtml(state.riskSnapshot.total) : ""}
           </div>
+          ${typeof portfolioCardSection === "function" ? portfolioCardSection() : ""}
         </div>
         <details class="summary-drawer">
           <summary>Portfolio stats</summary>
@@ -6029,7 +6034,8 @@ function renderAnalytics(items) {
     const heatmapAccountIds = new Set((state.localAccounts || []).filter((account) => account.type === "Investment").map((account) => account.id));
     const hasHeatmapHoldings = (state.allPortfolioItems || []).some((item) =>
       heatmapAccountIds.has(item.holding?.account_id) && ["EQUITY", "STOCK", "RSU", "ETF", "MUTUALFUND"].includes(String(item.holding?.asset_class || "").toUpperCase()));
-    if (heatmapOnly && !hasHeatmapHoldings) {
+    const cashAccountsOnly = heatmapOnly && state.portfolioReady && portfolioAccounts().length > 0;
+    if (heatmapOnly && !hasHeatmapHoldings && !cashAccountsOnly) {
       board.innerHTML = '<div class="empty">No portfolio data</div>';
       observeDashboardLayout(board);
       restoreInteraction();
@@ -6065,7 +6071,8 @@ function renderAnalytics(items) {
       restoreInteraction();
       return;
     }
-    const visible = visibleDashboardWidgets().filter((widget) => !heatmapOnly || widget.id === "stock_heatmap");
+    const visible = visibleDashboardWidgets().filter((widget) => !heatmapOnly
+      || (widget.id === "stock_heatmap" && hasHeatmapHoldings) || (widget.id === "portfolio_value" && cashAccountsOnly));
     board.innerHTML = visible.length
       ? visible.map((widget) => withDashboardToolbar(widget, renderers[widget.id]())).join("")
       : '<div class="empty">No dashboard cards in this area</div>';
@@ -6076,6 +6083,7 @@ function renderAnalytics(items) {
     // Restoring open details changes intrinsic card heights. Repack before the
     // old footprint is released so the page cannot clamp a reader's scroll.
     if (visible.length) layoutDashboardCards(board);
+    if (typeof syncPortfolioCard === "function") syncPortfolioCard();
   } finally {
     board.style.minHeight = previousMinHeight;
   }
@@ -6364,7 +6372,7 @@ function reportAccountMatchesPrimaryFilters(account) {
   const accountType = valueOf("reportAccountType");
   const personId = valueOf("reportPerson");
   const personName = selectedReportPersonName().toLocaleLowerCase();
-  if (accountType && account.type !== accountType) return false;
+  if (accountType === "dashboard_accounts" ? isEquityCompAccount(account) : accountType && account.type !== accountType) return false;
   if (!personId) return true;
   return (account.persons || []).some((person) => (
     String(person.member_id || "") === personId
@@ -6394,7 +6402,7 @@ function refreshReportAccountSelect() {
 
 function refreshReportFilterOptions() {
   refreshReportPersonSelect();
-  setOptions("reportAccountType", state.localOptions.account_types, optionLabel("All account categories"));
+  setOptions("reportAccountType", ["dashboard_accounts", ...state.localOptions.account_types], optionLabel("All account categories"));
   refreshReportAccountSelect();
 }
 
@@ -10701,14 +10709,7 @@ function renderReportSummary(report) {
   renderReportScopeSummary(report);
 }
 
-function renderPeriodPerformance(performance) {
-  const root = $("reportPerformance");
-  const restore = preserveRenderedInteraction(root);
-  const { accounts, total, currency_totals: subtotals, opening_date: openingDate, date_from: fromDate, date_to: toDate } = performance;
-  if (!accounts?.length) {
-    root.innerHTML = `<p class="section-note">${esc(t("No accounts match these filters"))}</p>`;
-    return;
-  }
+function reportPerformanceReason(reason) {
   const reasonLabels = {
     opening_history_missing: "Opening value is missing",
     closing_history_missing: "Closing value is missing",
@@ -10721,11 +10722,22 @@ function renderPeriodPerformance(performance) {
     linked_fund_statements_required: "Linked fund accounts need account statements at both dates",
     mixed_transaction_currencies: "The account history uses multiple currencies",
   };
+  return t(reasonLabels[reason] || "Additional history is needed");
+}
+
+function renderPeriodPerformance(performance) {
+  const root = $("reportPerformance");
+  const restore = preserveRenderedInteraction(root);
+  const { accounts, total, currency_totals: subtotals, opening_date: openingDate, date_from: fromDate, date_to: toDate } = performance;
+  if (!accounts?.length) {
+    root.innerHTML = `<p class="section-note">${esc(t("No accounts match these filters"))}</p>`;
+    return;
+  }
   const amount = (value, currency) => Number.isFinite(value) && currency ? money(value, currency, 2) : t("Not available");
   const cell = (value, text) => `<td><bdi class="${value > 0 ? "positive" : value < 0 ? "negative" : ""}">${esc(text)}</bdi></td>`;
   const row = (item, name, highlight = false) => {
     const key = highlight ? "total" : item.account_id ? `account-${item.account_id}` : `currency-${item.currency}`;
-    const reasons = [...new Set((item.reasons || []).map((reason) => t(reasonLabels[reason] || "Additional history is needed")))];
+    const reasons = [...new Set((item.reasons || []).map(reportPerformanceReason))];
     const details = [["Opening equity", item.opening_value], ["Net capital flows", item.net_flows], ["Closing equity", item.closing_value]];
     return `<tr${highlight ? ' class="report-performance-total"' : ""}><th scope="row"><span>${esc(name)}</span>${item.currency ? ` <small class="report-performance-currency" dir="ltr">${esc(item.currency)}</small>` : ""}
       ${reasons.length ? `<ul class="report-performance-reasons">${reasons.map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` : ""}
@@ -16198,9 +16210,22 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
     loadAlerts().catch(() => {});
   }
   if (id === "reportsModal") {
-    Promise.all([loadLocalAccounts(), loadFamilyMembers()])
-      .then(loadReports)
-      .catch((error) => { $("reportsExportStatus").textContent = `Error: ${error.message}`; });
+    const opening = String((Number(modal.dataset.openGeneration) || 0) + 1);
+    modal.dataset.openGeneration = opening;
+    const current = () => !modal.hidden && modal.dataset.openGeneration === opening;
+    if (destination.portfolioCardPeriod) {
+      const { date_from, date_to } = destination.portfolioCardPeriod;
+      $("reportPerson").value = $("reportAccount").value = $("reportLocation").value = "";
+      $("reportAccountType").value = "dashboard_accounts";
+      setDateField("reportFrom", date_from);
+      setDateField("reportTo", date_to);
+      refreshReportAccountSelect();
+    }
+    Promise.all([loadLocalAccounts(), loadFamilyMembers()]).then(() => {
+      if (current()) return loadReports();
+    }).catch(() => {
+      if (current()) $("reportsExportStatus").textContent = t("Could not load the report. Try again.");
+    });
   }
   if (id === "positionsModal") {
     loadTradeHistory();
@@ -16325,7 +16350,8 @@ function closeModal(modal) {
   }
   const returnFocus = modalReturnFocus.get(modal.id);
   modalReturnFocus.delete(modal.id);
-  const fallbackSelector = modal.id === "countryRatingsModal" ? "#openCountryRatings" : modal.id === "securitiesModal" && employeeOptionsWorkflowActive()
+  const fallbackSelector = modal.id === "reportsModal" && returnFocus?.id === "portfolioCardReport" ? "#portfolioCardReport"
+    : modal.id === "countryRatingsModal" ? "#openCountryRatings" : modal.id === "securitiesModal" && employeeOptionsWorkflowActive()
     ? '[data-modal="securitiesModal"][data-securities-workflow="employee-options"]'
     : modal.id === "transactionEntryModal" ? "#newSecurityTransaction" : `[data-modal="${modal.id}"]`;
   requestAnimationFrame(() => {
