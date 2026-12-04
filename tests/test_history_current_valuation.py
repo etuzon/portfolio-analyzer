@@ -59,6 +59,23 @@ def test_dated_provider_valuation_reconciles_current_report_and_daily_history_wi
     assert store.export_data()["data"] == before
 
 
+def test_report_holding_uses_enriched_name_and_remaining_cost_basis(valued_account):
+    store, account, items = valued_account
+    store.add_transaction({"account_db_id": account["id"], "action": "SELL", "symbol": "QA",
+                           "stock_market": "NYSE", "asset_class": "EQUITY", "currency": "USD",
+                           "quantity": 8, "price_input": 60, "trade_date": TODAY.isoformat()})
+    items[0]["holding"]["name"] = "Verified Security Name"
+    report = store.reports({"account_id": account["id"]}, valuation_items=items)
+    holding = report["account_details"][0]["holdings"][0]
+    assert holding["name"] == "Verified Security Name"
+    assert holding["profit"] == 140  # 160 realized, 20 unrealized loss.
+    assert holding["unrealized_profit_percent"] == -25
+
+    store.delete_price(store.list_prices()[0]["id"])
+    report = store.reports({"account_id": account["id"]})
+    assert report["account_details"][0]["holdings"][0]["unrealized_profit_percent"] is None
+
+
 def test_edit_delete_and_reload_local_quotes_recompute_daily_points(valued_account):
     store, account, _items = valued_account
     store.capture_daily_snapshots(YESTERDAY)

@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=portfolio-periods" />
+  <link rel="stylesheet" href="/styles.css?v=report-holdings" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
@@ -1456,7 +1456,8 @@
               </article>
               <article class="help-feature">
                 <h3>Portfolio Reports</h3>
-                <p>Select Dashboard accounts in Account category to match the Portfolio value card. Open period report on the dashboard sets this category and the exact reporting dates.</p>
+                <p>Portfolio Reports opens with the Investment account category. Choose another category to include other accounts. Open period report on the dashboard uses Dashboard accounts and the dates shown on the Portfolio value card.</p>
+                <p>In Account details, green indicates gains, red indicates losses, and zero uses the regular text color. The amount includes realized and unrealized profit or loss on positions still open. Unrealized P/L % divides the unrealized amount by the absolute cost basis of the remaining position. It is unavailable without a price or a valid cost basis.</p>
                 <p>Open Portfolio Reports under Portfolio Analysis. Choose people, account category, account and location, then Generate report. The default range covers up to 30 recent calendar days. Choose Last calendar year or enter From and To in dd/mm/yyyy and select Update period. The range also filters Account history. Current balances use the latest available dated quotes. Download PDF uses the displayed report's filters and date range. Regenerate the preview after changing the filters.</p>
                 <p>Period performance starts with equity at the close of the day before From and ends at the close of To. Profit is the change in equity after removing deposits, withdrawals and transfers. Dividends, interest, fees and taxes affect profit. Equal transfers in the same currency cancel in the total when both accounts are selected. The total removes each side of a cross-currency transfer using its ILS value on the transfer date. Record itemized fees separately. The return estimate uses Modified Dietz and weights external flows by the time invested.</p>
                 <p>Each account's period result uses its own currency. The combined total uses that currency if all selected accounts share it and uses ILS with dated exchange rates if they differ. The report uses recorded prices, saved market closing prices for the same listing and currency, and historical exchange rates. Each price or rate must come from the valuation date or the preceding seven calendar days. Find missing evidence beside each result and use Calculation details to inspect available values and flows.</p>
@@ -3532,7 +3533,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=portfolio-periods"></script>
+  <script src="/i18n.js?v=report-holdings"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3578,7 +3579,7 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/portfolio-card-ui.js?v=periods"></script>
-  <script src="/app.js?v=portfolio-periods"></script>
+  <script src="/portfolio-card-ui.js?v=period-row"></script>
+  <script src="/app.js?v=report-holdings"></script>
   </body>
 </html>

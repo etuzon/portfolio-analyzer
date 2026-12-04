@@ -65,7 +65,8 @@ assert.equal(reportAccountAmounts(account,'EUR').value,null);
 def test_retirement_records_are_separate_from_cash_and_securities_totals():
     run(BASE + MONEY_FUNCTIONS + functions('renderReportSummary','renderReportScopeSummary') + r"""
 const account={id:'one',label:'Investments <test>',currency:'USD',type:'Investment',location:'USA',cash:100,
-  holdings:[{symbol:'ABC',market_value:200,profit:10,currency:'USD'}],
+  holdings:[{symbol:'ABC',name:'ABC',market_value:200,profit:10,unrealized_profit_percent:-2.5,currency:'USD'},
+    {symbol:'XYZ',name:'Example Company',market_value:0,profit:0,unrealized_profit_percent:null,currency:'USD'}],
   funds:[{kind:'Pension',amount:200000,monthly_estimate:1000}]};
 renderReportSummary({accounts:1,holdings:1,funds:{count:1},account_details:[account]});
 assert.match($('reportsSummary').innerHTML,/ILS:900/);
@@ -74,6 +75,10 @@ assert.doesNotMatch($('reportsSummary').innerHTML,/600000/);
 assert.match($('reportRetirementSummary').innerHTML,/ILS:600000/);
 assert.match($('reportsDetails').innerHTML,/Investments &lt;test&gt;/);
 assert.match($('reportsDetails').innerHTML,/USD:300/);
+assert.match($('reportsDetails').innerHTML,/<bdi class="positive" dir="ltr">\+USD:10<\/bdi>/);
+assert.match($('reportsDetails').innerHTML,/<bdi class="negative" dir="ltr">-2\.5%<\/bdi>/);
+assert.match($('reportsDetails').innerHTML,/Example Company/);
+assert.equal(($('reportsDetails').innerHTML.match(/>ABC</g) || []).length, 1);
 delete state.fxRates['USD/ILS'];
 renderReportSummary({accounts:1,holdings:1,account_details:[account]});
 assert.match($('reportValuationNote').textContent,/exchange rate or amount is missing/);

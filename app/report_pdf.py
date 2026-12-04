@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import io
+import math
 from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -53,12 +54,23 @@ _HE = {
     "Total value": "שווי כולל",
     "Profit": "רווח",
     "P/L on open positions": "רווח והפסד בפוזיציות פתוחות",
+    "Unrealized P/L %": "רווח/הפסד לא ממומש (%)",
+    "Not available": "לא זמין",
     "No accounts match the selected report filters.": "אין חשבונות התואמים למסנני הדוח שנבחרו.",
     "Account details": "פרטי חשבון",
     "No holdings in this account.": "אין אחזקות בחשבון זה.",
     "Symbol": "סמל",
     "Name": "שם",
     "Asset class": "סוג נכס",
+    "Stocks": "מניות",
+    "Bonds": "אג״ח",
+    "Mutual fund": "קרן נאמנות",
+    "Exchange-traded fund": "קרן סל",
+    "Option": "אופציה",
+    "Futures": "חוזים עתידיים",
+    "Restricted stock units": "יחידות מניה חסומות",
+    "Employee stock option": "אופציית מניה לעובדים",
+    "Private company shares": "מניות חברה פרטית",
     "Quantity": "כמות",
     "Value": "שווי",
     "Long-term funds": "קופות לטווח ארוך",
@@ -95,6 +107,19 @@ _HE = {
     "Linked funds require opening and closing account statements": "חשבונות עם קופות מקושרות דורשים דוחות חשבון לפתיחה ולסגירה",
     "Profit is closing equity minus opening equity and net contributions. Return uses the daily-weighted Modified Dietz estimate. Accounts with linked funds use recorded statements.": "הרווח הוא שווי הסגירה פחות שווי הפתיחה ותנועות ההון נטו. התשואה היא אומדן Modified Dietz המשקלל את תנועות ההון לפי מספר הימים. חשבונות עם קופות מקושרות מחושבים לפי דוחות החשבון שנשמרו.",
     "Page": "עמוד",
+}
+
+_HOLDING_ASSET_LABELS = {
+    "EQUITY": "Stocks",
+    "BOND": "Bonds",
+    "MUTUALFUND": "Mutual fund",
+    "ETF": "Exchange-traded fund",
+    "OPTION": "Option",
+    "STOCK_OPTION": "Option",
+    "FUTURE": "Futures",
+    "RSU": "Restricted stock units",
+    "EMPLOYEE_STOCK_OPTION": "Employee stock option",
+    "PRIVATE_STOCK": "Private company shares",
 }
 
 _PERFORMANCE_REASONS = {
@@ -170,6 +195,16 @@ def _number(value: Any, digits: int = 2) -> str:
 
 def _money(value: Any, currency: Any) -> str:
     return f"{str(currency or '').upper()} {_number(value)}".strip()
+
+
+def _profit_cell(value, text, language, style):
+    if not isinstance(value, (int, float)) or not math.isfinite(value):
+        return _paragraph(_tr("Not available", language), style)
+    if value == 0:
+        return _paragraph(text, style)
+    color = colors.HexColor("#17623a" if value > 0 else "#a52839")
+    return _paragraph(("+" if value > 0 else "") + text,
+                      style.clone("SignedHoldingProfit", textColor=color))
 
 
 def _styles(language: str) -> dict[str, ParagraphStyle]:
@@ -259,7 +294,7 @@ def _table(
     prepared: list[list[Paragraph]] = []
     for row_index, row in enumerate(rows):
         style = styles["table_header"] if header and row_index == 0 else styles["table"]
-        prepared.append([_paragraph(value, style) for value in row])
+        prepared.append([value if isinstance(value, Paragraph) else _paragraph(value, style) for value in row])
     table = Table(prepared, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT")
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -444,21 +479,28 @@ def build_portfolio_report_pdf(
                 _tr("Asset class", language),
                 _tr("Quantity", language),
                 _tr("Value", language),
-                _tr("Profit", language),
+                _tr("P/L on open positions", language),
+                _tr("Unrealized P/L %", language),
             ]]
             for holding in holdings:
                 currency = holding.get("currency") or account.get("currency") or ""
+                symbol = str(holding.get("symbol") or "").strip()
+                name = str(holding.get("name") or "").strip()
+                profit = holding.get("profit")
+                unrealized_percent = holding.get("unrealized_profit_percent")
+                asset_class = _HOLDING_ASSET_LABELS.get(holding.get("asset_class"), "Not available")
                 holding_rows.append(
                     [
-                        holding.get("symbol") or "-",
-                        holding.get("name") or "-",
-                        holding.get("asset_class") or "-",
+                        symbol or "-",
+                        name if name and name.casefold() != symbol.casefold() else _tr("Not available", language),
+                        _tr(asset_class, language),
                         _number(holding.get("quantity"), 3),
                         _money(holding.get("market_value"), currency),
-                        _money(holding.get("profit"), currency),
+                        _profit_cell(profit, _money(profit, currency), language, styles["table"]),
+                        _profit_cell(unrealized_percent, f"{_number(unrealized_percent)}%", language, styles["table"]),
                     ]
                 )
-            story.append(_table(holding_rows, [31 * mm, 79 * mm, 40 * mm, 31 * mm, 39 * mm, 38 * mm], styles))
+            story.append(_table(holding_rows, [23 * mm, 60 * mm, 34 * mm, 28 * mm, 32 * mm, 44 * mm, 37 * mm], styles))
         else:
             story.append(_paragraph(_tr("No holdings in this account.", language), styles["small"]))
 

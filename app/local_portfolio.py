@@ -4030,14 +4030,29 @@ class LocalPortfolioStore:
         return holdings
 
     def reports(self, filters: dict[str, Any] | None = None, *, valuation_items: list[dict] | None = None,
-                cached_closes=None) -> dict[str, Any]:
+                cached_closes=None, manual_quote_allowed=None) -> dict[str, Any]:
         filters = filters or {}
         holdings = self.holdings()
         valuation_ranges = _valuation_ranges(valuation_items)
+        valuations = {_valuation_key(valuation): item
+                      for item in (valuation_items or []) if (valuation := item.get("holding"))}
         for item in holdings:
-            ranges = valuation_ranges.get(_valuation_key(asdict(item.holding)))
-            if ranges is not None and not prefer_recorded_prices(item.price_ranges, ranges):
-                revalue_holding(item.holding, ranges)
+            holding = item.holding
+            key = _valuation_key(asdict(holding))
+            valuation = valuations.get(key, {})
+            name = str((valuation.get("holding") or {}).get("name") or "").strip()
+            if name and name.casefold() != holding.symbol.casefold() and (
+                    not holding.name or holding.name.casefold() == holding.symbol.casefold()):
+                holding.name = name
+            ranges = valuation_ranges.get(key)
+            allow_manual = False
+            if ranges is None and valuation.get("price_ranges") and manual_quote_allowed is not None:
+                allow_manual = manual_quote_allowed(holding)
+                if allow_manual:
+                    ranges = valuation["price_ranges"]
+            if valuation_quote(ranges) and not prefer_recorded_prices(item.price_ranges, ranges):
+                revalue_holding(holding, ranges, allow_manual=allow_manual)
+                item.price_ranges = ranges
         account_rows = self._filtered_accounts(filters)
         account_ids = {row["id"] for row in account_rows}
         filtered = [item for item in holdings if item.holding.account_id in account_ids]
@@ -4087,6 +4102,12 @@ class LocalPortfolioStore:
             account_detail = account_details.get(holding.account_id)
             if account_detail is not None:
                 holding_profit = holding.unrealized_profit + holding.realized_profit
+                basis = _finite_cash_number(holding.cost_basis)
+                unrealized_percent = (
+                    _ratio_percent(holding.unrealized_profit, basis)
+                    if basis and (holding.quantity > 0) == (basis > 0) and valuation_quote(item.price_ranges)
+                    else None
+                )
                 account_detail["securities_value"] += holding.market_value
                 account_detail["value"] += holding.market_value
                 account_detail["profit"] += holding_profit
@@ -4098,6 +4119,7 @@ class LocalPortfolioStore:
                         "quantity": holding.quantity,
                         "market_value": holding.market_value,
                         "profit": holding_profit,
+                        "unrealized_profit_percent": _finite_cash_number(unrealized_percent),
                         "currency": holding.currency or account_detail["currency"],
                     }
                 )

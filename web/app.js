@@ -10648,6 +10648,11 @@ function exportTradeHistoryCsv() {
 }
 
 function renderReportSummary(report) {
+  const profitCell = (value, label, display) => {
+    const tone = Number.isFinite(value) ? value > 0 ? "positive" : value < 0 ? "negative" : "" : "";
+    const text = Number.isFinite(value) ? (value > 0 ? "+" : "") + display(value) : t("Not available");
+    return `<td data-label="${esc(t(label))}"><bdi class="${tone}" dir="ltr">${esc(text)}</bdi></td>`;
+  };
   const accountDetails = report.account_details || [];
   const amounts = accountDetails.map((account) => reportAccountAmounts(account));
   const reportCash = reportSum(amounts.map((account) => account.cash));
@@ -10690,15 +10695,21 @@ function renderReportSummary(report) {
           </dl>
           <div class="table-wrap report-holdings-table">
             ${holdings.length ? `<table class="holdings-table compact-report-table">
-              <thead><tr><th>Symbol</th><th>Name</th><th>Asset class</th><th>Quantity</th><th>Value</th><th>${esc(t("P/L on open positions"))}</th></tr></thead>
-              <tbody>${holdings.map((holding) => `<tr>
-                <td data-label="${esc(t("Symbol"))}"><b>${esc(holding.symbol)}</b></td>
-                <td data-label="${esc(t("Name"))}">${esc(holding.name || holding.symbol)}</td>
+              <thead><tr><th class="report-holding-symbol">Symbol</th><th>Name</th><th>Asset class</th><th>Quantity</th><th>Value</th><th>${esc(t("P/L on open positions"))}</th><th>${esc(t("Unrealized P/L %"))}</th></tr></thead>
+              <tbody>${holdings.map((holding) => {
+                const symbol = String(holding.symbol || "").trim();
+                const name = String(holding.name || "").trim();
+                const hasName = name && name.toUpperCase() !== symbol.toUpperCase();
+                return `<tr>
+                <td class="report-holding-symbol" data-label="${esc(t("Symbol"))}"><bdi><b>${esc(symbol)}</b></bdi></td>
+                <td data-label="${esc(t("Name"))}"><bdi${hasName ? " data-i18n-skip" : ""}>${esc(hasName ? name : t("Not available"))}</bdi></td>
                 <td data-label="${esc(t("Asset class"))}">${esc(optionLabel(holding.asset_class || ""))}</td>
                 <td data-label="${esc(t("Quantity"))}">${fmt(holding.quantity, 3)}</td>
                 <td data-label="${esc(t("Value"))}">${money(holding.market_value, holding.currency || account.currency, 0)}</td>
-                <td data-label="${esc(t("P/L on open positions"))}">${money(holding.profit, holding.currency || account.currency, 0)}</td>
-              </tr>`).join("")}</tbody>
+                ${profitCell(holding.profit, "P/L on open positions", (value) => money(value, holding.currency || account.currency, 0))}
+                ${profitCell(holding.unrealized_profit_percent, "Unrealized P/L %", (value) => fmt(value, 2) + "%")}
+              </tr>`;
+              }).join("")}</tbody>
             </table>` : '<div class="empty">No holdings in this account</div>'}
           </div>
           ${funds.length ? `<div class="report-account-funds"><h4>Linked long-term funds</h4>${funds.map((fund) => `
@@ -16235,8 +16246,10 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
       $("reportAccountType").value = "dashboard_accounts";
       setDateField("reportFrom", date_from);
       setDateField("reportTo", date_to);
-      refreshReportAccountSelect();
+    } else {
+      $("reportAccountType").value = "Investment";
     }
+    refreshReportAccountSelect();
     Promise.all([loadLocalAccounts(), loadFamilyMembers()]).then(() => {
       if (current()) return loadReports();
     }).catch(() => {

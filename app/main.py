@@ -6238,6 +6238,10 @@ def delete_account_snapshot(account_id: str, snapshot_date: str):
     return {"deleted": True}
 
 
+def _report_manual_quote_allowed(holding):
+    return _normal_manual_api(holding) and _manual_api_currency_compatible(holding)
+
+
 @app.get("/api/local/reports")
 def local_reports(
     account_id: str = "",
@@ -6253,7 +6257,7 @@ def local_reports(
             "location": location,
             "person_id": person_id,
             "person_name": person_name,
-        }, valuation_items=items,
+        }, valuation_items=items, manual_quote_allowed=_report_manual_quote_allowed,
     ))
 
 
@@ -6307,7 +6311,8 @@ def local_report_view(
     snapshot_filters = {**history_filters, "from": (from_date - timedelta(days=1)).isoformat()}
     return _with_local_valuation(lambda items: {
         "report": local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
-                                      valuation_items=items, cached_closes=_cached_period_closes),
+                                      valuation_items=items, cached_closes=_cached_period_closes,
+                                      manual_quote_allowed=_report_manual_quote_allowed),
         "trend": local_store.account_trends(history_filters, valuation_items=items, calculation_start=HISTORY_START_DATE),
         "snapshots": {"items": local_store.list_account_snapshots(snapshot_filters, valuation_items=items)},
     })
@@ -6345,7 +6350,8 @@ def local_reports_pdf(
     }
     report, trend = _with_local_valuation(lambda items: (
         local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
-                            valuation_items=items, cached_closes=_cached_period_closes),
+                            valuation_items=items, cached_closes=_cached_period_closes,
+                            manual_quote_allowed=_report_manual_quote_allowed),
         local_store.account_trends({**filters, "from": from_date.isoformat(), "to": to_date.isoformat()},
                                    valuation_items=items, calculation_start=HISTORY_START_DATE),
     ))

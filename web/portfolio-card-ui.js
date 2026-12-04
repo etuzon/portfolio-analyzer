@@ -43,7 +43,7 @@ function portfolioCardDraft() {
 }
 
 function portfolioCardRangeFields() {
-  const { choice, rangeError, draftChanged } = portfolioCardState;
+  const { choice, rangeError } = portfolioCardState;
   if (!Object.hasOwn(portfolioCardDateChoices, choice)) return "";
   const draft = portfolioCardDraft();
   const attrs = (field) => `id="pc${field[0].toUpperCase() + field.slice(1)}" data-pc-field="${field}" aria-describedby="pcRangeStatus"${rangeError?.field === field ? ' aria-invalid="true"' : ""}`;
@@ -63,9 +63,7 @@ function portfolioCardRangeFields() {
   } else {
     fields = field("from", "From", true) + field("to", "To", true);
   }
-  const message = rangeError?.message || (draftChanged ? "Select Apply to update the figures." : "");
-  return `<form id="pcRangeForm" class="pc-range" novalidate>${fields}<button type="submit" id="pcApply" class="secondary compact-button">${esc(t("Apply"))}</button></form>
-    <p class="pc-note" id="pcRangeStatus" role="status">${esc(t(message))}</p>`;
+  return `${fields}<button type="submit" id="pcApply" class="secondary compact-button">${esc(t("Apply"))}</button>`;
 }
 
 function readPortfolioCardRange() {
@@ -207,9 +205,15 @@ function portfolioCardContent() {
   const optionGroup = (name, choices) => `<optgroup label="${esc(t(name))}">${Object.entries(choices).map(([value, label]) =>
     `<option value="${value}"${portfolioCardState.choice === value ? " selected" : ""}>${esc(t(label))}</option>`).join("")}</optgroup>`;
   const options = optionGroup("Quick ranges", portfolioCardPeriods) + optionGroup("Choose dates", portfolioCardDateChoices);
+  const fields = portfolioCardRangeFields();
+  const { rangeError, draftChanged } = portfolioCardState;
+  const rangeMessage = rangeError?.message || (draftChanged ? "Select Apply to update the figures." : "");
   const header = `<header class="pc-header"><h3 id="portfolioCardTitle">${esc(t("Account equity · excludes ESOP"))}</h3>
-    <select id="portfolioCardPeriod" aria-label="${esc(t("Performance period"))}">${options}</select>
-    ${data && active ? `<button class="pc-report" id="portfolioCardReport" type="button" data-from="${esc(data.date_from)}" data-to="${esc(data.date_to)}">${esc(t("Open period report"))}</button>` : ""}</header>${portfolioCardRangeFields()}`;
+    <form id="pcRangeForm" class="pc-range" novalidate>
+      <select id="portfolioCardPeriod" aria-label="${esc(t("Performance period"))}">${options}</select>
+      ${fields}</form>
+    ${data && active ? `<button class="pc-report" id="portfolioCardReport" type="button" data-from="${esc(data.date_from)}" data-to="${esc(data.date_to)}">${esc(t("Open period report"))}</button>` : ""}</header>
+    ${fields ? `<p class="pc-note" id="pcRangeStatus" role="status">${esc(t(rangeMessage))}</p>` : ""}`;
   const failure = active && error ? `<div role="status" class="pc-status">${esc(t(data ? "Could not refresh. Showing the last figures loaded for this period." : "Could not load account performance."))} <button type="button" class="secondary compact-button" id="portfolioCardRetry">${esc(t("Retry"))}</button></div>` : "";
   if (!active || !data) {
     return header + (failure || `<p class="pc-note" role="status">${esc(t("Loading account performance…"))}</p>`);
@@ -339,6 +343,7 @@ document.addEventListener("change", (event) => {
 document.addEventListener("submit", (event) => {
   if (event.target.id !== "pcRangeForm") return;
   event.preventDefault();
+  if (!Object.hasOwn(portfolioCardDateChoices, portfolioCardState.choice)) return;
   // Read current controls as well as input events, including autofill.
   for (const element of event.target.elements) {
     if (element.dataset.pcField) portfolioCardState.inputs[element.dataset.pcField] = element.value;
