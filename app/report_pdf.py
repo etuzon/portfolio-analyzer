@@ -34,6 +34,11 @@ _HE = {
     "Report scope": "היקף הדוח",
     "People": "אנשים",
     "Account category": "קטגוריית חשבון",
+    "Investment": "השקעות",
+    "Bank": "בנק",
+    "Long-Term Savings": "חיסכון לטווח ארוך",
+    "Israel": "ישראל",
+    "USA": "ארה״ב",
     "Location": "מיקום",
     "Period": "תקופה",
     "Accounts": "חשבונות",
@@ -46,6 +51,7 @@ _HE = {
     "Securities": "ניירות ערך",
     "Total value": "שווי כולל",
     "Profit": "רווח",
+    "P/L on open positions": "רווח והפסד בפוזיציות פתוחות",
     "No accounts match the selected report filters.": "אין חשבונות התואמים למסנני הדוח שנבחרו.",
     "Account details": "פרטי חשבון",
     "No holdings in this account.": "אין אחזקות בחשבון זה.",
@@ -64,10 +70,44 @@ _HE = {
     "To": "עד תאריך",
     "Starting value": "שווי התחלתי",
     "Ending value": "שווי סופי",
-    "Profit %": "רווח %",
+    "Recorded profit %": "רווח רשום %",
     "No saved history in this period.": "אין היסטוריה שמורה בתקופה זו.",
     "Amounts are shown in each account's native currency.": "הסכומים מוצגים במטבע המקורי של כל חשבון.",
+    "Period performance": "ביצועים בתקופה",
+    "Total for selected accounts": "סך החשבונות שנבחרו",
+    "Currency subtotal": "סכום ביניים לפי מטבע",
+    "Net contributions": "תנועות הון נטו",
+    "Period profit": "רווח בתקופה",
+    "Opening equity as of": "שווי פתיחה נכון ל־",
+    "Return %": "תשואה %",
+    "Unavailable": "לא זמין",
+    "Missing opening value": "חסר שווי פתיחה",
+    "Missing closing value": "חסר שווי סגירה",
+    "Unclassified cash adjustment": "עדכון מזומן ללא סיווג",
+    "Unclassified position movement": "תנועת ניירות ערך ללא סיווג",
+    "Missing historical exchange rates": "חסרים שערי חליפין היסטוריים",
+    "Non-positive invested capital": "ההון המושקע אינו חיובי",
+    "Invalid cash history": "היסטוריית מזומן לא תקינה",
+    "Loan balance changed without a matching cash movement": "יתרת ההלוואה השתנתה ללא תנועת מזומן תואמת",
+    "Mixed transaction currencies": "תנועות במטבעות שונים",
+    "No accounts": "אין חשבונות",
+    "Linked funds require opening and closing account statements": "חשבונות עם קופות מקושרות דורשים דוחות חשבון לפתיחה ולסגירה",
+    "Profit is closing equity minus opening equity and net contributions. Return uses the daily-weighted Modified Dietz estimate. Accounts with linked funds use recorded statements.": "הרווח הוא שווי הסגירה פחות שווי הפתיחה ותנועות ההון נטו. התשואה היא אומדן Modified Dietz המשקלל את תנועות ההון לפי מספר הימים. חשבונות עם קופות מקושרות מחושבים לפי דוחות החשבון שנשמרו.",
     "Page": "עמוד",
+}
+
+_PERFORMANCE_REASONS = {
+    "opening_history_missing": "Missing opening value",
+    "closing_history_missing": "Missing closing value",
+    "unclassified_cash_adjustment": "Unclassified cash adjustment",
+    "unclassified_position_change": "Unclassified position movement",
+    "missing_historical_fx": "Missing historical exchange rates",
+    "non_positive_capital": "Non-positive invested capital",
+    "invalid_cash_history": "Invalid cash history",
+    "loan_balance_change": "Loan balance changed without a matching cash movement",
+    "mixed_transaction_currencies": "Mixed transaction currencies",
+    "no_accounts": "No accounts",
+    "linked_fund_statements_required": "Linked funds require opening and closing account statements",
 }
 
 
@@ -156,6 +196,7 @@ def _styles(language: str) -> dict[str, ParagraphStyle]:
             alignment=alignment,
             spaceBefore=4 * mm,
             spaceAfter=2 * mm,
+            keepWithNext=True,
         ),
         "h3": ParagraphStyle(
             "PortfolioReportH3",
@@ -250,9 +291,38 @@ def _scope_rows(report: dict[str, Any], date_from: str, date_to: str, language: 
     return [
         [_tr("Report scope", language), account_label or _tr("Entire portfolio", language)],
         [_tr("People", language), scope.get("person_name") or _tr("All people", language)],
-        [_tr("Account category", language), scope.get("account_type") or _tr("All account categories", language)],
-        [_tr("Location", language), scope.get("location") or _tr("All locations", language)],
+        [_tr("Account category", language), _tr(scope.get("account_type") or "All account categories", language)],
+        [_tr("Location", language), _tr(scope.get("location") or "All locations", language)],
         [_tr("Period", language), f"{_date_text(date_from)} - {_date_text(date_to)}"],
+    ]
+
+
+def _performance_section(performance, language, styles):
+    total = performance["total"]
+    rows = [[_tr(label, language) for label in (
+        "Account", "Starting value", "Ending value", "Net contributions", "Period profit", "Return %",
+    )]]
+    subjects = [(_tr("Total for selected accounts", language), total)]
+    subtotals = performance["currency_totals"]
+    if total["profit"] is None and len(subtotals) > 1:
+        subjects.extend((_tr("Currency subtotal", language) + " " + row["currency"], row) for row in subtotals)
+    subjects.extend((row["label"], row) for row in performance["accounts"])
+    for label, row in subjects:
+        missing = _tr("Unavailable", language)
+        amounts = [_money(row[key], row["currency"]) if row[key] is not None else missing
+                   for key in ("opening_value", "closing_value", "net_flows", "profit")]
+        percent = row["return_percent"]
+        if row["reasons"]:
+            reason = ", ".join(_tr(_PERFORMANCE_REASONS.get(key, "Unavailable"), language) for key in row["reasons"])
+            label = f"{label}\n{reason}"
+        rows.append([label, *amounts, f"{_number(percent)}%" if percent is not None else missing])
+    return [
+        _paragraph(_tr("Period performance", language), styles["h2"]),
+        _paragraph(f"{_date_text(performance['date_from'])} - {_date_text(performance['date_to'])}"
+                   f"  |  {_tr('Opening equity as of', language)} {_date_text(performance['opening_date'])}", styles["small"]),
+        _table(rows, [68 * mm, 40 * mm, 40 * mm, 40 * mm, 40 * mm, 30 * mm], styles),
+        _paragraph(_tr("Profit is closing equity minus opening equity and net contributions. Return uses the daily-weighted Modified Dietz estimate. Accounts with linked funds use recorded statements.",
+                       language), styles["small"]),
     ]
 
 
@@ -302,9 +372,11 @@ def build_portfolio_report_pdf(
             _table(summary_rows, [42 * mm, 42 * mm, 42 * mm, 132 * mm], styles),
             Spacer(1, 2 * mm),
             _paragraph(_tr("Amounts are shown in each account's native currency.", language), styles["small"]),
-            _paragraph(_tr("Accounts included", language), styles["h2"]),
         ]
     )
+    if report.get("performance"):
+        story.extend(_performance_section(report["performance"], language, styles))
+    story.append(_paragraph(_tr("Accounts included", language), styles["h2"]))
 
     accounts = report.get("account_details") or []
     if not accounts:
@@ -317,20 +389,21 @@ def build_portfolio_report_pdf(
             _tr("Cash", language),
             _tr("Securities", language),
             _tr("Total value", language),
-            _tr("Profit", language),
+            _tr("P/L on open positions", language),
         ]]
         for account in accounts:
             owners = ", ".join(str(person.get("name") or "") for person in account.get("persons") or []) or "-"
             currency = account.get("currency") or ""
+            open_profit = (account.get("profit") or 0) + ((account.get("loan_summary") or {}).get("interest_cost") or 0)
             account_rows.append(
                 [
                     account.get("label") or account.get("id") or "-",
-                    account.get("type") or "-",
+                    _tr(account.get("type") or "-", language),
                     owners,
                     _money(account.get("cash"), currency),
                     _money(account.get("securities_value"), currency),
                     _money(account.get("value"), currency),
-                    _money(account.get("profit"), currency),
+                    _money(open_profit, currency),
                 ]
             )
         story.append(
@@ -349,8 +422,8 @@ def build_portfolio_report_pdf(
         meta = " | ".join(
             value
             for value in (
-                str(account.get("type") or ""),
-                str(account.get("location") or ""),
+                _tr(str(account.get("type") or ""), language),
+                _tr(str(account.get("location") or ""), language),
                 str(account.get("currency") or ""),
                 f"{_tr('Owners', language)}: {owners}",
             )
@@ -417,7 +490,7 @@ def build_portfolio_report_pdf(
                 _tr("To", language),
                 _tr("Starting value", language),
                 _tr("Ending value", language),
-                _tr("Profit %", language),
+                _tr("Recorded profit %", language),
             ], [
                 _date_text(start.get("date")),
                 _date_text(end.get("date")),

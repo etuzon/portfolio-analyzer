@@ -1973,8 +1973,10 @@ function nativeDatePicker() {
 }
 
 function pickerBoundsForDateField(input) {
-  const min = ["reportFrom", "historyDate", "securityChartStartDate"].includes(input.id) ? HISTORY_START_DATE : "";
-  const max = ["familyMemberBirthDate", "simBirthDate"].includes(input.id) ? todayString() : "";
+  const min = input.id === "securityChartStartDate" ? HISTORY_START_DATE : "";
+  const max = input.id === "accountCashDate" ? state.accountCash?.context?.effective_date || ""
+    : ["reportFrom", "reportTo"].includes(input.id) ? reportCalendarToday()
+    : ["familyMemberBirthDate", "simBirthDate"].includes(input.id) ? todayString() : "";
   return { min, max };
 }
 
@@ -3999,14 +4001,25 @@ function populateStaticOptions() {
   setDateField("securityDate", todayString());
   setDateField("priceDate", todayString());
   setDateField("historyDate", todayString());
-  setDateField("reportTo", todayString());
-  setDateField("reportFrom", HISTORY_START_DATE);
+  setDateField("reportTo", reportCalendarToday());
+  setDateField("reportFrom", reportDefaultStart());
   toggleManualInstrumentFields();
   toggleTransactionCompFields();
 }
 
 function todayString() {
   return new Date().toISOString().slice(0, 10);
+}
+
+function reportCalendarToday() {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+function reportDefaultStart(today = reportCalendarToday()) {
+  const dayMs = 86400000;
+  const recent = Date.parse(today) - 29 * dayMs;
+  const earliest = Date.parse(HISTORY_START_DATE) + dayMs;
+  return new Date(Math.min(Date.parse(today), Math.max(recent, earliest))).toISOString().slice(0, 10);
 }
 
 function clampedHistoryDate(value) {
@@ -9698,7 +9711,7 @@ function renderLocalTransactions() {
   const employeeOptions = employeeOptionsWorkflowActive();
   const all = employeeOptions
     ? state.localTransactions.filter(tx => tx.instrument_type === "EMPLOYEE_STOCK_OPTION")
-    : state.localTransactions.filter(tx => tx.source!=="account_loan" && !["CASH_IN", "CASH_OUT"].includes(tx.action));
+    : state.localTransactions.filter(tx => !["account_loan", "cash_adjustment", "cash_activity"].includes(tx.source) && !["CASH_IN", "CASH_OUT"].includes(tx.action));
   const view = transactionListView, criteria = view.criteria;
   const toolbar = $("transactionListFilters");
   if (toolbar) toolbar.hidden = employeeOptions;
@@ -10684,18 +10697,64 @@ function renderReportSummary(report) {
     .join("") || `<div class="empty">${esc(t("No report data"))}</div>`;
   $("reportsByType").innerHTML = breakdown(totalsBy("type"), optionLabel);
   $("reportsByLocation").innerHTML = breakdown(totalsBy("location"), countryDisplayLabel);
+  if (report.performance) renderPeriodPerformance(report.performance);
   renderReportScopeSummary(report);
 }
 
+function renderPeriodPerformance(performance) {
+  const root = $("reportPerformance");
+  const restore = preserveRenderedInteraction(root);
+  const { accounts, total, currency_totals: subtotals, opening_date: openingDate, date_from: fromDate, date_to: toDate } = performance;
+  if (!accounts?.length) {
+    root.innerHTML = `<p class="section-note">${esc(t("No accounts match these filters"))}</p>`;
+    return;
+  }
+  const reasonLabels = {
+    opening_history_missing: "Opening value is missing",
+    closing_history_missing: "Closing value is missing",
+    unclassified_cash_adjustment: "Classify balance adjustments in Cash history",
+    unclassified_position_change: "A position changed without a recorded cash movement",
+    missing_historical_fx: "Historical exchange rates are missing",
+    non_positive_capital: "Weighted invested capital is zero or negative",
+    invalid_cash_history: "Cash history contains invalid entries",
+    loan_balance_change: "A loan balance change needs reconciliation",
+    linked_fund_statements_required: "Linked fund accounts need account statements at both dates",
+    mixed_transaction_currencies: "The account history uses multiple currencies",
+  };
+  const amount = (value, currency) => Number.isFinite(value) && currency ? money(value, currency, 2) : t("Not available");
+  const cell = (value, text) => `<td><bdi class="${value > 0 ? "positive" : value < 0 ? "negative" : ""}">${esc(text)}</bdi></td>`;
+  const row = (item, name, highlight = false) => {
+    const key = highlight ? "total" : item.account_id ? `account-${item.account_id}` : `currency-${item.currency}`;
+    const reasons = [...new Set((item.reasons || []).map((reason) => t(reasonLabels[reason] || "Additional history is needed")))];
+    const details = [["Opening equity", item.opening_value], ["Net capital flows", item.net_flows], ["Closing equity", item.closing_value]];
+    return `<tr${highlight ? ' class="report-performance-total"' : ""}><th scope="row"><span>${esc(name)}</span>${item.currency ? ` <small class="report-performance-currency" dir="ltr">${esc(item.currency)}</small>` : ""}
+      ${reasons.length ? `<ul class="report-performance-reasons">${reasons.map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` : ""}
+      ${details.some(([, value]) => Number.isFinite(value)) ? `<details id="report-performance-${esc(key)}" class="report-performance-details"><summary data-performance-account-id="${esc(key)}">${esc(t("Calculation details"))}</summary><dl>${details.map(([label, value]) =>
+        `<div><dt>${esc(t(label))}</dt><dd><bdi>${esc(amount(value, item.currency))}</bdi></dd></div>`).join("")}</dl></details>` : ""}</th>
+        ${cell(item.profit, amount(item.profit, item.currency))}
+        ${cell(item.return_percent, Number.isFinite(item.return_percent) ? pct(item.return_percent) : t("Not available"))}</tr>`;
+  };
+  const currencyRows = !Number.isFinite(total.profit) && subtotals?.length > 1
+    ? subtotals.map((item) => row(item, t("Subtotal"))).join("") : "";
+  root.innerHTML = `<p class="section-note"><bdi dir="ltr">${esc(formatDate(fromDate))} – ${esc(formatDate(toDate))}</bdi> · ${esc(t("Opening values as of {date}").replace("{date}", formatDate(openingDate)))}</p>
+    <div class="table-wrap"><table class="report-performance-table" aria-labelledby="reportPerformanceTitle">
+      <thead><tr><th scope="col">${esc(t("Account"))}</th><th scope="col">${esc(t("Period profit"))}</th><th scope="col">${esc(t("Estimated return"))}</th></tr></thead>
+      <tbody>${row(total, t("Total for selected accounts"), true)}${currencyRows}${accounts.map((item) => row(item, item.label || item.account_id)).join("")}</tbody>
+    </table></div>
+    <p class="section-note">${esc(t("Profit is the change in equity after removing deposits, withdrawals and transfers. Estimated return uses Modified Dietz, which weights those flows by how long the money was invested."))}</p>`;
+  restore();
+}
+
 function currentReportFilters() {
+  const today = reportCalendarToday();
   return {
     account_id: valueOf("reportAccount"),
     account_type: valueOf("reportAccountType"),
     location: valueOf("reportLocation"),
     person_id: valueOf("reportPerson"),
     person_name: selectedReportPersonName(),
-    date_from: clampedHistoryDate(dateValue("reportFrom") || HISTORY_START_DATE),
-    date_to: dateValue("reportTo") || todayString(),
+    date_from: dateValue("reportFrom") || reportDefaultStart(today),
+    date_to: dateValue("reportTo") || today,
   };
 }
 
@@ -10729,7 +10788,7 @@ function markReportFiltersChanged() {
   if (!state.activeReportFilters) return;
   const changed = JSON.stringify(currentReportFilters()) !== JSON.stringify(state.activeReportFilters);
   $("reportsExportStatus").textContent = changed
-    ? "Filters changed. Generate the report to update the preview; PDF download still uses the displayed report."
+    ? t("Filters changed. Generate the report to update the preview; PDF download still uses the displayed report.")
     : "";
 }
 
@@ -10739,13 +10798,13 @@ async function exportReportsPdf() {
   const button = $("exportReportsPdf");
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
-  $("reportsExportStatus").textContent = "Preparing PDF report";
+  $("reportsExportStatus").textContent = t("Preparing PDF report");
   try {
     const params = reportQueryParams(state.activeReportFilters, { includeDates: true });
     params.set("language", state.language);
     const response = await fetch(`/api/local/reports.pdf?${params}`);
     await downloadResponse(response, `portfolio-report-${todayString()}.pdf`);
-    $("reportsExportStatus").textContent = "PDF report downloaded";
+    $("reportsExportStatus").textContent = t("PDF report downloaded");
   } finally {
     button.disabled = false;
     button.removeAttribute("aria-busy");
@@ -11510,6 +11569,12 @@ async function saveHistorySnapshot() {
     $("historyStatus").textContent = "Choose an account before saving history";
     return;
   }
+  const snapshotDate = dateValue("historyDate");
+  if (valueOf("historyDate") && !snapshotDate) {
+    $("historyStatus").textContent = t("Enter valid dates in dd/mm/yyyy format.");
+    $("historyDate").focus();
+    return;
+  }
   const value = valueOf("historyValue");
   if (!value.trim() || !Number.isFinite(Number(value))) {
     $("historyStatus").textContent = t("Enter a total value before saving history. Blank values do not replace existing records.");
@@ -11522,7 +11587,7 @@ async function saveHistorySnapshot() {
     method: "POST",
     body: JSON.stringify({
       account_id: accountId,
-      snapshot_date: clampedHistoryDate(dateValue("historyDate") || todayString()),
+      snapshot_date: snapshotDate || todayString(),
       value,
       cash: valueOf("historyCash") || 0,
       profit: valueOf("historyProfit") || 0,
@@ -11535,9 +11600,19 @@ async function saveHistorySnapshot() {
 }
 
 async function captureHistorySnapshot() {
+  const snapshotDate = dateValue("historyDate");
+  if (valueOf("historyDate") && !snapshotDate) {
+    $("historyStatus").textContent = t("Enter valid dates in dd/mm/yyyy format.");
+    $("historyDate").focus();
+    return;
+  }
+  if (snapshotDate && snapshotDate < HISTORY_START_DATE) {
+    $("historyStatus").textContent = t("Calculated history starts on {date}. Save an entered account value for an earlier date.").replace("{date}", formatDate(HISTORY_START_DATE));
+    return;
+  }
   const result = await api("/api/local/account-snapshots/capture", {
     method: "POST",
-    body: JSON.stringify({ snapshot_date: clampedHistoryDate(dateValue("historyDate") || todayString()) }),
+    body: JSON.stringify({ snapshot_date: snapshotDate || todayString() }),
   });
   $("historyStatus").textContent = `Captured ${result.snapshots} account history points for ${formatDate(result.date)}`;
   await Promise.all([loadReports(), loadPortfolio()]);
@@ -11557,7 +11632,7 @@ async function loadReports() {
   button.disabled = true;
   historyButton.disabled = true;
   button.setAttribute("aria-busy", "true");
-  $("reportsExportStatus").textContent = "Generating report";
+  $("reportsExportStatus").textContent = t("Generating report");
   try {
     const { report, trend, snapshots } = await api(`/api/local/report-view?${trendParams}`);
     if (version !== state.reportLoadVersion) return;
@@ -11567,12 +11642,14 @@ async function loadReports() {
     renderReportSummary(report);
     renderAccountTrend(trend);
     renderHistorySnapshots();
-    $("reportsExportStatus").textContent = report.accounts
+    $("reportsExportStatus").textContent = t(report.accounts
       ? `Report ready · ${report.accounts} accounts included`
-      : "No accounts match these filters";
+      : "No accounts match these filters");
   } catch (error) {
     if (version === state.reportLoadVersion) {
-      $("reportsExportStatus").textContent = t(state.activeReport
+      $("reportsExportStatus").textContent = t(error.message === "Invalid report date range"
+        ? "Choose a report date range ending on or before today."
+        : state.activeReport
         ? "Could not update the report. The previous report is still displayed. Try again."
         : "Could not load the report. Try again.");
     }
@@ -16779,7 +16856,7 @@ document.addEventListener("click", (event) => {
   const editSnapshot = event.target.closest("[data-edit-history-snapshot]");
   if (editSnapshot) {
     $("historyAccount").value = editSnapshot.dataset.historyAccount || "";
-    $("historyDate").value = editSnapshot.dataset.historyDate || todayString();
+    setDateField("historyDate", editSnapshot.dataset.historyDate || todayString());
     $("historyValue").value = editSnapshot.dataset.historyValue || "";
     $("historyCash").value = editSnapshot.dataset.historyCash || "";
     $("historyProfit").value = editSnapshot.dataset.historyProfit || "";
@@ -17151,7 +17228,7 @@ document.addEventListener("change", (event) => {
   }
 
   if (event.target.classList.contains("date-field")) {
-    const iso = event.target.id === "reportFrom" || event.target.id === "historyDate" || event.target.id === "securityChartStartDate"
+    const iso = event.target.id === "securityChartStartDate"
       ? clampedHistoryDate(event.target.value)
       : parseDateInput(event.target.value);
     if (iso) event.target.value = formatDate(iso);
@@ -17429,6 +17506,12 @@ $("priceEntryForm").addEventListener("submit", (event) => { event.preventDefault
 $("saveDetailPrice").addEventListener("click", () => saveSecurityDetailPrice().catch((error) => { $("securityDetailStatus").textContent = `Error: ${error.message}`; }));
 $("loadReports").addEventListener("click", () => loadReports().catch(() => {}));
 $("updateReportHistory").addEventListener("click", () => loadReports().catch(() => {}));
+$("reportLastCalendarYear").addEventListener("click", () => {
+  const year = Number(reportCalendarToday().slice(0, 4)) - 1;
+  setDateField("reportFrom", `${year}-01-01`);
+  setDateField("reportTo", `${year}-12-31`);
+  loadReports().catch(() => {});
+});
 $("accountTrendChart").addEventListener("click", (event) => {
   const metric = event.target.closest("[data-report-metric]")?.dataset.reportMetric;
   if (!["value", "profit", "profit_percent"].includes(metric)) return;
@@ -17452,7 +17535,7 @@ $("positionSortDirection").addEventListener("change", () => updatePositionFilter
 $("resetPositionFilters").addEventListener("click", resetPositionFilters);
 $("retryTradeHistory").addEventListener("click", loadTradeHistory);
 $("exportTradeHistoryCsv").addEventListener("click", exportTradeHistoryCsv);
-$("exportReportsPdf").addEventListener("click", () => exportReportsPdf().catch((error) => { $("reportsExportStatus").textContent = `Error: ${error.message}`; }));
+$("exportReportsPdf").addEventListener("click", () => exportReportsPdf().catch(() => { $("reportsExportStatus").textContent = t("Could not download the PDF report. Try again."); }));
 ["reportPerson", "reportAccountType", "reportAccount", "reportLocation", "reportFrom", "reportTo"].forEach((id) => {
   $(id).addEventListener("change", markReportFiltersChanged);
 });

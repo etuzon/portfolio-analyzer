@@ -99,7 +99,7 @@ async def application_lifespan(_app: FastAPI):
     auth_store.initialize()
     _diagnostics().install()
     _diagnostics().event("application", "application_started")
-    local_store.delete_history_before(HISTORY_START_DATE)
+    local_store.delete_history_before(HISTORY_START_DATE, preserve_statements=True)
     run_account_loan_payments()
     local_store.capture_daily_snapshots()
     if scheduler is None:
@@ -2504,7 +2504,10 @@ def external_holdings_synced():
     ]
     sync["price_history"] = local_store.import_price_history(accepted_price_history)["prices"] if hasattr(local_store, "import_price_history") else 0
     sync["skipped_price_history"] = len(price_history) - len(accepted_price_history)
-    sync["history_pruned"] = local_store.delete_history_before(HISTORY_START_DATE) if hasattr(local_store, "delete_history_before") else {"prices": 0, "account_snapshots": 0}
+    sync["history_pruned"] = (
+        local_store.delete_history_before(HISTORY_START_DATE, preserve_statements=True)
+        if hasattr(local_store, "delete_history_before") else {"prices": 0, "account_snapshots": 0}
+    )
     local_store.capture_daily_snapshots()
     return holdings, source_status, sync
 
@@ -2893,7 +2896,7 @@ def portfolio_payload(force_refresh: bool = False, defer_enrichment: bool = Fals
 def portfolio_cache_signature() -> str | None:
     if not hasattr(local_store, "change_token"):
         return None
-    # Rebuild aggregates with the current dated-local-quote cutoff. Raw
+    # Rebuild aggregates with dated, unadjusted close evidence. Raw
     # provider caches and saved portfolio history remain intact.
     market = config.market_data
     settings = market.get("security_lookup") or {}
@@ -2904,7 +2907,7 @@ def portfolio_cache_signature() -> str | None:
             routing[name] = {"enabled": section.get("enabled"), "key_present": bool(section.get("api_key")),
                              "quote_unit": section.get("quote_unit"), "quote_currency": section.get("quote_currency")}
     digest = hashlib.sha256(json.dumps(routing, sort_keys=True, default=str).encode()).hexdigest()[:16]
-    return f"v12:{local_store.change_token()}:{digest}"
+    return f"v13:{local_store.change_token()}:{digest}"
 
 
 def read_portfolio_cache() -> dict[str, Any] | None:
@@ -4171,6 +4174,16 @@ def update_account_cash_balance(account_id: str, payload: dict[str, Any]):
         result = local_store.update_account_cash(account_id, payload or {})
         if result["adjusted"]:
             clear_portfolio_cache()
+        return result
+    except CashBalanceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"reason": exc.reason, "recovery": exc.recovery}) from exc
+
+
+@app.put("/api/local/accounts/{account_id}/cash-updates/{transaction_id}/classification")
+def classify_account_cash_update(account_id: str, transaction_id: str, payload: dict[str, Any]):
+    try:
+        result = local_store.classify_cash_update(account_id, transaction_id, payload or {})
+        clear_portfolio_cache()
         return result
     except CashBalanceError as exc:
         raise HTTPException(status_code=exc.status_code, detail={"reason": exc.reason, "recovery": exc.recovery}) from exc
@@ -6205,7 +6218,7 @@ def list_account_snapshots(
     date_from: str = "",
     date_to: str = "",
 ):
-    from_date = _clamped_history_start(date_from)
+    from_date = _parse_query_date(date_from) or HISTORY_START_DATE
     to_date = _parse_query_date(date_to) or date.today()
     if to_date < from_date:
         to_date = from_date
@@ -6227,9 +6240,6 @@ def list_account_snapshots(
 @app.post("/api/local/account-snapshots")
 def save_account_snapshot(payload: dict[str, Any]):
     payload = payload or {}
-    snapshot_day = _parse_query_date(payload.get("snapshot_date") or payload.get("date") or "")
-    if snapshot_day and snapshot_day < HISTORY_START_DATE:
-        raise HTTPException(status_code=400, detail=f"Account history starts at {HISTORY_START_DATE.isoformat()}")
     try:
         return local_store.save_account_snapshot(payload)
     except ValueError as exc:
@@ -6281,8 +6291,7 @@ def local_report_view(
     date_to: str = "",
 ):
     """Build the displayed report, chart and history table from one revision."""
-    from_date = _clamped_history_start(date_from)
-    to_date = max(_parse_query_date(date_to) or date.today(), from_date)
+    from_date, to_date = _portfolio_report_dates(date_from, date_to)
     filters = {
         "account_id": account_id,
         "account_type": account_type,
@@ -6291,11 +6300,24 @@ def local_report_view(
         "person_name": person_name,
     }
     history_filters = {**filters, "from": from_date.isoformat(), "to": to_date.isoformat()}
+    snapshot_filters = {**history_filters, "from": (from_date - timedelta(days=1)).isoformat()}
     return _with_local_valuation(lambda items: {
-        "report": local_store.reports(filters, valuation_items=items),
-        "trend": local_store.account_trends(history_filters, valuation_items=items),
-        "snapshots": {"items": local_store.list_account_snapshots(history_filters, valuation_items=items)},
+        "report": local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
+                                      valuation_items=items),
+        "trend": local_store.account_trends(history_filters, valuation_items=items, calculation_start=HISTORY_START_DATE),
+        "snapshots": {"items": local_store.list_account_snapshots(snapshot_filters, valuation_items=items)},
     })
+
+
+def _portfolio_report_dates(date_from, date_to):
+    today = datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+    end = _parse_query_date(date_to) if date_to else today
+    start = _parse_query_date(date_from)
+    if not date_from and end and end.toordinal() > 29:
+        start = end - timedelta(days=29)
+    if start is None or end is None or start == date.min or start > end or end > today:
+        raise HTTPException(status_code=400, detail="Invalid report date range")
+    return start, end
 
 
 @app.get("/api/local/reports.pdf")
@@ -6309,10 +6331,7 @@ def local_reports_pdf(
     date_to: str = "",
     language: str = "en",
 ):
-    from_date = _clamped_history_start(date_from)
-    to_date = _parse_query_date(date_to) or date.today()
-    if to_date < from_date:
-        to_date = from_date
+    from_date, to_date = _portfolio_report_dates(date_from, date_to)
     filters = {
         "account_id": account_id,
         "account_type": account_type,
@@ -6321,14 +6340,10 @@ def local_reports_pdf(
         "person_name": person_name,
     }
     report, trend = _with_local_valuation(lambda items: (
-        local_store.reports(filters, valuation_items=items),
-        local_store.account_trends(
-            {
-                **filters,
-                "from": from_date.isoformat(),
-                "to": to_date.isoformat(),
-            }, valuation_items=items,
-        ),
+        local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
+                            valuation_items=items),
+        local_store.account_trends({**filters, "from": from_date.isoformat(), "to": to_date.isoformat()},
+                                   valuation_items=items, calculation_start=HISTORY_START_DATE),
     ))
     content = build_portfolio_report_pdf(
         report,

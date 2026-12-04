@@ -5820,6 +5820,7 @@ textarea.muted-control {
 .account-cash-history-meta, .account-cash-note-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 .account-cash-history-meta { justify-content:space-between; }
 .account-cash-history-note { white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; }
+.account-cash-history-kind { margin:8px 0 0; }
 .account-cash-note-actions > button, .account-cash-history-item > button, #accountCashHistoryReload { width:auto; flex:0 0 auto; }
 .trade-simulator-assessment { min-width:0; margin-block:12px; }
 .trade-simulator-assessment > summary { cursor:pointer; font-weight:650; }
@@ -5828,6 +5829,11 @@ textarea.muted-control {
 .trade-simulator-assessment th, .trade-simulator-assessment td { min-width:90px; vertical-align:top; }
 .account-cash-fields { display:grid; grid-template-columns:minmax(220px,300px) 88px 140px; align-items:end; gap:10px; }
 .account-cash-fields > .field { min-width:0; }
+.account-cash-kind { width:min(100%, 360px); min-width:0; }
+.account-cash-kind select { width:100%; min-width:0; }
+.account-cash-transfer { display:flex; align-items:end; gap:10px; flex-wrap:wrap; }
+.account-cash-transfer[hidden], .account-cash-received[hidden] { display:none; }
+.account-cash-received { width:min(100%, 220px); min-width:0; }
 .account-cash-form input { width:100%; min-width:0; box-sizing:border-box; }
 .account-cash-form input[readonly] { color:#aeb8c8; }
 #accountCashTarget { min-height:44px; font-size:18px; color:#f7f9ff; }
@@ -5838,6 +5844,8 @@ textarea.muted-control {
 .account-cash-form .account-cash-actions { width:auto; max-width:100%; justify-self:end; }
 .account-cash-form .account-cash-actions > button { flex:0 1 auto; min-height:40px; }
 @media (max-width:600px) {
+  .account-cash-form { gap:8px; }
+  .account-cash-form textarea { min-height:64px; }
   .account-cash-fields { grid-template-columns:88px 140px; }
   .account-cash-target { grid-column:1 / -1; }
 }
@@ -8109,11 +8117,27 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 
 .report-history-controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(160px, 220px)) max-content;
+  grid-template-columns: repeat(2, minmax(150px, 200px)) minmax(0, 1fr);
   align-items: end;
   gap: 12px;
   margin: 14px 0;
 }
+
+.report-period-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.report-period-actions button { width:auto; }
+.report-performance-table { min-width:0; }
+.report-performance-table th, .report-performance-table td { text-align:start; vertical-align:top; padding:10px; border-bottom:1px solid var(--ux-border, #384153); }
+.report-performance-table tbody th { background:transparent; color:#e4ecf8; font-size:13px; font-weight:600; text-transform:none; }
+.report-performance-table bdi { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.report-performance-table .report-performance-total { background:#172936; font-weight:700; }
+.report-performance-currency, .report-performance-reasons, .report-performance-details { color:var(--ux-muted); font-weight:400; }
+.report-performance-currency { display:inline-block; white-space:nowrap; }
+.report-performance-reasons { margin:4px 0; padding-inline-start:16px; font-size:12px; }
+.report-performance-details { margin-block-start:4px; font-size:12px; }
+.report-performance-details summary { cursor:pointer; color:#b9d7f8; }
+.report-performance-details dl { margin:8px 0 0; }
+.report-performance-details dl > div { display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+.report-performance-details dd { margin:0; }
 
 .report-history-controls input {
   width: 100%;
@@ -8193,10 +8217,15 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .account-reports-card .account-report-breakdowns,
-  .report-history-controls {
+  .account-reports-card .account-report-breakdowns {
     grid-template-columns: 1fr;
   }
+
+  .report-history-controls {
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+  }
+
+  .report-period-actions { grid-column:1 / -1; }
 
   .report-history-controls .field {
     min-width: 0;
@@ -8211,6 +8240,10 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
     padding: 10px;
   }
 
+}
+
+@media (max-width: 385px) {
+  .report-history-controls { grid-template-columns:1fr; }
 }
 
 @media (max-width: 900px) {

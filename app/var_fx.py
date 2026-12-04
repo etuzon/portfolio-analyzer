@@ -1,6 +1,7 @@
 """Revisioned, locally saved historical FX evidence for ILS VaR."""
 from __future__ import annotations
 
+from contextlib import nullcontext
 from datetime import date, datetime, timezone
 import json
 import logging
@@ -80,8 +81,8 @@ def normalize_fx(payload, *, today=None, preserve_observations=False):
             "rates": [row for day, row in sorted(rates.items())]}
 
 
-def load_fx_histories(store):
-    with store._connect() as conn:
+def load_fx_histories(store, *, connection=None):
+    with (nullcontext(connection) if connection is not None else store._connect()) as conn:
         rows = conn.execute("select key,value from app_preferences where substr(key,1,?)=?", (len(PREFIX), PREFIX)).fetchall()
     result = {}
     for row in rows:

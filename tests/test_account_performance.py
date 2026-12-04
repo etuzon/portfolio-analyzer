@@ -1,0 +1,192 @@
+from datetime import date
+from uuid import uuid4
+
+import pytest
+
+from app import main
+from app.local_portfolio import CashBalanceError, LocalPortfolioStore, to_dict
+from app.metrics import price_range_metrics
+from app.models import Ohlcv
+from app.var_fx import save_fx_history
+
+
+START = date(2025, 1, 1)
+MID = date(2025, 1, 5)
+END = date(2025, 1, 10)
+
+
+@pytest.fixture
+def store(tmp_path):
+    return LocalPortfolioStore(tmp_path / "portfolio.sqlite3")
+
+
+def account(store, name, cash, currency="USD", **fields):
+    return store.save_account({"account_id": name, "management_company": "Test broker",
+                               "location": "Israel" if currency == "ILS" else "USA",
+                               "currency": currency, "initial_cash": cash, "created_at": "2024-01-01",
+                               "persons": [{"name": "Test Owner", "birth_date": "01/01/1980"}], **fields})
+
+
+def cash_request(store, owner, **fields):
+    context = store.account_cash_balance(owner["id"])
+    return {"cash_revision": context["cash_revision"], "request_id": str(uuid4()), **fields}
+
+
+def activity(store, owner, action, amount, day=MID, **fields):
+    return store.update_account_cash(owner["id"], cash_request(
+        store, owner, action=action, amount=amount, date=day.isoformat(), **fields,
+    ))
+
+
+def price(store, day, amount, currency="USD"):
+    store.save_price({"symbol": "ABC", "stock_market": "NYSE", "asset_class": "EQUITY",
+                      "location": "USA", "currency": currency, "price_date": day, "price_input": amount})
+
+
+def performance(store, *, valuation_items=None, **filters):
+    return store.reports({**filters, "performance_from": START, "performance_to": END},
+                         valuation_items=valuation_items)["performance"]
+
+
+def test_profit_includes_trading_and_income_but_excludes_capital_movements(store):
+    a = account(store, "A", 1000)
+    b = account(store, "B", 400)
+    store.add_transaction({"account_db_id": a["id"], "action": "BUY", "symbol": "ABC",
+                           "stock_market": "NYSE", "quantity": 10, "price_input": 10,
+                           "trade_date": "2024-12-31"})
+    price(store, "2024-12-31", 10)
+    price(store, END, 14)
+    activity(store, a, "deposit", 200)
+    activity(store, a, "transfer", 100, to_account_id=b["id"],
+             to_cash_revision=store.account_cash_balance(b["id"])["cash_revision"])
+    for action, amount in (("dividend", 15), ("interest", 5), ("tax", 4), ("fee", 6)):
+        activity(store, a, action, amount)
+    activity(store, b, "external_out", 50)
+    report = performance(store)
+    by_id = {row["account_id"]: row for row in report["accounts"]}
+    assert (by_id[a["id"]]["profit"], by_id[a["id"]]["net_flows"]) == (50, 100)
+    assert by_id[a["id"]]["return_percent"] == pytest.approx(50 / 1050 * 100)
+    assert (by_id[b["id"]]["profit"], by_id[b["id"]]["net_flows"]) == (0, 50)
+    assert (report["total"]["profit"], report["total"]["net_flows"]) == (50, 150)
+    assert report["total"]["return_percent"] == pytest.approx(50 / 1475 * 100)
+    assert performance(store, account_id=a["id"])["total"]["net_flows"] == 100
+    assert [holding.holding.symbol for holding in store.holdings()] == ["ABC"]
+    assert [row["action"] for row in store.list_account_cash_updates(b["id"])] == ["external_out", "transfer_in"]
+
+
+def test_cross_currency_transfer_uses_both_dated_legs_and_retries(store):
+    a = account(store, "A", 1000)
+    b = account(store, "B", 0, "ILS")
+    payload = cash_request(store, a, action="transfer", amount=100, date=MID.isoformat(),
+                           to_account_id=b["id"], to_cash_revision=store.account_cash_balance(b["id"])["cash_revision"],
+                           received_amount=1000)
+    saved = store.update_account_cash(a["id"], payload)
+    assert store.update_account_cash(a["id"], payload)["replayed"] is True
+    with pytest.raises(CashBalanceError, match="request_id_conflict"):
+        store.update_account_cash(a["id"], {**payload, "received_amount": 900})
+    assert len(store.list_transactions()) == 2
+    assert store.account_cash_balance(a["id"])["cash"] == 900
+    assert store.account_cash_balance(b["id"])["cash"] == 1000
+    assert saved["to_transaction_id"] == store.list_account_cash_updates(b["id"])[0]["id"]
+    missing = performance(store)
+    assert missing["total"]["profit"] is None
+    assert "missing_historical_fx" in missing["total"]["reasons"]
+    assert {item["currency"]: item["profit"] for item in missing["currency_totals"]} == {"ILS": 0, "USD": 0}
+    save_fx_history(store, {"currency": "USD", "source": "Synthetic", "expected_revision": 0,
+                            "rates": [{"date": d, "rate": 3.5} for d in ("2024-12-31", "2025-01-05", "2025-01-10")]})
+    total = performance(store)["total"]
+    assert (total["net_flows"], total["profit"], total["return_percent"]) == (650, 0, 0)
+
+
+def test_transfer_stale_destination_or_failed_snapshot_leaves_both_ledgers_unchanged(store, monkeypatch):
+    a, b = account(store, "A", 100), account(store, "B", 100)
+    payload = cash_request(store, a, action="transfer", amount=20, date=MID.isoformat(),
+                           to_account_id=b["id"], to_cash_revision="stale")
+    with pytest.raises(CashBalanceError, match="transfer_cash_revision_conflict"):
+        store.update_account_cash(a["id"], payload)
+    assert store.list_transactions() == []
+    payload["to_cash_revision"] = store.account_cash_balance(b["id"])["cash_revision"]
+
+    def fail(*_):
+        raise RuntimeError("snapshot failed")
+
+    monkeypatch.setattr(store, "_refresh_transaction_snapshots", fail)
+    with pytest.raises(RuntimeError, match="snapshot failed"):
+        store.update_account_cash(a["id"], payload)
+    assert store.list_transactions() == []
+
+
+def test_legacy_reconciliation_can_be_classified_with_unchanged_cash(store):
+    a = account(store, "A", 100)
+    context = store.account_cash_balance(a["id"])
+    today = date.fromisoformat(context["effective_date"])
+    saved = store.update_account_cash(a["id"], cash_request(store, a, target_cash=80))
+    filters = {"performance_from": today, "performance_to": today}
+    def read():
+        return store.reports(filters)["performance"]["total"]
+    assert read()["reasons"] == ["unclassified_cash_adjustment"]
+    entry = store.list_account_cash_updates(a["id"])[0]
+    updated = store.classify_cash_update(a["id"], saved["transaction_id"],
+                                         {"action": "tax", "note_revision": entry["note_revision"]})
+    assert updated["classified_action"] == "tax"
+    context = store.account_cash_balance(a["id"])
+    assert context["cash"] == 80
+    assert context["cash_revision"] == saved["cash_revision"]
+    assert (read()["profit"], read()["return_percent"]) == (-20, -20)
+    with pytest.raises(CashBalanceError, match="cash_note_revision_conflict"):
+        store.classify_cash_update(a["id"], saved["transaction_id"],
+                                   {"action": "withdrawal", "note_revision": entry["note_revision"]})
+    store.classify_cash_update(a["id"], saved["transaction_id"],
+                               {"action": "withdrawal", "note_revision": updated["note_revision"]})
+    assert (read()["profit"], read()["net_flows"]) == (0, -20)
+
+
+def test_previous_calendar_year_uses_saved_statements_in_report_and_pdf(store, monkeypatch):
+    owner = account(store, "Statements", 0, type="Long-Term Savings")
+    store.save_fund({"account_id": owner["id"], "fund_name": "Monthly savings", "pension_id": "test-fund", "amount": 1000})
+    assert "linked_fund_statements_required" in performance(store)["total"]["reasons"]
+    for day, value in (("2024-12-31", 1000), ("2025-12-31", 1200)):
+        store.save_account_snapshot({"account_db_id": owner["id"], "snapshot_date": day,
+                                     "value": value, "source": "manual"})
+    activity(store, owner, "deposit", 100, START)
+    store.delete_history_before(main.HISTORY_START_DATE, preserve_statements=True)
+    monkeypatch.setattr(main, "local_store", store)
+    monkeypatch.setattr(main, "_with_local_valuation", lambda reader: reader([]))
+    filters = {"date_from": "01/01/2025", "date_to": "31/12/2025", "account_id": owner["id"]}
+    view = main.local_report_view(**filters)
+    assert [point["date"] for point in view["trend"]["accounts"][0]["points"]] == ["2025-12-31"]
+    assert [point["snapshot_date"] for point in view["snapshots"]["items"]] == ["2025-12-31", "2024-12-31"]
+    result = view["report"]["performance"]
+    assert (result["opening_date"], result["date_to"], result["total"]["profit"]) == ("2024-12-31", "2025-12-31", 100)
+    monkeypatch.setattr(main, "build_portfolio_report_pdf", lambda report, trend, **options:
+                        b"%PDF-1.7" if report["performance"] == result else b"Incorrect")
+    assert main.local_reports_pdf(**filters).body.startswith(b"%PDF-1.7")
+
+
+def test_missing_or_wrong_currency_mark_does_not_fall_back_to_purchase_cost(store):
+    owner = account(store, "Marks", 1000)
+    store.add_transaction({"account_db_id": owner["id"], "action": "BUY", "symbol": "ABC",
+                           "stock_market": "NYSE", "quantity": 10, "price_input": 10,
+                           "trade_date": "2024-12-31"})
+    price(store, "2024-12-31", 10)
+    price(store, END, 50, currency="EUR")
+    total = performance(store, valuation_items=[to_dict(item) for item in store.holdings()])["total"]
+    assert total["opening_value"] == 1000
+    assert total["closing_value"] is None
+    assert total["profit"] is None
+    assert total["reasons"] == ["closing_history_missing"]
+
+
+def test_period_quote_uses_unadjusted_close_with_recorded_dividend(store):
+    owner = account(store, "Marks", 1000)
+    store.add_transaction({"account_db_id": owner["id"], "action": "BUY", "symbol": "ABC",
+                           "stock_market": "NYSE", "quantity": 10, "price_input": 10,
+                           "trade_date": "2024-12-31"})
+    price(store, "2024-12-31", 10)
+    activity(store, owner, "dividend", 10)
+    items = [to_dict(item) for item in store.holdings()]
+    items[0]["price_ranges"] = price_range_metrics([
+        Ohlcv(date=END, open=9, high=9, low=9, close=9, adjusted_close=8, volume=100),
+    ])
+    total = performance(store, valuation_items=items)["total"]
+    assert (total["opening_value"], total["closing_value"], total["profit"]) == (1000, 1000, 0)

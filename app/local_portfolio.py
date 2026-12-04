@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from .account_performance import MAX_MARK_AGE_DAYS, summarize_period
 from .config import data_dir
 from .sqlite_connection import ClosingConnection
 from .metrics import moving_averages, price_range_metrics, support_resistance, technical_signals, volume_metrics
@@ -77,6 +78,24 @@ COMPANY_OUTLOOK_MIN_EVALUATED_PREDICTIONS = 30
 TRANSACTION_ACTIONS = ["ADD", "REMOVE", "BUY", "SELL", "SHORT", "DIVIDEND", "INTEREST", "FEE"]
 CASH_LEDGER_ACTIONS = {"BUY", "SELL", "SHORT", "DIVIDEND", "INTEREST", "FEE", "CASH_IN", "CASH_OUT"}
 CASH_ADJUSTMENT_SOURCE = "cash_adjustment"
+CASH_ACTIVITY_SOURCE = "cash_activity"
+CASH_UPDATE_SOURCES = (CASH_ADJUSTMENT_SOURCE, CASH_ACTIVITY_SOURCE)
+CASH_ACTIVITY_ACTIONS = {
+    "deposit": "CASH_IN",
+    "withdrawal": "CASH_OUT",
+    "external_in": "CASH_IN",
+    "external_out": "CASH_OUT",
+    "transfer": "CASH_OUT",
+    "transfer_in": "CASH_IN",
+    "dividend": "DIVIDEND",
+    "interest": "INTEREST",
+    "other_income": "INTEREST",
+    "tax_refund": "INTEREST",
+    "fee": "FEE",
+    "tax": "FEE",
+    "investment_expense": "FEE",
+}
+CAPITAL_CASH_ACTIONS = {"CASH_IN", "CASH_OUT"}
 LOAN_TRANSACTION_SOURCE = "account_loan"
 
 
@@ -905,7 +924,7 @@ class LocalPortfolioStore:
         # Cash-history note edits do not change the reconciliation or valuation.
         # Keep request/target metadata and every financial transaction field.
         for transaction in data.get("transactions", []):
-            if transaction.get("source") == CASH_ADJUSTMENT_SOURCE:
+            if transaction.get("source") in CASH_UPDATE_SOURCES:
                 metadata = _json_object(transaction.get("comments"))
                 metadata.pop("note", None)
                 metadata.pop("note_updated_at", None)
@@ -1523,8 +1542,8 @@ class LocalPortfolioStore:
             conn.execute("begin immediate")
             existing = conn.execute("select currency from accounts where id = ?", (account_id,)).fetchone()
             if existing and existing["currency"] != record["currency"] and conn.execute(
-                "select 1 from transactions where account_db_id = ? and source = ? limit 1",
-                (account_id, CASH_ADJUSTMENT_SOURCE),
+                "select 1 from transactions where account_db_id = ? and source in (?, ?) limit 1",
+                (account_id, *CASH_UPDATE_SOURCES),
             ).fetchone():
                 raise ValueError("Accounts with cash updates cannot change currency. Create a separate account in the new currency.")
             if existing and conn.execute("select 1 from account_loans where account_id=? limit 1", (account_id,)).fetchone():
@@ -1568,10 +1587,16 @@ class LocalPortfolioStore:
         transactions = [_dict(row) for row in conn.execute(
             "select * from transactions where account_db_id = ? order by id", (account_db_id,),
         ).fetchall() if str(row["action"]).upper() in CASH_LEDGER_ACTIONS]
-        # Hash raw dependencies so any cash change invalidates an open form.
+        # A classification preserves the signed cash movement and the open form.
+        # Everything that can change the reconstructed balance remains in this hash.
+        revisions = []
+        for tx in transactions:
+            action = tx["action"]
+            if tx["source"] == CASH_ADJUSTMENT_SOURCE:
+                action = {"DIVIDEND": "CASH_IN", "INTEREST": "CASH_IN", "FEE": "CASH_OUT"}.get(action, action)
+            revisions.append([tx["id"], action, tx["quantity"], tx["price"], tx["currency"], tx["trade_date"]])
         revision_inputs = [account_db_id, currency, account["initial_cash"], today,
-                           [[tx.get(k) for k in ("id", "action", "quantity", "price", "currency", "trade_date")]
-                            for tx in transactions]]
+                           revisions]
         revision = hashlib.sha256(json.dumps(revision_inputs, default=str, separators=(",", ":")).encode()).hexdigest()
         reason = ""
         cash = _finite_cash_number(account["initial_cash"])
@@ -1598,14 +1623,14 @@ class LocalPortfolioStore:
                 "available": not bool(reason), "reason": reason, "effective_date": today, "cash_revision": revision}
 
     def update_account_cash(self, account_db_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        action = payload.get("action", "balance_update")
+        if action != "balance_update":
+            return self._record_cash_activity(account_db_id, payload)
         note = self._cash_update_note(payload.get("note", ""))
         target = _finite_cash_number(payload.get("target_cash"))
         if target is None:
             raise CashBalanceError("invalid_target_cash", "enter_finite_current_balance")
-        try:
-            request_id = str(UUID(str(payload.get("request_id") or "")))
-        except (ValueError, TypeError, AttributeError):
-            raise CashBalanceError("invalid_request_id", "reload_cash_balance") from None
+        request_id = self._cash_request_id(payload.get("request_id"))
         transaction_id = "cash-adjustment-" + request_id
         with self._connect() as conn:
             # Serialize recomputation, CAS, insertion and snapshots across processes.
@@ -1630,19 +1655,114 @@ class LocalPortfolioStore:
             if delta == 0:
                 return {**context, "adjusted": False, "delta": 0.0, "transaction_id": None,
                         "request_id": request_id, "replayed": False}
-            account = conn.execute("select location from accounts where id = ?", (account_db_id,)).fetchone()
-            record = {"id": transaction_id, "account_db_id": account_db_id,
-                      "action": "CASH_IN" if delta > 0 else "CASH_OUT", "symbol": "", "stock_market": "",
-                      "asset_class": "CASH", "quantity": abs(delta), "price_input": 1.0, "price": 1.0,
-                      "vest_date": "", "purchase_price": 0.0, "strike_price": 0.0, "security_id": "",
-                      "transition_id": "", "vesting_schedule": "{}", "currency": context["currency"],
-                      "location": account["location"], "trade_date": context["effective_date"],
-                      "source": CASH_ADJUSTMENT_SOURCE,
-                      "comments": json.dumps({"target_cash": target, "note": note, "request_note": note}), "created_at": _now()}
+            record = self._cash_update_record(
+                conn, context, transaction_id, "CASH_IN" if delta > 0 else "CASH_OUT", abs(delta),
+                context["effective_date"], CASH_ADJUSTMENT_SOURCE,
+                {"target_cash": target, "note": note, "request_note": note},
+            )
             self._insert_transaction(conn, record)
             self._refresh_transaction_snapshots(conn, [record])
             return {**self._account_cash_balance(conn, account_db_id), "adjusted": True, "delta": delta,
                     "transaction_id": transaction_id, "request_id": request_id, "replayed": False}
+
+    @staticmethod
+    def _cash_request_id(value: Any) -> str:
+        try:
+            return str(UUID(str(value or "")))
+        except (ValueError, TypeError, AttributeError):
+            raise CashBalanceError("invalid_request_id", "reload_cash_balance") from None
+
+    @staticmethod
+    def _cash_update_record(conn, context, identifier, action, amount, day, source, metadata):
+        account_id = context["account_id"]
+        location = conn.execute("select location from accounts where id = ?", (account_id,)).fetchone()["location"]
+        return {"id": identifier, "account_db_id": account_id, "action": action,
+                "symbol": "", "stock_market": "", "asset_class": "CASH",
+                "quantity": amount, "price_input": 1.0, "price": 1.0, "vest_date": "",
+                "purchase_price": 0.0, "strike_price": 0.0, "security_id": "",
+                "transition_id": "", "vesting_schedule": "{}", "currency": context["currency"],
+                "location": location, "trade_date": day, "source": source,
+                "comments": json.dumps(metadata), "created_at": _now()}
+
+    def _record_cash_activity(self, account_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        action = payload.get("action")
+        if not isinstance(action, str) or action not in CASH_ACTIVITY_ACTIONS or action == "transfer_in":
+            raise CashBalanceError("invalid_cash_action", "choose_cash_action")
+        amount = _finite_cash_number(payload.get("amount"))
+        if amount is None or amount <= 0:
+            raise CashBalanceError("invalid_cash_amount", "enter_positive_cash_amount")
+        raw_day = payload.get("date")
+        day = _parse_date(raw_day)
+        if day is None or raw_day != day.isoformat():
+            raise CashBalanceError("invalid_cash_date", "enter_past_or_current_date")
+        note = self._cash_update_note(payload.get("note", ""))
+        request_id = self._cash_request_id(payload.get("request_id"))
+        transaction_id = "cash-adjustment-" + request_id
+        target_id = payload.get("to_account_id") if action == "transfer" else None
+        if action == "transfer" and (not isinstance(target_id, str) or not target_id or target_id == account_id):
+            raise CashBalanceError("invalid_transfer_account", "choose_other_account")
+        with self._connect() as conn:
+            conn.execute("begin immediate")
+            context = self._account_cash_balance(conn, account_id)
+            if day.isoformat() > context["effective_date"]:
+                raise CashBalanceError("invalid_cash_date", "enter_past_or_current_date")
+            target = None
+            received = None
+            transfer_result = {}
+            if target_id:
+                try:
+                    target = self._account_cash_balance(conn, target_id)
+                except CashBalanceError as exc:
+                    raise CashBalanceError("invalid_transfer_account", "choose_other_account") from exc
+                entered = payload.get("received_amount")
+                received = _finite_cash_number(entered)
+                if target["currency"] == context["currency"] and entered in (None, ""):
+                    received = amount
+                if (received is None or received <= 0
+                        or (context["currency"] == target["currency"] and received != amount)):
+                    raise CashBalanceError("invalid_transfer_amount", "enter_received_cash_amount")
+                transfer_result = {"to_account_id": target_id, "to_transaction_id": transaction_id + "-in"}
+            intent = {"cash_action": action, "request_note": note, "counterparty_account_id": target_id,
+                      "received_amount": received}
+            existing = conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone()
+            if existing:
+                saved = _json_object(existing["comments"])
+                if (existing["source"] != CASH_ACTIVITY_SOURCE or existing["account_db_id"] != account_id
+                        or existing["trade_date"] != day.isoformat() or existing["quantity"] != amount
+                        or existing["currency"] != context["currency"]
+                        or any(saved.get(key) != value for key, value in intent.items())):
+                    raise CashBalanceError("request_id_conflict", "reload_cash_balance", 409)
+                return {**context, **transfer_result, "adjusted": True, "delta": _cash_delta(_dict(existing)),
+                        "transaction_id": transaction_id, "request_id": request_id, "replayed": True}
+            if payload.get("cash_revision") != context["cash_revision"]:
+                raise CashBalanceError("cash_revision_conflict", "reload_cash_balance", 409)
+            if not context["available"]:
+                raise CashBalanceError(context["reason"], "review_account_cash_ledger")
+            action_code = CASH_ACTIVITY_ACTIONS[action]
+            record = self._cash_update_record(conn, context, transaction_id, action_code, amount, day.isoformat(),
+                                              CASH_ACTIVITY_SOURCE, {**intent, "note": note})
+            delta = _cash_delta(record)
+            if not math.isfinite(context["cash"] + delta):
+                raise CashBalanceError("invalid_cash_amount", "enter_positive_cash_amount")
+            records = [record]
+            if target:
+                if payload.get("to_cash_revision") != target["cash_revision"]:
+                    raise CashBalanceError("transfer_cash_revision_conflict", "reload_cash_balance", 409)
+                if not target["available"]:
+                    raise CashBalanceError("transfer_cash_unavailable", "review_account_cash_ledger")
+                if not math.isfinite(target["cash"] + received):
+                    raise CashBalanceError("invalid_transfer_amount", "enter_received_cash_amount")
+                records.append(self._cash_update_record(
+                    conn, target, transfer_result["to_transaction_id"], "CASH_IN", received, day.isoformat(),
+                    CASH_ACTIVITY_SOURCE, {"cash_action": "transfer_in", "note": note, "request_note": note,
+                                           "counterparty_account_id": account_id, "transfer_id": transaction_id},
+                ))
+            for entry in records:
+                self._insert_transaction(conn, entry)
+            self._refresh_transaction_snapshots(conn, records)
+            return {**self._account_cash_balance(conn, account_id), **transfer_result,
+                    "adjusted": True, "delta": delta, "transaction_id": transaction_id,
+                    "request_id": request_id, "replayed": False}
 
     @staticmethod
     def _cash_update_note(value: Any) -> str:
@@ -1657,6 +1777,9 @@ class LocalPortfolioStore:
         return {"id": record["id"], "account_id": record["account_db_id"], "date": record["trade_date"],
                 "created_at": record["created_at"], "currency": record["currency"], "delta": _cash_delta(record),
                 "target_cash": metadata.get("target_cash"), "note": metadata.get("note", ""),
+                "action": metadata.get("cash_action") or "balance_update",
+                "classified_action": metadata.get("classified_action"),
+                "counterparty_account_id": metadata.get("counterparty_account_id"),
                 "note_updated_at": metadata.get("note_updated_at"),
                 "note_revision": hashlib.sha256(str(record.get("comments") or "").encode()).hexdigest()}
 
@@ -1665,26 +1788,51 @@ class LocalPortfolioStore:
             if not conn.execute("select 1 from accounts where id = ?", (account_db_id,)).fetchone():
                 raise CashBalanceError("account_not_found", "reload_accounts", 404)
             return [self._cash_update_history_item(row) for row in conn.execute(
-                "select * from transactions where account_db_id = ? and source = ? order by created_at desc, id desc",
-                (account_db_id, CASH_ADJUSTMENT_SOURCE),
+                "select * from transactions where account_db_id = ? and source in (?, ?) order by created_at desc, id desc",
+                (account_db_id, *CASH_UPDATE_SOURCES),
             ).fetchall()]
 
     def update_account_cash_note(self, account_db_id: str, transaction_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         note = self._cash_update_note(payload.get("note"))
         with self._connect() as conn:
             conn.execute("begin immediate")
-            row = conn.execute("select * from transactions where id = ? and account_db_id = ? and source = ?",
-                               (transaction_id, account_db_id, CASH_ADJUSTMENT_SOURCE)).fetchone()
-            if not row:
-                raise CashBalanceError("cash_update_not_found", "reload_cash_update_history", 404)
-            item = self._cash_update_history_item(row)
-            if payload.get("note_revision") != item["note_revision"]:
-                raise CashBalanceError("cash_note_revision_conflict", "reload_cash_update_history", 409)
+            row = self._cash_history_row(conn, account_db_id, transaction_id, payload.get("note_revision"))
             metadata = _json_object(row["comments"])
             metadata["note"] = note
             metadata["note_updated_at"] = _now()
             conn.execute("update transactions set comments = ? where id = ?", (json.dumps(metadata), transaction_id))
             return self._cash_update_history_item(conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone())
+
+    def classify_cash_update(self, account_id: str, transaction_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        action = payload.get("action")
+        if "action" not in payload or (action is not None and
+                (not isinstance(action, str) or action not in CASH_ACTIVITY_ACTIONS or action in {"transfer", "transfer_in"})):
+            raise CashBalanceError("invalid_cash_classification", "choose_matching_cash_action")
+        with self._connect() as conn:
+            conn.execute("begin immediate")
+            row = self._cash_history_row(conn, account_id, transaction_id, payload.get("note_revision"))
+            record = _dict(row)
+            delta = _cash_delta(record)
+            ledger_action = CASH_ACTIVITY_ACTIONS[action] if action else ("CASH_IN" if delta > 0 else "CASH_OUT")
+            if row["source"] != CASH_ADJUSTMENT_SOURCE or (_cash_delta({**record, "action": ledger_action}) != delta):
+                raise CashBalanceError("invalid_cash_classification", "choose_matching_cash_action")
+            metadata = _json_object(row["comments"])
+            if action is None:
+                metadata.pop("classified_action", None)
+            else:
+                metadata["classified_action"] = action
+            conn.execute("update transactions set action = ?, comments = ? where id = ?",
+                         (ledger_action, json.dumps(metadata), transaction_id))
+            return self._cash_update_history_item(conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone())
+
+    def _cash_history_row(self, conn, account_id, transaction_id, expected_revision):
+        row = conn.execute("select * from transactions where id = ? and account_db_id = ? and source in (?, ?)",
+                           (transaction_id, account_id, *CASH_UPDATE_SOURCES)).fetchone()
+        if not row:
+            raise CashBalanceError("cash_update_not_found", "reload_cash_update_history", 404)
+        if expected_revision != self._cash_update_history_item(row)["note_revision"]:
+            raise CashBalanceError("cash_note_revision_conflict", "reload_cash_update_history", 409)
+        return row
 
     def delete_account(self, account_db_id: str) -> bool:
         with self._connect() as conn:
@@ -2568,7 +2716,7 @@ class LocalPortfolioStore:
         metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         account = account or self._account(payload.get("account_db_id"))
-        if str(payload.get("action") or "").upper() in {"CASH_IN", "CASH_OUT"} or payload.get("source") in {CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE}:
+        if str(payload.get("action") or "").upper() in CAPITAL_CASH_ACTIONS or payload.get("source") in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE):
             raise ValueError("Use Update cash on the account to change its current cash balance")
         action = _choice(payload.get("action"), TRANSACTION_ACTIONS, "BUY")
         symbol = _clean_security_symbol(payload.get("symbol"))
@@ -2782,7 +2930,7 @@ class LocalPortfolioStore:
             raise ValueError("Security transaction not found")
         if existing["source"] == LOAN_TRANSACTION_SOURCE:
             raise ValueError("Loan-generated transactions are read-only. Use Loans to correct the recorded balance.")
-        if existing["source"] in {CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE} or existing["action"] in {"CASH_IN", "CASH_OUT"}:
+        if existing["source"] in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE) or existing["action"] in CAPITAL_CASH_ACTIONS:
             raise ValueError("Cash updates are read-only. Use Update cash on the account to correct the current balance.")
         if str(existing["transition_id"] or "").strip():
             raise ValueError("Lifecycle-generated transactions are read-only")
@@ -2811,7 +2959,7 @@ class LocalPortfolioStore:
             row = conn.execute("select * from transactions where id = ?", (transaction_id,)).fetchone()
             if row and row["source"] == LOAN_TRANSACTION_SOURCE:
                 raise ValueError("Loan-generated transactions are read-only. Use Loans to correct the recorded balance.")
-            if row and (row["source"] in {CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE} or row["action"] in {"CASH_IN", "CASH_OUT"}):
+            if row and (row["source"] in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE) or row["action"] in CAPITAL_CASH_ACTIONS):
                 raise ValueError("Cash updates are read-only. Use Update cash on the account to correct the current balance.")
             if row and str(row["transition_id"] or "").strip():
                 raise ValueError("Lifecycle-generated transactions are read-only")
@@ -3374,15 +3522,16 @@ class LocalPortfolioStore:
             )
         return {"prices": len(records)}
 
-    def delete_history_before(self, cutoff: date | str) -> dict[str, int]:
+    def delete_history_before(self, cutoff: date | str, *, preserve_statements: bool = False) -> dict[str, int]:
         day = _parse_date(cutoff)
         if not day:
             raise ValueError("Valid cutoff date is required")
         with self._connect() as conn:
             price_count = conn.execute("select count(*) from price_history where price_date < ?", (day.isoformat(),)).fetchone()[0]
-            snapshot_count = conn.execute("select count(*) from account_snapshots where snapshot_date < ?", (day.isoformat(),)).fetchone()[0]
+            statement_guard = " and lower(source) = 'daily'" if preserve_statements else ""
+            snapshot_count = conn.execute("select count(*) from account_snapshots where snapshot_date < ?" + statement_guard, (day.isoformat(),)).fetchone()[0]
             conn.execute("delete from price_history where price_date < ?", (day.isoformat(),))
-            conn.execute("delete from account_snapshots where snapshot_date < ?", (day.isoformat(),))
+            conn.execute("delete from account_snapshots where snapshot_date < ?" + statement_guard, (day.isoformat(),))
         return {"prices": int(price_count), "account_snapshots": int(snapshot_count)}
 
     def delete_price(self, price_id: str) -> bool:
@@ -3805,7 +3954,7 @@ class LocalPortfolioStore:
             transactions = [tx for tx in transactions if not _is_external_import_source(tx["source"])]
         positions: dict[tuple[str, str, str], dict[str, Any]] = {}
         for tx in sorted(transactions, key=lambda item: item["trade_date"]):
-            if tx["action"] in {"CASH_IN", "CASH_OUT"} or tx.get("source") == LOAN_TRANSACTION_SOURCE:
+            if tx["action"] in CAPITAL_CASH_ACTIONS or tx.get("source") in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE):
                 continue
             key = (tx["account_db_id"], tx["symbol"], tx["stock_market"])
             position = positions.setdefault(
@@ -3848,14 +3997,16 @@ class LocalPortfolioStore:
             accounts = {row["id"]: {**row, "label": _account_label(row)} for row in self._filtered_accounts(filters)}
             return build_trade_history(self.list_transactions(), accounts, self.list_prices(), as_of_date, filters)
 
-    def account_trends(self, filters: dict[str, Any], *, valuation_items: list[dict] | None = None) -> dict[str, Any]:
+    def account_trends(self, filters: dict[str, Any], *, valuation_items: list[dict] | None = None,
+                       calculation_start: date | None = None) -> dict[str, Any]:
         from_date = _parse_date(filters.get("from")) or (date.today() - timedelta(days=365))
         to_date = _parse_date(filters.get("to")) or date.today()
         accounts = self._filtered_accounts(filters)
         points_by_account = []
         valuation_ranges = _valuation_ranges(valuation_items)
         for account in accounts:
-            points = self._trend_for_account(account, from_date, to_date, valuation_ranges=valuation_ranges)
+            points = self._trend_for_account(account, from_date, to_date, valuation_ranges=valuation_ranges,
+                                             calculation_start=calculation_start)
             if points:
                 points_by_account.append({"account": account, "points": points})
         all_dates = sorted({point["date"] for item in points_by_account for point in item["points"]})
@@ -3978,7 +4129,7 @@ class LocalPortfolioStore:
                 (item["name"] for item in self.list_family_members() if item.get("id") == person_id),
                 "",
             )
-        return {
+        report = {
             "local_db": self.status(),
             "accounts": len(account_rows),
             "holdings": len(filtered),
@@ -4009,6 +4160,115 @@ class LocalPortfolioStore:
                 "items": funds,
             },
         }
+        if filters.get("performance_from") and filters.get("performance_to"):
+            report["performance"] = self._period_performance(
+                account_rows, filters["performance_from"], filters["performance_to"], valuation_ranges,
+            )
+        return report
+
+    def _period_performance(self, accounts, start, end, valuation_ranges):
+        from .var_fx import load_fx_histories
+
+        opening = start - timedelta(days=1)
+        with self._connect() as conn:
+            conn.execute("begin")
+            inputs = [self._period_account_inputs(conn, account, start, opening, end, valuation_ranges)
+                      for account in accounts]
+            fx_histories = (load_fx_histories(self, connection=conn)
+                            if len({item["currency"] for item in inputs}) > 1 else {})
+        return summarize_period(inputs, opening, end, fx_histories)
+
+    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges):
+        account_id = account["id"]
+        currency = str(account.get("currency") or "").strip().upper()
+        result = {"account_id": account_id, "label": _account_label(account) or account_id,
+                  "currency": currency, "opening": None, "closing": None, "flows": [], "reasons": []}
+        transactions = [_dict(row) for row in conn.execute(
+            """select * from transactions where account_db_id = ? and trade_date <= ?
+               order by trade_date, created_at, id""", (account_id, end.isoformat()),
+        ).fetchall()]
+        initial = _finite_cash_number(account.get("initial_cash"))
+        transaction_days = [_parse_date(tx["trade_date"]) for tx in transactions]
+        valid_cash = initial is not None and all(
+            day is not None and day.isoformat() == tx["trade_date"]
+            and all(_finite_cash_number(tx[field]) is not None and tx[field] >= 0 for field in ("quantity", "price"))
+            and math.isfinite(tx["quantity"] * tx["price"])
+            for tx, day in zip(transactions, transaction_days)
+        )
+        reasons = result["reasons"]
+        if not valid_cash or len(currency) != 3 or not currency.isalpha():
+            reasons.append("invalid_cash_history")
+            return result
+        loan_events = conn.execute(
+            """select e.kind, e.data from account_loan_events e join account_loans l on l.id = e.loan_id
+               where l.account_id = ? and e.event_date between ? and ? and e.kind in ('opening', 'balance_corrected')""",
+            (account_id, start.isoformat(), end.isoformat()),
+        ).fetchall()
+        if any(event["kind"] == "balance_corrected" or _json_object(event["data"]).get("opening_mode") != "new"
+               for event in loan_events):
+            reasons.append("loan_balance_change")
+        for tx, day in zip(transactions, transaction_days):
+            if day < start:
+                continue
+            action, source = tx["action"], tx["source"]
+            delta = _cash_delta(tx)
+            if tx["quantity"] and action in {"ADD", "REMOVE"}:
+                reasons.append("unclassified_position_change")
+            if source == LOAN_TRANSACTION_SOURCE:
+                continue
+            metadata = _json_object(tx["comments"]) if source in CASH_UPDATE_SOURCES else {}
+            if source == CASH_ADJUSTMENT_SOURCE and delta and not metadata.get("classified_action"):
+                reasons.append("unclassified_cash_adjustment")
+            if action not in CAPITAL_CASH_ACTIONS or not delta:
+                continue
+            flow_currency = str(tx["currency"] or "").strip().upper()
+            if flow_currency != currency:
+                reasons.append("mixed_transaction_currencies")
+                continue
+            result["flows"].append({"date": day, "amount": delta, "currency": currency})
+        statements = dict(conn.execute(
+            """select snapshot_date, value from account_snapshots
+               where account_db_id = ? and snapshot_date in (?, ?) and lower(source) != 'daily'""",
+            (account_id, opening.isoformat(), end.isoformat()),
+        ).fetchall())
+        missing_statement = any(day.isoformat() not in statements for day in (opening, end))
+        if missing_statement and conn.execute(
+            "select 1 from funds where account_id = ? limit 1", (account_id,),
+        ).fetchone():
+            reasons.append("linked_fund_statements_required")
+            result["opening"] = _finite_cash_number(statements.get(opening.isoformat()))
+            result["closing"] = _finite_cash_number(statements.get(end.isoformat()))
+            return result
+        calculated = {}
+        if missing_statement:
+            calculated = {point["date"]: point for point in self._computed_trend_for_account(
+                account, opening, end, connection=conn, valuation_ranges=valuation_ranges,
+                boundary_transactions=transactions,
+            )}
+        created = _parse_date(account.get("created_at"))
+        first_activity = min(transaction_days, default=None)
+        imported = any(_is_external_import_source(tx["source"]) for tx in transactions)
+        for field, day in (("opening", opening), ("closing", end)):
+            key = day.isoformat()
+            if key in statements:
+                result[field] = _finite_cash_number(statements[key])
+            else:
+                # A local account created with zero cash can start during the period.
+                # Imported balances and a nonzero initial balance lack dated funding.
+                has_activity = first_activity is not None and first_activity <= day
+                existed = (created is not None and created <= day) or has_activity
+                unfunded_opening = (field == "opening" and initial == 0 and created is not None
+                                    and opening < created <= end and not has_activity)
+                point = calculated.get(key, {})
+                if not imported and (existed or unfunded_opening):
+                    if point.get("native_available") and point.get("boundary_marks_available"):
+                        result[field] = _finite_cash_number(point.get("value"))
+                    elif point.get("native_unavailable_reason") == "mixed_transaction_currencies":
+                        reasons.append("mixed_transaction_currencies")
+            if result[field] is None:
+                reasons.append(f"{field}_history_missing")
+        result["reasons"] = list(dict.fromkeys(reasons))
+        return result
 
     def import_external(
         self,
@@ -4088,7 +4348,7 @@ class LocalPortfolioStore:
                 if cash_item and abs(float(account.get("initial_cash") or 0) - _number(cash_item.get("cash"), 0)) > 1e-9:
                     with self._connect() as conn:
                         conn.execute("begin immediate")
-                        if conn.execute("select 1 from transactions where account_db_id = ? and source in (?,?) limit 1", (account["id"], CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE)).fetchone():
+                        if conn.execute("select 1 from transactions where account_db_id = ? and source in (?,?,?) limit 1", (account["id"], *CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE)).fetchone():
                             preserved_local_cash.append({"account_id": account["id"], "reason": "local_cash_adjustment_preserved"})
                         else:
                             conn.execute("update accounts set initial_cash = ? where id = ?", (_number(cash_item.get("cash"), 0), account["id"]))
@@ -4333,6 +4593,7 @@ class LocalPortfolioStore:
     def _analysis(self, position: dict[str, Any]) -> SymbolAnalysis:
         account = position["account"] or {}
         price_rows = self.price_history(position["symbol"], position["stock_market"], to_date=date.today())
+        price_rows = self._price_rows_in_currency(price_rows, position["currency"])
         prices = self._prices(position["symbol"], position["stock_market"], position["asset_class"], position["location"], position["currency"], date.today(), _rows=price_rows)
         latest = prices[-1].adjusted_close if prices else abs(position["cost_basis"] / position["quantity"]) if position["quantity"] else 0
         quantity = position["quantity"]
@@ -4408,19 +4669,28 @@ class LocalPortfolioStore:
             for row in rows
         ]
 
-    def _trend_for_account(self, account: dict[str, Any], from_date: date, to_date: date, *, valuation_ranges: dict | None = None) -> list[dict[str, Any]]:
+    @staticmethod
+    def _price_rows_in_currency(rows, currency):
+        return [row for row in rows if str(row.get("currency") or "").strip().upper() == currency]
+
+    def _trend_for_account(self, account: dict[str, Any], from_date: date, to_date: date, *,
+                           valuation_ranges: dict | None = None, calculation_start: date | None = None) -> list[dict[str, Any]]:
         snapshots = self._snapshot_points(account["id"], from_date, to_date)
+        calculated_from = max(from_date, calculation_start) if calculation_start else from_date
         computed = self._computed_trend_for_account(
-            account, from_date, to_date,
-            extra_dates=[date.fromisoformat(point["date"]) for point in snapshots],
+            account, calculated_from, to_date,
+            extra_dates=[date.fromisoformat(point["date"]) for point in snapshots
+                         if point["date"] >= calculated_from.isoformat()],
             valuation_ranges=valuation_ranges,
-        )
+        ) if calculated_from <= to_date else []
         by_date = {point["date"]: point for point in computed}
         for point in snapshots:
             currency = str(account.get("currency") or "").strip().upper()
             calculated = by_date.get(point["date"], {})
             daily = str(point.get("source") or "").casefold() == "daily"
             if daily:
+                if not calculated:
+                    continue
                 # Generated snapshots are derived state. Recompute on read so
                 # corrected dated evidence cannot be hidden by an old capture.
                 # Recorded statements retain their literal values below.
@@ -4435,35 +4705,15 @@ class LocalPortfolioStore:
     def _computed_trend_for_account(
         self, account: dict[str, Any], from_date: date, to_date: date, *,
         connection: sqlite3.Connection | None = None, extra_dates: list[date] | None = None,
-        valuation_ranges: dict | None = None,
+        valuation_ranges: dict | None = None, boundary_transactions: list[dict] | None = None,
     ) -> list[dict[str, Any]]:
-        with (nullcontext(connection) if connection is not None else self._connect()) as conn:
-            transactions = [_dict(row) for row in conn.execute(
-                "select * from transactions where account_db_id = ? and trade_date <= ? order by trade_date",
-                (account["id"], to_date.isoformat()),
-            ).fetchall()]
-            price_dates = [
-                date.fromisoformat(row[0])
-                for row in conn.execute(
-                    """
-                    select distinct p.price_date
-                    from price_history p
-                    join transactions t on t.symbol = p.symbol and t.stock_market = p.stock_market
-                    where t.account_db_id = ? and p.price_date between ? and ?
-                    order by p.price_date
-                    """,
-                    (account["id"], from_date.isoformat(), to_date.isoformat()),
-                ).fetchall()
-            ]
-            loan_dates = [date.fromisoformat(row[0]) for row in conn.execute(
-                """select distinct e.event_date from account_loan_events e
-                   join account_loans l on l.id=e.loan_id
-                   where l.account_id=? and e.event_date between ? and ?""",
-                (account["id"],from_date.isoformat(),to_date.isoformat())).fetchall()]
-        quote_dates = [quote[0] for key, ranges in (valuation_ranges or {}).items()
-                       if key[0] == account["id"] and (quote := valuation_quote(ranges))
-                       and from_date <= quote[0] <= to_date]
-        dates = sorted({from_date, to_date, *(extra_dates or []), *price_dates, *quote_dates, *loan_dates, *[date.fromisoformat(tx["trade_date"]) for tx in transactions if from_date <= date.fromisoformat(tx["trade_date"]) <= to_date]})
+        if boundary_transactions is not None:
+            transactions = boundary_transactions
+            dates = sorted({from_date, to_date})
+        else:
+            transactions, dates = self._trend_activity_dates(
+                account["id"], from_date, to_date, connection, extra_dates, valuation_ranges,
+            )
         currency = str(account.get("currency") or "").strip().upper()
         # A mixed-currency cash movement remains relevant even after a position
         # closes. Do not relabel sums of different units as native history.
@@ -4479,7 +4729,7 @@ class LocalPortfolioStore:
                 if date.fromisoformat(tx["trade_date"]) > day:
                     continue
                 cash += _cash_delta(tx)
-                if tx["action"] in {"CASH_IN", "CASH_OUT"} or tx.get("source") == LOAN_TRANSACTION_SOURCE:
+                if tx["action"] in CAPITAL_CASH_ACTIONS or tx.get("source") in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE):
                     continue
                 key = (tx["symbol"], tx["stock_market"])
                 position = positions.setdefault(
@@ -4500,21 +4750,27 @@ class LocalPortfolioStore:
             basis = 0.0
             realized = 0.0
             unrealized = 0.0
+            marks_available = True
             for position in positions.values():
                 if abs(position["quantity"]) <= 1e-9:
                     continue
                 price_rows = self.price_history(position["symbol"], position["stock_market"], to_date=day)
+                if boundary_transactions is not None:
+                    price_rows = self._price_rows_in_currency(price_rows, currency)
                 prices = self._prices(position["symbol"], position["stock_market"], position["asset_class"], position["location"], position["currency"], day, _rows=price_rows)
                 latest = prices[-1].adjusted_close if prices else abs(position["cost_basis"] / position["quantity"]) if position["quantity"] else 0
+                marked_date = prices[-1].date if prices else None
                 ranges = (valuation_ranges or {}).get(_valuation_key({**position, "account_id": account["id"]}))
-                quote = valuation_quote(ranges)
+                quote = valuation_quote(ranges, price_field="current_close" if boundary_transactions is not None else "current")
                 # A quote can affect this day only after it was observed.
                 # Explicit evidence-backed corrections win equal-date ties,
                 # as on the dashboard; a newer provider day supersedes them.
                 explicit_override = bool(price_rows and price_rows[-1].get("source") == "web_evidence")
                 if quote and quote[0] <= day and (not prices or quote[0] > prices[-1].date
                         or (quote[0] == prices[-1].date and not explicit_override)):
-                    latest = quote[1]
+                    marked_date, latest = quote
+                marks_available = (marks_available and marked_date is not None and latest > 0
+                                   and (day - marked_date).days <= MAX_MARK_AGE_DAYS)
                 value += position["quantity"] * latest
                 basis += position["cost_basis"]
                 realized += position["realized_profit"]
@@ -4546,9 +4802,41 @@ class LocalPortfolioStore:
                     "native_available": native_available,
                     "native_unavailable_reason": "" if native_available else "mixed_transaction_currencies" if currency else "missing_account_currency",
                     "native_provenance": "computed_single_currency",
+                    **({"boundary_marks_available": marks_available and loan["complete"]}
+                       if boundary_transactions is not None else {}),
                 }
             )
         return points
+
+    def _trend_activity_dates(self, account_id, from_date, to_date, connection, extra_dates, valuation_ranges):
+        with (nullcontext(connection) if connection is not None else self._connect()) as conn:
+            transactions = [_dict(row) for row in conn.execute(
+                "select * from transactions where account_db_id = ? and trade_date <= ? order by trade_date, created_at, id",
+                (account_id, to_date.isoformat()),
+            ).fetchall()]
+            price_dates = [
+                date.fromisoformat(row[0])
+                for row in conn.execute(
+                    """
+                    select distinct p.price_date
+                    from price_history p
+                    join transactions t on t.symbol = p.symbol and t.stock_market = p.stock_market
+                    where t.account_db_id = ? and p.price_date between ? and ?
+                    order by p.price_date
+                    """,
+                    (account_id, from_date.isoformat(), to_date.isoformat()),
+                ).fetchall()
+            ]
+            loan_dates = [date.fromisoformat(row[0]) for row in conn.execute(
+                """select distinct e.event_date from account_loan_events e
+                   join account_loans l on l.id=e.loan_id
+                   where l.account_id=? and e.event_date between ? and ?""",
+                (account_id,from_date.isoformat(),to_date.isoformat())).fetchall()]
+        quote_dates = [quote[0] for key, ranges in (valuation_ranges or {}).items()
+                       if key[0] == account_id and (quote := valuation_quote(ranges))
+                       and from_date <= quote[0] <= to_date]
+        dates = sorted({from_date, to_date, *(extra_dates or []), *price_dates, *quote_dates, *loan_dates, *[date.fromisoformat(tx["trade_date"]) for tx in transactions if from_date <= date.fromisoformat(tx["trade_date"]) <= to_date]})
+        return transactions, dates
 
     def _snapshot_points(self, account_db_id: str, from_date: date, to_date: date) -> list[dict[str, Any]]:
         with self._connect() as conn:

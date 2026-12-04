@@ -31,12 +31,12 @@ def _finite_number(value):
         return False
 
 
-def valuation_quote(price_ranges):
+def valuation_quote(price_ranges, *, price_field="current"):
     """A usable normalized quote and its actual observation date, if known."""
     candidates = []
     for period in ("5y", "3y", "1y", "6m", "1m"):
         quote = (price_ranges or {}).get(period) or {}
-        current, observed = quote.get("current"), quote.get("current_date")
+        current, observed = quote.get(price_field), quote.get("current_date")
         if not _finite_number(current) or current < 0 or quote.get("state") in {"missing", "pending", "error"}:
             continue
         if not isinstance(observed, str) or len(observed) != 10:

@@ -84,7 +84,7 @@ def build_trade_history(
     scoped: list[tuple[tuple[str, ...], str, dict[str, Any]]] = []
     security_ids: dict[tuple[str, ...], set[str]] = defaultdict(set)
     for tx in transactions:
-        if tx.get("action") in {"CASH_IN", "CASH_OUT"} or tx.get("source") in {"cash_adjustment", "account_loan"}:
+        if tx.get("action") in {"CASH_IN", "CASH_OUT"} or tx.get("source") in {"cash_adjustment", "cash_activity", "account_loan"}:
             continue
         if tx.get("account_db_id") not in accounts:
             continue
