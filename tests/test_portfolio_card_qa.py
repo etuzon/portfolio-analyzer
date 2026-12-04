@@ -41,7 +41,7 @@ def card_evidence(store):
     for period, (start, end) in RANGES.items():
         cards[period] = store.portfolio_card(period, AS_OF, [], cached_dividends=None)
         report = store.reports({"performance_from": date.fromisoformat(start), "performance_to": date.fromisoformat(end),
-                                "account_type": "dashboard_accounts"}, valuation_items=[])
+                                "account_type": "Investment"}, valuation_items=[])
         reports[start] = {"report": report, "trend": {"from": start, "to": end, "accounts": []}, "snapshots": {"items": []}}
     return cards, reports
 
@@ -133,7 +133,7 @@ def test_dashboard_card_report_and_recovery_in_chromium(tmp_path, chromium, card
         evaluate("$('reportLocation').value='Israel';$('portfolioCardReport').focus()")
         enter(command)
         browser_wait(evaluate, f"qa.reportQuery?.date_from==='{start}'&&!$('loadReports').disabled")
-        assert evaluate("qa.reportQuery") == {"account_type": "dashboard_accounts", "date_from": start, "date_to": end}
+        assert evaluate("qa.reportQuery") == {"account_type": "Investment", "date_from": start, "date_to": end}
         assert evaluate("document.querySelectorAll('#reportPerformance tbody tr').length") == (5 if preset == "last_year" else 3)
         assert evaluate("$('reportPerformance').innerText.includes('Stock plan')") is False
         evaluate("closeModal($('reportsModal'))")

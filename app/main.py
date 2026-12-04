@@ -334,8 +334,8 @@ ASSISTANT_READ_TOOLS: dict[str, dict[str, Any]] = {
         "parameters": {"type": "object", "properties": {}},
     },
     "get_portfolio_report": {
-        "path": "/api/local/reports", "description": "Get an account, person, type, or location filtered report. Use account_details with their currencies. Report-wide totals add native amounts and are NOT FX-converted; never present mixed-currency totals as one monetary value.",
-        "parameters": {"type": "object", "properties": {key: {"type": "string"} for key in ("account_id", "account_type", "location", "person_id", "person_name")}},
+        "path": "/api/local/reports", "description": "Get a report for Investment accounts, optionally filtered by account, person or location. Use account_details with their currencies. Report-wide totals add native amounts and are NOT FX-converted; never present mixed-currency totals as one monetary value.",
+        "parameters": {"type": "object", "properties": {key: {"type": "string"} for key in ("account_id", "location", "person_id", "person_name")}},
     },
     "get_account_trends": {
         "path": "/api/local/account-trends", "description": "Get historical account value and profit trends. Dates use dd/mm/yyyy.",
@@ -6225,9 +6225,12 @@ def save_account_snapshot(payload: dict[str, Any]):
 
 @app.post("/api/local/account-snapshots/capture")
 def capture_account_snapshots(payload: dict[str, Any] | None = None):
-    snapshot_day = _parse_query_date((payload or {}).get("snapshot_date") or (payload or {}).get("date") or "")
+    payload = payload or {}
+    snapshot_day = _parse_query_date(payload.get("snapshot_date") or payload.get("date") or "")
     if snapshot_day and snapshot_day < HISTORY_START_DATE:
         raise HTTPException(status_code=400, detail=f"Account history starts at {HISTORY_START_DATE.isoformat()}")
+    if payload.get("investment_only") is True:
+        return local_store.capture_daily_snapshots(snapshot_day, investment_only=True)
     return local_store.capture_daily_snapshots(snapshot_day)
 
 
@@ -6245,7 +6248,6 @@ def _report_manual_quote_allowed(holding):
 @app.get("/api/local/reports")
 def local_reports(
     account_id: str = "",
-    account_type: str = "",
     location: str = "",
     person_id: str = "",
     person_name: str = "",
@@ -6253,7 +6255,7 @@ def local_reports(
     return _with_local_valuation(lambda items: local_store.reports(
         {
             "account_id": account_id,
-            "account_type": account_type,
+            "account_type": "Investment",
             "location": location,
             "person_id": person_id,
             "person_name": person_name,
@@ -6291,7 +6293,6 @@ def local_portfolio_card(period: str = "month", date_from: str = "", date_to: st
 @app.get("/api/local/report-view")
 def local_report_view(
     account_id: str = "",
-    account_type: str = "",
     location: str = "",
     person_id: str = "",
     person_name: str = "",
@@ -6302,7 +6303,7 @@ def local_report_view(
     from_date, to_date = _portfolio_report_dates(date_from, date_to)
     filters = {
         "account_id": account_id,
-        "account_type": account_type,
+        "account_type": "Investment",
         "location": location,
         "person_id": person_id,
         "person_name": person_name,
@@ -6332,7 +6333,6 @@ def _portfolio_report_dates(date_from, date_to):
 @app.get("/api/local/reports.pdf")
 def local_reports_pdf(
     account_id: str = "",
-    account_type: str = "",
     location: str = "",
     person_id: str = "",
     person_name: str = "",
@@ -6343,7 +6343,7 @@ def local_reports_pdf(
     from_date, to_date = _portfolio_report_dates(date_from, date_to)
     filters = {
         "account_id": account_id,
-        "account_type": account_type,
+        "account_type": "Investment",
         "location": location,
         "person_id": person_id,
         "person_name": person_name,

@@ -7565,7 +7565,7 @@ tbody tr:hover {
 
 .report-controls {
   display: grid;
-  grid-template-columns: minmax(170px, 0.8fr) minmax(190px, 0.9fr) minmax(230px, 1.3fr) minmax(140px, max-content);
+  grid-template-columns: minmax(170px, 0.8fr) minmax(230px, 1.3fr) minmax(140px, max-content);
   align-items: end;
   gap: 10px;
 }

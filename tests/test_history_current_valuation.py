@@ -233,7 +233,7 @@ def test_authenticated_mcp_reports_accounts_and_trends_use_same_current_evidence
                 report = await client.call_tool("get_portfolio_report", {"account_id": account["id"]})
                 trend = await client.call_tool("get_account_trends", {"account_id": account["id"],
                     "date_from": TODAY.strftime("%d/%m/%Y"), "date_to": TODAY.strftime("%d/%m/%Y")})
-                empty = await client.call_tool("get_portfolio_report", {"account_type": "Bank"})
+                empty = await client.call_tool("get_portfolio_report", {"account_id": "unmatched-account"})
                 assert not any(result.is_error for result in (accounts, report, trend, empty))
                 assert accounts.structured_content["items"][0]["value"] == report.structured_content["value"] == trend.structured_content["accounts"][0]["points"][-1]["value"] == 900
                 assert trend.structured_content["accounts"][0]["points"][-1]["date"] == TODAY.strftime("%d/%m/%Y")

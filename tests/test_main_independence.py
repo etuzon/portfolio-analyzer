@@ -332,7 +332,6 @@ def test_portfolio_report_pdf_uses_the_same_scope_and_period(monkeypatch):
     monkeypatch.setattr(main, "build_portfolio_report_pdf", build_pdf)
 
     response = main.local_reports_pdf(
-        account_type="Long-Term Savings",
         person_id="person-1",
         person_name="Dana Levi",
         date_from="01/08/2026",
@@ -340,7 +339,7 @@ def test_portfolio_report_pdf_uses_the_same_scope_and_period(monkeypatch):
         language="he",
     )
 
-    assert store.report_filters["account_type"] == "Long-Term Savings"
+    assert store.report_filters["account_type"] == store.trend_filters["account_type"] == "Investment"
     assert store.report_filters["person_id"] == "person-1"
     assert store.trend_filters["from"] == "2026-08-01"
     assert store.trend_filters["to"] == "2026-08-22"

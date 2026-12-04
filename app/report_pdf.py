@@ -325,7 +325,7 @@ def _scope_rows(report: dict[str, Any], date_from: str, date_to: str, language: 
     if scope.get("account_id"):
         account_label = next(
             (str(item.get("label") or "") for item in report.get("account_details") or [] if item.get("id") == scope["account_id"]),
-            str(scope["account_id"]),
+            _tr("No accounts match the selected report filters.", language),
         )
     return [
         [_tr("Report scope", language), account_label or _tr("Entire portfolio", language)],

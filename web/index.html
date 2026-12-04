@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=report-holdings" />
+  <link rel="stylesheet" href="/styles.css?v=investment-reports" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
@@ -1262,10 +1262,10 @@
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Home</h3>
-                <p>In Portfolio value, choose This month, Previous month, Last 365 days, Year to date or Last calendar year for an immediate update. For Specific month, Specific year, Multiple years or Custom dates, enter the month and year, year, first and last calendar years, or inclusive From and To dates in dd/mm/yyyy, then select Apply. Current months and years end today in Israel. Custom dates can cover up to 3,660 days and must end on or before today. The figures and Open period report use the last applied dates while you edit.</p>
-                <p>Account equity includes all accounts except ESOP accounts, regardless of Holdings filters. Each period uses Portfolio Reports valuations, which can differ from the headline portfolio value. Average monthly profit divides period profit by the calendar months covered. A full month counts as one, and a partial month counts as its included days divided by the days in that month.</p>
+                <p>In Portfolio value, choose This month, Previous month, Last 365 days, Year to date or Last calendar year for an immediate update. For Specific month, Specific year, Multiple years or Custom dates, enter the month and year, year, first and last calendar years, or inclusive From and To dates in dd/mm/yyyy, then select Apply. Current months and years end today in Israel. Custom dates can cover up to 3,660 days and must end on or before today. The figures and Open investment report use the last applied dates while you edit.</p>
+                <p>Account equity includes all accounts except ESOP accounts, regardless of Holdings filters. Period calculations use recorded balances and prices. Average monthly profit divides period profit by the calendar months covered. A full month counts as one, and a partial month counts as its included days divided by the days in that month.</p>
                 <p>Open How equity changed to see opening equity, net capital flows, profit and closing equity. Deposits, withdrawals and transfers are removed from profit. Dividends, interest, fees and taxes affect profit. Estimated return weights flows by the time invested. Account currency impact (ILS) measures the effect of translating account currencies into shekels. Profit and the chart use the shared account currency, or ILS for mixed currencies.</p>
-                <p>The equity chart starts the day before the period and marks external inflows and outflows on their dates. The chart uses recorded prices and saved closing prices for the same listing and currency. Gaps show missing daily values. Open Chart data for exact balances and flows, or Open period report for matching dates, account results and missing inputs. Viewers can use these controls. The card loads independently and retains the last figures for the same period if a refresh fails. Use Retry after a failed read, or dashboard Refresh to reread saved data.</p>
+                <p>The equity chart starts the day before the period and marks external inflows and outflows on their dates. The chart uses recorded prices and saved closing prices for the same listing and currency. Gaps show missing daily values. Open Chart data for exact balances and flows, or Open investment report for investment-account results and missing inputs for the same dates. Viewers can use these controls. The card loads independently and retains the last figures for the same period if a refresh fails. Use Retry after a failed read, or dashboard Refresh to reread saved data.</p>
                 <p>Next cash movements shows up to three dated events from today, including dividend payments, scheduled loan repayments and bond maturities. Amounts use each event’s currency. Dividend estimates show gross or expected net amounts. A maturity can have a known date and an unknown redemption amount. Changing the performance period keeps this list anchored to today.</p>
                 <p>Calculated account history reuses the dashboard's available dated quotes. A quote is never applied before its observation date. Generated daily points are recalculated from dated price and transaction evidence; manual and imported statement balances stay as recorded and can differ from a calculated current balance. Use Refresh to reread history after quote updates.</p>
                 <p>In Account value trend, choose an account and Currency display. An individual account starts in Recorded account currency; Dashboard currency converts its history using current saved exchange rates. With All accounts, each recorded currency option includes only accounts in that currency. A grouped total is unavailable on dates when an included account has no valid point. Missing or mixed-currency evidence creates gaps. Switching views uses loaded history, preserves your reading position and is available to viewers. Use Refresh to reread history. Recorded currency removes dashboard conversion, not currency exposure within holdings. Balance changes include deposits and withdrawals; they are not investment returns. Older saved records inherit the account's declared currency; changing that currency does not verify their original denomination.</p>
@@ -1456,12 +1456,12 @@
               </article>
               <article class="help-feature">
                 <h3>Portfolio Reports</h3>
-                <p>Portfolio Reports opens with the Investment account category. Choose another category to include other accounts. Open period report on the dashboard uses Dashboard accounts and the dates shown on the Portfolio value card.</p>
+                <p>Portfolio Reports covers Investment accounts. Open investment report from the Portfolio value card to use the dates shown on the card. The card covers a broader set of accounts, so its totals can differ from the report.</p>
                 <p>In Account details, green indicates gains, red indicates losses, and zero uses the regular text color. The amount includes realized and unrealized profit or loss on positions still open. Unrealized P/L % divides the unrealized amount by the absolute cost basis of the remaining position. It is unavailable without a price or a valid cost basis.</p>
-                <p>Open Portfolio Reports under Portfolio Analysis. Choose people, account category, account and location, then Generate report. The default range covers up to 30 recent calendar days. Choose Last calendar year or enter From and To in dd/mm/yyyy and select Update period. The range also filters Account history. Current balances use the latest available dated quotes. Download PDF uses the displayed report's filters and date range. Regenerate the preview after changing the filters.</p>
+                <p>Open Portfolio Reports under Portfolio Analysis. Choose people, an investment account and a location, then select Generate report. The default range covers up to 30 recent calendar days. Choose Last calendar year or enter From and To in dd/mm/yyyy and select Update period. The range also filters Account history. Current balances use the latest available dated quotes. Download PDF uses the displayed report's filters and date range. Regenerate the preview after changing the filters.</p>
                 <p>Period performance starts with equity at the close of the day before From and ends at the close of To. Profit is the change in equity after removing deposits, withdrawals and transfers. Dividends, interest, fees and taxes affect profit. Equal transfers in the same currency cancel in the total when both accounts are selected. The total removes each side of a cross-currency transfer using its ILS value on the transfer date. Record itemized fees separately. The return estimate uses Modified Dietz and weights external flows by the time invested.</p>
                 <p>Each account's period result uses its own currency. The combined total uses that currency if all selected accounts share it and uses ILS with dated exchange rates if they differ. The report uses recorded prices, saved market closing prices for the same listing and currency, and historical exchange rates. Each price or rate must come from the valuation date or the preceding seven calendar days. Find missing evidence beside each result and use Calculation details to inspect available values and flows.</p>
-                <p>For a balance adjustment, open the account's Cash history and classify it. For missing opening or closing values, use Manage history records to enter statement values for the dates shown. The list includes the opening statement when one is saved. For accounts with linked retirement funds, enter total account equity including those funds on both dates. You can enter statements dated earlier than the chart's calculated history.</p>
+                <p>For a balance adjustment, open the account's Cash history and classify it. For missing opening or closing values, use Manage history records to enter statement values for the dates shown. The list includes the opening statement when one is saved. You can enter statements dated earlier than the chart's calculated history.</p>
                 <p>To add missing rates for a currency available in Value at Risk, Administrators and Operators can use Historical FX data there. Generate the report again after saving rates.</p>
                 <p>Reports and PDF reuse the dashboard's available quote evidence. History uses prices observed on or before each point's date, recalculates generated daily points, and preserves manual or imported statement values. If quotes are still updating in the background, generate the report again after the update completes. Daily capture does not replace an existing statement record.</p>
                 <p>Viewers can generate reports, download PDFs and switch the history chart's currency and measure. The chart's recorded-currency view groups accounts of the same currency. Its dashboard-currency view uses current saved rates. Chart gaps show missing values. Use Update period to retry a report. Administrators and Operators can enter a dated balance in Manage history records. Saving an entry for the same account and date replaces that record.</p>
@@ -2334,7 +2334,7 @@
         <div class="section-head report-screen-only">
           <div>
             <h2 id="reportsTitle">Portfolio reports</h2>
-            <p class="section-note">See current balances, period profit and returns, and dated account history.</p>
+            <p class="section-note">See current balances, profit, returns and history for investment accounts.</p>
           </div>
           <div class="settings-actions">
             <button id="exportReportsPdf" class="secondary" type="button" title="Download balances, period performance and account history as a PDF">Download PDF</button>
@@ -2344,7 +2344,6 @@
         <div class="report-filter-panel report-screen-only">
           <div class="report-controls">
             <label class="field"><span>People</span><select id="reportPerson"><option value="">All people</option></select></label>
-            <label class="field"><span>Account category</span><select id="reportAccountType"></select></label>
             <label class="field"><span>Account</span><select id="reportAccount"></select></label>
             <button id="loadReports" type="button">Generate report</button>
           </div>
@@ -2399,9 +2398,9 @@
               <p class="eyebrow">Saved daily history</p>
               <h2>Account history records</h2>
             </div>
-            <button id="captureHistorySnapshot" class="secondary" type="button">Save calculated history for all accounts</button>
+            <button id="captureHistorySnapshot" class="secondary" type="button">Save calculated history for investment accounts</button>
           </div>
-          <p class="section-note">Enter statement values for one account, or save calculated values for all accounts using the selected date. A statement can supply the opening or closing value for Period performance.</p>
+          <p class="section-note">Enter statement values for one investment account, or save calculated values for investment accounts on the selected date. A statement can supply the opening or closing value for Period performance.</p>
           <div class="history-form">
             <select id="historyAccount"></select>
             <input id="historyDate" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" />
@@ -3533,7 +3532,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=report-holdings"></script>
+  <script src="/i18n.js?v=investment-reports"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3579,7 +3578,7 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/portfolio-card-ui.js?v=period-row"></script>
-  <script src="/app.js?v=report-holdings"></script>
+  <script src="/portfolio-card-ui.js?v=investment-reports"></script>
+  <script src="/app.js?v=investment-reports"></script>
   </body>
 </html>

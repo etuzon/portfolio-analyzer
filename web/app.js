@@ -382,7 +382,6 @@ const OPTION_LABELS = {
   PRIVATE_STOCK: "Private Company Shares",
   STOCK_OPTION: "Stock Option (Legacy)",
   RSU: "RSU",
-  dashboard_accounts: "Dashboard accounts",
 };
 
 function optionLabel(value) {
@@ -3976,7 +3975,6 @@ function refreshCountryDatalist() {
 function refreshLocalizedFormOptions() {
   setOptions("localAccountType", state.localOptions.account_types);
   setOptions("editAccountType", state.localOptions.account_types);
-  setOptions("reportAccountType", ["dashboard_accounts", ...state.localOptions.account_types], optionLabel("All account categories"));
   setOptions("fundKind", state.localOptions.fund_kinds);
   setOptions("editFundKind", state.localOptions.fund_kinds);
   const assetClasses = state.localOptions.asset_classes || ["EQUITY", "ETF", "MUTUALFUND", "BOND", "OPTION", "FUTURE", "RSU", "EMPLOYEE_STOCK_OPTION", "PRIVATE_STOCK", "STOCK_OPTION"];
@@ -6385,10 +6383,9 @@ function selectedReportPersonName() {
 }
 
 function reportAccountMatchesPrimaryFilters(account) {
-  const accountType = valueOf("reportAccountType");
   const personId = valueOf("reportPerson");
   const personName = selectedReportPersonName().toLocaleLowerCase();
-  if (accountType === "dashboard_accounts" ? isEquityCompAccount(account) : accountType && account.type !== accountType) return false;
+  if (account.type !== "Investment") return false;
   if (!personId) return true;
   return (account.persons || []).some((person) => (
     String(person.member_id || "") === personId
@@ -6418,7 +6415,6 @@ function refreshReportAccountSelect() {
 
 function refreshReportFilterOptions() {
   refreshReportPersonSelect();
-  setOptions("reportAccountType", ["dashboard_accounts", ...state.localOptions.account_types], optionLabel("All account categories"));
   refreshReportAccountSelect();
 }
 
@@ -6722,7 +6718,8 @@ function refreshLocalAccountSelects() {
   const historySelect = $("historyAccount");
   if (historySelect) {
     const current = historySelect.value;
-    historySelect.innerHTML = '<option value="">Choose account</option>' + state.localAccounts.map(accountOptionHtml).join("");
+    historySelect.innerHTML = '<option value="">Choose account</option>'
+      + state.localAccounts.filter((account) => account.type === "Investment").map(accountOptionHtml).join("");
     if ([...historySelect.options].some((option) => option.value === current)) historySelect.value = current;
   }
   refreshFundAccountSelects();
@@ -10716,7 +10713,7 @@ function renderReportSummary(report) {
             <span><b>${esc(fund.fund_name || fund.pension_id || fund.kind)}</b><small>${esc(optionLabel(fund.kind))} · ${money(fund.amount, account.currency, 0)}</small></span>`).join("")}</div>` : ""}
         </div>
       </details>`;
-  }).join("") : '<div class="empty report-empty-state"><b>No accounts match these filters</b><span>Try All people or All account categories.</span></div>';
+  }).join("") : '<div class="empty report-empty-state"><b>No accounts match these filters</b><span>Try All people, All matching accounts, or clear the location filter.</span></div>';
   const totalsBy = (field) => {
     const groups = new Map();
     accountDetails.forEach((account, index) => {
@@ -10788,7 +10785,7 @@ function currentReportFilters() {
   const today = reportCalendarToday();
   return {
     account_id: valueOf("reportAccount"),
-    account_type: valueOf("reportAccountType"),
+    account_type: "Investment",
     location: valueOf("reportLocation"),
     person_id: valueOf("reportPerson"),
     person_name: selectedReportPersonName(),
@@ -10810,7 +10807,7 @@ function reportQueryParams(filters, { includeDates = false } = {}) {
 function renderReportScopeSummary(report) {
   const filters = state.activeReportFilters || currentReportFilters();
   const accountLabelText = filters.account_id
-    ? state.localAccounts.find((account) => account.id === filters.account_id)?.label || $("reportAccount")?.selectedOptions?.[0]?.textContent
+    ? (report.account_details || []).find((account) => account.id === filters.account_id)?.label
     : "";
   const scope = [
     filters.person_name ? `${optionLabel("Person")}: ${filters.person_name}` : "",
@@ -11651,7 +11648,7 @@ async function captureHistorySnapshot() {
   }
   const result = await api("/api/local/account-snapshots/capture", {
     method: "POST",
-    body: JSON.stringify({ snapshot_date: snapshotDate || todayString() }),
+    body: JSON.stringify({ snapshot_date: snapshotDate || todayString(), investment_only: true }),
   });
   $("historyStatus").textContent = `Captured ${result.snapshots} account history points for ${formatDate(result.date)}`;
   await Promise.all([loadReports(), loadPortfolio()]);
@@ -16243,11 +16240,8 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
     if (destination.portfolioCardPeriod) {
       const { date_from, date_to } = destination.portfolioCardPeriod;
       $("reportPerson").value = $("reportAccount").value = $("reportLocation").value = "";
-      $("reportAccountType").value = "dashboard_accounts";
       setDateField("reportFrom", date_from);
       setDateField("reportTo", date_to);
-    } else {
-      $("reportAccountType").value = "Investment";
     }
     refreshReportAccountSelect();
     Promise.all([loadLocalAccounts(), loadFamilyMembers()]).then(() => {
@@ -17591,7 +17585,7 @@ $("resetPositionFilters").addEventListener("click", resetPositionFilters);
 $("retryTradeHistory").addEventListener("click", loadTradeHistory);
 $("exportTradeHistoryCsv").addEventListener("click", exportTradeHistoryCsv);
 $("exportReportsPdf").addEventListener("click", () => exportReportsPdf().catch(() => { $("reportsExportStatus").textContent = t("Could not download the PDF report. Try again."); }));
-["reportPerson", "reportAccountType", "reportAccount", "reportLocation", "reportFrom", "reportTo"].forEach((id) => {
+["reportPerson", "reportAccount", "reportLocation", "reportFrom", "reportTo"].forEach((id) => {
   $(id).addEventListener("change", markReportFiltersChanged);
 });
 $("loadFinanceReport").addEventListener("click", () => loadFinanceReport().catch((error) => { $("financeReportStatus").textContent = `Error: ${error.message}`; }));

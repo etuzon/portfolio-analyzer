@@ -483,7 +483,7 @@ def test_report_status_counts_and_history_sources_follow_language():
         'Captured 10 account history points for 30/10/2026',
         'Generating report', 'PDF report downloaded', 'manual', 'daily',
         'No report data', 'No accounts match these filters',
-        'Try All people or All account categories.',
+        'Try All people, All matching accounts, or clear the location filter.',
         'Solid lines show value. Dashed lines show profit percentage.',
     ]
     script = 'const window = {};\n' + (ROOT / 'web/i18n.js').read_text()

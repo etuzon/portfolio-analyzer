@@ -1117,7 +1117,7 @@ def test_portfolio_reports_filter_complete_accounts_by_person_and_download_pdf()
     assert '<h2 id="reportsTitle">Portfolio reports</h2>' in reports_dialog
     assert 'id="reportPerson"' in reports_dialog
     assert 'All people' in reports_dialog
-    assert 'id="reportAccountType"' in reports_dialog
+    assert 'id="reportAccountType"' not in reports_dialog
     assert 'id="reportAccount"' in reports_dialog
     assert '<summary>More filters <small>Location</small></summary>' in reports_dialog
     assert 'id="exportReportsPdf"' in reports_dialog

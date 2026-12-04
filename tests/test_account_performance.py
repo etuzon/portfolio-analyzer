@@ -141,10 +141,18 @@ def test_legacy_reconciliation_can_be_classified_with_unchanged_cash(store):
     assert (read()["profit"], read()["net_flows"]) == (0, -20)
 
 
-def test_previous_calendar_year_uses_saved_statements_in_report_and_pdf(store, monkeypatch):
+def test_linked_funds_require_saved_statements_for_period_performance(store):
     owner = account(store, "Statements", 0, type="Long-Term Savings")
     store.save_fund({"account_id": owner["id"], "fund_name": "Monthly savings", "pension_id": "test-fund", "amount": 1000})
     assert "linked_fund_statements_required" in performance(store)["total"]["reasons"]
+    for day, value in (("2024-12-31", 1000), ("2025-01-10", 1200)):
+        store.save_account_snapshot({"account_db_id": owner["id"], "snapshot_date": day,
+                                     "value": value, "source": "manual"})
+    assert performance(store)["total"]["profit"] == 200
+
+
+def test_previous_calendar_year_uses_saved_statements_in_report_and_pdf(store, monkeypatch):
+    owner = account(store, "Statements", 0)
     for day, value in (("2024-12-31", 1000), ("2025-12-31", 1200)):
         store.save_account_snapshot({"account_db_id": owner["id"], "snapshot_date": day,
                                      "value": value, "source": "manual"})

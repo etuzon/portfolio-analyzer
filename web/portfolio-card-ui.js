@@ -212,7 +212,7 @@ function portfolioCardContent() {
     <form id="pcRangeForm" class="pc-range" novalidate>
       <select id="portfolioCardPeriod" aria-label="${esc(t("Performance period"))}">${options}</select>
       ${fields}</form>
-    ${data && active ? `<button class="pc-report" id="portfolioCardReport" type="button" data-from="${esc(data.date_from)}" data-to="${esc(data.date_to)}">${esc(t("Open period report"))}</button>` : ""}</header>
+    ${data && active ? `<button class="pc-report" id="portfolioCardReport" type="button" data-from="${esc(data.date_from)}" data-to="${esc(data.date_to)}">${esc(t("Open investment report"))}</button>` : ""}</header>
     ${fields ? `<p class="pc-note" id="pcRangeStatus" role="status">${esc(t(rangeMessage))}</p>` : ""}`;
   const failure = active && error ? `<div role="status" class="pc-status">${esc(t(data ? "Could not refresh. Showing the last figures loaded for this period." : "Could not load account performance."))} <button type="button" class="secondary compact-button" id="portfolioCardRetry">${esc(t("Retry"))}</button></div>` : "";
   if (!active || !data) {

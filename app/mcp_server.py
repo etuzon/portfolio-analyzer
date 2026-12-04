@@ -138,17 +138,16 @@ def create_portfolio_mcp_server(
         ctx: Context,
         person_id: str = "",
         person_name: str = "",
-        account_type: str = "",
         account_id: str = "",
         location: str = "",
     ) -> dict[str, Any]:
-        """Return a complete portfolio report filtered by person, category, account, or location."""
+        """Return a report for Investment accounts, filtered by person, account or location."""
         _mcp_user(ctx, get_auth_store())
         return read_report(
             {
                 "person_id": person_id,
                 "person_name": person_name,
-                "account_type": account_type,
+                "account_type": "Investment",
                 "account_id": account_id,
                 "location": location,
             }

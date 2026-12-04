@@ -3553,10 +3553,7 @@ class LocalPortfolioStore:
         )
         from_date = _parse_date(filters.get("from") or filters.get("date_from"))
         to_date = _parse_date(filters.get("to") or filters.get("date_to"))
-        if account_id:
-            where.append("s.account_db_id = ?")
-            args.append(account_id)
-        elif scoped_account_filter:
+        if scoped_account_filter:
             account_ids = [item["id"] for item in self._filtered_accounts(filters)]
             if account_ids:
                 placeholders = ", ".join("?" for _ in account_ids)
@@ -3564,6 +3561,9 @@ class LocalPortfolioStore:
                 args.extend(account_ids)
             else:
                 where.append("0 = 1")
+        elif account_id:
+            where.append("s.account_db_id = ?")
+            args.append(account_id)
         if from_date:
             where.append("s.snapshot_date >= ?")
             args.append(from_date.isoformat())
@@ -3649,10 +3649,12 @@ class LocalPortfolioStore:
             )
         return bool(before)
 
-    def capture_daily_snapshots(self, snapshot_date: date | str | None = None) -> dict[str, Any]:
+    def capture_daily_snapshots(self, snapshot_date: date | str | None = None, *, investment_only: bool = False) -> dict[str, Any]:
         day = _parse_date(snapshot_date) or date.today()
         saved = 0
         for account in self.list_accounts():
+            if investment_only and account["type"] != "Investment":
+                continue
             points = self._computed_trend_for_account(account, day, day)
             if not points:
                 continue
