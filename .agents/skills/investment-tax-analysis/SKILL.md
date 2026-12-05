@@ -34,6 +34,8 @@ do not start another coordination workflow.
   not a definitive personalized liability. Ask only for facts needed to resolve
   the requested conclusion; continue work that does not depend on them.
 
+For equity compensation and retirement withdrawals, also use [household financial planning](../principal-financial-analyst/references/household-planning.md#tax-events-and-cash-flow) to map payment and recognition events to cash flow.
+
 ## Reconstruct Basis and Recognized Amounts
 
 - Retain transaction/lot identity, source records, dates, quantities, gross

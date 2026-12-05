@@ -1,6 +1,6 @@
 ---
 name: principal-financial-analyst
-description: Own financial research and financial-domain review for investment analytics, macro and microeconomics, company reports, valuation, market announcements, and portfolio models. Coordinate financial assumptions and evidence with UX, development, and independent QA. Use for financial reasoning or financial behavior changes, not cosmetic finance-themed UI edits.
+description: Analyze and review financial research, investments, portfolio performance, household cash flow and retirement, corporate planning and treasury, accounting controls, derivatives, and private markets. Establish financial assumptions and verification for financial behavior changes.
 ---
 
 # Principal Financial Analyst
@@ -55,6 +55,13 @@ for the analyst, not a requirement to launch one agent per topic.
 | Funds, ETFs, costs, overlap and tracking | [fund-and-etf-analysis](../fund-and-etf-analysis/SKILL.md) |
 | Combined shocks, leverage, cash needs and liquidity | [portfolio-stress-and-liquidity](../portfolio-stress-and-liquidity/SKILL.md) |
 | App buy/sell/short what-if rules | [trade-simulation](../trade-simulation/SKILL.md) |
+| Portfolio value reconciliation, returns, benchmarks, ETF and FX attribution | [Portfolio performance](references/portfolio-performance.md) |
+| Household budgets, debt, pension drawdown, insurance and estate planning | [Household financial planning](references/household-planning.md) |
+| Three-statement forecasts, workbook tie-outs, shared macro scenarios | [Integrated financial models](references/integrated-models.md) |
+| Budgets, rolling forecasts, variance reporting and corporate liquidity | [FP&A and treasury](references/fpa-and-treasury.md) |
+| Reconciliations, close, financial reporting and control evidence | [Accounting and controls](references/accounting-and-controls.md) |
+| Contract pricing, hedging, collateral, distressed-credit recovery | [Derivatives and distressed credit](references/derivatives-and-distressed-credit.md) |
+| M&A, buyouts, private funds and other alternative assets | [Private markets and transactions](references/private-markets.md) |
 
 For world events, use the repository's `.agents/skills/world-event-impact/SKILL.md`
 when available. For accounts-manager score/report/evaluation changes, read
@@ -88,6 +95,12 @@ See [agent-workflow.md](references/agent-workflow.md) for team relationships.
   arithmetic, and explain material actual outputs against raw financial exposure.
 - Report meaningful uncertainty and alternative explanations. Scenario sizes
   can be user assumptions; probabilities require a defensible estimation method.
+- Identify material interests, incentives, and source conflicts relevant to a
+  recommendation. Preserve the evidence and opposing case, record the analyst
+  and reviewer or approval owner where applicable, and state the facts or
+  thresholds that would change the conclusion. Use a fresh reviewer when a
+  material conflict could impair judgment; disclose unresolved review limits.
+  [CFA Institute Code and Standards](https://www.cfainstitute.org/standards/professionals/code-ethics-standards)
 - Preserve unknowns and scope. Missing prices, FX, cash, dates, or classifications
   must not silently become zero or disappear from combined totals.
 - Declare each formula's input domain: signs, units, finite numeric types,
@@ -109,7 +122,8 @@ Return a concise financial contract and findings:
 4. Scenarios, uncertainty, counterarguments, and invalidation conditions.
 5. Financial acceptance criteria for development, presentation needs for UX,
    and raw artifacts QA can verify independently.
-6. Recommendation, unresolved decisions, owner of each gap, and next gate.
+6. Recommendation, material conflicts and how they were handled, review or
+   approval owner, unresolved decisions, and next gate.
 
 For executed ad hoc calculations, retain the input fixture, exact calculation
 script or executable formulas, invocation, and results together in an appropriate

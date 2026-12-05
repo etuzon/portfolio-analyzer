@@ -19,4 +19,6 @@ Explain correlation from −1 to +1 as historical linear co-movement. Near zero 
 
 For performance and risk, separate price return from total return, realized from unrealized results, and time-weighted from money-weighted performance. Account for cash flows and currency conversion explicitly. Avoid annualizing short samples without showing the assumption and uncertainty. Verify financial calculations with independent numerical examples and meaningful missing-data cases.
 
+Use [portfolio performance and reconciliation](../principal-financial-analyst/references/portfolio-performance.md) to calculate returns, reconcile account transfers, or explain benchmark differences. Use [household financial planning](../principal-financial-analyst/references/household-planning.md) when spending, debt or retirement withdrawals drive the decision.
+
 Useful primary references: [SEC investor guidance on allocation and diversification](https://www.investor.gov/introduction-investing/getting-started/asset-allocation), [NIST correlation definition](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/correlat.htm). Check current guidance when giving advice.

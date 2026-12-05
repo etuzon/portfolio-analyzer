@@ -101,6 +101,7 @@ Exit with a testable behavioral contract and a prioritized risk register.
 
 - Build a requirement-to-test traceability matrix with test level, priority, data, environment, and expected result.
 - Use unit tests for deterministic rules, integration tests for contracts and persistence, end-to-end tests for critical user journeys, and exploratory testing for emergent behavior.
+- Use the [test design and browser evidence recipes](references/test-design-and-browser-evidence.md) when inputs, decision rules, state transitions, or browser timing need systematic coverage.
 - Add positive paths for common and intended use.
 - Add negative paths for invalid, missing, malformed, duplicate, stale, unauthorized, extreme, and out-of-order inputs.
 - Include upgrade/downgrade, migration, rollback, offline/provider failure, timeout/retry, idempotency, and concurrent action cases when relevant.

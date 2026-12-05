@@ -1,6 +1,6 @@
 ---
 name: accounts-manager
-description: Build or modify portfolio-analysis tools with local portfolio data and optional read-only external PostgreSQL import sources, including Dockerized HTTPS dashboards, account ownership, holdings filters, stock/bond enrichment, fundamentals and dividend trends, support/resistance, moving averages, volume analysis, FX currency display, stock screening, and scheduled alerts.
+description: Build, modify, or review Accounts Manager and related portfolio-analysis tools with local portfolio data and optional read-only external PostgreSQL imports, including Dockerized HTTPS dashboards, account ownership, market data, portfolio analytics, screening, and alerts.
 ---
 
 # Accounts Manager
@@ -40,6 +40,8 @@ Build portfolio dashboards, screeners, import workflows, and alerts around a loc
    - Replay the user's action sequence and verify the affected financial result after reload. Label synthetic fixtures and isolated renders; do not report them as live application verification. Respect an existing user review-round limit.
 5. When asked to commit and deploy a repository that contains `scripts/commit-and-deploy.sh`, use `./scripts/commit-and-deploy.sh "<commit message>" <explicit task-owned file>...` for the release instead of separate commit and deployment commands. Targeted development and independent QA checks may run beforehand; the script still runs its own required validation, scoped commit, Docker Compose rebuild, and HTTPS health check. Pass only task-owned changes and exclude unrelated user edits. If the script fails, diagnose the failed gate and do not bypass it unless the user explicitly requests that.
    - Honor explicit in-scope commit/deploy authorization already granted. Verify that the build context also excludes unrelated worktree changes, including mixed files; preserve those edits exactly. After release, verify the deployed revision and affected behavior, not only the health endpoint.
+
+For an Accounts Manager code review, read the [code review guide](references/code-review.md) alongside the applicable reviewer instructions. Use its affected-path checks during development handoff when a change crosses user, data, or service boundaries.
 
 ## Required Capabilities
 

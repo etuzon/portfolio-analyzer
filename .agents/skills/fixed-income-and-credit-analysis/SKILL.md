@@ -34,3 +34,4 @@ not establish cash flows or credit quality.
 Return cash-flow/quote assumptions, valuation/sensitivities, credit evidence,
 liquidity/refinancing risks, and missing terms. Use `$financial-data-quality` for
 normalization and `$portfolio-stress-and-liquidity` for combined exposures.
+Use the [distressed-credit recovery workflow](../principal-financial-analyst/references/derivatives-and-distressed-credit.md#distressed-credit-recovery) when legal priority and distributable value drive returns.

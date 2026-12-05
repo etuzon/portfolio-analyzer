@@ -37,3 +37,5 @@ sensitivities, counter-case, and invalidation conditions. State horizon and
 dividend/dilution assumptions for return scenarios. Scenario weights are not
 calibrated probabilities without supporting evidence. Use the spreadsheet skill
 if producing a spreadsheet artifact.
+
+Use [integrated financial models](../principal-financial-analyst/references/integrated-models.md) for linked forecasts, workbook tie-outs and common macro scenarios. For deal financing or private-fund returns, use [private markets and transactions](../principal-financial-analyst/references/private-markets.md).

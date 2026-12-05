@@ -36,3 +36,4 @@ one share class; trading currency alone does not define underlying FX exposure.
 Return dated comparisons, exposure/overlap, cost definitions, structural differences,
 suitability conditions, and unknowns. Apply `$investment-portfolio-analysis` for
 personal recommendations; software analytics need no personal suitability interview.
+For a benchmark bridge with fees and FX, see [portfolio performance](../principal-financial-analyst/references/portfolio-performance.md).

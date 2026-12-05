@@ -31,6 +31,12 @@ Engineer the interaction as a working system. Reduce cognitive load, preserve th
 
 UI features and fixes enter this skill automatically. Establish the user's intended action and the acceptance criteria before implementation, then review the integrated result after development. A small layout or wording fix can use a brief UX pass in the existing screen; create a separate prototype only when it resolves meaningful interaction uncertainty.
 
+Read the references that match the scope of the work.
+
+- For a narrow frontend change, use the [focused frontend review](references/focused-frontend-review.md). Use its bilingual checks for any affected translated or direction-sensitive surface.
+- For a new or materially changed task flow, or a requested usability audit, use the [task-based design critique](references/task-based-design-critique.md) to prioritize findings from the integrated flow.
+- For substantial changes to user interaction or a requested accessibility audit, use the [accessibility audit](references/accessibility-audit.md) on the affected tasks and states. For a small fix, retest the accessibility behavior the change can affect.
+
 For chart selection, encodings, axes, color scales, chart accessibility, or rendering performance, also apply [data-visualization-engineer](../data-visualization-engineer/SKILL.md). It supplies chart-specific accuracy and performance checks within this UX workflow; cosmetic-only dashboard styling can use the existing visual guidance.
 
 For substantial interaction work, use the UX ownership and delegation rules in `$principal-engineering-triad` when available and permitted. An assigned UX reviewer performs the requested phase and returns findings to the coordinator. Routine corrections against established requirements do not require a product approval question.

@@ -51,3 +51,4 @@ Return baseline reconciliation, scenarios, position/account P&L, post-shock equi
 concentration, liquidity/funding needs, missing coverage, and approximation limits.
 Verify raw examples with shorts, missing inputs, inverse FX conventions, and
 offsetting balances where relevant.
+Use the [derivatives and hedging workflow](../principal-financial-analyst/references/derivatives-and-distressed-credit.md#derivatives-and-hedging) when contract repricing, hedge effectiveness or collateral changes are material.

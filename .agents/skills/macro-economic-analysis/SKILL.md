@@ -5,6 +5,8 @@ description: Analyze inflation, growth, employment, monetary and fiscal policy, 
 
 # Macro Economic Analysis
 
+When the same scenario feeds valuations and portfolio stress tests, use the [scenario handoff in integrated financial models](../principal-financial-analyst/references/integrated-models.md#common-scenario-handoff).
+
 Define the country, decision, information cutoff, investor currency, and horizon.
 Distinguish an economic level, rate of change, surprise versus expectations, and
 revision: they answer different questions.

@@ -1,0 +1,11 @@
+# Accounting close, reconciliation and controls
+
+Scope the entity, period, accounting framework, local policy, materiality and close owner. Use approved extracts or authorized read-only interfaces for the trial balance, subledgers, statements and prior close. Protect account and counterparty details. Date and preserve the source population and identify preliminary or revised extracts.
+
+1. Confirm opening balances against the prior close and reconcile ledger and independently supported records. Track timing, mapping, missing records, classification and true differences separately. Document each reconciling item's amount, date, evidence, owner and resolution. Carry unresolved differences visibly.
+2. Check accruals, prepayments, depreciation, inventory, intercompany and foreign-currency balances as applicable. Verify the policy and cutoff before proposing a draft entry. Include accounts, debit and credit, effective date, supporting evidence, reviewer and reversal where required. Tie the adjusted trial balance to statements and supporting schedules. A balanced entry can still have the wrong amount, period, or account.
+3. For controls, state the risk, objective, expected control and evidence. Separate design from operating effectiveness. Define period, population, selection method and expected result. Record exceptions, impact, remediation owner and retest scope. Limit conclusions to the evidence reviewed and preserve independent approval where required.
+
+Synthetic cash reconciliation. Bank statement 1,020 less outstanding payments 50 plus deposits in transit 30 gives adjusted bank cash 1,000. Ledger cash 1,010 less a bank charge of 10 gives adjusted ledger cash 1,000. Subject to matching the evidence and policy, draft debit bank charges 10 and credit cash 10. The timing items need tracking through clearance.
+
+Return reconciled balances, proposed entries, supporting records, open items and close or control-review status. Financial-statement preparation, posting, filing and audit opinions have separate authority and review requirements. [Anthropic Finance workflows](https://claude.com/marketplace/plugins/finance) · [IIA Internal Audit Standards](https://www.theiia.org/en/standards/2024-standards/global-internal-audit-standards/)
