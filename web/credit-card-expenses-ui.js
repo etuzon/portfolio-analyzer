@@ -55,6 +55,9 @@ function resetCreditExpenses() {
   $("creditExpensesResults").replaceChildren();
   $("creditExpensesUploadList").replaceChildren();
   $("creditExpensesFiles").value = "";
+  $("creditExpensesFolder").value = "";
+  $("creditExpensesUploadProgress").hidden = true;
+  $("creditExpensesUploadProgress").textContent = "";
   $("creditExpensesMonth").replaceChildren();
   $("creditExpensesBasis").value = "billing";
   $("creditExpensesActionStatus").hidden = true;
@@ -345,6 +348,7 @@ function creditExpensesUploadContent(entry, index, busy) {
     uploading: "Uploading statement…",
     imported: "Statement saved",
     unchanged: "Statement already saved",
+    combined: "Complementary statement charges combined",
     enriched: "Statement details updated",
     replaced: "Statement replaced",
     kept: "Saved statement kept",
@@ -367,17 +371,38 @@ function renderCreditExpensesUploads() {
   const { uploads, busy } = creditExpensesView;
   const list = $("creditExpensesUploadList");
   list.hidden = uploads.length === 0;
+  list.setAttribute("aria-label", t("Statement upload results"));
+  list.tabIndex = uploads.length > 3 ? 0 : -1;
   list.innerHTML = uploads.map((entry, index) => creditExpensesUploadContent(entry, index, busy)).join("");
   $("creditExpensesChoose").setAttribute("aria-disabled", String(busy));
+  $("creditExpensesChooseFolder").hidden = !("webkitdirectory" in $("creditExpensesFolder"));
+  $("creditExpensesChooseFolder").setAttribute("aria-disabled", String(busy));
   $("creditExpensesUpload").hidden = !canWrite();
+  renderCreditExpensesUploadProgress();
+}
+
+function renderCreditExpensesUploadProgress() {
+  const view = creditExpensesView;
+  const progress = view.uploadProgress;
+  const status = $("creditExpensesUploadProgress");
+  status.hidden = !progress;
+  if (!progress) return;
+  const parts = [progress.total ? creditExpensesText("{done} of {total} files processed.", {
+    done: fmt(progress.done, 0), total: fmt(progress.total, 0),
+  }) : t("No Excel statements found in this folder.")];
+  if (progress.skipped) parts.push(creditExpensesText("Other files skipped · {count}", { count: fmt(progress.skipped, 0) }));
+  if (!view.busy) {
+    const attention = view.uploads.filter((entry) => entry.status === "failed" || entry.status === "conflict").length;
+    if (attention) parts.push(creditExpensesText("Files to review · {count}", { count: fmt(attention, 0) }));
+  }
+  status.innerHTML = parts.map((part) => `<span>${esc(part)}</span>`).join(" ");
 }
 
 async function submitCreditExpenseFile(view, entry, revision = null) {
-  entry.status = "uploading";
-  renderCreditExpensesUploads();
   try {
     const params = new URLSearchParams({ replace: String(revision !== null) });
     if (revision !== null) params.set("revision", revision);
+    else if (entry.folder) params.set("skip_seen", "true");
     entry.result = await api(`/api/credit-card-expenses/import?${params}`, {
       method: "POST",
       body: entry.file,
@@ -404,17 +429,26 @@ async function submitCreditExpenseFile(view, entry, revision = null) {
   }
 }
 
-async function runCreditExpenseUploads(entries, revision = null) {
+async function runCreditExpenseUploads(entries, revision = null, skipped = 0) {
   const view = creditExpensesView;
   if (view.busy || !canWrite()) return;
   view.busy = true;
+  const progress = view.uploadProgress = { total: entries.length, done: entries.filter((entry) => !entry.file).length, skipped };
+  const indices = new Map(view.uploads.map((entry, index) => [entry, index]));
+  renderCreditExpensesUploads();
   let month = "";
   for (const entry of entries) {
     if (view !== creditExpensesView) return;
-    if (entry.file) {
-      const importedMonth = await submitCreditExpenseFile(view, entry, revision);
-      if (importedMonth > month) month = importedMonth;
-    }
+    if (!entry.file) continue;
+    const index = indices.get(entry);
+    entry.status = "uploading";
+    $("creditExpensesUploadList").children[index].outerHTML = creditExpensesUploadContent(entry, index, true);
+    const importedMonth = await submitCreditExpenseFile(view, entry, revision);
+    if (view !== creditExpensesView) return;
+    if (importedMonth > month) month = importedMonth;
+    progress.done++;
+    $("creditExpensesUploadList").children[index].outerHTML = creditExpensesUploadContent(entry, index, true);
+    renderCreditExpensesUploadProgress();
   }
   if (view !== creditExpensesView) return;
   view.busy = false;
@@ -427,20 +461,22 @@ async function runCreditExpenseUploads(entries, revision = null) {
 
 const creditExpensesModal = document.getElementById("creditCardExpensesModal");
 creditExpensesModal?.addEventListener("change", (event) => {
-  if (event.target.id === "creditExpensesFiles") {
+  if (event.target.id === "creditExpensesFiles" || event.target.id === "creditExpensesFolder") {
+    const folder = event.target.id === "creditExpensesFolder";
     const files = [...event.target.files];
     event.target.value = "";
-    if (!files.length || creditExpensesView.busy || !canWrite()) return;
-    const entries = files.map((file) => {
+    if ((!files.length && !folder) || creditExpensesView.busy || !canWrite()) return;
+    const selected = folder ? files.filter((file) => /\.xlsx?$/i.test(file.name) && !file.name.startsWith("~$")) : files;
+    const entries = selected.map((file) => {
       const code = file.size > creditExpensesFileLimit ? "expense_file_too_large"
         : !/\.xlsx?$/i.test(file.name) ? "expense_unsupported_format" : "";
+      const name = (folder && file.webkitRelativePath) || file.name;
       return code
-        ? { name: file.name, status: "failed", error: creditExpensesFileErrors[code] }
-        : { name: file.name, file, status: "queued" };
+        ? { name, status: "failed", error: creditExpensesFileErrors[code] }
+        : { name, file, folder, status: "queued" };
     });
     creditExpensesView.uploads = [...creditExpensesView.uploads.filter((entry) => entry.file), ...entries];
-    renderCreditExpensesUploads();
-    void runCreditExpenseUploads(entries);
+    void runCreditExpenseUploads(entries, null, files.length - selected.length);
   }
   if (event.target.id === "creditExpensesMonth") {
     if (closeCreditExpenseSearch()) renderCreditExpensesResults();
@@ -461,6 +497,7 @@ creditExpensesModal?.addEventListener("change", (event) => {
 });
 creditExpensesModal?.addEventListener("click", async (event) => {
   if (event.target.closest("#creditExpensesChoose") && !creditExpensesView.busy && canWrite()) $("creditExpensesFiles").click();
+  if (event.target.closest("#creditExpensesChooseFolder") && !creditExpensesView.busy && canWrite()) $("creditExpensesFolder").click();
   if (event.target.closest("#creditExpensesReload") && !creditExpensesView.loading) void loadCreditExpenses();
   const month = event.target.closest("[data-expense-month]");
   if (month) {

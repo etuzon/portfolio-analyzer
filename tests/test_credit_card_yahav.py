@@ -12,6 +12,7 @@ from xlrd.xldate import xldate_from_date_tuple
 from app.auth import AuthStore
 from app.credit_card_expenses import OLE_WORKBOOK_MAGIC, ExpenseError, _save, parse_statement
 from app.credit_card_review import load_view, save_review
+from app.credit_card_revisions import _restore
 from app.credit_card_yahav import parse_yahav
 from app.local_portfolio import LocalPortfolioStore
 
@@ -51,7 +52,7 @@ def _excel_date(year, month, day):
     return Cell(xlrd.XL_CELL_DATE, xldate_from_date_tuple((year, month, day), 0))
 
 
-def _book(ils_total=11.25, foreign_billing="17/12/2026"):
+def _book(ils_total=11.25, foreign_billing="17/12/2026", usd_total=10.2):
     return _Book({
         'חיוב בש"ח': [
             ['בנק יהב לעובדי המדינה בע"מ'],
@@ -71,8 +72,8 @@ def _book(ils_total=11.25, foreign_billing="17/12/2026"):
             ["רכישה בדולר ארה״ב"],
             ["תאריך", "תאריך חיוב", "תיאור פעולה", "מספר זיהוי עיסקה", "הצגת כרטיס",
              "סכום חיוב", "מטבע מקור", "סכום ב (USD)"],
-            ["30/11/2026", foreign_billing, "Synthetic foreign merchant", "reference3", "לא", 8.1, "GBP", 10.2],
-            ['סה"כ (USD)', "", "", "", "", "", "", 10.2],
+            ["30/11/2026", foreign_billing, "Synthetic foreign merchant", "reference3", "לא", 8.1, "GBP", usd_total],
+            ['סה"כ (USD)', "", "", "", "", "", "", usd_total],
             ["לתשומת ליבך: המידע המוצג הינו לידיעה בלבד."],
         ],
         "חיוב ביורו": [
@@ -217,3 +218,62 @@ def test_yahav_format_switch_keeps_one_report_and_saved_reviews(tmp_path, monkey
     data = load_view(store._connect, owner, "", "billing", 6)
     assert data["months"] == ["2027-01", "2026-12"] and data["comparable"]
     assert data["features"]["coverage"] == {"expected": 1, "present": 1, "complete": True}
+
+
+@pytest.mark.parametrize("first_xlsx", [False, True])
+def test_yahav_complementary_exports_retry_correction_and_restore(tmp_path, monkeypatch, first_xlsx):
+    _supply(monkeypatch, _book())
+    store = LocalPortfolioStore(tmp_path / "expenses.sqlite")
+    owner = AuthStore(store.path).create_user({
+        "username": "complementary", "email": "complementary@example.test", "first_name": "Test",
+        "last_name": "Reviewer", "role": "Operator", "password": "Synthetic-Test-123!",
+    })["id"]
+
+    def save(payload, revision="", folder=False):
+        return _save(store._connect, owner, payload, bool(revision), revision, folder)
+
+    def view():
+        return load_view(store._connect, owner, "2026-12", "billing", 6)
+
+    def totals():
+        return {row["currency"]: row["amount_minor"] for row in view()["totals"]}
+
+    card = _xlsx(euro_total=120)
+    bank = OLE_WORKBOOK_MAGIC
+    first, second = (card, bank) if first_xlsx else (bank, card)
+    assert save(first)["status"] == "imported"
+    saved_ids = {row["id"] for row in view()["transactions"]}
+    assert save(second)["status"] == "combined"
+    assert len(view()["reports"]) == 1
+    assert {row["id"] for row in view()["transactions"]} >= saved_ids
+    assert totals() == {"ILS": 1125, "USD": 1020, "EUR": 12000}
+    assert save(first, folder=True)["status"] == save(second, folder=True)["status"] == "unchanged"
+    refund_id = next(row["id"] for row in view()["transactions"] if row["amount_minor"] == -375)
+    save_review(store._connect, owner, {"action": "category", "id": refund_id, "category": "groceries"})
+
+    correction = _xlsx(charges=(16, -3.75), total=12.25, euro_total=120)
+    with pytest.raises(ExpenseError, match="expense_report_conflict") as conflict:
+        save(correction, folder=True)
+    assert conflict.value.detail["changes"]["added"] == conflict.value.detail["changes"]["removed"] == 0
+    assert conflict.value.detail["changes"]["changed"] == 1
+    assert save(correction, conflict.value.detail["revision"])["status"] == "replaced"
+    assert totals() == {"ILS": 1225, "USD": 1020, "EUR": 12000}
+    assert save(card, folder=True)["status"] == "unchanged"
+    assert totals()["ILS"] == 1225
+
+    _supply(monkeypatch, _book(usd_total=11.2))
+    with pytest.raises(ExpenseError, match="expense_report_conflict") as conflict:
+        save(bank, folder=True)
+    assert {row["currency"]: row["change_minor"] for row in conflict.value.detail["changes"]["totals"]} == {
+        "EUR": 0, "ILS": 0, "USD": 100,
+    }
+    assert save(bank, conflict.value.detail["revision"])["status"] == "replaced"
+    assert totals() == {"ILS": 1225, "USD": 1120, "EUR": 12000}
+    refund = next(row for row in view()["transactions"] if row["id"] == refund_id)
+    assert refund["category"] == "groceries"
+    _restore(store._connect, (owner, "yahav", "0123", "2026-12"), view()["reports"][0]["revision"])
+    assert totals() == {"ILS": 1225, "USD": 1020, "EUR": 12000}
+    _restore(store._connect, (owner, "yahav", "0123", "2026-12"), view()["reports"][0]["revision"])
+    assert totals() == {"ILS": 1125, "USD": 1020, "EUR": 12000}
+    _supply(monkeypatch, _book())
+    assert save(bank)["status"] == save(card)["status"] == "unchanged"

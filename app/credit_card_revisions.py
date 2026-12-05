@@ -34,6 +34,44 @@ def initialize_schema(conn):
                 references credit_card_reports (user_id, issuer, card, billing_month) on delete cascade
         )
     """)
+    conn.execute("""
+        create table if not exists credit_card_report_sources (
+            user_id text not null,
+            issuer text not null,
+            card text not null,
+            billing_month text not null,
+            revision text not null,
+            sources text not null,
+            primary key (user_id, issuer, card, billing_month, revision),
+            foreign key (user_id, issuer, card, billing_month)
+                references credit_card_reports (user_id, issuer, card, billing_month) on delete cascade
+        )
+    """)
+
+
+def load_sources(conn, key, revision):
+    row = conn.execute(f"""
+        select sources from credit_card_report_sources where {_REPORT_KEY} and revision = ?
+    """, (*key, revision)).fetchone()
+    return json.loads(row["sources"]) if row else {}
+
+
+def save_sources(conn, key, revision, sources):
+    conn.execute("""
+        insert into credit_card_report_sources (user_id, issuer, card, billing_month, revision, sources)
+        values (?, ?, ?, ?, ?, ?)
+        on conflict (user_id, issuer, card, billing_month, revision) do update set sources = excluded.sources
+    """, (*key, revision, json.dumps(sources, ensure_ascii=False, separators=(",", ":"))))
+
+
+def seen_statement(conn, key, encoded):
+    return conn.execute(f"""
+        select 1 from credit_card_report_versions where {_REPORT_KEY} and transactions = ?
+        union all
+        select 1 from credit_card_report_sources, json_each(sources)
+        where {_REPORT_KEY} and json_each.value = ?
+        limit 1
+    """, (*key, encoded, *key, encoded)).fetchone() is not None
 
 
 def _schedule(row):
@@ -65,20 +103,20 @@ def is_schedule_enrichment(saved, replacement):
     return True
 
 
-def _summarize(rows):
+def _summarize(rows, merchant_key):
     transactions = defaultdict(lambda: defaultdict(Counter))
     totals = Counter()
     for row in rows:
-        key = (row["merchant"].casefold(), row["purchase_date"], row["currency"])
+        key = (merchant_key(row["merchant"]), row["purchase_date"], row["currency"])
         signature = tuple(row.get(field) for field in _SOURCE_FIELDS)
         transactions[key][signature][_schedule(row)] += 1
         totals[row["currency"]] += row["amount_minor"]
     return transactions, totals
 
 
-def preview(saved, replacement):
-    old_groups, old_totals = _summarize(json.loads(saved))
-    new_groups, new_totals = _summarize(json.loads(replacement))
+def preview(saved, replacement, merchant_key=str.casefold):
+    old_groups, old_totals = _summarize(json.loads(saved), merchant_key)
+    new_groups, new_totals = _summarize(json.loads(replacement), merchant_key)
     added = removed = changed = 0
     for key in old_groups.keys() | new_groups.keys():
         old_rows, new_rows = old_groups[key], new_groups[key]
@@ -177,6 +215,9 @@ def _restore(connect, key, expected_revision):
         conn.execute(f"""
             update credit_card_reports set revision = ?, transactions = ? where {_REPORT_KEY}
         """, (revision, previous["transactions"], *key))
+        sources = load_sources(conn, key, previous["revision"])
+        if sources:
+            save_sources(conn, key, revision, sources)
         _, issuer, card, month = key
         return {
             "status": "restored", "issuer": issuer, "card": card, "month": month,

@@ -51,8 +51,16 @@
   opacity: .65;
 }
 .credit-expenses-upload {
-  align-items: center;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
   margin-inline-start: auto;
+}
+#creditExpensesUploadProgress:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  margin-block: 0 6px;
 }
 .credit-expenses-upload small,
 .credit-expenses-file small,
@@ -67,6 +75,8 @@
   list-style: none;
   margin: 0 0 12px;
   padding: 0;
+  max-block-size: min(24rem, 45vh);
+  overflow-y: auto;
 }
 .credit-expenses-upload-list[hidden] {
   display: none;
@@ -521,10 +531,9 @@
     min-inline-size: 0;
   }
   .credit-expenses-upload:not([hidden]) {
-    display: contents;
-  }
-  .credit-expenses-upload small {
+    display: flex;
     grid-column: 1 / -1;
+    align-items: start;
   }
   .credit-expenses-toolbar button {
     justify-self: start;

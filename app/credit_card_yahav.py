@@ -1,10 +1,11 @@
 """Read the legacy Bank Yahav and modern Isracard exports for the same card."""
-from collections import Counter, defaultdict
+from collections import defaultdict, deque
 from datetime import date
 from io import StringIO
 import json
 import re
 from struct import error as StructError
+from unicodedata import normalize
 
 import xlrd
 from xlrd.compdoc import CompDocError
@@ -135,29 +136,107 @@ def _kind_from_notes(notes):
     return "הוראת קבע" if "הוראת קבע" in notes else "רגילה"
 
 
-def equivalent_yahav_exports(saved, incoming):
-    """Compare billed rows across layouts without changing saved transaction identities."""
-    old_rows, new_rows = json.loads(saved), json.loads(incoming)
-    old_formats = {row.get("export_format") for row in old_rows}
-    new_formats = {row.get("export_format") for row in new_rows}
-    if {frozenset(old_formats), frozenset(new_formats)} != {frozenset({XLSX_FORMAT}), frozenset({None})}:
-        return False
+def export_source(encoded):
+    rows = json.loads(encoded)
+    return XLSX_FORMAT if rows[0].get("export_format") == XLSX_FORMAT else "bank_xls"
 
-    def grouped(rows):
-        result = defaultdict(Counter)
+
+def _merchant_key(name):
+    return "".join(char for char in normalize("NFKC", name).casefold() if char.isalnum())
+
+
+def merchant_alias_key(name):
+    # A channel suffix appears in some descriptions for the same merchant.
+    label = " ".join(normalize("NFKC", name).casefold().split())
+    prefix, _, suffix = label.rpartition(" ")
+    return _merchant_key(prefix if prefix and suffix in {"online", "אונליין"} else label)
+
+
+def _same_merchant(left, right):
+    first, second = _merchant_key(left["merchant"]), _merchant_key(right["merchant"])
+    if first == second:
+        return True
+    return merchant_alias_key(left["merchant"]) == merchant_alias_key(right["merchant"])
+
+
+def _match_exports(old_rows, new_rows):
+    def group(rows):
+        groups = defaultdict(list)
         for row in rows:
-            key = (row["purchase_date"], row["billing_date"], row["currency"], row["amount_minor"])
-            merchant = "".join(char for char in row["merchant"].casefold() if char.isalnum())
-            result[key][merchant] += 1
-        return result
+            # Legacy foreign sheets can carry the individual debit day;
+            # the issuer export uses the cycle's statement day for every row.
+            day = row["billing_date"] if row["currency"] == "ILS" else row["billing_date"][:7]
+            groups[(row["purchase_date"], day, row["currency"], row["amount_minor"])].append(row)
+        return groups
 
-    old, new = grouped(old_rows), grouped(new_rows)
-    if old.keys() != new.keys():
-        return False
-    # A changed merchant spelling is eligible only on a uniquely matched charge.
-    # Require a shared merchant elsewhere as corroboration across these reports.
-    return (any(old[key] & new[key] for key in old)
-            and all(old[key] == new[key] or old[key].total() == new[key].total() == 1 for key in old))
+    old, new = group(old_rows), group(new_rows)
+    matches = []
+    for key in old.keys() & new.keys():
+        left, right = old[key], new[key]
+        if len(left) == len(right) == 1 and _same_merchant(left[0], right[0]):
+            matches.append((left[0], right[0]))
+            continue
+        by_name = defaultdict(list)
+        for row in reversed(right):
+            by_name[_merchant_key(row["merchant"])].append(row)
+        for row in left:
+            peers = by_name[_merchant_key(row["merchant"])]
+            if peers:
+                matches.append((row, peers.pop()))
+    left_ids = {id(row) for row, _ in matches}
+    right_ids = {id(row) for _, row in matches}
+    return (matches, [row for row in old_rows if id(row) not in left_ids],
+            [row for row in new_rows if id(row) not in right_ids])
+
+
+def combine_exports(saved, incoming):
+    """Keep saved matching rows and add complementary charges from the other export."""
+    _, unmatched_old, additions = _match_exports(saved, incoming)
+    # A different amount for the same merchant/day or a different merchant
+    # for the same amount/day may be a correction. Let the user review it.
+    def possible_corrections(rows):
+        return {(row["currency"], row["purchase_date"], value)
+                for row in rows for value in (_merchant_key(row["merchant"]), row["amount_minor"])}
+
+    if possible_corrections(unmatched_old) & possible_corrections(additions):
+        return None
+    return saved + additions
+
+
+def correct_combined_export(prior_source, active_rows, incoming):
+    """Keep the saved representation of shared charges the correction leaves intact."""
+    matches, missing_from_active, supplement = _match_exports(prior_source, active_rows)
+    # A correction from the other layout may already have changed the amount.
+    # Only align a leftover charge if the merchant and purchase day identify it
+    # on both sides. A repeated charge may have multiple plausible counterparts.
+    def group_by_purchase(rows):
+        groups = defaultdict(list)
+        for row in rows:
+            groups[(row["currency"], row["purchase_date"])].append(row)
+        return groups
+
+    old_by_purchase = group_by_purchase(missing_from_active)
+    active_by_purchase = group_by_purchase(supplement)
+    aligned_old, aligned_active = set(), set()
+    for key in old_by_purchase.keys() & active_by_purchase.keys():
+        old, active = old_by_purchase[key], active_by_purchase[key]
+        if len(old) == len(active) == 1 and _same_merchant(old[0], active[0]):
+            matches.append((old[0], active[0]))
+            aligned_old.add(id(old[0]))
+            aligned_active.add(id(active[0]))
+    saved_unchanged = defaultdict(deque)
+    for prior, active in matches:
+        saved_unchanged[tuple(sorted(prior.items()))].append(active)
+    for prior in missing_from_active:
+        if id(prior) not in aligned_old:
+            saved_unchanged[tuple(sorted(prior.items()))].append(None)
+    corrected = []
+    for row in incoming:
+        originals = saved_unchanged[tuple(sorted(row.items()))]
+        kept = originals.popleft() if originals else row
+        if kept is not None:
+            corrected.append(kept)
+    return combine_exports(corrected, [row for row in supplement if id(row) not in aligned_active])
 
 
 def _row(sheet, index, datemode):

@@ -317,10 +317,37 @@ def parse_statement(payload):
     if len(identity) != 1:
         raise ExpenseError("expense_invalid_rows")
     issuer, card, month = identity.pop()
+    encoded = _encode_statement(transactions)
+    return issuer, card, month, encoded, sha256(encoded.encode()).hexdigest(), len(transactions)
+
+
+def _encode_statement(transactions):
     # Sorting makes a reordered export idempotent while retaining every occurrence.
     rows = sorted(transactions, key=lambda row: json.dumps(row, sort_keys=True))
-    encoded = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    return issuer, card, month, encoded, sha256(encoded.encode()).hexdigest(), len(rows)
+    return json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _yahav_update(conn, key, saved, encoded):
+    from .credit_card_yahav import combine_exports, correct_combined_export, export_source
+
+    current = saved["transactions"]
+    sources = revisions.load_sources(conn, key, saved["revision"])
+    if not sources:
+        sources = {export_source(current): current}
+    source = export_source(encoded)
+    if sources.get(source) == encoded:
+        return current, {}, True
+    active = json.loads(current)
+    incoming = json.loads(encoded)
+    if source not in sources:
+        combined = combine_exports(active, incoming)
+        if combined is not None:
+            return _encode_statement(combined), {**sources, source: encoded}, True
+    elif len(sources) > 1:
+        combined = correct_combined_export(json.loads(sources[source]), active, incoming)
+        if combined is not None:
+            return _encode_statement(combined), {**sources, source: encoded}, False
+    return encoded, {source: encoded}, False
 
 
 def initialize_schema(conn):
@@ -341,7 +368,7 @@ def initialize_schema(conn):
     initialize_review_schema(conn)
 
 
-def _save(connect, user_id, payload, replace, expected_revision):
+def _save(connect, user_id, payload, replace, expected_revision, skip_seen=False):
     issuer, card, month, encoded, revision, count = parse_statement(payload)
     key = (user_id, issuer, card, month)
     result = {"issuer": issuer, "card": card, "month": month, "transaction_count": count}
@@ -351,23 +378,36 @@ def _save(connect, user_id, payload, replace, expected_revision):
             select revision, transactions from credit_card_reports
             where user_id = ? and issuer = ? and card = ? and billing_month = ?
         """, key).fetchone()
-        if saved and saved["transactions"] == encoded:
+        if saved and skip_seen and not replace and revisions.seen_statement(conn, key, encoded):
             return {"status": "unchanged", **result}
+        sources = {}
+        auto_combine = False
         if saved and issuer == "yahav":
-            from .credit_card_yahav import equivalent_yahav_exports
-
-            if equivalent_yahav_exports(saved["transactions"], encoded):
-                return {"status": "unchanged", **result}
+            encoded, sources, auto_combine = _yahav_update(conn, key, saved, encoded)
+            result["transaction_count"] = len(json.loads(encoded))
+        if saved and saved["transactions"] == encoded:
+            if sources:
+                revisions.save_sources(conn, key, saved["revision"], sources)
+            return {"status": "unchanged", **result}
         if saved and revisions.is_schedule_enrichment(saved["transactions"], encoded):
             revision = revisions.archive_enrichment(conn, key, saved, encoded)
             conn.execute("""
                 update credit_card_reports set revision = ?, transactions = ?
                 where user_id = ? and issuer = ? and card = ? and billing_month = ?
             """, (revision, encoded, *key))
+            if sources:
+                revisions.save_sources(conn, key, revision, sources)
             return {"status": "enriched", **result}
-        if saved and (not replace or expected_revision != saved["revision"]):
+        if saved and (replace and expected_revision != saved["revision"]
+                      or not replace and not auto_combine):
+            merchant_key = str.casefold
+            if issuer == "yahav":
+                from .credit_card_yahav import merchant_alias_key
+
+                merchant_key = merchant_alias_key
             raise ExpenseError("expense_report_conflict", 409, {
-                **result, "revision": saved["revision"], **revisions.preview(saved["transactions"], encoded),
+                **result, "revision": saved["revision"],
+                **revisions.preview(saved["transactions"], encoded, merchant_key),
             })
         if saved:
             revision = revisions.archive_replacement(conn, key, saved, encoded)
@@ -377,7 +417,10 @@ def _save(connect, user_id, payload, replace, expected_revision):
             on conflict (user_id, issuer, card, billing_month) do update set
               revision = excluded.revision, transactions = excluded.transactions
         """, (*key, revision, encoded))
-        return {"status": "replaced" if saved else "imported", **result}
+        if sources:
+            revisions.save_sources(conn, key, revision, sources)
+        status = ("combined" if auto_combine else "replaced") if saved else "imported"
+        return {"status": status, **result}
 
 
 def _metric_rows(current, previous, fields, comparable):
@@ -457,7 +500,7 @@ def expense_router(connect):
             raise HTTPException(exc.status, detail=exc.detail) from None
 
     @router.post("/import")
-    async def import_file(request: Request, replace: bool = False, revision: str = ""):
+    async def import_file(request: Request, replace: bool = False, revision: str = "", skip_seen: bool = False):
         try:
             if request.headers.get("content-type", "").split(";", 1)[0] != "application/octet-stream":
                 raise ExpenseError("expense_invalid_workbook")
@@ -466,7 +509,8 @@ def expense_router(connect):
                 if len(payload) + len(chunk) > MAX_FILE_BYTES:
                     raise ExpenseError("expense_file_too_large", 413)
                 payload.extend(chunk)
-            return await run_in_threadpool(_save, connect, request.state.auth_user["id"], bytes(payload), replace, revision)
+            return await run_in_threadpool(_save, connect, request.state.auth_user["id"],
+                                           bytes(payload), replace, revision, skip_seen)
         except ExpenseError as exc:
             raise HTTPException(exc.status, detail=exc.detail) from None
 
