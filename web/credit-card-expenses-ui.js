@@ -39,6 +39,10 @@ function newCreditExpensesView() {
 
 let creditExpensesView = newCreditExpensesView();
 
+function creditExpenseRegistryOpen() {
+  return ["cards", "companies"].includes(creditExpensesView.section);
+}
+
 function closeCreditExpenseSearch() {
   const search = creditExpensesView.historySearch;
   if (!search?.open) return false;
@@ -89,8 +93,17 @@ function creditExpensesMoney(minor, currency, signed = false, digitsByCurrency =
   return format.format(minor / 10 ** digits);
 }
 
+function creditExpenseCardLabels(issuer, card) {
+  const registry = creditExpensesView.data?.card_registry;
+  const registered = registry?.cards.find((item) => item.issuer === issuer && item.card === card);
+  const company = registered ? creditExpenseCompanyName(registry, registered.company_id)
+    : t(creditExpensesIssuers[issuer] || "Credit card");
+  return { company, holder: registered?.cardholder };
+}
+
 function creditExpensesCard(issuer, card) {
-  return `${esc(t(creditExpensesIssuers[issuer] || "Credit card"))} <bdi dir="ltr">••${esc(card)}</bdi>`;
+  const { company, holder } = creditExpenseCardLabels(issuer, card);
+  return `<bdi>${esc(company)}</bdi> <bdi dir="ltr">••${esc(card)}</bdi>${holder ? ` · <bdi>${esc(holder)}</bdi>` : ""}`;
 }
 
 function creditExpensesCategory(category) {
@@ -221,7 +234,13 @@ function renderCreditExpensesResults() {
   for (const button of document.querySelectorAll("[data-expense-view]")) {
     button.setAttribute("aria-pressed", String(button.dataset.expenseView === section));
   }
-  document.querySelector(".credit-expenses-nav").hidden = !data;
+  document.querySelector(".credit-expenses-nav").hidden = !data || section === "companies";
+  if (creditExpenseRegistryOpen()) {
+    target.innerHTML = data?.card_registry
+      ? section === "cards" ? creditExpenseCardsPanel(data.card_registry) : creditExpenseCompaniesPanel(data.card_registry)
+      : "";
+    return;
+  }
   if (!data?.month) {
     target.innerHTML = !data ? "" : section === "commitments"
       ? creditExpenseCommitmentsPanel(data)
@@ -244,9 +263,15 @@ function renderCreditExpensesLoad() {
   const status = $("creditExpensesLoadStatus");
   select.disabled = !select.options.length || !view.data || (!view.data.months.length && !view.data.features?.bank_bill_months?.length && view.basis === "purchase");
   $("creditExpensesBasis").value = view.basis;
-  $("creditExpensesUpload").hidden = !canWrite();
+  const registryView = creditExpenseRegistryOpen();
+  $("creditExpensesTitle").textContent = t(view.section === "companies" ? "Credit Card Companies" : "Credit Card Expenses");
+  select.closest("label").hidden = registryView;
+  $("creditExpensesBasis").closest("label").hidden = registryView;
+  $("creditExpensesUpload").hidden = registryView || !canWrite();
   $("creditExpensesReload").setAttribute("aria-disabled", String(view.loading));
-  const message = view.loading
+  const message = registryView
+    ? view.loading ? "Loading credit card details…" : view.failed ? "Could not load credit card details. Choose Reload to try again." : ""
+    : view.loading
     ? view.data?.month ? "Loading credit card statements. The last loaded month remains visible." : "Loading credit card statements…"
     : view.failed ? "Could not load credit card statements. Choose Reload to try again." : "";
   status.textContent = message ? t(message) : "";
@@ -370,14 +395,15 @@ function creditExpensesUploadContent(entry, index, busy) {
 function renderCreditExpensesUploads() {
   const { uploads, busy } = creditExpensesView;
   const list = $("creditExpensesUploadList");
-  list.hidden = uploads.length === 0;
+  const registryView = creditExpenseRegistryOpen();
+  list.hidden = registryView || uploads.length === 0;
   list.setAttribute("aria-label", t("Statement upload results"));
   list.tabIndex = uploads.length > 3 ? 0 : -1;
   list.innerHTML = uploads.map((entry, index) => creditExpensesUploadContent(entry, index, busy)).join("");
   $("creditExpensesChoose").setAttribute("aria-disabled", String(busy));
   $("creditExpensesChooseFolder").hidden = !("webkitdirectory" in $("creditExpensesFolder"));
   $("creditExpensesChooseFolder").setAttribute("aria-disabled", String(busy));
-  $("creditExpensesUpload").hidden = !canWrite();
+  $("creditExpensesUpload").hidden = registryView || !canWrite();
   renderCreditExpensesUploadProgress();
 }
 
@@ -385,7 +411,7 @@ function renderCreditExpensesUploadProgress() {
   const view = creditExpensesView;
   const progress = view.uploadProgress;
   const status = $("creditExpensesUploadProgress");
-  status.hidden = !progress;
+  status.hidden = !progress || creditExpenseRegistryOpen();
   if (!progress) return;
   const parts = [progress.total ? creditExpensesText("{done} of {total} files processed.", {
     done: fmt(progress.done, 0), total: fmt(progress.total, 0),

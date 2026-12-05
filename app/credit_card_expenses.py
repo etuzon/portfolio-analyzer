@@ -352,6 +352,7 @@ def _yahav_update(conn, key, saved, encoded):
 
 def initialize_schema(conn):
     from .credit_card_review import initialize_review_schema
+    from .credit_card_registry import initialize_registry_schema
 
     conn.execute("""
         create table if not exists credit_card_reports (
@@ -366,6 +367,7 @@ def initialize_schema(conn):
     """)
     revisions.initialize_schema(conn)
     initialize_review_schema(conn)
+    initialize_registry_schema(conn)
 
 
 def _save(connect, user_id, payload, replace, expected_revision, skip_seen=False):
@@ -482,6 +484,7 @@ def _monthly_pair(current, prior):
 def expense_router(connect):
     from .credit_card_review import load_view, save_review
     from .credit_card_search import add_search_route
+    from .credit_card_registry import add_registry_routes
 
     router = APIRouter(prefix="/api/credit-card-expenses")
 
@@ -515,5 +518,6 @@ def expense_router(connect):
             raise HTTPException(exc.status, detail=exc.detail) from None
 
     add_search_route(router, connect)
+    add_registry_routes(router, connect)
     revisions.add_routes(router, connect)
     return router

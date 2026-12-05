@@ -225,7 +225,7 @@ qa.chatNode=$('assistantLauncher');qa.chatNode.value='Synthetic unsent question'
 ensureHierarchicalNav();bindNavAccordion();
 """)
     assert evaluate("qa.menuMap()") == evaluate("qa.staticMap")
-    expected_groups = ["Portfolio Data", "Portfolio Analysis", "Market Research", "Accounts & People", "Retirement & Benefits", "Settings", "Help"] if language == "en" else ["נתוני התיק", "ניתוח התיק", "מחקר שוק", "חשבונות ואנשים", "פרישה והטבות", "הגדרות", "עזרה"]
+    expected_groups = ["Portfolio Data", "Portfolio Analysis", "Market Research", "Accounts & People", "Expenses", "Retirement & Benefits", "Settings", "Help"] if language == "en" else ["נתוני התיק", "ניתוח התיק", "מחקר שוק", "חשבונות ואנשים", "הוצאות", "פרישה והטבות", "הגדרות", "עזרה"]
     assert evaluate("qa.menuMap().map(g=>g.label)") == expected_groups
     assert evaluate("qa.menuMap().slice(0,3).map(g=>g.destinations)") == [
         [["positionsModal", "", ""], ["instrumentCatalogModal", "", ""], ["securitiesModal", "", ""], ["tradingJournalModal", "", ""], ["eventsModal", "", "calendar"], ["pricesModal", "", ""], ["enrichMissingData", "", ""]],

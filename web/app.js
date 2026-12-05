@@ -2068,6 +2068,7 @@ const NAV_MENU_ICONS = Object.freeze({
   research: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.35-4.35M11 8v6M8 11h6"/></svg>',
   calculations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18h2M14 18h2"/></svg>',
   markets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></svg>',
+  expenses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
   system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.2 2.2-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56v.1h-3.12v-.1a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.2-2.2.06-.06A1.7 1.7 0 0 0 6.74 15a1.7 1.7 0 0 0-1.56-1.03h-.1v-3.12h.1A1.7 1.7 0 0 0 6.74 9.8a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.2-2.2.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.03-1.56v-.1h3.12v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.2 2.2-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03h.1v3.12h-.1A1.7 1.7 0 0 0 19.4 15Z"/></svg>',
   help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.7 1.8c-.9.9-2.1 1.35-2.1 2.7M12 17h.01"/></svg>',
 });
@@ -2129,10 +2130,17 @@ function ensureHierarchicalNav() {
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="accountsModal">${esc(t("accounts"))}</button>
         <button class="nav-item" type="button" data-account-loans="" aria-haspopup="dialog" aria-controls="accountLoansModal">${esc(t("Loans"))}</button>
-        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Card Expenses"))}</button>
+        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="companies" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Card Companies"))}</button>
         <button class="nav-item" type="button" data-modal="brokersModal">${esc(t("brokers"))}</button>
         <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="familyMembersSection" data-modal-focus="newFamilyMember">${esc(t("familyMembers"))}</button>
         <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="accountOwnershipSection" data-modal-focus="familyAttachAccount">${esc(t("accountOwnership"))}</button>
+      </div>
+    </details>
+    <details class="nav-menu">
+      ${navMenuSummary("expenses", t("Expenses"))}
+      <div class="nav-children">
+        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Card Expenses"))}</button>
+        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="cards" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Cards"))}</button>
       </div>
     </details>
     <details class="nav-menu">
@@ -16117,6 +16125,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
   if (id === "varModal") loadVar();
   if (id === "riskHistoryModal") loadRiskHistory();
   if (id === "creditCardExpensesModal") {
+    setCreditExpenseSection(destination.expenseSection || "review");
     renderCreditExpenses();
     loadCreditExpenses();
     requestAnimationFrame(() => { if (!modal.hidden) $("creditExpensesTitle").focus({ preventScroll: true }); });
@@ -16541,6 +16550,7 @@ document.addEventListener("click", (event) => {
       targetId: modalTrigger.dataset.modalTarget || "",
       focusId: modalTrigger.dataset.modalFocus || "",
       dividendsSection: modalTrigger.dataset.dividendsSection || "calendar",
+      expenseSection: modalTrigger.dataset.expenseSection,
     });
     if (mobileNavigation) setMobileNavigation(false);
   }

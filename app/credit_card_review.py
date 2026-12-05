@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from .credit_card_expenses import CATEGORIES, STATEMENT_ISSUERS, ExpenseError, _metric_rows, _previous_month, _recurring
+from .credit_card_registry import load_registry
 from .currency_units import CURRENCY_DIGITS
 
 CATEGORY_KEYS = {*CATEGORIES.values(), "uncategorized"}
@@ -463,6 +464,7 @@ def load_view(connect, owner, month, basis, periods):
         conn.execute("begin")
         stored = _stored_reports(conn, owner)
         settings = _preferences(conn, owner)
+        registry = load_registry(conn, owner, stored)
     rows = _rows(stored, settings)
     billed = _group(rows, lambda row: row["billing_date"][:7])
     by_month = billed if basis == "billing" else _group(rows, lambda row: row["purchase_date"][:7])
@@ -491,12 +493,14 @@ def load_view(connect, owner, month, basis, periods):
         limits.append({"category": category, "currency": currency, "limit_minor": amount,
                        "amount_minor": used, "remaining_minor": amount - used})
     waiting = _refund_view(current, rows, settings)
+    registered_ids = {_card(entry): entry["id"] for entry in registry["cards"] if entry["issuer"]}
     review = _queue(current, rows)
     currencies = {row[field] for row in rows for field in ("currency", "original_currency") if row[field]}
     currencies.update(item["currency"] for item in limits)
     return {
         "months": months, "month": month, "previous_month": previous_month, "comparable": comparable,
         "basis": basis, "calendar_month": calendar_month,
+        "card_registry": registry,
         "currency_digits": {code: CURRENCY_DIGITS[code] for code in sorted(currencies)},
         "totals": _monthly_totals(current, previous, comparable),
         "categories": _metric_rows(current, previous, ("category", "currency"), comparable),
@@ -505,6 +509,7 @@ def load_view(connect, owner, month, basis, periods):
         "recurring": _recurring(current, previous, earlier),
         "reports": [
             {"issuer": report["issuer"], "card": report["card"], "month": report["billing_month"],
+             "registered_card_id": registered_ids.get(_card(report)),
              "revision": report["revision"], "can_restore": bool(report["can_restore"]), "reconciled": True,
              "transaction_count": sum(_card(row) == _card(report) for row in billed.get(month, []))}
             for report in stored if report["billing_month"] == month

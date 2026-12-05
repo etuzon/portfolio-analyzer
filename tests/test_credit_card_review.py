@@ -56,6 +56,50 @@ def _client(tmp_path, monkeypatch):
     return client
 
 
+def test_card_registry_links_saved_and_future_statements_by_source_and_suffix(tmp_path, monkeypatch):
+    client = _client(tmp_path, monkeypatch)
+
+    def upload(month, card):
+        response = client.post(ROOT + "/import", headers={"Content-Type": "application/octet-stream"},
+                               content=_statement(month, card, [("Synthetic charge", 32, "תחבורה", {})]))
+        assert response.status_code == 200, response.text
+
+    def view(month):
+        return client.get(ROOT, params={"month": f"2026-{month:02d}"}).json()
+
+    upload(1, "0042")
+    upload(1, "0420")
+    first = view(1)
+    assert [item["card"] for item in first["card_registry"]["unlinked"]] == ["0042", "0420"]
+    member = client.post("/api/local/family-members", json={
+        "first_name": "Synthetic", "last_name": "Holder", "birth_date": "1990-03-05", "retire_age": 67,
+    })
+    assert member.status_code == 200
+    company = client.post(ROOT + "/card-companies", json={"name": "Synthetic Cards"})
+    assert company.status_code == 200
+    card = {"company_id": company.json()["id"], "member_id": member.json()["id"], "issuer": "max", "card": "0042"}
+    assert client.post(ROOT + "/cards", json={**card, "cvc": "999"}).status_code == 422
+    assert client.post(ROOT + "/cards", json={**card, "card": "0000000000000042"}).status_code == 422
+    saved = client.post(ROOT + "/cards", json=card)
+    assert saved.status_code == 200
+    card_id = saved.json()["id"]
+    assert client.post(ROOT + "/cards", json=card).status_code == 409
+    assert client.post(ROOT + "/cards", json={**card, "company_id": "cal", "issuer": "cal"}).status_code == 200
+    assert {report["card"]: report["registered_card_id"] for report in view(1)["reports"]} == {
+        "0042": card_id, "0420": None,
+    }
+    assert view(1)["totals"] == first["totals"]
+
+    upload(2, "0042")
+    second = view(2)
+    assert second["reports"][0]["registered_card_id"] == card_id
+    registered = next(row for row in second["card_registry"]["cards"] if row["id"] == card_id)
+    assert (registered["card"], registered["cardholder"], registered["statement_count"]) == ("0042", "Synthetic Holder", 2)
+    assert client.delete("/api/local/family-members/" + member.json()["id"]).status_code == 200
+    after = next(row for row in view(2)["card_registry"]["cards"] if row["id"] == card_id)
+    assert after["cardholder"] is None and after["statement_count"] == 2
+
+
 def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch)
 

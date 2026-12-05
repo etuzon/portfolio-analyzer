@@ -21,7 +21,7 @@ def run_js(code):
     assert result.returncode == 0, result.stderr
 
 
-def test_seven_task_groups_keep_all_destinations_and_role_permissions():
+def test_task_groups_keep_all_destinations_and_role_permissions():
     run_js("const window={};\n" + (ROOT / "web/i18n.js").read_text() + r'''
 const assert=require('node:assert/strict');
 const labels={positions:'Positions',prices:'Prices',research:'Research',marketScreener:'Market Screener',signalRules:'Portfolio Signals',accounts:'Accounts',brokers:'Brokers',familyMembers:'Family Members',accountOwnership:'Account Ownership',pensionsFunds:'Pensions & Funds',retirementProjections:'Retirement Projections',employeeOptions:'Employee Stock Options',settings:'Settings',marketBanner:'Market Banner',users:'Users',help:'Help',about:'About'};
@@ -33,23 +33,26 @@ const nav={innerHTML:'',querySelector:()=>null};
 const document={querySelector:()=>nav};
 const navMenuSummary=(_icon,label)=>`<summary>${esc(label)}</summary>`;
 ''' + functions("ensureHierarchicalNav") + r'''
-const groups=['Portfolio Data','Portfolio Analysis','Market Research','Accounts & People','Retirement & Benefits','Settings','Help'];
-const destinations=[['positionsModal','instrumentCatalogModal','securitiesModal','tradingJournalModal','eventsModal','pricesModal'],['researchModal','reportsModal','benchmarkModal','riskHistoryModal','varModal','correlationModal','xrayModal','tradeSimulatorModal','optimizationModal'],['marketModal','researchModal','macroScenarioModal'],['accountsModal','creditCardExpensesModal','brokersModal','familyModal','familyModal'],['fundsModal','fundsModal','securitiesModal'],['settingsModal','bannerModal'],['helpModal','aboutModal']];
+const groups=['Portfolio Data','Portfolio Analysis','Market Research','Accounts & People','Expenses','Retirement & Benefits','Settings','Help'];
+const destinations=[['positionsModal','instrumentCatalogModal','securitiesModal','tradingJournalModal','eventsModal','pricesModal'],['researchModal','reportsModal','benchmarkModal','riskHistoryModal','varModal','correlationModal','xrayModal','tradeSimulatorModal','optimizationModal'],['marketModal','researchModal','macroScenarioModal'],['accountsModal','creditCardExpensesModal','brokersModal','familyModal','familyModal'],['creditCardExpensesModal','creditCardExpensesModal'],['fundsModal','fundsModal','securitiesModal'],['settingsModal','bannerModal'],['helpModal','aboutModal']];
 for(language of ['en','he','en'])for(admin of [false,true]){
  ensureHierarchicalNav();
  const menus=[...nav.innerHTML.matchAll(/<details class="nav-menu"[^>]*>\s*<summary>(.*?)<\/summary>([\s\S]*?)<\/details>/g)];
- assert.equal(menus.length,7);
+ assert.equal(menus.length,groups.length);
  menus.forEach((menu,index)=>{
   assert.equal(menu[1],esc(t(groups[index])));
   const actual=[...menu[2].matchAll(/data-modal="([^"]+)"/g)].map(row=>row[1]);
-  assert.deepEqual(actual,index===5&&admin?[...destinations[index],'usersModal']:destinations[index]);
+  assert.deepEqual(actual,groups[index]==='Settings'&&admin?[...destinations[index],'usersModal']:destinations[index]);
  });
  assert.equal((nav.innerHTML.match(/data-modal="varModal"/g)||[]).length,1);
  assert.ok(nav.innerHTML.includes('data-research-section="finance"'));
  assert.ok(nav.innerHTML.includes('data-research-section="signals"'));
- assert.ok(menus[4][2].includes('data-securities-workflow="employee-options"'));
+ assert.ok(menus[5][2].includes('data-securities-workflow="employee-options"'));
  assert.ok(!menus[0][2].includes('employee-options'));
- if(language==='he')assert.ok(!/Portfolio|Research|Calculations|Transactions|Company Analysis|Credit Card Expenses|Settings|User Guide/.test(nav.innerHTML));
+ assert.ok(menus[3][2].includes('data-expense-section="companies"'));
+ assert.ok(menus[4][2].includes('data-expense-section="cards"'));
+ assert.ok(!menus[4][2].includes('data-expense-section="companies"'));
+ if(language==='he')assert.ok(!/Portfolio|Research|Calculations|Transactions|Company Analysis|Expenses|Credit Cards|Credit Card Companies|Settings|User Guide/.test(nav.innerHTML.replace(/<[^>]+>/g,' ')));
 }
 ''')
 

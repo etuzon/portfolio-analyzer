@@ -83,7 +83,7 @@ def test_navigation_reaches_last_action_and_preserves_desktop(tmp_path, chromium
         assert evaluate("getComputedStyle($('appNavigation')).display") != "none"
         evaluate("document.querySelector('.nav-menu summary').click();")
         assert evaluate("document.querySelector('.nav-menu').open") is True
-    assert evaluate("document.querySelectorAll('.nav-menu').length") == 7
+    assert evaluate("document.querySelectorAll('.nav-menu').length") == 8
     assert evaluate("document.documentElement.scrollWidth") <= width + 1
     assert evaluate("qa.errors") == []
 

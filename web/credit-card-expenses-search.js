@@ -12,8 +12,10 @@ function creditExpenseSearchRowMonth(row) {
 function creditExpenseHistorySearchPanel(data) {
   const search = creditExpensesView.historySearch;
   const draft = search.draft;
-  const cardChoices = (data.features?.cards || []).map(({ issuer, card }) =>
-    [issuer + "/" + card, t(creditExpensesIssuers[issuer] || "Credit card") + " · " + bidiIsolate("••" + card, "ltr")]);
+  const cardChoices = (data.features?.cards || []).map(({ issuer, card }) => {
+    const { company, holder } = creditExpenseCardLabels(issuer, card);
+    return [issuer + "/" + card, [company, bidiIsolate("••" + card, "ltr"), holder].filter(Boolean).join(" · ")];
+  });
   const currencies = Object.keys(data.currency_digits || {}).sort().map(code => [code, currencyDisplayLabel(code)]);
   const filter = (label, name, type, attrs) => creditExpenseField(label,
     `<input name="${name}" type="${type}" ${attrs} value="${esc(draft[name] || "")}" />`);

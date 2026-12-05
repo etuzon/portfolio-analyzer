@@ -30,9 +30,15 @@ function creditExpenseSection(title, content, extra = "") {
 function setCreditExpenseSection(section) {
   const view = creditExpensesView;
   if (view.section === section) return;
+  const registryWasOpen = creditExpenseRegistryOpen();
   closeCreditExpenseEditor();
   closeCreditExpenseSearch();
   view.section = section;
+  if (registryWasOpen || creditExpenseRegistryOpen()) {
+    creditExpenseShowStatus("");
+    renderCreditExpensesLoad();
+    renderCreditExpensesUploads();
+  }
   renderCreditExpensesResults();
 }
 
@@ -493,6 +499,7 @@ const creditExpenseEditorTitles = {
   refund: "Match credit", expect_refund: "Track reimbursement",
   restore: "Restore earlier version", remove_rule: "Remove category rule",
   card: "Add expected card",
+  registered_card: "Credit Cards", card_company: "Card company",
   bank_bill: "Monthly bank bill", end_bank_bill: "End bank bill",
 };
 
@@ -549,6 +556,14 @@ function renderCreditExpenseEditor(focus = false) {
     fields = `${creditExpenseField("Card issuer", `<select name="issuer">${creditExpenseSelectOptions(Object.entries(creditExpensesIssuers).map(([key, label]) => [key, t(label)]), saved.issuer || "max")}</select>`)}
       ${creditExpenseField("Last four digits", `<input name="card" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="${esc(saved.card || "")}" required dir="ltr" />`)}`;
     actions = submit("Expect monthly", "card");
+  }
+  if (type === "registered_card") {
+    fields = creditExpenseRegistryFields(record, saved);
+    actions = submit("Save credit card", "registered_card", false, !creditExpensesView.data.card_registry.people.length);
+  }
+  if (type === "card_company") {
+    fields = creditExpenseField("Card company name", `<input name="name" maxlength="100" dir="auto" value="${esc(saved.name ?? record.name ?? "")}" required />`);
+    actions = submit("Save card company", "card_company");
   }
   if (type === "bank_bill") {
     const currency = saved.currency || record.currency || "ILS";
@@ -624,8 +639,12 @@ function closeCreditExpenseEditor(restoreFocus = false) {
   renderCreditExpenseEditor();
   if (restoreFocus) {
     if (origin?.isConnected) origin.focus({ preventScroll: true });
-    else document.querySelector(`[data-expense-view="${creditExpensesView.section}"]`)?.focus({ preventScroll: true });
+    else creditExpenseFocusSection();
   }
+}
+
+function creditExpenseFocusSection() {
+  (document.querySelector(`[data-expense-view="${creditExpensesView.section}"]`) || $("creditExpensesTitle"))?.focus({ preventScroll: true });
 }
 
 function openCreditExpenseEditor(type, record, origin) {
@@ -646,6 +665,15 @@ function creditExpenseShowStatus(text, target) {
 
 function creditExpenseErrorMessage(error) {
   const code = error.code || error.detail;
+  const registryErrors = {
+    expense_company_invalid: "Enter a card company name.",
+    expense_company_exists: "A card company with this name already exists.",
+    expense_company_missing: "This card company is unavailable. Choose Reload and try again.",
+    expense_cardholder_missing: "This cardholder is unavailable. Choose Reload and select a family member.",
+    expense_card_suffix_invalid: "Enter exactly four digits.",
+    expense_registered_card_exists: "These card details are already registered. Open the saved card to check them.",
+  };
+  if (registryErrors[code]) return t(registryErrors[code]);
   if (code === "expense_bank_bill_request_conflict") {
     return t("This bank bill was already saved. Close this form and reload to edit it.");
   }
@@ -681,7 +709,7 @@ async function saveCreditExpenseAction(payload, options = {}) {
       await loadCreditExpenses(view.data?.month || payload.month || "");
       if (view !== creditExpensesView) return null;
       creditExpenseShowStatus(t("Change saved."));
-      if (hadEditor) document.querySelector(`[data-expense-view="${view.section}"]`)?.focus({ preventScroll: true });
+      if (hadEditor) creditExpenseFocusSection();
     }
     return result;
   } catch (error) {
@@ -717,6 +745,10 @@ function creditExpenseEditorPayload(action, record, values) {
       return { action: "installment", id: record.id, number: null, total: null };
     case "card":
       return { action, issuer: values.issuer, card: values.card, month: record.month, expected: true };
+    case "registered_card":
+      return { id: record.id, company_id: values.company_id, member_id: values.member_id, issuer: values.issuer || null, card: values.card };
+    case "card_company":
+      return { id: record.id, name: values.name };
     case "bank_bill": {
       const amount = creditExpenseMinorValue(values.amount, values.currency, creditExpensesView.data.features?.bank_bill_currency_digits);
       const dueDay = values.due_day === "" ? null : Number(values.due_day);
@@ -762,6 +794,8 @@ creditExpensesModal?.addEventListener("submit", async (event) => {
     return;
   }
   const options = { form, origin: event.submitter, preview: action === "rule_preview" };
+  if (action === "registered_card") options.path = "/api/credit-card-expenses/cards";
+  if (action === "card_company") options.path = "/api/credit-card-expenses/card-companies";
   if (action === "restore") {
     const { issuer, card, month } = editor.record;
     options.path = `/api/credit-card-expenses/reports/${encodeURIComponent(issuer)}/${encodeURIComponent(card)}/${encodeURIComponent(month)}/restore`;
@@ -795,6 +829,17 @@ creditExpensesModal?.addEventListener("input", (event) => {
 
 creditExpensesModal?.addEventListener("change", (event) => {
   const view = creditExpensesView;
+  const company = event.target;
+  if (view.editor?.type === "registered_card" && company.matches('[name="company_id"]')) {
+    const source = company.form.elements.issuer;
+    const issuer = company.value === "isracard" ? "yahav" : company.value;
+    if (!source.value || source.value === view.editor.suggestedIssuer) {
+      source.value = Object.hasOwn(creditExpensesIssuers, issuer) ? issuer : "";
+      view.editor.suggestedIssuer = source.value;
+    }
+  } else if (view.editor?.type === "registered_card" && company.matches('[name="issuer"]')) {
+    view.editor.suggestedIssuer = null;
+  }
   const trend = event.target.dataset.expenseTrend;
   if (trend) {
     if (trend === "period") {
@@ -890,6 +935,12 @@ creditExpensesModal?.addEventListener("click", (event) => {
   const { expenseEdit: edit, expenseId: id, issuer, card, category, currency } = button.dataset;
   if (edit === "card") {
     openCreditExpenseEditor(edit, { month: features.checklist_month || view.data.month || view.data.calendar_month }, button);
+  } else if (edit === "registered_card") {
+    const record = id ? view.data.card_registry.cards.find((item) => item.id === id) : { issuer, card, company_id: issuer };
+    openCreditExpenseEditor(edit, record, button);
+  } else if (edit === "card_company") {
+    const record = id ? view.data.card_registry.companies.find((item) => item.id === id) : {};
+    openCreditExpenseEditor(edit, record, button);
   } else if (edit === "bank_bill" || edit === "end_bank_bill") {
     const record = id ? features.bank_bills?.find((item) => item.id === id) : {};
     if (record) openCreditExpenseEditor(edit, { ...record, month: features.bank_bill_month || view.data.month || view.data.calendar_month }, button);

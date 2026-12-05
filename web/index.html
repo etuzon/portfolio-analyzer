@@ -132,10 +132,17 @@
             <div class="nav-children">
               <button class="nav-item" type="button" data-modal="accountsModal">Accounts</button>
               <button class="nav-item" type="button" data-account-loans="" aria-haspopup="dialog" aria-controls="accountLoansModal">Loans</button>
-              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Card Expenses</button>
+              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="companies" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Card Companies</button>
               <button class="nav-item" type="button" data-modal="brokersModal">Brokers</button>
               <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="familyMembersSection" data-modal-focus="newFamilyMember">Family Members</button>
               <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="accountOwnershipSection" data-modal-focus="familyAttachAccount">Account Ownership</button>
+            </div>
+          </details>
+          <details class="nav-menu">
+            <summary><span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-menu-label">Expenses</span></summary>
+            <div class="nav-children">
+              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Card Expenses</button>
+              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="cards" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Cards</button>
             </div>
           </details>
           <details class="nav-menu">
@@ -441,7 +448,7 @@
       <div class="modal-backdrop" data-close></div>
       <section class="modal-card wide credit-expenses-card" role="dialog" aria-modal="true" aria-labelledby="creditExpensesTitle">
         <div class="section-head">
-          <h2 id="creditExpensesTitle" tabindex="-1">Credit Card Expenses</h2>
+          <h2 id="creditExpensesTitle" tabindex="-1" data-i18n-skip>Credit Card Expenses</h2>
           <button class="icon-button" type="button" data-close aria-label="Close">×</button>
         </div>
         <div class="credit-expenses-toolbar">
@@ -466,6 +473,7 @@
           <button class="secondary" type="button" data-expense-view="transactions" aria-pressed="false">Card transactions</button>
           <button class="secondary" type="button" data-expense-view="trends" aria-pressed="false">Trends and limits</button>
           <button class="secondary" type="button" data-expense-view="commitments" aria-pressed="false">Bills and installments</button>
+          <button class="secondary" type="button" data-expense-view="cards" aria-pressed="false">Credit Cards</button>
         </div>
         <p id="creditExpensesActionStatus" class="status-line" role="status" hidden data-i18n-skip></p>
         <div id="creditExpensesEditor" hidden data-i18n-skip></div>
@@ -1676,7 +1684,7 @@
           </details>
 
           <details class="help-group">
-            <summary><span>Accounts &amp; People</span><small>Maintain accounts, brokers, family members, and ownership.</small></summary>
+            <summary><span>Accounts &amp; People</span><small>Maintain accounts, brokers, family members, card companies, and ownership.</small></summary>
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Accounts</h3>
@@ -1698,20 +1706,8 @@
                 <p>In Financial risk, recorded loan principal and accrued interest reduce net equity while negative cash remains separate. The currency-value table shows assets; loan balances appear separately under Account funding and reduce net equity. Trade Simulation and its planner include recorded loan balances in net equity and risk for the selected account scope; hypothetical trades do not repay loans. Account reports show net value after recorded loans; open-position profit remains the securities' profit and does not represent total account profit. No recorded loans shows a loan balance of zero and annual loan interest as Not applicable. Futures cash requirements and collateral shortfalls are Not applicable without futures; missing funding inputs for held futures remain Unknown.</p>
               </article>
               <article class="help-feature">
-                <h3>Credit Card Expenses</h3>
-                <p>Open Accounts &amp; People, then Credit Card Expenses. Choose Upload statements for individual files, or Upload folder to include Excel files from all its subfolders. The app accepts Max and Cal .xlsx files and Bank Yahav .xls or Isracard .xlsx files up to 8 MB each. Folder import skips other file types and temporary Excel files. Rescanning a folder keeps the current statement when a file matches a previously saved version. Check progress and the result beside each file’s relative path. If an upload is interrupted, choose Retry upload on that file.</p>
-                <p>The issuer, card and billing month come from the statement. For the same Bank Yahav card and billing month, the app combines complementary charges from the bank’s .xls and Isracard’s .xlsx exports. Charges that appear in both are counted once, including when the files are uploaded separately. If the reports conflict, review the changes and choose whether to keep or replace the saved statement. Results are saved to your sign-in.</p>
-                <p>Statements with multiple billing currencies reconcile separately in each currency. Immediate Cal charges and credits use their own dates when indicated on the statement. If an original currency is missing, the billed amount is still available.</p>
-                <p>Monthly review shows net spending in each billing currency and lists missing expected statements beside the total. Open Purchases and credits, then select an amount to see its transactions. When card coverage differs, compare the amounts for cards and currencies present in both months. Purchase-month totals can change as later statements arrive.</p>
-                <p>In Upload checklist, choose a billing month to change an expected card to optional or to track it monthly. In What changed, select an amount to inspect the transactions behind the change.</p>
-                <p>The Review queue shows uncategorized transactions, unmatched credits, the usual amount for an unusual charge, and matching charges for a possible duplicate. Compare the dates, cards and amounts before marking rows reviewed. Use Show reviewed to reopen them.</p>
-                <p>In Card transactions, filter the selected month by merchant or category. Edit category to correct one transaction, or preview and save a merchant rule for future uploads. Select the history option to apply the rule to matching saved transactions too.</p>
-                <p>In Card transactions, choose Search all statements. Search by merchant, card, or purchase or billing dates. Enter dates as dd/mm/yyyy. Date and amount ranges include both ends. For an amount range, choose a billing currency and enter negative values for credits. Each result names the month it opens, using the dashboard’s selected month grouping. If search fails, choose Retry to run the same search.</p>
-                <p>In Trends and limits, choose 3, 6 or 12 months, a category or merchant, and matching cards or all reported charges. Matching cards uses the same cards and billing currencies across the available months. Set category limits by currency. Remaining amounts use uploaded charges, so check coverage before relying on them. Switch between Billing month and Purchase month to group the billed amounts by the date of the charge or of the purchase. Purchase months can receive additional charges as later statements arrive.</p>
-                <p>In Bills and installments, confirm or ignore recurring charges and review new charges, amount increases and estimated dates. If a payment schedule is missing, select Set schedule and enter the current and total payment counts. A remaining amount or next date is shown when the available schedule supports it.</p>
-                <p>Under Monthly bank bills, select Add bank bill to enter a direct bank debit, such as rent or insurance. Choose a category, currency and monthly amount. The debit day is optional. When a month is shorter, the expected date falls on its last day. Bank bills are planned amounts shown separately from posted card charges. Leave out credit card repayments and transfers between your accounts. Select a month before editing or ending a bill. Changes apply from that month and keep earlier months in history. If a new bill's save response is interrupted, retry the same form. To change the details after a save conflict, close the form and reload the list.</p>
-                <p>Use Match credit to link a refund to an earlier purchase. Track reimbursement on a purchase to record the amount you expect back. A credit stays on its original statement, and matched purchases can show the cost after credits. When a corrected report differs from the saved version, review the counts and totals before replacing it. Open Saved statements to restore a previous version.</p>
-                <p>Viewers can browse their saved results. Changes require editing permission. Use Reload to retry after a load or revision error. If a save fails, review the values and retry. Analyzing uploaded statements uses saved data and completes without a blocking progress screen.</p>
+                <h3>Credit Card Companies</h3>
+                <p>Open Accounts &amp; People, then Credit Card Companies. Choose Add card company to save a name for use in the card form. Built-in companies are available immediately. Editing a saved company name updates cards that use it. The company name is separate from the statement source, which determines which file formats the app can import. Viewers can browse companies and cards. Changes require editing permission. Use Reload if loading fails.</p>
               </article>
               <article class="help-feature">
                 <h3>Brokers</h3>
@@ -1726,6 +1722,32 @@
               <article class="help-feature">
                 <h3>Account Ownership</h3>
                 <p>Select an account and an existing family member, then Attach account. Investment and Bank accounts can have multiple people. Long-Term Savings and ESOP have one owner; attaching another person replaces that owner.</p>
+              </article>
+            </div>
+          </details>
+
+          <details class="help-group">
+            <summary><span>Expenses</span><small>Import statements, review spending, and assign cardholders.</small></summary>
+            <div class="help-group-content">
+              <article class="help-feature">
+                <h3>Credit Card Expenses</h3>
+                <p>Open Expenses, then Credit Card Expenses. Choose Upload statements for individual files, or Upload folder to include Excel files from all its subfolders. The app accepts Max and Cal .xlsx files and Bank Yahav .xls or Isracard .xlsx files up to 8 MB each. Folder import skips other file types and temporary Excel files. Rescanning a folder keeps the current statement when a file matches a previously saved version. Check progress and the result beside each file’s relative path. If an upload is interrupted, choose Retry upload on that file.</p>
+                <p>The issuer, card and billing month come from the statement. For the same Bank Yahav card and billing month, the app combines complementary charges from the bank’s .xls and Isracard’s .xlsx exports. Charges that appear in both are counted once, including when the files are uploaded separately. If the reports conflict, review the changes and choose whether to keep or replace the saved statement. Results are saved to your sign-in.</p>
+                <p>Statements with multiple billing currencies reconcile separately in each currency. Immediate Cal charges and credits use their own dates when indicated on the statement. If an original currency is missing, the billed amount is still available.</p>
+                <p>Monthly review shows net spending in each billing currency and lists missing expected statements beside the total. Open Purchases and credits, then select an amount to see its transactions. When card coverage differs, compare the amounts for cards and currencies present in both months. Purchase-month totals can change as later statements arrive.</p>
+                <p>In Upload checklist, choose a billing month to change an expected card to optional or to track it monthly. In What changed, select an amount to inspect the transactions behind the change.</p>
+                <p>The Review queue shows uncategorized transactions, unmatched credits, the usual amount for an unusual charge, and matching charges for a possible duplicate. Compare the dates, cards and amounts before marking rows reviewed. Use Show reviewed to reopen them.</p>
+                <p>In Card transactions, filter the selected month by merchant or category. Edit category to correct one transaction, or preview and save a merchant rule for future uploads. Select the history option to apply the rule to matching saved transactions too.</p>
+                <p>In Card transactions, choose Search all statements. Search by merchant, card, or purchase or billing dates. Enter dates as dd/mm/yyyy. Date and amount ranges include both ends. For an amount range, choose a billing currency and enter negative values for credits. Each result names the month it opens, using the dashboard’s selected month grouping. If search fails, choose Retry to run the same search.</p>
+                <p>In Trends and limits, choose 3, 6 or 12 months, a category or merchant, and matching cards or all reported charges. Matching cards uses the same cards and billing currencies across the available months. Set category limits by currency. Remaining amounts use uploaded charges, so check coverage before relying on them. Switch between Billing month and Purchase month to group the billed amounts by the date of the charge or of the purchase. Purchase months can receive additional charges as later statements arrive.</p>
+                <p>In Bills and installments, confirm or ignore recurring charges and review new charges, amount increases and estimated dates. If a payment schedule is missing, select Set schedule and enter the current and total payment counts. A remaining amount or next date is shown when the available schedule supports it.</p>
+                <p>Under Monthly bank bills, select Add bank bill to enter a direct bank debit, such as rent or insurance. Choose a category, currency and monthly amount. The debit day is optional. When a month is shorter, the expected date falls on its last day. Bank bills are planned amounts shown separately from posted card charges. Leave out credit card repayments and transfers between your accounts. Select a month before editing or ending a bill. Changes apply from that month and keep earlier months in history. If a new bill's save response is interrupted, retry the same form. To change the details after a save conflict, close the form and reload the list.</p>
+                <p>Use Match credit to link a refund to an earlier purchase. Track reimbursement on a purchase to record the amount you expect back. A credit stays on its original statement, and matched purchases can show the cost after credits. When a corrected report differs from the saved version, review the counts and totals before replacing it. Open Saved statements to restore a previous version.</p>
+                <p>Viewers can browse their saved results. Changes require editing permission. Use Reload to retry after a load or revision error. If a save fails, review the values and retry. Analyzing uploaded statements uses saved data and completes without a blocking progress screen.</p>
+              </article>
+              <article class="help-feature">
+                <h3>Credit Cards</h3>
+                <p>Open Expenses, then Credit Cards, and choose Add credit card. Select the card company and a cardholder from Family Members. Enter the last four digits, including any leading zero. Choose the source of the statement file to link saved and future statements with the same source and last four digits. You can also start from a row under Unlinked statements to fill in the source and digits. Choose No automatic link for a card without a supported statement format. Linked statements show the company and cardholder. If a family member is removed, edit the card to assign its cardholder again.</p>
               </article>
             </div>
           </details>
@@ -3586,7 +3608,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=credit-expenses-folder"></script>
+  <script src="/i18n.js?v=credit-card-registry"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3614,9 +3636,10 @@
   <script src="/alarm-priority-ui.js?v=20261127-macro-monitor"></script>
   <script src="/account-cash-ui.js?v=account-performance"></script>
   <script src="/account-loans-ui.js?v=20261121-loans"></script>
-  <script src="/credit-card-expenses-ui.js?v=4"></script>
-  <script src="/credit-card-expenses-review.js?v=2"></script>
-  <script src="/credit-card-expenses-search.js?v=1"></script>
+  <script src="/credit-card-expenses-ui.js?v=5"></script>
+  <script src="/credit-card-registry.js?v=1"></script>
+  <script src="/credit-card-expenses-review.js?v=3"></script>
+  <script src="/credit-card-expenses-search.js?v=2"></script>
   <script src="/security-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/credit-rating-history.js?v=3"></script>
   <script src="/manual-credit-ratings.js?v=20261121-rating-research"></script>
@@ -3636,6 +3659,6 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
-  <script src="/app.js?v=credit-card-expenses"></script>
+  <script src="/app.js?v=credit-card-registry"></script>
   </body>
 </html>
