@@ -112,6 +112,102 @@ def test_cash_dialog_bounds_numeric_value_and_keyboard_cancel(tmp_path, chromium
     assert evaluate("qa.errors") == []
 
 
+@pytest.mark.parametrize("width,language", [(1920, "en"), (1920, "he"), (1024, "he"), (390, "he")])
+def test_credit_card_fields_stay_compact_in_the_wide_dialog(tmp_path, chromium, width, language):
+    _, evaluate = load(tmp_path, chromium, width, language, height=900)
+    evaluate("""
+api=async()=>({
+  month:null, months:[], transactions:[], features:{}, currency_digits:{},
+  card_registry:{
+    companies:[{id:'max',name:'Max',builtin:true}],
+    people:[{id:'qa-holder',name:'Synthetic Cardholder'}],
+    cards:[], unlinked:[]
+  }
+});
+openModal('creditCardExpensesModal', null, {expenseSection:'cards'});
+""")
+    browser_wait(evaluate, "!!document.querySelector('[data-expense-edit=registered_card]')")
+    browser_wait(evaluate, "document.activeElement.id", "creditExpensesTitle")
+    evaluate("document.querySelector('[data-expense-edit=registered_card]').click()")
+    layout = evaluate("""(()=>{
+const editor=$('creditExpensesEditor'), fields=editor.querySelector('.credit-expenses-editor-fields');
+const controls=[...fields.querySelectorAll('select,input')];
+controls.find(control=>control.name==='card').value='0042';
+const bounds=node=>{const {left,right,top,bottom,width}=node.getBoundingClientRect();return {left,right,top,bottom,width};};
+return {
+  fields:controls.map(control=>({name:control.name,...bounds(control)})),
+  note:bounds(fields.querySelector('p')), dialog:bounds(editor.closest('.modal-card')),
+  digits:controls.find(control=>control.name==='card').value
+};
+})()""")
+    fields = layout["fields"]
+    assert [field["name"] for field in fields] == ["company_id", "member_id", "card", "issuer"]
+    assert 112 <= fields[2]["width"] and layout["digits"] == "0042"
+    assert layout["note"]["top"] >= max(field["bottom"] for field in fields), layout
+    assert all(layout["dialog"]["left"] <= field["left"] < field["right"] <= layout["dialog"]["right"]
+               for field in fields), layout
+    if width > 760:
+        assert max(field["top"] for field in fields) - min(field["top"] for field in fields) <= 1, layout
+        for field, limit in zip(fields, [208, 240, 128, 208]):
+            assert field["width"] <= limit + 1, layout
+        visual_order = sorted(fields, key=lambda field: field["left"], reverse=language == "he")
+        assert visual_order == fields
+    else:
+        assert all(first["bottom"] < next_field["top"] for first, next_field in zip(fields, fields[1:])), layout
+    if width == 1920:
+        assert layout["dialog"]["width"] >= 1600, layout
+    assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(1440, "en"), (390, "he")])
+def test_merchant_rule_action_is_available_and_confirms_history_only(tmp_path, chromium, width, language):
+    _, evaluate = load(tmp_path, chromium, width, language, height=900)
+    evaluate("""
+const expenses={month:null, months:[], transactions:[], features:{}, currency_digits:{}};
+api=async(path, options={})=>{
+  if (options.method === "POST") {
+    const payload=JSON.parse(options.body);
+    qa.posts.push(payload);
+    return {count:2};
+  }
+  return expenses;
+};
+openModal('creditCardExpensesModal');
+qa.openRule=()=>openCreditExpenseEditor('category',{id:'qa-charge',merchant:'Synthetic merchant',category:'groceries'});
+qa.ruleButton=()=>$('creditExpensesEditor').querySelector('[value="rule"]');
+qa.history=()=>$('creditExpensesEditor').querySelector('[name="apply_history"]');
+""")
+    browser_wait(evaluate, "!!creditExpensesView.data && document.activeElement.id==='creditExpensesTitle'")
+    evaluate("qa.openRule()")
+    assert evaluate("!qa.ruleButton().disabled && qa.ruleButton().textContent===t('Save merchant rule')")
+    evaluate("qa.ruleButton().click()")
+    browser_wait(evaluate, "$('creditExpensesEditor').hidden && !creditExpensesView.saving")
+    assert evaluate("qa.posts") == [
+        {"action": "rule", "id": "qa-charge", "category": "groceries", "apply_history": False},
+    ]
+
+    evaluate("qa.openRule();qa.history().click()")
+    assert evaluate("!qa.ruleButton().disabled && qa.ruleButton().textContent===t('Review history changes')")
+    evaluate("qa.ruleButton().click()")
+    browser_wait(evaluate, "qa.ruleButton().textContent===t('Confirm merchant rule')")
+    assert evaluate("qa.posts.map(post=>post.action)") == ["rule", "rule_preview"]
+    evaluate("""
+const category=$('creditExpensesEditor').querySelector('[name="category"]');
+category.value='dining';
+category.dispatchEvent(new Event('change',{bubbles:true}));
+""")
+    assert evaluate("!qa.ruleButton().disabled && qa.ruleButton().textContent===t('Review history changes')")
+    evaluate("qa.ruleButton().click()")
+    browser_wait(evaluate, "qa.ruleButton().textContent===t('Confirm merchant rule')")
+    evaluate("qa.ruleButton().click()")
+    browser_wait(evaluate, "$('creditExpensesEditor').hidden && !creditExpensesView.saving")
+    assert evaluate("qa.posts.slice(2)") == [
+        {"action": "rule_preview", "id": "qa-charge", "category": "dining", "apply_history": True},
+        {"action": "rule", "id": "qa-charge", "category": "dining", "apply_history": True, "expected_history_count": 2},
+    ]
+    assert evaluate("qa.errors") == []
+
+
 def screenshot(command, name):
     directory=Path('/tmp/portfolio-mobile-qa')
     directory.mkdir(exist_ok=True)

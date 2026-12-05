@@ -371,7 +371,7 @@
 }
 .credit-expenses-editor-fields:has([name="company_id"]) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 8rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 13rem) minmax(0, 15rem) 8rem minmax(0, 13rem);
 }
 .credit-expenses-editor-fields:has([name="company_id"]) .field > :is(input, select) {
   min-inline-size: 0;

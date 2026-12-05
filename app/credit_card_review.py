@@ -240,6 +240,10 @@ def _drivers(current, previous):
         previous_credits = sum(row["amount_minor"] for row in old_rows if row["amount_minor"] < 0)
         result.append({
             **item, "current_ids": [row["id"] for row in new_rows], "previous_ids": [row["id"] for row in old_rows],
+            "previous_transactions": [
+                {field: row[field] for field in ("id", "purchase_date", "issuer", "card", "amount_minor")}
+                for row in old_rows
+            ],
             "credit_change_minor": current_credits - previous_credits,
         })
     return sorted(result, key=lambda item: (item["currency"], -abs(item["change_minor"]), item["merchant"]))
@@ -615,6 +619,11 @@ def _save_category(prefs, rows, payload, action):
     matching = [item for item in rows.values() if _merchant(item["merchant"]) == merchant]
     count = sum(item["category"] != value and item["id"] not in prefs["categories"] for item in matching)
     if action == "rule":
+        if "expected_history_count" in payload:
+            expected = payload["expected_history_count"]
+            _require(applies and type(expected) is int and expected >= 0)
+            if count != expected:
+                raise ExpenseError("expense_rule_preview_stale", 409)
         prefs["rules"][merchant] = {"merchant": row["merchant"], "category": value, "apply_history": applies,
                                      "skip_ids": [] if applies else [item["id"] for item in matching],
                                      "frozen": {} if applies else {

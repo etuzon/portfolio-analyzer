@@ -203,15 +203,20 @@ function creditExpenseDrivers(data) {
   const scope = !data.comparable && data.features?.cohort?.comparable
     ? `<p class="credit-expenses-muted">${esc(t("Changes use the cards and currencies present in both months."))} ${included.map((row) => creditExpensesCard(row.issuer, row.card)).join(" · ")}</p>`
     : "";
-  const rows = (view.showAllDrivers ? items : items.slice(0, 7)).map((item) => [
+  const editable = canWrite();
+  const rows = (view.showAllDrivers ? items : items.slice(0, 7)).map((item, index) => [
     `<bdi>${esc(item.merchant || creditExpensesCategory(item.category))}</bdi>`,
     esc(creditExpensesCategory(item.category)),
-    creditExpenseDriverAmount(data, item, "amount_minor", data.month),
-    creditExpenseDriverAmount(data, item, "previous_minor", data.previous_month),
+    creditExpenseDriverAmount(data, item, index, "amount_minor", data.month),
+    creditExpenseDriverAmount(data, item, index, "previous_minor", data.previous_month),
     creditExpensesCurrencyValues([item], "change_minor", true)
       + (item.credit_change_minor ? `<small class="credit-expenses-credit-impact">${esc(t("Credit impact"))} ${creditExpensesCurrencyValues([item], "credit_change_minor", true)}</small>` : ""),
+    ...(editable ? [item.current_ids?.length || item.previous_transactions?.length
+      ? creditExpenseButton("Edit category", `data-expense-edit="driver_category" data-expense-driver-index="${index}" aria-label="${esc(creditExpensesText("Edit category for {merchant}", { merchant: item.merchant }))}"`)
+      : "—"] : []),
   ]);
-  const details = rows.length ? creditExpensesTable("What changed", ["Merchant", "Category", "Selected month", "Previous month", "Change"], rows) :
+  const details = rows.length ? creditExpensesTable("What changed",
+    ["Merchant", "Category", "Selected month", "Previous month", "Change", ...(editable ? ["Actions"] : [])], rows) :
     creditExpenseBlank(data.comparable || data.features?.cohort?.comparable
       ? "No meaningful changes in this comparison."
       : "Upload comparable statements for the previous month to see the spending changes.");
@@ -220,13 +225,31 @@ function creditExpenseDrivers(data) {
     : "");
 }
 
-function creditExpenseDriverAmount(data, item, field, month) {
+function creditExpenseDriverTransactions(data, item) {
+  const currentIds = new Set(item.current_ids);
+  const current = data.transactions.filter((row) => currentIds.has(row.id))
+    .map((row) => ({ ...row, comparisonMonth: data.month }));
+  const previous = (item.previous_transactions || []).map((row) => ({
+    ...row, comparisonMonth: data.previous_month, merchant: item.merchant, category: item.category, currency: item.currency,
+  }));
+  return [...current, ...previous];
+}
+
+function creditExpenseDriverTransactionLabel(row) {
+  const { company } = creditExpenseCardLabels(row.issuer, row.card);
+  return [
+    creditExpensesMonthName(row.comparisonMonth), bidiIsolate(formatDate(row.purchase_date), "ltr"),
+    company, bidiIsolate(`••${row.card}`, "ltr"), creditExpensesMoney(row.amount_minor, row.currency),
+  ].join(" · ");
+}
+
+function creditExpenseDriverAmount(data, item, index, field, month) {
   const value = creditExpensesCurrencyValues([item], field);
   const ids = field === "amount_minor" ? item.current_ids : item.previous_ids;
   const canOpen = ids ? ids.length : item[field] !== 0 || (field === "amount_minor" && data.transactions.some((row) => row.merchant === item.merchant && row.category === item.category && row.currency === item.currency));
   if (!month || !canOpen) return value;
   const name = creditExpensesText("View {merchant} in {month}", { merchant: item.merchant, month: creditExpensesMonthName(month) });
-  return `<button type="button" class="credit-expenses-text-button" aria-label="${esc(name)}" data-expense-driver-index="${data.features.drivers.indexOf(item)}" data-expense-driver-month="${esc(month)}" data-expense-cohort="true" data-expense-currency="${esc(item.currency)}" data-expense-category="${esc(item.category)}" data-expense-merchant="${esc(item.merchant || "")}">${value}</button>`;
+  return `<button type="button" class="credit-expenses-text-button" aria-label="${esc(name)}" data-expense-driver-index="${index}" data-expense-driver-month="${esc(month)}" data-expense-cohort="true" data-expense-currency="${esc(item.currency)}" data-expense-category="${esc(item.category)}" data-expense-merchant="${esc(item.merchant || "")}">${value}</button>`;
 }
 
 function creditExpenseDuplicateCharge(row, label) {
@@ -525,7 +548,8 @@ function creditExpenseCommitmentsPanel(data) {
 }
 
 const creditExpenseEditorTitles = {
-  category: "Edit category", limit: "Category spending limit", installment: "Set installment schedule",
+  category: "Edit category", choose_driver_transaction: "Choose a transaction",
+  limit: "Category spending limit", installment: "Set installment schedule",
   refund: "Match credit", expect_refund: "Track reimbursement",
   restore: "Restore earlier version", remove_rule: "Remove category rule",
   card: "Add expected card",
@@ -571,7 +595,12 @@ function renderCreditExpenseEditor(focus = false) {
   if (type === "category") {
     fields = `${creditExpenseField("Category", `<select name="category">${creditExpenseCategoryOptions(saved.category || record.category)}</select>`)}
       <label class="credit-expenses-check"><input type="checkbox" name="apply_history"${saved.apply_history ? " checked" : ""} />${esc(t("Apply the merchant rule to matching history"))}</label>`;
-    actions = submit("Save this transaction", "category") + submit("Preview merchant rule", "rule_preview", true) + submit("Save merchant rule", "rule", false, !editor.preview);
+    actions = submit("Save this transaction", "category") + submit("Save merchant rule", "rule");
+  }
+  if (type === "choose_driver_transaction") {
+    const options = [["", t("Choose a transaction")], ...record.transactions.map((row) => [row.id, creditExpenseDriverTransactionLabel(row)])];
+    fields = creditExpenseField("Transaction", `<select name="driver_transaction" required>${creditExpenseSelectOptions(options, saved.driver_transaction || "")}</select>`);
+    actions = submit("Edit category", "choose_driver_transaction");
   }
   if (type === "limit") {
     const currency = saved.currency || record.currency || (currencyOptions.includes("ILS") ? "ILS" : currencyOptions[0] || "ILS");
@@ -645,18 +674,20 @@ function renderCreditExpenseEditor(focus = false) {
   const description = bankEditor
     ? `${record.name ? `<bdi>${esc(record.name)}</bdi>` : ""}
       <p class="credit-expenses-muted">${esc(creditExpensesText("Effective from {month}", { month: creditExpensesMonthName(record.month) }))}</p>`
-    : record.merchant ? `<bdi>${esc(record.merchant)}</bdi>` : type === "restore"
+    : record.merchant ? `<bdi>${esc(record.merchant)}</bdi>${record.comparisonMonth
+      ? `<p class="credit-expenses-muted"><bdi>${esc(creditExpenseDriverTransactionLabel(record))}</bdi></p>` : ""}` : type === "restore"
     ? `${creditExpensesCard(record.issuer, record.card)} · ${esc(creditExpensesMonthName(record.month))}` : "";
   target.innerHTML = `<section class="credit-expenses-editor" aria-labelledby="creditExpensesEditorTitle">
     <div><h3 id="creditExpensesEditorTitle" tabindex="-1">${esc(t(creditExpenseEditorTitles[type]))}</h3>${description}</div>
     <form data-expense-form>
       <div class="credit-expenses-editor-fields">${fields}</div>
-      ${type === "category" ? `<p class="credit-expenses-muted" data-expense-rule-preview role="status">${editor.preview ? esc(creditExpensesText("{count} saved transactions match this merchant rule.", { count: fmt(editor.preview.count, 0) })) : ""}</p>` : ""}
+      ${type === "category" ? '<p class="credit-expenses-muted" data-expense-rule-preview role="status" hidden></p>' : ""}
       <p class="status-line" data-expense-form-status role="status" hidden></p>
       <div class="credit-expenses-actions">${actions}${creditExpenseButton("Cancel", "data-expense-edit-close")}</div>
     </form>
   </section>`;
   target.hidden = false;
+  if (type === "category") updateCreditExpenseRuleAction(target.querySelector("form"));
   if (focus) {
     target.scrollIntoView({ block: "nearest" });
     $("creditExpensesEditorTitle").focus({ preventScroll: true });
@@ -693,6 +724,17 @@ function creditExpenseShowStatus(text, target) {
   node.hidden = !text;
 }
 
+function updateCreditExpenseRuleAction(form) {
+  const preview = creditExpensesView.editor.preview;
+  const label = preview ? "Confirm merchant rule"
+    : form.elements.apply_history.checked ? "Review history changes" : "Save merchant rule";
+  form.querySelector('[value="rule"]').textContent = t(label);
+  creditExpenseShowStatus(preview ? creditExpensesText(
+    "{count} matching saved transactions will change category. Confirm to apply the rule to past and future transactions.",
+    { count: fmt(preview.count, 0) },
+  ) : "", form.querySelector("[data-expense-rule-preview]"));
+}
+
 function creditExpenseErrorMessage(error) {
   const code = error.code || error.detail;
   const registryErrors = {
@@ -709,6 +751,7 @@ function creditExpenseErrorMessage(error) {
   if (code === "expense_bank_bill_request_conflict") {
     return t("This bank bill was already saved. Close this form and reload to edit it.");
   }
+  if (code === "expense_rule_preview_stale") return t("Saved transactions changed. Review the history changes again.");
   if (["expense_restore_conflict", "expense_no_revision"].includes(code)) {
     return t("The saved report changed. Choose Reload and try again.");
   }
@@ -745,7 +788,13 @@ async function saveCreditExpenseAction(payload, options = {}) {
     }
     return result;
   } catch (error) {
-    if (view === creditExpensesView) creditExpenseShowStatus(creditExpenseErrorMessage(error), status);
+    if (view === creditExpensesView) {
+      if ((error.code || error.detail) === "expense_rule_preview_stale" && options.form?.isConnected) {
+        view.editor.preview = null;
+        updateCreditExpenseRuleAction(options.form);
+      }
+      creditExpenseShowStatus(creditExpenseErrorMessage(error), status);
+    }
     return null;
   } finally {
     view.saving = false;
@@ -757,7 +806,6 @@ function creditExpenseEditorPayload(action, record, values) {
   switch (action) {
     case "category":
       return { action, id: record.id, category: values.category };
-    case "rule_preview":
     case "rule":
       return { action, id: record.id, category: values.category, apply_history: Boolean(values.apply_history) };
     case "remove_rule":
@@ -814,8 +862,13 @@ creditExpensesModal?.addEventListener("submit", async (event) => {
   const view = creditExpensesView;
   if (!editor || view.saving) return;
   const action = event.submitter?.value;
-  if (!action || (action === "rule" && !editor.preview)) return;
+  if (!action) return;
   const values = Object.fromEntries(new FormData(form));
+  if (action === "choose_driver_transaction") {
+    const row = editor.record.transactions.find((item) => item.id === values.driver_transaction);
+    if (row) openCreditExpenseEditor("category", row, editor.origin);
+    return;
+  }
   const payload = creditExpenseEditorPayload(action, editor.record, values);
   if (!payload) {
     const message = action === "installment" ? "Enter a payment number between 1 and the total payments."
@@ -825,7 +878,10 @@ creditExpensesModal?.addEventListener("submit", async (event) => {
     creditExpenseShowStatus(t(message), form.querySelector("[data-expense-form-status]"));
     return;
   }
-  const options = { form, origin: event.submitter, preview: action === "rule_preview" };
+  const preview = action === "rule" && payload.apply_history && !editor.preview;
+  if (preview) payload.action = "rule_preview";
+  else if (action === "rule" && payload.apply_history) payload.expected_history_count = editor.preview.count;
+  const options = { form, origin: event.submitter, preview };
   if (action === "registered_card") options.path = "/api/credit-card-expenses/cards";
   if (action === "card_company") options.path = "/api/credit-card-expenses/card-companies";
   if (action === "restore") {
@@ -837,9 +893,7 @@ creditExpensesModal?.addEventListener("submit", async (event) => {
   const current = Object.fromEntries(new FormData(form));
   if (current.category !== values.category || current.apply_history !== values.apply_history) return;
   editor.preview = result;
-  form.querySelector("[data-expense-rule-preview]").textContent =
-    creditExpensesText("{count} saved transactions match this merchant rule.", { count: fmt(result.count, 0) });
-  form.querySelector('[value="rule"]').disabled = false;
+  updateCreditExpenseRuleAction(form);
 });
 
 creditExpensesModal?.addEventListener("input", (event) => {
@@ -850,17 +904,15 @@ creditExpensesModal?.addEventListener("input", (event) => {
     creditExpensesView.page = 0;
     renderCreditExpensesTransactions();
   }
-  const editor = creditExpensesView.editor;
-  const form = event.target.closest("[data-expense-form]");
-  if (form && editor?.type === "category") {
-    editor.preview = null;
-    form.querySelector("[data-expense-rule-preview]").textContent = "";
-    form.querySelector('[value="rule"]').disabled = true;
-  }
 });
 
 creditExpensesModal?.addEventListener("change", (event) => {
   const view = creditExpensesView;
+  const form = event.target.closest("[data-expense-form]");
+  if (form && view.editor?.type === "category") {
+    view.editor.preview = null;
+    updateCreditExpenseRuleAction(form);
+  }
   const company = event.target;
   if (view.editor?.type === "registered_card" && company.matches('[name="company_id"]')) {
     const source = company.form.elements.issuer;
@@ -966,7 +1018,12 @@ creditExpensesModal?.addEventListener("click", (event) => {
   if (!canWrite() || !view.data) return;
   const features = view.data.features || {};
   const { expenseEdit: edit, expenseId: id, issuer, card, category, currency } = button.dataset;
-  if (edit === "card") {
+  if (edit === "driver_category") {
+    const item = features.drivers?.[Number(button.dataset.expenseDriverIndex)];
+    const transactions = item ? creditExpenseDriverTransactions(view.data, item) : [];
+    if (transactions.length === 1) openCreditExpenseEditor("category", transactions[0], button);
+    if (transactions.length > 1) openCreditExpenseEditor("choose_driver_transaction", { merchant: item.merchant, transactions }, button);
+  } else if (edit === "card") {
     openCreditExpenseEditor(edit, { month: features.checklist_month || view.data.month || view.data.calendar_month }, button);
   } else if (edit === "registered_card") {
     const record = id ? view.data.card_registry.cards.find((item) => item.id === id)

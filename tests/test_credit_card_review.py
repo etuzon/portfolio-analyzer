@@ -155,6 +155,12 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     assert sum(item["change_minor"] for item in features["drivers"]) == 10400
     assert sum(item["credit_change_minor"] for item in features["drivers"]) == -2500
     assert all(item["merchant"] != "Synthetic second card" for item in features["drivers"])
+    prior_rows = {row["id"]: row for row in view(month="2026-11")["transactions"]}
+    prior_only = next(item for item in features["drivers"] if item["previous_ids"] and not item["current_ids"])
+    assert prior_only["previous_transactions"] == [
+        {field: prior_rows[identity][field] for field in ("id", "purchase_date", "issuer", "card", "amount_minor")}
+        for identity in prior_only["previous_ids"]
+    ]
     phone = next(item for item in features["subscriptions"] if item["merchant"] == bill[0])
     assert phone["status"] == "increased"
     assert phone["change_minor"] == 500
@@ -177,7 +183,13 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     action("card", issuer="max", card="0546", month="2026-12", expected=False)
     action("category", id=grocery_id, category="groceries")
     assert action("rule_preview", id=grocery_id, category="groceries", apply_history=True)["count"] == 3
-    action("rule", id=grocery_id, category="groceries", apply_history=True)
+    stale = client.post(ROOT + "/review", json={
+        "action": "rule", "id": grocery_id, "category": "groceries",
+        "apply_history": True, "expected_history_count": 2,
+    })
+    assert stale.status_code == 409 and stale.json()["detail"] == "expense_rule_preview_stale"
+    assert not view()["features"]["rules"]
+    action("rule", id=grocery_id, category="groceries", apply_history=True, expected_history_count=3)
     action("limit", category="groceries", currency="ILS", limit_minor=10000)
     action("subscription", issuer="max", card=card, merchant=bill[0], currency="ILS", decision="confirmed")
     action("installment", id=features["installments"][0]["id"], number=28, total=36)
