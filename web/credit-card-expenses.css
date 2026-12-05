@@ -195,6 +195,20 @@
   text-transform: none;
   white-space: normal;
 }
+.credit-expenses-company {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.credit-expenses-company img {
+  flex: none;
+  width: 64px;
+  height: 26px;
+  padding: 3px 4px;
+  border-radius: 4px;
+  background: #fff;
+  object-fit: contain;
+}
 .credit-expenses-money {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

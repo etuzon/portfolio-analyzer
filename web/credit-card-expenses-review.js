@@ -553,7 +553,7 @@ function renderCreditExpenseEditor(focus = false) {
     actions = submit("Save limit", "limit") + (record.limit_minor ? submit("Remove limit", "remove_limit", true) : "");
   }
   if (type === "card") {
-    fields = `${creditExpenseField("Card issuer", `<select name="issuer">${creditExpenseSelectOptions(Object.entries(creditExpensesIssuers).map(([key, label]) => [key, t(label)]), saved.issuer || "max")}</select>`)}
+    fields = `${creditExpenseField("Statement source", `<select name="issuer">${creditExpenseSelectOptions(Object.keys(creditExpensesIssuers).map((key) => [key, creditExpenseReportSource(key)]), saved.issuer || "max")}</select>`)}
       ${creditExpenseField("Last four digits", `<input name="card" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="${esc(saved.card || "")}" required dir="ltr" />`)}`;
     actions = submit("Expect monthly", "card");
   }
@@ -669,6 +669,8 @@ function creditExpenseErrorMessage(error) {
     expense_company_invalid: "Enter a card company name.",
     expense_company_exists: "A card company with this name already exists.",
     expense_company_missing: "This card company is unavailable. Choose Reload and try again.",
+    expense_yahav_statement_source: "Bank Yahav supplies statements for Isracard. Choose Isracard as the card company.",
+    expense_yahav_isracard_company: "Choose Isracard for Bank Yahav or Isracard statements.",
     expense_cardholder_missing: "This cardholder is unavailable. Choose Reload and select a family member.",
     expense_card_suffix_invalid: "Enter exactly four digits.",
     expense_registered_card_exists: "These card details are already registered. Open the saved card to check them.",
@@ -833,11 +835,12 @@ creditExpensesModal?.addEventListener("change", (event) => {
   if (view.editor?.type === "registered_card" && company.matches('[name="company_id"]')) {
     const source = company.form.elements.issuer;
     const issuer = company.value === "isracard" ? "yahav" : company.value;
-    if (!source.value || source.value === view.editor.suggestedIssuer) {
+    if (!source.value || source.value === view.editor.suggestedIssuer || source.value === "yahav") {
       source.value = Object.hasOwn(creditExpensesIssuers, issuer) ? issuer : "";
       view.editor.suggestedIssuer = source.value;
     }
   } else if (view.editor?.type === "registered_card" && company.matches('[name="issuer"]')) {
+    if (company.value === "yahav") company.form.elements.company_id.value = "isracard";
     view.editor.suggestedIssuer = null;
   }
   const trend = event.target.dataset.expenseTrend;
@@ -936,7 +939,8 @@ creditExpensesModal?.addEventListener("click", (event) => {
   if (edit === "card") {
     openCreditExpenseEditor(edit, { month: features.checklist_month || view.data.month || view.data.calendar_month }, button);
   } else if (edit === "registered_card") {
-    const record = id ? view.data.card_registry.cards.find((item) => item.id === id) : { issuer, card, company_id: issuer };
+    const record = id ? view.data.card_registry.cards.find((item) => item.id === id)
+      : { issuer, card, company_id: creditExpenseDefaultCompany(issuer) };
     openCreditExpenseEditor(edit, record, button);
   } else if (edit === "card_company") {
     const record = id ? view.data.card_registry.companies.find((item) => item.id === id) : {};

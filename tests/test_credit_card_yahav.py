@@ -11,6 +11,7 @@ from xlrd.xldate import xldate_from_date_tuple
 
 from app.auth import AuthStore
 from app.credit_card_expenses import OLE_WORKBOOK_MAGIC, ExpenseError, _save, parse_statement
+from app.credit_card_registry import _save_card, _save_company
 from app.credit_card_review import load_view, save_review
 from app.credit_card_revisions import _restore
 from app.credit_card_yahav import parse_yahav
@@ -197,6 +198,19 @@ def test_yahav_format_switch_keeps_one_report_and_saved_reviews(tmp_path, monkey
     auth = AuthStore(store.path)
     owner = auth.create_user({"username": "review-test", "email": "review@example.test", "first_name": "Test",
                               "last_name": "Reviewer", "role": "Operator", "password": "Synthetic-Test-123!"})["id"]
+    member = store.save_family_member({"name": "Synthetic Cardholder", "birth_date": "1990-03-05"})
+    with store._connect() as conn:
+        # Both forms of the legacy assignment resolve to one issuer in the directory.
+        if first_xlsx:
+            conn.execute("insert into credit_card_companies values (?, ?, ?, ?)",
+                         (owner, "legacy-manual", "בנק יהב", "בנק יהב"))
+        company = "legacy-manual" if first_xlsx else "yahav"
+        conn.execute("insert into registered_credit_cards values (?, ?, ?, ?, ?, ?)",
+                     (owner, "legacy-card", company, member["id"], "yahav", "0123"))
+        with pytest.raises(ExpenseError, match="expense_yahav_statement_source"):
+            _save_company(conn, owner, {"name": "בנק יהב"})
+        with pytest.raises(ExpenseError, match="expense_yahav_isracard_company"):
+            _save_card(conn, owner, {"company_id": "max", "member_id": member["id"], "issuer": "yahav", "card": "0123"})
     first, second = (_xlsx(), OLE_WORKBOOK_MAGIC) if first_xlsx else (OLE_WORKBOOK_MAGIC, _xlsx())
     assert _save(store._connect, owner, first, False, "")["status"] == "imported"
     data = load_view(store._connect, owner, "", "billing", 6)
@@ -205,6 +219,11 @@ def test_yahav_format_switch_keeps_one_report_and_saved_reviews(tmp_path, monkey
     assert _save(store._connect, owner, second, False, "")["status"] == "unchanged"
     data = load_view(store._connect, owner, "", "billing", 6)
     assert len(data["reports"]) == 1 and data["reports"][0]["transaction_count"] == 2
+    assert data["reports"][0]["registered_card_id"] == "legacy-card"
+    registry = data["card_registry"]
+    assert [company["id"] for company in registry["companies"]] == ["max", "cal", "isracard"]
+    assert len(registry["cards"]) == 1
+    assert registry["cards"][0]["company_id"] == "isracard" and registry["cards"][0]["statement_count"] == 1
     assert data["totals"][0]["amount_minor"] == 1125
     assert data["transactions"][0]["id"] == saved_id and data["transactions"][0]["category"] == "shopping"
 
@@ -218,6 +237,26 @@ def test_yahav_format_switch_keeps_one_report_and_saved_reviews(tmp_path, monkey
     data = load_view(store._connect, owner, "", "billing", 6)
     assert data["months"] == ["2027-01", "2026-12"] and data["comparable"]
     assert data["features"]["coverage"] == {"expected": 1, "present": 1, "complete": True}
+
+
+def test_legacy_unlinked_aliases_keep_existing_records_and_reject_new_duplicates(tmp_path):
+    store = LocalPortfolioStore(tmp_path / "expenses.sqlite")
+    owner = AuthStore(store.path).create_user({
+        "username": "legacy-cards", "email": "legacy@example.test", "first_name": "Test",
+        "last_name": "User", "role": "Operator", "password": "Synthetic-Test-123!",
+    })["id"]
+    member = store.save_family_member({"name": "Synthetic Holder", "birth_date": "1990-01-01"})["id"]
+    with store._connect() as conn:
+        for company in ("yahav", "isracard"):
+            conn.execute("insert into registered_credit_cards values (?, ?, ?, ?, ?, ?)",
+                         (owner, company, company, member, None, "0042"))
+        card = {"company_id": "isracard", "member_id": member, "card": "0042"}
+        # A no-op from the editor succeeds even if two historical records resolve to Isracard.
+        assert _save_card(conn, owner, {**card, "id": "yahav"}) == {"id": "yahav"}
+        with pytest.raises(ExpenseError, match="expense_registered_card_exists"):
+            _save_card(conn, owner, card)
+    cards = load_view(store._connect, owner, "", "billing", 6)["card_registry"]["cards"]
+    assert {card["id"]: card["company_id"] for card in cards} == {"yahav": "isracard", "isracard": "isracard"}
 
 
 @pytest.mark.parametrize("first_xlsx", [False, True])

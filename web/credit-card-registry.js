@@ -8,9 +8,16 @@ function creditExpenseReportSource(issuer) {
   return t(issuer === "yahav" ? "Bank Yahav / Isracard" : creditExpensesIssuers[issuer]);
 }
 
+function creditExpenseDefaultCompany(issuer) {
+  return issuer === "yahav" ? "isracard" : issuer;
+}
+
 function creditExpenseCompaniesPanel(registry) {
   const rows = registry.companies.map((company) => [
-    `<bdi>${esc(creditExpenseCompanyName(registry, company.id))}</bdi>`,
+    `<span class="credit-expenses-company">
+      ${company.builtin ? `<img src="/assets/credit-card-companies/${esc(company.id)}.png" width="64" height="26" alt="" />` : ""}
+      <bdi>${esc(creditExpenseCompanyName(registry, company.id))}</bdi>
+    </span>`,
     ...(canWrite() ? [company.builtin ? "—" : creditExpenseButton("Edit", `data-expense-edit="card_company" data-expense-id="${esc(company.id)}"`)] : []),
   ]);
   const add = canWrite() ? creditExpenseButton("Add card company", 'data-expense-edit="card_company"', true) : "";

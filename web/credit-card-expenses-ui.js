@@ -97,7 +97,7 @@ function creditExpenseCardLabels(issuer, card) {
   const registry = creditExpensesView.data?.card_registry;
   const registered = registry?.cards.find((item) => item.issuer === issuer && item.card === card);
   const company = registered ? creditExpenseCompanyName(registry, registered.company_id)
-    : t(creditExpensesIssuers[issuer] || "Credit card");
+    : t(issuer === "yahav" ? "Isracard" : creditExpensesIssuers[issuer] || "Credit card");
   return { company, holder: registered?.cardholder };
 }
 
