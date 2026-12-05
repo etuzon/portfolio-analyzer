@@ -1,0 +1,417 @@
+.credit-expenses-card {
+  --dialog-width: 1220px;
+  --credit-expenses-background: #10192d;
+  --credit-expenses-quiet: #aab8cd;
+  --credit-expenses-border: #30415c;
+  --credit-expenses-current: #70bbf8;
+  --credit-expenses-prior: #b5a6ff;
+}
+.credit-expenses-card > .section-head {
+  margin-block-end: 14px;
+}
+.credit-expenses-toolbar,
+.credit-expenses-section-head,
+.credit-expenses-pagination,
+.credit-expenses-upload,
+.credit-expenses-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.credit-expenses-toolbar {
+  gap: 10px;
+  margin-block-end: 12px;
+}
+.credit-expenses-toolbar > .field {
+  min-inline-size: min(100%, 160px);
+}
+.credit-expenses-toolbar button[aria-disabled="true"] {
+  cursor: wait;
+  opacity: .65;
+}
+.credit-expenses-upload {
+  align-items: center;
+  margin-inline-start: auto;
+}
+.credit-expenses-upload small,
+.credit-expenses-file small,
+.credit-expenses-muted {
+  color: var(--credit-expenses-quiet);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.credit-expenses-upload-list {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.credit-expenses-upload-list[hidden] {
+  display: none;
+}
+.credit-expenses-upload-list li,
+.credit-expenses-totals > div {
+  background: var(--credit-expenses-background);
+  border: 1px solid var(--credit-expenses-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.credit-expenses-upload-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.credit-expenses-file {
+  display: grid;
+  gap: 3px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.credit-expenses-file span {
+  font-size: 12px;
+}
+.credit-expenses-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+}
+.credit-expenses-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.credit-expenses-totals > div > span,
+.credit-expenses-totals small {
+  color: var(--credit-expenses-quiet);
+  font-size: 12px;
+}
+.credit-expenses-totals strong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  font-size: clamp(17px, 2.5vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+.credit-expenses-section {
+  margin-block-start: 18px;
+}
+.credit-expenses-section-head {
+  justify-content: space-between;
+}
+.credit-expenses-section-head .field {
+  min-inline-size: min(100%, 160px);
+}
+.credit-expenses-section-head h3,
+.credit-expenses-section > h3 {
+  margin: 0 0 8px;
+}
+.credit-expenses-pagination {
+  justify-content: end;
+  margin-block-start: 8px;
+}
+.credit-expenses-pagination[hidden] {
+  display: none;
+}
+.credit-expenses-muted {
+  margin: 6px 0 8px;
+}
+.credit-expenses-empty {
+  padding: 12px;
+  margin: 0;
+  border: 1px dashed var(--credit-expenses-border);
+  border-radius: 8px;
+}
+.credit-expenses-table table {
+  min-width: 0;
+}
+.credit-expenses-table-wide table {
+  min-width: 760px;
+}
+.credit-expenses-table th,
+.credit-expenses-table td {
+  padding: 7px 9px;
+  text-align: start;
+  vertical-align: middle;
+}
+.credit-expenses-table tbody th {
+  color: inherit;
+  font-weight: 600;
+  text-transform: none;
+  white-space: normal;
+}
+.credit-expenses-money {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.credit-expenses-more {
+  color: #ffc29f;
+}
+.credit-expenses-less {
+  color: #91dcc8;
+}
+.credit-expenses-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  color: var(--credit-expenses-quiet);
+  font-size: 12px;
+}
+.credit-expenses-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.credit-expenses-legend li::before {
+  content: "";
+  width: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--credit-expenses-current);
+}
+.credit-expenses-legend li + li::before {
+  background: var(--credit-expenses-prior);
+}
+.credit-expenses-text-button {
+  min-height: 26px;
+  padding: 1px 0;
+  border: 0;
+  background: transparent;
+  color: #9ed6ff;
+  text-align: start;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.credit-expenses-text-button:hover {
+  background: transparent;
+  color: #d1ebff;
+}
+.credit-expenses-text-button:focus-visible,
+.credit-expenses-table:focus-visible {
+  outline: 2px solid var(--credit-expenses-current);
+  outline-offset: -2px;
+}
+.credit-expenses-bars {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  inline-size: min(100%, 110px);
+  min-block-size: 13px;
+  margin-block-start: 1px;
+  direction: ltr;
+  background: linear-gradient(90deg, transparent calc(50% - .5px), var(--credit-expenses-border) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
+}
+.credit-expenses-bars i {
+  display: block;
+  margin-left: var(--bar-start);
+  width: var(--bar-width);
+  height: 3px;
+  background: var(--credit-expenses-current);
+  border-radius: 3px;
+}
+.credit-expenses-bars i.credit-expenses-prior-bar {
+  background: var(--credit-expenses-prior);
+}
+.credit-expenses-section > summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-block-end: 8px;
+}
+@media (max-width: 760px) {
+  .credit-expenses-upload {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+.credit-expenses-nav,
+.credit-expenses-controls,
+.credit-expenses-actions,
+.credit-expenses-editor-fields {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.credit-expenses-nav {
+  padding: 4px 0 11px;
+  margin-block-end: 14px;
+  border-block-end: 1px solid var(--credit-expenses-border);
+}
+.credit-expenses-nav[hidden] {
+  display: none;
+}
+.credit-expenses-nav button {
+  flex: 0 0 auto;
+  min-block-size: 40px;
+}
+.credit-expenses-nav button[aria-pressed="true"] {
+  color: #e9f6ff;
+  background: #214269;
+  border-color: #5c8dbb;
+}
+.credit-expenses-overview-grid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.credit-expenses-panel,
+.credit-expenses-editor {
+  min-inline-size: 0;
+  border: 1px solid var(--credit-expenses-border);
+  border-radius: 9px;
+  background: var(--credit-expenses-background);
+  padding: 12px;
+}
+.credit-expenses-editor {
+  margin-block-end: 14px;
+  border-inline-start: 3px solid var(--credit-expenses-current);
+}
+.credit-expenses-card h3 {
+  font-size: 16px;
+}
+.credit-expenses-editor h3 {
+  margin: 0;
+}
+.credit-expenses-panel .credit-expenses-section-head h3 {
+  margin-block: 0;
+}
+.credit-expenses-panel .credit-expenses-section-head {
+  gap: 10px;
+  margin-block-end: 9px;
+  align-items: center;
+}
+.credit-expenses-controls,
+.credit-expenses-editor-fields {
+  align-items: end;
+}
+.credit-expenses-editor-fields {
+  margin-block: 10px;
+}
+.credit-expenses-correction {
+  flex: 1 1 100%;
+}
+[data-expense-filter-note][hidden] {
+  display: none;
+}
+.credit-expenses-credit-impact {
+  display: block;
+  color: var(--credit-expenses-quiet);
+  white-space: nowrap;
+}
+.credit-expenses-correction p,
+.credit-expenses-coverage-count {
+  margin: 0 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+.credit-expenses-coverage-count {
+  color: #a9d5fc;
+  font-size: 13px;
+  font-weight: 650;
+}
+.credit-expenses-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 36px;
+}
+.credit-expenses-actions > button {
+  flex: 0 0 auto;
+}
+.credit-expenses-editor .field input,
+.credit-expenses-editor .field select,
+.credit-expenses-controls input,
+.credit-expenses-controls select {
+  min-inline-size: min(130px, 100%);
+  max-inline-size: min(320px, 100%);
+}
+.credit-expenses-pill {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 6px;
+  color: #b9c8de;
+  border: 1px solid var(--credit-expenses-border);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.credit-expenses-pill.is-good {
+  color: #a4ebd3;
+  background: #163530;
+}
+.credit-expenses-pill.is-attention {
+  color: #ffd5b4;
+  background: #3d2927;
+}
+.credit-expenses-trend-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: min(180px, 100%);
+}
+.credit-expenses-panel .table-wrap {
+  max-inline-size: 100%;
+}
+.credit-expenses-card .credit-expenses-table .credit-expenses-actions {
+  min-inline-size: max-content;
+}
+@media (max-width: 840px) {
+  .credit-expenses-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 530px) {
+  .credit-expenses-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .credit-expenses-toolbar > .field {
+    min-inline-size: 0;
+  }
+  .credit-expenses-toolbar select {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .credit-expenses-upload:not([hidden]) {
+    display: contents;
+  }
+  .credit-expenses-upload small {
+    grid-column: 1 / -1;
+  }
+  .credit-expenses-toolbar button {
+    justify-self: start;
+  }
+  .credit-expenses-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .credit-expenses-totals > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .credit-expenses-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .credit-expenses-nav button {
+    padding-inline: 5px;
+    white-space: normal;
+  }
+  .credit-expenses-controls .field {
+    min-inline-size: min(110px, 100%);
+  }
+  .credit-expenses-controls input,
+  .credit-expenses-controls select,
+  .credit-expenses-editor .field input,
+  .credit-expenses-editor .field select {
+    max-inline-size: min(230px, 100%);
+  }
+}

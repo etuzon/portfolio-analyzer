@@ -47,6 +47,7 @@ from .portfolio_notifications import PortfolioNotifications
 from .config import data_dir, load_config
 from .diagnostics import Diagnostics, TRACE_ID
 from .company_logos import CompanyLogoService
+from .credit_card_expenses import expense_router
 from .correlation import portfolio_correlation
 from .heatmap import stock_heatmap
 from .investment_scope import investments
@@ -155,6 +156,7 @@ config = load_config()
 alert_store = AlertStore()
 local_store = LocalPortfolioStore()
 auth_store = AuthStore(local_store.path)
+app.include_router(expense_router(lambda: local_store._connect()))
 assistant_chats = AssistantChats(lambda key, default: local_store.get_preference(key, default), lambda key, value: local_store.set_preference(key, value))
 assistant_progress = AssistantProgress()
 _diagnostics_lock = RLock()

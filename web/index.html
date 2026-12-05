@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="/stress-risk.css?v=20261127-wider-dialogs" />
   <link rel="stylesheet" href="/financial-risk.css?v=20261127-wider-dialogs" />
   <link rel="stylesheet" href="/account-loans.css?v=20261127-wider-dialogs" />
+  <link rel="stylesheet" href="/credit-card-expenses.css?v=2" />
   <link rel="stylesheet" href="/security-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/manual-credit-ratings.css?v=1" />
   <link rel="stylesheet" href="/credit-rating-history.css?v=1" />
@@ -131,6 +132,7 @@
             <div class="nav-children">
               <button class="nav-item" type="button" data-modal="accountsModal">Accounts</button>
               <button class="nav-item" type="button" data-account-loans="" aria-haspopup="dialog" aria-controls="accountLoansModal">Loans</button>
+              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Card Expenses</button>
               <button class="nav-item" type="button" data-modal="brokersModal">Brokers</button>
               <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="familyMembersSection" data-modal-focus="newFamilyMember">Family Members</button>
               <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="accountOwnershipSection" data-modal-focus="familyAttachAccount">Account Ownership</button>
@@ -432,6 +434,37 @@
       <section class="modal-card wide loan-modal-card" role="dialog" aria-modal="true" aria-labelledby="accountLoansTitle">
         <div class="section-head"><h2 id="accountLoansTitle" tabindex="-1">Loans</h2><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
         <div id="accountLoansContent"></div>
+      </section>
+    </div>
+
+    <div id="creditCardExpensesModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <section class="modal-card wide credit-expenses-card" role="dialog" aria-modal="true" aria-labelledby="creditExpensesTitle">
+        <div class="section-head">
+          <h2 id="creditExpensesTitle" tabindex="-1">Credit Card Expenses</h2>
+          <button class="icon-button" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <div class="credit-expenses-toolbar">
+          <label class="field"><span>Statement period</span><select id="creditExpensesMonth" disabled data-i18n-skip></select></label>
+          <label class="field"><span>Group by date</span><select id="creditExpensesBasis"><option value="billing">Billing month</option><option value="purchase">Purchase month</option></select></label>
+          <button class="secondary" id="creditExpensesReload" type="button">Reload</button>
+          <div id="creditExpensesUpload" class="credit-expenses-upload" hidden>
+            <input id="creditExpensesFiles" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple hidden />
+            <button id="creditExpensesChoose" type="button" aria-describedby="creditExpensesUploadHint">Upload statements</button>
+            <small id="creditExpensesUploadHint">Max and Cal (.xlsx) and Bank Yahav (.xls or Isracard .xlsx), up to 8 MB per file.</small>
+          </div>
+        </div>
+        <p id="creditExpensesLoadStatus" class="status-line" role="status" aria-live="polite" data-i18n-skip hidden></p>
+        <ul id="creditExpensesUploadList" class="credit-expenses-upload-list" aria-live="polite" data-i18n-skip hidden></ul>
+        <div class="credit-expenses-nav" role="group" aria-label="Credit card expense views" hidden>
+          <button class="secondary" type="button" data-expense-view="review" aria-pressed="true">Monthly review</button>
+          <button class="secondary" type="button" data-expense-view="transactions" aria-pressed="false">Card transactions</button>
+          <button class="secondary" type="button" data-expense-view="trends" aria-pressed="false">Trends and limits</button>
+          <button class="secondary" type="button" data-expense-view="commitments" aria-pressed="false">Bills and installments</button>
+        </div>
+        <p id="creditExpensesActionStatus" class="status-line" role="status" hidden data-i18n-skip></p>
+        <div id="creditExpensesEditor" hidden data-i18n-skip></div>
+        <div id="creditExpensesResults" data-i18n-skip></div>
       </section>
     </div>
 
@@ -1658,6 +1691,18 @@
                 <p>Automatic payments are optional. Enter the total payment, weekly, monthly, quarterly or yearly frequency, and first payment date. The app records due payments locally on their dates and catches up when it resumes. Monthly dates keep their original day where possible, using month end for shorter months. Payments cover accrued interest first and principal second; the final payment is capped at the amount owed. Payments can make cash negative. This records account activity and never instructs a bank to transfer money.</p>
                 <p>Record payment adds an additional repayment; automatic scheduled payments are already recorded separately. Change loan terms applies a new annual rate or schedule from its effective date and preserves earlier entries. Correct loan balance records a dated correction with a required reason; cash stays unchanged unless you explicitly enter a separate signed cash correction. Loan history shows dated changes, cash movements, interest and principal paid, remaining balances and recording times. Paid loans can be archived while retaining their history. Viewers can read; Admin and Operator can save. A failed request retains the form; use Reload after a conflict to review the latest saved loan.</p>
                 <p>In Financial risk, recorded loan principal and accrued interest reduce net equity while negative cash remains separate. The currency-value table shows assets; loan balances appear separately under Account funding and reduce net equity. Trade Simulation and its planner include recorded loan balances in net equity and risk for the selected account scope; hypothetical trades do not repay loans. Account reports show net value after recorded loans; open-position profit remains the securities' profit and does not represent total account profit. No recorded loans shows a loan balance of zero and annual loan interest as Not applicable. Futures cash requirements and collateral shortfalls are Not applicable without futures; missing funding inputs for held futures remain Unknown.</p>
+              </article>
+              <article class="help-feature">
+                <h3>Credit Card Expenses</h3>
+                <p>Open Accounts &amp; People, then Credit Card Expenses. Select Upload statements and choose Max or Cal .xlsx files, or Bank Yahav .xls or Isracard .xlsx files, up to 8 MB per file. The app reads the issuer, card and billing month from the statement. Either Bank Yahav format updates the same card history. If both exports contain the same billed charges, the first saved copy is kept. Each file gets its own result and is saved to your sign-in.</p>
+                <p>Statements with multiple billing currencies reconcile separately in each currency. Immediate Cal charges and credits use their own dates when indicated on the statement. If an original currency is missing, the billed amount is still available.</p>
+                <p>In Monthly review, use Upload checklist to see which expected cards have a reconciled statement. Choose a billing month to change an expected card to optional or to track it monthly. In What changed, choose a merchant or category to open its transactions. If card coverage differs, the change uses cards and currencies present in both periods.</p>
+                <p>Use Review queue to inspect uncategorized transactions, unusual amounts, possible duplicates and unmatched credits. Select one or more rows to mark them reviewed, or reopen them from Show reviewed. In Card transactions, filter by merchant or category. Edit category to save a single correction, or preview and save a merchant rule for future uploads. Select the history option to apply the rule to matching saved transactions too.</p>
+                <p>In Trends and limits, choose 3, 6 or 12 months, a category or merchant, and matching cards or all reported charges. Matching cards uses the same cards and billing currencies across the available months. Set category limits by currency. Remaining amounts use uploaded charges, so check coverage before relying on them. Switch between Billing month and Purchase month to group the billed amounts by the date of the charge or of the purchase. Purchase months can receive additional charges as later statements arrive.</p>
+                <p>In Bills and installments, confirm or ignore recurring charges and review new charges, amount increases and estimated dates. If a payment schedule is missing, select Set schedule and enter the current and total payment counts. A remaining amount or next date is shown when the available schedule supports it.</p>
+                <p>Under Monthly bank bills, select Add bank bill to enter a direct bank debit, such as rent or insurance. Choose a category, currency and monthly amount. The debit day is optional. When a month is shorter, the expected date falls on its last day. Bank bills are planned amounts shown separately from posted card charges. Leave out credit card repayments and transfers between your accounts. Select a month before editing or ending a bill. Changes apply from that month and keep earlier months in history. If a new bill's save response is interrupted, retry the same form. To change the details after a save conflict, close the form and reload the list.</p>
+                <p>Use Match credit to link a refund to an earlier purchase. Track reimbursement on a purchase to record the amount you expect back. A credit stays on its original statement, and matched purchases can show the cost after credits. When a corrected report differs from the saved version, review the counts and totals before replacing it. Open Saved statements to restore a previous version.</p>
+                <p>Viewers can browse their saved results. Changes require editing permission. Use Reload to retry after a load or revision error. If a save fails, review the values and retry. Analyzing uploaded statements uses saved data and completes without a blocking progress screen.</p>
               </article>
               <article class="help-feature">
                 <h3>Brokers</h3>
@@ -3532,7 +3577,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=investment-reports"></script>
+  <script src="/i18n.js?v=credit-card-expense-review"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3560,6 +3605,8 @@
   <script src="/alarm-priority-ui.js?v=20261127-macro-monitor"></script>
   <script src="/account-cash-ui.js?v=account-performance"></script>
   <script src="/account-loans-ui.js?v=20261121-loans"></script>
+  <script src="/credit-card-expenses-ui.js?v=2"></script>
+  <script src="/credit-card-expenses-review.js?v=1"></script>
   <script src="/security-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/credit-rating-history.js?v=3"></script>
   <script src="/manual-credit-ratings.js?v=20261121-rating-research"></script>
@@ -3579,6 +3626,6 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
-  <script src="/app.js?v=investment-reports"></script>
+  <script src="/app.js?v=credit-card-expenses"></script>
   </body>
 </html>

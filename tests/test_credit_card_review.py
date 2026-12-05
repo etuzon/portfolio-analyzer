@@ -1,0 +1,206 @@
+"""Review a synthetic, reconciled household card history through signed-in APIs."""
+from decimal import Decimal
+from io import BytesIO
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+from openpyxl import Workbook
+
+from app import main
+from app.auth import AuthStore
+from app.local_portfolio import LocalPortfolioStore
+
+ROOT = "/api/credit-card-expenses"
+
+
+def _statement(month, card, rows):
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = "עסקאות במועד החיוב"
+    sheet.append(["כל המשתמשים"])
+    sheet.append([f"{card}-max"])
+    sheet.append([f"{month:02d}/2026"])
+    sheet.append(["תאריך עסקה", "שם בית העסק", "קטגוריה", "4 ספרות אחרונות של כרטיס האשראי",
+                  "סוג עסקה", "סכום חיוב", "מטבע חיוב", "סכום עסקה מקורי", "מטבע עסקה מקורי",
+                  "תאריך חיוב", "הערות"])
+    total = Decimal(0)
+    for merchant, amount, category, options in rows:
+        total += Decimal(str(amount))
+        sheet.append([options.get("purchase", f"01-{month:02d}-2026"), merchant, category, card,
+                      options.get("kind", "רגילה"), amount, "₪", options.get("original", amount), "₪",
+                      f"02-{month:02d}-2026", options.get("notes")])
+    sheet.append(["סך הכל"])
+    sheet.append([f"{total:.2f}₪"])
+    body = BytesIO()
+    workbook.save(body)
+    return body.getvalue()
+
+
+def _client(tmp_path, monkeypatch):
+    store = LocalPortfolioStore(tmp_path / "review.sqlite")
+    auth = AuthStore(store.path)
+    auth.initialize()
+    monkeypatch.setattr(main, "local_store", store)
+    monkeypatch.setattr(main, "auth_store", auth)
+    password = "Synthetic-Review-2026!"
+    auth.create_user({"username": "monthly-review", "email": "review@example.test", "first_name": "Test",
+                      "last_name": "Reviewer", "role": "Operator", "password": password})
+    client = TestClient(main.app, base_url="https://localhost:6443")
+    login = client.post("/api/auth/login", json={"username": "monthly-review", "password": password})
+    assert login.status_code == 200
+    change = client.post("/api/auth/change-password", headers={"X-CSRF-Token": login.json()["csrf_token"]}, json={
+        "current_password": password, "new_password": password + "2", "confirm_password": password + "2",
+    })
+    assert change.status_code == 200
+    client.headers["X-CSRF-Token"] = change.json()["csrf_token"]
+    return client
+
+
+def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
+    client = _client(tmp_path, monkeypatch)
+
+    def upload(month, card, rows):
+        response = client.post(ROOT + "/import", headers={"Content-Type": "application/octet-stream"},
+                               content=_statement(month, card, rows))
+        assert response.status_code == 200, response.text
+
+    def action(name, **fields):
+        response = client.post(ROOT + "/review", json={"action": name, **fields})
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def view(**params):
+        response = client.get(ROOT, params=params)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    card = "0123"
+    bill = ("Synthetic phone plan", 50, "שירותי תקשורת", {"notes": "הוראת קבע"})
+    grocery = ("Synthetic grocery", 15, "שונות", {})
+    trip = ("Synthetic travel", 100, "פנאי, בידור וספורט", {})
+    upload(9, card, [bill, grocery])
+    upload(10, card, [bill, grocery])
+    upload(11, card, [bill, grocery, trip])
+    upload(11, "0546", [("Synthetic second card", 500, "שונות", {})])
+    duplicate = ("Synthetic duplicate", 10, None, {})
+    upload(12, card, [
+        (bill[0], 55, bill[2], bill[3]), (grocery[0], 120, grocery[2], {}),
+        duplicate, duplicate, ("Synthetic travel", -25, None, {}),
+        ("Synthetic installment", 99, "עיצוב הבית", {
+            "kind": "תשלומים", "notes": "תשלום 27 מתוך 36", "original": 3564, "purchase": "24-09-2024",
+        }),
+    ])
+
+    data = view(range=3)
+    features = data["features"]
+    assert features["coverage"] == {"expected": 2, "present": 1, "complete": False}
+    assert data["totals"][0]["change_minor"] is None
+    assert features["cohort"]["totals"][0]["change_minor"] == 10400
+    assert [item["card"] for item in features["trend_cards"]] == [card]
+    assert [item["month"] for item in features["trend"]] == ["2026-12", "2026-11", "2026-10"]
+    assert sum(item["change_minor"] for item in features["drivers"]) == 10400
+    assert sum(item["credit_change_minor"] for item in features["drivers"]) == -2500
+    assert all(item["merchant"] != "Synthetic second card" for item in features["drivers"])
+    phone = next(item for item in features["subscriptions"] if item["merchant"] == bill[0])
+    assert phone["status"] == "increased"
+    assert phone["change_minor"] == 500
+    assert features["installments"][0]["remaining_minor"] == 89100
+    assert features["installments"][0]["next_date"] == "2027-01-02"
+    assert features["installments"][0]["source"] == "statement"
+
+    current = {row["merchant"]: row for row in data["transactions"]}
+    grocery_id = current[grocery[0]]["id"]
+    credit = current[trip[0]]
+    purchase_id = credit["suggested_refund_of"]
+    assert credit["suggested_refund"]["amount_minor"] == 10000
+    assert {"unusual"} <= set(current[grocery[0]]["review_reasons"])
+    duplicate_ids = [row["id"] for row in data["transactions"] if "duplicate" in row["review_reasons"]]
+    assert len(set(duplicate_ids)) == 2
+
+    action("card", issuer="max", card="0546", month="2026-12", expected=False)
+    action("category", id=grocery_id, category="groceries")
+    assert action("rule_preview", id=grocery_id, category="groceries", apply_history=True)["count"] == 3
+    action("rule", id=grocery_id, category="groceries", apply_history=True)
+    action("limit", category="groceries", currency="ILS", limit_minor=10000)
+    action("subscription", issuer="max", card=card, merchant=bill[0], currency="ILS", decision="confirmed")
+    action("installment", id=features["installments"][0]["id"], number=28, total=36)
+    action("expect_refund", id=purchase_id, amount_minor=3000)
+    action("refund", id=credit["id"], purchase_id=purchase_id)
+    action("review", ids=duplicate_ids, reviewed=True)
+    refreshed = view()
+    assert refreshed["features"]["coverage"]["complete"]
+    assert refreshed["features"]["limits"][0]["remaining_minor"] == -2000
+    assert next(item for item in refreshed["features"]["subscriptions"] if item["merchant"] == bill[0])["decision"] == "confirmed"
+    assert refreshed["features"]["installments"][0]["remaining_minor"] == 79200
+    assert refreshed["features"]["expected_refunds"][0]["remaining_minor"] == 500
+    duplicate_ids = set(duplicate_ids)
+    assert all(item["id"] not in duplicate_ids for item in refreshed["features"]["review"])
+    linked = next(row for row in refreshed["transactions"] if row["id"] == credit["id"])
+    assert linked["net_cost_minor"] == 7500 and linked["category"] == "leisure"
+    assert refreshed["totals"][0]["amount_minor"] == 26900
+
+    purchase_view = view(month="2024-09", basis="purchase")
+    assert purchase_view["transactions"][0]["billing_date"] == "2026-12-02"
+    assert purchase_view["totals"][0]["amount_minor"] == 9900
+    assert not purchase_view["features"]["coverage"]["complete"]
+    missing = view(month="2027-01")
+    assert missing["features"]["coverage"] == {"expected": 1, "present": 0, "complete": False}
+    assert missing["features"]["trend"][0]["available"] is False
+    assert missing["features"]["trend"][0]["totals"] == []
+
+
+def test_bank_bills_are_monthly_plans_with_separate_native_currency_totals(tmp_path, monkeypatch):
+    client = _client(tmp_path, monkeypatch)
+    response = client.post(ROOT + "/import", headers={"Content-Type": "application/octet-stream"},
+                           content=_statement(12, "0123", [("Synthetic card charge", 17, "שונות", {})]))
+    assert response.status_code == 200
+
+    def post(action, **fields):
+        return client.post(ROOT + "/review", json={"action": action, **fields})
+
+    def add(name, amount_minor, currency="ILS", due_day=None, **extra):
+        payload = {"month": "2027-02", "name": name, "amount_minor": amount_minor, "category": "home",
+                   "currency": currency, "due_day": due_day, **extra}
+        response = post("bank_bill", **payload)
+        assert response.status_code == 200, response.text
+        return response.json()["id"]
+
+    def load(month, basis="billing"):
+        return client.get(ROOT, params={"month": month, "basis": basis}).json()
+
+    request_id = str(uuid4())
+    rent = add("Synthetic direct rent", 100000, due_day=31, request_id=request_id)
+    assert add("Synthetic direct rent", 100000, due_day=31, request_id=request_id) == rent
+    add("Synthetic direct insurance", 5000)
+    add("Synthetic USD debit", 2500, "USD")
+    baseline = load("2027-02")
+    data = baseline["features"]
+    assert data["bank_bill_totals"] == [{"currency": "ILS", "amount_minor": 105000},
+                                        {"currency": "USD", "amount_minor": 2500}]
+    rent_row = next(row for row in data["bank_bills"] if row["id"] == rent)
+    assert rent_row["due_date"] == "2027-02-28" and rent_row["start_month"] == "2027-02"
+    assert all(row["due_date"] is None for row in data["bank_bills"] if row["id"] != rent)
+    assert baseline["totals"] == [] and baseline["transactions"] == []
+    assert baseline["months"] == ["2026-12"] and "2027-02" in data["bank_bill_months"]
+    assert load("2027-02", "purchase")["features"]["bank_bill_totals"] == data["bank_bill_totals"]
+    assert load("2026-12")["totals"][0]["amount_minor"] == 1700
+    assert not load("2026-12")["features"]["bank_bills"]
+
+    assert add("Synthetic direct rent", 120000, month="2027-04", id=rent) == rent
+    assert add("Synthetic direct rent", 110000, month="2027-03", id=rent) == rent
+    for month, local_total in (("2027-02", 105000), ("2027-03", 115000), ("2027-04", 125000)):
+        assert load(month)["features"]["bank_bill_totals"][0]["amount_minor"] == local_total
+
+    assert post("end_bank_bill", id=rent, month="2027-03").status_code == 200
+    assert post("end_bank_bill", id=rent, month="2027-03").status_code == 200
+    assert load("2027-02")["features"]["bank_bill_totals"][0]["amount_minor"] == 105000
+    assert load("2027-04")["features"]["bank_bill_totals"][0]["amount_minor"] == 5000
+    assert add("Synthetic direct rent", 100000, due_day=31, request_id=request_id) == rent
+    assert load("2027-04")["features"]["bank_bill_totals"][0]["amount_minor"] == 5000
+    conflict = post("bank_bill", request_id=request_id, month="2027-02", name="Synthetic direct rent",
+                    category="home", currency="ILS", amount_minor=100001, due_day=31)
+    assert conflict.status_code == 409 and conflict.json()["detail"] == "expense_bank_bill_request_conflict"
+    assert add("Synthetic direct rent", 100000, due_day=31, request_id=str(uuid4())) != rent
+    invalid = {"month": "2027-02", "name": "Synthetic", "category": "home", "currency": "ILS", "amount_minor": 1}
+    assert post("bank_bill", **invalid, due_day=32).status_code == 422
+    assert post("bank_bill", **{**invalid, "amount_minor": -1}).status_code == 422

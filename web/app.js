@@ -610,11 +610,13 @@ async function api(path, options = {}) {
     if (!response.ok) {
       let message = `${response.status} ${response.statusText}`;
       let code = "";
+      let detail;
       let requestId = "";
       let reason = "";
       let recovery = "";
       try {
         const data = await response.json();
+        detail = data.detail;
         message = data.detail?.message || (typeof data.detail === "string" ? data.detail : message);
         code = data.detail?.code || "";
         requestId = data.detail?.request_id || "";
@@ -627,6 +629,7 @@ async function api(path, options = {}) {
       if (code === "password_change_required") showPasswordChange({ forced: true });
       const failure = new Error(message);
       failure.code = code;
+      failure.detail = detail;
       failure.requestId = requestId;
       failure.status = response.status;
       failure.reason = reason;
@@ -1684,6 +1687,7 @@ function setAuthenticatedSession(payload) {
     if (typeof resetBenchmarkComparison === "function") resetBenchmarkComparison();
     if (typeof resetTradingJournal === "function") resetTradingJournal();
     if (typeof resetAccountLoans === "function") resetAccountLoans();
+    if (typeof resetCreditExpenses === "function") resetCreditExpenses();
     if (typeof resetOptimization === "function") resetOptimization();
     if (typeof resetVar === "function") resetVar();
     if (typeof resetHeatmap === "function") resetHeatmap();
@@ -1700,6 +1704,7 @@ function setAuthenticatedSession(payload) {
 }
 
 function showLogin(message = "") {
+  if (typeof resetCreditExpenses === "function") resetCreditExpenses();
   if (typeof resetPortfolioCard === "function") resetPortfolioCard();
   resetMacroMonitorSession();
   clearMacroResearch();
@@ -2124,6 +2129,7 @@ function ensureHierarchicalNav() {
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="accountsModal">${esc(t("accounts"))}</button>
         <button class="nav-item" type="button" data-account-loans="" aria-haspopup="dialog" aria-controls="accountLoansModal">${esc(t("Loans"))}</button>
+        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Card Expenses"))}</button>
         <button class="nav-item" type="button" data-modal="brokersModal">${esc(t("brokers"))}</button>
         <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="familyMembersSection" data-modal-focus="newFamilyMember">${esc(t("familyMembers"))}</button>
         <button class="nav-item" type="button" data-modal="familyModal" data-modal-target="accountOwnershipSection" data-modal-focus="familyAttachAccount">${esc(t("accountOwnership"))}</button>
@@ -2606,6 +2612,7 @@ function applyLanguage() {
   applyAutoDirection();
   if ($("manualSecuritiesList")) renderManualSecuritiesList();
   if (typeof renderRiskHistory === "function" && $("riskHistoryModal")?.hidden === false) renderRiskHistory();
+  if ($("creditCardExpensesModal")?.hidden === false) renderCreditExpenses();
   if (typeof renderRiskScenarios === "function" && !$("riskScenariosModal")?.hidden) renderRiskScenarios();
   if (typeof relocalizeAISchedules === "function") relocalizeAISchedules();
   window.ScheduleEditor?.relocalize($("backupScheduleEditor"), t);
@@ -16109,6 +16116,11 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
   if (id === "optimizationModal") loadOptimization();
   if (id === "varModal") loadVar();
   if (id === "riskHistoryModal") loadRiskHistory();
+  if (id === "creditCardExpensesModal") {
+    renderCreditExpenses();
+    loadCreditExpenses();
+    requestAnimationFrame(() => { if (!modal.hidden) $("creditExpensesTitle").focus({ preventScroll: true }); });
+  }
   if (["brokerEditorModal", "instrumentEditorModal", "transactionEntryModal"].includes(id)) {
     const parentModal = returnFocus instanceof HTMLElement ? returnFocus.closest(".modal:not([hidden])") : $(id === "instrumentEditorModal" ? (!$("instrumentCatalogModal").hidden ? "instrumentCatalogModal" : "securitiesModal") : id === "transactionEntryModal" ? "securitiesModal" : "brokersModal");
     if (parentModal && parentModal !== modal && !parentModal.hidden) {

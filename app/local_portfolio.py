@@ -304,9 +304,12 @@ class LocalPortfolioStore:
         return conn
 
     def _init_db(self) -> None:
+        from .credit_card_expenses import initialize_schema as initialize_credit_card_schema
+
         try:
             with self._connect() as conn:
                 conn.execute("pragma journal_mode=wal")
+                initialize_credit_card_schema(conn)
                 conn.execute(
                     """
                     create table if not exists app_preferences (

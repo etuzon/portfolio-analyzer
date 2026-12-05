@@ -1,0 +1,502 @@
+const creditExpensesCategories = {
+  groceries: "Groceries",
+  dining: "Dining and takeaway",
+  transport: "Transport and fuel",
+  utilities: "Household bills",
+  health: "Health and pharmacy",
+  insurance: "Insurance",
+  shopping: "Shopping",
+  home: "Home and maintenance",
+  leisure: "Leisure and travel",
+  education: "Education and childcare",
+  public_services: "Government and municipal services",
+  transfers: "Money transfers",
+  donations: "Donations",
+  other: "Other spending",
+  uncategorized: "Uncategorized spending",
+};
+const creditExpensesKinds = {
+  regular: "Regular purchase",
+  recurring: "Recurring charge",
+  installment: "Installment",
+  deferred: "Deferred charge",
+  other: "Other charge",
+  declared: "Marked recurring by issuer",
+  fixed: "Fixed amount detected",
+};
+const creditExpensesIssuers = { max: "Max", cal: "Cal", yahav: "Bank Yahav" };
+const creditExpensesFileLimit = 8 * 1024 * 1024;
+const creditExpensesPageSize = 50;
+
+function newCreditExpensesView() {
+  return {
+    data: null, generation: 0, loading: false, failed: false, busy: false, uploads: [], category: "", page: 0,
+    section: "review", basis: "billing", period: 6, scope: "matched", trendGroup: "category",
+    trendItem: "", merchant: "", exactMerchant: false, transactionScope: null, transactionCurrency: "", transactionIds: null,
+    reviewSelection: new Set(), saving: false, editor: null,
+  };
+}
+
+let creditExpensesView = newCreditExpensesView();
+
+function resetCreditExpenses() {
+  creditExpensesView = newCreditExpensesView();
+  $("creditExpensesResults").replaceChildren();
+  $("creditExpensesUploadList").replaceChildren();
+  $("creditExpensesFiles").value = "";
+  $("creditExpensesMonth").replaceChildren();
+  $("creditExpensesBasis").value = "billing";
+  $("creditExpensesActionStatus").hidden = true;
+  $("creditExpensesEditor").replaceChildren();
+  $("creditExpensesEditor").hidden = true;
+  $("creditExpensesLoadStatus").textContent = "";
+}
+
+function creditExpensesText(key, values = {}) {
+  return t(key).replace(/\{(\w+)\}/g, (marker, field) => values[field] ?? marker);
+}
+
+function creditExpensesLocale() {
+  return state.language === "he" ? "he-IL" : "en-GB";
+}
+
+function creditExpensesMonthName(month) {
+  if (!month) return "";
+  const date = new Date(`${month}-01T00:00:00Z`);
+  return new Intl.DateTimeFormat(creditExpensesLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+}
+
+function creditExpensesMoney(minor, currency, signed = false, digitsByCurrency = creditExpensesView.data?.currency_digits) {
+  if (!Number.isFinite(minor)) return "—";
+  const currencyDigits = digitsByCurrency?.[currency];
+  const precision = Number.isInteger(currencyDigits) ? { minimumFractionDigits: currencyDigits, maximumFractionDigits: currencyDigits } : {};
+  const format = new Intl.NumberFormat(creditExpensesLocale(), { style: "currency", currency, signDisplay: signed ? "exceptZero" : "auto", ...precision });
+  const digits = format.resolvedOptions().maximumFractionDigits;
+  return format.format(minor / 10 ** digits);
+}
+
+function creditExpensesCard(issuer, card) {
+  return `${esc(t(creditExpensesIssuers[issuer] || "Credit card"))} <bdi dir="ltr">••${esc(card)}</bdi>`;
+}
+
+function creditExpensesCategory(category) {
+  return t(creditExpensesCategories[category] || creditExpensesCategories.uncategorized);
+}
+
+function creditExpensesCurrencyValues(totals, field = "amount_minor", signed = false, digitsByCurrency) {
+  const items = totals.filter((row) => Number.isFinite(row[field]));
+  return items.length
+    ? items.map((row) => {
+      const direction = signed && row[field] !== 0 ? row[field] > 0 ? " credit-expenses-more" : " credit-expenses-less" : "";
+      return `<bdi class="credit-expenses-money${direction}">${esc(creditExpensesMoney(row[field], row.currency, signed, digitsByCurrency))}</bdi>`;
+    }).join(" ")
+    : "—";
+}
+
+function creditExpensesTable(label, headers, rows, wide = false) {
+  return `<div class="table-wrap credit-expenses-table${wide ? " credit-expenses-table-wide" : ""}" role="region" tabindex="0" aria-label="${esc(t(label))}">
+    <table aria-label="${esc(t(label))}"><thead><tr>${headers.map((header) => `<th scope="col">${esc(t(header))}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((columns) => `<tr>${columns.map((cell, index) => index === 0
+      ? `<th scope="row">${cell}</th>`
+      : `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  </div>`;
+}
+
+function creditExpensesBars(row, maxima) {
+  const values = [row.amount_minor, row.previous_minor];
+  const limit = maxima.get(row.currency);
+  if (!limit) return "";
+  return `<span class="credit-expenses-bars" aria-hidden="true">${values.filter(Number.isFinite).map((amount, index) => {
+    const width = Math.abs(amount) * 50 / limit;
+    const start = amount < 0 ? 50 - width : 50;
+    return `<i class="${index ? "credit-expenses-prior-bar" : ""}" style="--bar-width:${width}%;--bar-start:${start}%"></i>`;
+  }).join("")}</span>`;
+}
+
+function creditExpensesCategoryTable(data) {
+  const maxima = new Map();
+  const currentCategories = new Set(data.transactions.map((row) => row.category));
+  for (const row of data.categories) {
+    const maximum = Math.max(Math.abs(row.amount_minor), Math.abs(row.previous_minor ?? 0));
+    maxima.set(row.currency, Math.max(maxima.get(row.currency) ?? 0, maximum));
+  }
+  const rows = data.categories.map((row) => [
+    (currentCategories.has(row.category)
+      ? `<button class="credit-expenses-text-button" type="button" data-expense-category="${esc(row.category)}">${esc(creditExpensesCategory(row.category))}</button>`
+      : esc(creditExpensesCategory(row.category))) + creditExpensesBars(row, maxima),
+    creditExpensesCurrencyValues([row]),
+    ...(data.comparable ? [creditExpensesCurrencyValues([row], "previous_minor"), creditExpensesCurrencyValues([row], "change_minor", true)] : []),
+  ]);
+  return rows.length
+    ? creditExpensesTable("Spending by category", ["Category", "Net billed", ...(data.comparable ? ["Previous month", "Change"] : [])], rows)
+    : `<p class="credit-expenses-muted">${esc(t("No categorized spending for this month."))}</p>`;
+}
+
+function creditExpensesHistoryTable(data) {
+  return creditExpensesTable("Monthly history", ["Billing month", "Net billed"], data.history.map((row) => [
+    row.month === data.month
+      ? `<span aria-current="true">${esc(creditExpensesMonthName(row.month))}</span>`
+      : `<button class="credit-expenses-text-button" type="button" data-expense-month="${esc(row.month)}">${esc(creditExpensesMonthName(row.month))}</button>`,
+    creditExpensesCurrencyValues(row.totals),
+  ]));
+}
+
+function creditExpensesRecurringTable(data) {
+  const rows = data.recurring.map((row) => [
+    `<bdi>${esc(row.merchant)}</bdi>`,
+    creditExpensesCard(row.issuer, row.card),
+    esc(t(creditExpensesKinds[row.kind] || "Recurring charge")),
+    creditExpensesCurrencyValues([row]),
+  ]);
+  return rows.length
+    ? creditExpensesTable("Recurring expenses", ["Merchant", "Credit card", "Frequency evidence", "Net billed"], rows)
+    : `<p class="credit-expenses-muted">${esc(t("No recurring charges identified in this month."))}</p>`;
+}
+
+function renderCreditExpensesTransactions() {
+  const target = $("creditExpensesTransactions");
+  if (!target) return;
+  const view = creditExpensesView;
+  const merchant = view.merchant.trim().toLocaleLowerCase(creditExpensesLocale());
+  const scope = view.transactionScope;
+  const transactions = view.data.transactions.filter((row) => (
+    (!view.category || row.category === view.category)
+    && (!merchant || (view.exactMerchant
+      ? row.merchant.toLocaleLowerCase(creditExpensesLocale()) === merchant
+      : row.merchant.toLocaleLowerCase(creditExpensesLocale()).includes(merchant)))
+    && (!view.transactionCurrency || row.currency === view.transactionCurrency)
+    && (!view.transactionIds || view.transactionIds.has(row.id))
+    && (!scope || scope.some((item) => item.issuer === row.issuer && item.card === row.card
+      && (!item.currencies?.length || item.currencies.includes(row.currency))))
+  ));
+  const pages = Math.max(1, Math.ceil(transactions.length / creditExpensesPageSize));
+  view.page = Math.min(view.page, pages - 1);
+  const rows = transactions.slice(view.page * creditExpensesPageSize, (view.page + 1) * creditExpensesPageSize).map((row) => [
+    `<bdi>${esc(row.merchant)}</bdi>`,
+    `<bdi dir="ltr">${esc(formatDate(row.purchase_date))}</bdi>`,
+    row.billing_date ? `<bdi dir="ltr">${esc(formatDate(row.billing_date))}</bdi>` : "—",
+    creditExpensesCard(row.issuer, row.card),
+    esc(creditExpensesCategory(row.category)),
+    esc(t(creditExpensesKinds[row.kind] || "Other charge")),
+    creditExpensesCurrencyValues([row]),
+    Number.isFinite(row.original_amount_minor) && row.original_currency
+      ? creditExpensesCurrencyValues([{ amount_minor: row.original_amount_minor, currency: row.original_currency }])
+      : "—",
+    Number.isFinite(row.net_cost_minor)
+      ? creditExpensesCurrencyValues([{ amount_minor: row.net_cost_minor, currency: row.currency }])
+      : "—",
+    ...(canWrite() ? [creditExpenseTransactionActions(row)] : []),
+  ]);
+  target.querySelector("[data-expense-transaction-table]").innerHTML = rows.length
+    ? creditExpensesTable("Card transactions", ["Merchant", "Purchase date", "Billing date", "Credit card", "Category", "Charge type", "Billed amount", "Original amount", "Net after credits", ...(canWrite() ? ["Actions"] : [])], rows, true)
+    : `<p class="credit-expenses-muted">${esc(t("No transactions match these filters."))}</p>`;
+  target.querySelector("[data-expense-transaction-count]").textContent = creditExpensesText("Showing {start}–{end} of {total} transactions", {
+    start: fmt(transactions.length ? view.page * creditExpensesPageSize + 1 : 0, 0),
+    end: fmt(Math.min((view.page + 1) * creditExpensesPageSize, transactions.length), 0),
+    total: fmt(transactions.length, 0),
+  });
+  target.querySelector('[data-expense-page="-1"]').disabled = view.page === 0;
+  target.querySelector('[data-expense-page="1"]').disabled = view.page + 1 >= pages;
+  target.querySelector("[data-expense-pagination]").hidden = pages <= 1;
+  target.querySelector("[data-expense-filter-note]").hidden = !view.transactionScope && !view.transactionCurrency && !view.transactionIds;
+}
+
+function renderCreditExpensesResults() {
+  const { data, section } = creditExpensesView;
+  const target = $("creditExpensesResults");
+  for (const button of document.querySelectorAll("[data-expense-view]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.expenseView === section));
+  }
+  document.querySelector(".credit-expenses-nav").hidden = !data;
+  if (!data?.month) {
+    target.innerHTML = !data ? "" : section === "commitments"
+      ? creditExpenseCommitmentsPanel(data)
+      : `<p class="credit-expenses-empty">${esc(t("No credit card statements saved yet."))}</p>${creditExpenseCoverage(data)}`;
+    return;
+  }
+  const sections = {
+    review: creditExpenseReviewPanel,
+    transactions: creditExpenseTransactionsPanel,
+    trends: creditExpenseTrendsPanel,
+    commitments: creditExpenseCommitmentsPanel,
+  };
+  target.innerHTML = sections[section](data);
+  if (section === "transactions") renderCreditExpensesTransactions();
+}
+
+function renderCreditExpensesLoad() {
+  const view = creditExpensesView;
+  const select = $("creditExpensesMonth");
+  const status = $("creditExpensesLoadStatus");
+  select.disabled = !select.options.length || !view.data || (!view.data.months.length && !view.data.features?.bank_bill_months?.length && view.basis === "purchase");
+  $("creditExpensesBasis").value = view.basis;
+  $("creditExpensesUpload").hidden = !canWrite();
+  $("creditExpensesReload").setAttribute("aria-disabled", String(view.loading));
+  const message = view.loading
+    ? view.data?.month ? "Loading credit card statements. The last loaded month remains visible." : "Loading credit card statements…"
+    : view.failed ? "Could not load credit card statements. Choose Reload to try again." : "";
+  status.textContent = message ? t(message) : "";
+  status.hidden = !message;
+}
+
+function renderCreditExpensesMonth() {
+  const { data, basis } = creditExpensesView;
+  const choices = new Set([...(data?.months || []), ...(data?.features?.bank_bill_months || [])]);
+  if (data?.month) choices.add(data.month);
+  if (basis === "billing" && data?.calendar_month) {
+    choices.add(data.calendar_month);
+    const next = new Date(`${data.calendar_month}-01T00:00:00Z`);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    choices.add(next.toISOString().slice(0, 7));
+  }
+  $("creditExpensesMonth").innerHTML = choices.size
+    ? `${data?.month ? "" : `<option value="">${esc(t("Choose month"))}</option>`}${[...choices].sort().reverse().map((month) => `<option value="${esc(month)}"${data.month === month ? " selected" : ""}>${esc(creditExpensesMonthName(month))}</option>`).join("")}`
+    : `<option value="">${esc(t("No saved months"))}</option>`;
+}
+
+function renderCreditExpenses() {
+  const view = creditExpensesView;
+  const activeLocale = creditExpensesLocale();
+  if (view.locale && view.locale !== activeLocale) creditExpenseShowStatus("");
+  view.locale = activeLocale;
+  renderCreditExpensesLoad();
+  renderCreditExpensesMonth();
+  renderCreditExpensesUploads();
+  renderCreditExpensesResults();
+  renderCreditExpenseEditor();
+}
+
+function setCreditExpensesBasis(basis) {
+  const view = creditExpensesView;
+  if (view.basis === basis) return;
+  closeCreditExpenseEditor();
+  view.basis = basis;
+  view.category = "";
+  view.merchant = "";
+  view.exactMerchant = false;
+  view.page = 0;
+  view.reviewSelection.clear();
+  clearCreditExpenseComparisonFilters();
+  $("creditExpensesBasis").value = basis;
+}
+
+async function loadCreditExpenses(month = creditExpensesView.data?.month || "") {
+  const view = creditExpensesView;
+  const generation = ++view.generation;
+  view.loading = true;
+  view.failed = false;
+  renderCreditExpensesLoad();
+  try {
+    const query = new URLSearchParams({ basis: view.basis, range: String(view.period) });
+    if (month) query.set("month", month);
+    const data = await api(`/api/credit-card-expenses?${query}`);
+    if (view !== creditExpensesView || generation !== view.generation) return;
+    if (view.data?.month !== data.month) {
+      view.category = "";
+      view.merchant = "";
+      view.exactMerchant = false;
+      view.transactionScope = null;
+      view.transactionCurrency = "";
+      view.transactionIds = null;
+      view.page = 0;
+      view.reviewSelection.clear();
+    }
+    view.data = data;
+    if (view.category && !data.transactions.some((row) => row.category === view.category)) view.category = "";
+    renderCreditExpensesMonth();
+    renderCreditExpensesResults();
+    return true;
+  } catch {
+    if (view !== creditExpensesView || generation !== view.generation) return;
+    view.failed = true;
+    renderCreditExpensesMonth();
+  } finally {
+    if (view === creditExpensesView && generation === view.generation) {
+      view.loading = false;
+      renderCreditExpensesLoad();
+    }
+  }
+}
+
+const creditExpensesFileErrors = {
+  expense_invalid_workbook: "This file could not be read as an Excel workbook. Download a fresh export.",
+  expense_unsupported_format: "Use a Max or Cal .xlsx statement, or a Bank Yahav .xls or Isracard .xlsx statement.",
+  expense_total_mismatch: "The listed transactions do not match the statement total. Download a fresh export.",
+  expense_file_too_large: "This file exceeds the 8 MB upload limit.",
+  expense_invalid_month: "The billing month could not be determined. Download a fresh monthly statement.",
+  expense_invalid_rows: "Some statement rows could not be read. Download a fresh export.",
+  expense_unsupported_currency: "This statement contains an unsupported currency.",
+};
+
+function creditExpensesUploadContent(entry, index, busy) {
+  const messages = {
+    queued: "Waiting to upload",
+    uploading: "Uploading statement…",
+    imported: "Statement saved",
+    unchanged: "Statement already saved",
+    enriched: "Statement details updated",
+    replaced: "Statement replaced",
+    kept: "Saved statement kept",
+    conflict: "A different statement is saved for this card and month. Choose whether to replace it.",
+  };
+  const status = messages[entry.status] || entry.error;
+  const context = entry.result?.month && entry.result?.card
+    ? `<small>${creditExpensesCard(entry.result.issuer, entry.result.card)} · ${esc(creditExpensesMonthName(entry.result.month))}</small>`
+    : "";
+  const action = (key, label, secondary = true) => `<button class="${secondary ? "secondary " : ""}compact-button" type="button" data-expense-upload-action="${key}" data-expense-upload-index="${index}"${busy ? " disabled" : ""}>${esc(t(label))}</button>`;
+  return `<li><div class="credit-expenses-file">
+    <strong><bdi>${esc(entry.name)}</bdi></strong>${context}
+    <span>${esc(t(status))}</span>
+  </div>${entry.status === "conflict"
+    ? `${creditExpenseRevisionPreview(entry.result?.changes)}<div class="credit-expenses-upload-actions">${action("replace", "Replace statement", false)}${action("keep", "Keep saved statement")}</div>`
+    : entry.status === "failed" && entry.retry ? action("retry", "Retry upload") : ""}</li>`;
+}
+
+function renderCreditExpensesUploads() {
+  const { uploads, busy } = creditExpensesView;
+  const list = $("creditExpensesUploadList");
+  list.hidden = uploads.length === 0;
+  list.innerHTML = uploads.map((entry, index) => creditExpensesUploadContent(entry, index, busy)).join("");
+  $("creditExpensesChoose").setAttribute("aria-disabled", String(busy));
+  $("creditExpensesUpload").hidden = !canWrite();
+}
+
+async function submitCreditExpenseFile(view, entry, revision = null) {
+  entry.status = "uploading";
+  renderCreditExpensesUploads();
+  try {
+    const params = new URLSearchParams({ replace: String(revision !== null) });
+    if (revision !== null) params.set("revision", revision);
+    entry.result = await api(`/api/credit-card-expenses/import?${params}`, {
+      method: "POST",
+      body: entry.file,
+      headers: { "Content-Type": "application/octet-stream" },
+    });
+    entry.status = entry.result.status;
+    entry.file = null;
+    return entry.result.month;
+  } catch (error) {
+    if (view !== creditExpensesView) return "";
+    const code = error.code || (typeof error.detail === "string" ? error.detail : "");
+    if (error.status === 409 && code === "expense_report_conflict" && error.detail?.revision != null) {
+      entry.status = "conflict";
+      entry.result = error.detail;
+    } else {
+      entry.status = "failed";
+      entry.error = creditExpensesFileErrors[code] || (error.status === 403
+        ? "Your permissions do not allow uploading statements."
+        : "Could not upload the statement. Try again.");
+      entry.retry = !creditExpensesFileErrors[code] && error.status !== 403;
+      if (!entry.retry) entry.file = null;
+    }
+    return "";
+  }
+}
+
+async function runCreditExpenseUploads(entries, revision = null) {
+  const view = creditExpensesView;
+  if (view.busy || !canWrite()) return;
+  view.busy = true;
+  let month = "";
+  for (const entry of entries) {
+    if (view !== creditExpensesView) return;
+    if (entry.file) {
+      const importedMonth = await submitCreditExpenseFile(view, entry, revision);
+      if (importedMonth > month) month = importedMonth;
+    }
+  }
+  if (view !== creditExpensesView) return;
+  view.busy = false;
+  renderCreditExpensesUploads();
+  if (month) {
+    setCreditExpensesBasis("billing");
+    await loadCreditExpenses(month);
+  }
+}
+
+const creditExpensesModal = document.getElementById("creditCardExpensesModal");
+creditExpensesModal?.addEventListener("change", (event) => {
+  if (event.target.id === "creditExpensesFiles") {
+    const files = [...event.target.files];
+    event.target.value = "";
+    if (!files.length || creditExpensesView.busy || !canWrite()) return;
+    const entries = files.map((file) => {
+      const code = file.size > creditExpensesFileLimit ? "expense_file_too_large"
+        : !/\.xlsx?$/i.test(file.name) ? "expense_unsupported_format" : "";
+      return code
+        ? { name: file.name, status: "failed", error: creditExpensesFileErrors[code] }
+        : { name: file.name, file, status: "queued" };
+    });
+    creditExpensesView.uploads = [...creditExpensesView.uploads.filter((entry) => entry.file), ...entries];
+    renderCreditExpensesUploads();
+    void runCreditExpenseUploads(entries);
+  }
+  if (event.target.id === "creditExpensesMonth") {
+    closeCreditExpenseEditor();
+    void loadCreditExpenses(event.target.value);
+  }
+  if (event.target.id === "creditExpensesBasis") {
+    setCreditExpensesBasis(event.target.value);
+    void loadCreditExpenses("");
+  }
+  if (event.target.id === "creditExpensesCategory") {
+    creditExpensesView.category = event.target.value;
+    creditExpensesView.page = 0;
+    clearCreditExpenseComparisonFilters();
+    renderCreditExpensesTransactions();
+  }
+});
+creditExpensesModal?.addEventListener("click", async (event) => {
+  if (event.target.closest("#creditExpensesChoose") && !creditExpensesView.busy && canWrite()) $("creditExpensesFiles").click();
+  if (event.target.closest("#creditExpensesReload") && !creditExpensesView.loading) void loadCreditExpenses();
+  const month = event.target.closest("[data-expense-month]");
+  if (month) {
+    closeCreditExpenseEditor();
+    $("creditExpensesMonth").value = month.dataset.expenseMonth;
+    $("creditExpensesMonth").focus({ preventScroll: true });
+    void loadCreditExpenses(month.dataset.expenseMonth);
+  }
+  const category = event.target.closest("[data-expense-category]");
+  if (category) {
+    const filters = category.dataset;
+    const view = creditExpensesView;
+    const cohort = filters.expenseCohort === "true" ? view.data.features?.cohort?.cards ?? null : null;
+    const driver = view.data.features?.drivers?.[Number(filters.expenseDriverIndex)];
+    const ids = filters.expenseDriverMonth === view.data.month ? driver?.current_ids : driver?.previous_ids;
+    if (filters.expenseDriverMonth && filters.expenseDriverMonth !== view.data.month) {
+      if (!await loadCreditExpenses(filters.expenseDriverMonth) || view !== creditExpensesView) return;
+    }
+    view.category = filters.expenseCategory;
+    view.merchant = filters.expenseMerchant || "";
+    view.exactMerchant = Boolean(filters.expenseMerchant);
+    view.transactionScope = cohort;
+    view.transactionCurrency = filters.expenseCurrency || "";
+    view.transactionIds = ids ? new Set(ids) : null;
+    view.page = 0;
+    if (view.section === "transactions") renderCreditExpensesResults();
+    else setCreditExpenseSection("transactions");
+    $("creditExpensesCategory").focus();
+    $("creditExpensesTransactions").scrollIntoView({ block: "nearest" });
+  }
+  const page = event.target.closest("[data-expense-page]");
+  if (page) {
+    creditExpensesView.page += Number(page.dataset.expensePage);
+    renderCreditExpensesTransactions();
+    if (page.disabled) $("creditExpensesTransactions").querySelector("[data-expense-page]:not(:disabled)")?.focus();
+  }
+  const action = event.target.closest("[data-expense-upload-action]");
+  if (!action || creditExpensesView.busy || !canWrite()) return;
+  const entry = creditExpensesView.uploads[Number(action.dataset.expenseUploadIndex)];
+  if (!entry?.file) return;
+  $("creditExpensesMonth").disabled
+    ? $("creditExpensesTitle").focus({ preventScroll: true })
+    : $("creditExpensesMonth").focus({ preventScroll: true });
+  if (action.dataset.expenseUploadAction === "keep") {
+    entry.status = "kept";
+    entry.file = null;
+    renderCreditExpensesUploads();
+  } else {
+    const revision = action.dataset.expenseUploadAction === "replace" ? entry.result.revision : null;
+    void runCreditExpenseUploads([entry], revision);
+  }
+});
