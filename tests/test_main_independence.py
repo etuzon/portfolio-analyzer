@@ -1022,6 +1022,8 @@ def test_full_backup_contains_all_persistent_application_state(tmp_path, monkeyp
     assert inspection["files"] == len(names)
     assert inspection["contains"] == {
         "portfolio_database": True,
+        "credit_cards": True,
+        "credit_card_expenses": True,
         "portable_data_export": True,
         "client_preferences_and_pension_simulations": True,
         "application_config": True,

@@ -15470,26 +15470,28 @@ function renderFullRestorePreview(file, inspection) {
   if (!preview) return;
   const contains = inspection.contains || {};
   const included = [
-    contains.portfolio_database ? optionLabel("Portfolio database") : "",
-    contains.client_preferences_and_pension_simulations ? optionLabel("Pension simulations and preferences") : "",
+    contains.portfolio_database ? "Portfolio database" : "",
+    contains.credit_cards ? "Registered credit cards" : "",
+    contains.credit_card_expenses ? "Credit Card Expenses" : "",
+    contains.client_preferences_and_pension_simulations ? "Pension simulations and preferences" : "",
     contains.application_config ? "config.yaml" : "",
-    contains.runtime_data_and_caches ? optionLabel("Runtime data and caches") : "",
-    contains.tls_certificates ? optionLabel("TLS certificates") : "",
+    contains.runtime_data_and_caches ? "Runtime data and caches" : "",
+    contains.tls_certificates ? "TLS certificates" : "",
   ].filter(Boolean).join(" · ");
   preview.innerHTML = `
-    <h4>${esc(optionLabel("Full backup verified"))}</h4>
+    <h4>Full backup verified</h4>
     <dl class="restore-summary">
-      <dt>${esc(optionLabel("File"))}</dt><dd dir="ltr">${esc(file.name)}</dd>
-      <dt>${esc(optionLabel("Created"))}</dt><dd dir="ltr">${esc(formatBackupDateTime(inspection.created_at))}</dd>
-      <dt>${esc(optionLabel("Application version"))}</dt><dd dir="ltr">${esc(inspection.app_version || "Unknown")}</dd>
-      <dt>${esc(optionLabel("Contents"))}</dt><dd>${esc(included || optionLabel("No recognized contents"))}</dd>
-      <dt>${esc(optionLabel("Files"))}</dt><dd>${esc(fmt(inspection.files || 0, 0))} · ${esc(fmt((inspection.total_size_bytes || 0) / 1024, 1))} KB</dd>
+      <dt>File</dt><dd dir="ltr" data-i18n-skip>${esc(file.name)}</dd>
+      <dt>Created</dt><dd dir="ltr">${esc(formatBackupDateTime(inspection.created_at))}</dd>
+      <dt>Application version</dt><dd dir="ltr">${esc(inspection.app_version || "Unknown")}</dd>
+      <dt>Contents</dt><dd>${esc(included || "No recognized contents")}</dd>
+      <dt>Files</dt><dd>${esc(fmt(inspection.files || 0, 0))} · ${esc(fmt((inspection.total_size_bytes || 0) / 1024, 1))} KB</dd>
     </dl>
-    <p class="restore-warning">${esc(optionLabel("Restoring replaces the current application state. The app will first create a full safety backup automatically."))}</p>
-    <label class="restore-confirmation"><input id="confirmFullRestoreRisk" type="checkbox" /> <span>${esc(optionLabel("I understand that the current database, settings, configuration, caches, and certificates will be replaced."))}</span></label>
+    <p class="restore-warning">Restoring replaces the current application state. The app will first create a full safety backup automatically.</p>
+    <label class="restore-confirmation"><input id="confirmFullRestoreRisk" type="checkbox" /> <span>I understand that the current database, settings, configuration, caches, and certificates will be replaced.</span></label>
     <div class="restore-actions">
-      <button id="runFullRestore" class="danger-button" type="button" disabled>${esc(optionLabel("Restore full backup"))}</button>
-      <button id="cancelFullRestore" class="secondary" type="button">${esc(optionLabel("Cancel"))}</button>
+      <button id="runFullRestore" class="danger-button" type="button" disabled>Restore full backup</button>
+      <button id="cancelFullRestore" class="secondary" type="button">Cancel</button>
     </div>`;
   preview.hidden = false;
 }

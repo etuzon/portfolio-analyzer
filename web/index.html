@@ -1784,6 +1784,7 @@
                 <h3>Application Settings</h3>
                 <p>Manage language, account security, table display, signal-dismissal periods, saved-chat limits, and cache status. Portable JSON import replaces portable portfolio records; full backup/restore covers application state and offers automatic backup scheduling. Restoring a full backup replaces current state after a safety backup. Keep full backups secure.</p>
                 <p>In Settings → Application Settings → Full backup and restore, scroll inside the backup file list to browse older files and use Download to save a file.</p>
+                <p>Use a full backup ZIP to save card companies, registered cards and their cardholder links, imported expenses, statement history, and review settings. Administrators can create a full backup or choose a ZIP to restore. Check the ZIP preview for Registered credit cards and Credit Card Expenses before confirming. After the restore, restart the app, sign in again, and open Expenses to check your cards and statements.</p>
                 <p>Full backups capture a consistent snapshot of each SQLite database, including committed cache updates made during research. Unfinished writes are excluded, and restoring the archive does not require separate database journal files.</p>
                 <p>Admins also manage log rotation and independent REST API and MCP access modes: Off, Read only, or Read and write. Viewer access stays read-only. Review the enabled mode and token permissions before connecting an external client.</p>
               </article>
@@ -3564,7 +3565,7 @@
                 <button id="chooseFullRestore" class="secondary danger-outline" type="button">Choose full backup to restore</button>
                 <input id="fullRestoreFile" type="file" accept="application/zip,.zip" hidden />
               </div>
-              <p class="backup-sensitivity-note" role="note"><b>Full backup:</b> Includes the portfolio database, pension simulations, dashboard preferences, alerts, runtime settings, config.yaml, caches, and TLS certificates. Backup ZIP files contain credentials and private keys; store them securely.</p>
+              <p class="backup-sensitivity-note" role="note"><b>Full backup:</b> Includes registered credit cards and their expenses, the portfolio database, pension simulations, dashboard preferences, alerts, runtime settings, config.yaml, caches, and TLS certificates. Backup ZIP files contain credentials and private keys. Store them securely.</p>
               <div id="fullRestorePreview" class="full-restore-preview" role="region" aria-live="polite" hidden></div>
 
               <div class="settings-subsection">
@@ -3615,7 +3616,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=driver-category-edit"></script>
+  <script src="/i18n.js?v=backup-credit-cards"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3666,6 +3667,6 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
-  <script src="/app.js?v=credit-card-registry"></script>
+  <script src="/app.js?v=backup-credit-cards"></script>
   </body>
 </html>

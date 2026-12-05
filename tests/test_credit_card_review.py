@@ -36,15 +36,15 @@ def _statement(month, card, rows):
     return body.getvalue()
 
 
-def _client(tmp_path, monkeypatch):
-    store = LocalPortfolioStore(tmp_path / "review.sqlite")
+def _client(tmp_path, monkeypatch, role="Operator"):
+    store = LocalPortfolioStore(tmp_path / "local-portfolio.sqlite3")
     auth = AuthStore(store.path)
     auth.initialize()
     monkeypatch.setattr(main, "local_store", store)
     monkeypatch.setattr(main, "auth_store", auth)
     password = "Synthetic-Review-2026!"
     auth.create_user({"username": "monthly-review", "email": "review@example.test", "first_name": "Test",
-                      "last_name": "Reviewer", "role": "Operator", "password": password})
+                      "last_name": "Reviewer", "role": role, "password": password})
     client = TestClient(main.app, base_url="https://localhost:6443")
     login = client.post("/api/auth/login", json={"username": "monthly-review", "password": password})
     assert login.status_code == 200
@@ -54,6 +54,74 @@ def _client(tmp_path, monkeypatch):
     assert change.status_code == 200
     client.headers["X-CSRF-Token"] = change.json()["csrf_token"]
     return client
+
+
+def test_full_backup_restores_registered_card_and_statement_history(tmp_path, monkeypatch):
+    data_root = tmp_path / "data"
+    config_path = tmp_path / "config.yaml"
+    config_path.write_text("backup:\n  enabled: false\n")
+    monkeypatch.setenv("DATA_DIR", str(data_root))
+    monkeypatch.setenv("CONFIG_PATH", str(config_path))
+    monkeypatch.setattr(main, "config", main.load_config())
+    client = _client(data_root, monkeypatch, role="Admin")
+    backups = "/api/local/backups"
+
+    def post(path, **kwargs):
+        response = client.post(path, **kwargs)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def view():
+        response = client.get(ROOT, params={"month": "2026-01"})
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def upload(amount, revision=None):
+        return post(
+            ROOT + "/import",
+            params={"replace": "true", "revision": revision} if revision else {},
+            headers={"Content-Type": "application/octet-stream"},
+            content=_statement(1, "0042", [("Synthetic charge", amount, "תחבורה", {})]),
+        )
+
+    member = post("/api/local/family-members", json={
+        "first_name": "Synthetic", "last_name": "Holder", "birth_date": "1990-03-05", "retire_age": 67,
+    })
+    company = post(ROOT + "/card-companies", json={"name": "Synthetic Cards"})
+    card = post(ROOT + "/cards", json={
+        "company_id": company["id"], "member_id": member["id"], "issuer": "max", "card": "0042",
+    })
+    upload(32)
+    upload(34, view()["reports"][0]["revision"])
+    saved = view()
+    assert saved["reports"][0]["registered_card_id"] == card["id"]
+    assert saved["reports"][0]["can_restore"] is True
+
+    backup = post(backups)
+    assert backup["contains"]["credit_cards"] and backup["contains"]["credit_card_expenses"]
+    archive = client.get(f"{backups}/{backup['filename']}")
+    assert archive.status_code == 200
+    inspection = post(f"{backups}/inspect", content=archive.content)
+    assert inspection["contains"]["credit_cards"] and inspection["contains"]["credit_card_expenses"]
+
+    post(ROOT + "/card-companies", json={"id": company["id"], "name": "Changed Cards"})
+    upload(55, saved["reports"][0]["revision"])
+    assert view()["transactions"][0]["amount_minor"] == 5500
+    restored = post(f"{backups}/restore", content=archive.content, headers={
+        "X-Restore-Confirm": main.FULL_RESTORE_CONFIRMATION,
+    })
+    login = post("/api/auth/login", json={
+        "username": "monthly-review", "password": "Synthetic-Review-2026!2",
+    })
+    client.headers["X-CSRF-Token"] = login["csrf_token"]
+    assert client.get(f"{backups}/{restored['safety_backup']}").status_code == 200
+
+    current = view()
+    assert current["card_registry"] == saved["card_registry"]
+    assert current["reports"] == saved["reports"]
+    assert current["transactions"] == saved["transactions"]
+    post(ROOT + "/reports/max/0042/2026-01/restore", json={"revision": current["reports"][0]["revision"]})
+    assert view()["transactions"][0]["amount_minor"] == 3200
 
 
 def test_card_registry_links_saved_and_future_statements_by_source_and_suffix(tmp_path, monkeypatch):

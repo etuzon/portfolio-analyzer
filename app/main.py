@@ -1754,7 +1754,8 @@ To restore the complete Docker installation:
 3. Extract this archive into the project directory. Copy `config.yaml`, `data/`, and `certs/`
    from the archive over the corresponding project paths.
 4. Start the application with `docker compose up --build -d`.
-5. Verify `https://localhost:6443` and the account, pension-simulation, alert, and backup settings.
+5. Verify `https://localhost:6443`, the registered credit cards and expenses, and the account,
+   pension-simulation, alert, and backup settings.
 
 `portfolio-data.json` is also included as a portable fallback for the dashboard's data-only import.
 """
@@ -1831,6 +1832,9 @@ def write_full_backup(keep: int = 100) -> dict[str, Any]:
         "sensitive": True,
         "contains": {
             "portfolio_database": "data/local-portfolio.sqlite3" in payloads,
+            # The portfolio snapshot includes the card tables initialized by LocalPortfolioStore.
+            "credit_cards": True,
+            "credit_card_expenses": True,
             "portable_data_export": "portfolio-data.json" in payloads,
             "client_preferences_and_pension_simulations": True,
             "application_config": "config.yaml" in payloads,
@@ -1980,6 +1984,10 @@ def _validated_full_backup_archive(payload: bytes) -> tuple[dict[str, Any], dict
         integrity = connection.execute("pragma quick_check").fetchone()
         if not integrity or integrity[0] != "ok":
             raise ValueError("The portfolio database in the backup failed its integrity check.")
+        card_tables = {row[0] for row in connection.execute("""
+            select name from sqlite_master where type = 'table'
+            and name in ('registered_credit_cards', 'credit_card_reports')
+        """)}
         account_rows = [dict(row) for row in connection.execute("select id, type, persons from accounts").fetchall()]
         fund_rows = [dict(row) for row in connection.execute("select id, account_id, persons, birth_date from funds").fetchall()]
         try:
@@ -2012,6 +2020,8 @@ def _validated_full_backup_archive(payload: bytes) -> tuple[dict[str, Any], dict
 
     contains = {
         "portfolio_database": "data/local-portfolio.sqlite3" in restored_files,
+        "credit_cards": "registered_credit_cards" in card_tables,
+        "credit_card_expenses": "credit_card_reports" in card_tables,
         "portable_data_export": "portfolio-data.json" in restored_files,
         "client_preferences_and_pension_simulations": True,
         "application_config": "config.yaml" in restored_files,
