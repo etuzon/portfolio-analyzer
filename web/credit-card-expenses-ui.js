@@ -39,7 +39,18 @@ function newCreditExpensesView() {
 
 let creditExpensesView = newCreditExpensesView();
 
+function closeCreditExpenseSearch() {
+  const search = creditExpensesView.historySearch;
+  if (!search?.open) return false;
+  search.open = false;
+  search.openingRow?.abort();
+  search.openingRow = null;
+  search.controller?.abort();
+  return true;
+}
+
 function resetCreditExpenses() {
+  closeCreditExpenseSearch();
   creditExpensesView = newCreditExpensesView();
   $("creditExpensesResults").replaceChildren();
   $("creditExpensesUploadList").replaceChildren();
@@ -280,7 +291,7 @@ function setCreditExpensesBasis(basis) {
   $("creditExpensesBasis").value = basis;
 }
 
-async function loadCreditExpenses(month = creditExpensesView.data?.month || "") {
+async function loadCreditExpenses(month = creditExpensesView.data?.month || "", signal) {
   const view = creditExpensesView;
   const generation = ++view.generation;
   view.loading = true;
@@ -289,8 +300,8 @@ async function loadCreditExpenses(month = creditExpensesView.data?.month || "") 
   try {
     const query = new URLSearchParams({ basis: view.basis, range: String(view.period) });
     if (month) query.set("month", month);
-    const data = await api(`/api/credit-card-expenses?${query}`);
-    if (view !== creditExpensesView || generation !== view.generation) return;
+    const data = await api(`/api/credit-card-expenses?${query}`, { signal });
+    if (signal?.aborted || view !== creditExpensesView || generation !== view.generation) return;
     if (view.data?.month !== data.month) {
       view.category = "";
       view.merchant = "";
@@ -307,7 +318,7 @@ async function loadCreditExpenses(month = creditExpensesView.data?.month || "") 
     renderCreditExpensesResults();
     return true;
   } catch {
-    if (view !== creditExpensesView || generation !== view.generation) return;
+    if (signal?.aborted || view !== creditExpensesView || generation !== view.generation) return;
     view.failed = true;
     renderCreditExpensesMonth();
   } finally {
@@ -432,10 +443,12 @@ creditExpensesModal?.addEventListener("change", (event) => {
     void runCreditExpenseUploads(entries);
   }
   if (event.target.id === "creditExpensesMonth") {
+    if (closeCreditExpenseSearch()) renderCreditExpensesResults();
     closeCreditExpenseEditor();
     void loadCreditExpenses(event.target.value);
   }
   if (event.target.id === "creditExpensesBasis") {
+    if (closeCreditExpenseSearch()) renderCreditExpensesResults();
     setCreditExpensesBasis(event.target.value);
     void loadCreditExpenses("");
   }
@@ -460,6 +473,7 @@ creditExpensesModal?.addEventListener("click", async (event) => {
   if (category) {
     const filters = category.dataset;
     const view = creditExpensesView;
+    closeCreditExpenseSearch();
     const cohort = filters.expenseCohort === "true" ? view.data.features?.cohort?.cards ?? null : null;
     const driver = view.data.features?.drivers?.[Number(filters.expenseDriverIndex)];
     const ids = filters.expenseDriverMonth === view.data.month ? driver?.current_ids : driver?.previous_ids;

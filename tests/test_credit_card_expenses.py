@@ -147,4 +147,11 @@ def test_statement_history_corrections_and_permissions(tmp_path, monkeypatch):
     assert len(combined["recurring"]) == 3
     assert combined["currency_digits"]["IQD"] == 3
     assert [row["original_amount_minor"] for row in combined["transactions"] if row["original_currency"] == "IQD"] == [5125, 5125]
+    search_path = PATH + "/search"
+    assert TestClient(main.app).post(search_path, json={}).status_code == 401
+    assert client.post(search_path, json={}).status_code == 403
+    assert viewer.post(search_path, json={}, headers={"X-CSRF-Token": viewer_headers["X-CSRF-Token"]}).json()["total"] == 0
+    owner_search = client.post(search_path, json={"merchant": "supplier"}, headers={"X-CSRF-Token": headers["X-CSRF-Token"]})
+    assert owner_search.json()["total"] == 4
+    assert client.get(search_path).status_code in {404, 405}
     assert main.local_store.change_token() == portfolio_token

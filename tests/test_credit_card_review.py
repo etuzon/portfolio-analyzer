@@ -94,7 +94,8 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     data = view(range=3)
     features = data["features"]
     assert features["coverage"] == {"expected": 2, "present": 1, "complete": False}
-    assert data["totals"][0]["change_minor"] is None
+    assert data["totals"] == [{"currency": "ILS", "amount_minor": 26900, "previous_minor": None,
+                               "change_minor": None, "purchases_minor": 29400, "credits_minor": -2500}]
     assert features["cohort"]["totals"][0]["change_minor"] == 10400
     assert [item["card"] for item in features["trend_cards"]] == [card]
     assert [item["month"] for item in features["trend"]] == ["2026-12", "2026-11", "2026-10"]
@@ -114,7 +115,10 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     purchase_id = credit["suggested_refund_of"]
     assert credit["suggested_refund"]["amount_minor"] == 10000
     assert {"unusual"} <= set(current[grocery[0]]["review_reasons"])
-    duplicate_ids = [row["id"] for row in data["transactions"] if "duplicate" in row["review_reasons"]]
+    assert (current[grocery[0]]["usual_amount_minor"], current[grocery[0]]["usual_sample_count"]) == (1500, 3)
+    duplicates = [row for row in data["transactions"] if "duplicate" in row["review_reasons"]]
+    assert len({row["duplicate_group"] for row in duplicates}) == 1
+    duplicate_ids = [row["id"] for row in duplicates]
     assert len(set(duplicate_ids)) == 2
 
     action("card", issuer="max", card="0546", month="2026-12", expected=False)
@@ -137,16 +141,20 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     assert all(item["id"] not in duplicate_ids for item in refreshed["features"]["review"])
     linked = next(row for row in refreshed["transactions"] if row["id"] == credit["id"])
     assert linked["net_cost_minor"] == 7500 and linked["category"] == "leisure"
-    assert refreshed["totals"][0]["amount_minor"] == 26900
+    assert refreshed["totals"] == data["totals"]
+    assert all(row["duplicate_group"] == duplicates[0]["duplicate_group"]
+               for row in refreshed["transactions"] if row["id"] in duplicate_ids)
 
     purchase_view = view(month="2024-09", basis="purchase")
     assert purchase_view["transactions"][0]["billing_date"] == "2026-12-02"
-    assert purchase_view["totals"][0]["amount_minor"] == 9900
+    assert purchase_view["totals"][0]["purchases_minor"] == purchase_view["totals"][0]["amount_minor"] == 9900
+    assert purchase_view["totals"][0]["credits_minor"] == 0
     assert not purchase_view["features"]["coverage"]["complete"]
     missing = view(month="2027-01")
     assert missing["features"]["coverage"] == {"expected": 1, "present": 0, "complete": False}
     assert missing["features"]["trend"][0]["available"] is False
     assert missing["features"]["trend"][0]["totals"] == []
+    assert missing["totals"] == []
 
 
 def test_bank_bills_are_monthly_plans_with_separate_native_currency_totals(tmp_path, monkeypatch):

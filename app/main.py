@@ -270,6 +270,7 @@ _login_failures: dict[str, list[float]] = {}
 AUTH_LOGIN_MAX_FAILURES = 5
 AUTH_LOGIN_WINDOW_SECONDS = 300
 VIEWER_READ_ONLY_POST_PATHS = {
+    "/api/credit-card-expenses/search",
     "/api/portfolio/dividend-calendar.pdf",
     "/api/portfolio/optimization",
     "/api/assistant/questions",

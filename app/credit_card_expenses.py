@@ -438,6 +438,7 @@ def _monthly_pair(current, prior):
 
 def expense_router(connect):
     from .credit_card_review import load_view, save_review
+    from .credit_card_search import add_search_route
 
     router = APIRouter(prefix="/api/credit-card-expenses")
 
@@ -469,5 +470,6 @@ def expense_router(connect):
         except ExpenseError as exc:
             raise HTTPException(exc.status, detail=exc.detail) from None
 
+    add_search_route(router, connect)
     revisions.add_routes(router, connect)
     return router

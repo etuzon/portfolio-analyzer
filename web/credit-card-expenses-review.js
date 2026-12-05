@@ -31,6 +31,7 @@ function setCreditExpenseSection(section) {
   const view = creditExpensesView;
   if (view.section === section) return;
   closeCreditExpenseEditor();
+  closeCreditExpenseSearch();
   view.section = section;
   renderCreditExpensesResults();
 }
@@ -41,12 +42,14 @@ function creditExpenseLocation(data) {
 
 function creditExpenseTransactionsPanel(data) {
   const view = creditExpensesView;
+  if (view.historySearch?.open) return creditExpenseHistorySearchPanel(data);
   const categories = [...new Set(data.transactions.map((row) => row.category))]
     .sort((a, b) => creditExpensesCategory(a).localeCompare(creditExpensesCategory(b), creditExpensesLocale()));
   return `<section id="creditExpensesTransactions" class="credit-expenses-section credit-expenses-panel" aria-labelledby="creditExpensesTransactionsTitle">
       <div class="credit-expenses-section-head">
         <h3 id="creditExpensesTransactionsTitle">${esc(t("Card transactions"))}</h3>
         <div class="credit-expenses-controls">
+          ${typeof creditExpenseHistorySearchPanel === "function" ? creditExpenseButton("Search all statements", "data-expense-search-open") : ""}
           <label class="field"><span>${esc(t("Find merchant"))}</span>
             <input id="creditExpensesMerchant" type="search" value="${esc(view.merchant)}" />
           </label>
@@ -58,8 +61,8 @@ function creditExpenseTransactionsPanel(data) {
         </div>
       </div>
       <div class="credit-expenses-controls" data-expense-filter-note hidden>
-        <span class="credit-expenses-muted">${esc(t("Showing charges from the comparison scope."))}</span>
-        ${creditExpenseButton("Clear comparison scope", "data-expense-clear-scope")}
+        <span class="credit-expenses-muted">${esc(t("Showing selected transactions."))}</span>
+        ${creditExpenseButton("Clear transaction selection", "data-expense-clear-scope")}
       </div>
       <p class="credit-expenses-muted" role="status" data-expense-transaction-count></p>
       <div data-expense-transaction-table></div>
@@ -103,19 +106,63 @@ function creditExpenseExpectedRefunds(data) {
     : creditExpenseBlank("No reimbursements tracked."));
 }
 
-function creditExpenseSummary(data) {
+const creditExpenseBreakdownLabels = {
+  purchases_minor: "Purchases and charges",
+  credits_minor: "Posted credits",
+  amount_minor: "Net spending",
+};
+
+function creditExpenseBreakdown(row) {
+  if (!Number.isFinite(row.purchases_minor) || !Number.isFinite(row.credits_minor)) return "";
+  const currency = row.currency;
+  const currencyName = currencyDisplayLabel(currency);
+  const amounts = Object.entries(creditExpenseBreakdownLabels).map(([field, label]) => {
+    const money = creditExpensesCurrencyValues([row], field);
+    const name = creditExpensesText("View {group} transactions in {currency}", { group: t(label), currency: currencyName });
+    const amount = field === "amount_minor" || row[field] !== 0
+      ? `<button type="button" class="credit-expenses-text-button" aria-label="${esc(name)}" data-expense-breakdown="${field}" data-expense-currency="${esc(currency)}">${money}</button>`
+      : money;
+    return `<div><dt>${esc(t(label))}</dt><dd>${amount}</dd></div>`;
+  }).join("");
+  return `<details class="credit-expenses-breakdown" data-breakdown-currency="${esc(currency)}"${creditExpensesView.expandedCurrencies?.has(currency) ? " open" : ""}>
+    <summary>${esc(t("Purchases and credits"))} · <bdi>${esc(currencyName)}</bdi></summary>
+    <dl>${amounts}</dl>
+  </details>`;
+}
+
+function creditExpenseHeadlineCoverage(data) {
+  const coverage = data.features?.coverage;
+  if (!coverage) return "";
   const purchase = creditExpenseLocation(data) === "purchase";
-  const comparable = data.comparable;
-  const totals = data.totals;
+  const missing = (data.features.cards || []).filter((row) => row.expected && !row.present);
+  const count = coverage.expected ? creditExpensesText("{present} of {expected} expected statements reconciled", {
+    present: fmt(coverage.present, 0), expected: fmt(coverage.expected, 0),
+  }) : t("No monthly statements expected");
+  return `${purchase ? `<small>${esc(t("Purchase months reflect charges posted in uploaded statements so far. More charges may arrive later."))}</small>` : ""}
+    <small class="credit-expenses-coverage-count">${purchase ? esc(t("Billing month")) + " · " : ""}${esc(count)}</small>
+    ${missing.length ? `<small>${esc(t("Missing statements"))} · ${missing.map((row) => creditExpensesCard(row.issuer, row.card)).join(" · ")}</small>` : ""}`;
+}
+
+function creditExpenseSummary(data) {
+  const cohort = data.features?.cohort;
+  const matched = !data.comparable && cohort?.comparable;
+  const comparison = matched ? cohort.totals : data.totals;
+  const shared = matched ? cohort.cards.map((row) => {
+    const currencies = row.currencies.map((code) => `<bdi>${esc(currencyDisplayLabel(code))}</bdi>`).join(", ");
+    return `${creditExpensesCard(row.issuer, row.card)} (${currencies})`;
+  }).join(" · ") : "";
+  const noComparison = !matched && !data.comparable
+    ? t(data.months.includes(data.previous_month) ? "No matching cards and currencies in the two months." : "No previous month available.")
+    : "";
   return `<div class="credit-expenses-totals">
-    <div><span>${esc(t("Net spending"))}</span><strong>${creditExpensesCurrencyValues(totals)}</strong><small>${esc(creditExpensesMonthName(data.month))}</small></div>
-    <div><span>${esc(t("Previous month"))}</span><strong>${creditExpensesCurrencyValues(totals, "previous_minor")}</strong><small>${esc(creditExpensesMonthName(data.previous_month))}</small></div>
-    <div><span>${esc(t("Change from previous month"))}</span><strong>${creditExpensesCurrencyValues(totals, "change_minor", true)}</strong></div>
-  </div>${purchase
-    ? `<p class="credit-expenses-muted">${esc(t("Purchase months reflect charges posted in uploaded statements so far. More charges may arrive later."))}</p>`
-    : !comparable && data.months.includes(data.previous_month)
-      ? `<p class="credit-expenses-muted">${esc(t("The two months cover different cards or billing currencies."))}</p>`
-      : ""}`;
+    <div><span>${esc(t("Net spending"))}</span><strong>${creditExpensesCurrencyValues(data.totals)}</strong>
+      <small>${esc(creditExpensesMonthName(data.month))}</small>${creditExpenseHeadlineCoverage(data)}${data.totals.map(creditExpenseBreakdown).join("")}</div>
+    <div><span>${esc(t(matched ? "Previous month on matching cards" : "Previous month"))}</span><strong>${creditExpensesCurrencyValues(comparison, "previous_minor")}</strong>
+      <small>${esc(creditExpensesMonthName(data.previous_month))}</small></div>
+    <div><span>${esc(t(matched ? "Change on matching cards" : "Change from previous month"))}</span><strong>${creditExpensesCurrencyValues(comparison, "change_minor", true)}</strong>
+      ${matched ? `<small>${esc(t("This month on matching cards"))} · ${creditExpensesCurrencyValues(comparison)}</small><small>${shared}</small>` : ""}
+      ${noComparison ? `<small>${esc(noComparison)}</small>` : ""}</div>
+  </div>`;
 }
 
 function creditExpenseCoverage(data) {
@@ -176,12 +223,49 @@ function creditExpenseDriverAmount(data, item, field, month) {
   return `<button type="button" class="credit-expenses-text-button" aria-label="${esc(name)}" data-expense-driver-index="${data.features.drivers.indexOf(item)}" data-expense-driver-month="${esc(month)}" data-expense-cohort="true" data-expense-currency="${esc(item.currency)}" data-expense-category="${esc(item.category)}" data-expense-merchant="${esc(item.merchant || "")}">${value}</button>`;
 }
 
+function creditExpenseDuplicateCharge(row, label) {
+  return `<div class="credit-expenses-evidence-charge"><strong>${esc(t(label))}</strong><bdi>${esc(row.merchant)}</bdi>
+    <dl>
+      <div><dt>${esc(t("Billed amount"))}</dt><dd>${creditExpensesCurrencyValues([row])}</dd></div>
+      <div><dt>${esc(t("Credit card"))}</dt><dd>${creditExpensesCard(row.issuer, row.card)}</dd></div>
+      <div><dt>${esc(t("Purchase date"))}</dt><dd>${creditExpenseDate(row.purchase_date)}</dd></div>
+      <div><dt>${esc(t("Billing date"))}</dt><dd>${creditExpenseDate(row.billing_date)}</dd></div>
+    </dl></div>`;
+}
+
+function creditExpenseReviewEvidence(row, reasons, duplicates) {
+  const labels = reasons.map((reason) => esc(t(creditExpenseReviewReasons[reason] || "Review suggested")));
+  if (row.reviewed) labels.unshift(esc(t("Reviewed")));
+  let evidence = labels.join(" · ");
+  if (reasons.includes("unusual") && Number.isFinite(row.usual_amount_minor)) {
+    const money = creditExpensesMoney(row.usual_amount_minor, row.currency);
+    const usual = Number.isInteger(row.usual_amount_minor) ? money : creditExpensesText("About {amount}", { amount: money });
+    evidence += `<span class="credit-expenses-evidence-note">${esc(t("Usual charge"))} · <bdi>${esc(usual)}</bdi></span>`;
+    if (row.usual_sample_count) evidence += `<small class="credit-expenses-evidence-note">${esc(creditExpensesText("Median of {count} earlier charges", { count: fmt(row.usual_sample_count, 0) }))}</small>`;
+  }
+  if (reasons.includes("duplicate") && duplicates?.length > 1) {
+    const other = duplicates[0].id === row.id ? duplicates[1] : duplicates[0];
+    const count = creditExpensesText("{count} matching charges", { count: fmt(duplicates.length, 0) });
+    evidence += `<details class="credit-expenses-duplicate" data-duplicate-charge="${esc(row.id)}"${creditExpensesView.expandedDuplicates?.has(row.id) ? " open" : ""}>
+      <summary>${esc(t("Compare charges"))}</summary><div class="credit-expenses-evidence-pair">
+      ${creditExpenseDuplicateCharge(row, "This charge")}${creditExpenseDuplicateCharge(other, "Other charge")}</div>
+      ${duplicates.length > 2 ? `<button type="button" class="credit-expenses-text-button" data-expense-duplicates="${esc(row.duplicate_group)}">${esc(count)}</button>` : ""}</details>`;
+  }
+  return evidence;
+}
+
 function creditExpenseReviewQueue(data) {
   const byId = new Map(data.transactions.map((row) => [row.id, row]));
+  const duplicates = new Map();
+  for (const row of data.transactions) {
+    if (!row.duplicate_group) continue;
+    if (!duplicates.has(row.duplicate_group)) duplicates.set(row.duplicate_group, []);
+    duplicates.get(row.duplicate_group).push(row);
+  }
   const pending = (data.features?.review || []).filter((item) => byId.has(item.id));
   const reviewed = data.transactions.filter((item) => item.reviewed);
   const view = creditExpensesView;
-  const records = view.showReviewed ? reviewed.map((row) => ({ id: row.id, reasons: [] })) : pending;
+  const records = view.showReviewed ? reviewed.map((row) => ({ id: row.id, reasons: row.review_reasons || [] })) : pending;
   for (const id of view.reviewSelection) {
     if (!records.some((item) => item.id === id)) view.reviewSelection.delete(id);
   }
@@ -193,7 +277,7 @@ function creditExpenseReviewQueue(data) {
       `<bdi>${esc(row.merchant)}</bdi>`,
       `<bdi dir="ltr">${esc(formatDate(row.purchase_date))}</bdi>`,
       creditExpensesCurrencyValues([row]),
-      view.showReviewed ? esc(t("Reviewed")) : item.reasons.map((reason) => esc(t(creditExpenseReviewReasons[reason] || "Review suggested"))).join(" · "),
+      creditExpenseReviewEvidence(row, item.reasons, duplicates.get(row.duplicate_group)),
       ...(canWrite() ? [
         `<div class="credit-expenses-actions">
           <input type="checkbox" aria-label="${esc(creditExpensesText("Select {merchant} for review", { merchant: row.merchant }))}" data-expense-select-review="${esc(row.id)}"${view.reviewSelection.has(row.id) ? " checked" : ""} />
@@ -210,7 +294,7 @@ function creditExpenseReviewQueue(data) {
     ${creditExpenseButton("Previous page", `data-expense-review-page="-1" ${view.reviewPage === 0 ? "disabled" : ""}`)}
     ${creditExpenseButton("Next page", `data-expense-review-page="1" ${view.reviewPage + 1 === pages ? "disabled" : ""}`)}
   </div>` : "";
-  return creditExpenseSection("Review queue", rows.length ? creditExpensesTable("Review queue", ["Merchant", "Purchase date", "Net billed", "Review reason", ...(canWrite() ? ["Actions"] : [])], rows) + pager
+  return creditExpenseSection("Review queue", rows.length ? `<div class="credit-expenses-review-list">${creditExpensesTable("Review queue", ["Merchant", "Purchase date", "Net billed", "Review reason", ...(canWrite() ? ["Actions"] : [])], rows)}</div>` + pager
     : creditExpenseBlank(view.showReviewed ? "No reviewed transactions for this month." : "No transactions waiting for review."), actions);
 }
 
@@ -731,10 +815,46 @@ creditExpensesModal?.addEventListener("change", (event) => {
   }
 });
 
+creditExpensesModal?.addEventListener("toggle", (event) => {
+  const detail = event.target;
+  const isCurrency = detail.hasAttribute("data-breakdown-currency");
+  if (!isCurrency && !detail.hasAttribute("data-duplicate-charge")) return;
+  const key = isCurrency ? detail.dataset.breakdownCurrency : detail.dataset.duplicateCharge;
+  const stateKey = isCurrency ? "expandedCurrencies" : "expandedDuplicates";
+  const expanded = creditExpensesView[stateKey] ??= new Set();
+  if (detail.open) expanded.add(key);
+  else expanded.delete(key);
+}, true);
+
+function creditExpenseOpenReviewTransactions(button) {
+  const { expenseBreakdown: field, expenseCurrency: currency, expenseDuplicates: group } = button.dataset;
+  const view = creditExpensesView;
+  const rows = view.data.transactions.filter((row) => {
+    if (group) return row.duplicate_group === group;
+    if (row.currency !== currency) return false;
+    if (field === "purchases_minor") return row.amount_minor > 0;
+    if (field === "credits_minor") return row.amount_minor < 0;
+    return field === "amount_minor";
+  });
+  closeCreditExpenseSearch();
+  clearCreditExpenseComparisonFilters();
+  view.transactionIds = new Set(rows.map((row) => row.id));
+  view.category = "";
+  view.merchant = "";
+  view.exactMerchant = false;
+  view.page = 0;
+  setCreditExpenseSection("transactions");
+  $("creditExpensesMerchant")?.focus();
+}
+
 creditExpensesModal?.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   const view = creditExpensesView;
   if (!button || view.saving) return;
+  if (button.matches("[data-expense-breakdown], [data-expense-duplicates]")) {
+    creditExpenseOpenReviewTransactions(button);
+    return;
+  }
   if (button.hasAttribute("data-expense-view")) setCreditExpenseSection(button.dataset.expenseView);
   if (button.hasAttribute("data-expense-edit-close")) closeCreditExpenseEditor(true);
   if (button.hasAttribute("data-expense-clear-scope")) {

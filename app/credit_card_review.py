@@ -210,6 +210,18 @@ def _totals_by_group(rows, field):
     return _metric_rows(rows, [], (*((field,) if field else ()), "currency"), False)
 
 
+def _monthly_totals(current, previous, comparable):
+    totals = _metric_rows(current, previous, ("currency",), comparable)
+    credits = Counter()
+    for row in current:
+        if row["amount_minor"] < 0:
+            credits[row["currency"]] += row["amount_minor"]
+    for item in totals:
+        item["credits_minor"] = credits[item["currency"]]
+        item["purchases_minor"] = item["amount_minor"] - item["credits_minor"]
+    return totals
+
+
 def _drivers(current, previous):
     fields = ("category", "merchant", "currency")
 
@@ -407,13 +419,19 @@ def _refund_view(current, rows, settings):
 
 def _queue(current, rows):
     series = _group((row for row in rows if row["amount_minor"] > 0), _series)
-    duplicates = Counter(_duplicate_key(row) for row in rows)
+    # The duplicate key includes both dates, so all peers are in the selected month
+    # under either date basis. Include reviewed peers for side-by-side evidence.
+    for peers in _group(current, _duplicate_key).values():
+        if len(peers) > 1:
+            group_id = min(row["id"] for row in peers)
+            for row in peers:
+                row["duplicate_group"] = group_id
     review = []
     for row in current:
         reasons = []
         if row["category"] == "uncategorized":
             reasons.append("uncategorized")
-        if duplicates[_duplicate_key(row)] > 1:
+        if "duplicate_group" in row:
             reasons.append("duplicate")
         if row["amount_minor"] < 0 and not row.get("refund_of"):
             reasons.append("unmatched_credit")
@@ -425,6 +443,7 @@ def _queue(current, rows):
         if baseline and row["amount_minor"] >= 2 * baseline and row["amount_minor"] > baseline:
             reasons.append("unusual")
             row["usual_amount_minor"] = baseline
+            row["usual_sample_count"] = len(comparable)
         row["review_reasons"] = reasons
         if reasons and not row["reviewed"]:
             review.append({"id": row["id"], "reasons": reasons})
@@ -479,7 +498,7 @@ def load_view(connect, owner, month, basis, periods):
         "months": months, "month": month, "previous_month": previous_month, "comparable": comparable,
         "basis": basis, "calendar_month": calendar_month,
         "currency_digits": {code: CURRENCY_DIGITS[code] for code in sorted(currencies)},
-        "totals": _metric_rows(current, previous, ("currency",), comparable),
+        "totals": _monthly_totals(current, previous, comparable),
         "categories": _metric_rows(current, previous, ("category", "currency"), comparable),
         "transactions": sorted(current, key=lambda row: (row["billing_date" if basis == "billing" else "purchase_date"],
                                                          row["purchase_date"]), reverse=True),
