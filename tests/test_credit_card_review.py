@@ -143,6 +143,15 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     assert features["cohort"]["totals"][0]["change_minor"] == 10400
     assert [item["card"] for item in features["trend_cards"]] == [card]
     assert [item["month"] for item in features["trend"]] == ["2026-12", "2026-11", "2026-10"]
+    card_totals = [
+        {(row["issuer"], row["card"], row["currency"]): row["amount_minor"] for row in period["cards"]}
+        for period in features["trend"]
+    ]
+    assert card_totals == [
+        {("max", card, "ILS"): 26900},
+        {("max", card, "ILS"): 16500, ("max", "0546", "ILS"): 50000},
+        {("max", card, "ILS"): 6500},
+    ]
     assert sum(item["change_minor"] for item in features["drivers"]) == 10400
     assert sum(item["credit_change_minor"] for item in features["drivers"]) == -2500
     assert all(item["merchant"] != "Synthetic second card" for item in features["drivers"])

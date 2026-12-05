@@ -19,7 +19,6 @@
 }
 
 .credit-expenses-card {
-  --dialog-width: 1220px;
   --credit-expenses-background: #10192d;
   --credit-expenses-quiet: #aab8cd;
   --credit-expenses-border: #30415c;
@@ -62,6 +61,15 @@
   gap: 3px 16px;
   margin-block: 0 6px;
 }
+.credit-expenses-upload-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#creditExpensesReviewUploads {
+  margin-block-end: 8px;
+}
 .credit-expenses-upload small,
 .credit-expenses-file small,
 .credit-expenses-muted {
@@ -73,10 +81,8 @@
   display: grid;
   gap: 6px;
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
-  max-block-size: min(24rem, 45vh);
-  overflow-y: auto;
 }
 .credit-expenses-upload-list[hidden] {
   display: none;
@@ -363,6 +369,28 @@
 .credit-expenses-editor-fields {
   margin-block: 10px;
 }
+.credit-expenses-editor-fields:has([name="company_id"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 8rem minmax(0, 1fr);
+}
+.credit-expenses-editor-fields:has([name="company_id"]) .field > :is(input, select) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.credit-expenses-editor-fields:has([name="company_id"]) > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .credit-expenses-editor-fields:has([name="company_id"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .credit-expenses-editor-fields:has([name="company_id"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .credit-expenses-correction {
   flex: 1 1 100%;
 }
@@ -514,11 +542,41 @@
   color: #ffd5b4;
   background: #3d2927;
 }
-.credit-expenses-trend-value {
-  display: inline-flex;
+.credit-expenses-chart-value {
+  display: grid;
+  grid-template-columns: minmax(4rem, 1fr) 8.5rem;
   align-items: center;
   gap: 8px;
-  min-inline-size: min(180px, 100%);
+  max-inline-size: 32rem;
+}
+.credit-expenses-chart-value .credit-expenses-money {
+  justify-self: end;
+}
+@media (max-width: 620px) {
+  .credit-expenses-chart-value {
+    grid-template-columns: minmax(4rem, 1fr);
+    gap: 2px;
+  }
+}
+.credit-expenses-chart-value .credit-expenses-bars {
+  inline-size: 100%;
+  min-block-size: 18px;
+}
+.credit-expenses-chart-value .credit-expenses-bars i {
+  block-size: 9px;
+}
+.credit-expenses-chart-value.is-credit .credit-expenses-bars i {
+  background: #ffc29f;
+}
+.credit-expenses-chart-value.is-zero .credit-expenses-bars::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  inline-size: 5px;
+  block-size: 5px;
+  background: var(--credit-expenses-current);
+  border-radius: 50%;
 }
 .credit-expenses-panel .table-wrap {
   max-inline-size: 100%;

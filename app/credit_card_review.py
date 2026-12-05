@@ -261,6 +261,7 @@ def _trend(by_month, stored, settings, billed, month, periods, basis):
             "month": item, "available": bool(rows), "coverage_complete": basis == "billing" and coverage["complete"],
             "totals": _totals_by_group(rows, None), "categories": _totals_by_group(rows, "category"),
             "merchants": _totals_by_group(rows, "merchant"),
+            "cards": _metric_rows(rows, [], ("issuer", "card", "currency"), False),
             "matched_totals": _totals_by_group(matched_rows, None),
             "matched_categories": _totals_by_group(matched_rows, "category"),
             "matched_merchants": _totals_by_group(matched_rows, "merchant"),

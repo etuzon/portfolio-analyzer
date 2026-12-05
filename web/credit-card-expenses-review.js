@@ -30,11 +30,11 @@ function creditExpenseSection(title, content, extra = "") {
 function setCreditExpenseSection(section) {
   const view = creditExpensesView;
   if (view.section === section) return;
-  const registryWasOpen = creditExpenseRegistryOpen();
+  const refreshUploadControls = creditExpenseRegistryOpen() || view.section === "uploads";
   closeCreditExpenseEditor();
   closeCreditExpenseSearch();
   view.section = section;
-  if (registryWasOpen || creditExpenseRegistryOpen()) {
+  if (refreshUploadControls || creditExpenseRegistryOpen() || section === "uploads") {
     creditExpenseShowStatus("");
     renderCreditExpensesLoad();
     renderCreditExpensesUploads();
@@ -345,53 +345,83 @@ function creditExpenseField(label, control) {
   return `<label class="field"><span>${esc(t(label))}</span>${control}</label>`;
 }
 
+function creditExpenseTrendBreakdown(period, group, matched, cohort) {
+  if (!group) return [];
+  if (group.field !== "cards") return period[matched ? `matched_${group.field}` : group.field] || [];
+  return (period.cards || []).filter((row) => !matched || cohort.some((card) =>
+    card.issuer === row.issuer && card.card === row.card && card.currencies.includes(row.currency)));
+}
+
+function creditExpenseChartValues(points, currency) {
+  const limit = points.reduce((largest, point) => Math.max(largest, Math.abs(point?.amount_minor ?? 0)), 1);
+  const maxima = new Map([[currency, limit]]);
+  return points.map((point) => point ? `<span class="credit-expenses-chart-value${point.amount_minor < 0 ? " is-credit" : point.amount_minor === 0 ? " is-zero" : ""}">
+    ${creditExpensesBars(point, maxima)}${creditExpensesCurrencyValues([point])}
+  </span>` : "—");
+}
+
 function creditExpenseTrendTable(data) {
   const view = creditExpensesView;
-  const trend = data.features?.trend || data.history.slice(0, view.period);
-  const field = view.trendGroup === "merchant" ? "merchants" : "categories";
-  const dimension = (item) => view.trendGroup === "merchant" ? item.merchant : item.category;
-  const label = (item) => view.trendGroup === "merchant" ? item : creditExpensesCategory(item);
-  const items = [...new Set(trend.flatMap((period) => (period[field] || []).map(dimension)))]
-    .sort((a, b) => label(a).localeCompare(label(b), creditExpensesLocale()));
-  if (view.trendItem && !items.includes(view.trendItem)) view.trendItem = "";
-  const controls = `<div class="credit-expenses-controls">
-    ${creditExpenseField("Trend period", `<select data-expense-trend="period">${creditExpenseSelectOptions([3, 6, 12].map((value) => [value, creditExpensesText("{count} months", { count: fmt(value, 0) })]), view.period)}</select>`)}
-    ${creditExpenseField("Group spending by", `<select data-expense-trend="trendGroup">${creditExpenseSelectOptions([["category", t("Category")], ["merchant", t("Merchant")]], view.trendGroup)}</select>`)}
-    ${creditExpenseField(view.trendGroup === "merchant" ? "Merchant" : "Category", `<select data-expense-trend="trendItem">${creditExpenseSelectOptions([["", t("All spending")], ...items.map((item) => [item, label(item)])], view.trendItem)}</select>`)}
-    ${creditExpenseField("Card coverage", `<select data-expense-trend="scope">${creditExpenseSelectOptions([["matched", t("Matching cards")], ["reported", t("All reported charges")]], view.scope)}</select>`)}
-  </div>`;
+  const trend = [...(data.features?.trend || data.history.slice(0, view.period))].reverse();
+  const groups = {
+    category: { field: "categories", name: "Category", title: "Spending by category", key: (row) => row.category, label: (row) => creditExpensesCategory(row.category) },
+    merchant: { field: "merchants", name: "Merchant", title: "Spending by merchant", key: (row) => row.merchant, label: (row) => row.merchant },
+    card: { field: "cards", name: "Credit card", title: "Spending by card", key: (row) => `${row.issuer}/${row.card}`, label: (row) => {
+      const { company, holder } = creditExpenseCardLabels(row.issuer, row.card);
+      return [company, bidiIsolate(`••${row.card}`, "ltr"), holder].filter(Boolean).join(" · ");
+    } },
+  };
+  const group = groups[view.trendGroup];
   const cohort = data.features?.trend_cards || [];
-  const useMatched = view.scope === "matched";
-  const metricField = useMatched ? `matched_${view.trendItem ? field : "totals"}` : view.trendItem ? field : "totals";
-  const plotted = trend.map((period) => {
-    if (period.available === false || (useMatched && !cohort.length)) return [];
-    const values = period[metricField] || [];
-    if (!view.trendItem) return values;
-    const chosen = values.filter((item) => dimension(item) === view.trendItem);
-    const currencies = period[useMatched ? "matched_totals" : "totals"] || [];
-    return currencies.map(({ currency }) => chosen.find((item) => item.currency === currency) || { currency, amount_minor: 0 });
+  const matched = view.scope === "matched";
+  const totalField = matched ? "matched_totals" : "totals";
+  const currencies = [...new Set(trend.flatMap((period) => (period[totalField] || []).map((row) => row.currency)))].sort();
+  const currency = currencies.includes(view.trendCurrency) ? view.trendCurrency : currencies.includes("ILS") ? "ILS" : currencies[0];
+  const periods = trend.map((period) => ({
+    ...period,
+    total: period[totalField]?.find((row) => row.currency === currency),
+    breakdown: creditExpenseTrendBreakdown(period, group, matched, cohort).filter((row) => row.currency === currency),
+  }));
+  const choices = group ? [...new Map(periods.flatMap((period) =>
+    period.breakdown.map((row) => [group.key(row), group.label(row)]))).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], creditExpensesLocale())) : [];
+  const item = choices.some(([key]) => key === view.trendItem) ? view.trendItem : "";
+  const control = (label, name, options, selected) =>
+    creditExpenseField(label, `<select data-expense-trend="${name}">${creditExpenseSelectOptions(options, selected)}</select>`);
+  const controls = `<div class="credit-expenses-controls">
+    ${control("Trend period", "period", [3, 6, 12].map((value) => [value, creditExpensesText("{count} months", { count: fmt(value, 0) })]), view.period)}
+    ${control("Group spending by", "trendGroup", [["total", t("Total")], ...Object.entries(groups).map(([key, value]) => [key, t(value.name)])], view.trendGroup)}
+    ${group ? control(group.name, "trendItem", [["", t("All spending")], ...choices], item) : ""}
+    ${control("Card coverage", "scope", [["matched", t("Matching cards")], ["reported", t("All reported charges")]], view.scope)}
+    ${currencies.length ? control("Currency", "trendCurrency", currencies.map((code) => [code, currencyDisplayLabel(code)]), currency) : ""}
+  </div>`;
+  const points = periods.map((period) => {
+    if (!item) return period.total;
+    const value = period.breakdown.find((row) => group.key(row) === item);
+    if (value || !period.total || group.field === "cards") return value;
+    return { currency, amount_minor: 0 };
   });
-  const maxima = new Map();
-  for (const values of plotted) {
-    for (const { currency, amount_minor: value } of values) {
-      if (Number.isFinite(value)) maxima.set(currency, Math.max(maxima.get(currency) || 0, Math.abs(value)));
-    }
-  }
-  const rows = trend.map((period, index) => [
+  const values = creditExpenseChartValues(points, currency);
+  const rows = periods.map((period, index) => [
     `<button type="button" class="credit-expenses-text-button" data-expense-month="${esc(period.month)}"${period.available === false ? " disabled" : ""}>${esc(creditExpensesMonthName(period.month))}</button>`,
-    plotted[index].length
-      ? plotted[index].map((value) => `<span class="credit-expenses-trend-value">${creditExpensesCurrencyValues([value])}${creditExpensesBars(value, maxima)}</span>`).join("")
-      : "—",
+    values[index],
     esc(t(period.available === false ? "No uploaded data" : period.coverage_complete ? "Complete" : "Partial coverage")),
   ]);
-  const scopeNote = useMatched
+  const scopeNote = matched
     ? cohort.length
-      ? `<p class="credit-expenses-muted">${esc(t("Matching cards and billing currencies across uploaded months."))} ${cohort.map((item) => creditExpensesCard(item.issuer, item.card)).join(" · ")}</p>`
+      ? `<p class="credit-expenses-muted">${esc(t("Matching cards and billing currencies across uploaded months."))} ${cohort.map((card) => creditExpensesCard(card.issuer, card.card)).join(" · ")}</p>`
       : `<p class="credit-expenses-muted">${esc(t("No matching card coverage in this period. Try All reported charges."))}</p>`
     : `<p class="credit-expenses-muted">${esc(t("Totals include every reported card. Card coverage can vary by month."))}</p>`;
-  return creditExpenseSection("Spending trends", controls + scopeNote + (rows.length
-    ? creditExpensesTable("Spending trends", ["Month", "Net spending", "Coverage"], rows)
-    : creditExpenseBlank("Upload more statements to see spending trends.")));
+  const monthly = rows.length
+    ? creditExpensesTable("Monthly net spending", ["Month", "Net spending", "Statement coverage"], rows)
+    : creditExpenseBlank("Upload more statements to see spending trends.");
+  const selectedMonth = periods.find((period) => period.month === data.month);
+  const breakdown = group && selectedMonth && [...selectedMonth.breakdown].sort((a, b) => Math.abs(b.amount_minor) - Math.abs(a.amount_minor));
+  const detail = breakdown?.length ? creditExpenseSection(group.title,
+    `<p class="credit-expenses-muted">${esc(creditExpensesMonthName(data.month))} · <bdi>${esc(currencyDisplayLabel(currency))}</bdi></p>`
+    + creditExpensesTable(group.title, [group.name, "Net spending"], creditExpenseChartValues(breakdown, currency)
+      .map((value, index) => [`<bdi>${esc(group.label(breakdown[index]))}</bdi>`, value]))) : "";
+  return creditExpenseSection("Spending trends", controls + scopeNote + monthly) + detail;
 }
 
 function creditExpenseLimitPanel(data) {

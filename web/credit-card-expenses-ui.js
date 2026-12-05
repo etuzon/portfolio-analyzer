@@ -31,8 +31,9 @@ const creditExpensesPageSize = 50;
 function newCreditExpensesView() {
   return {
     data: null, generation: 0, loading: false, failed: false, busy: false, uploads: [], category: "", page: 0,
-    section: "review", basis: "billing", period: 6, scope: "matched", trendGroup: "category",
-    trendItem: "", merchant: "", exactMerchant: false, transactionScope: null, transactionCurrency: "", transactionIds: null,
+    refreshAfterLoad: false,
+    section: "review", basis: "billing", period: 6, scope: "reported", trendGroup: "total",
+    trendItem: "", trendCurrency: "", merchant: "", exactMerchant: false, transactionScope: null, transactionCurrency: "", transactionIds: null,
     reviewSelection: new Set(), saving: false, editor: null,
   };
 }
@@ -62,6 +63,8 @@ function resetCreditExpenses() {
   $("creditExpensesFolder").value = "";
   $("creditExpensesUploadProgress").hidden = true;
   $("creditExpensesUploadProgress").textContent = "";
+  $("creditExpensesReviewUploads").hidden = true;
+  $("creditExpensesUploadLog").hidden = true;
   $("creditExpensesMonth").replaceChildren();
   $("creditExpensesBasis").value = "billing";
   $("creditExpensesActionStatus").hidden = true;
@@ -232,9 +235,12 @@ function renderCreditExpensesResults() {
   const { data, section } = creditExpensesView;
   const target = $("creditExpensesResults");
   for (const button of document.querySelectorAll("[data-expense-view]")) {
+    if (button.dataset.expenseView === "uploads") button.hidden = !canWrite() && !creditExpensesView.uploads.length;
     button.setAttribute("aria-pressed", String(button.dataset.expenseView === section));
   }
-  document.querySelector(".credit-expenses-nav").hidden = !data || section === "companies";
+  document.querySelector(".credit-expenses-nav").hidden = section === "companies" || (!data && section !== "uploads");
+  target.hidden = section === "uploads";
+  if (target.hidden) return;
   if (creditExpenseRegistryOpen()) {
     target.innerHTML = data?.card_registry
       ? section === "cards" ? creditExpenseCardsPanel(data.card_registry) : creditExpenseCompaniesPanel(data.card_registry)
@@ -353,6 +359,10 @@ async function loadCreditExpenses(month = creditExpensesView.data?.month || "", 
     if (view === creditExpensesView && generation === view.generation) {
       view.loading = false;
       renderCreditExpensesLoad();
+      if (view.refreshAfterLoad) {
+        view.refreshAfterLoad = false;
+        void loadCreditExpenses();
+      }
     }
   }
 }
@@ -395,30 +405,46 @@ function creditExpensesUploadContent(entry, index, busy) {
 function renderCreditExpensesUploads() {
   const { uploads, busy } = creditExpensesView;
   const list = $("creditExpensesUploadList");
-  const registryView = creditExpenseRegistryOpen();
-  list.hidden = registryView || uploads.length === 0;
+  const logOpen = creditExpensesView.section === "uploads";
+  $("creditExpensesUploadLog").hidden = !logOpen;
+  $("creditExpensesUploadEmpty").hidden = uploads.length > 0 || busy || !!creditExpensesView.uploadProgress;
+  list.hidden = uploads.length === 0;
   list.setAttribute("aria-label", t("Statement upload results"));
-  list.tabIndex = uploads.length > 3 ? 0 : -1;
-  list.innerHTML = uploads.map((entry, index) => creditExpensesUploadContent(entry, index, busy)).join("");
+  if (logOpen) {
+    const entries = uploads.map((entry, index) => ({ entry, index }));
+    if (!busy) entries.sort((a, b) => Number(creditExpenseUploadNeedsReview(b.entry)) - Number(creditExpenseUploadNeedsReview(a.entry)));
+    list.innerHTML = entries.map(({ entry, index }) => creditExpensesUploadContent(entry, index, busy)).join("");
+  } else {
+    list.replaceChildren();
+  }
   $("creditExpensesChoose").setAttribute("aria-disabled", String(busy));
   $("creditExpensesChooseFolder").hidden = !("webkitdirectory" in $("creditExpensesFolder"));
   $("creditExpensesChooseFolder").setAttribute("aria-disabled", String(busy));
-  $("creditExpensesUpload").hidden = registryView || !canWrite();
+  $("creditExpensesUpload").hidden = creditExpenseRegistryOpen() || !canWrite();
   renderCreditExpensesUploadProgress();
+}
+
+function creditExpenseUploadNeedsReview(entry) {
+  return entry.status === "failed" || entry.status === "conflict";
 }
 
 function renderCreditExpensesUploadProgress() {
   const view = creditExpensesView;
   const progress = view.uploadProgress;
   const status = $("creditExpensesUploadProgress");
-  status.hidden = !progress || creditExpenseRegistryOpen();
+  const review = $("creditExpensesReviewUploads");
+  const logOpen = view.section === "uploads";
+  const visible = !creditExpenseRegistryOpen();
+  const attention = view.busy ? 0 : view.uploads.filter(creditExpenseUploadNeedsReview).length;
+  review.hidden = !visible || logOpen || view.busy || !attention;
+  if (!review.hidden) review.textContent = creditExpensesText("Review uploads ({count})", { count: fmt(attention, 0) });
+  status.hidden = !progress || !visible || (!logOpen && !view.busy && progress.total > 0);
   if (!progress) return;
   const parts = [progress.total ? creditExpensesText("{done} of {total} files processed.", {
     done: fmt(progress.done, 0), total: fmt(progress.total, 0),
   }) : t("No Excel statements found in this folder.")];
   if (progress.skipped) parts.push(creditExpensesText("Other files skipped · {count}", { count: fmt(progress.skipped, 0) }));
   if (!view.busy) {
-    const attention = view.uploads.filter((entry) => entry.status === "failed" || entry.status === "conflict").length;
     if (attention) parts.push(creditExpensesText("Files to review · {count}", { count: fmt(attention, 0) }));
   }
   status.innerHTML = parts.map((part) => `<span>${esc(part)}</span>`).join(" ");
@@ -462,27 +488,32 @@ async function runCreditExpenseUploads(entries, revision = null, skipped = 0) {
   const progress = view.uploadProgress = { total: entries.length, done: entries.filter((entry) => !entry.file).length, skipped };
   const indices = new Map(view.uploads.map((entry, index) => [entry, index]));
   renderCreditExpensesUploads();
-  let month = "";
+  let statementSaved = false;
   for (const entry of entries) {
     if (view !== creditExpensesView) return;
     if (!entry.file) continue;
     const index = indices.get(entry);
     entry.status = "uploading";
-    $("creditExpensesUploadList").children[index].outerHTML = creditExpensesUploadContent(entry, index, true);
+    updateCreditExpenseUploadRow(entry, index);
     const importedMonth = await submitCreditExpenseFile(view, entry, revision);
     if (view !== creditExpensesView) return;
-    if (importedMonth > month) month = importedMonth;
+    if (importedMonth) statementSaved = true;
     progress.done++;
-    $("creditExpensesUploadList").children[index].outerHTML = creditExpensesUploadContent(entry, index, true);
+    updateCreditExpenseUploadRow(entry, index);
     renderCreditExpensesUploadProgress();
   }
   if (view !== creditExpensesView) return;
   view.busy = false;
   renderCreditExpensesUploads();
-  if (month) {
-    setCreditExpensesBasis("billing");
-    await loadCreditExpenses(month);
+  if (statementSaved) {
+    if (view.loading) view.refreshAfterLoad = true;
+    else await loadCreditExpenses();
   }
+}
+
+function updateCreditExpenseUploadRow(entry, index) {
+  const row = $("creditExpensesUploadList").children[index];
+  if (row) row.outerHTML = creditExpensesUploadContent(entry, index, true);
 }
 
 const creditExpensesModal = document.getElementById("creditCardExpensesModal");
@@ -522,6 +553,10 @@ creditExpensesModal?.addEventListener("change", (event) => {
   }
 });
 creditExpensesModal?.addEventListener("click", async (event) => {
+  if (event.target.closest("#creditExpensesReviewUploads")) {
+    setCreditExpenseSection("uploads");
+    document.querySelector('[data-expense-view="uploads"]').focus({ preventScroll: true });
+  }
   if (event.target.closest("#creditExpensesChoose") && !creditExpensesView.busy && canWrite()) $("creditExpensesFiles").click();
   if (event.target.closest("#creditExpensesChooseFolder") && !creditExpensesView.busy && canWrite()) $("creditExpensesFolder").click();
   if (event.target.closest("#creditExpensesReload") && !creditExpensesView.loading) void loadCreditExpenses();
@@ -565,9 +600,7 @@ creditExpensesModal?.addEventListener("click", async (event) => {
   if (!action || creditExpensesView.busy || !canWrite()) return;
   const entry = creditExpensesView.uploads[Number(action.dataset.expenseUploadIndex)];
   if (!entry?.file) return;
-  $("creditExpensesMonth").disabled
-    ? $("creditExpensesTitle").focus({ preventScroll: true })
-    : $("creditExpensesMonth").focus({ preventScroll: true });
+  document.querySelector('[data-expense-view="uploads"]').focus({ preventScroll: true });
   if (action.dataset.expenseUploadAction === "keep") {
     entry.status = "kept";
     entry.file = null;
