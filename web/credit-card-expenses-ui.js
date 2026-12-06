@@ -81,6 +81,12 @@ function creditExpensesLocale() {
   return state.language === "he" ? "he-IL" : "en-GB";
 }
 
+function creditExpensesCalendarMonth() {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit",
+  }).format(new Date());
+}
+
 function creditExpensesMonthName(month) {
   if (!month) return "";
   const date = new Date(`${month}-01T00:00:00Z`);
@@ -247,10 +253,15 @@ function renderCreditExpensesResults() {
       : "";
     return;
   }
+  if (data && section === "standing_orders") {
+    target.innerHTML = creditExpenseBankBills(data);
+    return;
+  }
   if (!data?.month) {
-    target.innerHTML = !data ? "" : section === "commitments"
-      ? creditExpenseCommitmentsPanel(data)
-      : `<p class="credit-expenses-empty">${esc(t("No credit card statements saved yet."))}</p>${creditExpenseCoverage(data)}`;
+    const emptyCards = `<p class="credit-expenses-empty">${esc(t("No credit card statements saved yet."))}</p>`;
+    target.innerHTML = !data ? "" : section === "review"
+      ? creditExpenseMonthlyTotals(data) + emptyCards + creditExpenseCoverage(data)
+      : section === "commitments" ? creditExpenseCommitmentsPanel(data) : emptyCards;
     return;
   }
   const sections = {
@@ -267,35 +278,43 @@ function renderCreditExpensesLoad() {
   const view = creditExpensesView;
   const select = $("creditExpensesMonth");
   const status = $("creditExpensesLoadStatus");
-  select.disabled = !select.options.length || !view.data || (!view.data.months.length && !view.data.features?.bank_bill_months?.length && view.basis === "purchase");
+  select.disabled = !select.options.length || !view.data;
   $("creditExpensesBasis").value = view.basis;
   const registryView = creditExpenseRegistryOpen();
-  $("creditExpensesTitle").textContent = t(view.section === "companies" ? "Credit Card Companies" : "Credit Card Expenses");
+  const standingOrders = view.section === "standing_orders";
+  const titles = { companies: "Credit Card Companies", cards: "Credit Cards", standing_orders: "Standing Orders" };
+  $("creditExpensesTitle").textContent = t(titles[view.section] || "Monthly Expenses");
   select.closest("label").hidden = registryView;
-  $("creditExpensesBasis").closest("label").hidden = registryView;
-  $("creditExpensesUpload").hidden = registryView || !canWrite();
+  $("creditExpensesBasis").closest("label").hidden = registryView || standingOrders;
+  $("creditExpensesUpload").hidden = registryView || standingOrders || !canWrite();
+  if (standingOrders) {
+    for (const button of $("creditExpensesResults").querySelectorAll("[data-expense-edit]")) {
+      button.disabled = view.loading;
+    }
+  }
   $("creditExpensesReload").setAttribute("aria-disabled", String(view.loading));
   const message = registryView
     ? view.loading ? "Loading credit card details…" : view.failed ? "Could not load credit card details. Choose Reload to try again." : ""
     : view.loading
-    ? view.data?.month ? "Loading credit card statements. The last loaded month remains visible." : "Loading credit card statements…"
-    : view.failed ? "Could not load credit card statements. Choose Reload to try again." : "";
+    ? view.data ? "Loading expenses. The last loaded month remains visible." : "Loading expenses…"
+    : view.failed ? "Could not load expenses. Choose Reload to try again." : "";
   status.textContent = message ? t(message) : "";
   status.hidden = !message;
 }
 
 function renderCreditExpensesMonth() {
-  const { data, basis } = creditExpensesView;
+  const { data } = creditExpensesView;
   const choices = new Set([...(data?.months || []), ...(data?.features?.bank_bill_months || [])]);
-  if (data?.month) choices.add(data.month);
-  if (basis === "billing" && data?.calendar_month) {
+  const selected = data?.month || data?.features?.bank_bill_month;
+  if (selected) choices.add(selected);
+  if (data?.calendar_month) {
     choices.add(data.calendar_month);
     const next = new Date(`${data.calendar_month}-01T00:00:00Z`);
     next.setUTCMonth(next.getUTCMonth() + 1);
     choices.add(next.toISOString().slice(0, 7));
   }
   $("creditExpensesMonth").innerHTML = choices.size
-    ? `${data?.month ? "" : `<option value="">${esc(t("Choose month"))}</option>`}${[...choices].sort().reverse().map((month) => `<option value="${esc(month)}"${data.month === month ? " selected" : ""}>${esc(creditExpensesMonthName(month))}</option>`).join("")}`
+    ? [...choices].sort().reverse().map((month) => `<option value="${esc(month)}"${selected === month ? " selected" : ""}>${esc(creditExpensesMonthName(month))}</option>`).join("")
     : `<option value="">${esc(t("No saved months"))}</option>`;
 }
 
@@ -543,7 +562,7 @@ creditExpensesModal?.addEventListener("change", (event) => {
   if (event.target.id === "creditExpensesBasis") {
     if (closeCreditExpenseSearch()) renderCreditExpensesResults();
     setCreditExpensesBasis(event.target.value);
-    void loadCreditExpenses("");
+    void loadCreditExpenses($("creditExpensesMonth").value);
   }
   if (event.target.id === "creditExpensesCategory") {
     creditExpensesView.category = event.target.value;

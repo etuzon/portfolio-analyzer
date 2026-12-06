@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="/stress-risk.css?v=20261127-wider-dialogs" />
   <link rel="stylesheet" href="/financial-risk.css?v=20261127-wider-dialogs" />
   <link rel="stylesheet" href="/account-loans.css?v=20261127-wider-dialogs" />
-  <link rel="stylesheet" href="/credit-card-expenses.css?v=8" />
+  <link rel="stylesheet" href="/credit-card-expenses.css?v=9" />
   <link rel="stylesheet" href="/security-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/manual-credit-ratings.css?v=1" />
   <link rel="stylesheet" href="/credit-rating-history.css?v=1" />
@@ -141,8 +141,9 @@
           <details class="nav-menu">
             <summary><span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-menu-label">Expenses</span></summary>
             <div class="nav-children">
-              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Card Expenses</button>
+              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Monthly Expenses</button>
               <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="cards" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Credit Cards</button>
+              <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="standing_orders" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">Standing Orders</button>
             </div>
           </details>
           <details class="nav-menu">
@@ -448,11 +449,11 @@
       <div class="modal-backdrop" data-close></div>
       <section class="modal-card wide credit-expenses-card" role="dialog" aria-modal="true" aria-labelledby="creditExpensesTitle">
         <div class="section-head">
-          <h2 id="creditExpensesTitle" tabindex="-1" data-i18n-skip>Credit Card Expenses</h2>
+          <h2 id="creditExpensesTitle" tabindex="-1" data-i18n-skip>Monthly Expenses</h2>
           <button class="icon-button" type="button" data-close aria-label="Close">×</button>
         </div>
         <div class="credit-expenses-toolbar">
-          <label class="field"><span>Statement period</span><select id="creditExpensesMonth" disabled data-i18n-skip></select></label>
+          <label class="field"><span>Month</span><select id="creditExpensesMonth" disabled data-i18n-skip></select></label>
           <label class="field"><span>Group by date</span><select id="creditExpensesBasis"><option value="billing">Billing month</option><option value="purchase">Purchase month</option></select></label>
           <button class="secondary" id="creditExpensesReload" type="button">Reload</button>
           <div id="creditExpensesUpload" class="credit-expenses-upload" hidden>
@@ -470,11 +471,12 @@
           <p id="creditExpensesUploadProgress" class="status-line" role="status" data-i18n-skip hidden></p>
           <button id="creditExpensesReviewUploads" class="secondary compact-button" type="button" data-i18n-skip hidden></button>
         </div>
-        <div class="credit-expenses-nav" role="group" aria-label="Credit card expense views" hidden>
+        <div class="credit-expenses-nav" role="group" aria-label="Expense views" hidden>
           <button class="secondary" type="button" data-expense-view="review" aria-pressed="true">Monthly review</button>
           <button class="secondary" type="button" data-expense-view="transactions" aria-pressed="false">Card transactions</button>
           <button class="secondary" type="button" data-expense-view="trends" aria-pressed="false">Trends and limits</button>
           <button class="secondary" type="button" data-expense-view="commitments" aria-pressed="false">Bills and installments</button>
+          <button class="secondary" type="button" data-expense-view="standing_orders" aria-pressed="false">Standing Orders</button>
           <button class="secondary" type="button" data-expense-view="cards" aria-pressed="false">Credit Cards</button>
           <button class="secondary" type="button" data-expense-view="uploads" aria-pressed="false">Upload log</button>
         </div>
@@ -1734,23 +1736,26 @@
           </details>
 
           <details class="help-group">
-            <summary><span>Expenses</span><small>Import statements, review spending, and assign cardholders.</small></summary>
+            <summary><span>Expenses</span><small>Review monthly expenses, manage standing orders, and assign cardholders.</small></summary>
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Credit Card Expenses</h3>
-                <p>Open Expenses, then Credit Card Expenses. Choose Upload statements for individual files, or Upload folder to include Excel files from all its subfolders. The app accepts Max and Cal .xlsx files and Bank Yahav .xls or Isracard .xlsx files up to 8 MB each. Folder import skips other file types and temporary Excel files. Rescanning a folder keeps the current statement when a file matches a previously saved version. A short status shows progress while files run. Open Upload log for the latest batch and any earlier files that still need a decision or retry. Choose Review uploads when it appears to go straight to the log. Use Retry upload for interrupted files.</p>
+                <p>Open Expenses, then Monthly Expenses. Choose Upload statements for individual files, or Upload folder to include Excel files from all its subfolders. The app accepts Max and Cal .xlsx files and Bank Yahav .xls or Isracard .xlsx files up to 8 MB each. Folder import skips other file types and temporary Excel files. Rescanning a folder keeps the current statement when a file matches a previously saved version. A short status shows progress while files run. Open Upload log for the latest batch and any earlier files that still need a decision or retry. Choose Review uploads when it appears to go straight to the log. Use Retry upload for interrupted files.</p>
                 <p>The issuer, card and billing month come from the statement. For an Isracard issued through Bank Yahav, the bank’s .xls and Isracard’s .xlsx exports are matched to the same card and billing month. Charges that appear in both are counted once, including when the files are uploaded separately. If the reports conflict, review the changes and choose whether to keep or replace the saved statement. Results are saved to your sign-in.</p>
                 <p>Statements with multiple billing currencies reconcile separately in each currency. Immediate Cal charges and credits use their own dates when indicated on the statement. If an original currency is missing, the billed amount is still available.</p>
-                <p>Monthly review shows net spending in each billing currency and lists missing expected statements beside the total. Open Purchases and credits, then select an amount to see its transactions. When card coverage differs, compare the amounts for cards and currencies present in both months. Purchase-month totals can change as later statements arrive.</p>
+                <p>Monthly review adds uploaded card charges after credits to the planned standing orders for the selected month. Each currency has its own total, and standing orders appear even before card statements are uploaded. Billing month and Purchase month change how card charges are grouped. Standing orders follow their scheduled month. The card summary lists missing expected statements. Open Purchases and credits and select an amount to see its transactions. When coverage differs, the comparison uses cards and currencies present in both months.</p>
                 <p>In Upload checklist, choose a billing month to change an expected card to optional or to track it monthly. In What changed, select an amount to inspect the transactions behind the change, or choose Edit category on the row to make a correction without leaving Monthly review. If the row contains several transactions, select the one you want to edit.</p>
                 <p>The Review queue shows uncategorized transactions, unmatched credits, the usual amount for an unusual charge, and matching charges for a possible duplicate. Compare the dates, cards and amounts before marking rows reviewed. Use Show reviewed to reopen them.</p>
                 <p>In Card transactions, filter the selected month by merchant or category. Open Edit category and choose Save this transaction to update only that transaction. Choose Save merchant rule to categorize matching future uploads. To include past transactions, select the history option and choose Review history changes. Check how many matching saved transactions will change category, then choose Confirm merchant rule. Linked credits can also follow the category of their purchase. Review again if you change the category or if saved transactions change before you confirm.</p>
                 <p>In Card transactions, choose Search all statements. Search by merchant, card, or purchase or billing dates. Enter dates as dd/mm/yyyy. Date and amount ranges include both ends. For an amount range, choose a billing currency and enter negative values for credits. Each result names the month it opens, using the dashboard’s selected month grouping. If search fails, choose Retry to run the same search.</p>
                 <p>In Trends and limits, choose 3, 6 or 12 months and a billing currency. Total charts net card spending by month. Choose Credit card, Category or Merchant to see a breakdown of the selected month or track one item over time. Credits reduce net spending. A dash marks missing data. All reported charges is the default. Matching cards uses the same cards and billing currencies across the available months. Set category limits by currency. Remaining amounts use uploaded charges, so check coverage before relying on them. Switch between Billing month and Purchase month to group the billed amounts by the date of the charge or of the purchase. Purchase months can receive additional charges as later statements arrive.</p>
                 <p>In Bills and installments, confirm or ignore recurring charges and review new charges, amount increases and estimated dates. If a payment schedule is missing, select Set schedule and enter the current and total payment counts. A remaining amount or next date is shown when the available schedule supports it.</p>
-                <p>Under Monthly bank bills, select Add bank bill to enter a direct bank debit, such as rent or insurance. Choose a category, currency and monthly amount. The debit day is optional. When a month is shorter, the expected date falls on its last day. Bank bills are planned amounts shown separately from posted card charges. Leave out credit card repayments and transfers between your accounts. Select a month before editing or ending a bill. Changes apply from that month and keep earlier months in history. If a new bill's save response is interrupted, retry the same form. To change the details after a save conflict, close the form and reload the list.</p>
                 <p>Use Match credit to link a refund to an earlier purchase. Track reimbursement on a purchase to record the amount you expect back. A credit stays on its original statement, and matched purchases can show the cost after credits. When a corrected report differs from the saved version, review the counts and totals before replacing it. Open Saved statements to restore a previous version.</p>
                 <p>Viewers can browse their saved results. Changes require editing permission. Use Reload to retry after a load or revision error. If a save fails, review the values and retry. Analyzing uploaded statements uses saved data and completes without a blocking progress screen.</p>
+              </article>
+              <article class="help-feature">
+                <h3>Standing Orders</h3>
+                <p>Open Expenses, then Standing Orders. Select the first month and choose Add standing order. Enter a name, category, currency and monthly amount for a direct bank expense such as rent or insurance. The debit day is optional and moves to the last day in shorter months. Leave out card repayments and transfers between your own accounts. To change or stop an order, select the month the change takes effect and choose Edit standing order or End standing order. Earlier months keep their saved amounts. Editing is available after the selected month loads. Viewers can browse saved orders. Changes require editing permission. Retry an interrupted save in the same form. Use Reload if the list fails to load.</p>
               </article>
               <article class="help-feature">
                 <h3>Credit Cards</h3>
@@ -3616,7 +3621,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=backup-credit-cards"></script>
+  <script src="/i18n.js?v=monthly-expenses"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
@@ -3644,9 +3649,9 @@
   <script src="/alarm-priority-ui.js?v=20261127-macro-monitor"></script>
   <script src="/account-cash-ui.js?v=account-performance"></script>
   <script src="/account-loans-ui.js?v=20261121-loans"></script>
-  <script src="/credit-card-expenses-ui.js?v=7"></script>
+  <script src="/credit-card-expenses-ui.js?v=8"></script>
   <script src="/credit-card-registry.js?v=2"></script>
-  <script src="/credit-card-expenses-review.js?v=7"></script>
+  <script src="/credit-card-expenses-review.js?v=8"></script>
   <script src="/credit-card-expenses-search.js?v=2"></script>
   <script src="/security-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/credit-rating-history.js?v=3"></script>
@@ -3667,6 +3672,6 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
-  <script src="/app.js?v=backup-credit-cards"></script>
+  <script src="/app.js?v=monthly-expenses"></script>
   </body>
 </html>

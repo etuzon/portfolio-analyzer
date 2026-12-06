@@ -211,6 +211,22 @@ def _totals_by_group(rows, field):
     return _metric_rows(rows, [], (*((field,) if field else ()), "currency"), False)
 
 
+def _monthly_expense_totals(card_rows, bank_bill_totals):
+    reported = Counter()
+    for row in card_rows:
+        reported[row["currency"]] += row["amount_minor"]
+    planned = {row["currency"]: row["amount_minor"] for row in bank_bill_totals}
+    return [
+        {
+            "currency": currency,
+            "card_minor": reported.get(currency),
+            "bank_bill_minor": planned.get(currency),
+            "amount_minor": reported[currency] + planned.get(currency, 0),
+        }
+        for currency in sorted(reported.keys() | planned.keys())
+    ]
+
+
 def _monthly_totals(current, previous, comparable):
     totals = _metric_rows(current, previous, ("currency",), comparable)
     credits = Counter()
@@ -502,6 +518,7 @@ def load_view(connect, owner, month, basis, periods):
     review = _queue(current, rows)
     currencies = {row[field] for row in rows for field in ("currency", "original_currency") if row[field]}
     currencies.update(item["currency"] for item in limits)
+    bank_bills = _bank_bills(settings["bank_bills"], checklist_month, calendar_month, currencies)
     return {
         "months": months, "month": month, "previous_month": previous_month, "comparable": comparable,
         "basis": basis, "calendar_month": calendar_month,
@@ -536,7 +553,8 @@ def load_view(connect, owner, month, basis, periods):
                 {"id": key, "merchant": rule["merchant"], "category": rule["category"], "apply_history": rule["apply_history"]}
                 for key, rule in sorted(settings["rules"].items())
             ],
-            **_bank_bills(settings["bank_bills"], checklist_month, calendar_month, currencies),
+            **bank_bills,
+            "monthly_expense_totals": _monthly_expense_totals(current, bank_bills["bank_bill_totals"]),
         },
     }
 

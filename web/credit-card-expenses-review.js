@@ -30,11 +30,12 @@ function creditExpenseSection(title, content, extra = "") {
 function setCreditExpenseSection(section) {
   const view = creditExpensesView;
   if (view.section === section) return;
-  const refreshUploadControls = creditExpenseRegistryOpen() || view.section === "uploads";
+  const specialSections = ["cards", "companies", "standing_orders", "uploads"];
+  const refreshToolbar = specialSections.includes(view.section) || specialSections.includes(section);
   closeCreditExpenseEditor();
   closeCreditExpenseSearch();
   view.section = section;
-  if (refreshUploadControls || creditExpenseRegistryOpen() || section === "uploads") {
+  if (refreshToolbar) {
     creditExpenseShowStatus("");
     renderCreditExpensesLoad();
     renderCreditExpensesUploads();
@@ -161,11 +162,11 @@ function creditExpenseSummary(data) {
     ? t(data.months.includes(data.previous_month) ? "No matching cards and currencies in the two months." : "No previous month available.")
     : "";
   return `<div class="credit-expenses-totals">
-    <div><span>${esc(t("Net spending"))}</span><strong>${creditExpensesCurrencyValues(data.totals)}</strong>
+    <div><span>${esc(t("Net card spending"))}</span><strong>${creditExpensesCurrencyValues(data.totals)}</strong>
       <small>${esc(creditExpensesMonthName(data.month))}</small>${creditExpenseHeadlineCoverage(data)}${data.totals.map(creditExpenseBreakdown).join("")}</div>
-    <div><span>${esc(t(matched ? "Previous month on matching cards" : "Previous month"))}</span><strong>${creditExpensesCurrencyValues(comparison, "previous_minor")}</strong>
+    <div><span>${esc(t(matched ? "Previous month on matching cards" : "Previous month’s card spending"))}</span><strong>${creditExpensesCurrencyValues(comparison, "previous_minor")}</strong>
       <small>${esc(creditExpensesMonthName(data.previous_month))}</small></div>
-    <div><span>${esc(t(matched ? "Change on matching cards" : "Change from previous month"))}</span><strong>${creditExpensesCurrencyValues(comparison, "change_minor", true)}</strong>
+    <div><span>${esc(t(matched ? "Change on matching cards" : "Change in card spending"))}</span><strong>${creditExpensesCurrencyValues(comparison, "change_minor", true)}</strong>
       ${matched ? `<small>${esc(t("This month on matching cards"))} · ${creditExpensesCurrencyValues(comparison)}</small><small>${shared}</small>` : ""}
       ${noComparison ? `<small>${esc(noComparison)}</small>` : ""}</div>
   </div>`;
@@ -353,8 +354,25 @@ function creditExpenseRevisionPanel(data) {
   </details>`;
 }
 
+function creditExpenseMonthlyTotals(data) {
+  const month = data.features?.bank_bill_month || data.month;
+  const digits = data.features?.bank_bill_currency_digits;
+  const rows = (data.features?.monthly_expense_totals || []).map((row) => [
+    `<bdi>${esc(row.currency)}</bdi>`,
+    `<strong>${creditExpensesCurrencyValues([row], "amount_minor", false, digits)}</strong>`,
+    creditExpensesCurrencyValues([row], "card_minor", false, digits),
+    creditExpensesCurrencyValues([row], "bank_bill_minor", false, digits),
+  ]);
+  return creditExpenseSection("Monthly expense total",
+    `<p class="credit-expenses-muted">${esc(creditExpensesMonthName(month))}</p>`
+    + (rows.length ? `<div class="credit-expenses-monthly-total-table">${creditExpensesTable("Monthly expense total",
+      ["Currency", "Total tracked expenses", "Net card spending", "Planned standing orders"], rows)}</div>`
+      + `<p class="credit-expenses-muted">${esc(t("Totals use uploaded card charges and planned standing orders for this month."))}</p>`
+      : creditExpenseBlank("No card charges or standing orders for this month.")));
+}
+
 function creditExpenseReviewPanel(data) {
-  return `${creditExpenseSummary(data)}
+  return `${creditExpenseMonthlyTotals(data)}${creditExpenseSummary(data)}
     <div class="credit-expenses-overview-grid">${creditExpenseDrivers(data)}${creditExpenseCoverage(data)}</div>
     ${creditExpenseReviewQueue(data)}
     ${creditExpenseRevisionPanel(data)}`;
@@ -523,28 +541,32 @@ function creditExpenseBankBills(data) {
   const totals = data.features?.bank_bill_totals || [];
   const month = data.features?.bank_bill_month || data.month || data.calendar_month;
   const digits = data.features?.bank_bill_currency_digits;
+  const disabled = creditExpensesView.loading ? " disabled" : "";
   const rows = bills.map((bill) => [
     `<bdi>${esc(bill.name)}</bdi>`,
-    esc(creditExpensesCategory(bill.category)),
     creditExpensesCurrencyValues([bill], "amount_minor", false, digits),
+    esc(creditExpensesCategory(bill.category)),
     creditExpenseDate(bill.due_date),
     ...(canWrite() ? [`<div class="credit-expenses-actions">
-      ${creditExpenseButton("Edit bank bill", `data-expense-edit="bank_bill" data-expense-id="${esc(bill.id)}"`)}
-      ${creditExpenseButton("End bank bill", `data-expense-edit="end_bank_bill" data-expense-id="${esc(bill.id)}"`)}
+      ${creditExpenseButton("Edit standing order", `data-expense-edit="bank_bill" data-expense-id="${esc(bill.id)}"${disabled}`)}
+      ${creditExpenseButton("End standing order", `data-expense-edit="end_bank_bill" data-expense-id="${esc(bill.id)}"${disabled}`)}
     </div>`] : []),
   ]);
-  const heading = `<p class="credit-expenses-muted">${esc(t("Track planned direct debits such as rent or insurance. Leave out credit card repayments and transfers between your accounts."))}</p>`;
+  const heading = `<p class="credit-expenses-muted">${esc(creditExpensesMonthName(month))}</p>
+    <p class="credit-expenses-muted">${esc(t("Track planned direct debits such as rent or insurance. Leave out credit card repayments and transfers between your accounts."))}</p>`;
   const total = totals.length
-    ? `<p><strong>${esc(t("Planned bank bills"))}</strong> ${creditExpensesCurrencyValues(totals, "amount_minor", false, digits)}</p>` : "";
+    ? `<p><strong>${esc(t("Planned standing orders"))}</strong> ${creditExpensesCurrencyValues(totals, "amount_minor", false, digits)}</p>` : "";
   const content = rows.length
-    ? creditExpensesTable("Monthly bank bills", ["Bank bill", "Category", "Monthly amount", "Expected debit date", ...(canWrite() ? ["Actions"] : [])], rows, true)
-    : creditExpenseBlank("No monthly bank bills for this period.");
-  const add = canWrite() && month ? creditExpenseButton("Add bank bill", 'data-expense-edit="bank_bill"') : "";
-  return creditExpenseSection("Monthly bank bills", heading + total + content, add);
+    ? `<div class="credit-expenses-standing-orders-table">${creditExpensesTable(
+      "Standing Orders", ["Standing order", "Monthly amount", "Category", "Expected debit date", ...(canWrite() ? ["Actions"] : [])], rows,
+    )}</div>`
+    : creditExpenseBlank("No standing orders for this month.");
+  const add = canWrite() && month ? creditExpenseButton("Add standing order", `data-expense-edit="bank_bill"${disabled}`) : "";
+  return creditExpenseSection("Standing Orders", heading + total + content, add);
 }
 
 function creditExpenseCommitmentsPanel(data) {
-  return creditExpenseSubscriptions(data) + creditExpenseBankBills(data) + creditExpenseInstallments(data);
+  return creditExpenseSubscriptions(data) + creditExpenseInstallments(data);
 }
 
 const creditExpenseEditorTitles = {
@@ -554,7 +576,7 @@ const creditExpenseEditorTitles = {
   restore: "Restore earlier version", remove_rule: "Remove category rule",
   card: "Add expected card",
   registered_card: "Credit Cards", card_company: "Card company",
-  bank_bill: "Monthly bank bill", end_bank_bill: "End bank bill",
+  bank_bill: "Monthly standing order", end_bank_bill: "End standing order",
 };
 
 function creditExpenseCategoryOptions(selected) {
@@ -628,17 +650,17 @@ function renderCreditExpenseEditor(focus = false) {
     const currency = saved.currency || record.currency || "ILS";
     const digits = creditExpensesView.data.features?.bank_bill_currency_digits;
     const codes = [...new Set([...Object.keys(digits || { ILS: 2 }), currency])];
-    fields = `${creditExpenseField("Bill name", `<input type="text" name="name" maxlength="120" dir="auto" value="${esc(saved.name ?? record.name ?? "")}" required />`)}
+    fields = `${creditExpenseField("Standing order name", `<input type="text" name="name" maxlength="120" dir="auto" value="${esc(saved.name ?? record.name ?? "")}" required />`)}
       ${creditExpenseField("Category", `<select name="category">${creditExpenseCategoryOptions(saved.category || record.category || "utilities")}</select>`)}
       ${creditExpenseField("Currency", `<select name="currency">${creditExpenseSelectOptions(codes.map((code) => [code, code]), currency)}</select>`)}
       ${creditExpenseField("Monthly amount", `<input name="amount" type="text" inputmode="decimal" dir="ltr" value="${esc(saved.amount ?? creditExpenseMinorInput(record.amount_minor, currency, digits))}" required />`)}
       ${creditExpenseField("Day of month (optional)", `<input type="number" name="due_day" min="1" max="31" step="1" value="${esc(saved.due_day ?? record.due_day ?? "")}" />`)}
       <p class="credit-expenses-muted">${esc(t("If the month is shorter, the expected debit date is its last day."))}</p>`;
-    actions = submit("Save bank bill", "bank_bill");
+    actions = submit("Save standing order", "bank_bill");
   }
   if (type === "end_bank_bill") {
-    fields = `<p>${esc(t("End this bank bill from the selected month? Earlier months will keep their saved amounts."))}</p>`;
-    actions = submit("End bank bill", "end_bank_bill");
+    fields = `<p>${esc(t("End this standing order from the selected month? Earlier months will keep their saved amounts."))}</p>`;
+    actions = submit("End standing order", "end_bank_bill");
   }
   if (type === "installment") {
     fields = `${creditExpenseField("Payment number", `<input type="number" name="number" min="1" max="120" step="1" value="${esc(saved.number ?? record.number ?? "")}" required />`)}
@@ -749,7 +771,7 @@ function creditExpenseErrorMessage(error) {
   };
   if (registryErrors[code]) return t(registryErrors[code]);
   if (code === "expense_bank_bill_request_conflict") {
-    return t("This bank bill was already saved. Close this form and reload to edit it.");
+    return t("This standing order was already saved. Close this form and reload to edit it.");
   }
   if (code === "expense_rule_preview_stale") return t("Saved transactions changed. Review the history changes again.");
   if (["expense_restore_conflict", "expense_no_revision"].includes(code)) {
@@ -873,7 +895,7 @@ creditExpensesModal?.addEventListener("submit", async (event) => {
   if (!payload) {
     const message = action === "installment" ? "Enter a payment number between 1 and the total payments."
       : action === "refund" ? "Choose the purchase to match."
-      : action === "bank_bill" && !values.name.trim() ? "Enter a bill name."
+      : action === "bank_bill" && !values.name.trim() ? "Enter a standing order name."
       : "Enter a positive amount with the currency’s supported decimal places.";
     creditExpenseShowStatus(t(message), form.querySelector("[data-expense-form-status]"));
     return;
@@ -1033,6 +1055,7 @@ creditExpensesModal?.addEventListener("click", (event) => {
     const record = id ? view.data.card_registry.companies.find((item) => item.id === id) : {};
     openCreditExpenseEditor(edit, record, button);
   } else if (edit === "bank_bill" || edit === "end_bank_bill") {
+    if (view.loading) return;
     const record = id ? features.bank_bills?.find((item) => item.id === id) : {};
     if (record) openCreditExpenseEditor(edit, { ...record, month: features.bank_bill_month || view.data.month || view.data.calendar_month }, button);
   } else if (edit === "limit") {

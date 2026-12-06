@@ -201,6 +201,26 @@
   text-transform: none;
   white-space: normal;
 }
+.credit-expenses-standing-orders-table th:first-child {
+  min-inline-size: 8rem;
+}
+.credit-expenses-standing-orders-table th:nth-child(n + 2) {
+  min-inline-size: 7rem;
+}
+.credit-expenses-standing-orders-table td:nth-child(4) bdi {
+  white-space: nowrap;
+}
+.credit-expenses-monthly-total-table th:first-child {
+  min-inline-size: 4rem;
+  white-space: nowrap;
+}
+.credit-expenses-monthly-total-table th:nth-child(n + 2) {
+  min-inline-size: 6.5rem;
+}
+.credit-expenses-monthly-total-table thead th,
+.credit-expenses-standing-orders-table thead th {
+  overflow-wrap: normal;
+}
 .credit-expenses-company {
   display: inline-flex;
   align-items: center;

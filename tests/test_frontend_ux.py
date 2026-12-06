@@ -382,7 +382,7 @@ def test_help_menu_covers_every_navigation_group_with_accessible_submenus():
         assert f"<summary><span>{group}</span>" in help_dialog
     for feature in [
         "Home", "Portfolio Reports", "Accounts", "Brokers", "Employee Stock Options", "Transactions", "Prices", "Dividends &amp; Events",
-        "Family Members", "Account Ownership", "Credit Card Companies", "Credit Card Expenses", "Credit Cards", "Pensions &amp; Funds", "Retirement Projections", "Company Analysis", "Portfolio Signals", "Market Screener", "Market Banner", "Users", "Application Settings", "About",
+        "Family Members", "Account Ownership", "Credit Card Companies", "Credit Card Expenses", "Credit Cards", "Standing Orders", "Pensions &amp; Funds", "Retirement Projections", "Company Analysis", "Portfolio Signals", "Market Screener", "Market Banner", "Users", "Application Settings", "About",
     ]:
         assert f"<h3>{feature}</h3>" in help_dialog
     assert 'class="help-command" dir="ltr" data-i18n-skip' in help_dialog
@@ -1209,6 +1209,47 @@ def test_portfolio_loading_keeps_the_shell_and_forms_non_blocking():
     assert "if (overlay) overlay.hidden = true" in script
     assert "overlay.hidden = false" not in script
     assert '$("refresh")?.classList.toggle("is-loading", loadingRequests > 0)' in script
+
+
+def test_standing_order_actions_wait_for_the_requested_month():
+    script = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), vm = require('node:vm');
+global.document = {getElementById: () => null};
+vm.runInThisContext(fs.readFileSync('web/credit-card-expenses-ui.js', 'utf8'));
+
+const actions = [{disabled: false}, {disabled: false}, {disabled: false}];
+const nodes = {
+  creditExpensesMonth: {options: [{}], closest: () => ({})},
+  creditExpensesBasis: {closest: () => ({})},
+  creditExpensesResults: {querySelectorAll: () => actions},
+  creditExpensesLoadStatus: {},
+  creditExpensesUpload: {},
+  creditExpensesTitle: {},
+  creditExpensesReload: {setAttribute() {}},
+};
+global.$ = id => nodes[id];
+global.t = value => value;
+global.canWrite = () => true;
+renderCreditExpensesMonth = () => {};
+renderCreditExpensesResults = () => {};
+
+let respond;
+global.api = () => new Promise(resolve => { respond = resolve; });
+creditExpensesView.section = 'standing_orders';
+creditExpensesView.data = {month: '2026-12', transactions: []};
+
+(async () => {
+  const pending = loadCreditExpenses('2027-01');
+  assert.equal(creditExpensesView.data.month, '2026-12');
+  assert.ok(actions.every(action => action.disabled));
+  respond({month: '2027-01', transactions: []});
+  await pending;
+  assert.equal(creditExpensesView.data.month, '2027-01');
+  assert.ok(actions.every(action => !action.disabled));
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+    subprocess.run(["node", "-e", script], cwd=ROOT, check=True)
 
 
 def test_modals_support_keyboard_focus_and_return_to_the_trigger():

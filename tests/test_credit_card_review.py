@@ -13,22 +13,22 @@ from app.local_portfolio import LocalPortfolioStore
 ROOT = "/api/credit-card-expenses"
 
 
-def _statement(month, card, rows):
+def _statement(month, card, rows, *, year=2026):
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "עסקאות במועד החיוב"
     sheet.append(["כל המשתמשים"])
     sheet.append([f"{card}-max"])
-    sheet.append([f"{month:02d}/2026"])
+    sheet.append([f"{month:02d}/{year}"])
     sheet.append(["תאריך עסקה", "שם בית העסק", "קטגוריה", "4 ספרות אחרונות של כרטיס האשראי",
                   "סוג עסקה", "סכום חיוב", "מטבע חיוב", "סכום עסקה מקורי", "מטבע עסקה מקורי",
                   "תאריך חיוב", "הערות"])
     total = Decimal(0)
     for merchant, amount, category, options in rows:
         total += Decimal(str(amount))
-        sheet.append([options.get("purchase", f"01-{month:02d}-2026"), merchant, category, card,
+        sheet.append([options.get("purchase", f"01-{month:02d}-{year}"), merchant, category, card,
                       options.get("kind", "רגילה"), amount, "₪", options.get("original", amount), "₪",
-                      f"02-{month:02d}-2026", options.get("notes")])
+                      f"02-{month:02d}-{year}", options.get("notes")])
     sheet.append(["סך הכל"])
     sheet.append([f"{total:.2f}₪"])
     body = BytesIO()
@@ -290,7 +290,7 @@ def test_monthly_review_dual_basis_and_live_preferences(tmp_path, monkeypatch):
     assert missing["totals"] == []
 
 
-def test_bank_bills_are_monthly_plans_with_separate_native_currency_totals(tmp_path, monkeypatch):
+def test_standing_orders_contribute_to_monthly_expenses_in_their_own_currency(tmp_path, monkeypatch):
     client = _client(tmp_path, monkeypatch)
     response = client.post(ROOT + "/import", headers={"Content-Type": "application/octet-stream"},
                            content=_statement(12, "0123", [("Synthetic card charge", 17, "שונות", {})]))
@@ -323,19 +323,44 @@ def test_bank_bills_are_monthly_plans_with_separate_native_currency_totals(tmp_p
     assert all(row["due_date"] is None for row in data["bank_bills"] if row["id"] != rent)
     assert baseline["totals"] == [] and baseline["transactions"] == []
     assert baseline["months"] == ["2026-12"] and "2027-02" in data["bank_bill_months"]
-    assert load("2027-02", "purchase")["features"]["bank_bill_totals"] == data["bank_bill_totals"]
+    assert data["monthly_expense_totals"] == [
+        {"currency": "ILS", "bank_bill_minor": 105000, "card_minor": None, "amount_minor": 105000},
+        {"currency": "USD", "bank_bill_minor": 2500, "card_minor": None, "amount_minor": 2500},
+    ]
+    assert load("2027-02", "purchase")["features"]["monthly_expense_totals"] == data["monthly_expense_totals"]
     assert load("2026-12")["totals"][0]["amount_minor"] == 1700
     assert not load("2026-12")["features"]["bank_bills"]
+    assert load("2026-12")["features"]["monthly_expense_totals"] == [
+        {"currency": "ILS", "bank_bill_minor": None, "card_minor": 1700, "amount_minor": 1700},
+    ]
+
+    response = client.post(ROOT + "/import", headers={"Content-Type": "application/octet-stream"},
+                           content=_statement(3, "0123", [
+                               ("Synthetic card purchase", 200, "שונות", {"purchase": "28-02-2027"}),
+                               ("Synthetic card credit", -30, "שונות", {}),
+                           ], year=2027))
+    assert response.status_code == 200, response.text
 
     assert add("Synthetic direct rent", 120000, month="2027-04", id=rent) == rent
     assert add("Synthetic direct rent", 110000, month="2027-03", id=rent) == rent
     for month, local_total in (("2027-02", 105000), ("2027-03", 115000), ("2027-04", 125000)):
         assert load(month)["features"]["bank_bill_totals"][0]["amount_minor"] == local_total
+    march = load("2027-03")
+    assert march["totals"][0]["amount_minor"] == 17000
+    assert march["features"]["monthly_expense_totals"] == [
+        {"currency": "ILS", "bank_bill_minor": 115000, "card_minor": 17000, "amount_minor": 132000},
+        {"currency": "USD", "bank_bill_minor": 2500, "card_minor": None, "amount_minor": 2500},
+    ]
+    february_by_purchase = load("2027-02", "purchase")["features"]["monthly_expense_totals"]
+    assert february_by_purchase[0] == {
+        "currency": "ILS", "bank_bill_minor": 105000, "card_minor": 20000, "amount_minor": 125000,
+    }
 
     assert post("end_bank_bill", id=rent, month="2027-03").status_code == 200
     assert post("end_bank_bill", id=rent, month="2027-03").status_code == 200
     assert load("2027-02")["features"]["bank_bill_totals"][0]["amount_minor"] == 105000
     assert load("2027-04")["features"]["bank_bill_totals"][0]["amount_minor"] == 5000
+    assert load("2027-03")["features"]["monthly_expense_totals"][0]["amount_minor"] == 22000
     assert add("Synthetic direct rent", 100000, due_day=31, request_id=request_id) == rent
     assert load("2027-04")["features"]["bank_bill_totals"][0]["amount_minor"] == 5000
     conflict = post("bank_bill", request_id=request_id, month="2027-02", name="Synthetic direct rent",

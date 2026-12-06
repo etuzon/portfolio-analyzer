@@ -2139,8 +2139,9 @@ function ensureHierarchicalNav() {
     <details class="nav-menu">
       ${navMenuSummary("expenses", t("Expenses"))}
       <div class="nav-children">
-        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Card Expenses"))}</button>
+        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Monthly Expenses"))}</button>
         <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="cards" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Credit Cards"))}</button>
+        <button class="nav-item" type="button" data-modal="creditCardExpensesModal" data-expense-section="standing_orders" aria-haspopup="dialog" aria-controls="creditCardExpensesModal">${esc(t("Standing Orders"))}</button>
       </div>
     </details>
     <details class="nav-menu">
@@ -16129,7 +16130,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
   if (id === "creditCardExpensesModal") {
     setCreditExpenseSection(destination.expenseSection || "review");
     renderCreditExpenses();
-    loadCreditExpenses();
+    loadCreditExpenses(destination.expenseSection === "standing_orders" ? creditExpensesCalendarMonth() : undefined);
     requestAnimationFrame(() => { if (!modal.hidden) $("creditExpensesTitle").focus({ preventScroll: true }); });
   }
   if (["brokerEditorModal", "instrumentEditorModal", "transactionEntryModal"].includes(id)) {
