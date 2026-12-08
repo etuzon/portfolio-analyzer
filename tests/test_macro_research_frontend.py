@@ -64,7 +64,7 @@ const tick=()=>new Promise(r=>setImmediate(r));
  Object.defineProperty(library,'innerHTML',{set:()=>{throw Error('Focused draft DOM was rebuilt')}});
  const dom={state:{macroScenarioSettings:model.defaultSettings()},window:{PortfolioScenarioModel:model},document:{activeElement:focused},$:()=>library,macroProbabilityTooltip:()=> 'date'};
  dom.state.macroScenarioSettings.triggerPriors[second]=.42;
- vm.createContext(dom);vm.runInContext(fn('renderMacroTriggerLibrary'),dom);dom.renderMacroTriggerLibrary();assert.equal(focused.value,'79');assert.equal(other.value,'42');assert.equal(other.title,'date');console.log('PASS focused library draft DOM retained');
+ vm.createContext(dom);vm.runInContext(fn('macroNumericInput')+'\n'+fn('renderMacroTriggerLibrary'),dom);dom.renderMacroTriggerLibrary();assert.equal(focused.value,'79');assert.equal(other.value,'42');assert.equal(other.title,'date');console.log('PASS focused library draft DOM retained');
 
 })().catch(e=>{console.error(e.message);process.exitCode=1});
 

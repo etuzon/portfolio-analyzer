@@ -365,5 +365,5 @@
       provisional_scenarios:scenarios,
     };
   }
-  return Object.freeze({MODEL, estimate});
+  return Object.freeze({MODEL, estimate, treasuryReference});
 });

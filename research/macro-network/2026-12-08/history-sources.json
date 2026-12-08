@@ -1,0 +1,13 @@
+{
+  "retrievedUTCDate": "2026-12-08",
+  "workbookRelease": "2026-10-30",
+  "workbookURL": "https://www.frbsf.org/wp-content/uploads/USMPD.xlsx",
+  "workbookSHA256": "2b91297c42cf692dd74f65eabf7ee97f81d452676e23fa02edb222bfa60f0d0a",
+  "FREDURL": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS10,DFEDTARU&cosd=2008-12-01&coed=2025-12-31",
+  "FREDMemberSHA256": {
+    "daily,_7-day.csv": "69f8f13c52064da1abd36936a37a0676dc86c156aff9ae347b6951023e695f45",
+    "daily.csv": "a4c47d26604ff14eb43ef427025b3038c1adf99d1b28a9e45e80b6e46c381a2f"
+  },
+  "meetingInputSHA256": "9870f8295276d8f305b8ff12caabfeb5e7bf1c886533b202f594f94aa98aa8af",
+  "units": "MP1, UST2Y and UST10Y in percentage points. SP500 percentage return. FRED target and yields in percent per year."
+}

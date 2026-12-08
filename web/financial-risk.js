@@ -22,6 +22,22 @@
     return stamp!==null && cutoff!==null && stamp<=cutoff && cutoff-stamp<=maxAge
       && Boolean(evidence.source_url || evidence.notes || evidence.source);
   };
+  function nominalBondDuration(parameters, asOf) {
+    if (parameters.plain_nominal_noncallable !== true) return null;
+    const valuationDay = day(asOf);
+    if (valuationDay === null) return null;
+    if (parameters.pricing_model === "zero_coupon_continuous" && parameters.zero_coupon_confirmed === true) {
+      const maturity = day(parameters.maturity_date);
+      return maturity !== null && maturity > valuationDay ? (maturity - valuationDay) / 365.25 : null;
+    }
+    if (parameters.pricing_model !== "cashflows_continuous" || !Array.isArray(parameters.cashflows)
+        || !finite(parameters.continuous_yield) || !eligible({as_of:parameters.as_of, notes:"dated yield"}, asOf, 7)) return null;
+    const flows = parameters.cashflows.map(flow => ({time:(day(flow.date) - valuationDay) / 365.25, amount:flow.amount}));
+    if (!flows.length || flows.some(flow => !finite(flow.time) || flow.time <= 0 || !finite(flow.amount) || flow.amount <= 0)) return null;
+    const discounted = flows.map(flow => flow.amount * Math.exp(-parameters.continuous_yield * flow.time));
+    const pv = sum(discounted);
+    return pv > 0 && finite(pv) ? sum(flows.map((flow, index) => flow.time * discounted[index])) / pv : null;
+  }
   function companyAssessment(company,asOf) {
     const c=company || {}, m=c.metrics || {}, gaps=[], ratios={};
     const fiscal=day(c.fiscal_date), filing=day(c.filing_date), start=day(c.period_start), cutoff=day(asOf);
@@ -290,16 +306,7 @@
         research,required:research.applicability==="required",applicability:research.applicability,
         calculation_status:research.applicability==="required"?(opinions.length?"available":"unavailable"):research.applicability==="optional"?"not_required":"not_modeled"};
       if(research.applicability==="required" && !opinions.length){security.gaps.push("credit_rating");gap("credit_rating",item);}
-      security.duration_years=null;
-      if(["bond","corporate_bond","sovereign_bond"].includes(kind) && p.plain_nominal_noncallable===true && p.pricing_model==="zero_coupon_continuous" && p.zero_coupon_confirmed===true && day(p.maturity_date)>day(asOf))security.duration_years=(day(p.maturity_date)-day(asOf))/365.25;
-      if(["bond","corporate_bond","sovereign_bond"].includes(kind) && p.plain_nominal_noncallable===true && p.pricing_model==="cashflows_continuous" && Array.isArray(p.cashflows) && finite(p.continuous_yield)
-        && eligible({as_of:p.as_of,notes:"dated yield"},asOf,7)) {
-        const flows=p.cashflows.map(f=>({time:(day(f.date)-day(asOf))/365.25,amount:f.amount}));
-        if(flows.length && flows.every(f=>finite(f.time) && f.time>0 && finite(f.amount) && f.amount>0)) {
-          const pv=sum(flows.map(f=>f.amount*Math.exp(-p.continuous_yield*f.time)));
-          if(pv>0)security.duration_years=sum(flows.map(f=>f.time*f.amount*Math.exp(-p.continuous_yield*f.time)))/pv;
-        }
-      }
+      security.duration_years=["bond","corporate_bond","sovereign_bond"].includes(kind) ? nominalBondDuration(p,asOf) : null;
       const volumeRows=(e.history?.prices || []).filter(row=>day(row.date)!==null && day(row.date)<=day(asOf) && day(asOf)-day(row.date)<=40 && finite(row.volume) && row.volume>=0).sort((a,b)=>a.date.localeCompare(b.date)).slice(-20);
       const volumeEligible=["EQUITY","STOCK","RSU","ETF"].includes(upper(h.asset_class)) && volumeRows.length===20 && day(asOf)-day(volumeRows.at(-1).date)<=7;
       const averageVolume=volumeEligible && sum(volumeRows.map(row=>row.volume))>0?sum(volumeRows.map(row=>row.volume))/20:null;
@@ -597,5 +604,5 @@
     result=historicalStatistics(samples,selection,equity);
     return {...result,basis:commonAdjusted?"adjusted_close":"close",warnings:commonAdjusted?[]:["unadjusted_prices"],sample_basis:"current_exposures_joint_historical_paths",predictive:false};
   }
-  return {MODEL,DEFAULT_SELECTION,calculate,companyAssessment,repriceContract,optionPrice,historicalStatistics};
+  return {MODEL,DEFAULT_SELECTION,calculate,companyAssessment,repriceContract,optionPrice,historicalStatistics,nominalBondDuration};
 });

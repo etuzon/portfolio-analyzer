@@ -19,6 +19,107 @@ def run_model(script: str) -> dict:
     return json.loads(completed.stdout)
 
 
+def test_all_fed_decision_probability_partitions_on_121_distinct_inputs():
+    rows = run_model("""
+        const m = require('./web/scenario-model.js');
+        const rows = [];
+        for (let h = 0; h <= 10; h++) {
+          for (let local = 0; local <= 10; local++) {
+            const hold = h / 10, increase = (1 - hold) * .4;
+            const settings = {priors: {increase, decrease: 1 - increase - hold, unchanged: hold}, localTrigger: local / 10};
+            rows.push(['increase','decrease','unchanged','quiet_hold'].map(id => m.calculateScenario(id,settings).triggerProbability));
+          }
+        }
+        console.log(JSON.stringify(rows));
+    """)
+    assert len(rows) == 121
+    for index, probabilities in enumerate(rows):
+        hold, local = (value / 10 for value in divmod(index, 11))
+        expected = [.4 * (1 - hold), .6 * (1 - hold), hold * local, hold * (1 - local)]
+        assert probabilities == pytest.approx(expected)
+        assert sum(probabilities) == pytest.approx(1)
+
+
+def test_quiet_hold_exclusive_directions_on_both_sides_of_100_percent():
+    rows = run_model("""
+        const m = require('./web/scenario-model.js');
+        const pairs = [[8000,7500],[10000,0],[0,10000],[0,0],[10000,10000]];
+        for (let up = 100; up < 10000; up += 100) {
+          for (const delta of [-1,0,1]) pairs.push([up,10000-up+delta]);
+        }
+        console.log(JSON.stringify(pairs.map(([up,down]) => {
+          const settings = {priors:{increase:.2,decrease:.2,unchanged:.6},localTrigger:.2,
+            overrides:{quiet_guidance_up:up/10000,quiet_guidance_down:down/10000}};
+          const r = m.calculateScenario('quiet_hold', settings);
+          return {up,down,trigger:r.triggerProbability,conflict:r.conflictingTotal,
+            nodes:r.nodes.map(n=>[n.inputProbability,n.probability,n.conditional,n.absolute])};
+        })));
+    """)
+    assert len({(row["up"], row["down"]) for row in rows}) == 302
+    for row in rows:
+        total = row["up"] + row["down"]
+        assert row["trigger"] == pytest.approx(.48)
+        for raw, (draft, edge, path, joint) in zip((row["up"], row["down"]), row["nodes"]):
+            assert draft == pytest.approx(raw / 10000)
+            if total > 10000:
+                assert row["conflict"] == pytest.approx(total / 10000)
+                assert (edge, path, joint) == (None, None, None)
+            else:
+                assert row["conflict"] is None
+                assert (edge, path, joint) == pytest.approx((draft, draft, draft * .48))
+
+
+def test_quiet_hold_partial_inputs_roundoff_zero_trigger_and_overlapping_siblings():
+    values = run_model("""
+        const m = require('./web/scenario-model.js');
+        function settings(up,down,hold) {
+          return {priors:{increase:1-hold,decrease:0,unchanged:hold},localTrigger:.2,
+            overrides:{quiet_guidance_up:up,quiet_guidance_down:down,inc_target_surprise:.8,inc_guidance_up:.75}};
+        }
+        function probe(up,down,hold=1) {
+          const r = m.calculateScenario('quiet_hold',settings(up,down,hold));
+          return r.nodes.map(n=>[n.inputProbability,n.probability,n.probabilitySource,n.conditional,n.absolute]);
+        }
+        const independent = m.calculateScenario('increase', settings(.8,.75,.5));
+        console.log(JSON.stringify({partial:probe(.8,null),impliedDown:probe(1,null),impliedUp:probe(null,1),
+          manual:probe(0,1),zeroRoot:probe(.8,.75,0),unknownRoot:probe(.8,.75,null),
+          accepted:probe(.8,.2+Number.EPSILON),rejected:probe(.8,.2+2*Number.EPSILON),
+          certaintyWithTinyAlternative:probe(1e-20,1),
+          overlapping:independent.nodes.slice(0,2).map(n=>n.conditional),otherConflict:independent.conflictingTotal}));
+    """)
+    assert values["partial"][0][:4] == [.8, .8, "manual", .8]
+    assert values["partial"][0][4] == pytest.approx(.64)
+    assert values["partial"][1] == [None, None, "unestimated", None, None]
+    assert values["impliedUp"][0] == values["impliedDown"][1] == [None, 0, "implied", 0, 0]
+    assert values["manual"][0] == [0, 0, "manual", 0, 0]
+    for draft, zero, unknown in zip((.8, .75), values["zeroRoot"], values["unknownRoot"]):
+        assert zero == [draft, None, "conflict", None, 0]
+        assert unknown == [draft, None, "conflict", None, None]
+    assert all(node[2] == "manual" for node in values["accepted"])
+    assert all(node[2] == "conflict" for node in values["rejected"])
+    assert all(node[2] == "conflict" for node in values["certaintyWithTinyAlternative"])
+    assert values["overlapping"] == [.8, .75]
+    assert values["otherConflict"] is None
+
+
+def test_old_saved_edges_use_their_original_meaning_and_new_inputs_roundtrip():
+    result = run_model("""
+        const m = require('./web/scenario-model.js');
+        const old = {overrides: {uscpi_duration:.9, flat_oil:.85, inc_ai:.6, inc_cpi:.4, gcr_hy:0},
+                     impactOverrides: {uscpi_duration:.15, gcr_hy:.2, inc_money_fund:.3}};
+        const migrated = m.normalizeSettings(old);
+        const after = m.normalizeSettings({...old, modelVersion:m.MODEL_VERSION});
+        const flat = m.calculateScenario('unchanged', {...m.defaultSettings(), overrides:{flat_security:0}});
+        const branch = flat.nodes.filter(n => n.parent === 'flat_security').map(n => n.conditional);
+        console.log(JSON.stringify({migrated,after,branch}));
+    """)
+    assert result["migrated"]["overrides"] == {"inc_cpi": .4, "gcr_hy": 0}
+    assert result["migrated"]["impactOverrides"] == {"gcr_hy": .2}
+    assert result["after"]["overrides"]["uscpi_duration"] == .9
+    assert result["after"]["impactOverrides"]["uscpi_duration"] == .15
+    assert result["branch"] == [0] * 5
+
+
 def test_macro_scenario_compounds_each_parent_path() -> None:
     result = run_model(
         """
@@ -26,6 +127,8 @@ def test_macro_scenario_compounds_each_parent_path() -> None:
         const settings = model.normalizeSettings({
           priors: { increase: 0.40, decrease: 0.35, unchanged: 0.25 },
           localTrigger: 0.50,
+          overrides: {inc_target_surprise:.5, inc_nasdaq_repricing:.6, inc_fx_hedges:.4, inc_ils_depreciates:.5,
+                      dec_risk_on:.5, dec_ils_appreciates:.25},
         });
         const increase = model.calculateScenario('increase', settings);
         const decrease = model.calculateScenario('decrease', settings);
@@ -42,18 +145,17 @@ def test_macro_scenario_compounds_each_parent_path() -> None:
         """
     )
 
-    assert result["increaseConditional"] == pytest.approx(0.163863)
-    assert result["increaseAbsolute"] == pytest.approx(0.0655452)
-    assert result["decreaseConditional"] == pytest.approx(0.17136)
-    assert result["decreaseAbsolute"] == pytest.approx(0.059976)
+    assert result["increaseConditional"] == pytest.approx(.5 * .6 * .4 * .5 * .75 * .85 * .7)
+    assert result["increaseAbsolute"] == pytest.approx(.01071)
+    assert result["decreaseConditional"] == pytest.approx(.07)
+    assert result["decreaseAbsolute"] == pytest.approx(.0245)
     assert result["unchangedConditional"] == pytest.approx(0.455)
     assert result["unchangedAbsolute"] == pytest.approx(0.056875)
     assert result["increasePath"] == [
-        "inc_treasury",
-        "inc_nasdaq",
-        "inc_dollar",
-        "inc_tech",
-        "inc_shekel",
+        "inc_target_surprise",
+        "inc_nasdaq_repricing",
+        "inc_fx_hedges",
+        "inc_ils_depreciates",
         "inc_cpi",
         "inc_boi",
         "inc_housing",
@@ -65,22 +167,23 @@ def test_macro_scenario_keeps_sibling_outcomes_out_of_path_math() -> None:
         """
         const model = require('./web/scenario-model.js');
         const settings = model.defaultSettings();
+        settings.overrides = {inc_target_surprise:.4, inc_2y_up:.75, inc_guidance_up:.8, inc_10y_up:.25};
         const increase = model.calculateScenario('increase', settings);
         const byId = Object.fromEntries(increase.nodes.map((node) => [node.id, node]));
         console.log(JSON.stringify({
-          bank: byId.inc_banks.conditional,
-          gold: byId.inc_gold.conditional,
-          ai: byId.inc_ai.conditional,
-          electricity: byId.inc_electricity.conditional,
+          twoYear: byId.inc_2y_up.conditional,
+          tenYear: byId.inc_10y_up.conditional,
+          missingPrior: byId.inc_2y_up.absolute,
+          housing: increase.headline.conditional,
           priorStatus: model.priorStatus(settings),
         }));
         """
     )
 
-    assert result["bank"] == pytest.approx(0.1498176)
-    assert result["gold"] == pytest.approx(0.585)
-    assert result["ai"] == pytest.approx(0.54)
-    assert result["electricity"] == pytest.approx(0.378)
+    assert result["twoYear"] == pytest.approx(.3)
+    assert result["tenYear"] == pytest.approx(.2)
+    assert result["missingPrior"] is None
+    assert result["housing"] is None
     assert result["priorStatus"] == {"complete": False, "total": None, "valid": False}
 
 
@@ -146,25 +249,27 @@ def test_global_workflow_metadata_and_impact_overrides_are_validated() -> None:
         const settings = model.normalizeSettings({
           selected: 'ai_power',
           triggerPriors: { ai_power: 2, global_credit: 0.25 },
-          impactOverrides: { aip_suppliers: 0.22, aip_grid: -1, unknown: 0.4 },
+          impactOverrides: { gcr_hy: 0.22, aip_suppliers: .08, inc_money_fund: .05, unknown: 0.4 },
         });
         const power = model.calculateScenario('ai_power', settings);
         console.log(JSON.stringify({
           invalidPrior: settings.triggerPriors.ai_power,
           validPrior: settings.triggerPriors.global_credit,
           impactOverrides: settings.impactOverrides,
-          supplier: power.nodes.find((node) => node.id === 'aip_suppliers'),
-          completeMetadata: model.WORKFLOWS.every((workflow) => workflow.nodes.every((node) =>
-            Number.isFinite(node.impactMagnitude) && node.horizon && node.lag
-            && node.persistence && node.confidence && node.correlation && node.asOf && node.tags)),
+          supplier: power.nodes.find((node) => node.id === 'aip_suppliers').impactMagnitude,
+          highYield: model.calculateScenario('global_credit', settings).nodes.find(n=>n.id === 'gcr_hy').impactMagnitude,
+          completeMetadata: model.WORKFLOWS.every(w => model.calculateScenario(w.id,settings).nodes.every(n =>
+            n.horizon && n.tags && ['income','price','qualitative'].includes(n.impactKind)
+            && (n.impactKind === 'price' || n.impactMagnitude === null))),
         }));
         """
     )
 
     assert result["invalidPrior"] is None
     assert result["validPrior"] == pytest.approx(0.25)
-    assert result["impactOverrides"] == {"aip_suppliers": 0.22}
-    assert result["supplier"]["impactMagnitude"] == pytest.approx(0.22)
+    assert result["impactOverrides"] == {"gcr_hy": 0.22}
+    assert result["supplier"] is None
+    assert result["highYield"] == pytest.approx(.22)
     assert result["completeMetadata"] is True
 
 
@@ -185,7 +290,8 @@ def test_macro_scenario_surface_is_localized_and_accessible() -> None:
     assert "localStorage.setItem(MACRO_SCENARIO_STORAGE_KEY" in script
     assert "data-macro-trigger-prior" in script
     assert "data-macro-impact" in script
-    assert "Estimated impact equals probability × signed impact assumption × net position value." in script
+    assert "Gross portfolio value analyzed" in script and "Gross portfolio value analyzed" in translations
+    assert "Annual yield change" in script
     assert '"Artificial intelligence": "בינה מלאכותית"' in translations
     assert '"Quantum computing": "מחשוב קוונטי"' in translations
     assert '"War sharply reduces tourism and aviation activity"' in translations
@@ -194,17 +300,18 @@ def test_macro_scenario_surface_is_localized_and_accessible() -> None:
 
 
 def test_every_scenario_node_and_group_has_a_hebrew_translation() -> None:
-    scenarios = run_model(
-        "const model = require('./web/scenario-model.js'); console.log(JSON.stringify(model.WORKFLOWS));"
-    )
-    translations = (ROOT / "web" / "i18n.js").read_text(encoding="utf-8")
-    labels = {"positive", "negative", "mixed"}
-    for scenario in scenarios:
-        labels.update({scenario["label"], scenario["triggerLabel"]})
-        for node in scenario["nodes"]:
-            labels.update({node["group"], node["label"]})
-
-    missing = sorted(label for label in labels if f'"{label}":' not in translations)
+    missing = run_model("""
+        global.window = global;
+        window.PortfolioMacroEvidence = require('./web/macro-evidence.js');
+        const model = require('./web/scenario-model.js');
+        require('./web/i18n.js');
+        const labels = new Set(['positive','negative','mixed']);
+        for (const w of model.WORKFLOWS) {
+          for (const s of [w.label,w.triggerLabel,w.category]) labels.add(s);
+          for (const n of w.nodes) for (const s of [n.label,n.group,n.lag,n.horizon]) if (s) labels.add(s);
+        }
+        console.log(JSON.stringify([...labels].filter(s => window.PortfolioI18n.translate(s,'he') === s)));
+    """)
     assert missing == []
 
 
@@ -255,6 +362,6 @@ def test_dated_priors_keep_provenance_and_do_not_cross_horizons_or_expire_silent
         "editRemovesProvenance": True,
         "differentHorizons": None,
         "expired": None,
-        "cpi": pytest.approx(.25 * .70 * .80),
+        "cpi": None,
         "zeroHold": 0,
     }

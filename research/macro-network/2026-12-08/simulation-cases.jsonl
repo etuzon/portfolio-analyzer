@@ -1,0 +1,462 @@
+{"family":"existing paths","workflow":"increase","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":8,"trigger":0.1,"path":0.05589675000000001,"absolute":0.005589675000000001,"expectedPath":0.05589675000000001,"expectedAbsolute":0.005589675000000001}
+{"family":"existing paths","workflow":"increase","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":8,"trigger":0.1,"path":0.163863,"absolute":0.016386300000000003,"expectedPath":0.163863,"expectedAbsolute":0.016386300000000003}
+{"family":"existing paths","workflow":"increase","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":8,"trigger":0.1,"path":0.42253245,"absolute":0.042253245,"expectedPath":0.42253245,"expectedAbsolute":0.042253245}
+{"family":"existing paths","workflow":"increase","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":8,"trigger":0.4,"path":0.05589675000000001,"absolute":0.022358700000000006,"expectedPath":0.05589675000000001,"expectedAbsolute":0.022358700000000006}
+{"family":"existing paths","workflow":"increase","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":8,"trigger":0.4,"path":0.163863,"absolute":0.06554520000000001,"expectedPath":0.163863,"expectedAbsolute":0.06554520000000001}
+{"family":"existing paths","workflow":"increase","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":8,"trigger":0.4,"path":0.42253245,"absolute":0.16901298,"expectedPath":0.42253245,"expectedAbsolute":0.16901298}
+{"family":"existing paths","workflow":"increase","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":8,"trigger":0.8,"path":0.05589675000000001,"absolute":0.04471740000000001,"expectedPath":0.05589675000000001,"expectedAbsolute":0.04471740000000001}
+{"family":"existing paths","workflow":"increase","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":8,"trigger":0.8,"path":0.163863,"absolute":0.13109040000000002,"expectedPath":0.163863,"expectedAbsolute":0.13109040000000002}
+{"family":"existing paths","workflow":"increase","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":8,"trigger":0.8,"path":0.42253245,"absolute":0.33802596,"expectedPath":0.42253245,"expectedAbsolute":0.33802596}
+{"family":"existing paths","workflow":"decrease","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":7,"trigger":0.1,"path":0.06521287500000002,"absolute":0.006521287500000002,"expectedPath":0.06521287500000002,"expectedAbsolute":0.006521287500000002}
+{"family":"existing paths","workflow":"decrease","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":7,"trigger":0.1,"path":0.17136,"absolute":0.017136000000000002,"expectedPath":0.17136,"expectedAbsolute":0.017136000000000002}
+{"family":"existing paths","workflow":"decrease","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":7,"trigger":0.1,"path":0.40029390000000004,"absolute":0.040029390000000005,"expectedPath":0.40029390000000004,"expectedAbsolute":0.040029390000000005}
+{"family":"existing paths","workflow":"decrease","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":7,"trigger":0.4,"path":0.06521287500000002,"absolute":0.02608515000000001,"expectedPath":0.06521287500000002,"expectedAbsolute":0.02608515000000001}
+{"family":"existing paths","workflow":"decrease","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":7,"trigger":0.4,"path":0.17136,"absolute":0.06854400000000001,"expectedPath":0.17136,"expectedAbsolute":0.06854400000000001}
+{"family":"existing paths","workflow":"decrease","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":7,"trigger":0.4,"path":0.40029390000000004,"absolute":0.16011756000000002,"expectedPath":0.40029390000000004,"expectedAbsolute":0.16011756000000002}
+{"family":"existing paths","workflow":"decrease","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":7,"trigger":0.8,"path":0.06521287500000002,"absolute":0.05217030000000002,"expectedPath":0.06521287500000002,"expectedAbsolute":0.05217030000000002}
+{"family":"existing paths","workflow":"decrease","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":7,"trigger":0.8,"path":0.17136,"absolute":0.13708800000000002,"expectedPath":0.17136,"expectedAbsolute":0.13708800000000002}
+{"family":"existing paths","workflow":"decrease","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":7,"trigger":0.8,"path":0.40029390000000004,"absolute":0.32023512000000004,"expectedPath":0.40029390000000004,"expectedAbsolute":0.32023512000000004}
+{"family":"existing paths","workflow":"unchanged","prior":0.1,"localGivenHold":0.25,"shift":-0.1,"pathLength":2,"trigger":0.025,"path":0.33,"absolute":0.00825,"expectedPath":0.33,"expectedAbsolute":0.00825}
+{"family":"existing paths","workflow":"unchanged","prior":0.1,"localGivenHold":0.25,"shift":0,"pathLength":2,"trigger":0.025,"path":0.45499999999999996,"absolute":0.011375,"expectedPath":0.45499999999999996,"expectedAbsolute":0.011375}
+{"family":"existing paths","workflow":"unchanged","prior":0.1,"localGivenHold":0.25,"shift":0.1,"pathLength":2,"trigger":0.025,"path":0.6,"absolute":0.015,"expectedPath":0.6,"expectedAbsolute":0.015}
+{"family":"existing paths","workflow":"unchanged","prior":0.4,"localGivenHold":0.25,"shift":-0.1,"pathLength":2,"trigger":0.1,"path":0.33,"absolute":0.033,"expectedPath":0.33,"expectedAbsolute":0.033}
+{"family":"existing paths","workflow":"unchanged","prior":0.4,"localGivenHold":0.25,"shift":0,"pathLength":2,"trigger":0.1,"path":0.45499999999999996,"absolute":0.0455,"expectedPath":0.45499999999999996,"expectedAbsolute":0.0455}
+{"family":"existing paths","workflow":"unchanged","prior":0.4,"localGivenHold":0.25,"shift":0.1,"pathLength":2,"trigger":0.1,"path":0.6,"absolute":0.06,"expectedPath":0.6,"expectedAbsolute":0.06}
+{"family":"existing paths","workflow":"unchanged","prior":0.8,"localGivenHold":0.25,"shift":-0.1,"pathLength":2,"trigger":0.2,"path":0.33,"absolute":0.066,"expectedPath":0.33,"expectedAbsolute":0.066}
+{"family":"existing paths","workflow":"unchanged","prior":0.8,"localGivenHold":0.25,"shift":0,"pathLength":2,"trigger":0.2,"path":0.45499999999999996,"absolute":0.091,"expectedPath":0.45499999999999996,"expectedAbsolute":0.091}
+{"family":"existing paths","workflow":"unchanged","prior":0.8,"localGivenHold":0.25,"shift":0.1,"pathLength":2,"trigger":0.2,"path":0.6,"absolute":0.12,"expectedPath":0.6,"expectedAbsolute":0.12}
+{"family":"existing paths","workflow":"china_downturn","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.09652500000000003,"absolute":0.009652500000000003,"expectedPath":0.09652500000000003,"expectedAbsolute":0.009652500000000003}
+{"family":"existing paths","workflow":"china_downturn","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.18768749999999998,"absolute":0.01876875,"expectedPath":0.18768749999999998,"expectedAbsolute":0.01876875}
+{"family":"existing paths","workflow":"china_downturn","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.3315,"absolute":0.033150000000000006,"expectedPath":0.3315,"expectedAbsolute":0.033150000000000006}
+{"family":"existing paths","workflow":"china_downturn","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.09652500000000003,"absolute":0.03861000000000001,"expectedPath":0.09652500000000003,"expectedAbsolute":0.03861000000000001}
+{"family":"existing paths","workflow":"china_downturn","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.18768749999999998,"absolute":0.075075,"expectedPath":0.18768749999999998,"expectedAbsolute":0.075075}
+{"family":"existing paths","workflow":"china_downturn","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.3315,"absolute":0.13260000000000002,"expectedPath":0.3315,"expectedAbsolute":0.13260000000000002}
+{"family":"existing paths","workflow":"china_downturn","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.09652500000000003,"absolute":0.07722000000000002,"expectedPath":0.09652500000000003,"expectedAbsolute":0.07722000000000002}
+{"family":"existing paths","workflow":"china_downturn","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.18768749999999998,"absolute":0.15015,"expectedPath":0.18768749999999998,"expectedAbsolute":0.15015}
+{"family":"existing paths","workflow":"china_downturn","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.3315,"absolute":0.26520000000000005,"expectedPath":0.3315,"expectedAbsolute":0.26520000000000005}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.09652500000000003,"absolute":0.009652500000000003,"expectedPath":0.09652500000000003,"expectedAbsolute":0.009652500000000003}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.18768749999999998,"absolute":0.01876875,"expectedPath":0.18768749999999998,"expectedAbsolute":0.01876875}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.3315,"absolute":0.033150000000000006,"expectedPath":0.3315,"expectedAbsolute":0.033150000000000006}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.09652500000000003,"absolute":0.03861000000000001,"expectedPath":0.09652500000000003,"expectedAbsolute":0.03861000000000001}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.18768749999999998,"absolute":0.075075,"expectedPath":0.18768749999999998,"expectedAbsolute":0.075075}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.3315,"absolute":0.13260000000000002,"expectedPath":0.3315,"expectedAbsolute":0.13260000000000002}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.09652500000000003,"absolute":0.07722000000000002,"expectedPath":0.09652500000000003,"expectedAbsolute":0.07722000000000002}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.18768749999999998,"absolute":0.15015,"expectedPath":0.18768749999999998,"expectedAbsolute":0.15015}
+{"family":"existing paths","workflow":"china_stimulus","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.3315,"absolute":0.26520000000000005,"expectedPath":0.3315,"expectedAbsolute":0.26520000000000005}
+{"family":"existing paths","workflow":"china_trade","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.15015000000000003,"absolute":0.015015000000000004,"expectedPath":0.15015000000000003,"expectedAbsolute":0.015015000000000004}
+{"family":"existing paths","workflow":"china_trade","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.27299999999999996,"absolute":0.027299999999999998,"expectedPath":0.27299999999999996,"expectedAbsolute":0.027299999999999998}
+{"family":"existing paths","workflow":"china_trade","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.45899999999999996,"absolute":0.045899999999999996,"expectedPath":0.45899999999999996,"expectedAbsolute":0.045899999999999996}
+{"family":"existing paths","workflow":"china_trade","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.15015000000000003,"absolute":0.060060000000000016,"expectedPath":0.15015000000000003,"expectedAbsolute":0.060060000000000016}
+{"family":"existing paths","workflow":"china_trade","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.27299999999999996,"absolute":0.10919999999999999,"expectedPath":0.27299999999999996,"expectedAbsolute":0.10919999999999999}
+{"family":"existing paths","workflow":"china_trade","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.45899999999999996,"absolute":0.18359999999999999,"expectedPath":0.45899999999999996,"expectedAbsolute":0.18359999999999999}
+{"family":"existing paths","workflow":"china_trade","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.15015000000000003,"absolute":0.12012000000000003,"expectedPath":0.15015000000000003,"expectedAbsolute":0.12012000000000003}
+{"family":"existing paths","workflow":"china_trade","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.27299999999999996,"absolute":0.21839999999999998,"expectedPath":0.27299999999999996,"expectedAbsolute":0.21839999999999998}
+{"family":"existing paths","workflow":"china_trade","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.45899999999999996,"absolute":0.36719999999999997,"expectedPath":0.45899999999999996,"expectedAbsolute":0.36719999999999997}
+{"family":"existing paths","workflow":"europe_recession","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.17875000000000002,"absolute":0.017875000000000002,"expectedPath":0.17875000000000002,"expectedAbsolute":0.017875000000000002}
+{"family":"existing paths","workflow":"europe_recession","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.29250000000000004,"absolute":0.029250000000000005,"expectedPath":0.29250000000000004,"expectedAbsolute":0.029250000000000005}
+{"family":"existing paths","workflow":"europe_recession","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.4462499999999999,"absolute":0.044625,"expectedPath":0.4462499999999999,"expectedAbsolute":0.044625}
+{"family":"existing paths","workflow":"europe_recession","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.17875000000000002,"absolute":0.07150000000000001,"expectedPath":0.17875000000000002,"expectedAbsolute":0.07150000000000001}
+{"family":"existing paths","workflow":"europe_recession","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.29250000000000004,"absolute":0.11700000000000002,"expectedPath":0.29250000000000004,"expectedAbsolute":0.11700000000000002}
+{"family":"existing paths","workflow":"europe_recession","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.4462499999999999,"absolute":0.1785,"expectedPath":0.4462499999999999,"expectedAbsolute":0.1785}
+{"family":"existing paths","workflow":"europe_recession","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.17875000000000002,"absolute":0.14300000000000002,"expectedPath":0.17875000000000002,"expectedAbsolute":0.14300000000000002}
+{"family":"existing paths","workflow":"europe_recession","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.29250000000000004,"absolute":0.23400000000000004,"expectedPath":0.29250000000000004,"expectedAbsolute":0.23400000000000004}
+{"family":"existing paths","workflow":"europe_recession","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.4462499999999999,"absolute":0.357,"expectedPath":0.4462499999999999,"expectedAbsolute":0.357}
+{"family":"existing paths","workflow":"japan_carry","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.21450000000000002,"absolute":0.021450000000000004,"expectedPath":0.21450000000000002,"expectedAbsolute":0.021450000000000004}
+{"family":"existing paths","workflow":"japan_carry","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.34124999999999994,"absolute":0.034124999999999996,"expectedPath":0.34124999999999994,"expectedAbsolute":0.034124999999999996}
+{"family":"existing paths","workflow":"japan_carry","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.51,"absolute":0.051000000000000004,"expectedPath":0.51,"expectedAbsolute":0.051000000000000004}
+{"family":"existing paths","workflow":"japan_carry","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.21450000000000002,"absolute":0.08580000000000002,"expectedPath":0.21450000000000002,"expectedAbsolute":0.08580000000000002}
+{"family":"existing paths","workflow":"japan_carry","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.34124999999999994,"absolute":0.13649999999999998,"expectedPath":0.34124999999999994,"expectedAbsolute":0.13649999999999998}
+{"family":"existing paths","workflow":"japan_carry","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.51,"absolute":0.20400000000000001,"expectedPath":0.51,"expectedAbsolute":0.20400000000000001}
+{"family":"existing paths","workflow":"japan_carry","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.21450000000000002,"absolute":0.17160000000000003,"expectedPath":0.21450000000000002,"expectedAbsolute":0.17160000000000003}
+{"family":"existing paths","workflow":"japan_carry","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.34124999999999994,"absolute":0.27299999999999996,"expectedPath":0.34124999999999994,"expectedAbsolute":0.27299999999999996}
+{"family":"existing paths","workflow":"japan_carry","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.51,"absolute":0.40800000000000003,"expectedPath":0.51,"expectedAbsolute":0.40800000000000003}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.1,"path":0.3,"absolute":0.03,"expectedPath":0.3,"expectedAbsolute":0.03}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.1,"path":0.42,"absolute":0.042,"expectedPath":0.42,"expectedAbsolute":0.042}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.1,"path":0.5599999999999999,"absolute":0.055999999999999994,"expectedPath":0.5599999999999999,"expectedAbsolute":0.055999999999999994}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.4,"path":0.3,"absolute":0.12,"expectedPath":0.3,"expectedAbsolute":0.12}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.4,"path":0.42,"absolute":0.168,"expectedPath":0.42,"expectedAbsolute":0.168}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.4,"path":0.5599999999999999,"absolute":0.22399999999999998,"expectedPath":0.5599999999999999,"expectedAbsolute":0.22399999999999998}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.8,"path":0.3,"absolute":0.24,"expectedPath":0.3,"expectedAbsolute":0.24}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.8,"path":0.42,"absolute":0.336,"expectedPath":0.42,"expectedAbsolute":0.336}
+{"family":"existing paths","workflow":"india_asean_growth","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.8,"path":0.5599999999999999,"absolute":0.44799999999999995,"expectedPath":0.5599999999999999,"expectedAbsolute":0.44799999999999995}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.20020000000000004,"absolute":0.020020000000000007,"expectedPath":0.20020000000000004,"expectedAbsolute":0.020020000000000007}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.35100000000000003,"absolute":0.035100000000000006,"expectedPath":0.35100000000000003,"expectedAbsolute":0.035100000000000006}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.57375,"absolute":0.057375,"expectedPath":0.57375,"expectedAbsolute":0.057375}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.20020000000000004,"absolute":0.08008000000000003,"expectedPath":0.20020000000000004,"expectedAbsolute":0.08008000000000003}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.35100000000000003,"absolute":0.14040000000000002,"expectedPath":0.35100000000000003,"expectedAbsolute":0.14040000000000002}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.57375,"absolute":0.2295,"expectedPath":0.57375,"expectedAbsolute":0.2295}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.20020000000000004,"absolute":0.16016000000000005,"expectedPath":0.20020000000000004,"expectedAbsolute":0.16016000000000005}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.35100000000000003,"absolute":0.28080000000000005,"expectedPath":0.35100000000000003,"expectedAbsolute":0.28080000000000005}
+{"family":"existing paths","workflow":"taiwan_conflict","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.57375,"absolute":0.459,"expectedPath":0.57375,"expectedAbsolute":0.459}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.15015000000000003,"absolute":0.015015000000000004,"expectedPath":0.15015000000000003,"expectedAbsolute":0.015015000000000004}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.273,"absolute":0.027300000000000005,"expectedPath":0.273,"expectedAbsolute":0.027300000000000005}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.45899999999999996,"absolute":0.045899999999999996,"expectedPath":0.45899999999999996,"expectedAbsolute":0.045899999999999996}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.15015000000000003,"absolute":0.060060000000000016,"expectedPath":0.15015000000000003,"expectedAbsolute":0.060060000000000016}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.273,"absolute":0.10920000000000002,"expectedPath":0.273,"expectedAbsolute":0.10920000000000002}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.45899999999999996,"absolute":0.18359999999999999,"expectedPath":0.45899999999999996,"expectedAbsolute":0.18359999999999999}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.15015000000000003,"absolute":0.12012000000000003,"expectedPath":0.15015000000000003,"expectedAbsolute":0.12012000000000003}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.273,"absolute":0.21840000000000004,"expectedPath":0.273,"expectedAbsolute":0.21840000000000004}
+{"family":"existing paths","workflow":"gulf_opec","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.45899999999999996,"absolute":0.36719999999999997,"expectedPath":0.45899999999999996,"expectedAbsolute":0.36719999999999997}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.195,"absolute":0.019500000000000003,"expectedPath":0.195,"expectedAbsolute":0.019500000000000003}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.31499999999999995,"absolute":0.03149999999999999,"expectedPath":0.31499999999999995,"expectedAbsolute":0.03149999999999999}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.4759999999999999,"absolute":0.047599999999999996,"expectedPath":0.4759999999999999,"expectedAbsolute":0.047599999999999996}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.195,"absolute":0.07800000000000001,"expectedPath":0.195,"expectedAbsolute":0.07800000000000001}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.31499999999999995,"absolute":0.12599999999999997,"expectedPath":0.31499999999999995,"expectedAbsolute":0.12599999999999997}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.4759999999999999,"absolute":0.19039999999999999,"expectedPath":0.4759999999999999,"expectedAbsolute":0.19039999999999999}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.195,"absolute":0.15600000000000003,"expectedPath":0.195,"expectedAbsolute":0.15600000000000003}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.31499999999999995,"absolute":0.25199999999999995,"expectedPath":0.31499999999999995,"expectedAbsolute":0.25199999999999995}
+{"family":"existing paths","workflow":"russia_ukraine","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.4759999999999999,"absolute":0.38079999999999997,"expectedPath":0.4759999999999999,"expectedAbsolute":0.38079999999999997}
+{"family":"existing paths","workflow":"global_credit","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.2925,"absolute":0.029249999999999998,"expectedPath":0.2925,"expectedAbsolute":0.029249999999999998}
+{"family":"existing paths","workflow":"global_credit","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.44625,"absolute":0.044625,"expectedPath":0.44625,"expectedAbsolute":0.044625}
+{"family":"existing paths","workflow":"global_credit","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.6459999999999999,"absolute":0.06459999999999999,"expectedPath":0.6459999999999999,"expectedAbsolute":0.06459999999999999}
+{"family":"existing paths","workflow":"global_credit","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.2925,"absolute":0.11699999999999999,"expectedPath":0.2925,"expectedAbsolute":0.11699999999999999}
+{"family":"existing paths","workflow":"global_credit","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.44625,"absolute":0.1785,"expectedPath":0.44625,"expectedAbsolute":0.1785}
+{"family":"existing paths","workflow":"global_credit","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.6459999999999999,"absolute":0.25839999999999996,"expectedPath":0.6459999999999999,"expectedAbsolute":0.25839999999999996}
+{"family":"existing paths","workflow":"global_credit","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.2925,"absolute":0.23399999999999999,"expectedPath":0.2925,"expectedAbsolute":0.23399999999999999}
+{"family":"existing paths","workflow":"global_credit","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.44625,"absolute":0.357,"expectedPath":0.44625,"expectedAbsolute":0.357}
+{"family":"existing paths","workflow":"global_credit","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.6459999999999999,"absolute":0.5167999999999999,"expectedPath":0.6459999999999999,"expectedAbsolute":0.5167999999999999}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.273,"absolute":0.027300000000000005,"expectedPath":0.273,"expectedAbsolute":0.027300000000000005}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.42000000000000004,"absolute":0.04200000000000001,"expectedPath":0.42000000000000004,"expectedAbsolute":0.04200000000000001}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.612,"absolute":0.061200000000000004,"expectedPath":0.612,"expectedAbsolute":0.061200000000000004}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.273,"absolute":0.10920000000000002,"expectedPath":0.273,"expectedAbsolute":0.10920000000000002}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.42000000000000004,"absolute":0.16800000000000004,"expectedPath":0.42000000000000004,"expectedAbsolute":0.16800000000000004}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.612,"absolute":0.24480000000000002,"expectedPath":0.612,"expectedAbsolute":0.24480000000000002}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.273,"absolute":0.21840000000000004,"expectedPath":0.273,"expectedAbsolute":0.21840000000000004}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.42000000000000004,"absolute":0.3360000000000001,"expectedPath":0.42000000000000004,"expectedAbsolute":0.3360000000000001}
+{"family":"existing paths","workflow":"trade_logistics","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.612,"absolute":0.48960000000000004,"expectedPath":0.612,"expectedAbsolute":0.48960000000000004}
+{"family":"existing paths","workflow":"climate_shock","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.21450000000000002,"absolute":0.021450000000000004,"expectedPath":0.21450000000000002,"expectedAbsolute":0.021450000000000004}
+{"family":"existing paths","workflow":"climate_shock","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.34124999999999994,"absolute":0.034124999999999996,"expectedPath":0.34124999999999994,"expectedAbsolute":0.034124999999999996}
+{"family":"existing paths","workflow":"climate_shock","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.51,"absolute":0.051000000000000004,"expectedPath":0.51,"expectedAbsolute":0.051000000000000004}
+{"family":"existing paths","workflow":"climate_shock","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.21450000000000002,"absolute":0.08580000000000002,"expectedPath":0.21450000000000002,"expectedAbsolute":0.08580000000000002}
+{"family":"existing paths","workflow":"climate_shock","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.34124999999999994,"absolute":0.13649999999999998,"expectedPath":0.34124999999999994,"expectedAbsolute":0.13649999999999998}
+{"family":"existing paths","workflow":"climate_shock","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.51,"absolute":0.20400000000000001,"expectedPath":0.51,"expectedAbsolute":0.20400000000000001}
+{"family":"existing paths","workflow":"climate_shock","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.21450000000000002,"absolute":0.17160000000000003,"expectedPath":0.21450000000000002,"expectedAbsolute":0.17160000000000003}
+{"family":"existing paths","workflow":"climate_shock","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.34124999999999994,"absolute":0.27299999999999996,"expectedPath":0.34124999999999994,"expectedAbsolute":0.27299999999999996}
+{"family":"existing paths","workflow":"climate_shock","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.51,"absolute":0.40800000000000003,"expectedPath":0.51,"expectedAbsolute":0.40800000000000003}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.1,"path":0.33,"absolute":0.033,"expectedPath":0.33,"expectedAbsolute":0.033}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.1,"path":0.45499999999999996,"absolute":0.0455,"expectedPath":0.45499999999999996,"expectedAbsolute":0.0455}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.1,"path":0.6,"absolute":0.06,"expectedPath":0.6,"expectedAbsolute":0.06}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.4,"path":0.33,"absolute":0.132,"expectedPath":0.33,"expectedAbsolute":0.132}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.4,"path":0.45499999999999996,"absolute":0.182,"expectedPath":0.45499999999999996,"expectedAbsolute":0.182}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.4,"path":0.6,"absolute":0.24,"expectedPath":0.6,"expectedAbsolute":0.24}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.8,"path":0.33,"absolute":0.264,"expectedPath":0.33,"expectedAbsolute":0.264}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.8,"path":0.45499999999999996,"absolute":0.364,"expectedPath":0.45499999999999996,"expectedAbsolute":0.364}
+{"family":"existing paths","workflow":"regulation_shock","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.8,"path":0.6,"absolute":0.48,"expectedPath":0.6,"expectedAbsolute":0.48}
+{"family":"existing paths","workflow":"ai_power","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.1,"path":0.2925,"absolute":0.029249999999999998,"expectedPath":0.2925,"expectedAbsolute":0.029249999999999998}
+{"family":"existing paths","workflow":"ai_power","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.1,"path":0.44625,"absolute":0.044625,"expectedPath":0.44625,"expectedAbsolute":0.044625}
+{"family":"existing paths","workflow":"ai_power","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.1,"path":0.6459999999999999,"absolute":0.06459999999999999,"expectedPath":0.6459999999999999,"expectedAbsolute":0.06459999999999999}
+{"family":"existing paths","workflow":"ai_power","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.4,"path":0.2925,"absolute":0.11699999999999999,"expectedPath":0.2925,"expectedAbsolute":0.11699999999999999}
+{"family":"existing paths","workflow":"ai_power","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.4,"path":0.44625,"absolute":0.1785,"expectedPath":0.44625,"expectedAbsolute":0.1785}
+{"family":"existing paths","workflow":"ai_power","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.4,"path":0.6459999999999999,"absolute":0.25839999999999996,"expectedPath":0.6459999999999999,"expectedAbsolute":0.25839999999999996}
+{"family":"existing paths","workflow":"ai_power","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":3,"trigger":0.8,"path":0.2925,"absolute":0.23399999999999999,"expectedPath":0.2925,"expectedAbsolute":0.23399999999999999}
+{"family":"existing paths","workflow":"ai_power","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":3,"trigger":0.8,"path":0.44625,"absolute":0.357,"expectedPath":0.44625,"expectedAbsolute":0.357}
+{"family":"existing paths","workflow":"ai_power","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":3,"trigger":0.8,"path":0.6459999999999999,"absolute":0.5167999999999999,"expectedPath":0.6459999999999999,"expectedAbsolute":0.5167999999999999}
+{"family":"existing paths","workflow":"israel_war","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.17745000000000002,"absolute":0.017745000000000004,"expectedPath":0.17745000000000002,"expectedAbsolute":0.017745000000000004}
+{"family":"existing paths","workflow":"israel_war","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.31500000000000006,"absolute":0.03150000000000001,"expectedPath":0.31500000000000006,"expectedAbsolute":0.03150000000000001}
+{"family":"existing paths","workflow":"israel_war","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.5202,"absolute":0.052020000000000004,"expectedPath":0.5202,"expectedAbsolute":0.052020000000000004}
+{"family":"existing paths","workflow":"israel_war","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.17745000000000002,"absolute":0.07098000000000002,"expectedPath":0.17745000000000002,"expectedAbsolute":0.07098000000000002}
+{"family":"existing paths","workflow":"israel_war","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.31500000000000006,"absolute":0.12600000000000003,"expectedPath":0.31500000000000006,"expectedAbsolute":0.12600000000000003}
+{"family":"existing paths","workflow":"israel_war","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.5202,"absolute":0.20808000000000001,"expectedPath":0.5202,"expectedAbsolute":0.20808000000000001}
+{"family":"existing paths","workflow":"israel_war","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.17745000000000002,"absolute":0.14196000000000003,"expectedPath":0.17745000000000002,"expectedAbsolute":0.14196000000000003}
+{"family":"existing paths","workflow":"israel_war","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.31500000000000006,"absolute":0.25200000000000006,"expectedPath":0.31500000000000006,"expectedAbsolute":0.25200000000000006}
+{"family":"existing paths","workflow":"israel_war","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.5202,"absolute":0.41616000000000003,"expectedPath":0.5202,"expectedAbsolute":0.41616000000000003}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.1,"path":0.1638,"absolute":0.016380000000000002,"expectedPath":0.1638,"expectedAbsolute":0.016380000000000002}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.1,"path":0.29399999999999993,"absolute":0.029399999999999996,"expectedPath":0.29399999999999993,"expectedAbsolute":0.029399999999999996}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.1,"path":0.4895999999999999,"absolute":0.04896,"expectedPath":0.4895999999999999,"expectedAbsolute":0.04896}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.4,"path":0.1638,"absolute":0.06552000000000001,"expectedPath":0.1638,"expectedAbsolute":0.06552000000000001}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.4,"path":0.29399999999999993,"absolute":0.11759999999999998,"expectedPath":0.29399999999999993,"expectedAbsolute":0.11759999999999998}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.4,"path":0.4895999999999999,"absolute":0.19584,"expectedPath":0.4895999999999999,"expectedAbsolute":0.19584}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":4,"trigger":0.8,"path":0.1638,"absolute":0.13104000000000002,"expectedPath":0.1638,"expectedAbsolute":0.13104000000000002}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":4,"trigger":0.8,"path":0.29399999999999993,"absolute":0.23519999999999996,"expectedPath":0.29399999999999993,"expectedAbsolute":0.23519999999999996}
+{"family":"existing paths","workflow":"israel_fiscal","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":4,"trigger":0.8,"path":0.4895999999999999,"absolute":0.39168,"expectedPath":0.4895999999999999,"expectedAbsolute":0.39168}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.1,"path":0.42000000000000004,"absolute":0.04200000000000001,"expectedPath":0.42000000000000004,"expectedAbsolute":0.04200000000000001}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.1,"path":0.5599999999999999,"absolute":0.055999999999999994,"expectedPath":0.5599999999999999,"expectedAbsolute":0.055999999999999994}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.1,"path":0.72,"absolute":0.072,"expectedPath":0.72,"expectedAbsolute":0.072}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.4,"path":0.42000000000000004,"absolute":0.16800000000000004,"expectedPath":0.42000000000000004,"expectedAbsolute":0.16800000000000004}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.4,"path":0.5599999999999999,"absolute":0.22399999999999998,"expectedPath":0.5599999999999999,"expectedAbsolute":0.22399999999999998}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.4,"path":0.72,"absolute":0.288,"expectedPath":0.72,"expectedAbsolute":0.288}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.8,"path":0.42000000000000004,"absolute":0.3360000000000001,"expectedPath":0.42000000000000004,"expectedAbsolute":0.3360000000000001}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.8,"path":0.5599999999999999,"absolute":0.44799999999999995,"expectedPath":0.5599999999999999,"expectedAbsolute":0.44799999999999995}
+{"family":"existing paths","workflow":"us_inflation_reacceleration","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.8,"path":0.72,"absolute":0.576,"expectedPath":0.72,"expectedAbsolute":0.576}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.1,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.1,"path":0.35750000000000004,"absolute":0.035750000000000004,"expectedPath":0.35750000000000004,"expectedAbsolute":0.035750000000000004}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.1,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.1,"path":0.48750000000000004,"absolute":0.04875000000000001,"expectedPath":0.48750000000000004,"expectedAbsolute":0.04875000000000001}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.1,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.1,"path":0.6375,"absolute":0.06375,"expectedPath":0.6375,"expectedAbsolute":0.06375}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.4,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.4,"path":0.35750000000000004,"absolute":0.14300000000000002,"expectedPath":0.35750000000000004,"expectedAbsolute":0.14300000000000002}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.4,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.4,"path":0.48750000000000004,"absolute":0.19500000000000003,"expectedPath":0.48750000000000004,"expectedAbsolute":0.19500000000000003}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.4,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.4,"path":0.6375,"absolute":0.255,"expectedPath":0.6375,"expectedAbsolute":0.255}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.8,"localGivenHold":null,"shift":-0.1,"pathLength":2,"trigger":0.8,"path":0.35750000000000004,"absolute":0.28600000000000003,"expectedPath":0.35750000000000004,"expectedAbsolute":0.28600000000000003}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.8,"localGivenHold":null,"shift":0,"pathLength":2,"trigger":0.8,"path":0.48750000000000004,"absolute":0.39000000000000007,"expectedPath":0.48750000000000004,"expectedAbsolute":0.39000000000000007}
+{"family":"existing paths","workflow":"israel_rate_cut","prior":0.8,"localGivenHold":null,"shift":0.1,"pathLength":2,"trigger":0.8,"path":0.6375,"absolute":0.51,"expectedPath":0.6375,"expectedAbsolute":0.51}
+{"family":"Fed hold coverage","hold":0.2,"shockGivenHold":0,"currentMass":0.8,"quietHold":0.2,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.2,"shockGivenHold":0.2,"currentMass":0.8400000000000001,"quietHold":0.16000000000000003,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.2,"shockGivenHold":0.5,"currentMass":0.9,"quietHold":0.1,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.2,"shockGivenHold":0.8,"currentMass":0.9600000000000001,"quietHold":0.039999999999999994,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.2,"shockGivenHold":1,"currentMass":1,"quietHold":0,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.4,"shockGivenHold":0,"currentMass":0.6,"quietHold":0.4,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.4,"shockGivenHold":0.2,"currentMass":0.6799999999999999,"quietHold":0.32000000000000006,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.4,"shockGivenHold":0.5,"currentMass":0.8,"quietHold":0.2,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.4,"shockGivenHold":0.8,"currentMass":0.92,"quietHold":0.07999999999999999,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.4,"shockGivenHold":1,"currentMass":1,"quietHold":0,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.6,"shockGivenHold":0,"currentMass":0.4,"quietHold":0.6,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.6,"shockGivenHold":0.2,"currentMass":0.52,"quietHold":0.48,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.6,"shockGivenHold":0.5,"currentMass":0.7,"quietHold":0.3,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.6,"shockGivenHold":0.8,"currentMass":0.88,"quietHold":0.11999999999999997,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.6,"shockGivenHold":1,"currentMass":1,"quietHold":0,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.8,"shockGivenHold":0,"currentMass":0.19999999999999996,"quietHold":0.8,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.8,"shockGivenHold":0.2,"currentMass":0.36,"quietHold":0.6400000000000001,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.8,"shockGivenHold":0.5,"currentMass":0.6,"quietHold":0.4,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.8,"shockGivenHold":0.8,"currentMass":0.8400000000000001,"quietHold":0.15999999999999998,"fullMass":1}
+{"family":"Fed hold coverage","hold":0.8,"shockGivenHold":1,"currentMass":1,"quietHold":0,"fullMass":1}
+{"family":"Fed hold coverage","hold":1,"shockGivenHold":0,"currentMass":0,"quietHold":1,"fullMass":1}
+{"family":"Fed hold coverage","hold":1,"shockGivenHold":0.2,"currentMass":0.2,"quietHold":0.8,"fullMass":1}
+{"family":"Fed hold coverage","hold":1,"shockGivenHold":0.5,"currentMass":0.5,"quietHold":0.5,"fullMass":1}
+{"family":"Fed hold coverage","hold":1,"shockGivenHold":0.8,"currentMass":0.8,"quietHold":0.19999999999999996,"fullMass":1}
+{"family":"Fed hold coverage","hold":1,"shockGivenHold":1,"currentMass":1,"quietHold":0,"fullMass":1}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":0,"finalYield":0.04,"priceReturn":0.01932322485207094}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":50,"finalYield":0.045000000000000005,"priceReturn":0.009592271239211803}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":125,"finalYield":0.052500000000000005,"priceReturn":-0.0047449517888070725}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":250,"finalYield":0.065,"priceReturn":-0.027970640745883513}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":0,"finalYield":0.045000000000000005,"priceReturn":0.009592271239211803}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":50,"finalYield":0.05,"priceReturn":0}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":125,"finalYield":0.0575,"priceReturn":-0.014134097882400276}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":250,"finalYield":0.07,"priceReturn":-0.03703380207878415}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":0,"spreadBp":0,"finalYield":0.05,"priceReturn":0}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":0,"spreadBp":50,"finalYield":0.055,"priceReturn":-0.009456211675389015}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":0,"spreadBp":125,"finalYield":0.0625,"priceReturn":-0.023391003460207505}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":0,"spreadBp":250,"finalYield":0.07500000000000001,"priceReturn":-0.04597079502433732}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":50,"spreadBp":0,"finalYield":0.055,"priceReturn":-0.009456211675389015}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":50,"spreadBp":50,"finalYield":0.060000000000000005,"priceReturn":-0.01877892488430044}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":50,"spreadBp":125,"finalYield":0.0675,"priceReturn":-0.032518140284869435}
+{"family":"US credit repricing","years":2,"startingYield":0.05,"benchmarkBp":50,"spreadBp":250,"finalYield":0.08,"priceReturn":-0.05478395061728403}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":0,"finalYield":0.04,"priceReturn":0.0490104120759296}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":50,"finalYield":0.045000000000000005,"priceReturn":0.02415347545765356}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":125,"finalYield":0.052500000000000005,"priceReturn":-0.011820198062368448}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":250,"finalYield":0.065,"priceReturn":-0.06846654552622833}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":0,"finalYield":0.045000000000000005,"priceReturn":0.02415347545765356}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":50,"finalYield":0.05,"priceReturn":0}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":125,"finalYield":0.0575,"priceReturn":-0.03496155479332752}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":250,"finalYield":0.07,"priceReturn":-0.09002888480767823}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":0,"spreadBp":0,"finalYield":0.05,"priceReturn":0}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":0,"spreadBp":50,"finalYield":0.055,"priceReturn":-0.02347313135744511}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":0,"spreadBp":125,"finalYield":0.0625,"priceReturn":-0.05745563413780386}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":0,"spreadBp":250,"finalYield":0.07500000000000001,"priceReturn":-0.11099506033133044}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":50,"spreadBp":0,"finalYield":0.055,"priceReturn":-0.02347313135744511}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":50,"spreadBp":50,"finalYield":0.060000000000000005,"priceReturn":-0.04628817154361342}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":50,"spreadBp":125,"finalYield":0.0675,"priceReturn":-0.0793234601201499}
+{"family":"US credit repricing","years":5,"startingYield":0.05,"benchmarkBp":50,"spreadBp":250,"finalYield":0.08,"priceReturn":-0.13138421387851618}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":0,"finalYield":0.04,"priceReturn":0.10042284464371165}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":50,"finalYield":0.045000000000000005,"priceReturn":0.04889034129199055}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":125,"finalYield":0.052500000000000005,"priceReturn":-0.023500679042503414}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-100,"spreadBp":250,"finalYield":0.065,"priceReturn":-0.13224542319616162}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":0,"finalYield":0.045000000000000005,"priceReturn":0.04889034129199055}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":50,"finalYield":0.05,"priceReturn":0}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":125,"finalYield":0.0575,"priceReturn":-0.06870079927308825}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":-50,"spreadBp":250,"finalYield":0.07,"priceReturn":-0.1719525695156422}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":0,"spreadBp":0,"finalYield":0.05,"priceReturn":0}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":0,"spreadBp":50,"finalYield":0.055,"priceReturn":-0.04639527481916639}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":0,"spreadBp":125,"finalYield":0.0625,"priceReturn":-0.11161011838143042}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":0,"spreadBp":250,"finalYield":0.07500000000000001,"priceReturn":-0.20967021724470525}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":50,"spreadBp":0,"finalYield":0.055,"priceReturn":-0.04639527481916639}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":50,"spreadBp":50,"finalYield":0.060000000000000005,"priceReturn":-0.09043374826237593}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":50,"spreadBp":125,"finalYield":0.0675,"priceReturn":-0.1523547089148668}
+{"family":"US credit repricing","years":10,"startingYield":0.05,"benchmarkBp":50,"spreadBp":250,"finalYield":0.08,"priceReturn":-0.24550661610055668}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0,"resetBp":50,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0,"resetBp":100,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0,"resetBp":200,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.25,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.25,"resetBp":50,"monthlyIncreaseILS":59.83176480334532}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.25,"resetBp":100,"monthlyIncreaseILS":120.50942685484415}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.25,"resetBp":200,"monthlyIncreaseILS":244.3840944191993}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.5,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.5,"resetBp":50,"monthlyIncreaseILS":119.66352960669064}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.5,"resetBp":100,"monthlyIncreaseILS":241.0188537096883}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.5,"resetBp":200,"monthlyIncreaseILS":488.7681888383986}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.75,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.75,"resetBp":50,"monthlyIncreaseILS":179.49529441003597}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.75,"resetBp":100,"monthlyIncreaseILS":361.5282805645311}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":0.75,"resetBp":200,"monthlyIncreaseILS":733.1522832575984}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":1,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":1,"resetBp":50,"monthlyIncreaseILS":239.3270592133813}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":1,"resetBp":100,"monthlyIncreaseILS":482.0377074193766}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":10,"rate":0.04,"variableShare":1,"resetBp":200,"monthlyIncreaseILS":977.5363776767972}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0,"resetBp":50,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0,"resetBp":100,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0,"resetBp":200,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.25,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.25,"resetBp":50,"monthlyIncreaseILS":66.67261730135965}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.25,"resetBp":100,"monthlyIncreaseILS":134.9385247930968}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.25,"resetBp":200,"monthlyIncreaseILS":276.1268229468658}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.5,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.5,"resetBp":50,"monthlyIncreaseILS":133.3452346027193}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.5,"resetBp":100,"monthlyIncreaseILS":269.8770495861936}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.5,"resetBp":200,"monthlyIncreaseILS":552.2536458937316}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.75,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.75,"resetBp":50,"monthlyIncreaseILS":200.01785190407918}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.75,"resetBp":100,"monthlyIncreaseILS":404.8155743792904}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":0.75,"resetBp":200,"monthlyIncreaseILS":828.3804688405971}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":1,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":1,"resetBp":50,"monthlyIncreaseILS":266.6904692054386}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":1,"resetBp":100,"monthlyIncreaseILS":539.7540991723872}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":20,"rate":0.04,"variableShare":1,"resetBp":200,"monthlyIncreaseILS":1104.5072917874631}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0,"resetBp":50,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0,"resetBp":100,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0,"resetBp":200,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.25,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.25,"resetBp":50,"monthlyIncreaseILS":73.17503590105298}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.25,"resetBp":100,"monthlyIncreaseILS":148.51581886669874}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.25,"resetBp":200,"monthlyIncreaseILS":305.3380742182321}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.5,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.5,"resetBp":50,"monthlyIncreaseILS":146.35007180210596}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.5,"resetBp":100,"monthlyIncreaseILS":297.0316377333975}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.5,"resetBp":200,"monthlyIncreaseILS":610.6761484364642}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.75,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.75,"resetBp":50,"monthlyIncreaseILS":219.5251077031594}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.75,"resetBp":100,"monthlyIncreaseILS":445.54745660009667}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":0.75,"resetBp":200,"monthlyIncreaseILS":916.0142226546968}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":1,"resetBp":0,"monthlyIncreaseILS":0}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":1,"resetBp":50,"monthlyIncreaseILS":292.7001436042119}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":1,"resetBp":100,"monthlyIncreaseILS":594.063275466795}
+{"family":"Israel mortgage reset","balanceILS":1000000,"years":30,"rate":0.04,"variableShare":1,"resetBp":200,"monthlyIncreaseILS":1221.3522968729285}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.05,"bufferShare":0,"callUSD":25000,"cashUSD":0,"fundingGapUSD":25000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.05,"bufferShare":0.05,"callUSD":25000,"cashUSD":25000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.05,"bufferShare":0.15,"callUSD":25000,"cashUSD":75000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.05,"bufferShare":0.3,"callUSD":25000,"cashUSD":150000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.1,"bufferShare":0,"callUSD":50000,"cashUSD":0,"fundingGapUSD":50000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.1,"bufferShare":0.05,"callUSD":50000,"cashUSD":25000,"fundingGapUSD":25000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.1,"bufferShare":0.15,"callUSD":50000,"cashUSD":75000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.1,"bufferShare":0.3,"callUSD":50000,"cashUSD":150000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.2,"bufferShare":0,"callUSD":100000,"cashUSD":0,"fundingGapUSD":100000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.2,"bufferShare":0.05,"callUSD":100000,"cashUSD":25000,"fundingGapUSD":75000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.2,"bufferShare":0.15,"callUSD":100000,"cashUSD":75000,"fundingGapUSD":25000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.2,"bufferShare":0.3,"callUSD":100000,"cashUSD":150000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.3,"bufferShare":0,"callUSD":150000,"cashUSD":0,"fundingGapUSD":150000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.3,"bufferShare":0.05,"callUSD":150000,"cashUSD":25000,"fundingGapUSD":125000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.3,"bufferShare":0.15,"callUSD":150000,"cashUSD":75000,"fundingGapUSD":75000}
+{"family":"Israel USD collateral","notionalUSD":500000,"equityDecline":0.3,"bufferShare":0.3,"callUSD":150000,"cashUSD":150000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.05,"bufferShare":0,"callUSD":50000,"cashUSD":0,"fundingGapUSD":50000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.05,"bufferShare":0.05,"callUSD":50000,"cashUSD":50000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.05,"bufferShare":0.15,"callUSD":50000,"cashUSD":150000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.05,"bufferShare":0.3,"callUSD":50000,"cashUSD":300000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.1,"bufferShare":0,"callUSD":100000,"cashUSD":0,"fundingGapUSD":100000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.1,"bufferShare":0.05,"callUSD":100000,"cashUSD":50000,"fundingGapUSD":50000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.1,"bufferShare":0.15,"callUSD":100000,"cashUSD":150000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.1,"bufferShare":0.3,"callUSD":100000,"cashUSD":300000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.2,"bufferShare":0,"callUSD":200000,"cashUSD":0,"fundingGapUSD":200000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.2,"bufferShare":0.05,"callUSD":200000,"cashUSD":50000,"fundingGapUSD":150000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.2,"bufferShare":0.15,"callUSD":200000,"cashUSD":150000,"fundingGapUSD":50000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.2,"bufferShare":0.3,"callUSD":200000,"cashUSD":300000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.3,"bufferShare":0,"callUSD":300000,"cashUSD":0,"fundingGapUSD":300000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.3,"bufferShare":0.05,"callUSD":300000,"cashUSD":50000,"fundingGapUSD":250000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.3,"bufferShare":0.15,"callUSD":300000,"cashUSD":150000,"fundingGapUSD":150000}
+{"family":"Israel USD collateral","notionalUSD":1000000,"equityDecline":0.3,"bufferShare":0.3,"callUSD":300000,"cashUSD":300000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.05,"bufferShare":0,"callUSD":100000,"cashUSD":0,"fundingGapUSD":100000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.05,"bufferShare":0.05,"callUSD":100000,"cashUSD":100000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.05,"bufferShare":0.15,"callUSD":100000,"cashUSD":300000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.05,"bufferShare":0.3,"callUSD":100000,"cashUSD":600000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.1,"bufferShare":0,"callUSD":200000,"cashUSD":0,"fundingGapUSD":200000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.1,"bufferShare":0.05,"callUSD":200000,"cashUSD":100000,"fundingGapUSD":100000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.1,"bufferShare":0.15,"callUSD":200000,"cashUSD":300000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.1,"bufferShare":0.3,"callUSD":200000,"cashUSD":600000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.2,"bufferShare":0,"callUSD":400000,"cashUSD":0,"fundingGapUSD":400000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.2,"bufferShare":0.05,"callUSD":400000,"cashUSD":100000,"fundingGapUSD":300000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.2,"bufferShare":0.15,"callUSD":400000,"cashUSD":300000,"fundingGapUSD":100000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.2,"bufferShare":0.3,"callUSD":400000,"cashUSD":600000,"fundingGapUSD":0}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.3,"bufferShare":0,"callUSD":600000,"cashUSD":0,"fundingGapUSD":600000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.3,"bufferShare":0.05,"callUSD":600000,"cashUSD":100000,"fundingGapUSD":500000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.3,"bufferShare":0.15,"callUSD":600000,"cashUSD":300000,"fundingGapUSD":300000}
+{"family":"Israel USD collateral","notionalUSD":2000000,"equityDecline":0.3,"bufferShare":0.3,"callUSD":600000,"cashUSD":600000,"fundingGapUSD":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.24,"fxChange":-0.1,"hedgedShare":0,"costChangeILS":-35999.999999999985}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.24,"fxChange":-0.1,"hedgedShare":0.25,"costChangeILS":-26999.99999999999}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.24,"fxChange":-0.1,"hedgedShare":0.5,"costChangeILS":-17999.999999999993}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.24,"fxChange":-0.1,"hedgedShare":0.75,"costChangeILS":-8999.999999999996}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.24,"fxChange":-0.1,"hedgedShare":1,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.42,"fxChange":-0.05,"hedgedShare":0,"costChangeILS":-18000.000000000015}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.42,"fxChange":-0.05,"hedgedShare":0.25,"costChangeILS":-13500.000000000013}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.42,"fxChange":-0.05,"hedgedShare":0.5,"costChangeILS":-9000.000000000007}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.42,"fxChange":-0.05,"hedgedShare":0.75,"costChangeILS":-4500.000000000004}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.42,"fxChange":-0.05,"hedgedShare":1,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.6,"fxChange":0,"hedgedShare":0,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.6,"fxChange":0,"hedgedShare":0.25,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.6,"fxChange":0,"hedgedShare":0.5,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.6,"fxChange":0,"hedgedShare":0.75,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.6,"fxChange":0,"hedgedShare":1,"costChangeILS":0}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.7800000000000002,"fxChange":0.05,"hedgedShare":0,"costChangeILS":18000.000000000015}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.7800000000000002,"fxChange":0.05,"hedgedShare":0.25,"costChangeILS":13500.000000000013}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.7800000000000002,"fxChange":0.05,"hedgedShare":0.5,"costChangeILS":9000.000000000007}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.7800000000000002,"fxChange":0.05,"hedgedShare":0.75,"costChangeILS":4500.000000000004}
+{"family":"Israel FX import cost","invoiceUSD":100000,"startingILSperUSD":3.6,"endingILSperUSD":3.7800000000000002,"fxChange":0.05,"hedgedShare":1,"costChangeILS":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":25,"cashGBP":0,"callGBP":250000,"fundingGapGBP":250000}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":25,"cashGBP":500000,"callGBP":250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":25,"cashGBP":2000000,"callGBP":250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":25,"cashGBP":5000000,"callGBP":250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":50,"cashGBP":0,"callGBP":500000,"fundingGapGBP":500000}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":50,"cashGBP":500000,"callGBP":500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":50,"cashGBP":2000000,"callGBP":500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":50,"cashGBP":5000000,"callGBP":500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":100,"cashGBP":0,"callGBP":1000000,"fundingGapGBP":1000000}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":100,"cashGBP":500000,"callGBP":1000000,"fundingGapGBP":500000}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":100,"cashGBP":2000000,"callGBP":1000000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":100,"cashGBP":5000000,"callGBP":1000000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":150,"cashGBP":0,"callGBP":1500000,"fundingGapGBP":1500000}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":150,"cashGBP":500000,"callGBP":1500000,"fundingGapGBP":1000000}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":150,"cashGBP":2000000,"callGBP":1500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":10000,"riseBp":150,"cashGBP":5000000,"callGBP":1500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":25,"cashGBP":0,"callGBP":625000,"fundingGapGBP":625000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":25,"cashGBP":500000,"callGBP":625000,"fundingGapGBP":125000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":25,"cashGBP":2000000,"callGBP":625000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":25,"cashGBP":5000000,"callGBP":625000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":50,"cashGBP":0,"callGBP":1250000,"fundingGapGBP":1250000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":50,"cashGBP":500000,"callGBP":1250000,"fundingGapGBP":750000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":50,"cashGBP":2000000,"callGBP":1250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":50,"cashGBP":5000000,"callGBP":1250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":100,"cashGBP":0,"callGBP":2500000,"fundingGapGBP":2500000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":100,"cashGBP":500000,"callGBP":2500000,"fundingGapGBP":2000000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":100,"cashGBP":2000000,"callGBP":2500000,"fundingGapGBP":500000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":100,"cashGBP":5000000,"callGBP":2500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":150,"cashGBP":0,"callGBP":3750000,"fundingGapGBP":3750000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":150,"cashGBP":500000,"callGBP":3750000,"fundingGapGBP":3250000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":150,"cashGBP":2000000,"callGBP":3750000,"fundingGapGBP":1750000}
+{"family":"UK pension collateral","lossGBPPerBp":25000,"riseBp":150,"cashGBP":5000000,"callGBP":3750000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":25,"cashGBP":0,"callGBP":1250000,"fundingGapGBP":1250000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":25,"cashGBP":500000,"callGBP":1250000,"fundingGapGBP":750000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":25,"cashGBP":2000000,"callGBP":1250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":25,"cashGBP":5000000,"callGBP":1250000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":50,"cashGBP":0,"callGBP":2500000,"fundingGapGBP":2500000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":50,"cashGBP":500000,"callGBP":2500000,"fundingGapGBP":2000000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":50,"cashGBP":2000000,"callGBP":2500000,"fundingGapGBP":500000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":50,"cashGBP":5000000,"callGBP":2500000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":100,"cashGBP":0,"callGBP":5000000,"fundingGapGBP":5000000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":100,"cashGBP":500000,"callGBP":5000000,"fundingGapGBP":4500000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":100,"cashGBP":2000000,"callGBP":5000000,"fundingGapGBP":3000000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":100,"cashGBP":5000000,"callGBP":5000000,"fundingGapGBP":0}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":150,"cashGBP":0,"callGBP":7500000,"fundingGapGBP":7500000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":150,"cashGBP":500000,"callGBP":7500000,"fundingGapGBP":7000000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":150,"cashGBP":2000000,"callGBP":7500000,"fundingGapGBP":5500000}
+{"family":"UK pension collateral","lossGBPPerBp":50000,"riseBp":150,"cashGBP":5000000,"callGBP":7500000,"fundingGapGBP":2500000}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.1,"baselineMonthlyHours":150,"lostMonthlyFlightHours":750}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.1,"baselineMonthlyHours":250,"lostMonthlyFlightHours":1250}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.25,"baselineMonthlyHours":150,"lostMonthlyFlightHours":1875}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.25,"baselineMonthlyHours":250,"lostMonthlyFlightHours":3125}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.5,"baselineMonthlyHours":150,"lostMonthlyFlightHours":3750}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.5,"baselineMonthlyHours":250,"lostMonthlyFlightHours":6250}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.75,"baselineMonthlyHours":150,"lostMonthlyFlightHours":5625}
+{"family":"US aviation hours","fleet":50,"parkedShare":0.75,"baselineMonthlyHours":250,"lostMonthlyFlightHours":9375}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.1,"baselineMonthlyHours":150,"lostMonthlyFlightHours":1500}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.1,"baselineMonthlyHours":250,"lostMonthlyFlightHours":2500}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.25,"baselineMonthlyHours":150,"lostMonthlyFlightHours":3750}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.25,"baselineMonthlyHours":250,"lostMonthlyFlightHours":6250}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.5,"baselineMonthlyHours":150,"lostMonthlyFlightHours":7500}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.5,"baselineMonthlyHours":250,"lostMonthlyFlightHours":12500}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.75,"baselineMonthlyHours":150,"lostMonthlyFlightHours":11250}
+{"family":"US aviation hours","fleet":100,"parkedShare":0.75,"baselineMonthlyHours":250,"lostMonthlyFlightHours":18750}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.1,"baselineMonthlyHours":150,"lostMonthlyFlightHours":3000}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.1,"baselineMonthlyHours":250,"lostMonthlyFlightHours":5000}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.25,"baselineMonthlyHours":150,"lostMonthlyFlightHours":7500}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.25,"baselineMonthlyHours":250,"lostMonthlyFlightHours":12500}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.5,"baselineMonthlyHours":150,"lostMonthlyFlightHours":15000}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.5,"baselineMonthlyHours":250,"lostMonthlyFlightHours":25000}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.75,"baselineMonthlyHours":150,"lostMonthlyFlightHours":22500}
+{"family":"US aviation hours","fleet":200,"parkedShare":0.75,"baselineMonthlyHours":250,"lostMonthlyFlightHours":37500}

@@ -13,19 +13,7 @@ shared list for future work across sessions.
 
 | ID | Short summary |
 | --- | --- |
-| F-009 | Add local ESOP company contact details for RSU holdings. |
-
-### F-009 — Local ESOP company contacts for RSU holdings
-
-Added 01/12/2026.
-
-In the user's Israeli RSU arrangement, the broker (for example, E*TRADE) holds
-the shares. A separate local ESOP company receives the sale proceeds and dividend
-payments.
-
-This is complete when a user can save, view and edit the local ESOP company's
-name, website link, phone number, email address and WhatsApp number for an RSU
-holding. The ESOP details are optional and identified separately from the broker.
+| — | No deferred features recorded. |
 
 ## Bugs
 

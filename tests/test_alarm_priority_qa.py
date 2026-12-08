@@ -340,7 +340,8 @@ $('clearAlarms').addEventListener('click',clearAlarms);
 renderAlarms();
 '''
     setup += f"state.language={json.dumps(language)};window.PortfolioI18n.applyToDocument(state.language);window.PortfolioI18n.observe();applyRolePermissions();\n"
-    html = html.replace('</body>', '<script>' + (ROOT / 'web/i18n.js').read_text() + '\n' + setup + (ROOT / 'web/scenario-model.js').read_text() + '\n' + source_js(browser=True) + '\n' + constants + '\n' + extra + '\n' + permissions + '\n' + handlers + '</script></body>')
+    evidence = (ROOT / 'web/macro-evidence.js').read_text()
+    html = html.replace('</body>', '<script>' + evidence + '\n' + (ROOT / 'web/i18n.js').read_text() + '\n' + setup + (ROOT / 'web/scenario-model.js').read_text() + '\n' + source_js(browser=True) + '\n' + constants + '\n' + extra + '\n' + permissions + '\n' + handlers + '</script></body>')
     # declarations are hoisted, but constants used by renderAlarms must precede setup.
     html = html.replace('renderAlarms();\nstate.language=', 'window.addEventListener("load",()=>{renderAlarms();\nstate.language=')
     html = html.replace('applyRolePermissions();\n', 'applyRolePermissions();});\n')

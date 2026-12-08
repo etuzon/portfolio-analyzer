@@ -1,0 +1,165 @@
+{
+  "intraday": {
+    "inventory": {
+      "negative surprise": 39,
+      "positive surprise": 35,
+      "belowThreshold": 133,
+      "unscheduled": 16
+    },
+    "outcomes": {
+      "2000\u20132014 negative surprise": {
+        "UST2Y": {
+          "up": 5,
+          "down": 17
+        },
+        "UST10Y": {
+          "up": 8,
+          "down": 13,
+          "flat": 1
+        },
+        "SP500": {
+          "down": 8,
+          "up": 14
+        }
+      },
+      "2000\u20132025 negative surprise": {
+        "UST2Y": {
+          "up": 12,
+          "down": 27
+        },
+        "UST10Y": {
+          "up": 13,
+          "down": 25,
+          "flat": 1
+        },
+        "SP500": {
+          "down": 13,
+          "up": 26
+        }
+      },
+      "2000\u20132014 positive surprise": {
+        "UST2Y": {
+          "up": 13,
+          "down": 8
+        },
+        "UST10Y": {
+          "up": 9,
+          "down": 12
+        },
+        "SP500": {
+          "down": 20,
+          "up": 1
+        }
+      },
+      "2000\u20132025 positive surprise": {
+        "UST2Y": {
+          "up": 20,
+          "down": 13,
+          "flat": 2
+        },
+        "UST10Y": {
+          "up": 15,
+          "down": 20
+        },
+        "SP500": {
+          "down": 28,
+          "up": 7
+        }
+      },
+      "2015\u20132025 negative surprise": {
+        "UST2Y": {
+          "down": 10,
+          "up": 7
+        },
+        "UST10Y": {
+          "down": 12,
+          "up": 5
+        },
+        "SP500": {
+          "up": 12,
+          "down": 5
+        }
+      },
+      "2015\u20132025 positive surprise": {
+        "UST2Y": {
+          "flat": 2,
+          "up": 7,
+          "down": 5
+        },
+        "UST10Y": {
+          "down": 8,
+          "up": 6
+        },
+        "SP500": {
+          "up": 6,
+          "down": 8
+        }
+      }
+    }
+  },
+  "mediumTerm": {
+    "decisionCounts": {
+      "hold": 101,
+      "hike": 20,
+      "cut": 6
+    },
+    "outcomes": {
+      "hold": {
+        "DGS2 3 months": {
+          "up": 56,
+          "down": 42,
+          "flat": 3
+        },
+        "DGS2 12 months": {
+          "flat": 2,
+          "down": 42,
+          "up": 57
+        },
+        "DGS10 3 months": {
+          "up": 47,
+          "down": 54
+        },
+        "DGS10 12 months": {
+          "up": 45,
+          "down": 55,
+          "flat": 1
+        }
+      },
+      "hike": {
+        "DGS2 3 months": {
+          "down": 8,
+          "up": 12
+        },
+        "DGS2 12 months": {
+          "up": 15,
+          "down": 5
+        },
+        "DGS10 3 months": {
+          "down": 8,
+          "up": 12
+        },
+        "DGS10 12 months": {
+          "up": 15,
+          "down": 5
+        }
+      },
+      "cut": {
+        "DGS2 3 months": {
+          "down": 4,
+          "up": 2
+        },
+        "DGS2 12 months": {
+          "down": 6
+        },
+        "DGS10 3 months": {
+          "down": 3,
+          "up": 3
+        },
+        "DGS10 12 months": {
+          "down": 5,
+          "up": 1
+        }
+      }
+    }
+  }
+}

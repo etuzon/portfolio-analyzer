@@ -742,6 +742,56 @@ def test_esop_account_supports_rsu_and_stock_options(tmp_path):
     assert tx["AAPL-OPT-50"]["strike_price"] == 50
 
 
+def test_esop_contact_round_trips_without_changing_the_rsu_ledger(tmp_path):
+    database = tmp_path / "local.sqlite3"
+    store = LocalPortfolioStore(database)
+    account = _save_owned_account(store, {"type": "ESOP", "management_company": "Test Broker"})
+    payload = {
+        "account_db_id": account["id"],
+        "symbol": "EXAMPLE",
+        "stock_market": "MANUAL",
+        "action": "ADD",
+        "asset_class": "RSU",
+        "quantity": 12,
+        "price_input": 20,
+        "trade_date": "2026-08-15",
+    }
+    grant = store.add_transaction(payload)
+    other_grant = store.add_transaction({**payload, "trade_date": "2026-09-01"})
+    equity = store.add_transaction({**payload, "asset_class": "EQUITY", "symbol": "EQUITY"})
+    # Simulate upgrading a database created before the contact field existed.
+    with sqlite3.connect(database) as conn:
+        conn.execute("alter table transactions drop column esop_contact")
+    store = LocalPortfolioStore(database)
+    assert store.get_esop_contact(grant["id"]) == {}
+
+    original_ledger = store.list_transactions()
+    token = store.change_token()
+    contact = {
+        "name": "נאמן מקומי",
+        "website": "https://example.com/contact",
+        "phone": "+972 55 010 0100",
+        "email": "rsu@example.com",
+        "whatsapp": "+972 55 010 0101",
+    }
+    assert store.save_esop_contact(grant["id"], contact) == contact
+    assert store.list_transactions() == original_ledger
+    assert store.change_token() == token
+    assert store.get_esop_contact(other_grant["id"]) == {}
+    with pytest.raises(LookupError):
+        store.save_esop_contact(equity["id"], contact)
+    with pytest.raises(ValueError, match="website"):
+        store.save_esop_contact(grant["id"], {"website": "javascript:alert(1)"})
+
+    assert LocalPortfolioStore(database).get_esop_contact(grant["id"]) == contact
+    restored = LocalPortfolioStore(tmp_path / "restored.sqlite3")
+    restored.import_data(store.export_data())
+    assert restored.get_esop_contact(grant["id"]) == contact
+    assert restored.save_esop_contact(grant["id"], {"name": "Updated contact"}) == {"name": "Updated contact"}
+    assert restored.save_esop_contact(grant["id"], {"name": ""}) == {}
+    assert restored.get_esop_contact(grant["id"]) == {}
+
+
 def test_rsu_is_a_grant_transaction_for_a_stock_security_and_legacy_data_migrates(tmp_path):
     database = tmp_path / "local.sqlite3"
     store = LocalPortfolioStore(database)

@@ -20,10 +20,10 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=investment-reports" />
+  <link rel="stylesheet" href="/styles.css?v=20261208-macro-evidence" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
-  <link rel="stylesheet" href="/transaction-list.css?v=20261127-wider-dialogs" />
+  <link rel="stylesheet" href="/transaction-list.css?v=rsu-esop-contacts" />
   <link rel="stylesheet" href="/price-input-units.css?v=1" />
   <link rel="stylesheet" href="/benchmark.css?v=4" />
   <link rel="stylesheet" href="/trading-journal.css?v=20261127-journal-alignment" />
@@ -1073,6 +1073,30 @@
       </section>
     </div>
 
+    <div id="esopContactModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="esopContactTitle" aria-describedby="esopContactHolding">
+        <div class="section-head"><h2 id="esopContactTitle" tabindex="-1">Local ESOP company</h2><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
+        <p id="esopContactHolding" class="section-note" dir="auto"></p>
+        <p class="section-note">Contact details for the local company that receives sale proceeds and dividends. All fields are optional.</p>
+        <form id="esopContactForm" novalidate>
+          <div id="esopContactFields" class="management-form" hidden>
+            <label class="management-field"><span>ESOP company name</span><input data-esop-field="name" maxlength="200" dir="auto" /></label>
+            <label class="management-field"><span>ESOP website</span><input data-esop-field="website" type="url" maxlength="2048" dir="ltr" /></label>
+            <label class="management-field"><span>ESOP phone number</span><input data-esop-field="phone" type="tel" maxlength="50" dir="ltr" /></label>
+            <label class="management-field"><span>ESOP email address</span><input data-esop-field="email" type="email" maxlength="254" dir="ltr" /></label>
+            <label class="management-field"><span>ESOP WhatsApp number</span><input data-esop-field="whatsapp" type="tel" maxlength="50" dir="ltr" /></label>
+          </div>
+          <p id="esopContactStatus" class="status-line" role="status"></p>
+          <div class="form-actions">
+            <a id="esopContactWebsite" target="_blank" rel="noopener noreferrer" hidden>Open ESOP website</a>
+            <button id="retryEsopContact" class="secondary" type="button" hidden>Retry</button>
+            <button id="saveEsopContact" type="submit" hidden>Save</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
     <div id="transactionEntryModal" class="modal" hidden>
       <div class="modal-backdrop" data-close></div>
       <section class="modal-card transaction-entry-card" role="dialog" aria-modal="true" aria-labelledby="transactionEntryTitle" aria-describedby="transactionEntryHint">
@@ -1429,6 +1453,7 @@
               </article>
               <article class="help-feature">
                 <h3>Transactions</h3>
+                <p>In Portfolio Data → Transactions, choose Local ESOP company on a saved RSU acquisition. The contact belongs to that acquisition and appears separately from the broker. Save any combination of company name, website, phone, email and WhatsApp number. Enter website links with https:// or http://. Use Open ESOP website to visit the saved address. Clear the fields and save to remove the contact. Viewers can read contact details. Editing requires write access. If loading fails, use Retry. A failed save keeps your entries so you can correct them or retry.</p>
                 <p>Price fields show their input unit beside the label. Hover over or focus the question mark for an example. U.S. stock prices use dollars: 1 means $1. U.S. bond trade prices use cents: 100 means $1 per recorded unit, so 8,000 units at 100 produce $8,000 before fees. Israeli entries use agorot when the currency is ILS. Dividends, interest and fees use the selected currency directly, including for bonds. The unit follows the selected instrument and account; changing the selection never converts an entered number. Review the unit before saving. The same guidance appears in holding Buy/Sell history and Add historical price.</p>
                 <p>Use the controls above Saved transactions to filter by account, action, security symbol or name, comments and an inclusive date range. Enter dates as dd/mm/yyyy: 02/11/2026 means 2 November 2026. Saved transactions appear in a table. Select the Date, Security, Account, Action or Quantity column heading to sort; select it again to reverse direction. The arrow and column status show the active sort. New text sorts start ascending; dates and quantities start descending. The default is newest date first. Quantities remain the recorded security units. Missing sort values stay last. Filters and sorting use the loaded list without another request or any change to the ledger. The compact filters share one row when space allows: account, action, search, From date, To date and Reset filters. Search stays narrow enough to leave room for both dates; controls wrap on smaller screens. On small screens, focus or swipe the table region to scroll horizontally and reach every column and row action. Expand Details under a security to read its saved metadata and comments. Unit price uses the normalized recorded currency value; Entered price preserves the original input number. Sorting does not change those values. Invalid date drafts retain the last valid filter results while table sorting remains available.</p>
                 <p>Filters stay selected when the list reloads after saving, editing or deleting, when reopening Transactions, and when changing language. Reset filters restores the full saved list and newest-first order. Invalid or reversed date ranges retain the entered draft and previous results with a correction message. No matches is different from no saved transactions. Signing out or switching user clears the selection.</p>
@@ -1680,10 +1705,19 @@
                 <h3>Macro Scenarios</h3>
                 <p>Open Market Research → Macro Scenarios. Enter probabilities manually or choose one scenario or All scenarios and select Research probabilities with AI. For Admins and Operators, supported estimates automatically fill the trigger probability fields as each search finishes. Hover over a filled field to see its retrieval date, evidence date and horizon; source details remain available below. Research runs one scenario at a time and leaves inputs editable. Failed, unsupported or expired results keep existing values; inputs edited during research are also kept. Retry or enter a manual value. Editing an applied probability removes its AI date. An estimate stops contributing on its horizon date.</p>
                 <p>Research first checks for published odds. Where evidence supports it, AI can fill a missing probability with a what-if assumption. Choose how likely the event is to happen. If the AI estimates 5%, 10%, and 20% for a scenario, Low uses 5%, Medium uses 10%, and High uses 20% to calculate the portfolio impact. Medium is the default. Review the reasoning, uncertainty, source dates and forecast horizon in the scenario details. A new AI assumption preserves manual entries and current published estimates. Research results shows how many published estimates and AI assumptions were applied. Retry failed checks repeats technical failures. You can enter a probability manually when evidence is insufficient.</p>
-                <p>Fed research covers the next scheduled decision and applies all three outcomes together. They must total 100%. The Israeli shock input is conditional on a Fed hold. Country and global events can overlap. The US inflation scenario checks whether the next headline CPI release shows at least 4% year-over-year inflation. The Bank of Israel cut scenario covers its next decision.</p>
+                <p>Fed research covers the next scheduled decision. Hike, cut and hold must total 100%. Enter the chance of an Israeli shock given a hold to split the hold into two branches. With a 60% hold prior and a 20% conditional shock chance, hold with shock covers 12% and hold without shock covers 48%. Guidance can change even when the policy rate stays the same. Country and global scenarios can overlap.</p>
+                <p>After a Fed hold without an Israeli shock, one-year rate expectations can rise, fall or stay unchanged in the same 30-minute window. Enter the two directional chances in Conditional probability breakdown. With both fields filled, a total of 75% leaves a 25% chance of no change. If the total exceeds 100%, correct either field before freezing a forecast and save the corrected monitoring rule for scheduled checks. A 100% chance in one direction implies 0% in the other. Enter that zero explicitly to freeze it.</p>
                 <p>In Market Research → Macro Scenarios, open Monitor portfolio impact. Admins and Operators can select all scenarios or one, choose upside, downside or both, and enter a threshold as a percentage of gross monitored holdings. Save monitoring rule enables checks on the Portfolio Signals schedule. Use Check now to run an enabled rule. Save again after editing model assumptions to use them in future checks. Review Active signals, the alarm bell or Run history. An alert shows the strongest qualifying outcome in each direction per scenario, with affected holdings and evidence dates. Outcomes may overlap. Monitoring uses dated prices and exchange rates. Cash and employee equity are excluded. Unsupported assets such as options or futures, or missing prices or rates, make the valuation unavailable. A check with insufficient evidence or unavailable valuation does not generate a new alert. Select an alert to review the saved check and scenario. These modeled impacts support review before trading.</p>
                 <p>To use an AI what-if assumption in alerts, open AI assumptions for alerts in Monitor portfolio impact. Review the figures and evidence, select individual estimates or all shown estimates, and save the rule. Scheduled checks prefer published odds and can use an approved estimate and likelihood until expiry. To remove approval, clear the selection and save. An alert using an approved assumption includes its saved range and evidence.</p>
-                <p>Choose a scenario to see its trigger probability, modeled outcome, and portfolio exposure. A 15% path probability and a 40% trigger probability give a 6% chance including the trigger. Exposure shows gross position value. Estimated impact uses signed net position value, so shorts reverse the effect of price changes. Positions without a value or exchange rate are excluded. Open the dependency network or probability breakdown to inspect and adjust the model assumptions.</p>
+                <p>Choose a scenario and open Visual dependency network. Each arrow shows the assumption used for that step and the available evidence for its direction. The list opens first on small screens. Use Show as diagram or Show as list to switch when both views are available. Open Sources for reviewed arrows to see the precise claim and primary source. A score of 0 means the review found no support, 1 means indirect evidence, 2 means a documented mechanism, and 3 means an observed episode or empirical estimate. The scenario score uses the weakest required arrow when all are graded.</p>
+                <p>When available, open Historical alternatives in Visual dependency network to see the dates and sources for another observed market reaction. Each link has its own evidence grade. The overall grade is the lowest of these. Probabilities, portfolio impacts and alerts use the inputs from the active scenario.</p>
+                <p>Open Conditional probability breakdown to edit assumptions. A blank leaves a quantity unestimated and zero records an explicit zero. The path chance multiplies the chances of all required steps. With a 15% path chance and a 40% trigger chance, the chance of that path including the trigger is 6%. Parallel branches can share a cause and overlap. A recession-driven Fed cut and an unexpected policy cut have different market implications.</p>
+                <p>Portfolio share uses the gross value of all positions valued in the dashboard currency. Weighted price and income estimates count confirmed holdings at their signed net value. Unconfirmed holdings appear separately. A missing value, currency or exchange rate excludes a position from valuation. For an eligible money-market fund, enter the annual yield change in percentage points and the holding period in months. A rise of one percentage point for six months adds 50 to income on a holding worth 10,000 before weighting by the path chance. Qualitative outcomes have no holding price estimate.</p>
+                <p>A fund quoted in shekels can invest in other currencies. The shekel money-market income scenario requires evidence of the fund’s investment mandate. Use a positive yield change for rising yields, a negative change for falling yields, or zero for unchanged income. A short holding reverses the income effect. The income estimate assumes a constant holding and simple accrual, with distributions paid out.</p>
+                <p>For a rate-sensitive bond or fund, enter the assumed percentage change in its price. The estimate applies that direct shock to eligible holdings. Duration coverage is shown separately. A yield change in basis points requires a duration-based calculation before it can be entered as a price change.</p>
+                <p>Israeli corporate-credit paths match debt issued by Israeli companies and payable in shekels. The global credit shock includes eligible high-yield corporate debt across countries and currencies. Fund exposure follows the investment mandate.</p>
+                <p>The US Treasury price path uses the bond issuer or the fund’s Treasury mandate. Treasury collateral on corporate debt and a fund sponsor’s identity do not establish Treasury exposure. A single-metal shock applies to matching bullion. A fund combining Treasuries with other debt or holding several metals has unconfirmed exposure until its holdings can be identified.</p>
+                <p>In Forecast evaluation, Admins and Operators can freeze an arrow probability, a measurable outcome, a cycle and a future end date. After that date, record whether the preceding events occurred and cite the outcome source. Enter the date of the observation. For an observation on the freeze date, also enter its Jerusalem time. An event recorded as absent requires evidence through the full end date. The Brier score measures squared probability error. Lower is better. The comparison uses earlier resolved cycles available at the time of the forecast.</p>
               </article>
               <article class="help-feature">
                 <h3>Country ratings</h3>
@@ -3260,10 +3294,10 @@
             <button id="resetMacroScenario" class="secondary compact-button" type="button">Reset assumptions</button>
           </div>
           <div class="macro-prior-grid">
-            <label class="field"><span>Fed raises rates</span><span class="probability-input"><input id="macroPriorIncrease" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
-            <label class="field"><span>Fed cuts rates</span><span class="probability-input"><input id="macroPriorDecrease" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
-            <label class="field"><span>Fed stays unchanged</span><span class="probability-input"><input id="macroPriorUnchanged" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
-            <label class="field"><span>War, geopolitical, or fiscal shock given unchanged Fed</span><span class="probability-input"><input id="macroLocalTrigger" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="Set prior" /><b>%</b></span><small id="macroLocalEstimateLabel" hidden></small></label>
+            <label class="field"><span>Fed raises rates</span><span class="probability-input"><input id="macroPriorIncrease" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
+            <label class="field"><span>Fed cuts rates</span><span class="probability-input"><input id="macroPriorDecrease" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
+            <label class="field"><span>Fed stays unchanged</span><span class="probability-input"><input id="macroPriorUnchanged" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Set prior" /><b>%</b></span></label>
+            <label class="field"><span>War, geopolitical, or fiscal shock given unchanged Fed</span><span class="probability-input"><input id="macroLocalTrigger" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="Set prior" /><b>%</b></span><small id="macroLocalEstimateLabel" hidden></small></label>
           </div>
           <p id="macroPriorStatus" class="status-line" role="status" aria-live="polite"></p>
           <div id="macroFedEvidence"></div>
@@ -3324,19 +3358,31 @@
           <div id="macroTriggerLibrary" class="macro-trigger-library"></div>
         </details>
 
-        <div id="macroScenarioOverview" class="macro-scenario-overview" aria-live="polite"></div>
+        <div id="macroScenarioOverview" class="macro-scenario-overview" role="tabpanel" aria-label="Selected scenario" aria-live="polite"></div>
         <section id="macroPortfolioImpact" class="macro-portfolio-panel" aria-labelledby="macroPortfolioImpactTitle" aria-live="polite"></section>
 
         <details id="macroNetworkDetails" class="macro-network-panel">
           <summary>Visual dependency network</summary>
-          <p class="section-note">Each arrow is a conditional probability; each node shows its cumulative probability within the selected trigger.</p>
-          <div id="macroScenarioDiagram" class="macro-scenario-diagram" aria-live="polite"></div>
+          <p class="section-note">Arrows show the chance assigned to each step. Nodes show the chance of reaching that step along this path, given the trigger. Evidence scores grade the direction of a link.</p>
+          <details id="macroHistoricalAlternatives" class="macro-evidence-list" hidden>
+            <summary>Historical alternatives</summary>
+            <p class="section-note">These cases document past market reactions. Only the active scenario supplies probabilities and portfolio impact estimates.</p>
+            <div id="macroHistoricalAlternativeList"></div>
+          </details>
+          <button id="macroNetworkViewToggle" type="button" class="secondary compact-button" aria-controls="macroScenarioDiagram" hidden>Show as list</button>
+          <div id="macroScenarioDiagram" class="macro-scenario-diagram" tabindex="0" role="region" aria-label="Visual dependency network" aria-live="polite"></div>
+          <details id="macroNetworkSources" class="macro-evidence-list" hidden>
+            <summary>Sources for reviewed arrows</summary>
+            <p class="section-note">Evidence grades run from 0 to 3. Zero means no support found in the review, 1 means indirect evidence, 2 means a documented mechanism, and 3 means an observed episode or empirical estimate.</p>
+            <div id="macroNetworkSourceList"></div>
+          </details>
         </details>
 
         <details class="macro-breakdown-panel">
           <summary>Conditional probability breakdown</summary>
-          <p class="section-note">Provided probabilities come from your transmission rules. Added sector values are editable model assumptions—not forecasts.</p>
-          <div class="table-wrap macro-probability-table-wrap">
+          <p class="section-note">Edit a probability or holding impact to explore a what-if. Clear the field to leave it unestimated. Zero is a defined assumption.</p>
+          <p id="macroGuidanceLimit" class="section-note" role="status" hidden></p>
+          <div class="table-wrap macro-probability-table-wrap" tabindex="0" role="region" aria-label="Conditional probability breakdown">
             <table class="macro-probability-table">
               <thead><tr><th>Group</th><th>Outcome node</th><th>Direction</th><th>Prior event</th><th>Conditional P</th><th>Path P</th><th>Absolute P</th></tr></thead>
               <tbody id="macroScenarioRows"></tbody>
@@ -3348,10 +3394,13 @@
           <summary>Mathematical summary</summary>
           <div id="macroMathSummary"></div>
         </details>
-        <p class="macro-disclaimer">Decision-support model only. Probabilities describe assumptions and conditional pathways; they are not investment advice or guaranteed forecasts.</p>
+        <details id="macroCalibrationPanel" class="macro-prior-panel">
+          <summary>Forecast evaluation</summary>
+          <div id="macroCalibrationContent"></div>
+        </details>
         <details class="macro-method-note">
           <summary>Model scope and official mechanism references</summary>
-          <p>The supplied US–Israel chain probabilities are preserved as provided. Sector, commodity, technology, and instrument probabilities are editable assumptions informed by documented transmission mechanisms.</p>
+          <p>The model combines supplied rules, editable assumptions and documented economic mechanisms. Each reviewed arrow has its own evidence scope. The references below provide background.</p>
           <ul>
             <li><a href="https://www.boi.org.il/en/communication-and-publications/regular-publications/bank-of-israel-annual-report/bank-of-israel-annual-report-2025-1/" target="_blank" rel="noopener noreferrer">Bank of Israel annual report: exchange rate, risk premium, credit, bonds, and funds</a></li>
             <li><a href="https://www.federalreserve.gov/econres/notes/feds-notes/changes-in-monetary-policy-and-banks-net-interest-margins-a-comparison-20190419.html" target="_blank" rel="noopener noreferrer">Federal Reserve: monetary policy and bank net-interest margins</a></li>
@@ -3621,10 +3670,11 @@
 
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
-  <script src="/i18n.js?v=monthly-expenses"></script>
+  <script src="/macro-evidence.js?v=20261208"></script>
+  <script src="/i18n.js?v=20261208-macro-evidence"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
-  <script src="/scenario-model.js?v=20261128-macro-assumptions"></script>
+  <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
   <script src="/assistant-format.js?v=2"></script>
   <script src="/assistant-progress.js?v=1"></script>
   <script src="/trade-planner.js?v=20261121-account-loans"></script>
@@ -3660,9 +3710,9 @@
   <script src="/holdings-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/ai-credit-ratings.js?v=20261121-rating-work-refresh"></script>
   <script src="/risk-badge-ui.js?v=portfolio-card"></script>
-  <script src="/stress-risk-estimate.js?v=20261121-account-loans"></script>
+  <script src="/stress-risk-estimate.js?v=20261208"></script>
   <script src="/stress-risk.js?v=20261121-risk-work-list"></script>
-  <script src="/financial-risk.js?v=20261121-rating-research"></script>
+  <script src="/financial-risk.js?v=20261208-bond-duration"></script>
   <script src="/financial-risk-ui.js?v=20261121-rating-research"></script>
   <script src="/risk-chat-ui.js?v=20261121-account-loans"></script>
   <script src="/stress-risk-ui.js?v=20261127-brief-explanation"></script>
@@ -3672,6 +3722,7 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
-  <script src="/app.js?v=monthly-expenses"></script>
+  <script src="/macro-calibration-ui.js?v=20261208"></script>
+  <script src="/app.js?v=20261208-macro-evidence"></script>
   </body>
 </html>

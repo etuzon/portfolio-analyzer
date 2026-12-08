@@ -1,0 +1,146 @@
+{
+  "modelSha256": "1297efc11387e105c3d1694c2ac28cedfd49a88382c236eea47c8547b5729c68",
+  "casesTested": 25,
+  "passed": 24,
+  "mismatches": [
+    {
+      "id": "S17",
+      "expected": {
+        "path": [
+          "uscpi_upside_surprise",
+          "uscpi_10y_up",
+          "uscpi_duration"
+        ],
+        "kind": "price",
+        "prior": 0.4,
+        "conditional": 0.6000000000000001,
+        "absolute": 0.24000000000000005,
+        "basis": "Absolute",
+        "amount": -1440.0000000000002,
+        "alert": -1440.0000000000002,
+        "net": 75000,
+        "share": 0.41208791208791207,
+        "eligible": [
+          "UST"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "uscpi_upside_surprise",
+          "uscpi_10y_up",
+          "uscpi_duration"
+        ],
+        "kind": "price",
+        "prior": 0.4,
+        "conditional": 0.6000000000000001,
+        "absolute": 0.24000000000000005,
+        "basis": "Absolute",
+        "amount": -3264.0000000000005,
+        "alert": -3264.0000000000005,
+        "net": 170000,
+        "share": 0.9340659340659341,
+        "eligible": [
+          "UST",
+          "CORP"
+        ],
+        "unclassified": []
+      },
+      "mismatches": [
+        "amount",
+        "alert",
+        "net",
+        "share",
+        "eligible"
+      ]
+    }
+  ],
+  "supplemental": {
+    "quietHold": {
+      "inputs": {
+        "priors": {
+          "increase": 0,
+          "decrease": 0,
+          "unchanged": 1
+        },
+        "localGivenHold": 0,
+        "overrides": {
+          "quiet_guidance_up": 0.8,
+          "quiet_guidance_down": 0.75
+        }
+      },
+      "observed": [
+        {
+          "id": "quiet_guidance_up",
+          "conditional": 0.8,
+          "absolute": 0.8
+        },
+        {
+          "id": "quiet_guidance_down",
+          "conditional": 0.75,
+          "absolute": 0.75
+        }
+      ]
+    },
+    "platinum": {
+      "inputs": {
+        "rules": {
+          "scope": "russia_ukraine",
+          "sides": [
+            "upside",
+            "downside"
+          ],
+          "threshold": 0.01,
+          "assumptions": {}
+        },
+        "estimates": {
+          "russia_ukraine": {
+            "scope": "russia_ukraine",
+            "status": "estimated",
+            "probabilities": {
+              "russia_ukraine": 0.5
+            },
+            "observed_on": "2026-12-08",
+            "calculated_on": "2026-12-08",
+            "horizon": "2026-12-16"
+          }
+        },
+        "positions": [
+          {
+            "item": {
+              "holding": {
+                "name": "Physical Gold Shares ETF",
+                "symbol": "GOLD",
+                "asset_class": "ETF",
+                "currency": "USD"
+              }
+            },
+            "value": 100000
+          },
+          {
+            "item": {
+              "holding": {
+                "name": "Physical Platinum Shares ETF",
+                "symbol": "PLATINUM",
+                "asset_class": "ETF",
+                "currency": "USD"
+              }
+            },
+            "value": 100000
+          }
+        ],
+        "currency": "USD"
+      },
+      "confirmedGoldAmount": 2099.9999999999995,
+      "coverage": "partial",
+      "unclassified": [
+        "PLATINUM"
+      ],
+      "monitor": {
+        "id": "russia_ukraine",
+        "status": "partial",
+        "matches": []
+      }
+    }
+  }
+}

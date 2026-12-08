@@ -709,8 +709,8 @@ def test_macro_monitor_rule_uses_authenticated_scheduler_path(tmp_path, monkeypa
     _auth_environment(tmp_path, monkeypatch)
     today = main._macro_monitor_today()
     positions = [
-        {"item": {"holding": {"symbol": "MAT", "sector": "Materials"}}, "value": 100},
-        {"item": {"holding": {"symbol": "OTHER", "sector": "Health Care"}}, "value": 300},
+        {"item": {"holding": {"symbol": "BULLION", "asset_class": "ETF", "name": "Physical gold bullion fund"}}, "value": 100},
+        {"item": {"holding": {"symbol": "OTHER", "asset_class": "EQUITY", "sector": "Health Care"}}, "value": 300},
     ]
     service = MacroMonitor(main.local_store, main._macro_monitor_authorized, lambda: (positions, "ILS"),
                            lambda scope: {"status": "estimated", "scope": scope, "probabilities": {scope: .5},
@@ -718,7 +718,7 @@ def test_macro_monitor_rule_uses_authenticated_scheduler_path(tmp_path, monkeypa
                                           "horizon": (today + timedelta(days=7)).isoformat()}, lambda: today)
     monkeypatch.setattr(main, "macro_monitor_service", service)
     path = "/api/market-research/macro-monitor"
-    rule = {"scope": "china_stimulus", "sides": ["upside", "downside"], "threshold": .4, "enabled": True}
+    rule = {"scope": "russia_ukraine", "sides": ["upside", "downside"], "threshold": .4, "enabled": True}
     client = _client()
     assert client.put(path, json=rule).status_code == 401
 
@@ -730,11 +730,11 @@ def test_macro_monitor_rule_uses_authenticated_scheduler_path(tmp_path, monkeypa
     assert client.put(path, headers=headers, json={**rule, "threshold": 0}).status_code == 422
     saved = client.put(path, headers=headers, json=rule)
     assert saved.status_code == 200
-    assert saved.json()["rule"]["scope"] == "china_stimulus"
+    assert saved.json()["rule"]["scope"] == "russia_ukraine"
 
     service.run()
     output = client.get("/api/alerts").json()["macro_monitor"]
     assert output["alarms"][0]["side"] == "upside"
-    assert output["alarms"][0]["holdings"] == ["MAT"]
+    assert output["alarms"][0]["holdings"] == ["BULLION"]
     assert output["runs"][0]["status"] == "complete"
     assert "owner" not in output["rule"]

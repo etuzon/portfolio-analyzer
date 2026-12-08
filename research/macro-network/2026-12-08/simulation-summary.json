@@ -1,0 +1,220 @@
+{
+  "modelSHA256": "cc06d83a0a1930124da6cc268201a04c09f101534f620d43abd2cd3a141b9d6b",
+  "workflowCount": 21,
+  "arrows": 183,
+  "provenance": {
+    "provided": 17,
+    "assumption": 166
+  },
+  "dates": {
+    "05/09/2026": 183
+  },
+  "horizons": {
+    "3–12 months": 170,
+    "6–18 months": 3,
+    "6–24 months": 4,
+    "3–24 months": 1,
+    "6–36 months": 1,
+    "1–5 years": 3,
+    "2–7 years": 1
+  },
+  "confidence": {
+    "High": 18,
+    "Medium": 165
+  },
+  "correlations": {
+    "Medium": 183
+  },
+  "controls": [
+    {
+      "workflow": "increase",
+      "edges": 34,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "decrease",
+      "edges": 34,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "unchanged",
+      "edges": 32,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "china_downturn",
+      "edges": 7,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "china_stimulus",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "china_trade",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "europe_recession",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "japan_carry",
+      "edges": 4,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "india_asean_growth",
+      "edges": 4,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "taiwan_conflict",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "gulf_opec",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "russia_ukraine",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "global_credit",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "trade_logistics",
+      "edges": 4,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "climate_shock",
+      "edges": 4,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "regulation_shock",
+      "edges": 4,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "ai_power",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "israel_war",
+      "edges": 6,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "israel_fiscal",
+      "edges": 5,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "us_inflation_reacceleration",
+      "edges": 3,
+      "missingPrior": true,
+      "largestDifference": 0
+    },
+    {
+      "workflow": "israel_rate_cut",
+      "edges": 2,
+      "missingPrior": true,
+      "largestDifference": 0
+    }
+  ],
+  "exposureControls": [
+    {
+      "workflow": "increase",
+      "id": "inc_money_fund",
+      "holding": {
+        "symbol": "SYNILS",
+        "name": "Local ordinary share",
+        "asset_class": "EQUITY",
+        "currency": "ILS",
+        "country": "Israel"
+      },
+      "baseCurrencyValue": 100000,
+      "trigger": 1,
+      "pathProbability": 0.21068100000000003,
+      "magnitude": 0.05,
+      "matched": 1,
+      "weightedAmountInBaseCurrency": 1053.4050000000002
+    },
+    {
+      "workflow": "global_credit",
+      "id": "gcr_hy",
+      "holding": {
+        "symbol": "SYNUST",
+        "name": "US Treasury note",
+        "asset_class": "BOND",
+        "currency": "USD",
+        "country": "United States"
+      },
+      "baseCurrencyValue": 100000,
+      "trigger": 1,
+      "pathProbability": 0.48789999999999994,
+      "magnitude": 0.14,
+      "matched": 1,
+      "weightedAmountInBaseCurrency": -6830.599999999999
+    },
+    {
+      "workflow": "global_credit",
+      "id": "gcr_hy",
+      "holding": {
+        "symbol": "SYNHY",
+        "name": "High yield corporate bond",
+        "asset_class": "BOND",
+        "currency": "USD",
+        "country": "United States"
+      },
+      "baseCurrencyValue": 100000,
+      "trigger": 1,
+      "pathProbability": 0.48789999999999994,
+      "magnitude": 0.14,
+      "matched": 1,
+      "weightedAmountInBaseCurrency": -6830.599999999999
+    }
+  ],
+  "simulations": 462,
+  "casesPerFamily": {
+    "existing paths": 189,
+    "Fed hold coverage": 25,
+    "US credit repricing": 48,
+    "Israel mortgage reset": 60,
+    "Israel USD collateral": 48,
+    "Israel FX import cost": 20,
+    "UK pension collateral": 48,
+    "US aviation hours": 24
+  }
+}

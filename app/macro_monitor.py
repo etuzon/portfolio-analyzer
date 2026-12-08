@@ -15,7 +15,8 @@ from .portfolio_refresh import valuation_quote
 
 PREFERENCE = "macro_monitor"
 JOB_ID = "macro-monitor"
-FED_WORKFLOWS = {"increase", "decrease", "unchanged"}
+FED_WORKFLOWS = {"increase", "decrease", "unchanged", "quiet_hold"}
+MODEL_VERSION = "macro-network-2"
 SCOPES = {"all", *FED_WORKFLOWS, *(EVENTS.keys() - {"fed", "local"})}
 VALUATION_MAX_AGE = timedelta(days=7)
 
@@ -32,11 +33,28 @@ def validate_rule(payload, owner):
         raise ValueError("invalid_rule")
     assumptions = {}
     source = payload.get("assumptions")
+    if isinstance(source, dict) and source.get("modelVersion") == MODEL_VERSION:
+        assumptions["modelVersion"] = MODEL_VERSION
     for key in ("overrides", "impactOverrides"):
         values = source.get(key) if isinstance(source, dict) else None
         if isinstance(values, dict):
             assumptions[key] = {name: value for name, value in values.items()
-                                if type(value) in (int, float) and 0 <= value <= 1}
+                                if value is None or (type(value) in (int, float) and 0 <= value <= 1)}
+    income = source.get("incomeAssumptions") if isinstance(source, dict) else None
+    if isinstance(income, dict):
+        saved_income = {}
+        for name, fields in income.items():
+            if not isinstance(fields, dict):
+                continue
+            rate, months = fields.get("annualYieldChange"), fields.get("months")
+            valid = {}
+            if type(rate) in (int, float) and -1 <= rate <= 1:
+                valid["annualYieldChange"] = rate
+            if type(months) is int and 0 < months <= 2**53 - 1:
+                valid["months"] = months
+            if valid:
+                saved_income[name] = valid
+        assumptions["incomeAssumptions"] = saved_income
     return {"scope": scope, "threshold": threshold, "sides": list(dict.fromkeys(sides)),
             "enabled": payload["enabled"], "assumptions": assumptions, "owner": owner, "revision": uuid4().hex}
 
@@ -44,7 +62,7 @@ def validate_rule(payload, owner):
 def research_scopes(scope):
     if scope == "all":
         return list(EVENTS)
-    if scope == "unchanged":
+    if scope in {"unchanged", "quiet_hold"}:
         return ["fed", "local"]
     return ["fed" if scope in FED_WORKFLOWS else scope]
 
@@ -61,21 +79,60 @@ def _estimate_id(estimate):
 def current_fx_rates(quotes, currency, today):
     rates = {currency: 1}
     for entry in quotes:
-        pair = entry["pair"]
-        quote = entry["quote"]
+        pair = str(entry.get("pair") or "").upper().split("/")
+        quote = entry.get("quote") or {}
+        rate = quote.get("rate")
+        if len(pair) != 2 or pair[0] == pair[1] or type(rate) not in (int, float) or not math.isfinite(rate) or rate <= 0:
+            continue
         try:
             observed = date.fromisoformat(str(quote.get("time") or "")[:10])
         except ValueError:
             continue
         if not today - VALUATION_MAX_AGE <= observed <= today:
             continue
-        source, target = pair.split("/")
+        source, target = pair
         if target == currency:
-            rates[source] = quote["rate"]
+            rates[source] = rate
         elif source == currency:
-            rates.setdefault(target, 1 / quote["rate"])
+            rates.setdefault(target, 1 / rate)
 
     return rates
+
+
+def _position_evidence(item):
+    """Pass the browser classifier's inputs to the local Node evaluator."""
+    def fields(record, names):
+        return {name: record[name] for name in names.split() if name in record}
+
+    holding = item.get("holding") or {}
+    result = {**fields(item, "sector industry"),
+              "holding": fields(holding, "symbol secondary_symbol name company_name sector industry country currency "
+                                         "asset_class asset_sub_class instrument_type")}
+    profile = item.get("exposure_profile") or {}
+    if profile:
+        result["exposure_profile"] = fields(profile, "asset_focus geography sector_exposure leverage_type")
+    risk = item.get("stress_risk") or {}
+    if risk:
+        parameters = ("instrument_kind country_code country_basis plain_nominal_noncallable sovereign_currency_basis "
+                      "pricing_model maturity_date zero_coupon_confirmed continuous_yield cashflows as_of")
+        rating = "eligible verified stale conflicting status scope scale term bucket currency_basis"
+        result["stress_risk"] = {
+            **fields(risk, "parameters_verification issuer_name issuer_identity_verified requires_recovery_model unsupported_bond"),
+            **{key: fields(risk[key], parameters) for key in ("parameters", "researched_parameters") if risk.get(key)},
+            **{key: fields(risk[key], rating) for key in ("credit_rating", "sovereign_rating") if risk.get(key)},
+            "source_evidence": [fields(row, "field basis verification_status value") for row in risk.get("source_evidence") or []
+                                if row.get("field") == "currency_exposures" and row.get("basis") == "contractual_cashflow_currency"],
+        }
+    reference = item.get("market_data") or {}
+    if reference.get("provider") == "treasury_direct":
+        result["market_data"] = {
+            **fields(reference, "provider status retrieved_at source_url"),
+            "request": fields(reference.get("request") or {}, "kind identifier"),
+            "security": fields(reference.get("security") or {}, "issuer currency cusip identifier kind"),
+            "details": fields(reference.get("details") or {}, "security_type floating_rate inflation_protected callable "
+                                                             "noncallable plain_nominal_noncallable maturity_date coupon_rate_pct"),
+        }
+    return result
 
 
 def positions_for_monitor(items, quotes, currency, today):
@@ -91,19 +148,20 @@ def positions_for_monitor(items, quotes, currency, today):
             continue
         if holding.get("quantity") == 0 or asset == "CASH":
             continue
-        if asset not in {"EQUITY", "STOCK", "ETF", "ETN", "BOND", "FUND", "MUTUALFUND", "MUTUAL_FUND", "GOVERNMENT_BOND", "CORPORATE_BOND", "INDEX_FUND", "CLOSED_END_FUND"}:
+        if asset not in {"EQUITY", "STOCK", "ETF", "ETN", "BOND", "FUND", "MUTUALFUND", "MUTUAL_FUND", "GOVERNMENT_BOND",
+                         "SOVEREIGN_BOND", "CORPORATE_BOND", "INDEX_FUND", "CLOSED_END_FUND", "EQUITY_FUND", "BOND_FUND",
+                         "MONEY_MARKET_FUND", "COMMODITY"}:
             return None
         quote = valuation_quote(item.get("price_ranges"))
-        rate = rates.get(holding.get("currency"))
+        rate = rates.get(str(holding.get("currency") or "").upper())
         value = holding.get("market_value")
-        if (rate is None or not quote or quote[0] < today - VALUATION_MAX_AGE
+        if (rate is None or not quote or not today - VALUATION_MAX_AGE <= quote[0] <= today
             or type(value) not in (int, float) or not math.isfinite(value)):
             return None
-        positions.append({"item": {"holding": {key: holding.get(key) for key in (
-            "symbol", "secondary_symbol", "name", "company_name", "sector", "industry",
-            "country", "location", "currency", "asset_class", "instrument_type",
-        )}, "sector": item.get("sector"), "industry": item.get("industry")},
-            "value": value * rate})
+        converted = value * rate
+        if not math.isfinite(converted):
+            return None
+        positions.append({"item": _position_evidence(item), "value": converted})
     return positions if any(position["value"] for position in positions) else None
 
 
@@ -147,7 +205,7 @@ class MacroMonitor:
             alarms = []
             if rule and rule["enabled"] and self.authorized(rule["owner"]):
                 now = datetime.now(timezone.utc)
-                alarms = [item for item in saved.get("alarms", []) if item["visible"]
+                alarms = [item for item in saved.get("alarms", []) if item["visible"] and item.get("model_version") == MODEL_VERSION
                           and item["horizon"] > self.today().isoformat()
                           and datetime.fromisoformat(item["checked_at"]) >= now - timedelta(days=2)]
             return {"rule": {key: value for key, value in rule.items() if key not in {"owner", "revision"}} if rule else None,
@@ -247,16 +305,18 @@ class MacroMonitor:
             previous = {item["key"]: item for item in saved.get("alarms", [])}
             updated = {key: {**item, "visible": False} for key, item in previous.items()}
             for row in results:
-                if row["status"] != "checked":
+                if row["status"] not in {"checked", "partial"}:
                     continue
-                updated = {key: item for key, item in updated.items() if item["scenario"] != row["id"]}
+                if row["status"] == "checked":
+                    updated = {key: item for key, item in updated.items() if item["scenario"] != row["id"]}
                 for item in row["matches"]:
                     prior = previous.get(item["key"])
-                    episode = prior["episode"] if prior and prior["horizon"] == item["horizon"] else uuid4().hex
+                    episode = (prior["episode"] if prior and prior.get("model_version") == MODEL_VERSION
+                               and prior["horizon"] == item["horizon"] else uuid4().hex)
                     updated[item["key"]] = {**item, "episode": episode, "visible": True, "checked_at": checked_at}
             match_count = sum(item["visible"] for item in updated.values())
             saved["alarms"] = list(updated.values())
-            saved["runs"] = [{"run_at": checked_at, "status": status, "matches": match_count,
+            saved["runs"] = [{"run_at": checked_at, "model_version": MODEL_VERSION, "status": status, "matches": match_count,
                               "checked": sum(row["status"] == "checked" for row in results),
                               "total": len(results)}, *saved.get("runs", [])][:20]
             self.store.set_preference(PREFERENCE, saved)

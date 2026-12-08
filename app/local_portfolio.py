@@ -11,9 +11,11 @@ import hashlib
 import json
 import math
 import calendar
+import re
 from pathlib import Path
 import tempfile
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -187,6 +189,7 @@ EXPORT_TABLES = {
         "security_id",
         "transition_id",
         "vesting_schedule",
+        "esop_contact",
         "currency",
         "location",
         "trade_date",
@@ -305,11 +308,13 @@ class LocalPortfolioStore:
 
     def _init_db(self) -> None:
         from .credit_card_expenses import initialize_schema as initialize_credit_card_schema
+        from .macro_calibration import initialize_schema as initialize_macro_calibration_schema
 
         try:
             with self._connect() as conn:
                 conn.execute("pragma journal_mode=wal")
                 initialize_credit_card_schema(conn)
+                initialize_macro_calibration_schema(conn)
                 conn.execute(
                     """
                     create table if not exists app_preferences (
@@ -454,6 +459,7 @@ class LocalPortfolioStore:
                         security_id text not null default '',
                         transition_id text not null default '',
                         vesting_schedule text not null default '{}',
+                        esop_contact text not null default '{}',
                         currency text not null,
                         location text not null,
                         trade_date text not null,
@@ -617,6 +623,7 @@ class LocalPortfolioStore:
                 self._ensure_column(conn, "transactions", "security_id", "text not null default ''")
                 self._ensure_column(conn, "transactions", "transition_id", "text not null default ''")
                 self._ensure_column(conn, "transactions", "vesting_schedule", "text not null default '{}'")
+                self._ensure_column(conn, "transactions", "esop_contact", "text not null default '{}'")
                 conn.execute("""create table if not exists bond_maturity_dates (
                     symbol text not null, stock_market text not null,
                     maturity_date text not null default '', primary key(symbol, stock_market))""")
@@ -929,6 +936,7 @@ class LocalPortfolioStore:
         # Cash-history note edits do not change the reconciliation or valuation.
         # Keep request/target metadata and every financial transaction field.
         for transaction in data.get("transactions", []):
+            transaction.pop("esop_contact", None)
             if transaction.get("source") in CASH_UPDATE_SOURCES:
                 metadata = _json_object(transaction.get("comments"))
                 metadata.pop("note", None)
@@ -992,6 +1000,8 @@ class LocalPortfolioStore:
         if not isinstance(row, dict):
             raise ValueError("Backup rows must be objects")
         record = {column: row.get(column) for column in columns}
+        if "esop_contact" in record:
+            record["esop_contact"] = json.dumps(_clean_esop_contact(_json_object(record["esop_contact"])))
         if columns == EXPORT_TABLES["app_preferences"]:
             value = record.get("value")
             return {
@@ -2676,12 +2686,36 @@ class LocalPortfolioStore:
         items = []
         for row in rows:
             item = _dict(row)
+            item.pop("esop_contact", None)
             if not item.get("strike_price") and item.get("instrument_strike_price"):
                 item["strike_price"] = item["instrument_strike_price"]
             item.pop("instrument_strike_price", None)
             item["vesting_schedule"] = _json_object(item.get("vesting_schedule"))
             items.append(item)
         return items
+
+    def get_esop_contact(self, transaction_id: str) -> dict[str, str]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """select esop_contact from transactions
+                   where id = ? and asset_class = 'RSU' and action in ('ADD', 'BUY')""",
+                (transaction_id,),
+            ).fetchone()
+        if row is None:
+            raise LookupError("RSU acquisition not found")
+        return _json_object(row["esop_contact"])
+
+    def save_esop_contact(self, transaction_id: str, payload: dict[str, Any]) -> dict[str, str]:
+        contact = _clean_esop_contact(payload)
+        with self._connect() as conn:
+            result = conn.execute(
+                """update transactions set esop_contact = ?
+                   where id = ? and asset_class = 'RSU' and action in ('ADD', 'BUY')""",
+                (json.dumps(contact), transaction_id),
+            )
+            if not result.rowcount:
+                raise LookupError("RSU acquisition not found")
+        return contact
 
     def add_transaction(self, payload: dict[str, Any]) -> dict[str, Any]:
         record = self._transaction_record(payload)
@@ -5408,6 +5442,34 @@ def _json_object(value: Any) -> dict[str, Any]:
     except (TypeError, ValueError, json.JSONDecodeError):
         return {}
     return parsed if isinstance(parsed, dict) else {}
+
+
+def _clean_esop_contact(payload: dict[str, Any]) -> dict[str, str]:
+    contact = {}
+    for field, limit in {"name": 200, "website": 2048, "phone": 50, "email": 254, "whatsapp": 50}.items():
+        value = payload.get(field, "")
+        if not isinstance(value, str) or len(value.strip()) > limit or any(ord(char) < 32 for char in value.strip()):
+            raise ValueError("Review the ESOP contact fields and try again.")
+        if value.strip():
+            contact[field] = value.strip()
+    if website := contact.get("website"):
+        try:
+            url = urlsplit(website)
+            valid = (
+                url.scheme in {"http", "https"}
+                and bool(url.hostname)
+                and url.username is None
+                and (url.port is None or url.port > 0)
+                and not any(char.isspace() or char == "\\" for char in website)
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("Enter an ESOP website starting with https:// or http://.")
+    if email := contact.get("email"):
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+", email):
+            raise ValueError("Enter a valid ESOP email address.")
+    return contact
 
 
 def _add_months(value: date, months: int) -> date:

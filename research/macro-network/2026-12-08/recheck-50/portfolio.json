@@ -1,0 +1,1898 @@
+{
+  "cutoff": "2026-12-08T07:57:00Z",
+  "modelVersion": "macro-network-2",
+  "sha256": {
+    "web/scenario-model.js": "bfa92746bcb780f97f482f05f92aa0cb5735635ae84826656296d237c4b97300",
+    "web/macro-evidence.js": "f8a09c08b042b984b7c2a28afa8285b7c68bc7934b5508f6273af9000c097095",
+    "web/financial-risk.js": "d1cf880369cde581cbd49b40677d05a878bf1fe44101a7651f7dd783f329ba70",
+    "web/stress-risk-estimate.js": "e96fecac60fcd0cebe729d3977df52e4d68d00b5a3870c29ca98ae3264b1e43e",
+    "app/macro-monitor.cjs": "d16efcdaea1a83219a5c32fe15ee693f4719e8a072cdc8559e10ff688394c530"
+  },
+  "currency": "ILS",
+  "securities": {
+    "CASH": {
+      "holding": {
+        "name": "Shekel cash balance",
+        "asset_class": "CASH",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "OIL": {
+      "holding": {
+        "name": "Spot crude oil",
+        "asset_class": "COMMODITY",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "OILF": {
+      "holding": {
+        "name": "Crude Oil Futures ETF",
+        "asset_class": "ETF",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "GOLD": {
+      "holding": {
+        "name": "Physical gold bullion",
+        "asset_class": "COMMODITY",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "BULLION": {
+      "holding": {
+        "name": "Physical Gold Bullion Fund",
+        "asset_class": "ETF",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "MINER": {
+      "holding": {
+        "name": "Gold mining company",
+        "asset_class": "EQUITY",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "CEF": {
+      "holding": {
+        "name": "Sprott Physical Gold and Silver Trust",
+        "asset_class": "CLOSED_END_FUND",
+        "currency": "USD",
+        "country": "Canada"
+      }
+    },
+    "BANK": {
+      "holding": {
+        "name": "Local bank ordinary shares",
+        "asset_class": "EQUITY",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "TECH": {
+      "holding": {
+        "name": "Israeli software exporter",
+        "asset_class": "EQUITY",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "AIRLINE": {
+      "holding": {
+        "name": "Passenger airline ordinary shares",
+        "asset_class": "EQUITY",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "CARGO": {
+      "holding": {
+        "name": "Air cargo company",
+        "asset_class": "EQUITY",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "GRID": {
+      "holding": {
+        "name": "Power equipment supplier",
+        "asset_class": "EQUITY",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "LINKER": {
+      "holding": {
+        "name": "Israeli inflation-linked government bond",
+        "asset_class": "GOVERNMENT_BOND",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "ISGOV": {
+      "holding": {
+        "name": "Israeli fixed-rate government bond",
+        "asset_class": "GOVERNMENT_BOND",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "FIX": {
+      "holding": {
+        "name": "Fixed rate corporate bond",
+        "asset_class": "CORPORATE_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "FRN": {
+      "holding": {
+        "name": "Floating rate corporate bond",
+        "asset_class": "CORPORATE_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "HIGH": {
+      "holding": {
+        "name": "Non-investment grade corporate bond",
+        "asset_class": "CORPORATE_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "GRADE": {
+      "holding": {
+        "name": "Investment grade corporate bond",
+        "asset_class": "CORPORATE_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "MMILS": {
+      "holding": {
+        "name": "Shekel money market fund",
+        "asset_class": "MUTUALFUND",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "MMUSD": {
+      "holding": {
+        "name": "Dollar money market fund",
+        "asset_class": "MUTUALFUND",
+        "currency": "ILS",
+        "country": "IL"
+      }
+    },
+    "UST": {
+      "holding": {
+        "name": "Long-Term US Treasury Bond",
+        "asset_class": "GOVERNMENT_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "CORP": {
+      "holding": {
+        "name": "Long-Term Fixed Rate Corporate Bond Secured by US Treasury Bonds",
+        "asset_class": "CORPORATE_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "TIPS": {
+      "holding": {
+        "name": "Long-Term US Treasury TIPS",
+        "asset_class": "GOVERNMENT_BOND",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "SP": {
+      "holding": {
+        "name": "S&P 500 Index Fund",
+        "asset_class": "ETF",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "INV": {
+      "holding": {
+        "name": "Inverse S&P 500 Index ETF",
+        "asset_class": "ETF",
+        "currency": "USD",
+        "country": "US"
+      }
+    },
+    "GILT": {
+      "holding": {
+        "name": "UK fixed rate government bond",
+        "asset_class": "GOVERNMENT_BOND",
+        "currency": "GBP",
+        "country": "UK"
+      }
+    }
+  },
+  "passed": 25,
+  "cases": [
+    {
+      "id": "S01",
+      "workflow": "china_downturn",
+      "question": "A spot oil loss reaches the physical position.",
+      "inputs": {
+        "id": "S01",
+        "workflow": "china_downturn",
+        "question": "A spot oil loss reaches the physical position.",
+        "prior": 0.37,
+        "steps": [
+          [
+            "chn_demand",
+            0.81
+          ],
+          [
+            "chn_commodities",
+            0.62
+          ],
+          [
+            "chn_oil",
+            0.73
+          ]
+        ],
+        "values": {
+          "OIL": 58000,
+          "OILF": 27000,
+          "CASH": 8000
+        },
+        "kind": "price",
+        "signedShock": -0.071,
+        "eligible": [
+          "OIL"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "chn_demand",
+          "chn_commodities",
+          "chn_oil"
+        ],
+        "kind": "price",
+        "prior": 0.37,
+        "conditional": 0.366606,
+        "absolute": 0.13564421999999998,
+        "basis": "Absolute",
+        "amount": -558.58289796,
+        "alert": -558.58289796,
+        "net": 58000,
+        "share": 0.6236559139784946,
+        "eligible": [
+          "OIL"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "chn_demand",
+          "chn_commodities",
+          "chn_oil"
+        ],
+        "kind": "price",
+        "prior": 0.37,
+        "conditional": 0.366606,
+        "absolute": 0.13564421999999998,
+        "basis": "Absolute",
+        "amount": -558.5828979599999,
+        "alert": -558.5828979599999,
+        "net": 58000,
+        "share": 0.6236559139784946,
+        "eligible": [
+          "OIL"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S02",
+      "workflow": "china_stimulus",
+      "question": "An export-activity route has no direct share-price amount.",
+      "inputs": {
+        "id": "S02",
+        "workflow": "china_stimulus",
+        "question": "An export-activity route has no direct share-price amount.",
+        "prior": 0.28,
+        "steps": [
+          [
+            "chs_activity",
+            0.77
+          ],
+          [
+            "chs_demand",
+            0.61
+          ],
+          [
+            "chs_exporters",
+            0.53
+          ],
+          [
+            "chs_israel_exports",
+            0.47
+          ]
+        ],
+        "values": {
+          "TECH": 63500,
+          "CASH": 4000
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "chs_activity",
+          "chs_demand",
+          "chs_exporters",
+          "chs_israel_exports"
+        ],
+        "kind": "qualitative",
+        "prior": 0.28,
+        "conditional": 0.11700227,
+        "absolute": 0.032760635600000004,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "chs_activity",
+          "chs_demand",
+          "chs_exporters",
+          "chs_israel_exports"
+        ],
+        "kind": "qualitative",
+        "prior": 0.28,
+        "conditional": 0.11700227,
+        "absolute": 0.032760635600000004,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S03",
+      "workflow": "china_trade",
+      "question": "A zero required step closes a path with later unknown odds.",
+      "inputs": {
+        "id": "S03",
+        "workflow": "china_trade",
+        "question": "A zero required step closes a path with later unknown odds.",
+        "prior": 0.62,
+        "steps": [
+          [
+            "cht_tariffs",
+            0.83
+          ],
+          [
+            "cht_chips",
+            0
+          ],
+          [
+            "cht_ai_cost",
+            null
+          ],
+          [
+            "cht_israel_tech",
+            0.6
+          ]
+        ],
+        "values": {
+          "TECH": 44000,
+          "BANK": 9200
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "cht_tariffs",
+          "cht_chips",
+          "cht_ai_cost",
+          "cht_israel_tech"
+        ],
+        "kind": "qualitative",
+        "prior": 0.62,
+        "conditional": 0,
+        "absolute": 0,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "cht_tariffs",
+          "cht_chips",
+          "cht_ai_cost",
+          "cht_israel_tech"
+        ],
+        "kind": "qualitative",
+        "prior": 0.62,
+        "conditional": 0,
+        "absolute": 0,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S04",
+      "workflow": "europe_recession",
+      "question": "A currency outcome implies no share-price amount.",
+      "inputs": {
+        "id": "S04",
+        "workflow": "europe_recession",
+        "question": "A currency outcome implies no share-price amount.",
+        "prior": 0.41,
+        "steps": [
+          [
+            "eur_imports",
+            0.69
+          ],
+          [
+            "eur_ecb",
+            0.4
+          ],
+          [
+            "eur_currency",
+            0.57
+          ]
+        ],
+        "values": {
+          "BANK": 38600,
+          "GILT": 19000
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "eur_imports",
+          "eur_ecb",
+          "eur_currency"
+        ],
+        "kind": "qualitative",
+        "prior": 0.41,
+        "conditional": 0.15731999999999996,
+        "absolute": 0.06450119999999998,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "eur_imports",
+          "eur_ecb",
+          "eur_currency"
+        ],
+        "kind": "qualitative",
+        "prior": 0.41,
+        "conditional": 0.15731999999999996,
+        "absolute": 0.06450119999999998,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S05",
+      "workflow": "japan_carry",
+      "question": "Long and short physical gold positions offset in the safe-haven scenario.",
+      "inputs": {
+        "id": "S05",
+        "workflow": "japan_carry",
+        "question": "Long and short physical gold positions offset in the safe-haven scenario.",
+        "prior": 0.22,
+        "steps": [
+          [
+            "jpy_havens",
+            0.63
+          ]
+        ],
+        "values": {
+          "GOLD": 73000,
+          "BULLION": -29000,
+          "MINER": 12000
+        },
+        "kind": "price",
+        "signedShock": 0.083,
+        "eligible": [
+          "GOLD",
+          "BULLION"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "jpy_havens"
+        ],
+        "kind": "price",
+        "prior": 0.22,
+        "conditional": 0.63,
+        "absolute": 0.1386,
+        "basis": "Absolute",
+        "amount": 506.1672,
+        "alert": 506.1672,
+        "net": 44000,
+        "share": 0.8947368421052632,
+        "eligible": [
+          "GOLD",
+          "BULLION"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "jpy_havens"
+        ],
+        "kind": "price",
+        "prior": 0.22,
+        "conditional": 0.63,
+        "absolute": 0.1386,
+        "basis": "Absolute",
+        "amount": 506.1672,
+        "alert": 506.1672,
+        "net": 44000,
+        "share": 0.8947368421052632,
+        "eligible": [
+          "GOLD",
+          "BULLION"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S06",
+      "workflow": "india_asean_growth",
+      "question": "Without trigger odds a conditional estimate can be shown, while a scheduled alert needs the root.",
+      "inputs": {
+        "id": "S06",
+        "workflow": "india_asean_growth",
+        "question": "Without trigger odds a conditional estimate can be shown, while a scheduled alert needs the root.",
+        "prior": null,
+        "steps": [
+          [
+            "ias_manufacturing",
+            0.88
+          ],
+          [
+            "ias_demand",
+            0.64
+          ],
+          [
+            "ias_oil",
+            0.7
+          ]
+        ],
+        "values": {
+          "OIL": -36000,
+          "CASH": 42000
+        },
+        "kind": "price",
+        "signedShock": 0.052,
+        "eligible": [
+          "OIL"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "ias_manufacturing",
+          "ias_demand",
+          "ias_oil"
+        ],
+        "kind": "price",
+        "prior": null,
+        "conditional": 0.39424,
+        "absolute": null,
+        "basis": "Conditional",
+        "amount": -738.0172799999999,
+        "alert": null,
+        "net": -36000,
+        "share": 0.46153846153846156,
+        "eligible": [
+          "OIL"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "ias_manufacturing",
+          "ias_demand",
+          "ias_oil"
+        ],
+        "kind": "price",
+        "prior": null,
+        "conditional": 0.39424,
+        "absolute": null,
+        "basis": "Conditional",
+        "amount": -738.0172799999999,
+        "alert": null,
+        "net": -36000,
+        "share": 0.46153846153846156,
+        "eligible": [
+          "OIL"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "unavailable",
+      "mismatches": []
+    },
+    {
+      "id": "S07",
+      "workflow": "taiwan_conflict",
+      "question": "An assumed gold rise benefits bullion; the miner has equity exposure.",
+      "inputs": {
+        "id": "S07",
+        "workflow": "taiwan_conflict",
+        "question": "An assumed gold rise benefits bullion; the miner has equity exposure.",
+        "prior": 0.33,
+        "steps": [
+          [
+            "twn_chips",
+            0.72
+          ],
+          [
+            "twn_gold",
+            0.67
+          ]
+        ],
+        "values": {
+          "GOLD": 22500,
+          "MINER": 83500
+        },
+        "kind": "price",
+        "signedShock": 0.058,
+        "eligible": [
+          "GOLD"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "twn_chips",
+          "twn_gold"
+        ],
+        "kind": "price",
+        "prior": 0.33,
+        "conditional": 0.4824,
+        "absolute": 0.159192,
+        "basis": "Absolute",
+        "amount": 207.74556,
+        "alert": 207.74556,
+        "net": 22500,
+        "share": 0.21226415094339623,
+        "eligible": [
+          "GOLD"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "twn_chips",
+          "twn_gold"
+        ],
+        "kind": "price",
+        "prior": 0.33,
+        "conditional": 0.4824,
+        "absolute": 0.159192,
+        "basis": "Absolute",
+        "amount": 207.74556,
+        "alert": 207.74556,
+        "net": 22500,
+        "share": 0.21226415094339623,
+        "eligible": [
+          "GOLD"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S08",
+      "workflow": "gulf_opec",
+      "question": "A direct fixed-bond price stress reaches the eligible obligation.",
+      "inputs": {
+        "id": "S08",
+        "workflow": "gulf_opec",
+        "question": "A direct fixed-bond price stress reaches the eligible obligation.",
+        "prior": 0.48,
+        "steps": [
+          [
+            "gulf_brent_jump",
+            0.57
+          ],
+          [
+            "gulf_inflation",
+            0.69
+          ],
+          [
+            "gulf_rates",
+            0.58
+          ],
+          [
+            "gulf_bonds",
+            0.71
+          ]
+        ],
+        "values": {
+          "FIX": 90000,
+          "FRN": 72000,
+          "CASH": 14500
+        },
+        "kind": "price",
+        "signedShock": -0.062,
+        "eligible": [
+          "FIX"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "gulf_brent_jump",
+          "gulf_inflation",
+          "gulf_rates",
+          "gulf_bonds"
+        ],
+        "kind": "price",
+        "prior": 0.48,
+        "conditional": 0.16196093999999997,
+        "absolute": 0.07774125119999999,
+        "basis": "Absolute",
+        "amount": -433.7961816959999,
+        "alert": -433.7961816959999,
+        "net": 90000,
+        "share": 0.509915014164306,
+        "eligible": [
+          "FIX"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "gulf_brent_jump",
+          "gulf_inflation",
+          "gulf_rates",
+          "gulf_bonds"
+        ],
+        "kind": "price",
+        "prior": 0.48,
+        "conditional": 0.16196093999999997,
+        "absolute": 0.07774125119999999,
+        "basis": "Absolute",
+        "amount": -433.7961816959999,
+        "alert": -433.7961816959999,
+        "net": 90000,
+        "share": 0.509915014164306,
+        "eligible": [
+          "FIX"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S09",
+      "workflow": "russia_ukraine",
+      "question": "The two-metal trust lacks a verified standalone gold weight in this fixture.",
+      "inputs": {
+        "id": "S09",
+        "workflow": "russia_ukraine",
+        "question": "The two-metal trust lacks a verified standalone gold weight in this fixture.",
+        "prior": 0.43,
+        "steps": [
+          [
+            "ruk_supply",
+            0.78
+          ],
+          [
+            "ruk_gold",
+            0.81
+          ]
+        ],
+        "values": {
+          "CEF": 87000,
+          "GOLD": 21000
+        },
+        "kind": "price",
+        "signedShock": 0.065,
+        "eligible": [
+          "GOLD"
+        ],
+        "uncertain": [
+          "CEF"
+        ]
+      },
+      "expected": {
+        "path": [
+          "ruk_supply",
+          "ruk_gold"
+        ],
+        "kind": "price",
+        "prior": 0.43,
+        "conditional": 0.6318,
+        "absolute": 0.271674,
+        "basis": "Absolute",
+        "amount": 370.83501,
+        "alert": null,
+        "net": 21000,
+        "share": 0.19444444444444445,
+        "eligible": [
+          "GOLD"
+        ],
+        "unclassified": [
+          "CEF"
+        ]
+      },
+      "actual": {
+        "path": [
+          "ruk_supply",
+          "ruk_gold"
+        ],
+        "kind": "price",
+        "prior": 0.43,
+        "conditional": 0.6318,
+        "absolute": 0.271674,
+        "basis": "Absolute",
+        "amount": 370.83501000000007,
+        "alert": null,
+        "net": 21000,
+        "share": 0.19444444444444445,
+        "eligible": [
+          "GOLD"
+        ],
+        "unclassified": [
+          "CEF"
+        ]
+      },
+      "monitorStatus": "partial",
+      "mismatches": []
+    },
+    {
+      "id": "S10",
+      "workflow": "global_credit",
+      "question": "A negative high-yield position benefits from a high-yield price fall.",
+      "inputs": {
+        "id": "S10",
+        "workflow": "global_credit",
+        "question": "A negative high-yield position benefits from a high-yield price fall.",
+        "prior": 0.49,
+        "steps": [
+          [
+            "gcr_spreads",
+            0.84
+          ],
+          [
+            "gcr_downgrades",
+            0.51
+          ],
+          [
+            "gcr_hy",
+            0.79
+          ]
+        ],
+        "values": {
+          "HIGH": -52000,
+          "GRADE": 76500,
+          "CASH": 26000
+        },
+        "kind": "price",
+        "signedShock": -0.093,
+        "eligible": [
+          "HIGH"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "gcr_spreads",
+          "gcr_downgrades",
+          "gcr_hy"
+        ],
+        "kind": "price",
+        "prior": 0.49,
+        "conditional": 0.338436,
+        "absolute": 0.16583364,
+        "basis": "Absolute",
+        "amount": 801.9714830400001,
+        "alert": 801.9714830400001,
+        "net": -52000,
+        "share": 0.3365695792880259,
+        "eligible": [
+          "HIGH"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "gcr_spreads",
+          "gcr_downgrades",
+          "gcr_hy"
+        ],
+        "kind": "price",
+        "prior": 0.49,
+        "conditional": 0.338436,
+        "absolute": 0.16583364,
+        "basis": "Absolute",
+        "amount": 801.9714830400001,
+        "alert": 801.9714830400001,
+        "net": -52000,
+        "share": 0.3365695792880259,
+        "eligible": [
+          "HIGH"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S11",
+      "workflow": "trade_logistics",
+      "question": "Freight cost and importer margins have a conditional path with an unestimated root.",
+      "inputs": {
+        "id": "S11",
+        "workflow": "trade_logistics",
+        "question": "Freight cost and importer margins have a conditional path with an unestimated root.",
+        "prior": null,
+        "steps": [
+          [
+            "log_freight",
+            0.72
+          ],
+          [
+            "log_imports",
+            0.66
+          ],
+          [
+            "log_israel_margins",
+            0.56
+          ]
+        ],
+        "values": {
+          "TECH": 46000,
+          "AIRLINE": 31000
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "log_freight",
+          "log_imports",
+          "log_israel_margins"
+        ],
+        "kind": "qualitative",
+        "prior": null,
+        "conditional": 0.266112,
+        "absolute": null,
+        "basis": "Conditional",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "log_freight",
+          "log_imports",
+          "log_israel_margins"
+        ],
+        "kind": "qualitative",
+        "prior": null,
+        "conditional": 0.266112,
+        "absolute": null,
+        "basis": "Conditional",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "unavailable",
+      "mismatches": []
+    },
+    {
+      "id": "S12",
+      "workflow": "climate_shock",
+      "question": "A climate-driven demand response supplies no security return.",
+      "inputs": {
+        "id": "S12",
+        "workflow": "climate_shock",
+        "question": "A climate-driven demand response supplies no security return.",
+        "prior": 0.16,
+        "steps": [
+          [
+            "clm_supply",
+            0.82
+          ],
+          [
+            "clm_water",
+            0.64
+          ]
+        ],
+        "values": {
+          "GRID": 45000,
+          "CASH": 15000
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "clm_supply",
+          "clm_water"
+        ],
+        "kind": "qualitative",
+        "prior": 0.16,
+        "conditional": 0.5247999999999999,
+        "absolute": 0.08396799999999999,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "clm_supply",
+          "clm_water"
+        ],
+        "kind": "qualitative",
+        "prior": 0.16,
+        "conditional": 0.5247999999999999,
+        "absolute": 0.08396799999999999,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S13",
+      "workflow": "regulation_shock",
+      "question": "Additional compliance costs alone do not price a technology holding.",
+      "inputs": {
+        "id": "S13",
+        "workflow": "regulation_shock",
+        "question": "Additional compliance costs alone do not price a technology holding.",
+        "prior": 0.46,
+        "steps": [
+          [
+            "reg_compliance",
+            0.74
+          ],
+          [
+            "reg_tech",
+            0.69
+          ]
+        ],
+        "values": {
+          "TECH": 70250,
+          "BANK": 25600
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "reg_compliance",
+          "reg_tech"
+        ],
+        "kind": "qualitative",
+        "prior": 0.46,
+        "conditional": 0.5105999999999999,
+        "absolute": 0.23487599999999997,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "reg_compliance",
+          "reg_tech"
+        ],
+        "kind": "qualitative",
+        "prior": 0.46,
+        "conditional": 0.5105999999999999,
+        "absolute": 0.23487599999999997,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S14",
+      "workflow": "ai_power",
+      "question": "The unestimated power-demand to quantum-funding arrow stays unestimated.",
+      "inputs": {
+        "id": "S14",
+        "workflow": "ai_power",
+        "question": "The unestimated power-demand to quantum-funding arrow stays unestimated.",
+        "prior": 0.55,
+        "steps": [
+          [
+            "aip_electricity",
+            0.86
+          ],
+          [
+            "aip_quantum",
+            null
+          ]
+        ],
+        "values": {
+          "GRID": 53000,
+          "TECH": 40200
+        },
+        "kind": "qualitative",
+        "useDefault": [
+          "aip_quantum"
+        ],
+        "grade": 0
+      },
+      "expected": {
+        "path": [
+          "aip_electricity",
+          "aip_quantum"
+        ],
+        "kind": "qualitative",
+        "prior": 0.55,
+        "conditional": null,
+        "absolute": null,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 0
+      },
+      "actual": {
+        "path": [
+          "aip_electricity",
+          "aip_quantum"
+        ],
+        "kind": "qualitative",
+        "prior": 0.55,
+        "conditional": null,
+        "absolute": null,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 0
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S15",
+      "workflow": "israel_war",
+      "question": "Cancellations can increase a continuing airline's market share without specifying its stock return.",
+      "inputs": {
+        "id": "S15",
+        "workflow": "israel_war",
+        "question": "Cancellations can increase a continuing airline's market share without specifying its stock return.",
+        "prior": 0.31,
+        "steps": [
+          [
+            "isw_flight_cancellations",
+            0.71
+          ],
+          [
+            "isw_airline_share",
+            0.64
+          ]
+        ],
+        "values": {
+          "AIRLINE": 51800,
+          "CARGO": 23000
+        },
+        "kind": "qualitative"
+      },
+      "expected": {
+        "path": [
+          "isw_flight_cancellations",
+          "isw_airline_share"
+        ],
+        "kind": "qualitative",
+        "prior": 0.31,
+        "conditional": 0.45439999999999997,
+        "absolute": 0.140864,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "actual": {
+        "path": [
+          "isw_flight_cancellations",
+          "isw_airline_share"
+        ],
+        "kind": "qualitative",
+        "prior": 0.31,
+        "conditional": 0.45439999999999997,
+        "absolute": 0.140864,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S16",
+      "workflow": "israel_fiscal",
+      "question": "A five-month shekel yield increase applies to the shekel-mandate position.",
+      "inputs": {
+        "id": "S16",
+        "workflow": "israel_fiscal",
+        "question": "A five-month shekel yield increase applies to the shekel-mandate position.",
+        "prior": 0.47,
+        "steps": [
+          [
+            "isf_deficit",
+            0.83
+          ],
+          [
+            "isf_rating",
+            0.61
+          ],
+          [
+            "isf_yields",
+            0.58
+          ],
+          [
+            "isf_money_fund",
+            0.74
+          ]
+        ],
+        "values": {
+          "MMILS": 74512,
+          "MMUSD": -37000,
+          "BANK": 9000
+        },
+        "kind": "income",
+        "annualYieldChange": 0.00875,
+        "months": 5,
+        "eligible": [
+          "MMILS"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "isf_deficit",
+          "isf_rating",
+          "isf_yields",
+          "isf_money_fund"
+        ],
+        "kind": "income",
+        "prior": 0.47,
+        "conditional": 0.21730395999999996,
+        "absolute": 0.10213286119999998,
+        "basis": "Absolute",
+        "amount": 27.745242852156665,
+        "alert": 27.745242852156665,
+        "net": 74512,
+        "share": 0.6182952734997345,
+        "eligible": [
+          "MMILS"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "isf_deficit",
+          "isf_rating",
+          "isf_yields",
+          "isf_money_fund"
+        ],
+        "kind": "income",
+        "prior": 0.47,
+        "conditional": 0.21730395999999996,
+        "absolute": 0.10213286119999998,
+        "basis": "Absolute",
+        "amount": 27.745242852156665,
+        "alert": 27.745242852156665,
+        "net": 74512,
+        "share": 0.6182952734997345,
+        "eligible": [
+          "MMILS"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S17",
+      "workflow": "us_inflation_reacceleration",
+      "question": "Treasury collateral does not turn corporate debt into US Treasury debt.",
+      "inputs": {
+        "id": "S17",
+        "workflow": "us_inflation_reacceleration",
+        "question": "Treasury collateral does not turn corporate debt into US Treasury debt.",
+        "prior": 0.4,
+        "steps": [
+          [
+            "uscpi_upside_surprise",
+            0.8
+          ],
+          [
+            "uscpi_10y_up",
+            0.75
+          ],
+          [
+            "uscpi_duration",
+            1
+          ]
+        ],
+        "values": {
+          "UST": 75000,
+          "CORP": 95000,
+          "TIPS": 12000
+        },
+        "kind": "price",
+        "signedShock": -0.08,
+        "eligible": [
+          "UST"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "uscpi_upside_surprise",
+          "uscpi_10y_up",
+          "uscpi_duration"
+        ],
+        "kind": "price",
+        "prior": 0.4,
+        "conditional": 0.6000000000000001,
+        "absolute": 0.24000000000000005,
+        "basis": "Absolute",
+        "amount": -1440.0000000000002,
+        "alert": -1440.0000000000002,
+        "net": 75000,
+        "share": 0.41208791208791207,
+        "eligible": [
+          "UST"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "uscpi_upside_surprise",
+          "uscpi_10y_up",
+          "uscpi_duration"
+        ],
+        "kind": "price",
+        "prior": 0.4,
+        "conditional": 0.6000000000000001,
+        "absolute": 0.24000000000000005,
+        "basis": "Absolute",
+        "amount": -1440.0000000000002,
+        "alert": -1440.0000000000002,
+        "net": 75000,
+        "share": 0.41208791208791207,
+        "eligible": [
+          "UST"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S18",
+      "workflow": "israel_rate_cut",
+      "question": "A nominal shekel government bond gains under an assumed direct price rise.",
+      "inputs": {
+        "id": "S18",
+        "workflow": "israel_rate_cut",
+        "question": "A nominal shekel government bond gains under an assumed direct price rise.",
+        "prior": 0.34,
+        "steps": [
+          [
+            "ilcut_bond_yield",
+            0.68
+          ],
+          [
+            "ilcut_matched_price",
+            0.97
+          ]
+        ],
+        "values": {
+          "ISGOV": 68500,
+          "LINKER": 50600,
+          "FRN": 37000
+        },
+        "kind": "price",
+        "signedShock": 0.036,
+        "eligible": [
+          "ISGOV"
+        ],
+        "uncertain": []
+      },
+      "expected": {
+        "path": [
+          "ilcut_bond_yield",
+          "ilcut_matched_price"
+        ],
+        "kind": "price",
+        "prior": 0.34,
+        "conditional": 0.6596000000000001,
+        "absolute": 0.22426400000000005,
+        "basis": "Absolute",
+        "amount": 553.0350240000001,
+        "alert": 553.0350240000001,
+        "net": 68500,
+        "share": 0.438821268417681,
+        "eligible": [
+          "ISGOV"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "ilcut_bond_yield",
+          "ilcut_matched_price"
+        ],
+        "kind": "price",
+        "prior": 0.34,
+        "conditional": 0.6596000000000001,
+        "absolute": 0.22426400000000005,
+        "basis": "Absolute",
+        "amount": 553.035024,
+        "alert": 553.035024,
+        "net": 68500,
+        "share": 0.438821268417681,
+        "eligible": [
+          "ISGOV"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S19",
+      "workflow": "us_recession_easing",
+      "question": "Equity repricing is independent of the two sibling probability inputs.",
+      "inputs": {
+        "id": "S19",
+        "workflow": "us_recession_easing",
+        "question": "Equity repricing is independent of the two sibling probability inputs.",
+        "prior": 0.32,
+        "steps": [
+          [
+            "usrec_equities",
+            0.61
+          ]
+        ],
+        "values": {
+          "SP": -58350,
+          "INV": 77150,
+          "CASH": 8300
+        },
+        "kind": "price",
+        "signedShock": -0.087,
+        "eligible": [
+          "SP"
+        ],
+        "uncertain": [],
+        "siblings": {
+          "usrec_easing": 0.94,
+          "usrec_spreads": 0.83
+        },
+        "grade": 3
+      },
+      "expected": {
+        "path": [
+          "usrec_equities"
+        ],
+        "kind": "price",
+        "prior": 0.32,
+        "conditional": 0.61,
+        "absolute": 0.1952,
+        "basis": "Absolute",
+        "amount": 990.92304,
+        "alert": 990.92304,
+        "grade": 3,
+        "net": -58350,
+        "share": 0.4057719054242003,
+        "eligible": [
+          "SP"
+        ],
+        "unclassified": []
+      },
+      "actual": {
+        "path": [
+          "usrec_equities"
+        ],
+        "kind": "price",
+        "prior": 0.32,
+        "conditional": 0.61,
+        "absolute": 0.1952,
+        "basis": "Absolute",
+        "amount": 990.9230399999999,
+        "alert": 990.9230399999999,
+        "grade": 3,
+        "net": -58350,
+        "share": 0.4057719054242003,
+        "eligible": [
+          "SP"
+        ],
+        "unclassified": []
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S20",
+      "workflow": "israel_mortgage_tightening",
+      "question": "Relative consumption following a mortgage reset has no direct bank stock return.",
+      "inputs": {
+        "id": "S20",
+        "workflow": "israel_mortgage_tightening",
+        "question": "Relative consumption following a mortgage reset has no direct bank stock return.",
+        "prior": 0.38,
+        "steps": [
+          [
+            "ilmort_payment",
+            0.79
+          ],
+          [
+            "ilmort_spending",
+            0.59
+          ]
+        ],
+        "values": {
+          "BANK": 63000,
+          "MMILS": 11000
+        },
+        "kind": "qualitative",
+        "grade": 3
+      },
+      "expected": {
+        "path": [
+          "ilmort_payment",
+          "ilmort_spending"
+        ],
+        "kind": "qualitative",
+        "prior": 0.38,
+        "conditional": 0.4661,
+        "absolute": 0.177118,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "actual": {
+        "path": [
+          "ilmort_payment",
+          "ilmort_spending"
+        ],
+        "kind": "qualitative",
+        "prior": 0.38,
+        "conditional": 0.4661,
+        "absolute": 0.177118,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S21",
+      "workflow": "israel_usd_margin",
+      "question": "An explicit zero collateral step closes the route even if its trigger is unresolved.",
+      "inputs": {
+        "id": "S21",
+        "workflow": "israel_usd_margin",
+        "question": "An explicit zero collateral step closes the route even if its trigger is unresolved.",
+        "prior": null,
+        "steps": [
+          [
+            "ilmargin_call",
+            0
+          ],
+          [
+            "ilmargin_sales",
+            0.74
+          ]
+        ],
+        "values": {
+          "SP": 47000,
+          "MMUSD": 26000
+        },
+        "kind": "qualitative",
+        "grade": 3
+      },
+      "expected": {
+        "path": [
+          "ilmargin_call",
+          "ilmargin_sales"
+        ],
+        "kind": "qualitative",
+        "prior": null,
+        "conditional": 0,
+        "absolute": 0,
+        "basis": "Conditional",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "actual": {
+        "path": [
+          "ilmargin_call",
+          "ilmargin_sales"
+        ],
+        "kind": "qualitative",
+        "prior": null,
+        "conditional": 0,
+        "absolute": 0,
+        "basis": "Conditional",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "monitorStatus": "unavailable",
+      "mismatches": []
+    },
+    {
+      "id": "S22",
+      "workflow": "israel_deescalation",
+      "question": "A missing FX link leaves the inflation path unknown despite a documented economic direction.",
+      "inputs": {
+        "id": "S22",
+        "workflow": "israel_deescalation",
+        "question": "A missing FX link leaves the inflation path unknown despite a documented economic direction.",
+        "prior": 0.27,
+        "steps": [
+          [
+            "ildeesc_premium",
+            0.83
+          ],
+          [
+            "ildeesc_shekel",
+            null
+          ],
+          [
+            "ildeesc_inflation",
+            0.71
+          ]
+        ],
+        "values": {
+          "TECH": 57000,
+          "BANK": 18000
+        },
+        "kind": "qualitative",
+        "grade": 3
+      },
+      "expected": {
+        "path": [
+          "ildeesc_premium",
+          "ildeesc_shekel",
+          "ildeesc_inflation"
+        ],
+        "kind": "qualitative",
+        "prior": 0.27,
+        "conditional": null,
+        "absolute": null,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "actual": {
+        "path": [
+          "ildeesc_premium",
+          "ildeesc_shekel",
+          "ildeesc_inflation"
+        ],
+        "kind": "qualitative",
+        "prior": 0.27,
+        "conditional": null,
+        "absolute": null,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S23",
+      "workflow": "uk_pension_liquidity",
+      "question": "Pension gilt liquidity does not determine the price change of a given gilt.",
+      "inputs": {
+        "id": "S23",
+        "workflow": "uk_pension_liquidity",
+        "question": "Pension gilt liquidity does not determine the price change of a given gilt.",
+        "prior": 0.17,
+        "steps": [
+          [
+            "ukpension_call",
+            0.88
+          ],
+          [
+            "ukpension_sales",
+            0.62
+          ],
+          [
+            "ukpension_liquidity",
+            0.79
+          ]
+        ],
+        "values": {
+          "GILT": 116000,
+          "CASH": 70000
+        },
+        "kind": "qualitative",
+        "grade": 3
+      },
+      "expected": {
+        "path": [
+          "ukpension_call",
+          "ukpension_sales",
+          "ukpension_liquidity"
+        ],
+        "kind": "qualitative",
+        "prior": 0.17,
+        "conditional": 0.431024,
+        "absolute": 0.07327408,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "actual": {
+        "path": [
+          "ukpension_call",
+          "ukpension_sales",
+          "ukpension_liquidity"
+        ],
+        "kind": "qualitative",
+        "prior": 0.17,
+        "conditional": 0.431024,
+        "absolute": 0.07327408,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S24",
+      "workflow": "pandemic_travel",
+      "question": "Lower passenger-fleet maintenance activity has no direct price estimate for a cargo operator.",
+      "inputs": {
+        "id": "S24",
+        "workflow": "pandemic_travel",
+        "question": "Lower passenger-fleet maintenance activity has no direct price estimate for a cargo operator.",
+        "prior": 0.14,
+        "steps": [
+          [
+            "pantravel_traffic",
+            0.88
+          ],
+          [
+            "pantravel_fleet",
+            0.68
+          ],
+          [
+            "pantravel_maintenance",
+            0.73
+          ]
+        ],
+        "values": {
+          "AIRLINE": 62000,
+          "CARGO": 49000
+        },
+        "kind": "qualitative",
+        "grade": 3
+      },
+      "expected": {
+        "path": [
+          "pantravel_traffic",
+          "pantravel_fleet",
+          "pantravel_maintenance"
+        ],
+        "kind": "qualitative",
+        "prior": 0.14,
+        "conditional": 0.436832,
+        "absolute": 0.061156480000000006,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "actual": {
+        "path": [
+          "pantravel_traffic",
+          "pantravel_fleet",
+          "pantravel_maintenance"
+        ],
+        "kind": "qualitative",
+        "prior": 0.14,
+        "conditional": 0.436832,
+        "absolute": 0.061156480000000006,
+        "basis": "Absolute",
+        "amount": null,
+        "alert": null,
+        "grade": 3
+      },
+      "monitorStatus": "checked",
+      "mismatches": []
+    },
+    {
+      "id": "S25",
+      "workflow": "Fed partition",
+      "question": "Can a dated local shock split a hold on a different date?",
+      "inputs": {
+        "priors": {
+          "increase": 0.18,
+          "decrease": 0.31,
+          "unchanged": 0.51
+        },
+        "localGivenHold": 0.37,
+        "research": {
+          "fed": {
+            "scope": "fed",
+            "method": "simulation",
+            "status": "estimated",
+            "observed_on": "2026-12-08",
+            "calculated_on": "2026-12-08",
+            "horizon": "2026-12-16",
+            "probabilities": {
+              "increase": 0.18,
+              "decrease": 0.31,
+              "unchanged": 0.51
+            }
+          },
+          "local": {
+            "scope": "local",
+            "method": "simulation",
+            "status": "estimated",
+            "observed_on": "2026-12-08",
+            "calculated_on": "2026-12-08",
+            "horizon": "2026-12-17",
+            "probabilities": {
+              "local": 0.37
+            }
+          }
+        }
+      },
+      "expected": {
+        "increase": 0.18,
+        "decrease": 0.31,
+        "unchanged": null,
+        "quiet_hold": null,
+        "monitored": "unavailable"
+      },
+      "actual": {
+        "increase": 0.18,
+        "decrease": 0.31,
+        "unchanged": null,
+        "quiet_hold": null,
+        "monitored": "unavailable"
+      },
+      "mismatches": []
+    }
+  ]
+}

@@ -11583,7 +11583,7 @@ html[dir="rtl"] .settings-menu-button.active {
 
 .macro-scenario-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 9px;
 }
 
@@ -11849,9 +11849,17 @@ html[dir="rtl"] .settings-menu-button.active {
   background: #090e15;
 }
 
+#macroNetworkViewToggle {
+  margin-block: 6px;
+}
+
+.macro-edge-arrow { display: inline-block; }
+
+.macro-scenario-diagram:has(> svg) { max-height: min(70dvh, 740px); }
+
 .macro-scenario-diagram svg {
   display: block;
-  min-width: 1500px;
+  min-width: 0;
   max-width: none;
 }
 
@@ -11881,7 +11889,57 @@ html[dir="rtl"] .settings-menu-button.active {
 
 .macro-network-edge > b {
   color: #8fa0b8;
-  direction: ltr;
+  text-align: center;
+}
+
+.macro-network-edge > b small,
+.macro-exposure-table td > small {
+  display: block;
+  white-space: normal;
+}
+
+.macro-network-edge > b small {
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.macro-node-evidence,
+.macro-coverage-details,
+.macro-evidence-list {
+  margin-block-start: 8px;
+}
+
+.macro-node-evidence, .macro-ungraded {
+  font-size: 12px;
+  color: #b5c4d8;
+}
+
+.macro-node-evidence summary, .macro-coverage-details summary, .macro-evidence-list summary,
+#macroCalibrationPanel > summary {
+  color: #b5e6fd;
+  cursor: pointer;
+}
+
+.macro-node-evidence p, .macro-coverage-details p, .macro-evidence-list p {
+  max-width: 80ch;
+  margin-block: 5px;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.macro-evidence-list article {
+  padding-block: 10px;
+  border-bottom: 1px solid #303b4b;
+}
+
+.macro-evidence-links a {
+  color: #9bdfff;
+}
+
+.macro-scenario-diagram:focus-visible, .macro-probability-table-wrap:focus-visible {
+  outline: 2px solid #64d2ff;
+  outline-offset: 2px;
 }
 
 .macro-network-edge.positive {
@@ -11907,7 +11965,13 @@ html[dir="rtl"] .settings-menu-button.active {
 }
 
 .macro-probability-table th:nth-child(2) {
-  width: 340px;
+  width: 410px;
+}
+
+.macro-probability-table td:nth-child(2) {
+  white-space: normal;
+  min-width: 230px;
+  overflow-wrap: anywhere;
 }
 
 .macro-probability-table th:nth-child(4) {
@@ -11960,6 +12024,11 @@ html[dir="rtl"] .settings-menu-button.active {
   padding: 4px 6px;
   border-radius: 6px;
   font-size: 11px;
+}
+
+.macro-node-meta > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .macro-impact-input input {
@@ -12217,9 +12286,12 @@ html[dir="rtl"] .settings-menu-button.active {
 }
 
 @media (max-width: 900px) {
-  .macro-scenario-tabs,
   .macro-end-states {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .macro-scenario-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .macro-prior-grid {
@@ -12239,9 +12311,17 @@ html[dir="rtl"] .settings-menu-button.active {
     min-height: 280px;
   }
 
-  .macro-network-edge {
+  .macro-network-edge,
+  .macro-network-trigger {
     grid-template-columns: 1fr;
   }
+
+  .macro-network-edge > b {
+    text-align: start;
+  }
+
+  .macro-edge-arrow { transform: rotate(90deg); }
+  [dir="rtl"] .macro-edge-arrow { transform: rotate(-90deg); }
 
   .macro-trigger-card {
     grid-template-columns: 1fr;

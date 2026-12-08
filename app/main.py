@@ -37,7 +37,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 import yaml
 
 from . import __version__
-from . import macro_monitor
+from . import macro_calibration, macro_monitor
 from .alerts import ALERT_JOB_ID, AlertStore, alert_rule_options, start_scheduler
 from .assistant_chats import AssistantChats, ChatError
 from .assistant_progress import AssistantProgress
@@ -4257,6 +4257,24 @@ def list_local_securities():
     return {"items": local_store.list_transactions()}
 
 
+@app.get("/api/rsu-esop-contacts/{transaction_id}")
+def get_local_esop_contact(transaction_id: str):
+    try:
+        return local_store.get_esop_contact(transaction_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.put("/api/rsu-esop-contacts/{transaction_id}")
+def save_local_esop_contact(transaction_id: str, payload: dict[str, Any]):
+    try:
+        return local_store.save_esop_contact(transaction_id, payload)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 def _journal_http_error(exc):
     code = str(exc)
     status = 409 if code == "journal_conflict" else 404 if code in {"journal_not_found", "journal_transaction_not_found"} else 400
@@ -5799,6 +5817,27 @@ def _macro_monitor_today():
     return datetime.now(ZoneInfo("Asia/Jerusalem")).date()
 
 
+@app.get("/api/market-research/macro-calibration")
+def macro_forecast_history(request: Request, workflow: str = Query(min_length=1, max_length=64)):
+    return macro_calibration.read(local_store, request.state.auth_user["id"], workflow)
+
+
+@app.post("/api/market-research/macro-calibration")
+def freeze_macro_forecast(payload: dict[str, Any], request: Request):
+    try:
+        return macro_calibration.freeze(local_store, request.state.auth_user["id"], payload)
+    except macro_calibration.CalibrationError as exc:
+        raise HTTPException(exc.status, detail={"code": str(exc)}) from exc
+
+
+@app.post("/api/market-research/macro-calibration/{record_id}/outcome")
+def resolve_macro_forecast(record_id: str, payload: dict[str, Any], request: Request):
+    try:
+        return macro_calibration.resolve(local_store, request.state.auth_user["id"], record_id, payload)
+    except macro_calibration.CalibrationError as exc:
+        raise HTTPException(exc.status, detail={"code": str(exc)}) from exc
+
+
 def _macro_monitor_authorized(user_id):
     return any(user["id"] == user_id and user["enabled"] and not user["must_change_password"]
                and user["role"] in {"Admin", "Operator"} for user in auth_store.list_users())
@@ -5806,8 +5845,16 @@ def _macro_monitor_authorized(user_id):
 
 def _macro_monitor_portfolio():
     currency = str(config.dashboard.get("base_currency") or "ILS").upper()
-    before = portfolio_cache_signature()
-    items, _ = _portfolio_alert_source_items()
+    before = (portfolio_cache_signature(), _portfolio_cache_generation, stress_risk_inputs.revision())
+    if not before[0]:
+        return None, currency
+    with _portfolio_cache_lock:
+        cached = _portfolio_cache or read_portfolio_cache()
+    if cached and cached.get("signature") == before[0]:
+        payload = cached.get("payload") or {}
+    else:
+        payload = _serialized_portfolio_payload(enriched_local_holdings(cached_only=True), "saved evidence")
+    items = stress_risk_inputs.enrich(payload.get("items") or [])
     today = _macro_monitor_today()
     quotes = _risk_history_saved_fx(currency, items, [])["quotes"]
     wanted = {str((item.get("holding") or {}).get("currency") or "").upper() for item in items}
@@ -5819,7 +5866,7 @@ def _macro_monitor_portfolio():
         quote, _ = hub().fx(pair)
         if quote:
             quotes.append({"pair": pair, "quote": quote})
-    if not before or before != portfolio_cache_signature():
+    if before != (portfolio_cache_signature(), _portfolio_cache_generation, stress_risk_inputs.revision()):
         return None, currency
     return macro_monitor.positions_for_monitor(items, quotes, currency, today), currency
 

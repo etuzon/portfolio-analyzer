@@ -40,6 +40,12 @@
 .transaction-table-details dl > div { margin-block-end: 7px; }
 .transaction-table-details dt { color: #a7b5c9; }
 .transaction-table-details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.transaction-esop-contact { display: block; margin-block-start: 6px; max-width: 100%; white-space: normal; }
+#esopContactModal > .modal-card { --dialog-width: 570px; }
+#esopContactFields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+#esopContactFields input { min-width: 0; width: 100%; }
+#esopContactForm .form-actions { align-items: center; }
+#esopContactWebsite { color: #b8d9ff; text-decoration: underline; }
 .transaction-row-actions { display: flex; gap: 6px; }
 .transaction-row-actions > button { min-height: 44px; min-width: 60px; width: auto; padding-inline: 9px; white-space: nowrap; }
 .saved-transactions-table .transaction-actions .badge { white-space: normal; overflow-wrap: anywhere; }

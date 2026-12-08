@@ -25,6 +25,7 @@ BLS_CPI_CALENDAR = "https://www.bls.gov/schedule/news_release/cpi.htm"
 KALSHI_MARKETS = "https://external-api.kalshi.com/trade-api/v2/markets/"
 CPI_SCOPE = "us_inflation_reacceleration"
 BOI_SCOPE = "israel_rate_cut"
+BOI_HIKE = "israel_mortgage_tightening"
 EVENTS = {
     "fed": "Federal Reserve next FOMC meeting Fed funds futures complete hike hold cut probabilities latest dated distribution",
     "local": "Israeli war, geopolitical, or fiscal shock conditional on no Fed rate change, through that Fed decision",
@@ -44,12 +45,68 @@ EVENTS = {
     "ai_power": "AI data-center investment accelerates",
     "israel_war": "Israel's regional conflict in the Middle East materially escalates",
     "israel_fiscal": "Israel's deficit and debt path deteriorates",
+    "us_recession_easing": "The US economic outlook deteriorates while credit conditions tighten",
+    BOI_HIKE: "The Bank of Israel raises its policy rate at its next scheduled decision",
+    "israel_usd_margin": "US equity prices fall sharply while Israeli institutions hold long US equity futures settled in dollars",
+    "israel_deescalation": "Israel's security outlook improves alongside fiscal restraint",
+    "uk_pension_liquidity": "Long-term UK gilt yields jump while pension funds hold leveraged liability hedges",
+    "pandemic_travel": "Pandemic travel restrictions take effect and US passengers avoid flying",
     CPI_SCOPE: "First-published all-items US CPI-U at least 4.0% year over year in the next scheduled BLS release",
     BOI_SCOPE: "Bank of Israel cuts its policy interest rate at the next scheduled decision",
 }
 FIXED_SOURCES = {"fed": (FED_CALENDAR, FED_FUTURES), "local": (FED_CALENDAR,),
-                 BOI_SCOPE: (BOI_CALENDAR,), CPI_SCOPE: (BLS_CPI_CALENDAR,)}
-CALENDAR_SOURCES = {"fed": FED_CALENDAR, "local": FED_CALENDAR, BOI_SCOPE: BOI_CALENDAR, CPI_SCOPE: BLS_CPI_CALENDAR}
+                 BOI_SCOPE: (BOI_CALENDAR,), BOI_HIKE: (BOI_CALENDAR,), CPI_SCOPE: (BLS_CPI_CALENDAR,)}
+CALENDAR_SOURCES = {"fed": FED_CALENDAR, "local": FED_CALENDAR, BOI_SCOPE: BOI_CALENDAR,
+                    BOI_HIKE: BOI_CALENDAR, CPI_SCOPE: BLS_CPI_CALENDAR}
+_US = r"(?:U\.?S\.?|United States|American)"
+_UK = r"(?:U\.?K\.?|United Kingdom|British)"
+_BOI = r"(?:Bank of Israel|BoI)"
+_US_EQUITY = rf"{_US} (?:equity(?: market| prices| indices)?|equities|stock(?: market| prices| indices|s)?)"
+_LONG_TENOR = r"long[- ](?:term|dated)"
+_GILT_YIELD = rf"(?:(?:{_LONG_TENOR} {_UK}|{_UK} {_LONG_TENOR}) (?:government )?gilt yields?)"
+_OUTLOOK = rf"(?:the )?{_US} economic (?:outlook|prospects?)"
+_FUTURES = rf"{_US_EQUITY} (?:index )?futures"
+_INSTITUTIONS = r"(?:the )?Israeli (?:institutions|institutional investors)"
+_GILT_HEDGE = r"leveraged (?:liability hedges|liability[- ]driven (?:investment|strategies)|LDI)"
+_BOI_MEETING = r"(?:at (?:its |the )?next (?:scheduled )?(?:(?:monetary )?policy |interest[- ]rate |rate )?(?:decision|meeting)|at the @dated-meeting)"
+_BOI_RATE = r"(?:(?:policy|interest|benchmark) )?rate"
+# The planner uses these propositions for discovery. Quoted odds require a
+# full match, including each subject, direction and necessary second predicate.
+_EXACT_EVENT_PARTS = {
+    "us_recession_easing": (
+        rf"(?:{_OUTLOOK} (?:will )?(?:deteriorates?|weakens?|worsens?)|"
+        rf"(?:a )?(?:deteriorating|weakening|worsening) {_US} economic (?:outlook|prospects?))",
+        rf"(?:(?:{_US} )?credit conditions (?:will )?tighten|tightening (?:{_US} )?credit conditions)",
+    ),
+    BOI_HIKE: (
+        rf"(?:(?:the )?{_BOI} (?:will )?(?:raises?|hikes?|increases?) (?:its |the )?{_BOI_RATE}|"
+        rf"(?:a |the )?{_BOI} {_BOI_RATE} (?:hike|increase)|(?:a |the )?{_BOI_RATE} (?:hike|increase) by (?:the )?{_BOI})"
+        rf" {_BOI_MEETING}",
+    ),
+    "israel_usd_margin": (
+        rf"(?:(?:the )?{_US_EQUITY} (?:will )?(?:crash(?:es)?|plunges?|(?:falls?|drops?|declines?) sharply)|"
+        rf"(?:a )?(?:sharp (?:fall|drop|decline)|crash|sell[- ]?off) in (?:the )?{_US_EQUITY})",
+        rf"{_INSTITUTIONS} (?:hold|carry|have) (?:a )?long (?:positions? in )?(?:"
+        rf"(?:USD|dollar)[- ]settled {_FUTURES}|{_FUTURES} settled in (?:US |U\.S\. )?(?:dollars|USD))",
+    ),
+    "israel_deescalation": (
+        r"(?:Israel(?:'s|’s|i) security (?:outlook|conditions?) (?:will )?improves?|"
+        r"(?:security |geopolitical )?de[- ]?escalation in Israel|Israeli (?:security |geopolitical )?de[- ]?escalation)",
+        r"(?:(?:continued |ongoing )?fiscal restraint(?: (?:continues|remains in place))?|"
+        r"Israel (?:maintains|continues) fiscal restraint)",
+    ),
+    "uk_pension_liquidity": (
+        rf"(?:(?:the )?{_GILT_YIELD} (?:will )?(?:jumps?|surges?|spikes?|rises? sharply)|"
+        rf"(?:a )?(?:jump|surge|spike) in (?:the )?{_GILT_YIELD})",
+        rf"(?:{_UK} )?pension (?:funds|schemes) (?:hold|use|maintain) {_GILT_HEDGE}",
+    ),
+    "pandemic_travel": (
+        r"(?:pandemic travel restrictions (?:take effect|are imposed|come into force|enter into force)|"
+        r"(?:the )?imposition of pandemic travel restrictions)",
+        rf"(?:{_US} (?:air )?(?:passengers|travelers|travellers) (?:avoid (?:flying|air travel)|stay away from (?:flights|air travel))|"
+        rf"passenger avoidance of (?:flying|air travel) in (?:the )?{_US})",
+    ),
+}
 EVENT_MARKERS = {
     "local": (r"\bIsrael", r"\b(?:war|fiscal|geopolitical|shock)\b", r"\b(?:Fed|FOMC)", r"\b(?:holds?|unchanged)\b"),
     "china_downturn": (r"\bChin", r"\b(?:property|real estate)\b", r"\b(?:stress|downturn|decline)\b"),
@@ -68,6 +125,7 @@ EVENT_MARKERS = {
     "ai_power": (r"\b(?:AI|artificial intelligence)\b", r"\bdata.center", r"\binvestment\b", r"\baccelerat"),
     "israel_war": (r"\bIsrael", r"\b(?:war|conflict)\b", r"\bescalat"),
     "israel_fiscal": (r"\bIsrael", r"\b(?:debt|deficit)\b", r"\b(?:deteriorat|increas|widen)"),
+    **_EXACT_EVENT_PARTS,
     CPI_SCOPE: (r"\b(?:US|U\.S\.|BLS)\b", r"\b(?:headline CPI|all.items CPI|CPI.U)\b", r"\b4(?:\.0)?\s*%"),
     BOI_SCOPE: (r"\b(?:Bank of Israel|BOI)\b", r"\brate\b", r"\b(?:cut|lower|reduc)"),
 }
@@ -221,7 +279,7 @@ def _cpi_market_estimate(horizon, period, budget, *, now=None):
                      {"url": trades_url, "quote": ""}, {"url": BLS_CPI_CALENDAR, "quote": ""}])
 
 
-def _boi_market_estimate(horizon, budget, *, now=None):
+def _boi_market_estimate(horizon, budget, scope=BOI_SCOPE, *, now=None):
     if horizon is None or not budget.remaining:
         return None
     slug = f"bank-of-israel-decision-in-{horizon:%B-%Y}".lower()
@@ -257,14 +315,15 @@ def _boi_market_estimate(horizon, budget, *, now=None):
             return None
         if max(timestamps) - min(timestamps) > timedelta(minutes=15) or not Decimal(".95") <= sum(prices.values()) <= Decimal("1.05"):
             return None
-        chance = sum(price for label, price in prices.items() if label.endswith(" decrease"))
+        direction = " increase" if scope == BOI_HIKE else " decrease"
+        chance = sum(price for label, price in prices.items() if label.endswith(direction))
         if chance > 1:
             return None
     except (AttributeError, TypeError, ValueError, KeyError, InvalidOperation):
         return None
     quote = "\n".join(f"{label}: {price * 100:g}%" for label, price in prices.items())
     observed = min(timestamps).astimezone(ZoneInfo("Asia/Jerusalem")).date()
-    return _estimate(BOI_SCOPE, {BOI_SCOPE: float(chance)}, observed, horizon, "boi_market_prices",
+    return _estimate(scope, {scope: float(chance)}, observed, horizon, "boi_market_prices",
                      [{"url": url, "quote": quote}, {"url": BOI_CALENDAR, "quote": ""}])
 
 
@@ -412,7 +471,91 @@ def _forecast_horizon_in_clause(clause, observed, horizon):
     return False
 
 
+_EXACT_JOIN = r",?\s+(?:and|while|alongside|together with|at the same time as)\s+"
+_EXACT_EVENT = {}
+for _scope, _parts in _EXACT_EVENT_PARTS.items():
+    if len(_parts) == 1:
+        _event = _parts[0]
+    else:
+        _first, _second = _parts
+        _event = rf"(?:{_first}{_EXACT_JOIN}{_second}|{_second}{_EXACT_JOIN}{_first})"
+    _EXACT_EVENT[_scope] = re.compile(_event, re.I)
+
+_DATED_BYLINE = (r"(?:published(?: on| at)?|publication date|as of|forecast (?:issued|updated|as of)(?: on)?|"
+                  r"issued(?: on)?|updated(?: on)?)\s*[:–-]?\s*")
+_EXACT_ODDS = r"(?:probability|odds|chance|likelihood)"
+_EXACT_AMOUNT = rf"(?P<amount>\d+(?:\.\d+)?)\s*{PERCENT_UNIT}"
+_EXACT_PREAMBLE = (r"(?:(?:there (?:is|was)|we (?:estimate|forecast|assign)|"
+                    r"(?:the )?(?:survey|forecast) (?:gives|assigns))\s+)?(?:a |an |the |our )?")
+_EXACT_ODDS_FORMS = tuple(re.compile(_EXACT_PREAMBLE + pattern, re.I) for pattern in (
+    rf"{_EXACT_AMOUNT}\s+{_EXACT_ODDS}\s+(?:of|that|for)\s+(?P<event>.+)",
+    rf"{_EXACT_ODDS}\s+(?:of|that|for)\s+(?P<event>.+?)(?:\s+(?:is|are|was|were|at)\s+|\s*[:=]\s*){_EXACT_AMOUNT}",
+    rf"{_EXACT_ODDS}\s+(?:is|are|was|were|at)\s+{_EXACT_AMOUNT}\s+(?:of|that|for)\s+(?P<event>.+)",
+))
+
+
+def _exact_statement_matches(scope, value, statement, observed, horizon):
+    if re.search(r"@(?:horizon|issued|dated-meeting)\b", statement, re.I):
+        return False
+    try:
+        dates = sorted(_evidence_dates(statement), key=lambda entry: entry[1], reverse=True)
+    except ValueError:
+        return False
+    if sum(day == horizon for day, _, _ in dates) != 1 or any(day not in {observed, horizon} for day, _, _ in dates):
+        return False
+    for day, start, end in dates:
+        token = "@horizon" if day == horizon else "@issued"
+        statement = statement[:start] + token + statement[end:]
+    statement = _space(statement).strip(" .!?")
+    statement = re.sub(rf"^(?:{_DATED_BYLINE})?@issued\s*[,:–-]?\s*", "", statement, flags=re.I)
+    # A horizon must qualify the whole event, never only one side of a joint
+    # event. An official-dated BoI decision is also an explicit meeting.
+    through = r"(?:by|through)\s+@horizon"
+    dated_meeting = False
+    if scope == BOI_HIKE:
+        statement, dated_meeting = re.subn(
+            r"\bat (?:its |the )?(?:@horizon (?:policy |rate )?(?:meeting|decision)|"
+            r"(?:policy |rate )?(?:meeting|decision) on @horizon)\b", "at the @dated-meeting", statement, flags=re.I)
+        through = r"(?:by|through|on)\s+@horizon"
+    statement, prefixed = re.subn(rf"^{through},?\s+", "", statement, flags=re.I)
+    for form in _EXACT_ODDS_FORMS:
+        match = form.fullmatch(statement)
+        if not match or Decimal(match["amount"]) != value * 100:
+            continue
+        event, suffixed = re.subn(rf"\s+{through}$", "", match["event"], flags=re.I)
+        if (prefixed or suffixed or dated_meeting) and _EXACT_EVENT[scope].fullmatch(event):
+            return True
+    return False
+
+
+def _matches_exact_published_probability(scope, value, text, observed, horizon, excerpt_span=None):
+    # Preserve character offsets while protecting abbreviated month names.
+    text = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.(?=\s*[,\d])", r"\1 ", text, flags=re.I)
+    left, right = excerpt_span or (0, len(text))
+    prior = 0
+    for divider in re.finditer(r"(?<!\b[A-Z]\.)(?<=[.!?])\s+|\Z", text):
+        end = divider.start()
+        if end > left and prior < right and _exact_statement_matches(scope, value, text[prior:end], observed, horizon):
+            # A separate sentence can explicitly qualify the original number.
+            before = text[:prior].rstrip()
+            remainder = text[divider.end():]
+            qualifier = (r"(?:(?:this|that|the|these|those|all) (?:figure|number|probability|estimate|forecast|likelihood|chance|odds)s? "
+                         r"(?:also |only )?(?:assumes?|covers?|depends? on|appl(?:y|ies) (?:only |when|if)|"
+                         r"includes?|(?:is|are) (?:only |conditional|conditioned|subject|contingent))|"
+                         r"(?:but )?only (?:if|when)|assuming|conditional on|conditioned on|provided that|subject to)\b")
+            if not re.match(qualifier, remainder, re.I) and not re.search(
+                rf"(?:^|[.!?]\s+){qualifier}[^.!?]*[.!?]$", before, re.I
+            ):
+                return True
+        if end >= right:
+            break
+        prior = divider.end()
+    return False
+
+
 def _matches_event_probability(scope, value, quote, observed, horizon, *, markers=None):
+    if scope in _EXACT_EVENT:
+        return _matches_exact_published_probability(scope, value, quote, observed, horizon)
     # Bind the number to the event it qualifies. Another percentage elsewhere
     # in the same evidence window cannot establish the selected probability.
     amount = rf"(?<![\d.])(\d+(?:\.\d+)?)\s*{PERCENT_UNIT}"
@@ -500,6 +643,18 @@ def _validate_answer(scope, answer, documents, today, required_horizon):
         return None
     if not _matches_event_probability(scope, values[scope], quote, observed, horizon):
         return None
+    if scope in _EXACT_EVENT:
+        if observed in cited_dates and not any(
+            day == observed and (re.search(_DATED_BYLINE + r"$", quote[:offset], re.I)
+                                 or (not quote[:offset].strip() and re.match(r"\s*[:,–-]", quote[end:])))
+            for day, offset, end in _evidence_dates(quote)
+        ):
+            return None
+        # A verbatim substring can omit an extra outcome, a condition, a
+        # negation or a numerical bound. Check its original sentence intact.
+        if not _matches_exact_published_probability(scope, values[scope], source_text, observed, horizon,
+                                                   (start, start + len(quote))):
+            return None
     evidence = [{"url": document["url"], "quote": quote}]
     if observation_quote:
         evidence[0]["observation_quote"] = observation_quote
@@ -549,7 +704,8 @@ USTR_NEWS = "https://ustr.gov/about-us/policy-offices/press-office/press-release
 ISRAEL_TRACKER = "https://signumaverage.com/trackers/iran-escalation/"
 # The Fed input needs an entire distribution and the local branch is
 # explicitly conditioned on a Fed hold. A marginal anchor fits neither.
-EXACT_ONLY = {"fed", "local"}
+EXACT_ONLY = {"fed", "local", "us_recession_easing", "israel_mortgage_tightening", "israel_usd_margin",
+              "israel_deescalation", "uk_pension_liquidity", "pandemic_travel"}
 
 
 def _market_anchor_url(scope, today):
@@ -951,7 +1107,7 @@ def research_probability(scope, language, settings):
         # Establish the actual next decision before searching. Successful
         # original market quotes need no search or language-model extraction.
         fixed = FIXED_SOURCES.get(scope, ())
-        market_reads = {CPI_SCOPE: 2, BOI_SCOPE: 1}.get(scope, 0)
+        market_reads = {CPI_SCOPE: 2, BOI_SCOPE: 1, BOI_HIKE: 1}.get(scope, 0)
         if budget.remaining < len(fixed):
             return {"status": "search_unavailable", "reason": "request_limit"}
         documents, selected = _read_sources(fixed, budget, 0) if fixed else ([], [])
@@ -962,10 +1118,10 @@ def research_probability(scope, language, settings):
             horizon = next_fed_decision(by_url.get(FED_CALENDAR, {}).get("text", ""), today)
             if scope == "fed":
                 estimate = _fed_futures_estimate(by_url.get(FED_FUTURES), horizon, today)
-        elif scope == BOI_SCOPE:
+        elif scope in {BOI_SCOPE, BOI_HIKE}:
             horizon = next_boi_decision(by_url.get(BOI_CALENDAR, {}).get("text", ""), today)
             try:
-                estimate = _boi_market_estimate(horizon, budget)
+                estimate = _boi_market_estimate(horizon, budget, scope)
             except ResearchFailure as exc:
                 market_error = exc.code
         elif scope == CPI_SCOPE:
@@ -1042,7 +1198,7 @@ def research_probability(scope, language, settings):
             return {"status": "search_unavailable", "reason": reason}
         if search_error:
             return {"status": "search_unavailable", "reason": search_error}
-        if documents or scope in {BOI_SCOPE, CPI_SCOPE}:
+        if documents or scope in {BOI_SCOPE, BOI_HIKE, CPI_SCOPE}:
             return {"status": "insufficient_evidence", "reason": "no_matching_probability"}
         return {"status": "insufficient_evidence", "reason": "no_search_results"}
     except ResearchFailure as exc:
