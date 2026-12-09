@@ -3665,6 +3665,27 @@ def portfolio(refresh: bool = False):
     return payload
 
 
+@app.get("/api/portfolio/tray")
+def portfolio_tray(response: Response):
+    """Read the dashboard inputs as one ledger revision, with saved FX only."""
+    response.headers["Cache-Control"] = "no-store"
+    before = portfolio_cache_signature()
+    data = portfolio()
+    accounts = local_store.list_accounts()
+    transactions = local_store.list_transactions()
+    funds = local_store.list_funds()
+    quotes = _risk_history_saved_fx("ILS", data["items"], accounts)["quotes"]
+    if before != portfolio_cache_signature() or (data["risk_revision"], data["financial_revision"]) != _risk_inputs_revision():
+        raise HTTPException(status_code=409, detail="portfolio_changed")
+    return {
+        **data,
+        "accounts": accounts,
+        "transactions": transactions,
+        "fund_count": len(funds),
+        "fx_quotes": quotes,
+    }
+
+
 def portfolio_update_status() -> dict[str, Any]:
     """Read worker metadata only: no ledger scans, payload builds or providers."""
     with _portfolio_cache_lock:

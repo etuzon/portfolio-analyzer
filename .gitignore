@@ -8,3 +8,5 @@ data/
 certs/
 dist/
 todo/
+
+/desktop-tray/node_modules/

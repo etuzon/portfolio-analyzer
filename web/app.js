@@ -1647,6 +1647,7 @@ function setAppAuthenticationLock(locked) {
   if (!shell) return;
   shell.inert = Boolean(locked);
   shell.setAttribute("aria-hidden", String(Boolean(locked)));
+  if (typeof setDesktopTrayAuthLock === "function" && isDesktopTray()) setDesktopTrayAuthLock(locked);
 }
 
 function renderCurrentUser() {
@@ -2636,6 +2637,7 @@ function applyLanguage() {
   if (state.bannerResolvedItems) renderBanner(state.bannerResolvedItems);
   window.PortfolioI18n?.applyToDocument(state.language);
   window.PortfolioI18n?.observe();
+  if (typeof renderDesktopTray === "function" && isDesktopTray()) renderDesktopTray();
 }
 
 function revealInitializedApp() {
@@ -2970,7 +2972,15 @@ function financialExternalCollateral(item) {
     && Number.isFinite(contract.margin_posted) && contract.margin_posted >= 0 ? contract.margin_posted : 0;
 }
 
-function groupByAccount(items) {
+function groupByAccount(items, { strict = false } = {}) {
+  const addValue = (group, value) => {
+    if (!Number.isFinite(value)) {
+      group.hasUnknownValue = true;
+      return;
+    }
+    group.value += value;
+    group.knownValues = (group.knownValues || 0) + 1;
+  };
   const groups = items.reduce((result, item) => {
     const holding = item.holding;
     const account = cleanSourceLabel(holding.account) || "Unassigned";
@@ -2988,10 +2998,18 @@ function groupByAccount(items) {
     };
     const currency = holding.currency || state.baseCurrency;
     group.hasUnknownValue = Boolean(group.hasUnknownValue || holding.market_value === null);
-    group.value += normalizedField(item, "market_value");
+    if (strict) {
+      const missingMark = holding.market_value === 0 && holding.quantity !== 0
+        && !(item.financial_risk?.contract?.kind === "future" && item.financial_risk?.valuation?.status === "ok");
+      addValue(group, missingMark ? null : checkedAccountShareAmount(holding.market_value, holding.currency));
+    } else {
+      group.value += normalizedField(item, "market_value");
+    }
     const collateral = typeof financialExternalCollateral === "function" ? financialExternalCollateral(item) : 0;
     const collateralBase = typeof riskStrictBaseValue === "function" ? riskStrictBaseValue(collateral,currency) : normalizedAmount(collateral,currency);
-    if(collateralBase === null)group.hasUnknownValue = true;else group.value += collateralBase;
+    if (strict) {
+      if (collateral !== 0) addValue(group, collateralBase);
+    } else if(collateralBase === null)group.hasUnknownValue = true;else group.value += collateralBase;
     group.profit += normalizedField(item, "unrealized_profit");
     group.localValues[currency] = (group.localValues[currency] || 0) + Number(holding.market_value || 0);
     group.localValues[currency] += collateral;
@@ -2999,13 +3017,13 @@ function groupByAccount(items) {
     group.currencies.add(currency);
     result[key] = group;
     return result;
-  }, {});
+  }, Object.create(null));
   portfolioAccounts().forEach((account) => {
     const label = cleanSourceLabel(accountLabel(account)) || account.id || "Unassigned";
     const matchingKey = groups[account.id]
       ? account.id
-      : Object.keys(groups).find((key) => groups[key].account === label);
-    const cashLocal = accountCashBalance(account);
+      : strict ? null : Object.keys(groups).find((key) => groups[key].account === label);
+    const cashLocal = strict ? accountNativeCashBalance(account) : accountCashBalance(account);
     const key = matchingKey || account.id || label;
     const group = groups[key] || {
       account: label,
@@ -3019,15 +3037,18 @@ function groupByAccount(items) {
       location: account.location || "",
     };
     const currency = account.currency || state.baseCurrency;
-    group.value += normalizedAmount(cashLocal, currency);
+    if (strict) addValue(group, checkedAccountShareAmount(cashLocal, account.currency));
+    else group.value += normalizedAmount(cashLocal, currency);
     group.localValues[currency] = (group.localValues[currency] || 0) + cashLocal;
     const loanLocal=typeof accountLoanValue==="function"?accountLoanValue(account):0;
     const loanBase=typeof checkedAccountShareAmount==="function"?checkedAccountShareAmount(loanLocal,currency):null;
-    if(loanLocal===null || loanBase===null)group.hasUnknownValue=true;
+    if (strict) {
+      if (loanLocal !== 0) addValue(group, loanBase === null ? null : -loanBase);
+    } else if(loanLocal===null || loanBase===null)group.hasUnknownValue=true;
     else {group.value-=loanBase;group.localValues[currency]-=loanLocal;}
     group.loanLocal=loanLocal;
     group.cashLocal = cashLocal;
-    group.cashCurrency = currency;
+    group.cashCurrency = strict ? account.currency : currency;
     group.currencies.add(currency);
     groups[key] = group;
   });
@@ -3482,7 +3503,7 @@ function riskScoreForItems(items, options = {}) {
   return risk;
 }
 
-function portfolioRiskSnapshot(items) {
+function portfolioRiskSnapshot(items, { unmodeledSavingsCount = (state.localFunds || []).length } = {}) {
   const accounts = portfolioAccounts();
   const byId = new Map(accounts.map(account => [String(account.id), account]));
   const grouped = new Map();
@@ -3512,8 +3533,8 @@ function portfolioRiskSnapshot(items) {
   const totalRisk = riskScoreForItems(items || [], {label:"Total portfolio stress loss",cashAccounts});
   totalRisk.scope = "securities_and_cash";
   totalRisk.coverage ||= {complete:false,covered_value_percent:null};
-  totalRisk.coverage.unmodeled_savings_count = (state.localFunds || []).length;
-  totalRisk.coverage.whole_wealth_available = !(state.localFunds || []).length;
+  totalRisk.coverage.unmodeled_savings_count = unmodeledSavingsCount;
+  totalRisk.coverage.whole_wealth_available = !unmodeledSavingsCount;
   return { total:totalRisk, accounts:accountRisks };
 }
 
@@ -10254,6 +10275,7 @@ function clearAlarms() {
 }
 
 function renderAlarms() {
+  if (typeof renderDesktopTrayAlarms === "function" && renderDesktopTrayAlarms()) return;
   const { dividends, vesting } = currentAlarms();
   const extras = typeof visiblePriorityAlarms === "function" ? visiblePriorityAlarms() : [];
   const alarms = [...vesting, ...dividends, ...extras, ...(typeof bondMaturityAlarms === "function" ? bondMaturityAlarms() : [])];
@@ -17942,6 +17964,10 @@ $("priceLocation").addEventListener("change", () => syncCurrencyFromLocation("pr
 async function startAuthenticatedApp() {
   if (state.authenticatedAppStarted || !currentUser() || currentUser().must_change_password) return;
   state.authenticatedAppStarted = true;
+  if (typeof startDesktopTray === "function" && isDesktopTray()) {
+    await startDesktopTray();
+    return;
+  }
   await loadClientStateFromServer().catch((error) => appWarn("client_state.load_failed", { message: error.message }));
   loadClientStateFromStorage();
   renderCurrentUser();
@@ -17960,6 +17986,7 @@ async function startAuthenticatedApp() {
 }
 
 async function initializeApp() {
+  if (typeof initializeDesktopTray === "function" && isDesktopTray()) initializeDesktopTray();
   loadClientStateFromStorage();
   revealInitializedApp();
   loadAppVersion().catch(() => {});

@@ -84,6 +84,35 @@
     </div>
 
     <div id="appShell" class="app-shell" inert aria-hidden="true">
+      <main id="desktopTray" aria-labelledby="trayTitle" hidden>
+        <header class="tray-header">
+          <div class="tray-brand"><img src="/assets/app-icon.svg" alt=""/><h1 id="trayTitle" data-i18n="appName">Accounts Manager</h1></div>
+          <div class="tray-actions">
+            <button id="trayRefresh" type="button" data-i18n="Refresh">Refresh</button>
+            <a id="trayDashboard" href="/" class="tray-action" data-i18n="Open dashboard">Open dashboard</a>
+            <button id="trayClose" type="button" data-i18n="Close">Close</button>
+          </div>
+        </header>
+        <section aria-labelledby="trayValueLabel" class="tray-metrics">
+          <div class="tray-metric"><div id="trayValueLabel" class="tray-metric-label" data-i18n="Portfolio value">Portfolio value</div><div class="tray-amount" id="trayValue">—</div></div>
+          <div class="tray-metric"><div class="tray-metric-label" data-i18n="Stress-loss score">Stress-loss score</div><div class="tray-risk-figure" id="trayRisk">—</div></div>
+        </section>
+        <details id="trayAlarms"><summary id="trayAlarmCount">Alarms</summary><ul id="trayAlarmList"></ul></details>
+        <section class="tray-accounts" aria-labelledby="trayAccountsTitle">
+          <h2 id="trayAccountsTitle" data-i18n="Accounts">Accounts</h2>
+          <small class="tray-scope" data-i18n="Securities and cash, net of recorded loans. ESOP and separately recorded funds are outside this summary.">Securities and cash, net of recorded loans. ESOP and separately recorded funds are outside this summary.</small>
+          <div class="tray-table-scroll" tabindex="0" role="region" aria-labelledby="trayAccountsTitle">
+            <table class="tray-table">
+              <thead><tr><th scope="col" data-i18n="Account">Account</th><th scope="col" data-i18n="Cash">Cash</th><th scope="col" data-i18n="Total value">Total value</th><th scope="col" data-i18n="Stress-loss score">Stress-loss score</th></tr></thead>
+              <tbody id="trayAccountsBody"></tbody>
+            </table>
+          </div>
+        </section>
+        <footer class="tray-footer">
+          <div role="status"><small id="trayUpdated"></small><p id="trayStatus"></p></div>
+          <div class="tray-actions"><button id="traySignOut" type="button" data-i18n="Sign out">Sign out</button><button id="trayQuit" type="button" data-i18n="Quit">Quit</button></div>
+        </footer>
+      </main>
       <aside class="sidebar" aria-label="Main navigation">
         <a class="brand" id="dashboardHome" href="/" data-dashboard-home aria-label="Return to dashboard" aria-describedby="appVersion" title="Return to dashboard">
           <span class="brand-mark" aria-hidden="true"></span>
@@ -1339,6 +1368,12 @@
           <details class="help-group" open>
             <summary><span>Dashboard</span><small>Monitor the portfolio from the opening dashboard.</small></summary>
             <div class="help-group-content">
+              <article class="help-feature">
+                <h3>Desktop tray</h3>
+                <p>Install the Linux or macOS tray companion from the repository setup instructions. It starts when you sign in to your desktop. Open the tray icon and sign in to Accounts Manager. Remember me keeps your tray session for up to 30 days. Viewers can use the summary.</p>
+                <p>Click the icon for portfolio value, account cash in its source currency, and account values in ILS. Stress-loss meters show scores out of 100, with scenario loss percentages and evidence status where available. Known subtotal identifies amounts with missing inputs. ESOP and separately recorded funds are outside these figures.</p>
+                <p>The icon blinks while there are alarms and stays highlighted with reduced motion. Open Alarms to read the notices, or open the dashboard to act on them. The tray checks the server every minute and more often while analytics update. Use Refresh for another check or retry failed analytics from the dashboard. If a check fails, the last available figures remain labeled. Use Quit to close the tray until the next login.</p>
+              </article>
               <article class="help-feature">
                 <h3>Home</h3>
                 <p>In Portfolio value, choose This month, Previous month, Last 365 days, Year to date or Last calendar year for an immediate update. For Specific month, Specific year, Multiple years or Custom dates, enter the month and year, year, first and last calendar years, or inclusive From and To dates in dd/mm/yyyy, then select Apply. Current months and years end today in Israel. Custom dates can cover up to 3,660 days and must end on or before today. The figures and Open investment report use the last applied dates while you edit.</p>
@@ -3671,7 +3706,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=20261208-macro-evidence"></script>
+  <script src="/i18n.js?v=20261209-desktop-tray"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -3723,6 +3758,8 @@
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
   <script src="/macro-calibration-ui.js?v=20261208"></script>
-  <script src="/app.js?v=20261208-macro-evidence"></script>
+  <link rel="stylesheet" href="/desktop-tray.css?v=3" />
+  <script src="/desktop-tray.js?v=4"></script>
+  <script src="/app.js?v=20261209-desktop-tray"></script>
   </body>
 </html>

@@ -24,6 +24,10 @@ and tools, rather than relying on prompts alone.
 
 Build portfolio dashboards, screeners, import workflows, and alerts around a local source-of-truth database with optional read-only external portfolio imports.
 
+## Feature skills
+
+Use [feature skill maintenance](../accounts-manager-feature-skills/SKILL.md) for every application feature, update, or functional fix. For Linux and macOS tray behavior, startup and verification, use [Accounts Manager Tray](../accounts-manager-tray/SKILL.md).
+
 ## Core Workflow
 
 1. Read the user's YAML config requirements and keep secrets server-side only. External import settings may include database host, port, database, username, and password; never put these values in frontend bundles, logs, screenshots, or browser-visible API responses.

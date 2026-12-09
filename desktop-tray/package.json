@@ -1,0 +1,13 @@
+{
+  "name": "accounts-manager-tray",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "setup": "node setup.cjs",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}

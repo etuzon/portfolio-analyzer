@@ -650,7 +650,7 @@ def test_total_and_industry_risk_are_visible_and_help_documents_the_stress_formu
     assert 'group.risk = riskScoreForItems(group.items' in script
     assert 'optionLabel("Industry stress loss")' in script
     assert 'const allocatedCash = total ? combinedCash * (group.value / total) : 0' in script
-    snapshot = script.split('function portfolioRiskSnapshot(items)',1)[1].split('\n}',1)[0]
+    snapshot = script.split('function portfolioRiskSnapshot(',1)[1].split('\n}',1)[0]
     assert 'riskScoreForItems(items || []' in snapshot
     assert '0.75' not in snapshot and 'weightedAccountScore' not in snapshot
     assert '<h3>Investment risk formula</h3>' in html

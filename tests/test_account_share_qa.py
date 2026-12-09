@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _run(assertions):
     source = (ROOT / "web/app.js").read_text()
-    names = ('sum', 'normalizedAmount', 'normalizedField', 'cleanSourceLabel', 'accountLabel', 'isEquityCompAccount', 'portfolioAccounts', 'isEquityCompHolding', 'portfolioItems', 'transactionCashImpact', 'accountCashBalance', 'groupByAccount', 'checkedAccountShareAmount', 'accountShareSnapshot')
+    names = ('sum', 'normalizedAmount', 'normalizedField', 'cleanSourceLabel', 'accountLabel', 'isEquityCompAccount', 'portfolioAccounts', 'isEquityCompHolding', 'portfolioItems', 'transactionCashImpact', 'accountCashBalance', 'accountNativeCashBalance', 'groupByAccount', 'checkedAccountShareAmount', 'accountShareSnapshot')
     functions = []
     for name in names:
         start = re.search(rf'^function {name}\(', source, re.M).start()
@@ -115,3 +115,22 @@ state.items=[holding('A',80,'ILS'),holding('B',20,'ILS',{account:'A'})];
 const result=accountShareSnapshot();assert.equal(result.available,true);
 close(result.shares.get('A'),80);close(result.shares.get('B'),20);
 ''')
+
+
+def test_tray_strict_values_preserve_signed_native_cash_and_exclude_missing_fx():
+    _run("""
+state.localAccounts=[account('A','USD',-100),account('B','ILS',500,'Bank'),account('employee','ILS',900,'ESOP')];
+state.localTransactions=[];
+state.items=[holding('A',400,'USD'),holding('A',-50,'USD'),holding('employee',900,'ILS')];
+let groups = new Map(groupByAccount(portfolioItems(state.items), {strict:true}).map(row=>[row.accountId,row]));
+assert.equal(groups.get('A').cashLocal,-100);
+close(groups.get('A').value,1000);
+close(groups.get('B').value,500);
+assert.equal(groups.has('employee'),false);
+state.fxRates={};
+groups = new Map(groupByAccount(portfolioItems(state.items), {strict:true}).map(row=>[row.accountId,row]));
+assert.equal(groups.get('A').cashLocal,-100);
+assert.equal(groups.get('A').hasUnknownValue,true);
+assert.equal(groups.get('A').knownValues,undefined);
+close(groups.get('B').value,500);
+""")

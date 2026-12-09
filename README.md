@@ -23,6 +23,43 @@ A read-only preflight is available without starting or stopping services:
 
 Run the established `scripts/commit-and-deploy.sh` workflow for an existing installation instead of starting a second service on port 6443. The helper can also be invoked directly with `./.venv/bin/python scripts/deploy-accounts-manager.py`; normal release commits still use the release script.
 
+## Desktop tray
+
+The tray companion shows portfolio and account values, native-currency cash,
+stress-loss meters, and active alarms. Its icon blinks for active alarms.
+System reduced motion keeps the alarm badge steady. It runs in your Linux tray
+or macOS menu bar after desktop login.
+
+On each computer, use Node.js 22.12 or later and run these commands from the
+repository root. The Accounts Manager server needs to include the tray feature.
+
+```bash
+npm --prefix desktop-tray ci
+npm --prefix desktop-tray run setup
+```
+
+Setup uses `https://localhost:6443` by default and pins `certs/server.crt` when
+present. For another origin, pass `-- --url https://accounts.example.com`.
+For a self-signed server, also pass `--certificate /path/to/server.crt` using a
+trusted copy of the server's public certificate. Run setup again after replacing
+a pinned certificate. Keep the installed checkout in the same location for
+desktop login startup.
+
+Linux requires a desktop notification area. GNOME uses an AppIndicator
+extension. If direct activation is unavailable, choose **Open summary** in the
+tray menu. On Linux systems where Electron reports no usable sandbox, follow
+your distribution's Electron sandbox setup. On Ubuntu installations with
+restricted user namespaces, the bundled Electron sandbox helper can be
+installed by an administrator as root-owned and mode `4755`. See the
+[Chromium Linux sandbox documentation](https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md).
+On macOS, allow the login item in System Settings if macOS prompts you.
+
+Open the icon and sign in to Accounts Manager. **Remember me** keeps you
+signed in for up to 30 days on that desktop. The tray checks every minute and
+more often while server analytics update. **Refresh** rereads the summary.
+**Quit** stops the tray until the next login or manual launch. To start it
+manually, run `npm --prefix desktop-tray start -- --show`. To disable login
+startup, run `npm --prefix desktop-tray run setup -- --disable-autostart`.
 
 ## Codex startup backlog
 

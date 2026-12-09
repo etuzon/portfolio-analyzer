@@ -96,6 +96,7 @@ The Docker app is served at `https://localhost:6443`.
 ### Agent Team and Financial Ownership
 
 - Role and financial skills are versioned in `.agents/skills/`. Keep local user-level skill aliases pointed at these maintained copies rather than editing a second divergent copy.
+- For every application feature, update, or functional fix, use [feature skill maintenance](.agents/skills/accounts-manager-feature-skills/SKILL.md). Update the matching maintained skill in the same change, or create and link a skill when the feature has no coverage.
 - Use `principal-engineering-triad` to coordinate applicable UX, development, financial, and independent QA phases. The main agent owns scope and handoffs; the development phase may remain with the main agent or have a dedicated owner.
 - For financial calculations, quote/FX normalization, scores, forecasts, portfolio risk, or investment conclusions, use `principal-financial-analyst` and assign a dedicated financial subagent when delegation is available and permitted. This instruction requests that delegation. Load its relevant domain skills on demand; each financial topic does not need its own agent.
 - The financial agent owns macro/microeconomic assumptions, company-report evidence, announcements, valuation, instrument conventions, scenario methods, and financial interpretation. Establish source cutoffs, units, formulas, missing-data behavior, scope, and raw numerical examples before implementation; re-check material outputs afterward. Maintained repository models below govern the implemented formulas.
