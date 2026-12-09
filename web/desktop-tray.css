@@ -62,7 +62,8 @@
 .tray-metric-label, #trayUpdated, #desktopTray small { color: var(--tray-muted); }
 .tray-metric-label { margin-bottom: 6px; font-weight: 650; }
 .tray-amount { font-size: clamp(16px, 4.3vw, 28px); font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }
-.tray-currency { color: var(--tray-muted); font-size: .7em; font-weight: 650; }
+.tray-currency { color: #c9d7f2; font-size: 1em; font-weight: 600; }
+.tray-amount .tray-currency { font-size: .85em; }
 .tray-risk-figure { font-variant-numeric: tabular-nums; line-height: 1.2; }
 .tray-metric .tray-risk-figure strong { font-size: 22px; }
 .tray-risk-figure strong small { display: inline; font-weight: 500; }
