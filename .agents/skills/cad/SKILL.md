@@ -52,8 +52,12 @@ or editing the shortcut is not a request to release anything.
    files, then removes only the retired container. Failed handovers restart the
    retained old container. `--check` validates metadata without deployment.
 
-   This script runs pytest, commits the selected files, rebuilds Docker Compose,
-   and checks `https://localhost:6443/api/health`. Follow its gates. If a gate
+   The script runs pytest by default, commits the selected files, rebuilds Docker
+   Compose, and checks `https://localhost:6443/api/health`. Pass `--skip-tests`
+   alongside `--quiet` only when the user explicitly requests skipping tests for
+   the current release. This skips pytest. File validation, commit, deployment,
+   HTTPS health, version and deployed-file verification still run. Report the
+   skipped suite in the release summary. Follow the remaining gates. If a gate
    fails, diagnose and fix failures within the task's scope; do not bypass it or
    blindly rerun a partially completed release. If it already created the commit,
    inspect that state before continuing the remaining deployment steps.

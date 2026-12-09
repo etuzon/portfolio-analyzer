@@ -59,6 +59,11 @@ function trayRiskMarkup(risk) {
     <small>${esc(t("Stress loss"))} <bdi dir="ltr">${esc(display.rawLossFullValue)}</bdi>${status ? ` · ${esc(status)}` : ""}</small>`;
 }
 
+function trayAccountValue(value, partial, known, currency) {
+  return trayAmount(partial && !known ? null : value, currency)
+    + (partial && known ? `<small>${esc(t("Known subtotal"))}</small>` : "");
+}
+
 function renderDesktopTrayAlarms() {
   if (!isDesktopTray()) return false;
   const signedIn = Boolean(currentUser() && !currentUser().must_change_password && !$("desktopTray").hidden);
@@ -103,10 +108,11 @@ function renderDesktopTray() {
     return `<tr>
       <th scope="row"><bdi dir="auto" data-i18n-skip>${esc(group.account)}</bdi></th>
       <td>${trayAmount(group.cashLocal, group.cashCurrency)}</td>
-      <td>${trayAmount(group.hasUnknownValue && !group.knownValues ? null : group.value, state.baseCurrency)}${group.hasUnknownValue && group.knownValues ? `<small>${esc(t("Known subtotal"))}</small>` : ""}</td>
+      <td>${trayAccountValue(group.nativeValue, group.nativeHasUnknownValue, group.nativeKnownValues, group.cashCurrency)}</td>
+      <td>${trayAccountValue(group.value, group.hasUnknownValue, group.knownValues, state.baseCurrency)}</td>
       <td class="tray-risk-figure">${trayRiskMarkup(accountRisk)}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="4">${esc(t("No investment accounts."))}</td></tr>`;
+  }).join("") || `<tr><td colspan="5">${esc(t("No investment accounts."))}</td></tr>`;
 }
 
 async function refreshDesktopTray() {

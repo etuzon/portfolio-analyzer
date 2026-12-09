@@ -23,6 +23,11 @@ A read-only preflight is available without starting or stopping services:
 
 Run the established `scripts/commit-and-deploy.sh` workflow for an existing installation instead of starting a second service on port 6443. The helper can also be invoked directly with `./.venv/bin/python scripts/deploy-accounts-manager.py`; normal release commits still use the release script.
 
+The release script runs pytest by default. An explicit request to skip pytest
+can use `./scripts/commit-and-deploy.sh --quiet --skip-tests "<message>" <file>...`.
+The release still validates selected files and verifies the deployed service,
+version, and files.
+
 ## Desktop tray
 
 The tray companion shows portfolio and account values, native-currency cash,

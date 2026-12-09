@@ -239,7 +239,7 @@ const $ = id => nodes[id] ||= {};
 const location = {search: "?desktop=tray"};
 const sum = values => values.reduce((total, value) => total + value, 0);
 const groupByAccount = () => [
-    {accountId: "broker", account: "Brokerage", value: 200, cashLocal: 25, cashCurrency: "USD"},
+    {accountId: "broker", account: "Brokerage", value: 200, nativeValue: 55, cashLocal: 25, cashCurrency: "USD"},
     {accountId: "bank", account: "Checking", value: 300},
     {accountId: "savings", account: "Pension", value: 400},
 ];
@@ -250,11 +250,13 @@ state.localAccounts = [
 ];
 renderDesktopTray();
 assert.match(nodes.trayAccountsBody.innerHTML, />Brokerage</);
+assert.match(nodes.trayAccountsBody.innerHTML, /55\.00 .*\$/);
+assert.match(nodes.trayAccountsBody.innerHTML, /200\.00 .*₪/);
 assert.doesNotMatch(nodes.trayAccountsBody.innerHTML, /Checking|Pension/);
 assert.match(nodes.trayValue.innerHTML, /900\.00/);
 state.localAccounts = state.localAccounts.slice(1);
 renderDesktopTray();
-assert.match(nodes.trayAccountsBody.innerHTML, /No investment accounts/);
+assert.match(nodes.trayAccountsBody.innerHTML, /colspan="5">No investment accounts/);
 assert.match(nodes.trayValue.innerHTML, /900\.00/);
 """
     result = subprocess.run(

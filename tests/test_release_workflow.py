@@ -48,6 +48,57 @@ def test_release_file_gate_accepts_git_symlinks_but_not_directories_or_parent_pa
     assert (result.returncode == 0) is allowed, result.stderr
 
 
+@pytest.mark.parametrize(
+    "flags, pytest_status, expected_calls",
+    [
+        ([], 0, ["pytest", "deploy"]),
+        (["--quiet"], 0, ["pytest", "deploy"]),
+        (["--skip-tests"], 9, ["deploy"]),
+        (["--quiet", "--skip-tests"], 9, ["deploy"]),
+        (["--skip-tests", "--quiet"], 9, ["deploy"]),
+        (["--quiet"], 9, ["pytest"]),
+    ],
+)
+def test_release_skips_pytest_only_on_explicit_request(
+    tmp_path, monkeypatch, flags, pytest_status, expected_calls,
+):
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    for filename in ("commit-and-deploy.sh", "release-progress.py"):
+        (scripts / filename).write_text((ROOT / "scripts" / filename).read_text())
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "Release Test"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "config", "user.email", "test@example.invalid"], check=True)
+    (tmp_path / "release.txt").write_text("fixture change\n")
+
+    local_python = tmp_path / ".venv" / "bin" / "python"
+    local_python.parent.mkdir(parents=True)
+    local_python.write_text(
+        '#!/bin/bash\n'
+        'case "$1" in\n'
+        '  -m) test "$2" = pytest || exit 10; echo pytest >> calls; exit "$STUB_PYTEST_STATUS" ;;\n'
+        '  scripts/deploy-accounts-manager.py) test "$2" = release.txt || exit 11; echo deploy >> calls ;;\n'
+        '  *) exit 12 ;;\n'
+        'esac\n'
+    )
+    local_python.chmod(0o755)
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    for command, status in (("codex", 1), ("docker", 0)):
+        stub = commands / command
+        stub.write_text(f"#!/bin/bash\nexit {status}\n")
+        stub.chmod(0o755)
+    monkeypatch.setenv("PATH", str(commands), prepend=":")
+    monkeypatch.setenv("STUB_PYTEST_STATUS", str(pytest_status))
+    result = subprocess.run(
+        ["bash", str(scripts / "commit-and-deploy.sh"), *flags, "fixture release", "release.txt"],
+        capture_output=True, text=True, timeout=10,
+    )
+    assert (tmp_path / "calls").read_text().splitlines() == expected_calls
+    assert result.returncode == (0 if "deploy" in expected_calls else pytest_status)
+    assert ("Skipping pytest at explicit request." in result.stdout) == ("--skip-tests" in flags)
+
+
 def test_compose_passes_optional_security_research_credentials_to_application():
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
     environment = compose["services"]["accounts-manager"]["environment"]

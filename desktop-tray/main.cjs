@@ -4,7 +4,7 @@ const { X509Certificate } = require("node:crypto");
 const { app, BrowserWindow, Tray, dialog, ipcMain, nativeImage, screen, shell } = require("electron");
 const { configFile } = require("./setup.cjs");
 
-const panelSize = { width: 1000, height: 665 };
+const panelSize = { width: 1200, height: 665 };
 
 app.setName("Accounts Manager Tray");
 app.setPath("userData", path.dirname(configFile));

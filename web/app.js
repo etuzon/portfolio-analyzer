@@ -2973,13 +2973,31 @@ function financialExternalCollateral(item) {
 }
 
 function groupByAccount(items, { strict = false } = {}) {
-  const addValue = (group, value) => {
+  const accounts = portfolioAccounts();
+  const nativeCurrencies = strict ? new Map(accounts.map(account => [
+    String(account.id), String(account.currency || "").trim().toUpperCase(),
+  ])) : null;
+  const addValue = (group, amount, currency) => {
+    const value = checkedAccountShareAmount(amount, currency);
     if (!Number.isFinite(value)) {
       group.hasUnknownValue = true;
-      return;
+    } else {
+      group.value += value;
+      group.knownValues = (group.knownValues || 0) + 1;
     }
-    group.value += value;
-    group.knownValues = (group.knownValues || 0) + 1;
+    const nativeCurrency = nativeCurrencies.get(String(group.accountId));
+    if (!nativeCurrency) return;
+    // Use the same ILS rate as the portfolio column, even when both FX directions are saved.
+    const nativeRate = checkedAccountShareAmount(1, nativeCurrency);
+    const nativeValue = String(currency || "").trim().toUpperCase() === nativeCurrency
+      ? checkedAccountShareAmount(amount, nativeCurrency, nativeCurrency)
+      : value === 0 ? 0 : Number.isFinite(value) && nativeRate > 0 ? value / nativeRate : null;
+    if (Number.isFinite(nativeValue)) {
+      group.nativeValue = (group.nativeValue || 0) + nativeValue;
+      group.nativeKnownValues = (group.nativeKnownValues || 0) + 1;
+    } else {
+      group.nativeHasUnknownValue = true;
+    }
   };
   const groups = items.reduce((result, item) => {
     const holding = item.holding;
@@ -3001,14 +3019,14 @@ function groupByAccount(items, { strict = false } = {}) {
     if (strict) {
       const missingMark = holding.market_value === 0 && holding.quantity !== 0
         && !(item.financial_risk?.contract?.kind === "future" && item.financial_risk?.valuation?.status === "ok");
-      addValue(group, missingMark ? null : checkedAccountShareAmount(holding.market_value, holding.currency));
+      addValue(group, missingMark ? null : holding.market_value, holding.currency);
     } else {
       group.value += normalizedField(item, "market_value");
     }
     const collateral = typeof financialExternalCollateral === "function" ? financialExternalCollateral(item) : 0;
     const collateralBase = typeof riskStrictBaseValue === "function" ? riskStrictBaseValue(collateral,currency) : normalizedAmount(collateral,currency);
     if (strict) {
-      if (collateral !== 0) addValue(group, collateralBase);
+      if (collateral !== 0) addValue(group, collateral, currency);
     } else if(collateralBase === null)group.hasUnknownValue = true;else group.value += collateralBase;
     group.profit += normalizedField(item, "unrealized_profit");
     group.localValues[currency] = (group.localValues[currency] || 0) + Number(holding.market_value || 0);
@@ -3018,7 +3036,7 @@ function groupByAccount(items, { strict = false } = {}) {
     result[key] = group;
     return result;
   }, Object.create(null));
-  portfolioAccounts().forEach((account) => {
+  accounts.forEach((account) => {
     const label = cleanSourceLabel(accountLabel(account)) || account.id || "Unassigned";
     const matchingKey = groups[account.id]
       ? account.id
@@ -3037,13 +3055,13 @@ function groupByAccount(items, { strict = false } = {}) {
       location: account.location || "",
     };
     const currency = account.currency || state.baseCurrency;
-    if (strict) addValue(group, checkedAccountShareAmount(cashLocal, account.currency));
+    if (strict) addValue(group, cashLocal, account.currency);
     else group.value += normalizedAmount(cashLocal, currency);
     group.localValues[currency] = (group.localValues[currency] || 0) + cashLocal;
     const loanLocal=typeof accountLoanValue==="function"?accountLoanValue(account):0;
     const loanBase=typeof checkedAccountShareAmount==="function"?checkedAccountShareAmount(loanLocal,currency):null;
     if (strict) {
-      if (loanLocal !== 0) addValue(group, loanBase === null ? null : -loanBase);
+      if (loanLocal !== 0) addValue(group, loanLocal === null ? null : -loanLocal, currency);
     } else if(loanLocal===null || loanBase===null)group.hasUnknownValue=true;
     else {group.value-=loanBase;group.localValues[currency]-=loanLocal;}
     group.loanLocal=loanLocal;
@@ -3055,12 +3073,12 @@ function groupByAccount(items, { strict = false } = {}) {
   return Object.values(groups).map((group) => ({ ...group, currencies: [...group.currencies] }));
 }
 
-function checkedAccountShareAmount(value, currency) {
+function checkedAccountShareAmount(value, currency, baseCurrency = state.baseCurrency) {
   if (!["number", "string"].includes(typeof value) || String(value).trim() === "") return null;
   const amount = Number(value);
   if (!Number.isFinite(amount)) return null;
   if (amount === 0) return 0;
-  const base = String(state.baseCurrency || "").trim().toUpperCase();
+  const base = String(baseCurrency || "").trim().toUpperCase();
   const source = String(currency || "").trim().toUpperCase();
   if (!base || !source) return null;
   if (source === base) return amount;

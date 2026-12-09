@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _run(assertions):
     source = (ROOT / "web/app.js").read_text()
-    names = ('sum', 'normalizedAmount', 'normalizedField', 'cleanSourceLabel', 'accountLabel', 'isEquityCompAccount', 'portfolioAccounts', 'isEquityCompHolding', 'portfolioItems', 'transactionCashImpact', 'accountCashBalance', 'accountNativeCashBalance', 'groupByAccount', 'checkedAccountShareAmount', 'accountShareSnapshot')
+    names = ('sum', 'normalizedAmount', 'normalizedField', 'cleanSourceLabel', 'accountLabel', 'isEquityCompAccount', 'portfolioAccounts', 'isEquityCompHolding', 'portfolioItems', 'transactionCashImpact', 'accountCashBalance', 'accountNativeCashBalance', 'accountLoanValue', 'financialExternalCollateral', 'groupByAccount', 'checkedAccountShareAmount', 'accountShareSnapshot')
     functions = []
     for name in names:
         start = re.search(rf'^function {name}\(', source, re.M).start()
@@ -133,4 +133,34 @@ assert.equal(groups.get('A').cashLocal,-100);
 assert.equal(groups.get('A').hasUnknownValue,true);
 assert.equal(groups.get('A').knownValues,undefined);
 close(groups.get('B').value,500);
+""")
+
+
+def test_tray_values_mixed_holdings_and_loans_in_both_currencies():
+    _run("""
+const usd = {...account('broker', 'USD', -20), loan_summary:{complete:true, currency:'USD', total_due:30}};
+const future = holding('broker', 0, 'USD', {quantity:1});
+future.financial_risk = {
+  valuation:{status:'ok'},
+  contract:{kind:'future', margin_in_cash:false, margin_account_id:'broker', margin_posted:10},
+};
+state.localAccounts=[usd];
+state.localTransactions=[];
+state.items=[holding('broker',120,'USD'), holding('broker',50,'EUR'), future];
+state.fxRates={'USD/ILS':3.5, 'ILS/USD':0.3, 'EUR/ILS':4};
+const summary = () => groupByAccount(state.items, {strict:true})[0];
+let group = summary();
+close(group.value,480);
+close(group.nativeValue,480/3.5);
+assert.ok(!group.hasUnknownValue && !group.nativeHasUnknownValue);
+state.fxRates={'EUR/ILS':4};
+group = summary();
+close(group.value,200);
+close(group.nativeValue,80);
+assert.ok(group.hasUnknownValue && group.nativeHasUnknownValue);
+state.items.splice(1,1);
+group = summary();
+close(group.nativeValue,80);
+assert.ok(group.hasUnknownValue && !group.nativeHasUnknownValue);
+assert.equal(group.knownValues,1); // The marked future has an authoritative zero mark.
 """)
