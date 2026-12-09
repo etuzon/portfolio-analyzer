@@ -4,6 +4,8 @@ const { X509Certificate } = require("node:crypto");
 const { app, BrowserWindow, Tray, dialog, ipcMain, nativeImage, screen, shell } = require("electron");
 const { configFile } = require("./setup.cjs");
 
+const panelSize = { width: 1000, height: 665 };
+
 app.setName("Accounts Manager Tray");
 app.setPath("userData", path.dirname(configFile));
 
@@ -30,7 +32,7 @@ async function start() {
   app.dock?.hide();
   const target = config.origin + "/?desktop=tray";
   const panel = new BrowserWindow({
-    title: labels.en.app, show: false, frame: false, width: 630, height: 665, skipTaskbar: true,
+    title: labels.en.app, show: false, frame: false, ...panelSize, skipTaskbar: true,
     resizable: false, backgroundColor: "#0d1323", autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"), partition: "persist:accounts-tray",
@@ -112,8 +114,8 @@ async function start() {
     const anchored = anchor.width > 0 && anchor.height > 0;
     const point = anchored ? { x: anchor.x + anchor.width / 2, y: anchor.y + anchor.height / 2 } : cursor;
     const area = screen.getDisplayNearestPoint(point).workArea;
-    const width = Math.min(area.width, 630);
-    const height = Math.min(area.height, 665);
+    const width = Math.min(area.width, panelSize.width);
+    const height = Math.min(area.height, panelSize.height);
     const minX = area.x, maxX = area.x + area.width - width;
     const below = anchored ? anchor.y + anchor.height + 6 : point.y + 8;
     const above = anchored ? anchor.y - height - 6 : point.y - height - 8;
