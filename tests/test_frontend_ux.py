@@ -205,6 +205,42 @@ def test_account_forms_show_country_flags_and_three_supported_currencies():
     assert '${esc(countryDisplayLabel(account.location))} · ${esc(currencyDisplayLabel(account.currency))}' in script
 
 
+def test_desktop_tray_shows_currency_symbols_and_localized_portfolio_action():
+    app = (ROOT / "web/app.js").read_text()
+    tray = (ROOT / "web/desktop-tray.js").read_text()
+    html = (ROOT / "web/index.html").read_text()
+    i18n = (ROOT / "web/i18n.js").read_text()
+    symbol_function = re.search(r"^function currencySymbol\(.*?^}", app, re.M | re.S)
+    assert symbol_function
+    assert 'id="trayDashboard" href="/" class="tray-action" data-i18n="Full portfolio">Full portfolio</a>' in html
+    assert '"Full portfolio": "לתיק המלא"' in i18n
+
+    fixture = """
+const assert = require("node:assert/strict");
+const state = {language: "he"};
+const locale = () => state.language === "he" ? "he-IL" : "en-AU";
+const matchMedia = () => ({matches: false});
+const esc = String;
+const t = String;
+"""
+    checks = r"""
+assert.match(trayAmount(-1234.5, "ILS"), /-1,234\.50 .*ש״ח/);
+assert.match(trayAmount(500, "USD"), /500\.00 .*\$/);
+assert.match(trayAmount(500, "CAD"), /CA\$/);
+assert.match(trayAmount(500, "EUR"), /€/);
+assert.equal(trayAmount(null, "ILS"), "Not available");
+state.language = "en";
+assert.match(trayAmount(500, "ILS"), /₪/);
+assert.match(trayAmount(500, "USD"), />\$<\/bdi>/);
+assert.match(trayAmount(500, "AUD"), /A\$/);
+"""
+    result = subprocess.run(
+        ["node"], input="\n".join([fixture, symbol_function[0], tray, checks]),
+        capture_output=True, text=True, timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def test_account_creation_success_is_prominent_and_accessible():
     html = (ROOT / "web/index.html").read_text()
     script = (ROOT / "web/app.js").read_text()

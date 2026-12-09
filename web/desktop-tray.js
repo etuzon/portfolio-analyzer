@@ -39,7 +39,11 @@ function trayAmount(amount, currency) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
-  return `<bdi dir="ltr" data-i18n-skip>${esc(number)} <span class="tray-currency">${esc(currency)}</span></bdi>`;
+  // Use qualified dollar symbols such as CA$ so balances stay distinguishable.
+  const currencyLabel = state.language === "he" && currency === "ILS"
+    ? "ש״ח"
+    : currencySymbol(currency, { display: "symbol", formatLocale: "en-US" });
+  return `<bdi dir="ltr" data-i18n-skip>${esc(number)} <bdi class="tray-currency">${esc(currencyLabel)}</bdi></bdi>`;
 }
 
 function trayRiskMarkup(risk) {

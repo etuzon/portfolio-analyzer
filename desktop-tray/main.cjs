@@ -8,10 +8,10 @@ app.setName("Accounts Manager Tray");
 app.setPath("userData", path.dirname(configFile));
 
 const labels = {
-  en: { app: "Accounts Manager", open: "Open summary", dashboard: "Open dashboard", refresh: "Retry",
+  en: { app: "Accounts Manager", open: "Open summary", reconnecting: "Reconnecting…",
     quit: "Quit", alarms: "Alarms", offline: "Could not connect to Accounts Manager.",
     incompatible: "This Accounts Manager server needs the desktop tray feature." },
-  he: { app: "מנהל החשבונות", open: "פתיחת הסיכום", dashboard: "פתיחת לוח הבקרה", refresh: "ניסיון חוזר",
+  he: { app: "מנהל החשבונות", open: "פתיחת הסיכום", reconnecting: "מתחבר מחדש…",
     quit: "יציאה", alarms: "התראות", offline: "לא ניתן להתחבר למנהל החשבונות.",
     incompatible: "בשרת מנהל החשבונות נדרשת תמיכה ביישום הסמל." },
 };
@@ -137,7 +137,7 @@ async function start() {
     clearTimeout(retry);
     clearTimeout(handshake);
     const words = copy();
-    const page = `<!doctype html><html lang="${language}" dir="${language === "he" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${words.app}</title><body style="margin:0;padding:32px;color:#e1eaff;background:#0d1323;font:16px system-ui"><h1>${words.app}</h1><p role="status">${words[reason]}</p><p>${words.refresh}…</p></body></html>`;
+    const page = `<!doctype html><html lang="${language}" dir="${language === "he" ? "rtl" : "ltr"}"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${words.app}</title><body style="margin:0;padding:32px;color:#e1eaff;background:#0d1323;font:16px system-ui"><h1>${words.app}</h1><p role="status">${words[reason]}</p><p>${words.reconnecting}</p></body></html>`;
     void panel.loadURL("data:text/html;charset=UTF-8," + encodeURIComponent(page)).catch(() => {});
     retry = setTimeout(load, 30000);
   }
@@ -152,16 +152,9 @@ async function start() {
     }).catch(() => failure()).finally(() => { loading = false; });
   }
 
-  function refresh() {
-    if (connected) contents.send("tray-refresh");
-    else load();
-  }
-
   function contextMenu() {
     return Menu.buildFromTemplate([
       { label: copy().open, click: openPanel },
-      { label: copy().dashboard, click: openDashboard },
-      { label: copy().refresh, click: refresh },
       { type: "separator" },
       { label: copy().quit, click: () => app.quit() },
     ]);

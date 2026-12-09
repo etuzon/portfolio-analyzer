@@ -434,9 +434,9 @@ function countryDisplayLabel(location) {
   return state.language === "he" ? bidiIsolate(label, "rtl") : label;
 }
 
-function currencySymbol(code) {
+function currencySymbol(code, { display = "narrowSymbol", formatLocale = locale() } = {}) {
   try {
-    const part = new Intl.NumberFormat(locale(), { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+    const part = new Intl.NumberFormat(formatLocale, { style: "currency", currency: code, currencyDisplay: display })
       .formatToParts(0)
       .find((item) => item.type === "currency");
     return part?.value || code;

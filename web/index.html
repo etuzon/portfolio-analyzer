@@ -89,7 +89,7 @@
           <div class="tray-brand"><img src="/assets/app-icon.svg" alt=""/><h1 id="trayTitle" data-i18n="appName">Accounts Manager</h1></div>
           <div class="tray-actions">
             <button id="trayRefresh" type="button" data-i18n="Refresh">Refresh</button>
-            <a id="trayDashboard" href="/" class="tray-action" data-i18n="Open dashboard">Open dashboard</a>
+            <a id="trayDashboard" href="/" class="tray-action" data-i18n="Full portfolio">Full portfolio</a>
             <button id="trayClose" type="button" data-i18n="Close">Close</button>
           </div>
         </header>
@@ -1370,9 +1370,9 @@
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Desktop tray</h3>
-                <p>Install the Linux or macOS tray companion from the repository setup instructions. It starts when you sign in to your desktop. Open the tray icon and sign in to Accounts Manager. Remember me keeps your tray session for up to 30 days. Viewers can use the summary.</p>
-                <p>Click the icon for portfolio value, account cash in its source currency, and account values in ILS. Stress-loss meters show scores out of 100, with scenario loss percentages and evidence status where available. Known subtotal identifies amounts with missing inputs. ESOP and separately recorded funds are outside these figures.</p>
-                <p>The icon blinks while there are alarms and stays highlighted with reduced motion. Open Alarms to read the notices, or open the dashboard to act on them. The tray checks the server every minute and more often while analytics update. Use Refresh for another check or retry failed analytics from the dashboard. If a check fails, the last available figures remain labeled. Use Quit to close the tray until the next login.</p>
+                <p>Install the Linux or macOS tray companion from the repository setup instructions. It starts when you sign in to your desktop. Open the summary from the tray icon and sign in to Accounts Manager. On Ubuntu GNOME, double-click the icon or choose Open summary from its menu. Remember me keeps your tray session for up to 30 days. Viewers can use the summary.</p>
+                <p>Click the icon for portfolio value, account cash in its source currency, and account values in shekels. Amounts use currency symbols, such as $ and €. In Hebrew, shekel amounts are labeled ש״ח. Stress-loss meters show scores out of 100, with scenario loss percentages and evidence status where available. Known subtotal identifies amounts with missing inputs. ESOP and separately recorded funds are outside these figures.</p>
+                <p>The briefcase icon blinks with an amber dot when there are alarms. With reduced motion the dot stays visible. Open Alarms to read the notices. Full portfolio opens the dashboard, where you can act on alarms. The tray checks the server every minute and more often while analytics update. Use Refresh in the summary to check again, or retry failed analytics from the dashboard. If a check fails, the last available figures remain labeled. Use Quit to close the tray until the next login.</p>
               </article>
               <article class="help-feature">
                 <h3>Home</h3>
@@ -3706,7 +3706,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=20261209-desktop-tray"></script>
+  <script src="/i18n.js?v=20261209-tray-symbols"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=2"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -3759,7 +3759,7 @@
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=3" />
-  <script src="/desktop-tray.js?v=4"></script>
-  <script src="/app.js?v=20261209-desktop-tray"></script>
+  <script src="/desktop-tray.js?v=6"></script>
+  <script src="/app.js?v=20261209-tray-symbols"></script>
   </body>
 </html>
