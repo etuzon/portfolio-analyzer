@@ -46,8 +46,7 @@ a pinned certificate. Keep the installed checkout in the same location for
 desktop login startup.
 
 Linux requires a desktop notification area. GNOME uses an AppIndicator
-extension. If direct activation is unavailable, choose **Open summary** in the
-tray menu. On Linux systems where Electron reports no usable sandbox, follow
+extension. On Ubuntu GNOME, double-click the tray icon to open the summary. On Linux systems where Electron reports no usable sandbox, follow
 your distribution's Electron sandbox setup. On Ubuntu installations with
 restricted user namespaces, the bundled Electron sandbox helper can be
 installed by an administrator as root-owned and mode `4755`. See the

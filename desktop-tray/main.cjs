@@ -1,18 +1,18 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { X509Certificate } = require("node:crypto");
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, nativeImage, screen, shell } = require("electron");
+const { app, BrowserWindow, Tray, dialog, ipcMain, nativeImage, screen, shell } = require("electron");
 const { configFile } = require("./setup.cjs");
 
 app.setName("Accounts Manager Tray");
 app.setPath("userData", path.dirname(configFile));
 
 const labels = {
-  en: { app: "Accounts Manager", open: "Open summary", reconnecting: "Reconnecting…",
-    quit: "Quit", alarms: "Alarms", offline: "Could not connect to Accounts Manager.",
+  en: { app: "Accounts Manager", reconnecting: "Reconnecting…",
+    alarms: "Alarms", offline: "Could not connect to Accounts Manager.",
     incompatible: "This Accounts Manager server needs the desktop tray feature." },
-  he: { app: "מנהל החשבונות", open: "פתיחת הסיכום", reconnecting: "מתחבר מחדש…",
-    quit: "יציאה", alarms: "התראות", offline: "לא ניתן להתחבר למנהל החשבונות.",
+  he: { app: "מנהל החשבונות", reconnecting: "מתחבר מחדש…",
+    alarms: "התראות", offline: "לא ניתן להתחבר למנהל החשבונות.",
     incompatible: "בשרת מנהל החשבונות נדרשת תמיכה ביישום הסמל." },
 };
 
@@ -152,21 +152,12 @@ async function start() {
     }).catch(() => failure()).finally(() => { loading = false; });
   }
 
-  function contextMenu() {
-    return Menu.buildFromTemplate([
-      { label: copy().open, click: openPanel },
-      { type: "separator" },
-      { label: copy().quit, click: () => app.quit() },
-    ]);
-  }
-
   const trusted = event => event.sender === contents && event.senderFrame === contents.mainFrame
     && event.senderFrame.url === target;
   ipcMain.on("tray-status", (event, status) => {
     if (!trusted(event) || !status || !Number.isSafeInteger(status.alarms) || status.alarms < 0) return;
     if (Object.hasOwn(labels, status.language) && language !== status.language) {
       language = status.language;
-      if (process.platform === "linux") tray.setContextMenu(contextMenu());
     }
     if (count === 0 && status.alarms > 0) flash = true;
     count = status.alarms;
@@ -188,9 +179,7 @@ async function start() {
     flash = !flash;
     updateTray();
   }, 650);
-  if (process.platform === "linux") tray.setContextMenu(contextMenu());
-  tray.on("right-click", () => tray.popUpContextMenu(contextMenu()));
-  tray.on("click", () => panel.isVisible() ? panel.hide() : openPanel());
+  tray.on("click", openPanel);
   panel.on("blur", () => panel.hide());
   let quitting = false;
   panel.on("close", event => {

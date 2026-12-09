@@ -224,7 +224,8 @@ const esc = String;
 const t = String;
 """
     checks = r"""
-assert.match(trayAmount(-1234.5, "ILS"), /-1,234\.50 .*ש״ח/);
+assert.equal(trayAmount(-1234.5, "ILS").replace(/\u200e/g, ""),
+    '<bdi dir="rtl" data-i18n-skip><bdi dir="ltr">-1,234.50</bdi> <span class="tray-currency">ש״ח</span></bdi>');
 assert.match(trayAmount(500, "USD"), /500\.00 .*\$/);
 assert.match(trayAmount(500, "CAD"), /CA\$/);
 assert.match(trayAmount(500, "EUR"), /€/);
@@ -233,6 +234,28 @@ state.language = "en";
 assert.match(trayAmount(500, "ILS"), /₪/);
 assert.match(trayAmount(500, "USD"), />\$<\/bdi>/);
 assert.match(trayAmount(500, "AUD"), /A\$/);
+const nodes = {desktopTray: {hidden: false}};
+const $ = id => nodes[id] ||= {};
+const location = {search: "?desktop=tray"};
+const sum = values => values.reduce((total, value) => total + value, 0);
+const groupByAccount = () => [
+    {accountId: "broker", account: "Brokerage", value: 200, cashLocal: 25, cashCurrency: "USD"},
+    {accountId: "bank", account: "Checking", value: 300},
+    {accountId: "savings", account: "Pension", value: 400},
+];
+state.portfolioReady = true;
+state.baseCurrency = "ILS";
+state.localAccounts = [
+    {id: "broker", type: "Investment"}, {id: "bank", type: "Bank"}, {id: "savings", type: "Long-Term Savings"},
+];
+renderDesktopTray();
+assert.match(nodes.trayAccountsBody.innerHTML, />Brokerage</);
+assert.doesNotMatch(nodes.trayAccountsBody.innerHTML, /Checking|Pension/);
+assert.match(nodes.trayValue.innerHTML, /900\.00/);
+state.localAccounts = state.localAccounts.slice(1);
+renderDesktopTray();
+assert.match(nodes.trayAccountsBody.innerHTML, /No investment accounts/);
+assert.match(nodes.trayValue.innerHTML, /900\.00/);
 """
     result = subprocess.run(
         ["node"], input="\n".join([fixture, symbol_function[0], tray, checks]),

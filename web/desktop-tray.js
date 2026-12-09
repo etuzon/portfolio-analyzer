@@ -39,10 +39,11 @@ function trayAmount(amount, currency) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
+  if (state.language === "he" && currency === "ILS") {
+    return `<bdi dir="rtl" data-i18n-skip><bdi dir="ltr">${esc(number)}</bdi> <span class="tray-currency">ש״ח</span></bdi>`;
+  }
   // Use qualified dollar symbols such as CA$ so balances stay distinguishable.
-  const currencyLabel = state.language === "he" && currency === "ILS"
-    ? "ש״ח"
-    : currencySymbol(currency, { display: "symbol", formatLocale: "en-US" });
+  const currencyLabel = currencySymbol(currency, { display: "symbol", formatLocale: "en-US" });
   return `<bdi dir="ltr" data-i18n-skip>${esc(number)} <bdi class="tray-currency">${esc(currencyLabel)}</bdi></bdi>`;
 }
 
@@ -87,22 +88,25 @@ function renderDesktopTray() {
   $("trayStatus").textContent = status;
   $("trayUpdated").textContent = trayReadAt ? `${t("Last checked")} · ${formatDateTime(trayReadAt)}` : "";
   if (!state.portfolioReady || $("desktopTray").hidden) return;
-  const groups = groupByAccount(state.items, { strict: true }).sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  const groups = groupByAccount(state.items, { strict: true });
   const partial = groups.some(group => group.hasUnknownValue);
   const total = partial && !groups.some(group => group.knownValues) ? null : sum(groups.map(group => group.value));
   $("trayValueLabel").textContent = t(partial ? "Known subtotal" : "Portfolio value");
   $("trayValue").innerHTML = trayAmount(total, state.baseCurrency);
   $("trayRisk").innerHTML = trayRiskMarkup(state.riskSnapshot?.total);
+  const investmentIds = new Set(state.localAccounts.filter(account => account.type === "Investment").map(account => String(account.id)));
+  const investments = groups.filter(group => investmentIds.has(String(group.accountId)))
+    .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   const risks = new Map((state.riskSnapshot?.accounts || []).map(entry => [entry.key, entry.risk]));
-  $("trayAccountsBody").innerHTML = groups.map(group => {
-    const accountRisk = risks.get(String(group.accountId || "Unassigned"));
+  $("trayAccountsBody").innerHTML = investments.map(group => {
+    const accountRisk = risks.get(String(group.accountId));
     return `<tr>
-      <th scope="row"><bdi dir="auto" data-i18n-skip>${esc(!group.accountId && group.account === "Unassigned" ? t("Unassigned") : group.account)}</bdi>${group.type ? `<small>${esc(optionLabel(group.type))}</small>` : ""}</th>
+      <th scope="row"><bdi dir="auto" data-i18n-skip>${esc(group.account)}</bdi></th>
       <td>${trayAmount(group.cashLocal, group.cashCurrency)}</td>
       <td>${trayAmount(group.hasUnknownValue && !group.knownValues ? null : group.value, state.baseCurrency)}${group.hasUnknownValue && group.knownValues ? `<small>${esc(t("Known subtotal"))}</small>` : ""}</td>
-      <td class="tray-risk-figure">${group.accountId ? trayRiskMarkup(accountRisk) : trayRiskMarkup(null)}</td>
+      <td class="tray-risk-figure">${trayRiskMarkup(accountRisk)}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="4">${esc(t("No portfolio accounts."))}</td></tr>`;
+  }).join("") || `<tr><td colspan="4">${esc(t("No investment accounts."))}</td></tr>`;
 }
 
 async function refreshDesktopTray() {
@@ -180,7 +184,7 @@ function initializeDesktopTray() {
     event.preventDefault();
     window.accountsTray.command("dashboard");
   });
-  for (const [id, action] of [["trayClose", "hide"], ["trayQuit", "quit"]]) {
+  for (const [id, action] of [["trayClose", "hide"], ["trayQuit", "quit"], ["trayAuthQuit", "quit"]]) {
     $(id).hidden = !window.accountsTray;
     $(id).addEventListener("click", () => window.accountsTray?.command(action));
   }
