@@ -54,6 +54,9 @@ CHAT_PRESENTATION_POLICY = (
 )
 
 
+PORTFOLIO_DECISION_REVIEW = (Path(__file__).with_name("workflows") / "portfolio-decision-review.md").read_text(encoding="utf-8")
+
+
 def clean_answer(content: str) -> str:
     """Keep evidence attribution in diagnostics, not ordinary chat answers."""
     return "\n".join(line for line in str(content).splitlines() if not re.match(
@@ -162,6 +165,8 @@ class PortfolioAssistant:
         }]
         if self.system_policy:
             messages[0]["content"] = self.system_policy
+        elif not self.settings.get("research_mode"):
+            messages[0]["content"] += "\n\n" + PORTFOLIO_DECISION_REVIEW
         if not self.settings.get("research_mode"):
             messages[0]["content"] += CHAT_PRESENTATION_POLICY
         for item in ((history or [])[-self.settings["max_context_messages"]:] if self.settings["max_context_messages"] else []):

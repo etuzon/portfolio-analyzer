@@ -21,7 +21,7 @@ from functools import lru_cache
 from pathlib import Path, PurePosixPath
 from threading import RLock, Thread
 import time
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from uuid import UUID, uuid4
 
@@ -386,8 +386,11 @@ ASSISTANT_READ_TOOLS: dict[str, dict[str, Any]] = {
         "parameters": {"type": "object", "properties": {"person_id": {"type": "string"}, "retire_age": {"type": "number"}, "monthly_salary": {"type": "number"}, "current_savings": {"type": "number"}, "monthly_deposit": {"type": "number"}, "annual_return": {"type": "number"}}},
     },
     "get_trade_history": {
-        "path": "/api/local/trade-history", "description": "Read actual ledger buy/sell episodes, dividend and other cash income, realized/unrealized profit and available holding durations. Use query to filter a stock; status is all, open or closed. Unlike scheduled events, these are recorded transactions. Missing purchase history is unknown.",
-        "parameters": {"type": "object", "properties": {key: {"type": "string"} for key in ("account_id", "account_type", "location", "person_id", "person_name", "status", "query", "as_of_date")}},
+        "path": "/api/local/trade-history", "description": "Read actual ledger buy/sell episodes, dividend and other cash income, realized/unrealized profit and available holding durations. Use query to filter a stock; status is all, open or closed. For position sizing at a cutoff, request status=open, view=positions and as_of_date for compact quantities, market values, valuation dates and issues. Use the full view for transactions and income. Missing purchase history is unknown.",
+        "parameters": {"type": "object", "properties": {
+            **{key: {"type": "string"} for key in ("account_id", "account_type", "location", "person_id", "person_name", "status", "query", "as_of_date")},
+            "view": {"type": "string", "enum": ["full", "positions"]},
+        }},
     },
     "get_market_quote": {
         "path": "/api/assistant/market-quote", "description": "Read a quote for an explicit provider ticker (including exchange suffix where needed), with provider status and timestamps. Request time is not proof of quote freshness.",
@@ -4330,7 +4333,7 @@ def post_trading_journal_review(entry_id: str, payload: dict[str, Any], request:
 def local_trade_history(
     account_id: str = "", account_type: str = "", location: str = "",
     person_id: str = "", person_name: str = "", status: str = "all",
-    query: str = "", as_of_date: str = "",
+    query: str = "", as_of_date: str = "", view: Literal["full", "positions"] = "full",
 ):
     as_of = _parse_query_date(as_of_date) if as_of_date else date.today()
     if as_of is None:
@@ -4349,6 +4352,10 @@ def local_trade_history(
             report["unallocated_transactions"] = [item for item in report.get("unallocated_transactions", []) if any(
                 search in str(item.get(key) or "").casefold() for key in ("symbol", "stock_market")
             )]
+        if view == "positions":
+            fields = ("account_id", "symbol", "name", "stock_market", "security_id", "asset_class", "currency",
+                      "status", "side", "quantity_remaining", "market_value", "valuation_date", "valuation_age_days", "issues")
+            report["items"] = [{key: row[key] for key in fields} for row in report["items"]]
         return report
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

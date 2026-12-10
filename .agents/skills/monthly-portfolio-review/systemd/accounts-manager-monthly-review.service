@@ -1,0 +1,14 @@
+[Unit]
+Description=Review the previous month of portfolio decisions across four time windows
+StartLimitIntervalSec=12h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env ./.venv/bin/python .agents/skills/monthly-portfolio-review/scripts/run_review.py
+Environment=TZ=Asia/Jerusalem
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+TimeoutStartSec=15min
+Restart=on-failure
+RestartSec=15min

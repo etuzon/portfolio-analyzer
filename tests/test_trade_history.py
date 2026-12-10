@@ -30,6 +30,25 @@ def quote(store, price, day="2026-01-11", **extra):
                              "price_date": day, "currency": "USD", "location": "USA", **extra})
 
 
+def test_positions_view_preserves_cutoff_marks_and_issues_without_trade_details(ledger, monkeypatch):
+    from app import main
+
+    store, account = ledger
+    monkeypatch.setattr(main, "local_store", store)
+    trade(store, account, "BUY", 3, 10, "2026-01-02")
+    quote(store, 12, "2026-01-05")
+    quote(store, 50, "2026-01-10")
+    trade(store, account, "SELL", 3, 50, "2026-01-10")
+    filters = {"account_id": account["id"], "status": "open", "as_of_date": "06/01/2026"}
+    full = main.local_trade_history(**filters)
+    compact = main.local_trade_history(**filters, view="positions")
+    position, = compact["items"]
+    assert (position["quantity_remaining"], position["market_value"], position["valuation_date"]) == (3, 36, "2026-01-05")
+    assert "valuation_before_as_of" in position["issues"]
+    assert full["items"][0]["transactions"] and "transactions" not in position
+    assert all(full["items"][0][key] == value for key, value in position.items())
+
+
 def test_unallocated_activity_preserves_the_same_security_identity_as_positions():
     base = {"account_db_id": "a", "symbol": "ABC", "stock_market": "NYSE", "currency": "USD",
             "asset_class": "STOCK", "security_id": "instrument-a", "quantity": 1, "price": 10}

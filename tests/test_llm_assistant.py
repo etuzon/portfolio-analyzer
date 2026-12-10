@@ -28,6 +28,22 @@ def test_assistant_executes_only_catalogued_read_tool_then_answers():
     assert result["tool_calls"] == [{"tool": "get_report", "path": "/api/local/reports", "arguments": {}}]
 
 
+def test_decision_review_policy_reaches_general_chat_without_replacing_specialist_policy():
+    from app.llm_assistant import PORTFOLIO_DECISION_REVIEW
+
+    policies = []
+    def provider(**request):
+        policies.append(request["messages"][0]["content"])
+        return {"choices": [{"message": {"role": "assistant", "content": "Unknown."}}]}
+
+    for override in (None, "Specialist research instructions."):
+        assistant = PortfolioAssistant(_settings(), CATALOG, caller=provider, system_policy=override)
+        assistant.ask("Review my decision.", "en", lambda *_: {})
+    assert PORTFOLIO_DECISION_REVIEW in policies[0]
+    assert "Specialist research instructions." in policies[1]
+    assert PORTFOLIO_DECISION_REVIEW not in policies[1]
+
+
 def test_assistant_receives_event_workflow_before_answering_without_evidence():
     from app import main
 
