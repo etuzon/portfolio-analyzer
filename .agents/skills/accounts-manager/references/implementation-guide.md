@@ -230,6 +230,16 @@ Return clear result metadata: matched filters, last refreshed time, provider use
 
 ## Corrections and Derived Financial State
 
+Manual transaction entry and holding Buy/Sell share the market-based price
+contract. USD bond quotes are dollars per $100 face and are normalized to
+dollars per $1 face. ILS TASE trades enter agorot, including the TLV and Tel Aviv
+market aliases. Issuer or account location alone does not establish agorot.
+Dividend, interest and fee entries use currency units. Editing a legacy price
+opens its monetary equivalent in the current input unit. An edit that preserves
+the numeric value preserves both the stored price and the original raw entry.
+Verify a USD bond quote of 97.591 on $21,000 face ($20,494.11 before accrued
+interest and fees), alongside TASE and non-TASE ILS trades and a legacy edit.
+
 In this repository, portfolio heatmap, correlation, X-Ray, dividend calendar,
 benchmark comparison, trading journal, mean-variance optimization, VaR and
 portfolio buy/sell/watch alarms include only authoritative account records whose

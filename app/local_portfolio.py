@@ -28,6 +28,7 @@ from .metrics import moving_averages, price_range_metrics, support_resistance, t
 from .models import Holding, Ohlcv, SymbolAnalysis, Trend
 from .outlook_scoring import OUTLOOK_EVALUATION_VERSION, OUTLOOK_MODEL_VERSION
 from .portfolio_refresh import prefer_recorded_prices, revalue_holding, valuation_quote
+from .providers import stock_market_key
 
 
 def _valuation_key(holding):
@@ -80,6 +81,7 @@ EXPOSURE_ASSET_FOCUSES = {
 COMPANY_OUTLOOK_ACCURACY_TARGET_PERCENT = 75.0
 COMPANY_OUTLOOK_MIN_EVALUATED_PREDICTIONS = 30
 TRANSACTION_ACTIONS = ["ADD", "REMOVE", "BUY", "SELL", "SHORT", "DIVIDEND", "INTEREST", "FEE"]
+CURRENCY_PRICE_ACTIONS = {"DIVIDEND", "INTEREST", "FEE"}
 CASH_LEDGER_ACTIONS = {"BUY", "SELL", "SHORT", "DIVIDEND", "INTEREST", "FEE", "CASH_IN", "CASH_OUT"}
 CASH_ADJUSTMENT_SOURCE = "cash_adjustment"
 CASH_ACTIVITY_SOURCE = "cash_activity"
@@ -2831,7 +2833,10 @@ class LocalPortfolioStore:
             "asset_class": asset_class,
             "quantity": quantity,
             "price_input": price_input,
-            "price": price_input if action in {"DIVIDEND", "INTEREST", "FEE"} else normalize_price(price_input, location, asset_class),
+            "price": normalize_transaction_price(
+                price_input, location, asset_class, currency, stock_market, action,
+                market_price_input=payload.get("market_price_input") is True,
+            ),
             "vest_date": vest_date,
             "purchase_price": purchase_price,
             "strike_price": strike_price,
@@ -2985,6 +2990,17 @@ class LocalPortfolioStore:
             raise ValueError("Lifecycle-generated transactions are read-only")
         merged = {**_dict(existing), **(payload or {}), "id": transaction_id, "created_at": existing["created_at"]}
         record = self._transaction_record(merged)
+        same_price_basis = (
+            (record["action"] in CURRENCY_PRICE_ACTIONS) == (existing["action"] in CURRENCY_PRICE_ACTIONS)
+            and all(record[key] == existing[key] for key in ("symbol", "stock_market", "currency", "location", "asset_class"))
+        )
+        if merged.get("market_price_input") is True:
+            reentered_same_price = math.isclose(record["price"], existing["price"], rel_tol=1e-12, abs_tol=1e-12)
+        else:
+            reentered_same_price = record["price_input"] == existing["price_input"]
+        if same_price_basis and ("price_input" not in (payload or {}) or reentered_same_price):
+            record["price_input"] = existing["price_input"]
+            record["price"] = existing["price"]
         maturity_date = self._bond_maturity_input(payload, record["asset_class"])
         with self._connect() as conn:
             old_key = (existing["account_db_id"], existing["symbol"], existing["stock_market"])
@@ -5096,6 +5112,21 @@ def normalize_price(price_input: float, location: str, asset_class: str) -> floa
     if location_key == "israel":
         return price_input / 100
     if location_key == "usa" and asset_class.upper() == "BOND":
+        return price_input / 100
+    return price_input
+
+
+def normalize_transaction_price(price_input: float, location: str, asset_class: str, currency: str,
+                                stock_market: str, action: str, *, market_price_input: bool = False) -> float:
+    if action in CURRENCY_PRICE_ACTIONS:
+        return price_input
+    if not market_price_input:
+        return normalize_price(price_input, location, asset_class)
+    market = stock_market_key(stock_market)
+    usd_face_quote = currency == "USD" and asset_class == "BOND" and (
+        _location_key(location) == "usa" or market in {"OTC", "US", "USA", "FINRA", "TREASURY", "BOND"}
+    )
+    if usd_face_quote or (currency == "ILS" and market == "TASE"):
         return price_input / 100
     return price_input
 

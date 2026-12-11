@@ -7252,15 +7252,19 @@ function syncPriceUnitHints() {
     input: $(prefix), unit: $(`${prefix}Unit`), info: $(`${prefix}UnitInfo`), hint: $(hintId),
   }, context, t);
   const metadata = metadataFor(valueOf("securityKnownInstrument"), valueOf("securitySymbol"), valueOf("securityMarket"));
+  const editedTransaction = state.localTransactions.find(transaction => transaction.id === state.editingTransactionId);
   bind("securityPrice", {
-    ...locationCurrency(metadata, accountFor(valueOf("securityAccount"))),
+    ...locationCurrency(metadata, accountFor(valueOf("securityAccount")), editedTransaction),
+    market: metadata.stock_market || valueOf("securityMarket"), marketPriceInput: true,
     assetClass: valueOf("securityAssetClass") || metadata.asset_class || "EQUITY", action: valueOf("securityAction"),
   });
   const detail = state.positionTransactionsDetail;
   if (detail) {
     const positionMetadata = metadataFor("", detail.symbol, detail.market);
+    const editedPositionTransaction = positionTransactionEditingRow();
     bind("positionTransactionPrice", {
-      ...locationCurrency(positionMetadata, accountFor(detail.accountId), detail),
+      ...locationCurrency(positionMetadata, accountFor(detail.accountId), editedPositionTransaction || detail),
+      market: detail.market, marketPriceInput: true,
       assetClass: detail.assetClass || "EQUITY", action: valueOf("positionTransactionAction"),
     });
   }
@@ -7347,9 +7351,9 @@ function setSecurityEditMode(tx = null) {
   state.editingTransactionId = tx?.id || "";
   const saveButton = $("saveSecurity");
   const cancelButton = $("cancelSecurityEdit");
-  if (saveButton) saveButton.textContent = tx
+  if (saveButton) saveButton.textContent = t(tx
     ? (employeeOptionsWorkflowActive() ? "Update employee option grant" : "Update transaction")
-    : (employeeOptionsWorkflowActive() ? "Save employee option grant" : "Save transaction");
+    : (employeeOptionsWorkflowActive() ? "Save employee option grant" : "Save transaction"));
   if (cancelButton) cancelButton.hidden = false;
   updateEmployeeOptionsAccountNotice();
 }
@@ -7384,7 +7388,7 @@ function fillSecurityTransaction(transactionId) {
   $("securityMarket").value = tx.stock_market || "";
   $("securityAssetClass").value = tx.asset_class || "EQUITY";
   $("securityQuantity").value = tx.quantity || "";
-  $("securityPrice").value = tx.price_input ?? "";
+  $("securityPrice").value = window.PriceInputUnits?.transactionEntryPrice?.(tx) ?? tx.price_input ?? "";
   setDateField("securityDate", tx.trade_date || "");
   setDateField("securityVestDate", tx.vest_date || "");
   const schedule = tx.vesting_schedule || {};
@@ -7789,7 +7793,7 @@ function editPositionTransaction(transactionId) {
   $("positionTransactionAction").value = ["BUY", "SELL", "SHORT"].includes(displayAction) ? displayAction : "BUY";
   $("positionTransactionAction").disabled = !["BUY", "SELL", "SHORT"].includes(actualAction);
   $("positionTransactionQuantity").value = tx.quantity || "";
-  $("positionTransactionPrice").value = tx.price_input ?? tx.price ?? "";
+  $("positionTransactionPrice").value = window.PriceInputUnits?.transactionEntryPrice?.(tx) ?? tx.price_input ?? tx.price ?? "";
   setDateField("positionTransactionDate", tx.trade_date || "");
   if (state.positionTransactionsDetail && Object.hasOwn(tx, "maturity_date")) state.positionTransactionsDetail.maturityDate = tx.maturity_date || "";
   if (typeof syncPositionBondMaturity === "function") syncPositionBondMaturity(true);
@@ -7858,9 +7862,10 @@ async function savePositionTransaction() {
     asset_class: detail.assetClass || "EQUITY",
     quantity: values.quantity,
     price_input: values.price,
+    market_price_input: true,
     trade_date: values.tradeDate,
-    currency: detail.currency,
-    location: detail.location || "",
+    currency: editing?.currency || detail.currency,
+    location: editing?.location || detail.location || "",
     allow_manual: true,
     comments: valueOf("positionTransactionComments"),
   };
@@ -9860,8 +9865,8 @@ function transactionTableEnteredPrice(tx) {
   let unit = "", hint = t("Original recorded input. The unit price above is in the recorded currency per unit.");
   // Imported activity can preserve provider-specific raw inputs. Only apply the
   // manual-entry convention to records explicitly saved through that workflow.
-  if (tx.source === "manual" && tx.location && window.PriceInputUnits) {
-    const info = PriceInputUnits.describe({ location: tx.location, currency: tx.currency, assetClass: tx.asset_class, action: tx.action });
+  if (tx.source === "manual" && window.PriceInputUnits && PriceInputUnits.transactionEntryPrice(tx) === tx.price_input) {
+    const info = PriceInputUnits.describe({ ...tx, market: tx.stock_market, marketPriceInput: true });
     unit = t(info.unitKey).replaceAll("{currency}", info.currency);
     hint = t(info.hintKey).replaceAll("{currency}", info.currency);
   }
@@ -10154,6 +10159,7 @@ async function saveSecurity() {
     asset_class: valueOf("securityAssetClass"),
     quantity: valueOf("securityQuantity"),
     price_input: valueOf("securityPrice"),
+    market_price_input: true,
     vest_date: usesSchedule ? "" : dateValue("securityVestDate"),
     vesting_schedule: usesSchedule ? vestingScheduleFromForm() : {},
     purchase_price: valueOf("securityPurchasePrice"),

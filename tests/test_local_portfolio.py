@@ -28,6 +28,33 @@ def test_market_price_units_are_normalized():
     assert normalize_price(25, "USA", "EQUITY") == 25
 
 
+def test_manual_transaction_quote_bases_and_legacy_edit_preserve_ledger(tmp_path):
+    store = LocalPortfolioStore(tmp_path / "local.sqlite3")
+    us = _save_owned_account(store, {"type": "Investment", "location": "USA", "currency": "USD"})
+    il = _save_owned_account(store, {"type": "Investment", "location": "Israel", "currency": "ILS"})
+    common = {"action": "BUY", "quantity": 2, "trade_date": "01/11/2026", "market_price_input": True}
+    bond = store.add_transaction({**common, "account_db_id": us["id"], "symbol": "594918AM6", "stock_market": "OTC",
+                                  "asset_class": "BOND", "quantity": 21000, "price_input": 97.591})
+    assert bond["price_input"] == 97.591
+    assert bond["quantity"] * bond["price"] == pytest.approx(20494.11)
+    coupon = store.add_transaction({**common, "account_db_id": us["id"], "symbol": "594918AM6", "stock_market": "OTC",
+                                    "asset_class": "BOND", "action": "INTEREST", "price_input": 25})
+    assert coupon["price"] == 25
+    il_trade = {**common, "account_db_id": il["id"], "symbol": "TESTILS", "price_input": 425}
+    assert store.add_transaction({**il_trade, "stock_market": "TLV"})["price"] == 4.25
+    overseas = store.add_transaction({**il_trade, "stock_market": "MANUAL"})
+    assert overseas["price"] == 425
+    assert store.update_transaction(overseas["id"], {"comments": "No repricing"})["price"] == 425
+    assert store.update_transaction(overseas["id"], {"price_input": 425, "comments": "Same raw input"})["price"] == 425
+    legacy = store.add_transaction({**il_trade, "symbol": "LEGACY", "stock_market": "MANUAL", "market_price_input": False})
+    updated = store.update_transaction(legacy["id"], {"market_price_input": True, "price_input": 4.25, "comments": "Preserve existing value"})
+    assert (updated["price_input"], updated["price"]) == (425, 4.25)
+    reclassified = store.update_transaction(legacy["id"], {"market_price_input": True, "price_input": 4.25, "action": "ADD"})
+    assert (reclassified["price_input"], reclassified["price"]) == (425, 4.25)
+    corrected = store.update_transaction(legacy["id"], {"market_price_input": True, "price_input": 5})
+    assert (corrected["price_input"], corrected["price"]) == (5, 5)
+
+
 def test_local_portfolio_aggregates_transactions_and_trends(tmp_path):
     store = LocalPortfolioStore(tmp_path / "local.sqlite3")
     account = _save_owned_account(

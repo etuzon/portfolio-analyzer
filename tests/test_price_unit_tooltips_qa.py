@@ -10,7 +10,7 @@ import subprocess
 import pytest
 
 from test_account_cash_update_qa import browser_wait
-from app.local_portfolio import normalize_price
+from app.local_portfolio import normalize_price, normalize_transaction_price
 from test_native_account_history_qa import ROOT, chromium
 from test_transaction_entry_frontend_qa import key, ready as transaction_ready
 from test_price_entry_frontend import ready as historical_ready
@@ -43,7 +43,7 @@ def unit_text(evaluate, input_id):
     details = evaluate(f"qa.units('{input_id}')")
     assert details["descriptions"], details
     assert details["title"] or details["labelTitle"], details
-    return " ".join(details[key] for key in ("label", "title", "descriptions", "labelTitle"))
+    return " ".join(details[key] for key in ("label", "title", "descriptions", "labelTitle")).casefold()
 
 
 def assert_tooltip_fits(evaluate, info_id, viewport):
@@ -68,7 +68,20 @@ def test_unit_module_matches_actual_backend_scaling_and_does_not_change_values()
                     context = dict(location=location, assetClass=asset, currency=currency, action=action)
                     normalized = 100 if action in ['DIVIDEND', 'INTEREST', 'FEE'] else normalize_price(100, location, asset)
                     expected = ('US cents' if currency == 'USD' else 'Agorot' if currency == 'ILS' else 'Hundredths of {currency}') if normalized == 1 else ('US dollars' if currency == 'USD' else '{currency} per unit')
+                    if expected == 'US cents' and asset == 'BOND' and location not in ['Israel', 'il', 'State of Israel']:
+                        expected = 'USD per $100 face'
                     contexts.append([context, expected])
+    for location, asset, currency, market, action, expected, divisor in [
+        ('USA', 'BOND', 'USD', 'OTC', 'BUY', 'USD per $100 face', 100),
+        ('Israel', 'BOND', 'USD', 'OTCMKTS', 'BUY', 'USD per $100 face', 100),
+        ('Israel', 'BOND', 'USD', 'OTC', 'INTEREST', 'US dollars', 1),
+        ('USA', 'EQUITY', 'ILS', 'TLV', 'BUY', 'Agorot', 100),
+        ('Israel', 'EQUITY', 'ILS', 'NYSE', 'BUY', '{currency} per unit', 1),
+        ('Israel', 'EQUITY', 'USD', 'TASE', 'BUY', 'US dollars', 1),
+    ]:
+        assert normalize_transaction_price(100, location, asset, currency, market, action, market_price_input=True) == 100 / divisor
+        contexts.append([dict(location=location, assetClass=asset, currency=currency, market=market,
+                              action=action, marketPriceInput=True), expected])
     script = "const assert=require('node:assert/strict');const units=require('./web/price-input-units.js');\n"
     script += "const cases=" + json.dumps(contexts) + ";\n"
     script += r'''
@@ -86,22 +99,22 @@ def test_transaction_units_follow_instrument_account_action_and_keep_draft(tmp_p
     evaluate("$('securityPrice').value='1234567.1234';qa.select('securityKnownInstrument','qa-equity');")
     assert ("dollars" if language == "en" else "דולר") in unit_text(evaluate, "securityPrice")
     evaluate("qa.select('securityKnownInstrument','qa-bond');")
-    assert ("cents" if language == "en" else "סנט") in unit_text(evaluate, "securityPrice")
+    assert ("$100 face" if language == "en" else "ערך נקוב") in unit_text(evaluate, "securityPrice")
     assert "100" in unit_text(evaluate, "securityPrice")
     evaluate("qa.select('securityAccount','qa-ils');")
-    assert ("cents" if language == "en" else "סנט") in unit_text(evaluate, "securityPrice")
+    assert ("$100 face" if language == "en" else "ערך נקוב") in unit_text(evaluate, "securityPrice")
     for action in ["DIVIDEND", "INTEREST", "FEE"]:
         evaluate(f"qa.select('securityAction','{action}');")
         text = unit_text(evaluate, "securityPrice")
         assert ("dollars" if language == "en" else "דולר") in text, text
-        assert ("cents" if language == "en" else "סנט") not in text, text
+        assert ("$100 face" if language == "en" else "ערך נקוב") not in text, text
     evaluate("qa.select('securityAction','SELL');qa.select('securityKnownInstrument','qa-israel');")
     assert ("agorot" if language == "en" else "אגורות") in unit_text(evaluate, "securityPrice")
     evaluate("qa.select('securityKnownInstrument','');qa.select('securityAccount','qa-dollar');")
     assert ("agorot" if language == "en" else "אגורות") in unit_text(evaluate, "securityPrice")
     evaluate("qa.select('securityAccount','qa-ils');")
     evaluate("qa.select('securityKnownInstrument','');$('securitySymbol').value='FREE_QA';$('securityMarket').value='NASDAQ';qa.select('securityAssetClass','EQUITY');")
-    assert ("agorot" if language == "en" else "אגורות") in unit_text(evaluate, "securityPrice")
+    assert ("agorot" if language == "en" else "אגורות") not in unit_text(evaluate, "securityPrice")
     evaluate("qa.select('securityAccount','qa-dollar');")
     assert ("dollars" if language == "en" else "דולר") in unit_text(evaluate, "securityPrice")
     assert evaluate("$('securityPrice').value") == "1234567.1234"
@@ -136,12 +149,12 @@ qa.positionContext={positionAction:'SELL',positionHistorySymbol:'91282TEST',posi
 openPositionTransactionHistory(qa.positionContext);
 ''')
     browser_wait(evaluate, "!$('positionTransactionsModal').hidden")
-    assert ("cents" if language == 'en' else "סנט") in unit_text(evaluate, "positionTransactionPrice")
+    assert ("$100 face" if language == 'en' else "ערך נקוב") in unit_text(evaluate, "positionTransactionPrice")
     evaluate("$('positionTransactionPrice').value='100';qa.select('positionTransactionAction','BUY');")
-    assert ("cents" if language == 'en' else "סנט") in unit_text(evaluate, "positionTransactionPrice")
+    assert ("$100 face" if language == 'en' else "ערך נקוב") in unit_text(evaluate, "positionTransactionPrice")
     evaluate("qa.rows.push({id:'qa-position-edit',account_db_id:'qa-dollar',security_id:'qa-bond',action:'SELL',symbol:'91282TEST',stock_market:'MANUAL',asset_class:'BOND',location:'USA',currency:'USD',quantity:8000,price_input:100,price:1,trade_date:'2026-11-04'});state.localTransactions=qa.rows;editPositionTransaction('qa-position-edit');")
     assert evaluate("$('positionTransactionPrice').value") == '100'
-    assert ("cents" if language == 'en' else "סנט") in unit_text(evaluate, "positionTransactionPrice")
+    assert ("$100 face" if language == 'en' else "ערך נקוב") in unit_text(evaluate, "positionTransactionPrice")
     evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
     evaluate("$('positionTransactionPriceUnitInfo').scrollIntoView({block:'center'});$('positionTransactionPriceUnitInfo').focus();")
     assert evaluate("document.activeElement.id") == "positionTransactionPriceUnitInfo"
@@ -165,7 +178,7 @@ qa.units=id=>{const input=$(id),label=input.closest('label');return {value:input
  labelTitle:label?.querySelector('[title]')?.title||''};};
 $('addHistoricalPrice').click();$('priceInput').value='100';qa.select('priceLocation','USA');qa.select('priceAssetClass','BOND');
 ''')
-    assert ("cents" if language == 'en' else "סנט") in unit_text(evaluate, "priceInput")
+    assert ("$100 face" if language == 'en' else "ערך נקוב") in unit_text(evaluate, "priceInput")
     evaluate("qa.select('priceAssetClass','EQUITY');")
     assert ("dollars" if language == 'en' else "דולר") in unit_text(evaluate, "priceInput")
     evaluate("qa.select('priceLocation','Israel');")
@@ -184,17 +197,34 @@ $('addHistoricalPrice').click();$('priceInput').value='100';qa.select('priceLoca
 def test_unit_language_change_and_bond_save_preserve_entered_payload(tmp_path, chromium):
     _, evaluate = ready(tmp_path, chromium)
     evaluate("qa.select('securityKnownInstrument','qa-bond');$('securityQuantity').value='8000';$('securityPrice').value='100';$('securityDate').value='04/11/2026';")
-    assert "cents" in unit_text(evaluate, "securityPrice")
+    assert "$100 face" in unit_text(evaluate, "securityPrice")
     evaluate("state.language='he';applyLanguage();")
     text = unit_text(evaluate, "securityPrice")
-    assert "סנט" in text and "cents" not in text, text
+    assert "ערך נקוב" in text and "$100 face" not in text, text
     evaluate("state.language='en';applyLanguage();")
     text = unit_text(evaluate, "securityPrice")
-    assert "cents" in text and not any('\u0590' <= char <= '\u05ff' for char in text), text
+    assert "$100 face" in text and not any('\u0590' <= char <= '\u05ff' for char in text), text
     assert evaluate("$('securityPrice').value") == "100"
     evaluate("$('saveSecurity').click();")
     browser_wait(evaluate, "qa.txPosts.length===1&&qa.entry().hidden")
     payload = evaluate("qa.txPosts[0].payload")
     assert payload['price_input'] == "100" and payload['quantity'] == "8000" and payload['security_id'] == 'qa-bond', payload
+    assert payload['market_price_input'] is True
     assert not any('hint' in key.lower() or 'tooltip' in key.lower() for key in payload), payload
     assert evaluate("qa.errors") == []
+
+
+def test_hebrew_transaction_edit_button(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, language="he")
+    evaluate("""
+closeModal(qa.entry());
+state.localTransactions.push({
+  id:'qa-usd-otc',account_db_id:'qa-ils',symbol:'594918AM6',stock_market:'OTC',asset_class:'BOND',
+  action:'BUY',quantity:21000,price_input:97.591,price:0.97591,currency:'USD',location:'USA',trade_date:'2026-11-02'
+});
+openTransactionEntry({transactionId:'qa-usd-otc'});
+""")
+    browser_wait(evaluate, "state.transactionEntry.ready")
+    assert evaluate("$('saveSecurity').textContent") == "עדכון פעולה"
+    assert evaluate("$('securityPrice').value") == "97.591"
+    assert "ערך נקוב" in unit_text(evaluate, "securityPrice")
