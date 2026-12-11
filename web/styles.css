@@ -7136,11 +7136,6 @@ tbody tr:hover {
   align-items: start;
 }
 
-.security-management-item {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-}
-
 .fund-management-main,
 .account-management-main {
   display: flex;
@@ -7150,18 +7145,6 @@ tbody tr:hover {
   gap: 5px 12px;
 }
 
-.security-management-main {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 5px 12px;
-}
-
-.security-management-main .sub {
-  flex-basis: 100%;
-}
-
 .fund-management-actions,
 .account-management-actions {
   align-self: start;
@@ -7169,17 +7152,7 @@ tbody tr:hover {
   flex-wrap: nowrap;
 }
 
-.security-management-actions {
-  align-self: start;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-}
-
 .account-management-actions {
-  align-items: flex-start;
-}
-
-.security-management-actions {
   align-items: flex-start;
 }
 
@@ -10975,18 +10948,8 @@ html[dir="rtl"] .settings-menu-button.active {
     grid-template-columns: 1fr;
   }
 
-  .security-management-item {
-    grid-template-columns: 1fr;
-  }
-
   .fund-management-actions,
   .account-management-actions {
-    grid-column: 1;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .security-management-actions {
     grid-column: 1;
     justify-content: flex-start;
     flex-wrap: wrap;
@@ -12394,7 +12357,92 @@ html[dir="rtl"] .settings-menu-button.active {
   min-width: 0;
   box-sizing: border-box;
 }
-.instrument-list-heading { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-bottom:12px; }
+#instrumentCatalogModal > .modal-card { --dialog-width: 1320px; }
+.instrument-catalog {
+  --catalog-columns: minmax(210px, 1.65fr) minmax(100px, .75fr) minmax(111px, .85fr) minmax(104px, .72fr) minmax(235px, 1.5fr);
+  margin-block-start: 12px;
+}
+.instrument-list-controls {
+  display: grid;
+  grid-template-columns: minmax(200px, 420px) minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+.instrument-list-controls .management-field { min-width: 0; }
+.instrument-list-controls input, .instrument-list-controls select { width: 100%; min-width: 0; }
+.instrument-list-buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.instrument-list-mobile-control { display: none; }
+.instrument-list-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-block: 14px 10px; }
+.instrument-list-summary > .status-line { margin: 0; margin-inline-start: auto; }
+.instrument-list-types { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.instrument-type-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  min-height: 32px;
+  border: 1px solid #383e49;
+  border-radius: 999px;
+  background: #1b1e25;
+  color: #e0e5ee;
+  font-size: 12px;
+  font-weight: 650;
+}
+.instrument-type-filter[aria-pressed="true"] { border-color: #80b9f3; background: #24364b; color: #f0f7ff; }
+.instrument-type-count { color: #b9c7d9; font-variant-numeric: tabular-nums; }
+.instrument-type-dot { display: inline-block; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--instrument-color, #a9b5c9); }
+[data-instrument-kind="STOCK"], [data-instrument-kind="PRIVATE_STOCK"] { --instrument-color: #72b4fa; }
+[data-instrument-kind="BOND"] { --instrument-color: #e6b668; }
+[data-instrument-kind="ETF"], [data-instrument-kind="MUTUALFUND"] { --instrument-color: #70cdb0; }
+[data-instrument-kind="OPTION"], [data-instrument-kind="FUTURE"],
+[data-instrument-kind="STOCK_OPTION"], [data-instrument-kind="EMPLOYEE_STOCK_OPTION"] { --instrument-color: #c7a0f8; }
+.instrument-list-columns:not([hidden]), .instrument-list .security-management-item {
+  display: grid;
+  grid-template-columns: var(--catalog-columns);
+  align-items: start;
+  gap: 12px;
+  padding: 11px 12px;
+}
+.instrument-list-columns:not([hidden]) { align-items: center; padding-block: 3px; border-block-end: 1px solid #343a45; }
+.instrument-list-columns > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #b8c3d6;
+  text-align: start;
+  font-size: 12px;
+}
+.instrument-list-columns > button[aria-pressed="true"] { color: #dbeeff; }
+.instrument-sort-mark { color: #8d9eb7; }
+[aria-pressed="true"] > .instrument-sort-mark { color: #84c6ff; }
+.instrument-actions-heading { color: #b8c3d6; text-align: end; font-size: 12px; font-weight: 700; }
+.instrument-list { display: grid; gap: 6px; margin-block-start: 7px; }
+.instrument-list .security-management-item { border: 1px solid #2e3540; border-radius: 8px; background: #1b1e24; }
+.instrument-list .security-management-main { display: grid; min-width: 0; gap: 5px; overflow-wrap: anywhere; }
+.instrument-list .security-management-main > b { font-size: 14px; }
+.instrument-list .security-management-main .sub { line-height: 1.55; }
+.instrument-row-symbol, .instrument-row-market { min-width: 0; overflow-wrap: anywhere; }
+.instrument-row-symbol { color: #c9d6e7; font-size: 12px; font-weight: 650; }
+.instrument-row-market { display: grid; gap: 4px; }
+.instrument-row-market > .sub { color: #aeb8ca; font-size: 11px; }
+.instrument-list .instrument-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--instrument-color, #a9b5c9) 13%, #191c24);
+  color: var(--instrument-color, #c8d4e6);
+  overflow-wrap: anywhere;
+}
+.instrument-list .security-management-actions { align-items: flex-start; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+.instrument-type-filter:focus-visible, .instrument-list-columns > button:focus-visible { outline: 2px solid #84c6ff; outline-offset: 2px; }
 .transaction-list-heading:not([hidden]) {
   display: flex;
   align-items: center;
@@ -12405,18 +12453,33 @@ html[dir="rtl"] .settings-menu-button.active {
 }
 .transaction-list-heading h3 { margin: 0; font-size: 14px; }
 .transaction-list-heading + .status-line:empty { display: none; }
-.instrument-list-controls { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)) auto; gap:10px; align-items:end; }
-.instrument-list-controls .management-field { min-width:0; }
-.instrument-list-controls input,.instrument-list-controls select { width:100%; min-width:0; box-sizing:border-box; }
 @media (max-width: 1050px) {
   #accountTransactionSection .transaction-identity-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #accountTransactionSection .transaction-value-fields { grid-template-columns:repeat(3,minmax(150px,1fr)); }
-  .instrument-list-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 930px) {
+  .instrument-list-columns:not([hidden]) { display: none; }
+  .instrument-list-mobile-control { display: grid; }
+  .instrument-list-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .instrument-list-controls > label:first-child, .instrument-list-buttons { grid-column: 1 / -1; }
+  .instrument-list-buttons { justify-content: flex-start; }
+  .instrument-list .security-management-item { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  .instrument-list .security-management-main, .instrument-list .security-management-actions { grid-column: 1 / -1; }
+  .instrument-list .security-management-actions { justify-content: flex-start; }
+  .instrument-list .security-delete-help[open] { flex: 1 1 100%; min-width: 0; }
+  .instrument-list .security-delete-help .row-action-help-popover {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-block-start: 6px;
+  }
+  .instrument-row-market { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .instrument-list-summary > .status-line { margin-inline-start: 0; }
 }
 @media (max-width: 700px) {
   #accountTransactionSection .transaction-identity-fields,
-  #accountTransactionSection .transaction-value-fields,
-  .instrument-list-controls { grid-template-columns:minmax(0,1fr); }
+  #accountTransactionSection .transaction-value-fields { grid-template-columns:minmax(0,1fr); }
 }
 
 #priceEntryModal > .modal-card { --dialog-width: 1040px; }

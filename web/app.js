@@ -9358,12 +9358,18 @@ function toggleManualInstrumentFields() {
 
 async function loadManualSecurities() {
   const ownerId = currentUser()?.id;
-  if ($("manualSecurityListStatus")) $("manualSecurityListStatus").textContent = optionLabel("Loading instruments…");
+  state.manualCatalogLoad = "loading";
+  if (!state.manualSecurities.length) renderManualSecuritiesList();
+  else $("manualSecurityListStatus").textContent = t("Loading instruments…");
   const data = await api("/api/local/manual-securities").catch(error => {
-    if ($("manualSecurityListStatus")) $("manualSecurityListStatus").textContent = optionLabel("Could not load instruments. Reopen Securities to retry.");
+    if (currentUser()?.id === ownerId) {
+      state.manualCatalogLoad = "error";
+      renderManualSecuritiesList();
+    }
     throw error;
   });
   if (currentUser()?.id !== ownerId) return;
+  state.manualCatalogLoad = "ready";
   state.manualSecurities = data.items || [];
   const companyOptions = $("employeeCompanyOptions");
   if (companyOptions) {
@@ -9376,12 +9382,64 @@ async function loadManualSecurities() {
   renderManualSecuritiesList();
 }
 
+function manualCatalogMarketLabel(item) {
+  const employee = item.instrument_type === "EMPLOYEE_STOCK_OPTION";
+  const market = employee ? item.public_market : item.stock_market;
+  if (market === "MANUAL") return t("Manual registration");
+  return market || (employee ? t("Private Company") : "");
+}
+
 function filteredManualSecurities(items, query, type, sort, direction) {
   const search = String(query || "").trim().toLocaleLowerCase();
   const compare = (a, b) => String(a || "").localeCompare(String(b || ""), state.language === "he" ? "he" : "en", { numeric: true, sensitivity: "base" });
-  const key = item => sort === "symbol" ? item.symbol : sort === "type" ? optionLabel(item.instrument_type) : (item.name || item.company_name || item.symbol);
-  return items.filter(item => (!type || item.instrument_type === type) && (!search || [item.name, item.symbol, item.secondary_symbol, item.company_name, item.grant_id].some(value => String(value || "").toLocaleLowerCase().includes(search))))
+  const key = item => ({
+    symbol: item.instrument_type === "EMPLOYEE_STOCK_OPTION" ? item.public_symbol || "" : item.symbol,
+    type: optionLabel(item.instrument_type),
+    market: manualCatalogMarketLabel(item),
+  })[sort] ?? (item.company_name || item.name || item.symbol);
+  return items.filter(item => (!type || item.instrument_type === type) && (!search || [
+    item.name, item.symbol, item.secondary_symbol, item.public_symbol, item.company_name, item.grant_id,
+  ].some(value => String(value || "").toLocaleLowerCase().includes(search))))
     .sort((a, b) => (compare(key(a), key(b)) || compare(a.symbol, b.symbol) || compare(a.id, b.id)) * (direction === "desc" ? -1 : 1));
+}
+
+function renderManualCatalogTypes(items) {
+  const filters = $("manualCatalogTypes");
+  const counts = new Map();
+  for (const item of items) {
+    if (item.instrument_type) counts.set(item.instrument_type, (counts.get(item.instrument_type) || 0) + 1);
+  }
+  const selected = counts.has(state.manualCatalogType) ? state.manualCatalogType : "";
+  state.manualCatalogType = selected;
+  const types = [...counts.entries()].sort(([a], [b]) => optionLabel(a).localeCompare(optionLabel(b), state.language));
+  const activeType = document.activeElement?.dataset.instrumentTypeFilter;
+  const markup = types.length ? [["", items.length], ...types].map(([type, count]) => `
+    <button type="button" class="instrument-type-filter" data-instrument-type-filter="${esc(type)}" aria-pressed="${selected === type}">
+      ${type ? `<span class="instrument-type-dot" data-instrument-kind="${esc(type)}" aria-hidden="true"></span>` : ""}
+      <span>${esc(optionLabel(type || "All types"))}</span><span class="instrument-type-count">${esc(fmt(count, 0))}</span>
+    </button>`).join("") : "";
+  if (filters.lastCatalogMarkup !== markup) {
+    filters.innerHTML = markup;
+    filters.lastCatalogMarkup = markup;
+    if (activeType !== undefined) {
+      const replacement = [...filters.querySelectorAll("[data-instrument-type-filter]")].find(button => button.dataset.instrumentTypeFilter === activeType);
+      (replacement || $("manualSecurityQuery")).focus({ preventScroll: true });
+    }
+  }
+  return selected;
+}
+
+function renderManualCatalogSort(sort, direction, hasRows) {
+  $("manualSecurityColumns").hidden = !hasRows;
+  const titles = { name: "Name", symbol: "Symbol", type: "Instrument type", market: "Stock market" };
+  document.querySelectorAll("[data-instrument-sort]").forEach(button => {
+    const key = button.dataset.instrumentSort;
+    const active = key === sort;
+    const label = t(titles[key]);
+    button.setAttribute("aria-pressed", String(active));
+    button.setAttribute("aria-label", active ? `${label}, ${t(direction === "desc" ? "Descending" : "Ascending")}` : label);
+    button.querySelector(".instrument-sort-mark").textContent = active ? direction === "desc" ? "↓" : "↑" : "↕";
+  });
 }
 
 function renderManualSecuritiesList() {
@@ -9390,16 +9448,39 @@ function renderManualSecuritiesList() {
   const scopedSecurities = employeeOptionsWorkflowActive()
     ? state.manualSecurities.filter((item) => item.instrument_type === "EMPLOYEE_STOCK_OPTION")
     : state.manualSecurities;
-  const typeSelect = $("manualSecurityTypeFilter");
-  if (typeSelect) {
-    const selected = typeSelect.value;
-    const types = [...new Set(scopedSecurities.map(item => item.instrument_type).filter(Boolean))];
-    typeSelect.innerHTML = `<option value="">${esc(optionLabel("All types"))}</option>` + types.sort((a,b) => optionLabel(a).localeCompare(optionLabel(b), state.language)).map(type => `<option value="${esc(type)}">${esc(optionLabel(type))}</option>`).join("");
-    typeSelect.value = types.includes(selected) ? selected : "";
+  const selectedType = renderManualCatalogTypes(scopedSecurities);
+  const sort = valueOf("manualSecuritySort") || "name";
+  const direction = valueOf("manualSecurityDirection") || "asc";
+  const visibleSecurities = filteredManualSecurities(scopedSecurities, valueOf("manualSecurityQuery"), selectedType, sort, direction);
+  renderManualCatalogSort(sort, direction, visibleSecurities.length > 0);
+  const loading = state.manualCatalogLoad === "loading";
+  const failed = state.manualCatalogLoad === "error";
+  $("manualSecurityListStatus").textContent = loading ? t("Loading instruments…")
+    : failed ? t("Could not load instruments. Reopen Securities to retry.")
+      : t("{shown} of {total} instruments").replace("{shown}", fmt(visibleSecurities.length, 0)).replace("{total}", fmt(scopedSecurities.length, 0));
+  if ((loading || failed) && !scopedSecurities.length) {
+    list.innerHTML = "";
+    return;
   }
-  const visibleSecurities = filteredManualSecurities(scopedSecurities, $("manualSecurityQuery")?.value, typeSelect?.value, $("manualSecuritySort")?.value, $("manualSecurityDirection")?.value);
-  if ($("manualSecurityListStatus")) $("manualSecurityListStatus").textContent = `${visibleSecurities.length} / ${scopedSecurities.length} ${optionLabel("instruments")}`;
   list.innerHTML = visibleSecurities.length ? visibleSecurities.map((item) => {
+    const employee = item.instrument_type === "EMPLOYEE_STOCK_OPTION";
+    const symbol = employee ? item.public_symbol : [item.symbol, item.secondary_symbol].filter(Boolean).join(" · ");
+    const market = manualCatalogMarketLabel(item);
+    const typicalAssetClass = item.instrument_type === "STOCK" ? "EQUITY" : item.instrument_type;
+    const details = [
+      item.asset_class && item.asset_class !== typicalAssetClass && optionLabel(item.asset_class),
+      item.grant_id && `${t("Grant ID")} ${item.grant_id}`,
+      item.grant_date && `${t("Grant Date")} ${formatDate(item.grant_date)}`,
+      item.vesting_start_date && `${t("Vesting Start")} ${formatDate(item.vesting_start_date)}`,
+      item.underlying_symbol && `${t("Underlying Symbol")} ${item.underlying_symbol}`,
+      item.option_type && !employee && t(item.option_type === "CALL" ? "Call option" : "Put option"),
+      item.expiration_date && `${t("Expiration")} ${formatDate(item.expiration_date)}`,
+      item.instrument_type === "BOND" && `${t("Bond maturity date")} ${item.maturity_date ? formatDate(item.maturity_date) : t("Not set")}`,
+      item.strike_price && `${t("Strike Price")} ${fmt(item.strike_price, 4)}`,
+      ["OPTION", "STOCK_OPTION", "FUTURE"].includes(item.instrument_type) && item.contract_multiplier && `${t("Multiplier")} ${fmt(item.contract_multiplier, 4)}`,
+      item.manual_share_value && `${t("Latest Share Value")} ${money(item.manual_share_value, item.currency, 4)} ${formatDate(item.valuation_date)}`,
+      item.comments,
+    ].filter(Boolean);
     const attachmentRows = manualSecurityAttachmentRows(item);
     const removalDisabled = item.can_delete === false || attachmentRows.length > 0;
     const removalHelp = removalDisabled ? `
@@ -9412,23 +9493,30 @@ function renderManualSecuritiesList() {
         </div>
       </details>` : "";
     return `
-      <div class="stack-item management-item security-management-item">
+      <div class="management-item security-management-item" role="listitem">
         <div class="security-management-main">
-          <b>${esc(item.instrument_type === "EMPLOYEE_STOCK_OPTION" ? (item.company_name || item.name) : `${item.symbol}${item.secondary_symbol ? ` · ${item.secondary_symbol}` : ""}`)}</b>
-          <span>${esc(item.name || item.symbol)} · ${esc(optionLabel(item.instrument_type))} · ${item.instrument_type === "EMPLOYEE_STOCK_OPTION" ? `<span class="badge ${item.listing_status === "PUBLIC" ? "ok" : "warn"}">${esc(item.listing_status === "PUBLIC" ? `${item.public_symbol} · ${item.public_market}` : "Private Company")}</span>` : `${esc(item.stock_market)} · ${esc(currencyDisplayLabel(item.currency))}`}</span>
-          <div class="sub">${esc(optionLabel(item.asset_class))}${item.grant_id ? ` · Grant ID ${esc(item.grant_id)}` : ""}${item.grant_date ? ` · Grant Date ${esc(formatDate(item.grant_date))}` : ""}${item.vesting_start_date ? ` · Vesting Start ${esc(formatDate(item.vesting_start_date))}` : ""}${item.underlying_symbol ? ` · Underlying ${esc(item.underlying_symbol)}` : ""}${item.option_type && item.instrument_type !== "EMPLOYEE_STOCK_OPTION" ? ` · ${esc(item.option_type)} option` : ""}${item.expiration_date ? ` · Exp ${esc(formatDate(item.expiration_date))}` : ""}${item.instrument_type === "BOND" ? ` · ${esc(t("Bond maturity date"))}: ${esc(item.maturity_date ? formatDate(item.maturity_date) : t("Not set"))}` : ""}${item.strike_price ? ` · Strike ${fmt(item.strike_price, 4)}` : ""}${item.instrument_type !== "EMPLOYEE_STOCK_OPTION" && item.contract_multiplier ? ` · Multiplier ${fmt(item.contract_multiplier, 4)}` : ""}${item.manual_share_value ? ` · Valuation ${money(item.manual_share_value, item.currency, 4)} on ${esc(formatDate(item.valuation_date))}` : ""}${item.comments ? ` · ${esc(item.comments)}` : ""}</div>
+          <b><bdi dir="auto">${esc(item.company_name || item.name || item.symbol)}</bdi></b>
+          ${details.length ? `<div class="sub">${details.map(value => `<bdi dir="auto">${esc(value)}</bdi>`).join(" · ")}</div>` : ""}
+        </div>
+        <div class="instrument-row-symbol"><bdi dir="ltr">${esc(symbol || "—")}</bdi></div>
+        <div class="instrument-row-type">
+          <span class="instrument-type-badge" data-instrument-kind="${esc(item.instrument_type)}"><span class="instrument-type-dot" data-instrument-kind="${esc(item.instrument_type)}" aria-hidden="true"></span>${esc(optionLabel(item.instrument_type))}</span>
+        </div>
+        <div class="instrument-row-market">
+          <span><bdi dir="auto">${esc(market || "—")}</bdi></span>
+          ${item.currency ? `<span class="sub">${esc(currencyDisplayLabel(item.currency))}</span>` : ""}
         </div>
         <div class="row-actions security-management-actions">
           ${["STOCK", "BOND"].includes(item.instrument_type) ? `<button class="secondary compact-button" type="button" data-security-detail-symbol="${esc(item.symbol)}" data-security-detail-market-key="${esc(item.stock_market || "MANUAL")}" data-security-detail-stock-market="${esc(item.stock_market || "MANUAL")}" data-security-detail-asset="${esc(item.asset_class || (item.instrument_type === "BOND" ? "FIXED_INCOME" : "EQUITY"))}" data-security-detail-currency="${esc(item.currency)}" data-security-detail-location="${esc(item.location || "")}" data-security-detail-name="${esc(item.name || item.symbol)}" aria-haspopup="dialog" aria-controls="securityDetailModal">${esc(t("Ratings"))}</button>` : ""}
-          <button class="secondary compact-button" type="button" data-use-manual-security="${esc(item.id)}">${employeeOptionsWorkflowActive() ? "Add to account" : "Use"}</button>
-          <button class="secondary compact-button" type="button" data-edit-manual-security="${esc(item.id)}">Edit</button>
-          ${item.instrument_type === "EMPLOYEE_STOCK_OPTION" && item.listing_status !== "PUBLIC" ? `<button class="secondary compact-button" type="button" data-link-employee-listing="${esc(item.id)}">Link public listing</button>` : ""}
-          ${item.instrument_type === "EMPLOYEE_STOCK_OPTION" ? `<button class="secondary compact-button" type="button" data-exercise-employee-option="${esc(item.id)}">Exercise</button>` : ""}
-          <button class="secondary compact-button" type="button" data-delete-manual-security="${esc(item.id)}"${removalDisabled ? " disabled" : ""}>Remove</button>
+          <button class="secondary compact-button" type="button" data-use-manual-security="${esc(item.id)}">${esc(t(employeeOptionsWorkflowActive() ? "Add to account" : "Use"))}</button>
+          <button class="secondary compact-button" type="button" data-edit-manual-security="${esc(item.id)}">${esc(t("Edit"))}</button>
+          ${employee && item.listing_status !== "PUBLIC" ? `<button class="secondary compact-button" type="button" data-link-employee-listing="${esc(item.id)}">${esc(t("Link public listing"))}</button>` : ""}
+          ${employee ? `<button class="secondary compact-button" type="button" data-exercise-employee-option="${esc(item.id)}">${esc(t("Exercise"))}</button>` : ""}
+          <button class="secondary compact-button" type="button" data-delete-manual-security="${esc(item.id)}"${removalDisabled ? " disabled" : ""}>${esc(t("Remove"))}</button>
           ${removalHelp}
         </div>
       </div>`;
-  }).join("") : `<div class="empty">${scopedSecurities.length ? optionLabel("No instruments match the current filters.") : optionLabel(employeeOptionsWorkflowActive() ? "No employee option grants yet. Enter your first grant above." : "No defined instruments yet")}</div>`;
+  }).join("") : `<div class="empty" role="listitem">${scopedSecurities.length ? optionLabel("No instruments match the current filters.") : optionLabel(employeeOptionsWorkflowActive() ? "No employee option grants yet. Enter your first grant above." : "No defined instruments yet")}</div>`;
 }
 
 function syncEmployeeIssuerFromCompany() {
@@ -16978,9 +17066,9 @@ document.addEventListener("click", (event) => {
       const help = actionHelpSummary.parentElement;
       if (!help?.open) return;
       const popover = help.querySelector(".row-action-help-popover");
-      const scrollContainer = help.closest(".management-list");
+      const scrollContainer = help.closest(".management-list") || help.closest("#instrumentCatalogModal > .modal-card");
       help.classList.remove("open-up");
-      if (popover && scrollContainer) {
+      if (popover && scrollContainer && getComputedStyle(popover).position === "absolute") {
         const availableBelow = scrollContainer.getBoundingClientRect().bottom - actionHelpSummary.getBoundingClientRect().bottom;
         help.classList.toggle("open-up", availableBelow < popover.offsetHeight + 10);
       }
@@ -17981,10 +18069,24 @@ $("dashboardEdit").addEventListener("click", () => setDashboardEdit(!state.dashb
 $("dashboardReset").addEventListener("click", resetDashboard);
 $("newManualSecurity").addEventListener("click", newManualSecurity);
 $("manualSecurityQuery").addEventListener("input", renderManualSecuritiesList);
-["manualSecurityTypeFilter", "manualSecuritySort", "manualSecurityDirection"].forEach(id => $(id).addEventListener("change", renderManualSecuritiesList));
+["manualSecuritySort", "manualSecurityDirection"].forEach(id => $(id).addEventListener("change", renderManualSecuritiesList));
+$("manualCatalogTypes").addEventListener("click", event => {
+  const filter = event.target.closest("[data-instrument-type-filter]");
+  if (!filter) return;
+  state.manualCatalogType = filter.dataset.instrumentTypeFilter;
+  renderManualSecuritiesList();
+});
+$("manualSecurityColumns").addEventListener("click", event => {
+  const sortButton = event.target.closest("[data-instrument-sort]");
+  if (!sortButton) return;
+  const sort = $("manualSecuritySort"), direction = $("manualSecurityDirection");
+  direction.value = sort.value === sortButton.dataset.instrumentSort && direction.value === "asc" ? "desc" : "asc";
+  sort.value = sortButton.dataset.instrumentSort;
+  renderManualSecuritiesList();
+});
 $("resetManualSecurityFilters").addEventListener("click", () => {
   $("manualSecurityQuery").value = "";
-  $("manualSecurityTypeFilter").value = "";
+  state.manualCatalogType = "";
   $("manualSecuritySort").value = "name";
   $("manualSecurityDirection").value = "asc";
   renderManualSecuritiesList();

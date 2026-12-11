@@ -1,4 +1,6 @@
 """Independent transaction-entry acceptance using synthetic REST and real Chromium."""
+import base64
+
 import pytest
 
 from test_account_cash_update_qa import browser_wait, cash_browser_document
@@ -285,3 +287,70 @@ qa.type=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new Event('input',{bu
     assert evaluate("qa.manualPosts[0].name") == "My bond"
     assert evaluate("qa.manualPosts[0].maturity_date") == "2041-02-08"
     assert evaluate("!('account_db_id' in qa.manualPosts[0])&&qa.txPosts.length===0&&qa.rows.length===1")
+
+
+@pytest.mark.parametrize("width,language", [(1440, "en"), (1440, "he"), (390, "en"), (390, "he")])
+def test_catalog_type_filters_sort_controls_and_responsive_rows(tmp_path, chromium, width, language):
+    command, evaluate = ready(tmp_path, chromium, width, language)
+    command("Emulation.setFocusEmulationEnabled", {"enabled": True})
+    evaluate(r"""
+closeModal($('securitiesModal'));
+qa.catalog=[
+  {...qa.instrument,id:'stock',name:'Cellcom סלקום',symbol:'1101534',secondary_symbol:'CEL',stock_market:'TASE',currency:'ILS',contract_multiplier:1,can_delete:false,attachment_counts:{transactions:3}},
+  {...qa.instrument,id:'bond',name:'Microsoft Corp. 5.3%',symbol:'594918AM6',stock_market:'OTC',asset_class:'BOND',instrument_type:'BOND',maturity_date:'2041-02-08',contract_multiplier:1},
+  {...qa.instrument,id:'fund',name:'מור כספית ניהול נזילות',symbol:'5139324',stock_market:'MANUAL',currency:'ILS',asset_class:'MUTUALFUND',instrument_type:'MUTUALFUND',contract_multiplier:1},
+];
+qa.catalogRequests=0;
+qa.baseCatalogApi=api;
+api=async(path,options={})=>{
+  if(path==='/api/local/manual-securities'){qa.catalogRequests++;return {items:qa.catalog};}
+  return qa.baseCatalogApi(path,options);
+};
+qa.order=()=>Array.from($('manualSecuritiesList').querySelectorAll('[data-edit-manual-security]'), row=>row.dataset.editManualSecurity);
+qa.header=key=>document.querySelector('[data-instrument-sort="'+key+'"]');
+openModal('instrumentCatalogModal');
+""")
+    browser_wait(evaluate, "qa.order().length===3&&document.activeElement.id==='instrumentCatalogTitle'")
+    screenshot = command("Page.captureScreenshot", {"format": "png"})
+    (tmp_path / f"securities-catalog-{width}-{language}.png").write_bytes(base64.b64decode(screenshot["data"]))
+    def press_enter():
+        key_event = {"key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13}
+        command("Input.dispatchKeyEvent", {"type": "keyDown", "text": "\r", **key_event})
+        command("Input.dispatchKeyEvent", {"type": "keyUp", **key_event})
+
+    assert evaluate("!$('manualSecuritiesList').textContent.includes(t('Multiplier'))")
+    assert evaluate("$('manualSecuritiesList').querySelector('[data-edit-manual-security]').textContent") == ("עריכה" if language == "he" else "Edit")
+    assert evaluate("$('manualSecuritiesList').textContent.includes('08/02/2041')")
+    assert evaluate("Array.from($('manualSecuritiesList').querySelectorAll('.instrument-row-symbol bdi')).some(node=>node.dir==='ltr'&&node.textContent.includes('CEL'))")
+    if width > 930:
+        evaluate("qa.header('symbol').focus();")
+        press_enter()
+        assert evaluate("qa.order()") == ["bond", "stock", "fund"]
+        press_enter()
+        assert evaluate("qa.order()") == ["fund", "stock", "bond"]
+        assert evaluate("qa.header('symbol').getAttribute('aria-label').includes(t('Descending'))")
+        evaluate("qa.header('market').click();")
+        assert evaluate("qa.order()") == ["fund", "bond", "stock"]
+    else:
+        assert evaluate("qa.header('symbol').getClientRects().length") == 0
+        evaluate("$('manualSecuritySort').value='market';$('manualSecuritySort').dispatchEvent(new Event('change',{bubbles:true}));")
+        assert evaluate("qa.order()") == ["fund", "bond", "stock"]
+
+    evaluate("qa.bondFilter=()=>document.querySelector('[data-instrument-type-filter=BOND]');qa.bondFilter().focus();")
+    press_enter()
+    assert evaluate("qa.order()") == ["bond"]
+    assert evaluate("document.activeElement===qa.bondFilter()&&qa.bondFilter().getAttribute('aria-pressed')==='true'")
+    assert evaluate("$('manualSecurityListStatus').textContent") == ("1 מתוך 3 ניירות ערך" if language == "he" else "1 of 3 instruments")
+    evaluate("$('resetManualSecurityFilters').click();")
+    assert evaluate("qa.order().length===3&&qa.catalogRequests===1")
+    assert evaluate("$('manualSecuritySort').value==='name'&&$('manualSecurityDirection').value==='asc'")
+    assert evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert evaluate("Array.from($('manualSecuritiesList').querySelectorAll('.security-management-item')).every(row=>row.getBoundingClientRect().left>=0&&row.getBoundingClientRect().right<=innerWidth)")
+    evaluate("document.querySelector('#manualSecuritiesList .security-delete-help summary').click();")
+    browser_wait(evaluate, """(()=>{
+      const help=document.querySelector('#manualSecuritiesList .security-delete-help');
+      const popover=help.querySelector('.row-action-help-popover').getBoundingClientRect();
+      const modal=$('instrumentCatalogModal').querySelector('.modal-card').getBoundingClientRect();
+      return help.open&&popover.width>140&&popover.left>=modal.left&&popover.right<=modal.right;
+    })()""")
+    assert evaluate("qa.errors") == []

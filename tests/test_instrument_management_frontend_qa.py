@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run_ui(body):
     source = (ROOT / 'web/app.js').read_text()
-    names = ['filteredManualSecurities', 'renderManualSecuritiesList', 'loadManualSecurities',
+    names = ['manualCatalogMarketLabel', 'filteredManualSecurities', 'renderManualCatalogTypes', 'renderManualCatalogSort', 'renderManualSecuritiesList', 'loadManualSecurities',
              'clearManualSecurityForm', 'newManualSecurity', 'editManualSecurity',
              'saveManualSecurity', 'persistManualSecurity',
              'knownManualInstrument', 'resetManualInstrumentLookup', 'applyInstrumentToForm', 'openModal', 'closeModal']
@@ -29,7 +29,7 @@ const SUPPORTED_MANAGEMENT_CURRENCIES=['USD','ILS','EUR'];const optionLabel=x=>x
 let loadLocalAccounts=async()=>{};let loadLocalSecurities=async()=>{};const toggleTransactionCompFields=()=>{};const loadEmployeeOptionGrants=async()=>{};const employeeOptionsWorkflowActive=()=>Boolean(state.employeeMode);const manualSecurityAttachmentRows=()=>[];const toggleManualInstrumentFields=()=>{};const refreshManualSecuritySelects=()=>{};const loadPortfolio=async()=>{};const cleanSecuritySymbol=x=>String(x||'').trim().toUpperCase();const valueOf=id=>$(id).value;const dateValue=valueOf;const setDateField=(id,v)=>{$(id).value=v};const setCompanyLocationOptions=()=>{};const instrumentById=id=>state.manualSecurities.find(x=>x.id===id);
 let wizard='';const setSecuritiesWorkflow=workflow=>{wizard=workflow};const editEmployeeOptionGrant=id=>{wizard+=':'+id};
 const pending=[];const api=(path,options={})=>new Promise((resolve,reject)=>pending.push({path,options,resolve,reject}));
-const items=[{id:'a',name:'Alpha',symbol:'ZZZ',secondary_symbol:'ALT',instrument_type:'STOCK',currency:'USD'}, {id:'b',name:'Beta',symbol:'AAA',instrument_type:'MUTUALFUND',currency:'USD'}, {id:'c',name:'Gamma',symbol:'CCC',instrument_type:'OPTION',currency:'USD'}, {id:'d',name:'Delta',symbol:'ESO',company_name:'Employer',grant_id:'G-77',instrument_type:'EMPLOYEE_STOCK_OPTION',currency:'USD'}];
+const items=[{id:'a',name:'Alpha',symbol:'ZZZ',secondary_symbol:'ALT',instrument_type:'STOCK',currency:'USD'}, {id:'b',name:'Beta',symbol:'AAA',instrument_type:'MUTUALFUND',currency:'USD'}, {id:'c',name:'Gamma',symbol:'CCC',instrument_type:'OPTION',currency:'USD'}, {id:'d',name:'Delta',symbol:'PRIVATE-GRANT',public_symbol:'ESO',company_name:'Employer',grant_id:'G-77',instrument_type:'EMPLOYEE_STOCK_OPTION',currency:'USD'}];
 function seed(){state.manualSecurities=structuredClone(items);$('instrumentEditorModal').hidden=true;$('securitiesModal').hidden=true;$('instrumentCatalogModal').hidden=false;$('newManualSecurity').parentModal=$('instrumentCatalogModal');document.activeElement=$('newManualSecurity');$('manualSecurityCurrency').value='USD';$('manualInstrumentType').value='STOCK';}
 ''' + '\n'.join(functions) + '\n' + body
     result = subprocess.run(['node'], input=harness, capture_output=True, text=True, cwd=ROOT)
@@ -44,10 +44,10 @@ assert.deepEqual(ids(),['a','b','d','c']);assert.deepEqual(ids('','','name','des
 assert.deepEqual(ids('','','symbol','asc'),['b','c','d','a']);assert.deepEqual(ids('','','symbol','desc'),['a','d','c','b']);
 assert.deepEqual(ids('','','type','asc'),['d','b','c','a']);assert.deepEqual(ids('','','type','desc'),['a','c','b','d']);
 for(const query of [' alpha ','zzz','alt'])assert.deepEqual(ids(query),['a']);
-for(const query of ['g-77','employer'])assert.deepEqual(ids(query),['d']);
+for(const query of ['g-77','employer','ESO'])assert.deepEqual(ids(query),['d']);
 assert.deepEqual(ids('','OPTION'),['c']);assert.deepEqual(ids('alpha','OPTION'),[]);
 assert.deepEqual(ids('unknown'),[]);assert.equal(pending.length,0);assert.equal(JSON.stringify(state.manualSecurities),before);
-$('manualSecurityQuery').value='missing';renderManualSecuritiesList();assert.match($('manualSecuritiesList').innerHTML,/No instruments match/);assert.match($('manualSecurityListStatus').textContent,/0 \/ 4/);assert.equal(pending.length,0);
+$('manualSecurityQuery').value='missing';renderManualSecuritiesList();assert.match($('manualSecuritiesList').innerHTML,/No instruments match/);assert.match($('manualSecurityListStatus').textContent,/0 of 4/);assert.equal(pending.length,0);
 ''')
 
 

@@ -286,6 +286,13 @@ wants to record a holding. Employee option vesting uses the dedicated workflow.
 Verify a known symbol, a fresh public CUSIP, and a catalog save with zero accounts
 that leaves the transaction ledger unchanged.
 
+Securities lists the name, symbols, type, market, currency and row actions in
+aligned columns, then stacks rows on narrow screens. Select a colored type
+filter to show that type. Counts on filters cover the full catalog. Sort by
+name, symbol, type or market using a column heading or the narrow-screen sort
+controls. Filter and sort the loaded list locally. Verify focus, action access
+and both directions at desktop and mobile widths.
+
 Broker administration keeps the institution list separate from the New/Edit
 popup. Cancellation leaves data unchanged; saving protects against duplicate
 requests, stale editor/session responses and draft loss on errors. Nested popup
