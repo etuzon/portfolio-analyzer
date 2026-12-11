@@ -224,10 +224,12 @@ def test_direct_owner_replacement_resets_entry_and_parent(tmp_path, chromium):
     assert evaluate("qa.txPosts.length") == 0
 
 
-def test_manual_symbol_prefill_and_selected_account_reach_transaction(tmp_path, chromium):
+def test_manual_symbol_prefill_registers_without_accounts_or_transactions(tmp_path, chromium):
     _, evaluate = ready(tmp_path, chromium)
     evaluate(r"""
 closeModal($('securitiesModal'));
+state.localAccounts=[];
+loadLocalAccounts=async()=>{throw new Error('Catalog must not load accounts');};
 openModal('instrumentCatalogModal');
 qa.baseApi=api;qa.lookups=[];qa.manualPosts=[];
 api=async(path, options={})=>{
@@ -251,24 +253,21 @@ qa.type=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new Event('input',{bu
     assert evaluate("$('manualSecurityName').value") == "Synthetic equity"
     assert evaluate("$('manualSecurityMarket').value") == "NASDAQ"
     assert evaluate("qa.lookups.length") == 0
-    evaluate("$('manualSecurityAccount').value='qa-dollar';$('saveManualSecurity').click();")
-    browser_wait(evaluate, "state.transactionEntry?.ready")
-    assert evaluate("$('securityKnownInstrument').value") == "qa-equity"
+    assert evaluate("!$('manualSecurityAccount')")
+    evaluate("$('saveManualSecurity').click();")
+    assert evaluate("$('manualSecurityStatus').textContent.includes('already registered')")
     assert evaluate("qa.manualPosts.length") == 0
-    evaluate("closeModal(qa.entry());$('newManualSecurity').click();qa.type('manualSecuritySymbol','OLD');")
+    assert evaluate("qa.entry().hidden")
+    evaluate("closeModal($('instrumentEditorModal'));$('newManualSecurity').click();qa.type('manualSecuritySymbol','OLD');")
     browser_wait(evaluate, "typeof qa.resolveOld==='function'")
     evaluate("qa.type('manualSecuritySymbol','594918AM6');qa.type('manualSecurityName','My bond');qa.resolveOld({reference:{name:'Old name',stock_market:'NYSE'}});")
     browser_wait(evaluate, "$('manualBondMaturityDate').value==='08/02/2041'")
     assert evaluate("$('manualSecurityName').value") == "My bond"
     assert evaluate("$('manualSecurityMarket').value") == ""
     assert evaluate("$('manualInstrumentType').value") == "BOND"
-    evaluate("qa.type('manualSecurityMarket','MANUAL');$('manualSecurityAccount').value='qa-dollar';$('saveManualSecurity').click();")
-    browser_wait(evaluate, "state.transactionEntry?.ready&&$('securityKnownInstrument').value==='qa-bond'")
-    assert evaluate("$('securityAccount').value") == "qa-dollar"
-    assert evaluate("$('securityBondMaturityDate').value") == "08/02/2041"
+    evaluate("qa.type('manualSecurityMarket','MANUAL');$('saveManualSecurity').click();")
+    browser_wait(evaluate, "$('instrumentEditorModal').hidden&&state.manualSecurities.some(row=>row.id==='qa-bond')")
+    assert evaluate("qa.entry().hidden&&$('securitiesModal').hidden")
     assert evaluate("qa.manualPosts[0].name") == "My bond"
-    evaluate("$('securityQuantity').value='5';$('securityPrice').value='100';$('saveSecurity').click();")
-    browser_wait(evaluate, "qa.entry().hidden&&qa.txPosts.length===1")
-    assert evaluate("qa.txPosts[0].payload.account_db_id") == "qa-dollar"
-    assert evaluate("qa.txPosts[0].payload.security_id") == "qa-bond"
-    assert evaluate("qa.txPosts[0].payload.maturity_date") == "2041-02-08"
+    assert evaluate("qa.manualPosts[0].maturity_date") == "2041-02-08"
+    assert evaluate("!('account_db_id' in qa.manualPosts[0])&&qa.txPosts.length===0&&qa.rows.length===1")

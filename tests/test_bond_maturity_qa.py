@@ -193,15 +193,13 @@ refreshLocalizedFormOptions();refreshLocalAccountSelects();refreshManualSecurity
 def test_browser_maturity_add_edit_persist_alarm_red_action_and_not_clearable(tmp_path, chromium, width, language):
     command, evaluate = maturity_browser_ready(tmp_path, chromium, width, language)
     evaluate("state.manualSecurities=[];")
-    evaluate("newManualSecurity();$('manualSecurityAccount').value=qa.account.id;$('manualInstrumentType').value='BOND';$('manualInstrumentType').dispatchEvent(new Event('change',{bubbles:true}));$('manualSecuritySymbol').value='QABOND';$('manualSecurityMarket').value='MANUAL';$('manualSecurityName').value='Synthetic bond';$('manualSecurityCurrency').value='USD';$('manualBondMaturityDate').value='31/02/2026';$('saveManualSecurity').click();")
+    evaluate("newManualSecurity();$('manualInstrumentType').value='BOND';$('manualInstrumentType').dispatchEvent(new Event('change',{bubbles:true}));$('manualSecuritySymbol').value='QABOND';$('manualSecurityMarket').value='MANUAL';$('manualSecurityName').value='Synthetic bond';$('manualSecurityCurrency').value='USD';$('manualBondMaturityDate').value='31/02/2026';$('saveManualSecurity').click();")
     assert evaluate("qa.posts.length") == 0
     assert evaluate("$('manualBondMaturityDate').validity.valid") is False
     evaluate("$('manualBondMaturityDate').value='07/11/2000';$('manualBondMaturityDate').dispatchEvent(new Event('input',{bubbles:true}));$('saveManualSecurity').click();")
-    browser_wait(evaluate, "$('instrumentEditorModal').hidden&&state.transactionEntry?.ready&&qa.portfolioReads>0&&bondMaturityAlarms().length===1")
-    assert evaluate("$('securityAccount').value") == evaluate("qa.account.id")
-    assert evaluate("$('securityBondMaturityDate').value") == "07/11/2000"
+    browser_wait(evaluate, "$('instrumentEditorModal').hidden&&qa.portfolioReads>0&&bondMaturityAlarms().length===1")
+    assert evaluate("$('transactionEntryModal').hidden")
     assert evaluate("qa.posts[0].payload.maturity_date") == "2000-11-07"
-    evaluate("closeModal($('transactionEntryModal'));")
     evaluate("editManualSecurity(qa.instrument.id);")
     assert evaluate("$('manualBondMaturityDate').value") == "07/11/2000"
     geometry = evaluate("(()=>{const e=$('manualBondMaturityDate'),r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,visible:!e.closest('[data-bond-maturity-field]').hidden,overflow:document.documentElement.scrollWidth-innerWidth};})()")

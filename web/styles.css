@@ -12395,6 +12395,16 @@ html[dir="rtl"] .settings-menu-button.active {
   box-sizing: border-box;
 }
 .instrument-list-heading { display:flex; justify-content:flex-end; align-items:center; gap:12px; margin-bottom:12px; }
+.transaction-list-heading:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block: 14px 10px;
+}
+.transaction-list-heading h3 { margin: 0; font-size: 14px; }
+.transaction-list-heading + .status-line:empty { display: none; }
 .instrument-list-controls { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)) auto; gap:10px; align-items:end; }
 .instrument-list-controls .management-field { min-width:0; }
 .instrument-list-controls input,.instrument-list-controls select { width:100%; min-width:0; box-sizing:border-box; }
