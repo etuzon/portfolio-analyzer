@@ -50,8 +50,10 @@ trusted copy of the server's public certificate. Run setup again after replacing
 a pinned certificate. Keep the installed checkout in the same location for
 desktop login startup.
 
-Linux requires a desktop notification area. GNOME uses an AppIndicator
-extension. On Ubuntu GNOME, double-click the tray icon to open the summary. On Linux systems where Electron reports no usable sandbox, follow
+Linux requires a desktop notification area. On GNOME, the tray waits for
+AppIndicator support to start at login. On Ubuntu GNOME, double-click the
+briefcase in the top bar to open the summary. On Linux systems where Electron
+reports no usable sandbox, follow
 your distribution's Electron sandbox setup. On Ubuntu installations with
 restricted user namespaces, the bundled Electron sandbox helper can be
 installed by an administrator as root-owned and mode `4755`. See the

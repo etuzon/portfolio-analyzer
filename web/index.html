@@ -91,7 +91,11 @@
           <div class="tray-actions">
             <button id="trayRefresh" type="button" data-i18n="Refresh">Refresh</button>
             <a id="trayDashboard" href="/" class="tray-action" data-i18n="Full portfolio">Full portfolio</a>
-            <button id="trayClose" type="button" data-i18n="Close">Close</button>
+            <button id="trayClose" type="button" aria-label="Close" title="Close">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4l8 8m0-8l-8 8"/>
+              </svg>
+            </button>
           </div>
         </header>
         <section aria-labelledby="trayValueLabel" class="tray-metrics">
@@ -1371,9 +1375,9 @@
             <div class="help-group-content">
               <article class="help-feature">
                 <h3>Desktop tray</h3>
-                <p>Install the Linux or macOS tray companion from the repository setup instructions. It starts when you sign in to your desktop. Open the summary from the tray icon and sign in to Accounts Manager. On Ubuntu GNOME, double-click opens the summary directly. Remember me keeps your tray session for up to 30 days. Viewers can use the summary.</p>
+                <p>Install the Linux or macOS tray companion from the repository setup instructions. It starts when you sign in to your desktop. On GNOME, look for the briefcase in the top bar once AppIndicator support is ready. Open the summary from the tray icon and sign in to Accounts Manager. On Ubuntu GNOME, double-click opens the summary directly. Remember me keeps your tray session for up to 30 days. Viewers can use the summary.</p>
                 <p>Click the icon for portfolio value, account cash in its account currency, and each account’s total value in both its account currency and shekels. Each value shows a known subtotal if some prices or exchange rates are missing. Only investment accounts appear in the list. Scroll the table sideways on smaller displays or for particularly long entries. The portfolio total covers the full portfolio scope. Amounts use currency symbols, such as $ and €. In Hebrew, ש״ח follows the number in reading order and appears to its left. Stress-loss meters show scores out of 100, with scenario loss percentages and evidence status where available. Known subtotal identifies amounts with missing inputs. ESOP and separately recorded funds are outside these figures.</p>
-                <p>The briefcase with a stock chart blinks with an amber dot when there are alarms. With reduced motion the dot stays visible. Open Alarms to read the notices. Full portfolio opens the dashboard, where you can act on alarms. The tray checks the server every minute and more often while analytics update. Use Refresh in the summary to check again, or retry failed analytics from the dashboard. If a check fails, the last available figures remain labeled. Use Quit in the summary or sign-in screen to close the tray until the next login.</p>
+                <p>The briefcase with a stock chart blinks with an amber dot when there are alarms. With reduced motion the dot stays visible. Open Alarms to read the notices. Full portfolio opens the dashboard, where you can act on alarms. The tray checks the server every minute and more often while analytics update. Use Refresh in the summary to check again, or retry failed analytics from the dashboard. If a check fails, the last available figures remain labeled. Use the × button to hide the summary and keep the tray running. Use Quit in the summary or sign-in screen to close the tray until the next login.</p>
               </article>
               <article class="help-feature">
                 <h3>Home</h3>

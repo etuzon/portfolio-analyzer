@@ -3,6 +3,7 @@ const path = require("node:path");
 const { X509Certificate } = require("node:crypto");
 const { app, BrowserWindow, Tray, dialog, ipcMain, nativeImage, screen, shell } = require("electron");
 const { configFile } = require("./setup.cjs");
+const { waitForGnomeTray } = require("./gnome-tray.cjs");
 
 const panelSize = { width: 1200, height: 665 };
 
@@ -18,6 +19,9 @@ const labels = {
     incompatible: "בשרת מנהל החשבונות נדרשת תמיכה ביישום הסמל." },
 };
 
+let showOnStartup = process.argv.includes("--show");
+let activate = () => { showOnStartup = true; };
+
 async function start() {
   let config;
   try {
@@ -28,6 +32,8 @@ async function start() {
     app.quit();
     return;
   }
+
+  if (!showOnStartup) await waitForGnomeTray();
 
   app.dock?.hide();
   const target = config.origin + "/?desktop=tray";
@@ -190,7 +196,7 @@ async function start() {
     panel.hide();
   });
   contents.on("render-process-gone", () => failure());
-  app.on("second-instance", openPanel);
+  activate = openPanel;
   app.on("before-quit", () => {
     quitting = true;
     clearInterval(blink);
@@ -198,9 +204,12 @@ async function start() {
     clearTimeout(handshake);
   });
   updateTooltip();
-  if (process.argv.includes("--show")) openPanel();
+  if (showOnStartup) openPanel();
   else load();
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
-else app.whenReady().then(start);
+else {
+  app.on("second-instance", () => activate());
+  app.whenReady().then(start);
+}
