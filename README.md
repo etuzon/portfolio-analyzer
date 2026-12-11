@@ -2,6 +2,99 @@
 
 Dockerized HTTPS dashboard for analyzing a local portfolio database with fundamentals, dividends, price ranges, support/resistance, moving averages, volumes, screeners, FX display, and daily alerts. An external portfolio system can be used as an optional import source; after import, the app reads and analyzes its own local data.
 
+## Install on a new Linux computer
+
+In a fresh checkout at its permanent location, run the wizard as the desktop
+user. It needs Python 3, OpenSSL, local Docker Engine 28 or later with Compose 2.24.4 or later,
+and Docker access for that user. The desktop tray also needs Node.js 22.12 or
+later, npm, and a desktop that supports tray icons. Keep Docker configured to
+start with the machine so the dashboard is available after a reboot.
+
+```bash
+python3 scripts/install-linux.py
+```
+
+Choose whether to **install a new PostgreSQL container** or **connect to an
+existing PostgreSQL database**. A new container starts empty, uses a persistent
+Docker volume and private network, and gives Accounts Manager a read-only login.
+Load compatible source data as the database owner before using the import
+features. For an existing source, provide a reachable hostname, port, database,
+read-only username, password, and TLS preference. If it runs in Docker, enter the
+name of the existing Docker network that the database container has joined. For
+PostgreSQL listening on the Docker host, use `host.docker.internal` and make sure
+the server accepts connections from the Docker network.
+
+The wizard verifies HTTPS and the database connection. Open
+`https://localhost:6443`, accept the local self-signed certificate if prompted,
+and sign in with the initial `admin` username and `admin` password. Choose a
+new password at the first sign-in. The tray pins the local certificate and is
+registered to run at desktop login. On GNOME, enable AppIndicator support so
+the briefcase can appear. On Linux hosts that restrict unprivileged user
+namespaces, the wizard can install the packaged Electron sandbox helper using
+administrator access. For headless operation, pass `--no-tray`.
+
+Rerun the same command if setup stops. The wizard preserves credentials,
+certificates, and app and database data between attempts. Use
+`--reconfigure-source` to change a saved **existing** connection and retry.
+The wizard is for a fresh checkout or for resuming its own installation.
+Use the established release workflow for updates. For local Compose
+administration of a wizard install, pass `-f docker-compose.yml -f
+docker-compose.linux-install.yml` followed by `-f docker-compose.linux-postgres.yml`
+for a bundled source or `-f .runtime/linux-install/existing-compose.json` for
+an existing source. For example, the bundled command for viewing service
+status is:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.linux-install.yml \
+  -f docker-compose.linux-postgres.yml ps
+```
+
+### Silent installation
+
+Install PyYAML for the Python interpreter used to run the wizard (for example,
+`python3-yaml` on Ubuntu). Copy [the setup YAML template](scripts/linux-install/setup.example.yaml)
+and pass your copy to `--config` to run without prompts. This example installs the dashboard, its own PostgreSQL import
+container, and no desktop tray:
+
+```yaml
+postgres:
+  mode: bundled
+tray:
+  enabled: false
+```
+
+To use an existing Docker PostgreSQL container:
+
+```yaml
+postgres:
+  mode: existing
+  host: gf-postgres
+  port: 5432
+  database: portfolio_source
+  username: portfolio_reader
+  password_file: ./postgres-password
+  ssl: false
+  network: external_import_default
+tray:
+  enabled: false
+```
+
+Replace the example names with your connection details. The password file path
+is relative to the YAML file unless absolute. Put only the password on one line
+and set the file permissions to `0600` or `0400`. For existing sources, `port`
+defaults to `5432`, `ssl` defaults to `true`, and `network` is optional.
+Leave `network` out for reachable databases outside Docker.
+
+Set `tray.enabled: true` to install the desktop tray (the default). On a host
+with restricted user namespaces, set `tray.sandbox_helper` to the absolute
+path to a trusted root-owned setuid Chromium sandbox helper, or set
+`tray.install_sandbox_helper: true` to authorize installing the packaged
+Electron helper using non-interactive `sudo -n`. Use one sandbox option.
+
+```bash
+python3 scripts/install-linux.py --config /path/to/setup.yaml
+```
+
 ## Run
 
 ```bash

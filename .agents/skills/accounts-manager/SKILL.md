@@ -28,6 +28,8 @@ Build portfolio dashboards, screeners, import workflows, and alerts around a loc
 
 For monthly retrospectives on avoidable investment decisions across four overlapping time windows, use the [monthly portfolio review skill](../monthly-portfolio-review/SKILL.md).
 
+For fresh Linux machines, use the [Linux installation wizard skill](../accounts-manager-linux-install/SKILL.md) for interactive or silent setup and PostgreSQL import sources.
+
 Use [feature skill maintenance](../accounts-manager-feature-skills/SKILL.md) for every application feature, update, or functional fix. For Linux and macOS tray behavior, startup and verification, use [Accounts Manager Tray](../accounts-manager-tray/SKILL.md).
 
 ## Core Workflow

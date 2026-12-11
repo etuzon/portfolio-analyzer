@@ -62,6 +62,19 @@ def test_semantic_table_headers_keyboard_sort_and_invalid_date_recovery(tmp_path
 def test_content_sized_filters_scroll_containment_details_and_action_reachability(tmp_path, chromium, language, width):
     command, evaluate = ready(tmp_path, chromium, language, width)
     assert evaluate("!$('transactionTableHint')&&!$('securitiesList').hasAttribute('aria-describedby')")
+    button_layout = evaluate("""(() => {
+      const action = $('newSecurityTransaction');
+      const button = action.getBoundingClientRect();
+      const modal = $('securitiesModal').querySelector('.modal-card').getBoundingClientRect();
+      return {
+        sharesToolbar: action.parentElement === $('resetTransactionFilters').parentElement,
+        withinModal: button.left >= modal.left && button.right <= modal.right,
+        bottomOffset: Math.abs(button.bottom - $('transactionFilterAccount').getBoundingClientRect().bottom),
+      };
+    })()""")
+    assert button_layout["sharesToolbar"] and button_layout["withinModal"], button_layout
+    if width >= 1440:
+        assert button_layout["bottomOffset"] <= 1, button_layout
     offsets = evaluate("""(() => {
       const table = $('savedTransactionsTable');
       const row = [...table.tBodies[0].rows].find(item => item.querySelector('.transaction-account bdi') && item.querySelector('.transaction-row-actions button'));

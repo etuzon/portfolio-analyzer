@@ -18,6 +18,8 @@ import urllib.request
 NAME = "accounts-manager"
 LEGACY = "portfolio-analyzer"  # Only the migration's existing-container identity.
 ROOT = Path(__file__).resolve().parents[1]
+WIZARD_STATE = ROOT / ".runtime/linux-install"
+IMPORT_SECRET = "/run/secrets/accounts_manager_import_password"
 FORMAT = ('{"id":{{json .Id}},"running":{{json .State.Running}},'
           '"project":{{json (index .Config.Labels "com.docker.compose.project")}},'
           '"service":{{json (index .Config.Labels "com.docker.compose.service")}},'
@@ -37,6 +39,19 @@ def inspect_container(name: str) -> dict | None:
     return value
 
 
+def wizard_overlays() -> list[Path]:
+    settings = WIZARD_STATE / "source.json"
+    if not settings.is_file():
+        return []
+    mode = json.loads(settings.read_text()).get("mode")
+    common = ROOT / "docker-compose.linux-install.yml"
+    if mode == "bundled":
+        return [common, ROOT / "docker-compose.linux-postgres.yml"]
+    if mode == "existing":
+        return [common, WIZARD_STATE / "existing-compose.json"]
+    raise RuntimeError("Invalid Linux wizard deployment settings")
+
+
 def validate_container(info: dict, identity: str) -> None:
     if info.get("project") != identity or info.get("service") != identity:
         raise RuntimeError("Container name is owned by a different deployment")
@@ -44,6 +59,12 @@ def validate_container(info: dict, identity: str) -> None:
     # A repo directory may have been renamed, but its data must identify this app.
     expected = {"/app/data", "/app/config.yaml", "/app/certs", "/run/portfolio-codex"}
     mounts = info.get("mounts") or []
+    if identity == NAME and wizard_overlays():
+        expected.add(IMPORT_SECRET)
+        if not any(mount.get("Destination") == IMPORT_SECRET and not mount.get("RW", True)
+                   and Path(mount.get("Source", "")).resolve() == WIZARD_STATE / "import-password"
+                   for mount in mounts):
+            raise RuntimeError("Unexpected Linux wizard secret mount")
     if {item.get("Destination") for item in mounts} != expected or any(item.get("Type") != "bind" for item in mounts):
         raise RuntimeError("Unexpected deployment mounts; refusing automatic migration")
     data = next(item for item in mounts if item["Destination"] == "/app/data")
@@ -96,13 +117,19 @@ def deploy(paths: list[str]) -> dict:
     if source:
         override["services"][NAME]["volumes"] = [
             {"type": "bind", "source": compose_literal(mount["Source"]), "target": mount["Destination"], "read_only": not mount.get("RW", True)}
-            for mount in source["mounts"]]
+            for mount in source["mounts"] if mount["Destination"] != IMPORT_SECRET]
     if migrating:
         # One-time name migration preserves the old runtime settings. The file
         # stays private and is removed after deployment/rollback, never tracked.
         override["services"][NAME]["environment"] = {key: compose_literal(value) for entry in legacy.get("env", []) if "=" in entry for key,value in [entry.split("=",1)]}
     environment = {**os.environ, "COMPOSE_PROJECT_NAME": NAME}
-    compose = ["docker", "compose", "--project-name", NAME, "-f", str(ROOT / "docker-compose.yml")]
+    base = ROOT / "docker-compose.yml"
+    files = [base, *wizard_overlays()]
+    if len(files) > 1:
+        environment["COMPOSE_FILE"] = os.pathsep.join(map(str, files))
+    compose = ["docker", "compose", "--project-name", NAME]
+    for file in files:
+        compose.extend(["-f", str(file)])
     with tempfile.TemporaryDirectory(prefix="accounts-manager-deploy-") as private:
         override_path = Path(private) / "runtime.json"
         override_path.write_text(json.dumps(override));override_path.chmod(0o600)

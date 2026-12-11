@@ -8,7 +8,7 @@
 .transaction-list-controls .transaction-list-action { flex: 0 0 160px; }
 .transaction-list-controls .transaction-list-search { flex: 1 1 220px; max-width: 280px; min-width: 180px; }
 .transaction-list-controls .transaction-list-date { flex: 0 0 140px; width: 140px; }
-.transaction-list-controls .transaction-list-reset { flex: 0 0 auto; width: auto; min-height: 40px; white-space: nowrap; }
+.transaction-list-controls :is(.transaction-list-reset, .transaction-list-new) { flex: 0 0 auto; width: auto; min-height: 40px; white-space: nowrap; }
 .transaction-list-toolbar .section-note { margin: 0; }
 
 /* This remains a table at every viewport; only this region scrolls horizontally. */
@@ -53,6 +53,6 @@
 @media (max-width: 650px) {
   .transaction-list-controls .transaction-list-account, .transaction-list-controls .transaction-list-search { flex: 1 1 100%; max-width: none; min-width: 0; }
   .transaction-list-controls .transaction-list-action { flex: 0 0 160px; }
-  .transaction-list-toolbar input, .transaction-list-toolbar select, .transaction-list-controls .transaction-list-reset { min-height: 44px; }
+  .transaction-list-toolbar input, .transaction-list-toolbar select, .transaction-list-controls :is(.transaction-list-reset, .transaction-list-new) { min-height: 44px; }
   .transaction-list-controls { gap: 8px; }
 }

@@ -1,0 +1,20 @@
+# Run python3 scripts/install-linux.py --config /path/to/setup.yaml
+postgres:
+  mode: bundled
+
+# For an existing PostgreSQL source, replace the postgres block with:
+# postgres:
+#   mode: existing
+#   host: gf-postgres
+#   port: 5432
+#   database: portfolio_source
+#   username: portfolio_reader
+#   password_file: ./postgres-password  # Relative to this YAML, mode 0600 or 0400.
+#   ssl: false
+#   network: external_import_default  # Omit when PostgreSQL is outside Docker.
+
+tray:
+  enabled: false  # Set true to install the tray and register it for desktop login.
+  # Choose one option if your Linux host restricts unprivileged user namespaces:
+  # sandbox_helper: /absolute/path/to/root-owned/chrome-sandbox
+  # install_sandbox_helper: true  # Requires preauthorized sudo -n.

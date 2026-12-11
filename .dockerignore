@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+!web/
+!web/**
+!reference-data/
+!reference-data/**
+!config.example.yaml
+!entrypoint.sh
+**/__pycache__
+**/*.pyc

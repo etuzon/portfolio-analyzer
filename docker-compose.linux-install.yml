@@ -1,0 +1,13 @@
+# Apply with docker-compose.yml for wizard-managed Linux installations.
+services:
+  accounts-manager:
+    ports: !override
+      - "127.0.0.1:6443:6443"
+    networks: !override
+      - default
+    secrets:
+      - accounts_manager_import_password
+
+secrets:
+  accounts_manager_import_password:
+    file: ./.runtime/linux-install/import-password

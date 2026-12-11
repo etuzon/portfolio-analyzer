@@ -1,0 +1,39 @@
+# Include for a wizard-managed PostgreSQL import source.
+services:
+  accounts-manager:
+    networks:
+      - local_import
+    depends_on:
+      portfolio-source-db:
+        condition: service_healthy
+  portfolio-source-db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: portfolio_source
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+    secrets:
+      - postgres_admin_password
+      - accounts_manager_import_password
+    volumes:
+      - portfolio-source-data:/var/lib/postgresql/data
+      - ./scripts/linux-install/init-import-reader.sh:/docker-entrypoint-initdb.d/10-import-reader.sh:ro
+    networks:
+      - local_import
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/secrets/accounts_manager_import_password) psql -X -w -h 127.0.0.1 -U portfolio_reader -d portfolio_source -qAt -c 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+networks:
+  local_import:
+    internal: true
+
+volumes:
+  portfolio-source-data:
+
+secrets:
+  postgres_admin_password:
+    file: ./.runtime/linux-install/postgres-admin-password

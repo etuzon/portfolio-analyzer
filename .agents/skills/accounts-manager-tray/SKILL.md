@@ -7,6 +7,8 @@ description: Develop, repair or verify the Linux and macOS Accounts Manager syst
 
 Use [Accounts Manager](../accounts-manager/SKILL.md) for general project work and [feature skill maintenance](../accounts-manager-feature-skills/SKILL.md) when changing the companion. The README section **Desktop tray** describes installation, certificate setup and login startup.
 
+For a fresh Linux workstation, the [Linux installation wizard](../accounts-manager-linux-install/SKILL.md) handles Electron installation, sandbox setup, certificate pinning and XDG login registration. The manual per-user setup remains available for existing servers and macOS.
+
 ## Code and behavior
 
 - `desktop-tray/setup.cjs` writes the per-user connection and startup files. Linux uses XDG Autostart and macOS uses an Aqua LaunchAgent. Desktop login starts one background instance. On Linux GNOME, background startup waits briefly for the AppIndicator host over session D-Bus before creating the Electron tray, so an early login launch does not lose the icon. GNOME installations without AppIndicator support retain Electron’s fallback after the bounded wait. The setup command opens the sign-in popup on first launch. Native tray activation and popup placement live in `desktop-tray/main.cjs`. The tray handles activation by opening the summary directly. The Ubuntu GNOME AppIndicators extension emits activation on double-click. Verify activation and the absence of a native context menu on the desktop in use.

@@ -29,7 +29,11 @@ class AppConfig:
     def db(self) -> dict[str, Any]:
         configured = self.raw.get("external_import", {})
         if isinstance(configured, dict) and isinstance(configured.get("db"), dict):
-            return configured["db"]
+            db = configured["db"]
+            if db.get("password_file"):
+                password = Path(db["password_file"]).read_text().rstrip("\n")
+                return {**db, "password": password}
+            return db
         for section in self.raw.values():
             if not isinstance(section, dict) or not isinstance(section.get("db"), dict):
                 continue
