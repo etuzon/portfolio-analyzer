@@ -5234,6 +5234,7 @@
     "Optional dd/mm/yyyy": "אופציונלי, dd/mm/yyyy",
     "Add security manually": "הוספת נייר ערך ידנית",
     "This security is already registered. Use Edit in Securities to update it.": "נייר הערך כבר רשום. לעדכון הפרטים בחרו עריכה ברשימת ניירות הערך.",
+    "Choose an account for this security.": "בחרו חשבון לנייר הערך.",
     "Filled from portfolio records.": "הפרטים מולאו מרשומות התיק.",
     "Looking up the symbol…": "מחפש את הסימול…",
     "Filled from market reference data. Review the details before saving.": "הפרטים מולאו מנתוני השוק. בדקו אותם לפני השמירה.",

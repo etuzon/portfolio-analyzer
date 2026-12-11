@@ -10128,6 +10128,11 @@ async function openTransactionEntry({ transactionId = "", instrumentId = "", ret
 async function saveSecurity() {
   const ui = state.transactionEntry ||= { version: 0 };
   if (ui.saving || ui.loading || ui.ready === false || ui.unknownSave || !canWrite() || state.auth.forcedPasswordChange || currentUser()?.must_change_password || $("transactionEntryModal").hidden) return;
+  if (!valueOf("securityAccount")) {
+    $("securityStatus").textContent = t("Choose an account for this security.");
+    $("securityAccount").focus();
+    return;
+  }
   const instrumentType = selectedTransactionInstrumentType();
   const usesSchedule = instrumentType === "EMPLOYEE_STOCK_OPTION" && valueOf("securityAction") === "ADD" && valueOf("securityVestingStyle") === "SCHEDULE";
   const maturityDate = valueOf("securityAssetClass") === "BOND" ? bondMaturityDateInput("securityBondMaturityDate") : undefined;
