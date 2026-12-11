@@ -11,18 +11,20 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_management_option_labels_follow_language_without_changing_selected_values():
     source = (ROOT / "web/app.js").read_text()
     functions = []
-    for name in ("setOptions", "refreshLocalizedFormOptions"):
+    for name in ("setOptions", "manualSecurityAccounts", "refreshManualSecurityAccountOptions", "refreshLocalizedFormOptions"):
         start = source.index(f"function {name}(")
         end = source.index("\n}", start) + 2
         functions.append(source[start:end])
     script = "const window = {};\n" + (ROOT / "web/i18n.js").read_text() + r'''
 const assert = require('node:assert/strict');
-const state = {language:'he',localOptions:{account_types:['Investment','ESOP'],fund_kinds:['Pension','Savings Fund'],asset_classes:['EQUITY','BOND'],instrument_types:['STOCK','BOND'],option_types:['CALL','PUT']}};
-const selected = {localAccountType:'ESOP',editAccountType:'Investment',reportAccountType:'',fundKind:'Savings Fund',editFundKind:'Pension',securityAssetClass:'BOND',priceAssetClass:'EQUITY',manualInstrumentType:'BOND',manualOptionType:'PUT'};
+const state = {language:'he',localAccounts:[{id:'qa-account'}],localOptions:{account_types:['Investment','ESOP'],fund_kinds:['Pension','Savings Fund'],asset_classes:['EQUITY','BOND'],instrument_types:['STOCK','BOND'],option_types:['CALL','PUT']}};
+const selected = {localAccountType:'ESOP',editAccountType:'Investment',reportAccountType:'',fundKind:'Savings Fund',editFundKind:'Pension',securityAssetClass:'BOND',priceAssetClass:'EQUITY',manualInstrumentType:'BOND',manualOptionType:'PUT',manualSecurityAccount:'qa-account'};
 const nodes = Object.fromEntries(Object.entries(selected).map(([id,value])=>[id,{value,innerHTML:''}]));
 const $ = id => nodes[id];
 const esc = text => String(text);
 const optionLabel = text => window.PortfolioI18n.translate(text,state.language);
+const t = optionLabel;
+const accountOptionHtml = ({id}) => `<option value="${id}">QA account</option>`;
 const valueOf = id => nodes[id]?.value || '';
 const refreshCountryDatalist=()=>{},setAccountCountryOptions=()=>{},setCompanyLocationOptions=()=>{},setCurrencyOptions=()=>{};
 const SUPPORTED_MANAGEMENT_CURRENCIES=['ILS','USD','EUR'];
@@ -31,7 +33,7 @@ for (const language of ['he','en','he']) {
   state.language=language;
   refreshLocalizedFormOptions();
   for (const [id,value] of Object.entries(selected)) assert.equal(nodes[id].value,value,id);
-  for (const [id,source] of [['localAccountType','Investment'],['editAccountType','Investment'],['fundKind','Pension'],['editFundKind','Pension'],['manualInstrumentType','STOCK']]) {
+  for (const [id,source] of [['localAccountType','Investment'],['editAccountType','Investment'],['fundKind','Pension'],['editFundKind','Pension'],['manualInstrumentType','STOCK'],['manualSecurityAccount','Choose account']]) {
     assert.ok(nodes[id].innerHTML.includes('>'+optionLabel(source)+'</option>'),id);
     if (language==='en') assert.ok(!/[א-ת]/u.test(nodes[id].innerHTML),id);
   }

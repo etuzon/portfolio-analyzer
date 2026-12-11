@@ -260,6 +260,22 @@ remaining-cost convention; current-FX conversion is not historical ILS return.
 Use plain Hebrew such as `נייר ערך במפה` and
 `החזקות שלא מוצגות במפה`, avoiding the unclear word `אריח`.
 
+Manual security creation in Portfolio Data → Securities requires an existing
+account. Lookup checks exact saved symbols or aliases first, then calls the
+authenticated, read-only `/api/security/instrument-reference` endpoint. It uses
+Nasdaq Trader listing directories, exact TASE stock numbers, configured
+market-data providers, and a verified Public bond reference for an exact US
+CUSIP or ISIN. Bond reference
+fields include the instrument name and maturity when supplied. Ignore stale
+lookup responses and preserve fields the user edits. Unavailable or ambiguous
+matches leave manual entry available. Reuse registered identities without
+updating their instrument metadata from the Add workflow. Save opens the
+transaction editor with the chosen account and instrument; only the transaction
+save creates a holding. Cancelling that step leaves the catalog entry available
+through Use, and edits to a registered instrument go through Edit. Employee
+options require an ESOP account and open the vesting workflow. Verify a known
+symbol, a fresh public CUSIP, and account and maturity persistence after saving.
+
 Broker administration keeps the institution list separate from the New/Edit
 popup. Cancellation leaves data unchanged; saving protects against duplicate
 requests, stale editor/session responses and draft loss on errors. Nested popup

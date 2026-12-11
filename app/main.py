@@ -66,6 +66,8 @@ from .llm_assistant import AssistantError, PortfolioAssistant, assistant_setting
 from .macro_probability_research import MacroResearchError, research_probability
 from .security_prices import price_router
 from .security_market_data import SecurityMarketData, security_market_router, normalize_identifier, SNAPSHOT_VERSION
+from .instrument_lookup import lookup_instrument
+from .security_research_tools import ResearchFailure
 from .security_web_research import research_sources, validate_proposals
 from .security_enrichment import EnrichmentJobs, security_key as enrichment_security_key
 from .credit_rating_service import CreditRatingService
@@ -4403,6 +4405,18 @@ def update_local_security(transaction_id: str, payload: dict[str, Any]):
 @app.get("/api/local/manual-securities")
 def list_manual_securities():
     return {"items": local_store.list_manual_securities()}
+
+
+@app.get("/api/security/instrument-reference")
+def get_instrument_reference(
+    symbol: Annotated[str, Query(min_length=1, max_length=40)],
+    stock_market: Annotated[str, Query(max_length=40)] = "",
+    instrument_type: Annotated[str, Query(max_length=32)] = "STOCK",
+):
+    try:
+        return {"reference": lookup_instrument(hub(), symbol, stock_market, instrument_type)}
+    except (ResearchFailure, OSError):
+        return {"reference": {}, "unavailable": True}
 
 
 @app.get("/api/local/security-industry-overrides")

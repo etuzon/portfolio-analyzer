@@ -4054,6 +4054,7 @@ function refreshLocalizedFormOptions() {
   setCurrencyOptions("tradePlanCurrency", SUPPORTED_MANAGEMENT_CURRENCIES);
   setCurrencyOptions("priceCurrency");
   setCurrencyOptions("manualSecurityCurrency", SUPPORTED_MANAGEMENT_CURRENCIES);
+  refreshManualSecurityAccountOptions();
 }
 
 function syncCurrencyFromLocation(locationId, currencyId) {
@@ -6761,6 +6762,7 @@ function isImportedAccount(account) {
 }
 
 function refreshLocalAccountSelects() {
+  refreshManualSecurityAccountOptions();
   const accountOptions = '<option value="">All local accounts</option>' + state.localAccounts.map(accountOptionHtml).join("");
   ["securityAccount", "employeeWizardAccount", "employeeExerciseAccount"].forEach((id) => {
     const select = $(id);
@@ -6784,6 +6786,21 @@ function refreshLocalAccountSelects() {
     if ([...historySelect.options].some((option) => option.value === current)) historySelect.value = current;
   }
   refreshFundAccountSelects();
+}
+
+function manualSecurityAccounts() {
+  return valueOf("manualInstrumentType") === "EMPLOYEE_STOCK_OPTION"
+    ? state.localAccounts.filter(account => String(account.type || "").toUpperCase() === "ESOP")
+    : state.localAccounts;
+}
+
+function refreshManualSecurityAccountOptions() {
+  const select = $("manualSecurityAccount");
+  const selected = select.value;
+  const accounts = manualSecurityAccounts();
+  select.innerHTML = `<option value="">${esc(t("Choose account"))}</option>`
+    + accounts.map(accountOptionHtml).join("");
+  select.value = accounts.some(account => account.id === selected) ? selected : "";
 }
 
 function refreshFundAccountSelects() {
@@ -9139,7 +9156,7 @@ async function loadEmployeeOptionGrants() {
   renderEmployeeOptionGrants();
 }
 
-function editEmployeeOptionGrant(securityId) {
+function editEmployeeOptionGrant(securityId, { accountId = "" } = {}) {
   const grant = state.employeeOptionGrants.find((item) => item.security?.id === securityId);
   if (!grant || !grant.can_edit) {
     $("employeeOptionListStatus").textContent = "This grant cannot be edited because it has additional lifecycle activity.";
@@ -9183,17 +9200,22 @@ function editEmployeeOptionGrant(securityId) {
     }
   } else {
     setDateField("employeeWizardVestingStart", security.vesting_start_date || security.grant_date || "");
+    if (accountId) $("employeeWizardAccount").value = accountId;
   }
   toggleEmployeeWizardCompanyFields();
   renderEmployeeWizardVestingPreview();
   state.employeeOptionWizardMaxStep = 3;
   showEmployeeOptionWizard("edit");
-  setEmployeeOptionGuideStep(1);
+  const step = accountId && !tx ? 2 : 1;
+  setEmployeeOptionGuideStep(step);
   $("employeeOptionListStatus").textContent = `Editing ${security.company_name || security.name}.`;
   $("employeeOptionWizard")?.scrollIntoView({ block: "start", behavior: "smooth" });
   const modal = $("securitiesModal"), opening = modal.dataset.openGeneration;
   requestAnimationFrame(() => {
-    if (!modal.hidden && modal.dataset.openGeneration === opening) $("employeeWizardCompany")?.focus({ preventScroll: true });
+    if (!modal.hidden && modal.dataset.openGeneration === opening) {
+      $(step === 1 ? "employeeWizardCompany" : valueOf("employeeWizardAccount") ? "employeeWizardQuantity" : "employeeWizardAccount")
+        .focus({ preventScroll: true });
+    }
   });
 }
 
@@ -9317,6 +9339,10 @@ function bondMaturityDateInput(id) {
 function toggleManualInstrumentFields() {
   const type = valueOf("manualInstrumentType") || "STOCK";
   const isEmployeeOption = type === "EMPLOYEE_STOCK_OPTION";
+  refreshManualSecurityAccountOptions();
+  if (!$("manualSecurityAccountField").hidden) {
+    $("saveManualSecurity").textContent = t(isEmployeeOption ? "Continue to options and vesting" : "Save and continue to transaction");
+  }
   setCurrencyOptions("manualSecurityCurrency", SUPPORTED_MANAGEMENT_CURRENCIES);
   const isOption = type === "OPTION" || type === "STOCK_OPTION" || isEmployeeOption;
   const isDerivative = isOption || type === "FUTURE";
@@ -9460,7 +9486,10 @@ function manualSecurityAttachmentRows(item) {
 }
 
 function clearManualSecurityForm() {
+  resetManualInstrumentLookup();
   state.editingManualSecurityId = "";
+  $("manualSecurityAccount").value = "";
+  $("manualSecurityAccountField").hidden = true;
   [
     "manualSecuritySymbol", "manualSecondarySymbol", "manualSecurityName", "manualSecurityMarket", "manualCompanyName", "manualGrantId",
     "manualGrantDate", "manualVestingStartDate", "manualUnderlyingSymbol", "manualExpirationDate", "manualBondMaturityDate", "manualStrikePrice",
@@ -9477,11 +9506,119 @@ function clearManualSecurityForm() {
   toggleManualInstrumentFields();
 }
 
+const manualInstrumentReferenceFields = {
+  manualSecurityName: "name", manualSecondarySymbol: "secondary_symbol", manualSecurityMarket: "stock_market",
+  manualInstrumentType: "instrument_type", manualSecurityCurrency: "currency",
+  manualSecurityLocation: "location", manualBondMaturityDate: "maturity_date",
+};
+
+function resetManualInstrumentLookup() {
+  state.manualInstrumentLookup?.controller?.abort();
+  clearTimeout(state.manualInstrumentLookup?.timer);
+  state.manualInstrumentLookup = { touched: new Set(), filled: new Map() };
+  $("manualInstrumentLookupStatus").textContent = "";
+}
+
+function knownManualInstrument(symbol, market, type) {
+  const matches = (items) => items.filter(item =>
+    [item.symbol, item.secondary_symbol].includes(symbol)
+    && (!market || String(item.stock_market || "").toUpperCase() === market)
+    && (!type || item.instrument_type === type)
+    && item.instrument_type !== "EMPLOYEE_STOCK_OPTION");
+  const registered = matches(state.manualSecurities);
+  if (registered.length === 1) return registered[0];
+  if (registered.length) return null;
+  const holdings = (state.allPortfolioItems || []).map(({ holding }) => ({
+    ...holding,
+    instrument_type: { EQUITY: "STOCK", FIXED_INCOME: "BOND" }[holding.asset_class] || holding.asset_class,
+  }));
+  const candidates = matches(holdings);
+  const first = candidates[0];
+  return first && candidates.every(item => item.symbol === first.symbol && item.stock_market === first.stock_market
+    && item.instrument_type === first.instrument_type && item.name === first.name) ? first : null;
+}
+
+function applyManualInstrumentReference(reference, lookup) {
+  for (const [id, key] of Object.entries(manualInstrumentReferenceFields)) {
+    const value = reference[key];
+    const field = $(id);
+    if (!value || lookup.touched.has(id)) continue;
+    const previous = field.value;
+    if (id === "manualBondMaturityDate") setDateField(id, value);
+    else field.value = value;
+    if (field.value !== previous) lookup.filled.set(id, { previous, value: field.value });
+  }
+  toggleManualInstrumentFields();
+}
+
+function queueManualInstrumentLookup(fieldId) {
+  if ($("manualSecurityAccountField").hidden || state.editingManualSecurityId || state.manualSecuritySaving) return;
+  const lookup = state.manualInstrumentLookup;
+  if (!lookup) return;
+  if (fieldId !== "manualSecuritySymbol") lookup.touched.add(fieldId);
+  if (fieldId === "manualSecurityLocation") lookup.touched.add("manualSecurityCurrency");
+  const identityFields = ["manualSecuritySymbol", "manualSecurityMarket", "manualInstrumentType"];
+  if (!identityFields.includes(fieldId)) return;
+  const market = valueOf("manualSecurityMarket").toUpperCase();
+  const marketScope = market === "MANUAL" ? "" : market;
+  if (fieldId === "manualSecurityMarket" && marketScope === lookup.marketScope) return;
+  lookup.marketScope = marketScope;
+  clearTimeout(lookup.timer);
+  lookup.controller?.abort();
+  for (const [id, { previous, value }] of lookup.filled) {
+    if (!lookup.touched.has(id) && $(id).value === value) $(id).value = previous;
+  }
+  lookup.filled.clear();
+  toggleManualInstrumentFields();
+  const status = $("manualInstrumentLookupStatus");
+  status.textContent = "";
+  const symbol = cleanSecuritySymbol(valueOf("manualSecuritySymbol"));
+  const requestedMarket = valueOf("manualSecurityMarket").toUpperCase();
+  const type = valueOf("manualInstrumentType");
+  if (!symbol || type === "EMPLOYEE_STOCK_OPTION") return;
+  const known = knownManualInstrument(symbol, requestedMarket, lookup.touched.has("manualInstrumentType") ? type : "");
+  if (known) {
+    const reference = { ...known, secondary_symbol: known.symbol === symbol ? known.secondary_symbol : known.symbol };
+    applyManualInstrumentReference(reference, lookup);
+    status.textContent = t(known.id ? "This security is already registered. Continue to record its transaction." : "Filled from portfolio records.");
+    return;
+  }
+  const ownerId = currentUser()?.id;
+  const controller = new AbortController();
+  lookup.controller = controller;
+  lookup.timer = setTimeout(async () => {
+    const isCurrent = () => !controller.signal.aborted && !state.manualSecuritySaving
+      && !$("instrumentEditorModal").hidden && ownerId === currentUser()?.id;
+    if (!isCurrent()) return;
+    status.textContent = t("Looking up the symbol…");
+    try {
+      const params = new URLSearchParams({ symbol, stock_market: requestedMarket, instrument_type: type });
+      const { reference, unavailable } = await api(`/api/security/instrument-reference?${params}`, { signal: controller.signal });
+      if (!isCurrent()) return;
+      const typeMismatch = reference?.instrument_type && reference.instrument_type !== type && lookup.touched.has("manualInstrumentType");
+      if (reference?.name && !typeMismatch) {
+        applyManualInstrumentReference(reference, lookup);
+        status.textContent = t("Filled from market reference data. Review the details before saving.");
+      } else {
+        status.textContent = t(unavailable ? "Lookup unavailable. Enter the details manually." : "No exact match. Enter the details manually.");
+      }
+    } catch {
+      if (isCurrent()) status.textContent = t("Lookup unavailable. Enter the details manually.");
+    }
+  }, 450);
+}
+
 function newManualSecurity() {
   if (!canWrite()) return;
   clearManualSecurityForm();
+  setCompanyLocationOptions("USA");
+  $("manualSecurityCurrency").value = "USD";
+  refreshManualSecurityAccountOptions();
+  $("manualSecurityAccountField").hidden = false;
+  $("saveManualSecurity").textContent = t("Save and continue to transaction");
   $("instrumentDefinitionSection").hidden = false;
   $("instrumentDefinitionTitle").textContent = optionLabel("Add security manually");
+  $("instrumentDefinitionHint").textContent = t("Choose the account for this security, then record its transaction.");
   $("manualSecurityStatus").textContent = "";
   openModal("instrumentEditorModal");
 }
@@ -9497,6 +9634,8 @@ function editManualSecurity(securityId) {
     return;
   }
   state.editingManualSecurityId = item.id;
+  $("manualSecurityAccountField").hidden = true;
+  $("instrumentDefinitionHint").textContent = t("Describe the security once so it can be reused in transactions and price history.");
   $("manualSecuritySymbol").value = item.symbol || "";
   $("manualSecondarySymbol").value = item.secondary_symbol || "";
   $("manualSecurityName").value = item.name || "";
@@ -9540,6 +9679,17 @@ async function saveManualSecurity() {
 async function persistManualSecurity() {
   const editing = Boolean(state.editingManualSecurityId);
   const isEmployeeOption = valueOf("manualInstrumentType") === "EMPLOYEE_STOCK_OPTION";
+  const needsAccount = !$("manualSecurityAccountField").hidden;
+  const accountId = needsAccount ? valueOf("manualSecurityAccount") : "";
+  const accounts = manualSecurityAccounts();
+  if (needsAccount && !accounts.some(account => account.id === accountId)) {
+    const noAccountsMessage = isEmployeeOption
+      ? "Create an ESOP account first"
+      : "No accounts available. Create one in Accounts & People → Accounts, or reopen Securities to retry.";
+    $("manualSecurityStatus").textContent = t(accounts.length ? "Choose an account for this security." : noAccountsMessage);
+    $("manualSecurityAccount").focus();
+    return;
+  }
   const listingStatus = valueOf("manualIssuerStatus") || "PRIVATE";
   const currency = valueOf("manualSecurityCurrency") || "USD";
   const primarySymbol = isEmployeeOption && listingStatus === "PRIVATE" ? "" : cleanSecuritySymbol(valueOf("manualSecuritySymbol"));
@@ -9556,9 +9706,14 @@ async function persistManualSecurity() {
   }
   const maturityDate = valueOf("manualInstrumentType") === "BOND" ? bondMaturityDateInput("manualBondMaturityDate") : undefined;
   if (maturityDate === null) return;
+  const market = valueOf("manualSecurityMarket");
+  const registered = needsAccount && !editing && !isEmployeeOption && market
+    ? knownManualInstrument(primarySymbol, market.toUpperCase(), valueOf("manualInstrumentType"))
+    : null;
   const payload = {
     maturity_date: maturityDate,
     id: state.editingManualSecurityId || undefined,
+    reuse_existing: needsAccount && !isEmployeeOption,
     symbol: primarySymbol,
     secondary_symbol: secondarySymbol,
     name: valueOf("manualSecurityName"),
@@ -9585,17 +9740,36 @@ async function persistManualSecurity() {
     restriction_end_date: dateValue("manualRestrictionEndDate"),
     comments: valueOf("manualSecurityComments"),
   };
-  const saved = await api("/api/local/manual-securities", { method: "POST", body: JSON.stringify(payload) });
+  const ownerId = currentUser()?.id;
+  const editor = $("instrumentEditorModal");
+  const isCurrentEditor = () => !editor.hidden && currentUser()?.id === ownerId;
+  const saved = registered?.id ? registered : await api("/api/local/manual-securities", { method: "POST", body: JSON.stringify(payload) });
+  if (!isCurrentEditor()) return;
   $("manualSecurityStatus").textContent = isEmployeeOption
     ? `Grant details saved for ${saved.company_name || saved.symbol}. Complete the options and vesting step below.`
     : `${editing ? "Instrument updated" : "Instrument saved"}: ${saved.company_name || saved.symbol}${saved.grant_id ? ` · ${saved.grant_id}` : ""}`;
-  state.editingManualSecurityId = saved.id;
+  if (!registered?.id && !saved.reused_existing) state.editingManualSecurityId = saved.id;
   await loadManualSecurities();
+  if (!isCurrentEditor()) return;
+  if (accountId && isEmployeeOption) {
+    state.manualSecuritySaved = true;
+    closeModal(editor);
+    state.manualSecuritySaved = false;
+    closeModal($("instrumentCatalogModal"));
+    setSecuritiesWorkflow("employee-options");
+    openModal("securitiesModal", document.querySelector('[data-securities-workflow="employee-options"]'), {
+      employeeOptionSecurityId: saved.id, accountId,
+    });
+    return;
+  }
   if (isEmployeeOption) clearManualSecurityForm();
   if (!isEmployeeOption) {
     state.manualSecuritySaved = true;
     closeModal($("instrumentEditorModal"));
     state.manualSecuritySaved = false;
+    if (accountId) {
+      await openTransactionEntry({ instrumentId: saved.id, accountId, returnFocus: $("newManualSecurity") });
+    }
   }
   if (isEmployeeOption) {
     $("securityKnownInstrument").value = saved.id;
@@ -9968,7 +10142,7 @@ function renderTransactionEntry() {
   $("cancelSecurityEdit").textContent = t("Cancel");
 }
 
-async function openTransactionEntry({ transactionId = "", instrumentId = "", returnFocus = document.activeElement } = {}) {
+async function openTransactionEntry({ transactionId = "", instrumentId = "", accountId = "", returnFocus = document.activeElement } = {}) {
   if (!canWrite() || state.auth.forcedPasswordChange || currentUser()?.must_change_password || state.transactionEntry?.saving) return;
   const transaction = transactionId ? state.localTransactions.find((item) => item.id === transactionId) : null;
   setSecuritiesWorkflow(transaction?.instrument_type === "EMPLOYEE_STOCK_OPTION" ? "employee-options" : "general");
@@ -9998,18 +10172,22 @@ async function openTransactionEntry({ transactionId = "", instrumentId = "", ret
       renderTransactionEntry();
       return;
     }
+    if (accountId) $("securityAccount").value = accountId;
     if (transactionId) fillSecurityTransaction(transactionId);
     else if (instrumentId) {
       const item = instrumentById(instrumentId);
+      $("securityKnownInstrument").value = item.id;
       applyInstrumentToForm(item, "security");
-      $("securityKnownInstrument").value = item?.id || "";
     }
-    $("securityStatus").textContent = "";
+    const accountUnavailable = accountId && !$("securityAccount").value;
+    $("securityStatus").textContent = accountUnavailable ? t("Selected account is unavailable. Choose another account.") : "";
     ui.loading = false;
     ui.ready = true;
     renderTransactionEntry();
     requestAnimationFrame(() => {
-      if (ui.version === version && !$("transactionEntryModal").hidden) $(instrumentId || transactionId ? "securityQuantity" : "securityAccount").focus({ preventScroll: true });
+      if (ui.version === version && !$("transactionEntryModal").hidden) {
+        $(!accountUnavailable && (instrumentId || transactionId) ? "securityQuantity" : "securityAccount").focus({ preventScroll: true });
+      }
     });
   } catch {
     if (state.transactionEntry !== ui || ui.version !== version || $("transactionEntryModal").hidden) return;
@@ -10023,6 +10201,11 @@ async function openTransactionEntry({ transactionId = "", instrumentId = "", ret
 async function saveSecurity() {
   const ui = state.transactionEntry ||= { version: 0 };
   if (ui.saving || ui.loading || ui.ready === false || ui.unknownSave || !canWrite() || state.auth.forcedPasswordChange || currentUser()?.must_change_password || $("transactionEntryModal").hidden) return;
+  if (!valueOf("securityAccount")) {
+    $("securityStatus").textContent = t("Choose an account for this security.");
+    $("securityAccount").focus();
+    return;
+  }
   const instrumentType = selectedTransactionInstrumentType();
   const usesSchedule = instrumentType === "EMPLOYEE_STOCK_OPTION" && valueOf("securityAction") === "ADD" && valueOf("securityVestingStyle") === "SCHEDULE";
   const maturityDate = valueOf("securityAssetClass") === "BOND" ? bondMaturityDateInput("securityBondMaturityDate") : undefined;
@@ -10063,13 +10246,17 @@ async function saveSecurity() {
   }
   if (state.transactionEntry !== ui || currentUser()?.id !== ownerId) return;
   ui.saving = false;
+  const fromCatalog = $("transactionEntryModal").dataset.parentModalId === "instrumentCatalogModal";
+  const status = $(fromCatalog ? "manualSecurityListStatus" : "securitiesListStatus");
   closeModal($("transactionEntryModal"));
-  $("securitiesListStatus").textContent = t(editingId ? "Security transaction updated" : "Security transaction saved");
+  const savedMessage = t(editingId ? "Security transaction updated" : "Security transaction saved");
+  status.textContent = savedMessage;
   try {
     await Promise.all([loadLocalSecurities(), loadPortfolio()]);
+    if (fromCatalog && state.transactionEntry === ui && currentUser()?.id === ownerId) status.textContent = savedMessage;
   } catch {
     if (state.transactionEntry !== ui || currentUser()?.id !== ownerId) return;
-    $("securitiesListStatus").textContent = t("Transaction saved. Reopen Transactions or use Refresh to reload the displayed data.");
+    status.textContent = t("Transaction saved. Reopen Transactions or use Refresh to reload the displayed data.");
   }
 }
 
@@ -16537,7 +16724,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
       }
       if (!employeeOptionsWorkflowActive()) return;
       if (destination.employeeOptionSecurityId) {
-        editEmployeeOptionGrant(destination.employeeOptionSecurityId);
+        editEmployeeOptionGrant(destination.employeeOptionSecurityId, { accountId: destination.accountId });
         return;
       }
       const focusTarget = state.employeeOptionWizardMode === "browse" ? $("newEmployeeOptionGrant") : employeeWizardFirstField(1);
@@ -17866,7 +18053,21 @@ $("resetManualSecurityFilters").addEventListener("click", () => {
   $("manualSecurityDirection").value = "asc";
   renderManualSecuritiesList();
 });
-$("saveManualSecurity").addEventListener("click", () => saveManualSecurity().catch((error) => { $("manualSecurityStatus").textContent = `Error: ${error.message}`; }));
+$("saveManualSecurity").addEventListener("click", () => saveManualSecurity().catch((error) => {
+  $("manualSecurityStatus").textContent = `${t("Error")}: ${t(error.message)}`;
+}));
+$("instrumentEditorModal").addEventListener("input", event => {
+  const { id, tagName } = event.target;
+  if (id === "manualSecurityMarket") {
+    state.manualInstrumentLookup?.touched.add(id);
+  } else if (tagName === "INPUT" && (id === "manualSecuritySymbol" || id in manualInstrumentReferenceFields)) {
+    queueManualInstrumentLookup(id);
+  }
+});
+$("instrumentEditorModal").addEventListener("change", event => {
+  const { id, tagName } = event.target;
+  if (id === "manualSecurityMarket" || (tagName === "SELECT" && id in manualInstrumentReferenceFields)) queueManualInstrumentLookup(id);
+});
 $("saveIndustryClassification").addEventListener("click", () => saveIndustryClassification().catch((error) => { $("industryClassificationStatus").textContent = `Error: ${error.message}`; }));
 $("removeIndustryClassification").addEventListener("click", () => removeIndustryClassification().catch((error) => { $("industryClassificationStatus").textContent = `Error: ${error.message}`; }));
 $("securityExposureFxBasis").addEventListener("change", updateSecurityExposureCurrencyState);

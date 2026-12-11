@@ -10,7 +10,8 @@ def run_ui(body):
     source = (ROOT / 'web/app.js').read_text()
     names = ['filteredManualSecurities', 'renderManualSecuritiesList', 'loadManualSecurities',
              'clearManualSecurityForm', 'newManualSecurity', 'editManualSecurity',
-             'saveManualSecurity', 'persistManualSecurity', 'applyInstrumentToForm', 'openModal', 'closeModal']
+             'saveManualSecurity', 'persistManualSecurity', 'manualSecurityAccounts', 'refreshManualSecurityAccountOptions',
+             'knownManualInstrument', 'resetManualInstrumentLookup', 'applyInstrumentToForm', 'openModal', 'closeModal']
     functions = []
     for name in names:
         match = re.search(r'(?:async )?function ' + name + r'\([^\n]*\)[^{\n]*\{[\s\S]*?\n}', source)
@@ -22,6 +23,7 @@ class HTMLElement {constructor(id){this.id=id;this.value='';this.hidden=false;th
 const nodes=new Proxy({}, {get(target,key){return target[key] ||= new HTMLElement(key)}});const $=id=>nodes[id];
 const document={activeElement:null,querySelectorAll(){return []},querySelector(){return null}};
 const currentUser=()=>state.auth.user;const entryCalls=[];const openTransactionEntry=options=>entryCalls.push(options);
+const accountOptionHtml=account=>'<option value="'+account.id+'">'+account.id+'</option>';
 const state={language:'en',manualSecurities:[],localAccounts:[],editingManualSecurityId:'',auth:{user:{role:'Operator'}}};
 const canWrite=()=>state.auth.user.role==='Operator';const modalReturnFocus=new Map();const requestAnimationFrame=fn=>fn();const mountModalHomeLink=()=>{};const focusModalDestination=()=>{};
 const SUPPORTED_MANAGEMENT_CURRENCIES=['USD','ILS','EUR'];const optionLabel=x=>x;const t=x=>x;const esc=x=>String(x??'').replaceAll('<','&lt;').replaceAll('"','&quot;');const fmt=(x,d)=>Number(x).toFixed(d);const money=fmt;const formatDate=x=>x;const currencyDisplayLabel=x=>x;
@@ -29,7 +31,7 @@ let loadLocalAccounts=async()=>{};let loadLocalSecurities=async()=>{};const togg
 let wizard='';const setSecuritiesWorkflow=workflow=>{wizard=workflow};const editEmployeeOptionGrant=id=>{wizard+=':'+id};
 const pending=[];const api=(path,options={})=>new Promise((resolve,reject)=>pending.push({path,options,resolve,reject}));
 const items=[{id:'a',name:'Alpha',symbol:'ZZZ',secondary_symbol:'ALT',instrument_type:'STOCK',currency:'USD'}, {id:'b',name:'Beta',symbol:'AAA',instrument_type:'MUTUALFUND',currency:'USD'}, {id:'c',name:'Gamma',symbol:'CCC',instrument_type:'OPTION',currency:'USD'}, {id:'d',name:'Delta',symbol:'ESO',company_name:'Employer',grant_id:'G-77',instrument_type:'EMPLOYEE_STOCK_OPTION',currency:'USD'}];
-function seed(){state.manualSecurities=structuredClone(items);$('instrumentEditorModal').hidden=true;$('securitiesModal').hidden=true;$('instrumentCatalogModal').hidden=false;$('newManualSecurity').parentModal=$('instrumentCatalogModal');document.activeElement=$('newManualSecurity');$('manualSecurityCurrency').value='USD';$('manualInstrumentType').value='STOCK';}
+function seed(){state.manualSecurities=structuredClone(items);state.localAccounts=[{id:'account-1'}];$('instrumentEditorModal').hidden=true;$('securitiesModal').hidden=true;$('instrumentCatalogModal').hidden=false;$('newManualSecurity').parentModal=$('instrumentCatalogModal');document.activeElement=$('newManualSecurity');$('manualSecurityCurrency').value='USD';$('manualInstrumentType').value='STOCK';}
 ''' + '\n'.join(functions) + '\n' + body
     result = subprocess.run(['node'], input=harness, capture_output=True, text=True, cwd=ROOT)
     assert result.returncode == 0, result.stderr
@@ -62,16 +64,16 @@ state.auth.user.role='Viewer';newManualSecurity();editManualSecurity('a');assert
 
 def test_failed_save_and_failed_refresh_retain_form_and_allow_safe_retry():
     run_ui(r'''
-(async()=>{seed();newManualSecurity();$('manualSecurityName').value='Retained draft';$('manualSecuritySymbol').value='NEW';
+(async()=>{seed();newManualSecurity();$('manualSecurityName').value='Retained draft';$('manualSecuritySymbol').value='NEW';$('manualSecurityAccount').value='account-1';
 const failed=saveManualSecurity();assert.equal($('saveManualSecurity').disabled,true);assert.equal(pending.length,1);closeModal($('instrumentEditorModal'));assert.equal($('instrumentEditorModal').hidden,false);pending[0].reject(Error('fixture failure'));await assert.rejects(failed);assert.equal($('manualSecurityName').value,'Retained draft');assert.equal($('saveManualSecurity').disabled,false);assert.equal($('instrumentEditorModal').hidden,false);
 const refreshFailure=saveManualSecurity();pending[1].resolve({id:'saved-1',symbol:'NEW'});await Promise.resolve();assert.equal(pending[2].path,'/api/local/manual-securities');pending[2].reject(Error('fixture refresh failure'));await assert.rejects(refreshFailure);assert.equal(state.editingManualSecurityId,'saved-1');assert.equal($('manualSecurityName').value,'Retained draft');assert.equal($('instrumentEditorModal').hidden,false);
-const retry=saveManualSecurity();assert.equal(JSON.parse(pending[3].options.body).id,'saved-1');pending[3].resolve({id:'saved-1',symbol:'NEW'});await Promise.resolve();pending[4].resolve({items:[...items,{id:'saved-1',symbol:'NEW',name:'Retained draft',instrument_type:'STOCK'}]});await retry;assert.equal(state.manualSecurities.length,5);assert.equal($('instrumentEditorModal').hidden,true);assert.equal($('instrumentCatalogModal').inert,false);assert.equal(document.activeElement.id,'newManualSecurity');})();
+const retry=saveManualSecurity();assert.equal(JSON.parse(pending[3].options.body).id,'saved-1');pending[3].resolve({id:'saved-1',symbol:'NEW'});await Promise.resolve();pending[4].resolve({items:[...items,{id:'saved-1',symbol:'NEW',name:'Retained draft',instrument_type:'STOCK'}]});await retry;assert.equal(state.manualSecurities.length,5);assert.equal($('instrumentEditorModal').hidden,true);assert.equal($('instrumentCatalogModal').inert,false);assert.equal(document.activeElement.id,'newManualSecurity');assert.equal(entryCalls.at(-1).accountId,'account-1');})();
 ''')
 
 
 def test_duplicate_save_clicks_and_read_only_save_do_not_create_requests():
     run_ui(r'''
-(async()=>{seed();newManualSecurity();const first=saveManualSecurity();const second=saveManualSecurity();await second;assert.equal(pending.length,1);pending[0].reject(Error('failure'));await assert.rejects(first);state.auth.user.role='Viewer';await saveManualSecurity();assert.equal(pending.length,1);})();
+(async()=>{seed();newManualSecurity();await saveManualSecurity();assert.equal(pending.length,0);assert.equal(document.activeElement.id,'manualSecurityAccount');$('manualSecurityAccount').value='account-1';const first=saveManualSecurity();const second=saveManualSecurity();await second;assert.equal(pending.length,1);pending[0].reject(Error('failure'));await assert.rejects(first);state.auth.user.role='Viewer';await saveManualSecurity();assert.equal(pending.length,1);})();
 ''')
 
 

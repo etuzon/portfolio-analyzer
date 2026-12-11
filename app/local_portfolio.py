@@ -2277,6 +2277,16 @@ class LocalPortfolioStore:
                 record["name"] = record["symbol"]
         connection_scope = nullcontext(_conn) if _conn is not None else self._connect()
         with connection_scope as conn:
+            if _conn is None and payload.get("reuse_existing") is True and not payload.get("id") and not is_employee_option:
+                conn.execute("BEGIN IMMEDIATE")
+                registered = conn.execute(
+                    "select * from manual_securities where symbol = ? and stock_market = ?",
+                    (record["symbol"], record["stock_market"]),
+                ).fetchone()
+                if registered:
+                    if registered["instrument_type"] != instrument_type:
+                        raise ValueError("Another instrument already uses this symbol and stock market")
+                    return {**dict(registered), "reused_existing": True}
             symbol_conflict = conn.execute(
                 """
                 select id from manual_securities

@@ -5051,8 +5051,27 @@ textarea.muted-control {
 }
 
 .instrument-form {
-  grid-template-columns: repeat(4, minmax(130px, 1fr)) minmax(150px, auto);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  align-items: start;
   margin-top: 0;
+}
+
+#instrumentEditorModal > .modal-card { --dialog-width: 1120px; }
+.instrument-form > [hidden] { display: none; }
+.instrument-form > .management-field { min-width: 0; }
+.instrument-form > .management-field > span { min-height: 15px; }
+.instrument-form > .management-field > :is(input, select) { min-width: 0; min-height: 38px; }
+.instrument-form > .field-wide { grid-column: auto; }
+.manual-security-form-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  #instrumentEditorModal .instrument-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 660px) {
+  #instrumentEditorModal .instrument-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 410px) {
+  #instrumentEditorModal .instrument-form { grid-template-columns: minmax(0, 1fr); }
 }
 
 #accountTransactionSection .transaction-form {
