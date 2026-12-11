@@ -61,6 +61,31 @@ def test_semantic_table_headers_keyboard_sort_and_invalid_date_recovery(tmp_path
 @pytest.mark.parametrize('language,width', [('en',1440),('he',1440),('en',390),('he',390)])
 def test_content_sized_filters_scroll_containment_details_and_action_reachability(tmp_path, chromium, language, width):
     command, evaluate = ready(tmp_path, chromium, language, width)
+    assert evaluate("!$('transactionTableHint')&&!$('securitiesList').hasAttribute('aria-describedby')")
+    offsets = evaluate("""(() => {
+      const table = $('savedTransactionsTable');
+      const row = [...table.tBodies[0].rows].find(item => item.querySelector('.transaction-account bdi') && item.querySelector('.transaction-row-actions button'));
+      const rtl = getComputedStyle(table).direction === 'rtl';
+      const inlineStart = rect => rtl ? rect.right : rect.left;
+      const textStart = element => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.textContent.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return inlineStart(range.getBoundingClientRect());
+        }
+      };
+      return [...table.tHead.rows[0].cells].map((header, index) => {
+        const labelStart = textStart(header.querySelector('button span') || header);
+        const cell = row.cells[index];
+        const action = cell.querySelector('.transaction-row-actions button');
+        const dataStart = action ? inlineStart(action.getBoundingClientRect()) : textStart(cell);
+        return Math.abs(labelStart - dataStart);
+      }).concat(Math.abs(textStart(row.cells[3]) - textStart(row.cells[3].querySelector('bdi'))));
+    })()""")
+    assert max(offsets) <= 2, repr(offsets)
     widths = evaluate("Object.fromEntries(['transactionFilterAccount','transactionFilterAction','transactionFilterFrom','transactionFilterTo','transactionFilterQuery'].map(id=>[id,$(id).getBoundingClientRect().width]))")
     assert 120 <= widths['transactionFilterFrom'] <= 170, widths
     assert 120 <= widths['transactionFilterTo'] <= 170, widths

@@ -83,7 +83,7 @@ def test_runtime_service_identity_preserves_storage_and_operational_contracts():
 def test_language_title_about_and_recovery_help_in_real_browser(tmp_path, chromium, language, width):
     _, evaluate = ready(tmp_path, chromium, language, width)
     evaluate("closeModal($('bannerModal'));applyLanguage();")
-    expected = 'ניהול חשבונות' if language == 'he' else 'Accounts Manager'
+    expected = 'מנהל חשבונות' if language == 'he' else 'Accounts Manager'
     assert evaluate('document.title') == expected
     assert evaluate("$('dashboardTitle').textContent") == expected
     evaluate("api=async()=>({name:'Accounts Manager',version:'1.1.0'});loadAbout()")

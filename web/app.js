@@ -277,8 +277,8 @@ const TRANSLATIONS = {
     backupSchedule: "Backup schedule",
   },
   he: {
-    appName: "ניהול חשבונות",
-    brand: "ניהול חשבונות",
+    appName: "מנהל חשבונות",
+    brand: "מנהל חשבונות",
     overview: "ראשי",
     loadingPortfolio: "טוען תיק",
     readingCachedAnalytics: "קורא נתוני ניתוח שמורים",
@@ -10051,8 +10051,8 @@ function transactionTableRows(rows) {
     return `<tr data-transaction-id="${esc(tx.id)}">
       <td class="transaction-date"><bdi>${esc(TransactionList.dateKey(tx.trade_date) ? formatDate(tx.trade_date) : t("Not available"))}</bdi></td>
       <td class="transaction-action-cell">${esc(transactionListActionLabel(TransactionList.displayAction(tx)))}</td>
-      <td class="transaction-security"><bdi class="transaction-security-symbol">${esc(symbol)}</bdi>${tx.secondary_symbol ? `<small><bdi>${esc(tx.secondary_symbol)}</bdi></small>` : ""}${name && name !== symbol ? `<small>${esc(name)}</small>` : ""}${transactionTableDetails(tx)}</td>
-      <td class="transaction-account"><span>${esc(tx.management_company || "")}</span>${tx.account_id ? `<bdi>${esc(tx.account_id)}</bdi>` : ""}${!tx.management_company && !tx.account_id ? esc(t("Not available")) : ""}${esop}</td>
+      <td class="transaction-security"><span class="transaction-security-symbol"><bdi>${esc(symbol)}</bdi></span>${tx.secondary_symbol ? `<small><bdi>${esc(tx.secondary_symbol)}</bdi></small>` : ""}${name && name !== symbol ? `<small>${esc(name)}</small>` : ""}${transactionTableDetails(tx)}</td>
+      <td class="transaction-account"><span>${esc(tx.management_company || "")}</span>${tx.account_id ? `<span><bdi>${esc(tx.account_id)}</bdi></span>` : ""}${!tx.management_company && !tx.account_id ? esc(t("Not available")) : ""}${esop}</td>
       <td class="transaction-quantity"><bdi>${esc(transactionListNumber(tx.quantity))}</bdi></td>
       <td class="transaction-unit-price"><bdi>${esc(price)}</bdi>${transactionTableEnteredPrice(tx)}</td>
       <td class="transaction-cash">${esc(transactionListCashText(tx))}</td>
@@ -10082,7 +10082,6 @@ function renderLocalTransactions() {
   const view = transactionListView, criteria = view.criteria;
   const toolbar = $("transactionListFilters");
   if (toolbar) toolbar.hidden = employeeOptions;
-  if ($("transactionTableHint")) $("transactionTableHint").hidden = employeeOptions;
   const options = TransactionList.accountOptions(all, state.language);
   options.forEach(row => view.accountLabels.set(row.value, row.label));
   if (criteria.account && !options.some(row => row.value === criteria.account)) options.push({ value: criteria.account, label: view.accountLabels.get(criteria.account) || t("Selected account is unavailable") });
