@@ -234,9 +234,11 @@ openModal('instrumentCatalogModal');
 qa.baseApi=api;qa.lookups=[];qa.manualPosts=[];
 api=async(path, options={})=>{
   if(path.startsWith('/api/security/instrument-reference?')) {
-    const symbol=new URLSearchParams(path.split('?')[1]).get('symbol');
+    const params=new URLSearchParams(path.split('?')[1]);
+    const symbol=params.get('symbol');
     qa.lookups.push(symbol);
     if(symbol==='OLD') return await new Promise(resolve=>qa.resolveOld=resolve);
+    if(params.get('stock_market')==='TASE') return {reference:{}};
     return {reference:{name:'Provider bond',instrument_type:'BOND',maturity_date:'2041-02-08'}};
   }
   if(path==='/api/local/manual-securities'&&options.method==='POST') {
@@ -258,6 +260,18 @@ qa.type=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new Event('input',{bu
     assert evaluate("$('manualSecurityStatus').textContent.includes('already registered')")
     assert evaluate("qa.manualPosts.length") == 0
     assert evaluate("qa.entry().hidden")
+    evaluate("closeModal($('instrumentEditorModal'));$('newManualSecurity').click();qa.type('manualSecuritySymbol','594918AM6');")
+    browser_wait(evaluate, "$('manualSecurityName').value==='Provider bond'")
+    evaluate("qa.type('manualSecurityMarket','OTC');")
+    assert evaluate("[$('manualSecurityName').value,$('manualBondMaturityDate').value]") == ["Provider bond", "08/02/2041"]
+    evaluate("qa.type('manualSecurityMarket','OTC-MKTS');")
+    assert evaluate("[$('manualSecurityName').value,$('manualBondMaturityDate').value]") == ["Provider bond", "08/02/2041"]
+    assert evaluate("qa.lookups.length") == 1
+    evaluate("qa.type('manualSecurityMarket','TASE');")
+    browser_wait(evaluate, "$('manualInstrumentLookupStatus').textContent.includes('No exact match')")
+    assert evaluate("[$('manualSecurityName').value,$('manualBondMaturityDate').value]") == ["", ""]
+    evaluate("qa.type('manualSecurityMarket','OTC');")
+    browser_wait(evaluate, "$('manualBondMaturityDate').value==='08/02/2041'")
     evaluate("closeModal($('instrumentEditorModal'));$('newManualSecurity').click();qa.type('manualSecuritySymbol','OLD');")
     browser_wait(evaluate, "typeof qa.resolveOld==='function'")
     evaluate("qa.type('manualSecuritySymbol','594918AM6');qa.type('manualSecurityName','My bond');qa.resolveOld({reference:{name:'Old name',stock_market:'NYSE'}});")

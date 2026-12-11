@@ -12,6 +12,7 @@ from .security_source_context import context_records
 
 PUBLIC_REFERENCE_HOST = "https://public.com"
 UNSPECIFIED_MARKETS = {"", "MANUAL", "US", "USA"}
+US_BOND_REFERENCE_MARKETS = UNSPECIFIED_MARKETS | {"BOND", "FINRA", "OTC", "TREASURY"}
 US_EXCHANGES = {"A": "AMEX", "N": "NYSE", "P": "NYSEARCA", "Z": "CBOE", "V": "IEX"}
 
 
@@ -27,7 +28,7 @@ def lookup_instrument(market_data, symbol: str, market: str, instrument_type: st
     if identifier_type in {"cusip", "isin"}:
         if instrument_type in {"ETF", "MUTUALFUND"} and identifier_type == "isin" and identifier.startswith("US"):
             return _fund_reference(market_data, identifier, instrument_type, market)
-        if instrument_type not in {"STOCK", "BOND"} or market not in UNSPECIFIED_MARKETS | {"BOND", "FINRA", "TREASURY"}:
+        if instrument_type not in {"STOCK", "BOND"} or market not in US_BOND_REFERENCE_MARKETS:
             return {}
         cusip = identifier if identifier_type == "cusip" else identifier[2:11] if identifier.startswith("US") else ""
         return _public_bond_reference(market_data.cache, cusip) if valid_cusip(cusip) else {}

@@ -38,6 +38,9 @@ def test_bond_reference_requires_exact_issue_and_formats_maturity(monkeypatch):
     }
     assert instrument_lookup.lookup_instrument(hub, "594918AM6", "", "STOCK") == expected
     assert instrument_lookup.lookup_instrument(hub, "US594918AM64", "MANUAL", "BOND") == expected
+    assert instrument_lookup.lookup_instrument(hub, "594918AM6", "OTC", "BOND") == expected
+    assert instrument_lookup.lookup_instrument(hub, "US594918AM64", "OTC", "STOCK") == expected
+    assert instrument_lookup.lookup_instrument(hub, "594918AM6", "OTCMKTS", "BOND") == expected
     assert instrument_lookup.lookup_instrument(hub, "594918AM0", "", "BOND") == {}
     assert instrument_lookup.lookup_instrument(hub, "594918AM6", "NASDAQ", "BOND") == {}
     assert calls == [expected["source_url"]]

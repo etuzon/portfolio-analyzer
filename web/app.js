@@ -9482,6 +9482,7 @@ const manualInstrumentReferenceFields = {
   manualInstrumentType: "instrument_type", manualSecurityCurrency: "currency",
   manualSecurityLocation: "location", manualBondMaturityDate: "maturity_date",
 };
+const usBondReferenceMarkets = new Set(["", "MANUAL", "US", "USA", "BOND", "FINRA", "OTC", "OTCMKTS", "TREASURY"]);
 
 function resetManualInstrumentLookup() {
   state.manualInstrumentLookup?.controller?.abort();
@@ -9532,8 +9533,13 @@ function queueManualInstrumentLookup(fieldId) {
   if (!identityFields.includes(fieldId)) return;
   const market = valueOf("manualSecurityMarket").toUpperCase();
   const marketScope = market === "MANUAL" ? "" : market;
-  if (fieldId === "manualSecurityMarket" && marketScope === lookup.marketScope) return;
+  const keepsBondReference = lookup.hasExactBondReference && usBondReferenceMarkets.has(market.replace(/[ _-]/g, ""));
+  if (fieldId === "manualSecurityMarket" && (marketScope === lookup.marketScope || keepsBondReference)) {
+    lookup.marketScope = marketScope;
+    return;
+  }
   lookup.marketScope = marketScope;
+  lookup.hasExactBondReference = false;
   clearTimeout(lookup.timer);
   lookup.controller?.abort();
   for (const [id, { previous, value }] of lookup.filled) {
@@ -9568,6 +9574,7 @@ function queueManualInstrumentLookup(fieldId) {
       if (!isCurrent()) return;
       const typeMismatch = reference?.instrument_type && reference.instrument_type !== type && lookup.touched.has("manualInstrumentType");
       if (reference?.name && !typeMismatch) {
+        lookup.hasExactBondReference = reference.instrument_type === "BOND" && !reference.stock_market;
         applyManualInstrumentReference(reference, lookup);
         status.textContent = t("Filled from market reference data. Review the details before saving.");
       } else {

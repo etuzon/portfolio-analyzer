@@ -265,7 +265,9 @@ instrument in the catalog. Lookup checks exact saved symbols or aliases first,
 then calls the authenticated, read-only `/api/security/instrument-reference` endpoint. It uses
 Nasdaq Trader listing directories, exact TASE stock numbers, configured
 market-data providers, and a verified Public bond reference for an exact US
-CUSIP or ISIN. Bond reference fields include the name and maturity when supplied. Ignore stale
+CUSIP or ISIN. Bond reference fields include the name and maturity when supplied.
+These issue-level facts are independent of the selected US bond market. Select
+OTC after an exact match and verify that both fields stay populated. Ignore stale
 lookup responses and preserve fields the user edits. Unavailable or ambiguous
 matches leave manual entry available. An existing identity stays unchanged and
 the editor directs the user to Edit. Save returns to the catalog and works with
