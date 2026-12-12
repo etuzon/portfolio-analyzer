@@ -122,6 +122,16 @@ peers. This is a narrower outcome than every driver of the financial score.
 Older models retain their saved values and legacy evaluation algorithms. Do
 not silently recompute their predictions as v5 or count them as v5 validation.
 
+## All-company checks and alerts
+
+In Market Research → Company Analysis → Company outlook, use **Check all company reports** in the forecast history to check pending and retryable forecasts across companies. A check on an individual card still covers that company. Completed forecasts stay out of the all-company scan. Both paths use the saved forecast's own baseline, peer group and cutoff. An empty batch, a successful check that finds no newer report, and a failed check have distinct results.
+
+**Automatic report checks** is off by default. An Admin or Operator can save a daily, weekly, or monthly schedule with a timezone and choose whether to show in-app alerts. Saving the schedule sets the next run without starting a check. The application must be running, and the scheduling user's current permissions must still allow evaluation. Viewers can inspect the history, schedule and alerts. Scheduled checks share the manual scan's eligibility and evaluation rules.
+
+With alerts enabled, a scheduled check posts one alert per company and qualifying annual fiscal period. An eligible report can trigger the alert while missing peer evidence still prevents a grade. Dismissal does not make the same period eligible for another alert. Verify two eligible forecasts for one ticker and period, a second ticker with no newer report, and a provider failure in the same batch. Check the result counts and confirm the next scheduled pass does not duplicate the alert.
+
+**Peer ranking** on a forecast card shows the full comparison group in competition rank order, with the date and score behind each rank. Current forecasts keep those ranks in the saved baseline. For earlier forecasts that retained only peer identities, the dialog labels ranks recalculated from current reports. Keep every original peer visible, including members without enough evidence to rank. **Deep research** uses the selected member as the target and the other group members as peers. It works for companies outside the portfolio and shows current report evidence without saving a forecast.
+
 ## Prospective validation
 
 `recorded_at` is server-set and immutable; legacy rows have no verified recording

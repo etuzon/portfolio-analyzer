@@ -1659,6 +1659,7 @@ function renderCurrentUser() {
   }
   if ($("currentUserRole")) $("currentUserRole").textContent = user ? optionLabel(user.role) : "";
   applyRolePermissions();
+  globalThis.CompanyOutlookReportChecks?.render();
   renderAIEnrichment();
   renderPriceEntryState();
   if (typeof renderSecurityCreditRatings === "function" && state.securityDetail) renderSecurityCreditRatings();
@@ -2610,6 +2611,7 @@ function applyLanguage() {
   renderAlertDismissalSettings();
   if (state.companyOutlook) renderCompanyOutlook(state.companyOutlook);
   if (state.companyOutlookHistoryData) renderCompanyOutlookHistory(state.companyOutlookHistoryData);
+  globalThis.CompanyOutlookReportChecks?.relocalize();
   if (state.financeReport) renderFinanceReport(state.financeReport);
   if (typeof paintPortfolioCard === "function") paintPortfolioCard();
   if (state.activeReport) renderReportSummary(state.activeReport);
@@ -4508,7 +4510,7 @@ function preserveRenderedInteraction(root) {
   const rowKey = active?.closest("[data-portfolio-position]")?.dataset.portfolioPosition;
   const accountKey = active?.closest("[data-account-summary]")?.dataset.accountSummary;
   const riskGapKey = active?.closest("[data-risk-gap-key]")?.dataset.riskGapKey;
-  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-trading-journal|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
+  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-trading-journal|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro|company-report)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
   const detailKey = (node) => JSON.stringify([node.closest?.("[data-account-summary]")?.dataset.accountSummary || "", node.id, node.className]);
   const detailStates = new Map();
   root.querySelectorAll("details").forEach((node) => {
@@ -11356,6 +11358,8 @@ function renderFinanceReport(report) {
 }
 
 function resetCompanyOutlookHistoryUi() {
+  globalThis.CompanyOutlookReportChecks?.reset();
+  globalThis.resetOutlookPeerRanking?.();
   state.companyOutlookEvaluationUi = {};
   state.companyOutlookHistoryVersion = (state.companyOutlookHistoryVersion || 0) + 1;
   state.companyOutlookHistoryData = null;
@@ -11381,10 +11385,10 @@ function companyOutlookCheckStatus(item) {
   if (ui.status === "error") return { label: "Check failed", help: "Could not check this prediction. Try again.", className: "pending" };
   if (item.actual?.retryable) return { label: "Comparison data unavailable", help: item.evaluation || "A newer company report was found, but there is not enough comparable peer data to evaluate this forecast. Check company reports again when the missing reports are available.", className: "pending" };
   if (item.evaluation === "No newer annual report is available yet.") {
-    return { label: "Checked — no new report", help: "The last check found no newer annual report. Check again after the next annual report is published. Checks are manual.", className: "checked" };
+    return { label: "Checked — no new report", help: "The last check found no newer annual report. Check again after the next annual report is published.", className: "checked" };
   }
   if (item.checked_at || item.evaluation) return { label: "Checked", help: item.evaluation || "Prediction evaluated", className: "checked" };
-  return { label: "Not compared with a newer report", help: "The baseline annual report was already analyzed to create this forecast. Check company reports compares all pending forecasts for this company, each against its own baseline and report cutoff. Checks are manual.", className: "pending" };
+  return { label: "Not compared with a newer report", help: "The baseline annual report was already analyzed to create this forecast. Check company reports compares all pending forecasts for this company, each against its own baseline and report cutoff.", className: "pending" };
 }
 
 function companyOutlookCanCheck(item) {
@@ -11626,6 +11630,7 @@ function renderCompanyOutlookHistory(data) {
         ${direction === "pending" || item.accuracy_score == null ? "" : `<p class="outlook-history-evaluation" tabindex="0" title="${esc(companyOutlookEvaluationHelp(item))}">${esc(t("Evaluation grade"))} ${esc(outlookScoreText(item.accuracy_score))}</p>`}
         <p class="outlook-prediction-feedback${ui.status === "error" ? " is-error" : ""}" role="status" aria-live="polite" tabindex="-1">${esc(companyOutlookEvaluationMessage(item))}</p>
         <footer class="row-actions outlook-history-actions">
+          ${item.baseline?.peers?.length ? `<button class="secondary compact-button" type="button" aria-haspopup="dialog" aria-controls="outlookPeerRankingModal" data-outlook-peer-ranking="${esc(item.id)}">${esc(t("Peer ranking"))}</button>` : ""}
           ${canCheck ? `<button class="secondary compact-button" type="button" title="${esc(companyOutlookUsesCurrentFormula(item) ? companyOutlookEvaluationHelp(item) : t("Checks all pending forecasts for this company using each forecast's own baseline and report cutoff."))}" data-evaluate-company-outlook="${esc(item.id)}"${busy ? " disabled" : ""}>${esc(t(busy ? "Checking…" : ui.status === "error" ? "Retry" : "Check company reports"))}</button>` : ""}
           <button class="secondary compact-button" type="button" data-delete-company-outlook="${esc(item.id)}" data-prediction-symbol="${esc(item.symbol)}"${busy ? " disabled" : ""}>${esc(t("Remove"))}</button>
         </footer>
@@ -11642,6 +11647,7 @@ function renderCompanyOutlookHistory(data) {
     const target = card?.querySelector(focusSelector);
     (target && !target.disabled ? target : card?.querySelector(".outlook-prediction-feedback"))?.focus({ preventScroll: true });
   }
+  globalThis.CompanyOutlookReportChecks?.render();
 }
 
 async function loadCompanyOutlookHistory(symbol = "", options = {}) {
@@ -11726,7 +11732,8 @@ function renderCompanyOutlook(outlook) {
   const hasScore = companyOutlookHasScore(outlook);
   const componentMaximum = outlook.score_component_limits?.company_fundamentals || (currentFormula ? 100 : 45);
   const finalLabel = hasScore ? outlook.label || "Mixed" : "Insufficient data";
-  $("companyOutlookStatus").textContent = `${outlook.symbol} · ${t(finalLabel)} · ${t("Analysis data coverage")}: ${companyOutlookDataCoverage(outlook.confidence)} · ${t(outlook.peer_source || "")}`;
+  const sourceLabel = outlook.peerResearch ? t("Current peer research") : t(outlook.peer_source || "");
+  $("companyOutlookStatus").textContent = `${outlook.symbol} · ${t(finalLabel)} · ${t("Analysis data coverage")}: ${companyOutlookDataCoverage(outlook.confidence)} · ${sourceLabel}`;
   const summary = currentFormula ? [
     ["Final score", hasScore ? outlookScoreText(outlook.score) : t("Insufficient data"), companyOutlookScoreHelp(outlook)],
     ["Peer rank — 1 is strongest", companyOutlookRankText(outlook), t("Ranks only companies with comparable financial measurements. Tied companies share the same rank.")],
@@ -11869,6 +11876,7 @@ async function loadCompanyOutlookBacktest() {
 }
 
 async function evaluateCompanyOutlookPrediction(predictionId) {
+  if (globalThis.CompanyOutlookReportChecks?.running()) return;
   const evaluations = state.companyOutlookEvaluationUi ||= {};
   const selected = state.companyOutlookHistory.find((item) => item.id === predictionId);
   if (!selected) return;
@@ -14722,7 +14730,7 @@ function alertRunIsActive(data) {
 function scheduleAlertRefresh() {
   if (state.alertRefreshTimer) clearTimeout(state.alertRefreshTimer);
   state.alertRefreshTimer = null;
-  if (!alertRunIsActive(state.alertData) && !state.alertData?.macro_monitor?.rule?.enabled) return;
+  if (!alertRunIsActive(state.alertData) && !state.alertData?.macro_monitor?.rule?.enabled && !state.alertData?.company_report_schedule_enabled) return;
   state.alertRefreshTimer = window.setTimeout(async () => {
     state.alertRefreshTimer = null;
     try {
@@ -16539,6 +16547,8 @@ function setResearchSection(section = "finance") {
     tab.setAttribute("aria-selected", String(active));
     tab.tabIndex = active && !tab.hidden ? 0 : -1;
   });
+  if (selected === "outlook") globalThis.CompanyOutlookReportChecks?.open();
+  else globalThis.CompanyOutlookReportChecks?.pause();
 }
 
 function setDividendsSection(section = "calendar", { load = true } = {}) {
@@ -16652,6 +16662,14 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
   modal.hidden = false;
   mountModalHomeLink(modal);
   if (id === "correlationModal") loadCorrelation();
+  if (id === "outlookPeerRankingModal") {
+    const parent = returnFocus?.closest?.(".modal:not([hidden])");
+    if (parent && parent !== modal) {
+      modal.dataset.parentModalId = parent.id;
+      parent.inert = true;
+      parent.setAttribute("aria-hidden", "true");
+    }
+  }
   if (id === "benchmarkModal") loadBenchmarkComparison();
   if (id === "optimizationModal") loadOptimization();
   if (id === "varModal") loadVar();
@@ -16823,7 +16841,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
   }
   if (id === "researchModal") {
     setResearchSection(state.researchSection);
-    loadCompanyOutlookHistory().catch((error) => { $("companyOutlookStatus").textContent = `Error: ${error.message}`; });
+    loadCompanyOutlookHistory(destination.outlookSymbol || "").catch((error) => { $("companyOutlookStatus").textContent = `Error: ${error.message}`; });
     loadAlerts().catch((error) => { $("alertStatus").textContent = `Error: ${error.message}`; });
     requestAnimationFrame(() => modal.querySelector("[data-modal-initial-focus]")?.focus());
   }
@@ -16876,7 +16894,7 @@ function closeModal(modal) {
   if (modal.id === "brokerEditorModal" && state.brokerSaving) return;
   if (modal.id === "instrumentEditorModal" && state.manualSecuritySaving && !state.manualSecuritySaved) return;
   if (modal.id === "assistantModal") saveAssistantDraft();
-  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "securitiesModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "accountLoansModal", "priceEntryModal", "transactionEntryModal", "esopContactModal"].includes(modal.id) && modal.dataset.parentModalId) {
+  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "securitiesModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "accountLoansModal", "priceEntryModal", "transactionEntryModal", "esopContactModal", "outlookPeerRankingModal"].includes(modal.id) && modal.dataset.parentModalId) {
     const parentModal = $(modal.dataset.parentModalId);
     if (parentModal) {
       parentModal.inert = false;
@@ -16944,7 +16962,13 @@ function closeModal(modal) {
     $("positionsModal").inert = false;
     $("positionsModal").removeAttribute("aria-hidden");
   }
+  if (modal.id === "outlookPeerRankingModal" && !modalReturnFocus.get(modal.id)?.isConnected) {
+    const trigger = [...document.querySelectorAll("[data-outlook-peer-ranking]")]
+      .find(button => button.dataset.outlookPeerRanking === modal.dataset.forecastId);
+    modalReturnFocus.set(modal.id, trigger || $("researchOutlookTab"));
+  }
   modal.hidden = true;
+  if (modal.id === "researchModal") globalThis.CompanyOutlookReportChecks?.pause();
   modal.querySelector(".modal-home-link")?.remove();
   if (modal.id === "accountsModal" && state.returnToEmployeeOptionsAfterAccount) {
     state.returnToEmployeeOptionsAfterAccount = false;
@@ -17225,6 +17249,13 @@ document.addEventListener("click", (event) => {
 
   const dividendAlarmId = event.target.closest("[data-open-dividend-alarm]")?.dataset.openDividendAlarm;
   if (dividendAlarmId) openDividendAlarm(dividendAlarmId);
+
+  const reportAlarmSymbol = event.target.closest("[data-open-company-report-alarm]")?.dataset.companyReportSymbol;
+  if (reportAlarmSymbol) {
+    closeModal($("alarmsModal"));
+    setResearchSection("outlook");
+    openModal("researchModal", $("alarmsButton"), { outlookSymbol: reportAlarmSymbol, targetId: "companyOutlookHistoryHeading", focusId: "companyOutlookHistoryHeading" });
+  }
 
   if (event.target.id === "runMacroMonitor") updateMacroMonitor(true);
   const monitorLink = event.target.closest("[data-open-macro-monitor]");

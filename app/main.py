@@ -75,6 +75,7 @@ from .security_countries import SecurityCountries
 from .sovereign_ratings import COUNTRIES, normalize_country, country_descriptor
 from .sovereign_rating_service import SovereignRatingService
 from .country_rating_schedules import CountryRatingResearch, CountryRatingSchedules
+from .company_outlook_report_checks import CompanyOutlookReportChecks
 from .portfolio_ai_research import PortfolioAIResearch
 from .enrichment_preflight import ApiPreflight
 from .metrics import analyze_holding, moving_averages, screen, support_resistance, technical_signals, to_dict, volume_metrics
@@ -119,6 +120,7 @@ async def application_lifespan(_app: FastAPI):
     country_rating_schedules.configure()
     risk_input_retrieval_schedules.configure()
     research_schedules.configure()
+    company_outlook_report_checks.configure()
     Thread(target=_refresh_portfolio_fx_history, name="portfolio-fx-history", daemon=True).start()
     if _mcp_session_context is None:
         _mcp_session_context = portfolio_mcp.session_manager.run()
@@ -1090,6 +1092,19 @@ def _outlook_industry_supported(industry: str) -> bool:
     ))
 
 
+def _outlook_peer_ranking(ranked: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "symbol": company["symbol"],
+            "name": company.get("name"),
+            "fiscal_date": company.get("fiscal_date"),
+            "score": company["comparison_score"],
+            "rank": 1 + sum(row["comparison_score"] > company["comparison_score"] for row in ranked),
+        }
+        for company in ranked
+    ]
+
+
 def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None) -> dict[str, Any]:
     request = request or {}
     target_symbol = _safe_symbol(symbol)
@@ -1231,6 +1246,7 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
         "rank": rank,
         "rank_tied": bool(rank_tied),
         "ranked_company_count": len(ranked),
+        "peer_ranking": _outlook_peer_ranking(ranked),
         "model_version": OUTLOOK_MODEL_VERSION,
         "score_status": score_status,
         "score_range": score_range,
@@ -1284,6 +1300,7 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
                     "rank": rank,
                     "rank_tied": bool(rank_tied),
                     "ranked_company_count": len(ranked),
+                    "peer_ranking": payload["peer_ranking"],
                     "evaluation_contract": contract,
                     "validation_evidence": {"mode": "prospective" if not as_of_date and not request.get("batch") else "historical", "as_of_date": prediction_date.isoformat()},
                     "batch": request.get("batch") if isinstance(request.get("batch"), dict) else {},
@@ -1296,7 +1313,72 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
     return payload
 
 
-def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None = None) -> dict[str, Any]:
+def _saved_outlook_cohort(prediction_id: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    prediction = next((row for row in local_store.list_company_report_predictions() if row["id"] == prediction_id), None)
+    if prediction is None:
+        raise HTTPException(404, "Prediction not found")
+    baseline = prediction.get("baseline") or {}
+    target = baseline.get("target") or {}
+    peers = [row for row in (baseline.get("peers") or []) if isinstance(row, dict)]
+    members = [{
+        "symbol": prediction["symbol"],
+        "name": target.get("name") or prediction.get("company_name"),
+        "fiscal_date": target.get("fiscal_date"),
+    }]
+    peer_fields = {str(row.get("symbol") or "").strip().upper(): row for row in peers}
+    for symbol in _symbol_list(peers):
+        if symbol == prediction["symbol"]:
+            continue
+        peer = peer_fields[symbol]
+        members.append({"symbol": symbol, "name": peer.get("name"), "fiscal_date": peer.get("fiscal_date")})
+    return prediction, members
+
+
+def _research_saved_outlook_peer(prediction: dict[str, Any], members: list[dict[str, Any]], symbol: str) -> dict[str, Any]:
+    return _company_outlook_payload(symbol, {
+        "save_prediction": False,
+        "industry": prediction.get("industry"),
+        "peers": [member["symbol"] for member in members if member["symbol"] != symbol],
+    })
+
+
+@app.get("/api/company-outlook/predictions/{prediction_id}/peer-ranking")
+def company_outlook_saved_peer_ranking(prediction_id: str):
+    prediction, members = _saved_outlook_cohort(prediction_id)
+    baseline = prediction.get("baseline") or {}
+    saved = baseline.get("peer_ranking")
+    if isinstance(saved, list) and saved:
+        return {"symbol": prediction["symbol"], "basis": "saved", "items": saved}
+    if len(members) > 1:
+        try:
+            analysis = _research_saved_outlook_peer(prediction, members, prediction["symbol"])
+        except Exception:
+            logger.warning("Company outlook peer ranking could not be refreshed")
+        else:
+            ranked = analysis["peer_ranking"]
+            if ranked:
+                ranked_symbols = {row["symbol"] for row in ranked}
+                reports = {row["symbol"]: row for row in analysis["companies"]}
+                unranked = []
+                for member in members:
+                    symbol = member["symbol"]
+                    if symbol not in ranked_symbols:
+                        report = reports.get(symbol, {})
+                        unranked.append({"symbol": symbol, "name": report.get("name"), "fiscal_date": report.get("fiscal_date")})
+                return {"symbol": prediction["symbol"], "basis": "current", "items": [*ranked, *unranked]}
+    return {"symbol": prediction["symbol"], "basis": "unavailable", "items": members}
+
+
+@app.get("/api/company-outlook/predictions/{prediction_id}/peer-research")
+def company_outlook_saved_peer_research(prediction_id: str, symbol: str):
+    prediction, members = _saved_outlook_cohort(prediction_id)
+    normalized = _safe_symbol(symbol)
+    if normalized not in {member["symbol"] for member in members}:
+        raise HTTPException(404, "Company is not in this forecast's comparison group")
+    return _research_saved_outlook_peer(prediction, members, normalized)
+
+
+def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None = None, *, found_report=None) -> dict[str, Any]:
     baseline = prediction.get("baseline") if isinstance(prediction.get("baseline"), dict) else {}
     baseline_target = baseline.get("target") if isinstance(baseline.get("target"), dict) else {}
     contract = baseline.get("evaluation_contract") if isinstance(baseline.get("evaluation_contract"), dict) else {}
@@ -1354,6 +1436,8 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
             raise HTTPException(status_code=503, detail="Could not verify whether a newer annual report is available. Try again.")
         return local_store.evaluate_company_report_prediction(prediction["id"], {}, "pending", None, "No newer annual report is available yet.")
 
+    if found_report:
+        found_report(prediction, actual)
     peer_rows = baseline.get("peers") if isinstance(baseline.get("peers"), list) else []
     peer_actuals = []
     for peer in peer_rows[:6]:
@@ -2183,6 +2267,7 @@ def restore_full_backup(payload: bytes) -> dict[str, Any]:
         country_rating_schedules.configure()
         risk_input_retrieval_schedules.configure()
         research_schedules.configure()
+        company_outlook_report_checks.configure()
         return {
             "status": "restored",
             "restored_from": inspection,
@@ -3984,6 +4069,19 @@ def finance_report(symbol: str, limit: int = 6):
     return _finance_report_payload(symbol, limit)
 
 
+def _company_outlook_schedule_owner_can_write(owner_id):
+    return any(user["id"] == owner_id and user["enabled"] and not user["must_change_password"]
+        and user["role"] in {"Admin", "Operator"} for user in auth_store.list_users())
+
+
+company_outlook_report_checks = CompanyOutlookReportChecks(
+    lambda: local_store, lambda: scheduler, _company_outlook_schedule_owner_can_write,
+    lambda *args, **kwargs: _evaluate_prediction(*args, **kwargs),
+    timezone_name=str(config.alerts.get("timezone") or "UTC"),
+)
+app.include_router(company_outlook_report_checks.router())
+
+
 @app.get("/api/company-outlook/predictions")
 def company_outlook_predictions(symbol: str = ""):
     return {"items": local_store.list_company_report_predictions(symbol), "scorecard": local_store.company_report_scorecard()}
@@ -3999,6 +4097,11 @@ def delete_company_outlook_prediction(prediction_id: str):
 
 @app.post("/api/company-outlook/predictions/{prediction_id}/evaluate")
 def evaluate_company_outlook_prediction(prediction_id: str):
+    with company_outlook_report_checks.company_check():
+        return _evaluate_company_outlook_predictions(prediction_id)
+
+
+def _evaluate_company_outlook_predictions(prediction_id: str):
     predictions = local_store.list_company_report_predictions()
     prediction = next((item for item in predictions if item["id"] == prediction_id), None)
     if not prediction:
@@ -6813,6 +6916,7 @@ def import_local_data(payload: dict[str, Any]):
     try:
         result = local_store.import_data(payload or {})
         restore_backup_settings_from_preferences()
+        company_outlook_report_checks.configure()
         local_store.capture_daily_snapshots()
         clear_portfolio_cache()
         return result
@@ -7477,6 +7581,8 @@ def list_alerts():
         "rules": rules,
         "runs": runs,
         "macro_monitor": _macro_monitor_status(),
+        "company_report_alerts": company_outlook_report_checks.alerts(),
+        "company_report_schedule_enabled": company_outlook_report_checks.schedule_enabled(),
         "active_signals": active_signals,
         "dismissal_days": alert_store.settings()["dismissal_days"],
         "dismissals": alert_store.list_dismissals(),

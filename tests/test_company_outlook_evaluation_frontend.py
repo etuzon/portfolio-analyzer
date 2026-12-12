@@ -129,7 +129,7 @@ for(const language of ['he','en','he']){
  assert.ok(html.includes('role="status"')&&html.includes('aria-live="polite"'));
  assert.ok(text.includes('31/10/2026')&&text.includes('26/10/2027'));
  if(language==='he'){
-  assert.ok(text.includes('נבדק — אין דוח חדש')&&text.includes('הבדיקה מתבצעת ידנית'));
+  assert.ok(text.includes('נבדק — אין דוח חדש')&&text.includes('בדקו שוב לאחר פרסום הדוח השנתי הבא'));
   assert.ok(!/Pending|Evaluate|Confidence|Created|No newer|Accuracy|High|Weak/.test(text));
  }else{
   assert.ok(text.includes('The last check found no newer annual report'));

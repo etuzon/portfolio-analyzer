@@ -29,6 +29,7 @@
     }
     const translate = options.translate || ((value) => value);
     const editable = options.editable !== false;
+    const allowedFrequencies = options.frequencies || frequencies;
     const config = { ...defaults, ...(settings.schedule_config || {}) };
     const doc = container.ownerDocument;
     const node = (tag, className, text) => {
@@ -66,12 +67,12 @@
     frequencyLabel.append(node("span", "", "Frequency"));
     const frequency = node("select");
     frequency.dataset.scheduleField = "frequency";
-    frequencies.forEach((value, index) => {
-      const option = node("option", "", frequencyLabels[index]);
+    allowedFrequencies.forEach((value) => {
+      const option = node("option", "", frequencyLabels[frequencies.indexOf(value)]);
       option.value = value;
       frequency.append(option);
     });
-    frequency.value = frequencies.includes(config.frequency) ? config.frequency : "daily";
+    frequency.value = allowedFrequencies.includes(config.frequency) ? config.frequency : allowedFrequencies[0];
     frequencyLabel.append(frequency);
     controls.frequency = frequency;
     const intervalLabel = inputField("interval", "Interval", "number", config.interval, 1, 59);
@@ -114,7 +115,7 @@
     container.append(preview, error);
     const intervalNote = node("p", "section-note", "Minute intervals restart each hour; hour intervals restart each day.");
     container.append(intervalNote);
-    const instance = { controls, enabled, translate, editable, error, afterEnabled: options.afterEnabled };
+    const instance = { controls, enabled, translate, editable, error, afterEnabled: options.afterEnabled, frequencies: allowedFrequencies };
     instances.set(container, instance);
     function update() {
       const f = frequency.value;
@@ -195,7 +196,7 @@
   function relocalize(container, translate) {
     const instance = instances.get(container);
     if (!instance) return;
-    mount(container, snapshot(container), { translate, editable: instance.editable, afterEnabled: instance.afterEnabled });
+    mount(container, snapshot(container), { translate, editable: instance.editable, afterEnabled: instance.afterEnabled, frequencies: instance.frequencies });
   }
   global.ScheduleEditor = { mount, read, summary, snapshot, relocalize };
 })(window);

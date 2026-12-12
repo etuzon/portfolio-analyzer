@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=securities-catalog" />
+  <link rel="stylesheet" href="/styles.css?v=company-outlook-report-checks" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
@@ -1478,6 +1478,7 @@
                 <p>Risk alarms use the shared stress-loss percentage and full non-employee-equity scope, independent of holdings filters. Missing evidence is flagged separately from financial loss. Asset-class estimates retain ~ and a warning; unresolved exposure or pricing inputs show Incomplete. Select a risk row for the loss percentage, scenario assumptions, coverage and missing inputs. Estimates and incomplete assessments do not support automatic trade sizing or establish a verified risk improvement.</p>
                 <p>Select an alarm to review its evidence. Use × to clear one alarm, choose Alert group or Type and Clear matching to clear that group, or Clear all alarms. Alert group filters by the displayed color; group and type apply together when both are selected. Clearing hides notices without changing holdings, transactions or risk scores. Risk warnings stay hidden for the unchanged assessment and return when its financial inputs change. Signals use the existing dismissal expiry setting; failed dismissals stay visible and can be retried. Clearing requires editing permission; viewers may inspect alarms.</p>
                 <p>After clearing alarms, keyboard focus stays in the dialog on an available control or the result message.</p>
+                <p>Scheduled company report checks can add a New annual report alarm for each company and fiscal period. It shows the fiscal year-end and filing date. Select the alarm to open that company's forecasts in Company outlook. Clearing it acknowledges that report and preserves the saved forecast.</p>
                 <p>Dividend payment recorded means a local event was processed, not that external broker settlement was verified. Cash posting is shown only with a positive net amount and a recorded transaction. Past pending dates, failed or skipped records and invalid dates remain amber for review; they do not prove nonpayment. Use Portfolio Data → Dividends &amp; Events → Events to inspect or scan dividend records.</p>
                 <p>Opening Alarms rereads events and saved rule results without placing trades or fetching market quotes. Loading is nonblocking. Source failures retain available results and identify what could not be updated. Reopen Alarms to retry events or signals; use dashboard Refresh to retry portfolio inputs. New portfolio assessments and signal updates refresh the colors and counts while preserving the popup reading position. Expand Vesting notice settings to adjust the existing lead-time window, then Save notice.</p>
               </article>
@@ -1752,8 +1753,11 @@
                 <p>Reports are cached locally. Fresh data is reused until the configured refresh interval expires; a refresh may download the complete provider dataset rather than only missing years. Saved evidence can remain available if an online refresh fails.</p>
                 <h4>Company Outlook</h4>
                 <p>Analyze a ticker against comparable industry peers. A complete score requires the shared financial measurements and at least two usable peers; incomplete analyses show available evidence without saving a directional forecast. Financial companies require a specialized model. Related industries provide context rather than extra score points.</p>
-                <p>Scored analyses save their original forecast and report baseline. Check company reports manually compares pending forecasts with newer annual reports using each saved peer group and cutoff. The current evaluation measures revenue growth and net margin versus peers, not stock-price returns. A no-new-report check receives no accuracy grade; failed or incomplete checks can be retried.</p>
+                <p>Scored analyses save their original forecast and report baseline. In Forecast evaluation history, use Check company reports on a card to check one company, or Check all company reports to check pending and retryable forecasts across all companies. Each comparison uses its saved annual report baseline, peer group and cutoff. The current evaluation measures revenue growth and net margin versus peers, not stock-price returns. A no-new-report check receives no accuracy grade. Review failed companies in the check results and check again to retry.</p>
+                <p>Open Automatic report checks to set daily, weekly or monthly checks and a timezone. Enable Automatic schedule and select Save schedule. The schedule starts disabled and runs while the app is running. Select Alert me when a newer annual report is found to receive an in-app alarm for each company and report period. Open the alarm to review that company's forecasts. Admins and Operators can start checks and change the schedule. Viewers can read the results and timing.</p>
+                <p>Closing Company outlook leaves the check running in the background. Reopen it to see progress or results without starting another check. Select Check progress if status could not be refreshed. A failed save keeps your schedule entries for retry.</p>
                 <p>Comparison options let you supply peer tickers and related companies. For a historical backtest, choose an as-of date; only reports filed by that date can support the analysis. Historical backtests and calibration runs do not establish prospective forecast accuracy.</p>
+                <p>Select Peer ranking on a forecast card to see the company and every saved peer in order. Companies tied on score share the same rank. For older forecasts, the ranking uses current reports from the saved comparison group and is labeled accordingly. Companies with insufficient evidence are listed without a rank. Select Deep research for any company in the group, including one you do not hold, to read its current report analysis. This opens the evidence without saving a forecast.</p>
               </article>
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
@@ -2832,7 +2836,7 @@
           </div>
 
           <div id="companyOutlookResults" class="outlook-results" hidden>
-            <div class="outlook-result-heading"><div><h4>Score and report evidence</h4></div></div>
+            <div class="outlook-result-heading"><div><h4 id="companyOutlookResultTitle" tabindex="-1">Score and report evidence</h4></div></div>
             <div id="companyOutlookSummary" class="report-grid outlook-summary"></div>
             <div id="companyOutlookWords" class="outlook-words"></div>
             <div id="companyOutlookTable" class="table-wrap finance-report-table"></div>
@@ -2843,7 +2847,32 @@
           </div>
 
           <div class="outlook-history">
-            <div class="section-head compact-head"><div><h4>Forecast evaluation history</h4><p class="section-note">Saved forecasts retain their original score and evaluation rule for comparison with later reports.</p></div></div>
+            <div class="section-head compact-head outlook-report-check-header">
+              <div><h4 id="companyOutlookHistoryHeading" tabindex="-1">Forecast evaluation history</h4><p class="section-note">Saved forecasts retain their original score and evaluation rule for comparison with later reports.</p></div>
+              <button id="checkAllCompanyReports" class="secondary" type="button" disabled>Check all company reports</button>
+            </div>
+            <div class="outlook-report-check-status">
+              <p id="companyOutlookReportCheckStatus" class="status-line" role="status" aria-live="polite" tabindex="-1"></p>
+              <button id="refreshCompanyReportCheck" class="secondary compact-button" type="button" hidden>Check progress</button>
+            </div>
+            <details id="companyOutlookReportSchedule" class="automatic-schedule-panel">
+              <summary>Automatic report checks</summary>
+              <p id="companyOutlookReportNextRun" class="section-note"></p>
+              <form id="companyOutlookReportScheduleForm" hidden novalidate>
+                <fieldset class="outlook-report-schedule-fields">
+                  <legend class="sr-only">Automatic report checks</legend>
+                  <div id="companyOutlookReportScheduleEditor"></div>
+                  <label class="scheduler-enabled">
+                    <input id="companyOutlookReportAlerts" type="checkbox" />
+                    <span>Alert me when a newer annual report is found</span>
+                  </label>
+                  <div class="modal-toolbar">
+                    <button id="saveCompanyOutlookReportSchedule" class="secondary compact-button" type="submit">Save schedule</button>
+                  </div>
+                </fieldset>
+              </form>
+              <p id="companyOutlookReportScheduleStatus" class="status-line" role="status" aria-live="polite"></p>
+            </details>
             <div id="companyOutlookScorecard" class="report-grid outlook-scorecard"></div>
             <div id="companyOutlookHistory" class="stack management-list"></div>
           </div>
@@ -3710,6 +3739,16 @@
       </section>
     </div>
 
+    <div id="outlookPeerRankingModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="outlookPeerRankingTitle">
+        <div class="section-head"><h2 id="outlookPeerRankingTitle" tabindex="-1">Peer ranking</h2><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
+        <p id="outlookPeerRankingStatus" class="section-note" role="status" aria-live="polite"></p>
+        <div id="outlookPeerRankingRows" class="outlook-peer-ranking-rows" role="region" aria-labelledby="outlookPeerRankingTitle" tabindex="0"></div>
+        <button id="outlookPeerRankingRetry" class="secondary compact-button" type="button" hidden>Retry ranking</button>
+      </section>
+    </div>
+
     <div id="backupScheduleModal" class="modal" hidden>
       <div class="modal-backdrop" data-close></div>
       <section class="modal-card schedule-card" role="dialog" aria-modal="true" aria-labelledby="backupScheduleTitle">
@@ -3733,9 +3772,9 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=hebrew-app-title"></script>
+  <script src="/i18n.js?v=company-outlook-report-checks"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
-  <script src="/scheduler.js?v=2"></script>
+  <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
   <script src="/assistant-format.js?v=2"></script>
   <script src="/assistant-progress.js?v=1"></script>
@@ -3758,7 +3797,7 @@
   <script src="/holdings-sort.js?v=1"></script>
   <script src="/transaction-list.js?v=1"></script>
   <script src="/price-input-units.js?v=2"></script>
-  <script src="/alarm-priority-ui.js?v=20261127-macro-monitor"></script>
+  <script src="/alarm-priority-ui.js?v=company-report-checks"></script>
   <script src="/account-cash-ui.js?v=account-performance"></script>
   <script src="/account-loans-ui.js?v=20261121-loans"></script>
   <script src="/credit-card-expenses-ui.js?v=8"></script>
@@ -3784,9 +3823,11 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
+  <script src="/company-outlook-checks.js?v=1"></script>
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
-  <script src="/app.js?v=hebrew-app-title"></script>
+  <script src="/app.js?v=company-outlook-report-checks"></script>
+  <script src="/company-outlook-ranking.js"></script>
   </body>
 </html>

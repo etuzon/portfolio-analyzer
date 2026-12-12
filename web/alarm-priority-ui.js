@@ -2,6 +2,7 @@
 const ALARM_PRIORITY = Object.freeze({ red: 0, amber: 1, green: 2, blue: 3, purple: 4, neutral: 5 });
 
 function alarmAppearance(alarm) {
+  if (alarm.kind === "company-report") return { tone: "blue", icon: "◷", label: "New annual report" };
   if (alarm.kind === "macro") return alarm.side === "upside"
     ? { tone: "green", icon: "↑", label: "Modeled upside" }
     : { tone: "amber", icon: "↓", label: "Modeled downside" };
@@ -216,7 +217,12 @@ function riskAlarmDismissalId(alarm) {
 
 function visiblePriorityAlarms() {
   const dismissed = new Set(state.dismissedAlarmIds || []);
-  return [...portfolioSignalAlarms(), ...(typeof macroMonitorAlarms === "function" ? macroMonitorAlarms() : []), ...portfolioRiskAlarms().map((alarm) => ({ ...alarm, dismissalId: riskAlarmDismissalId(alarm) }))]
+  const companyReports = (state.alertData?.company_report_alerts || []).map((report) => ({
+    kind: "company-report", key: report.id, symbol: report.symbol, title: report.symbol,
+    body: alarmText("Fiscal year ended {date}", { date: formatDate(report.fiscal_date) }),
+    meta: alarmText("Filed {date}", { date: formatDate(report.filing_date) }),
+  }));
+  return [...portfolioSignalAlarms(), ...companyReports, ...(typeof macroMonitorAlarms === "function" ? macroMonitorAlarms() : []), ...portfolioRiskAlarms().map((alarm) => ({ ...alarm, dismissalId: riskAlarmDismissalId(alarm) }))]
     .filter((alarm) => alarm.kind !== "risk" || !dismissed.has(alarm.dismissalId));
 }
 
@@ -226,6 +232,7 @@ function displayedAlarms() {
 }
 
 function alarmClearKey(alarm) {
+  if (alarm.kind === "company-report") return `company-report:${alarm.key}`;
   if (alarm.kind === "macro") return alarm.dismissalId;
   if (alarm.kind === "maturity") return `maturity:${alarm.key}`;
   return alarm.kind === "signal" ? `signal:${alarm.key}` : alarm.kind === "risk" ? alarm.dismissalId : alarmDismissalId(alarm);
@@ -291,7 +298,7 @@ async function clearSelectedAlarms({ all = false, key = "" } = {}) {
   renderAlarms();
   let cleared = 0, failed = 0;
   try {
-    const local = selected.filter((alarm) => alarm.kind !== "signal");
+    const local = selected.filter((alarm) => !["signal", "company-report"].includes(alarm.kind));
     if (local.length) {
       const previous = [...(state.dismissedAlarmIds || [])];
       state.dismissedAlarmIds = [...new Set([...previous, ...local.map(alarmClearKey)])];
@@ -307,6 +314,16 @@ async function clearSelectedAlarms({ all = false, key = "" } = {}) {
         if (!sameSession()) return;
         if (portfolioSignalAlarms().some((entry) => entry.key === alarm.key)) failed += 1;
         else cleared += 1;
+      } catch { failed += 1; }
+    }
+    for (const alarm of selected.filter((entry) => entry.kind === "company-report")) {
+      if (!sameSession()) return;
+      try {
+        const result = await api(`/api/company-outlook/report-checks/alerts/${encodeURIComponent(alarm.key)}/dismiss`, { method: "POST", body: "{}" });
+        if (!sameSession()) return;
+        state.alertDismissRevision = (state.alertDismissRevision || 0) + 1;
+        state.alertData = { ...state.alertData, company_report_alerts: result.company_report_alerts || [] };
+        cleared += 1;
       } catch { failed += 1; }
     }
     if (!sameSession()) return;
@@ -345,6 +362,7 @@ if (typeof document !== "undefined") document.addEventListener("click", (event) 
 });
 
 function alarmActionAttributes(alarm) {
+  if (alarm.kind === "company-report") return `data-open-company-report-alarm="${esc(alarm.key)}" data-company-report-symbol="${esc(alarm.symbol)}"`;
   if (alarm.kind === "macro") return `data-open-macro-alarm="${esc(alarm.key)}"`;
   if (alarm.kind === "signal") return `data-open-signal-alarm="${esc(alarm.symbol)}" data-alarm-signal-type="${esc(alarm.signalType)}"`;
   if (alarm.kind === "risk") return `data-open-risk-alarm="${esc(alarm.key)}"`;
