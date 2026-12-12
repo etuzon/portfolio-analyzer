@@ -1343,13 +1343,34 @@ def _research_saved_outlook_peer(prediction: dict[str, Any], members: list[dict[
     })
 
 
+def _saved_outlook_rank_summary(forecast: dict[str, Any]) -> dict[str, Any] | None:
+    baseline = forecast.get("baseline")
+    baseline = baseline if isinstance(baseline, dict) else {}
+    rank = _number_or_none(baseline.get("rank"))
+    count = _number_or_none(baseline.get("ranked_company_count"))
+    coverage = baseline.get("coverage")
+    if count is None and isinstance(coverage, dict):
+        peers = _number_or_none(coverage.get("usable_peer_count"))
+        count = peers + 1 if peers is not None else None
+    if rank is None and forecast.get("model_version") != OUTLOOK_MODEL_VERSION:
+        legacy = re.match(r"^(.+) ranks (\d+) of (\d+) on available report growth signals\.", forecast.get("thesis") or "")
+        if legacy and legacy[1] == forecast["symbol"]:
+            rank, count = map(int, legacy.groups()[1:])
+    if rank is None or count is None or not (1 <= rank <= count and count >= 2 and rank % 1 == count % 1 == 0):
+        return None
+    return {"rank": int(rank), "count": int(count), "tied": bool(baseline.get("rank_tied")),
+            "date": forecast["created_at"]}
+
+
 @app.get("/api/company-outlook/predictions/{prediction_id}/peer-ranking")
 def company_outlook_saved_peer_ranking(prediction_id: str):
     prediction, members = _saved_outlook_cohort(prediction_id)
     baseline = prediction.get("baseline") or {}
+    context = {"symbol": prediction["symbol"], "saved_rank": _saved_outlook_rank_summary(prediction),
+               "comparison_count": len(members)}
     saved = baseline.get("peer_ranking")
     if isinstance(saved, list) and saved:
-        return {"symbol": prediction["symbol"], "basis": "saved", "items": saved}
+        return {**context, "basis": "saved", "items": saved}
     if len(members) > 1:
         try:
             analysis = _research_saved_outlook_peer(prediction, members, prediction["symbol"])
@@ -1366,8 +1387,8 @@ def company_outlook_saved_peer_ranking(prediction_id: str):
                     if symbol not in ranked_symbols:
                         report = reports.get(symbol, {})
                         unranked.append({"symbol": symbol, "name": report.get("name"), "fiscal_date": report.get("fiscal_date")})
-                return {"symbol": prediction["symbol"], "basis": "current", "items": [*ranked, *unranked]}
-    return {"symbol": prediction["symbol"], "basis": "unavailable", "items": members}
+                return {**context, "basis": "current", "ranked_count": len(ranked), "items": [*ranked, *unranked]}
+    return {**context, "basis": "unavailable", "ranked_count": 0, "items": members}
 
 
 @app.get("/api/company-outlook/predictions/{prediction_id}/peer-research")
@@ -1377,6 +1398,20 @@ def company_outlook_saved_peer_research(prediction_id: str, symbol: str):
     if normalized not in {member["symbol"] for member in members}:
         raise HTTPException(404, "Company is not in this forecast's comparison group")
     return _research_saved_outlook_peer(prediction, members, normalized)
+
+
+@app.get("/api/company-outlook/annual-ranks")
+def company_outlook_annual_ranks(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    ranks = {}
+    for forecast in local_store.list_company_report_predictions():
+        symbol = forecast["symbol"]
+        if symbol in ranks:
+            continue
+        rank = _saved_outlook_rank_summary(forecast)
+        if rank is not None:
+            ranks[symbol] = rank
+    return ranks
 
 
 @app.get("/api/company-outlook/recent")

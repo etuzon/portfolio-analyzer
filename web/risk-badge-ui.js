@@ -163,6 +163,10 @@
   });
   document.addEventListener("click", (event) => {
     const control = badge(event.target);
+    if (control?.dataset.explanationActivation === "navigate") {
+      hide();
+      return;
+    }
     if (control) {
       if (source === control && pinned) hide();
       else { show(control); pinned = true; }

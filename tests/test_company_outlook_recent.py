@@ -100,3 +100,27 @@ def test_recent_endpoint_allows_viewers_and_keeps_known_foreign_listings_out_of_
     response = viewer.get("/api/company-outlook/recent", params={"symbol": "AAA", "market": "NASDAQ"})
     assert response.status_code == 200
     assert [row["symbol"] for row in response.json()["companies"]] == ["AAA", "BBB", "CCC"]
+
+
+def test_annual_rank_summary_returns_latest_valid_saved_rank_and_preserves_legacy_rank(
+    schedule_environment, monkeypatch,
+):
+    _, auth, _, _ = schedule_environment
+    viewer, _ = login(auth, "Viewer", "annual-ranks")
+    route = "/api/company-outlook/annual-ranks"
+    assert TestClient(main.app).get(route).status_code == 401
+    rows = [
+        {"symbol": "AAA", "created_at": "2026-12-12", "baseline": {"rank": 9, "ranked_company_count": 3}},
+        {"symbol": "AAA", "created_at": "2026-12-11", "baseline": {"rank": 2, "ranked_company_count": 3, "rank_tied": True}},
+        {"symbol": "AAA", "created_at": "2026-12-10", "baseline": {"rank": 1, "ranked_company_count": 3}},
+        {"symbol": "BBB", "created_at": "2026-12-09", "thesis": "BBB ranks 7 of 7 on available report growth signals."},
+        {"symbol": "CCC", "created_at": "2026-12-08", "baseline": {"rank": 1, "ranked_company_count": 1}},
+    ]
+    monkeypatch.setattr(main.local_store, "list_company_report_predictions", lambda: rows)
+    response = viewer.get(route)
+    assert response.status_code == 200
+    assert "no-store" in response.headers["Cache-Control"].split(", ")
+    assert response.json() == {
+        "AAA": {"rank": 2, "count": 3, "tied": True, "date": "2026-12-11"},
+        "BBB": {"rank": 7, "count": 7, "tied": False, "date": "2026-12-09"},
+    }

@@ -3,6 +3,7 @@
   if (!modal) return;
 
   const status = $("outlookPeerRankingStatus");
+  const summary = $("outlookPeerRankingSummary");
   const rows = $("outlookPeerRankingRows");
   const retry = $("outlookPeerRankingRetry");
   let active;
@@ -15,12 +16,28 @@
   function renderRanking(data) {
     const basis = {
       saved: "Ranking saved with this forecast.",
-      current: "Ranking recalculated from current reports for the original comparison group.",
-      unavailable: "Comparable rankings are unavailable. You can still research each company.",
+      current: "The saved forecast has no ranking breakdown. This table uses current annual reports for the original comparison group.",
+      unavailable: "The saved forecast has no ranking breakdown, and a recalculated rank is unavailable.",
     };
     status.textContent = t(basis[data.basis] || basis.unavailable);
     retry.hidden = data.basis !== "unavailable";
-    const headings = ["Rank", "Company", "Fiscal date", "Comparison score", "Actions"];
+    const saved = data.saved_rank;
+    const target = data.items.find(company => company.symbol === data.symbol);
+    const recalculated = data.basis !== "saved";
+    const rankText = (rank, count, tied) => rank == null || !count ? t("Not available")
+      : t(tied ? "Tied {rank}/{count}" : "{rank}/{count}").replace("{rank}", fmt(rank, 0)).replace("{count}", fmt(count, 0));
+    const rankStat = (label, value, detail) => `<div class="stat"><span>${esc(t(label))}</span>
+      <b><bdi>${esc(value)}</bdi></b>${detail ? `<small><bdi>${esc(detail)}</bdi></small>` : ""}</div>`;
+    summary.innerHTML = rankStat("Saved annual rank", rankText(saved?.rank, saved?.count, saved?.tied),
+      saved?.date ? formatDate(saved.date.slice(0, 10)) : "");
+    if (recalculated) {
+      const coverage = t("{ranked} of {total} companies ranked")
+        .replace("{ranked}", fmt(data.ranked_count, 0)).replace("{total}", fmt(data.comparison_count, 0));
+      const sharedRank = target?.rank != null && data.items.some(company => company !== target && company.rank === target.rank);
+      summary.innerHTML += rankStat("Recalculated annual rank", rankText(target?.rank, data.ranked_count, sharedRank), coverage);
+    }
+    summary.hidden = false;
+    const headings = [recalculated ? "Recalculated rank" : "Rank", "Company", "Fiscal date", "Comparison score", "Actions"];
     rows.innerHTML = `<table class="outlook-peer-ranking-table">
       <caption class="sr-only">${esc(t("Peer ranking"))}</caption>
       <thead><tr>${headings.map(label => `<th scope="col">${esc(t(label))}</th>`).join("")}</tr></thead>
@@ -37,6 +54,8 @@
   }
 
   async function loadRanking(view) {
+    summary.hidden = true;
+    summary.innerHTML = "";
     rows.innerHTML = "";
     retry.hidden = true;
     status.textContent = t("Loading peer ranking…");
@@ -86,6 +105,8 @@
   window.resetOutlookPeerRanking = () => {
     active = null;
     status.textContent = "";
+    summary.hidden = true;
+    summary.innerHTML = "";
     rows.innerHTML = "";
     retry.hidden = true;
     modal.removeAttribute("aria-busy");

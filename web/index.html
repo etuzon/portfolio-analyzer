@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=company-outlook-recent" />
+  <link rel="stylesheet" href="/styles.css?v=holding-outlook-ranks" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
@@ -1757,10 +1757,10 @@
                 <p>Open Automatic report checks to set daily, weekly or monthly checks and a timezone. Enable Automatic schedule and select Save schedule. The schedule starts disabled and runs while the app is running. Select Alert me when a newer annual report is found to receive an in-app alarm for each company and report period. Open the alarm to review that company's forecasts. Admins and Operators can start checks and change the schedule. Viewers can read the results and timing.</p>
                 <p>Closing Company outlook leaves the check running in the background. Reopen it to see progress or results without starting another check. Select Check progress if status could not be refreshed. A failed save keeps your schedule entries for retry.</p>
                 <p>Comparison options let you supply peer tickers and related companies. For a historical backtest, choose an as-of date; only reports filed by that date can support the analysis. Historical backtests and calibration runs do not establish prospective forecast accuracy.</p>
-                <p>Select Peer ranking on a forecast card to see the company and every saved peer in order. Companies tied on score share the same rank. For older forecasts, the ranking uses current reports from the saved comparison group and is labeled accordingly. Companies with insufficient evidence are listed without a rank. Select Deep research for any company in the group, including one you do not hold, to read its current report analysis. This opens the evidence without saving a forecast.</p>
+                <p>Select Peer ranking on a forecast card to see the saved annual rank and its date. When the original breakdown is unavailable, the dialog shows a separately labeled recalculated rank based on current reports for the original group. The denominator counts only companies with comparable data. Other group members remain in the table without a rank. Tied companies share a rank. Select Deep research to review a company's current reports without saving a forecast.</p>
                 <p>Enter a ticker and select Recent developments to compare its latest comparable quarter and recent official company disclosures with peers. Enter peer tickers in Comparison options to use your own group. Recent developments on a saved forecast uses its saved peer group. The current rank is dated and separate from the saved annual rank. Open a company's evidence for sources, dates, coverage and the effect of disclosures on the score. Missing comparable evidence leaves a rank unavailable. All signed-in users can open this view. Select Refresh developments to check again. SEC data may be reused for up to 30 minutes.</p>
                 <p>Recent developments uses SEC filings. A rank requires the selected company and at least two peers from the same SEC industry. Quarter ends must be within 45 days of the selected company's quarter end, and quarterly results can be up to 150 days old. The financial measurements compare the latest quarter with the same quarter a year earlier. Open How the score works to see how financial results and disclosures affect the rank.</p>
-                <p>In dashboard Holdings, open Annual outlook or Recent developments below a stock's stress-loss score in Risk and outlook. Annual outlook opens that company's forecast history. Recent developments loads its current evidence and rank.</p>
+                <p>In dashboard Holdings, Risk and outlook shows the latest available saved annual rank followed by the recent developments rank below each stock's stress-loss score. A value such as 7/7 means seventh among seven companies. Recent ranks load in the background as rows come into view. A dash means no rank is available. Hover or focus each value for its label and date, and select it to open the forecast history or recent evidence.</p>
               </article>
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
@@ -3759,6 +3759,7 @@
       <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="outlookPeerRankingTitle">
         <div class="section-head"><h2 id="outlookPeerRankingTitle" tabindex="-1">Peer ranking</h2><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
         <p id="outlookPeerRankingStatus" class="section-note" role="status" aria-live="polite"></p>
+        <div id="outlookPeerRankingSummary" class="report-grid outlook-summary" hidden></div>
         <div id="outlookPeerRankingRows" class="outlook-peer-ranking-rows" role="region" aria-labelledby="outlookPeerRankingTitle" tabindex="0"></div>
         <button id="outlookPeerRankingRetry" class="secondary compact-button" type="button" hidden>Retry ranking</button>
       </section>
@@ -3787,7 +3788,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=company-outlook-recent"></script>
+  <script src="/i18n.js?v=saved-rank-context"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -3825,7 +3826,7 @@
   <script src="/sovereign-credit-ratings.js?v=1"></script>
   <script src="/holdings-credit-ratings.js?v=20261121-rating-research"></script>
   <script src="/ai-credit-ratings.js?v=20261121-rating-work-refresh"></script>
-  <script src="/risk-badge-ui.js?v=portfolio-card"></script>
+  <script src="/risk-badge-ui.js?v=holding-outlook-ranks"></script>
   <script src="/stress-risk-estimate.js?v=20261208"></script>
   <script src="/stress-risk.js?v=20261121-risk-work-list"></script>
   <script src="/financial-risk.js?v=20261208-bond-duration"></script>
@@ -3842,8 +3843,9 @@
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
-  <script src="/app.js?v=company-outlook-recent"></script>
-  <script src="/company-outlook-ranking.js"></script>
-  <script src="/company-outlook-recent.js"></script>
+  <script src="/app.js?v=holding-outlook-ranks"></script>
+  <script src="/company-outlook-ranking.js?v=saved-rank-context"></script>
+  <script src="/company-outlook-recent.js?v=holding-outlook-ranks"></script>
+  <script src="/holding-outlook-ranks.js"></script>
   </body>
 </html>

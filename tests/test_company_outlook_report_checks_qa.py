@@ -281,6 +281,7 @@ def test_saved_seven_member_rank_and_unheld_peer_research_preserve_the_forecast(
     calls.clear()
     ranking = reads(viewer, root+'/peer-ranking')
     assert ranking['basis'] == 'saved' and len(ranking['items']) == 7
+    assert ranking['saved_rank'] == {'rank': 6, 'count': 7, 'tied': True, 'date': '2026-04-01T00:00:00Z'}
     assert [row['symbol'] for row in ranking['items']] == peers[:-1] + [target, peers[-1]]
     scores = [row['score'] for row in ranking['items']]
     assert scores == sorted(scores, reverse=True)
@@ -303,6 +304,33 @@ def test_saved_seven_member_rank_and_unheld_peer_research_preserve_the_forecast(
     facts[peers[0]] = report_payload(peers[0], [])
     rebuilt = reads(viewer, f'/api/company-outlook/predictions/{legacy_id}/peer-ranking')
     assert rebuilt['basis'] == 'current'
+    assert rebuilt['saved_rank'] == ranking['saved_rank']
+    assert (rebuilt['ranked_count'], rebuilt['comparison_count']) == (6, 7)
     assert {row['symbol'] for row in rebuilt['items']} == {target, *peers}
     absent = next(row for row in rebuilt['items'] if row['symbol'] == peers[0])
     assert absent.get('rank') is None and absent.get('score') is None
+
+
+def test_legacy_peer_details_show_saved_rank_beside_smaller_current_cohort(schedule_environment, monkeypatch):
+    client, _, _, _ = schedule_environment
+    prediction = {
+        'symbol': 'CSCO', 'created_at': '2025-12-31T00:00:00Z',
+        'thesis': 'CSCO ranks 6 of 7 on available report growth signals.',
+    }
+    symbols = ['CSCO', 'DGII', 'FFIV', 'EXTR', 'ANET', 'ATEN', 'NTGR']
+    members = [{'symbol': symbol} for symbol in symbols]
+    ranked = [{'symbol': symbol, 'rank': index} for index, symbol in
+              enumerate(['DGII', 'CSCO', 'FFIV', 'EXTR'], start=1)]
+    monkeypatch.setattr(main, '_saved_outlook_cohort', lambda _: (prediction, members))
+    monkeypatch.setattr(main, '_research_saved_outlook_peer', lambda *_: {'peer_ranking': ranked, 'companies': members})
+    path = '/api/company-outlook/predictions/csco-legacy/peer-ranking'
+    result = reads(client, path)
+    assert result['saved_rank'] == {'rank': 6, 'count': 7, 'tied': False, 'date': '2025-12-31T00:00:00Z'}
+    assert (result['basis'], result['ranked_count'], result['comparison_count']) == ('current', 4, 7)
+    assert {row['symbol'] for row in result['items']} == set(symbols)
+    assert next(row['rank'] for row in result['items'] if row['symbol'] == 'CSCO') == 2
+    monkeypatch.setattr(main, '_research_saved_outlook_peer', lambda *_: {'peer_ranking': []})
+    unavailable = reads(client, path)
+    assert unavailable['basis'] == 'unavailable'
+    assert unavailable['saved_rank'] == result['saved_rank']
+    assert (unavailable['ranked_count'], unavailable['comparison_count']) == (0, 7)
