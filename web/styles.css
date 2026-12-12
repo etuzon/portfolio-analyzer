@@ -12346,7 +12346,7 @@ html[dir="rtl"] .settings-menu-button.active {
   grid-template-columns: minmax(240px, 1.6fr) minmax(210px, 1.2fr) 132px 180px;
 }
 #accountTransactionSection .transaction-value-fields {
-  grid-template-columns: minmax(140px, 165px) minmax(140px, 160px) minmax(155px, 180px) minmax(155px, 180px) 150px;
+  grid-template-columns: minmax(200px, 360px) 150px 170px 185px 150px;
 }
 #accountTransactionSection .transaction-identity-fields > .management-field,
 #accountTransactionSection .transaction-value-fields > .management-field {
@@ -12534,18 +12534,15 @@ html[dir="rtl"] .settings-menu-button.active {
 .holdings-table-wrap .holdings-table td.holding-risk-cell { text-align:center; padding-inline:6px; }
 .holdings-table-wrap .holding-risk-cell .risk-badge { padding:4px 6px; gap:5px; white-space:nowrap; }
 
-#transactionEntryModal > .modal-card { --dialog-width: 1280px; }
 #transactionEntryModal > .modal-card > .section-head { flex-direction:row; align-items:flex-start; }
 #transactionEntryModal #accountTransactionSection { margin:0; padding:0; border:0; background:transparent; }
 #transactionEntryModal #accountTransactionSection .transaction-identity-fields { grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) 132px 180px; }
-#transactionEntryModal #accountTransactionSection .transaction-value-fields { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); }
 #transactionEntryModal .transaction-footer { flex-wrap:wrap; }
 @media (max-width:1050px) {
   #transactionEntryModal #accountTransactionSection .transaction-identity-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:700px) {
-  #transactionEntryModal #accountTransactionSection .transaction-identity-fields,
-  #transactionEntryModal #accountTransactionSection .transaction-value-fields { grid-template-columns:minmax(0,1fr); }
+  #transactionEntryModal #accountTransactionSection .transaction-identity-fields { grid-template-columns:minmax(0,1fr); }
 }
 
 /* Phone layout stays below the existing desktop/navigation breakpoint. */

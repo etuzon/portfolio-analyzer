@@ -78,24 +78,19 @@ def test_content_sized_filters_scroll_containment_details_and_action_reachabilit
     offsets = evaluate("""(() => {
       const table = $('savedTransactionsTable');
       const row = [...table.tBodies[0].rows].find(item => item.querySelector('.transaction-account bdi') && item.querySelector('.transaction-row-actions button'));
-      const rtl = getComputedStyle(table).direction === 'rtl';
-      const inlineStart = rect => rtl ? rect.right : rect.left;
       const center = rect => (rect.left + rect.right) / 2;
-      const textStart = element => {
-        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-        let node;
-        while ((node = walker.nextNode())) {
-          if (!node.textContent.trim()) continue;
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          return inlineStart(range.getBoundingClientRect());
-        }
-      };
-      return [...table.tHead.rows[0].cells].map((header) => {
+      const textCenter = element => {
         const range = document.createRange();
-        range.selectNodeContents(header.querySelector('button') || header);
-        return Math.abs(center(range.getBoundingClientRect()) - center(header.getBoundingClientRect()));
-      }).concat(Math.abs(textStart(row.cells[3]) - textStart(row.cells[3].querySelector('bdi'))));
+        range.selectNodeContents(element);
+        return center(range.getBoundingClientRect());
+      };
+      const labels = [...table.tHead.rows[0].cells].map(header =>
+        Math.abs(textCenter(header.querySelector('button') || header) - center(header.getBoundingClientRect())));
+      const values = ['.transaction-date', '.transaction-action-cell', '.transaction-account', '.transaction-quantity'].map(selector => {
+        const cell = row.querySelector(selector);
+        return Math.abs(textCenter(cell.querySelector('bdi') || cell) - center(cell.getBoundingClientRect()));
+      });
+      return [...labels, ...values];
     })()""")
     assert max(offsets) <= 2, repr(offsets)
     widths = evaluate("Object.fromEntries(['transactionFilterAccount','transactionFilterAction','transactionFilterFrom','transactionFilterTo','transactionFilterQuery'].map(id=>[id,$(id).getBoundingClientRect().width]))")

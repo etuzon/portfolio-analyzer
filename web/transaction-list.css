@@ -23,8 +23,8 @@
 .saved-transactions-table .transaction-col-price { width: 155px; }
 .saved-transactions-table .transaction-col-cash { width: 175px; }
 .saved-transactions-table .transaction-col-actions { width: 220px; }
-.saved-transactions-table th, .saved-transactions-table td { text-align: start; padding: 8px var(--transaction-cell-inset); vertical-align: top; }
-.saved-transactions-table th { position: sticky; top: 0; z-index: 2; background: #161b23; height: 44px; text-align: center; vertical-align: middle; white-space: nowrap; }
+.saved-transactions-table th, .saved-transactions-table td { text-align: center; padding: 8px var(--transaction-cell-inset); vertical-align: top; }
+.saved-transactions-table th { position: sticky; top: 0; z-index: 2; background: #161b23; height: 44px; vertical-align: middle; white-space: nowrap; }
 .saved-transactions-table th[data-transaction-sort-column] { padding-inline: 0; }
 .saved-transactions-table td { line-height: 1.5; }
 .saved-transactions-table .transaction-table-sort { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; padding: 4px var(--transaction-cell-inset); background: transparent; border: 0; color: inherit; font: inherit; text-transform: none; white-space: nowrap; }
@@ -36,18 +36,18 @@
 .saved-transactions-table small, .saved-transactions-table .transaction-account > * { display: block; }
 .saved-transactions-table small { color: #b7c4d8; margin-block-start: 4px; }
 .transaction-table-details { margin-block-start: 6px; }
-.transaction-table-details > summary { cursor: pointer; min-height: 32px; width: fit-content; color: #b8d9ff; }
-.transaction-table-details dl { margin: 6px 0 0; font-size: 12px; }
+.transaction-table-details > summary { cursor: pointer; min-height: 32px; width: fit-content; margin-inline: auto; color: #b8d9ff; }
+.transaction-table-details dl { margin: 6px 0 0; font-size: 12px; text-align: start; }
 .transaction-table-details dl > div { margin-block-end: 7px; }
 .transaction-table-details dt { color: #a7b5c9; }
 .transaction-table-details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.transaction-esop-contact { display: block; margin-block-start: 6px; max-width: 100%; white-space: normal; }
+.transaction-esop-contact { display: block; margin-block-start: 6px; margin-inline: auto; max-width: 100%; white-space: normal; }
 #esopContactModal > .modal-card { --dialog-width: 570px; }
 #esopContactFields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 #esopContactFields input { min-width: 0; width: 100%; }
 #esopContactForm .form-actions { align-items: center; }
 #esopContactWebsite { color: #b8d9ff; text-decoration: underline; }
-.transaction-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.transaction-row-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .transaction-row-actions > button { min-height: 44px; min-width: 60px; width: auto; padding-inline: 9px; white-space: nowrap; }
 .saved-transactions-table .transaction-actions .badge { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 650px) {

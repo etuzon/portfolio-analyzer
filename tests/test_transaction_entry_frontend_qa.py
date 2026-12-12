@@ -61,8 +61,16 @@ def test_transaction_popup_open_cancel_layout_keyboard_and_permissions(tmp_path,
         assert 'Free symbol' not in evaluate("$('securityKnownInstrument').options[0].textContent")
     assert evaluate("$('securitiesModal').getAttribute('aria-hidden')") == "true"
     evaluate("$('securityQuantity').value='1234567.1234';$('securityPrice').value='9876543.1234';$('securityDate').value='04/11/2026';$('securityComments').value='Canceled draft';")
-    geometry = evaluate("(()=>{let card=qa.entry().querySelector('.modal-card').getBoundingClientRect();return {left:card.left,right:card.right,qty:$('securityQuantity').getBoundingClientRect().width,price:$('securityPrice').getBoundingClientRect().width,overflow:document.documentElement.scrollWidth-innerWidth};})()")
+    geometry = evaluate("""(() => {
+      const card = qa.entry().querySelector('.modal-card').getBoundingClientRect();
+      const fieldWidth = id => $(id).getBoundingClientRect().width;
+      return {left:card.left,right:card.right,width:card.width,market:fieldWidth('securityMarket'),
+        qty:fieldWidth('securityQuantity'),price:fieldWidth('securityPrice'),symbol:fieldWidth('securitySymbol'),
+        overflow:document.documentElement.scrollWidth-innerWidth};
+    })()""")
     assert geometry['left'] >= 0 and geometry['right'] <= width and geometry['overflow'] <= 1 and min(geometry['qty'], geometry['price']) >= 140, geometry
+    if width == 1440:
+        assert geometry['width'] > 1280 and 140 <= geometry['market'] < geometry['qty'] < geometry['price'] < geometry['symbol'], geometry
     evaluate("qa.controls=[...qa.entry().querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex=\"0\"]')].filter(x=>x.getClientRects().length);qa.controls.at(-1).focus();")
     key(command, 'Tab')
     assert evaluate("qa.entry().contains(document.activeElement)")

@@ -88,6 +88,8 @@ Any change to transactions, accounts, ownership, instruments, prices, imports, c
 
 - Portfolio Data → Trading Journal is the single entry point. Transactions opens first for the ledger, account recommendations, and new and edited transactions. Trade decisions opens the saved reasons and reviews. The separate Employee Stock Options workflow in Retirement & Benefits uses the same dialog shell with the journal tabs hidden.
 - Journal beside an Investment account's buy, sell, or short selects that exact transaction in Trade decisions. Keep shortcuts in the ledger, Buy / sell history, and Position history details. A switch within the journal preserves ledger filters and decision drafts. Viewers can use the shortcuts to read decisions. Operators and administrators can save notes and reviews through the journal's local API. Loading and retry feedback belongs to the affected tab.
+- New and Edit Transaction use the shared wide dialog. Give the account, registered instrument, and comments the most room. Keep market, quantity, price, and date fields compact on wide screens, with enough room for full-precision numbers and the price-unit label. Reflow the fields in reading order on narrower screens.
+- Center the saved transaction values and row actions under their headers in both languages. Align expanded Details text to the reading start.
 
 ## Keep In-App Help Current
 
