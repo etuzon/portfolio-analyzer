@@ -4674,10 +4674,10 @@ function renderRows(items) {
       <div class="outlook-holding-actions">
         <button class="secondary compact-button" type="button" data-holding-outlook="annual" data-outlook-symbol="${esc(h.symbol)}"
           data-outlook-market="${esc(outlookMarket)}" data-explanation-activation="navigate"
-          aria-label="${esc(t("Annual outlook for {symbol}").replace("{symbol}", h.symbol))}"><bdi dir="ltr">…</bdi></button>
+          aria-label="${esc(t("Annual outlook score for {symbol}").replace("{symbol}", h.symbol))}"><bdi dir="ltr">…</bdi></button>
         <button class="secondary compact-button" type="button" data-holding-outlook="recent" data-outlook-symbol="${esc(h.symbol)}"
           data-outlook-market="${esc(outlookMarket)}" data-explanation-activation="navigate"
-          aria-label="${esc(t("Recent developments for {symbol}").replace("{symbol}", h.symbol))}"><bdi dir="ltr">…</bdi></button>
+          aria-label="${esc(t("Recent developments score for {symbol}").replace("{symbol}", h.symbol))}"><bdi dir="ltr">…</bdi></button>
       </div>` : "";
     const averageBuyPrice = Math.abs(Number(h.quantity || 0)) > 0
       ? Math.abs(Number(h.cost_basis || 0) / Number(h.quantity || 0))
@@ -4702,7 +4702,7 @@ function renderRows(items) {
   }).join("");
   bindCompanyLogoImages($("rows"));
   restoreInteraction();
-  globalThis.HoldingOutlookRanks?.sync();
+  globalThis.HoldingOutlookScores?.sync();
 }
 
 function chartPath(values, width, height, pad = 14) {
@@ -11372,7 +11372,7 @@ function renderFinanceReport(report) {
 function resetCompanyOutlookHistoryUi() {
   globalThis.CompanyOutlookReportChecks?.reset();
   globalThis.CompanyOutlookRecent?.reset();
-  globalThis.HoldingOutlookRanks?.reset();
+  globalThis.HoldingOutlookScores?.reset();
   globalThis.resetOutlookPeerRanking?.();
   state.companyOutlookEvaluationUi = {};
   state.companyOutlookHistoryVersion = (state.companyOutlookHistoryVersion || 0) + 1;
@@ -11672,7 +11672,7 @@ async function loadCompanyOutlookHistory(symbol = "", options = {}) {
   const query = symbol ? `?symbol=${encodeURIComponent(symbol)}` : "";
   const data = await api(`/api/company-outlook/predictions${query}`, options);
   if (version === state.companyOutlookHistoryVersion) renderCompanyOutlookHistory(data);
-  globalThis.HoldingOutlookRanks?.refreshAnnual();
+  globalThis.HoldingOutlookScores?.refreshAnnual();
 }
 
 let companyOutlookDiagramSequence = 0;
@@ -17265,7 +17265,7 @@ document.addEventListener("click", (event) => {
     const annual = holdingOutlook.dataset.holdingOutlook === "annual";
     const rawSymbol = cleanSecuritySymbol(holdingOutlook.dataset.outlookSymbol);
     const market = holdingOutlook.dataset.outlookMarket || "";
-    const annualSymbol = annual && globalThis.HoldingOutlookRanks?.annualSymbol(rawSymbol, market);
+    const annualSymbol = annual && globalThis.HoldingOutlookScores?.annualSymbol(rawSymbol, market);
     const symbol = annualSymbol || rawSymbol;
     globalThis.CompanyOutlookRecent?.reset();
     if (state.companyOutlook?.symbol !== symbol) {

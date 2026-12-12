@@ -124,3 +124,32 @@ def test_annual_rank_summary_returns_latest_valid_saved_rank_and_preserves_legac
         "AAA": {"rank": 2, "count": 3, "tied": True, "date": "2026-12-11"},
         "BBB": {"rank": 7, "count": 7, "tied": False, "date": "2026-12-09"},
     }
+
+
+def test_holding_scores_use_saved_numeric_score_and_legacy_band_and_classify_recent_score(
+    schedule_environment, monkeypatch,
+):
+    _, auth, _, _ = schedule_environment
+    viewer, _ = login(auth, "Viewer", "holding-outlook-scores")
+    annual_route = "/api/company-outlook/annual-scores"
+    assert TestClient(main.app).get(annual_route).status_code == 401
+    rows = [
+        {"symbol": "AAA", "created_at": "2026-12-12", "score": 90, "baseline": {"score_status": "insufficient"}},
+        {"symbol": "AAA", "created_at": "2026-12-11", "score": 42.7, "label": "Weak"},
+        {"symbol": "ZERO", "created_at": "2026-12-11", "score": 0, "label": "Weak"},
+        {"symbol": "CCC", "created_at": "2026-12-09", "score": 101, "label": "Strong"},
+        {"symbol": "DDD", "created_at": "2026-12-08", "score": None, "baseline": {"rank": 7, "ranked_company_count": 7}},
+    ]
+    monkeypatch.setattr(main.local_store, "list_company_report_predictions", lambda: rows)
+    assert viewer.get(annual_route).json() == {
+        "AAA": {"score": 42.7, "label": "Weak", "date": "2026-12-11"},
+        "ZERO": {"score": 0, "label": "Weak", "date": "2026-12-11"},
+    }
+    numerical_scores = [0, 34.9, 35, 65, 80, 100, None]
+    monkeypatch.setattr(main, "recent_outlook", lambda *args, **kw: {
+        "companies": [{"score": score} for score in numerical_scores],
+    })
+    response = viewer.get("/api/company-outlook/recent", params={"symbol": "AAA", "market": "TASE"})
+    assert response.status_code == 200
+    assert [row["score"] for row in response.json()["companies"]] == numerical_scores
+    assert [row["score_band"] for row in response.json()["companies"]] == ["Weak", "Weak", "Mixed", "Good", "Strong", "Strong", None]

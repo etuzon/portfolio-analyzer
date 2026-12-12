@@ -34,15 +34,17 @@
       const lookup = isAnnual ? annualSymbol(symbol(button), button.dataset.outlookMarket || "") : "";
       const source = isAnnual ? annual?.[lookup] : recent.get(buttonKey(button));
       const pending = isAnnual ? Boolean(lookup && !annual) : !source;
-      const value = source?.rank == null ? (pending ? "…" : "—") : `${fmt(source.rank, 0)}/${fmt(source.count, 0)}`;
-      const label = t(isAnnual ? "Annual outlook for {symbol}" : "Recent developments for {symbol}")
+      const value = source?.score == null ? (pending ? "…" : "—") : fmt(source.score, 1);
+      const label = t(isAnnual ? "Annual outlook score for {symbol}" : "Recent developments score for {symbol}")
         .replace("{symbol}", `\u2066${symbol(button)}\u2069`);
-      const description = source?.rank == null
-        ? t(pending ? "Loading outlook rank…" : "Comparison unavailable")
-        : source.tied ? t("Tied {rank}/{count}").replace("{rank}", fmt(source.rank, 0)).replace("{count}", fmt(source.count, 0))
-          : value;
+      const band = source?.label;
+      const scoreText = outlookScoreText(source?.score);
+      const description = source?.score == null ? t(pending ? "Loading outlook score…" : "Not available")
+        : band ? `${scoreText} · ${t(band)}` : scoreText;
       const date = source?.date ? ` · ${formatDate(source.date.slice(0, 10))}` : "";
       button.querySelector("bdi").textContent = value;
+      if (band) button.dataset.outlookBand = band.toLowerCase();
+      else delete button.dataset.outlookBand;
       const explanation = `${label} · \u2068${description}\u2069${date}`;
       button.dataset.explanation = explanation;
       button.setAttribute("aria-label", explanation);
@@ -55,7 +57,7 @@
     const request = new AbortController();
     annualRequest = request;
     try {
-      const data = await api("/api/company-outlook/annual-ranks", { signal: request.signal });
+      const data = await api("/api/company-outlook/annual-scores", { signal: request.signal });
       if (annualRequest === request) annual = data;
     } catch {
       if (annualRequest === request && annual === null) annual = {};
@@ -69,9 +71,7 @@
 
   function recordRecent(ticker, market, data) {
     const target = data.companies.find(company => company.symbol === ticker);
-    const rank = target?.rank ?? null;
-    recent.set(key(ticker, market), { rank, count: data.ranked_count, date: data.as_of,
-      tied: rank !== null && data.companies.some(company => company !== target && company.rank === rank),
+    recent.set(key(ticker, market), { score: target?.score, label: target?.score_band, date: data.as_of,
       expires: Date.now() + 30 * 60_000 });
     paint();
   }
@@ -106,7 +106,7 @@
       await fetchRecent(ticker, market);
     } catch {
       if (recentRequest === request) {
-        recent.set(buttonKey(button), { rank: null, expires: Date.now() + 60_000 });
+        recent.set(buttonKey(button), { score: null, expires: Date.now() + 60_000 });
         paint();
       }
     } finally {
@@ -151,6 +151,6 @@
   }
 
   document.addEventListener("visibilitychange", loadVisible);
-  globalThis.HoldingOutlookRanks = { sync, reset, refreshAnnual, showsRecent, fetchRecent, annualSymbol };
+  globalThis.HoldingOutlookScores = { sync, reset, refreshAnnual, showsRecent, fetchRecent, annualSymbol };
   sync();
 })();

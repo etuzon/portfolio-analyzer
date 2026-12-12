@@ -6,6 +6,7 @@
   const summary = $("outlookPeerRankingSummary");
   const rows = $("outlookPeerRankingRows");
   const retry = $("outlookPeerRankingRetry");
+  const changeBasis = $("outlookPeerRankingChangeBasis");
   let active;
 
   function isCurrent(view) {
@@ -13,17 +14,26 @@
       && view.userId === state.auth?.user?.id;
   }
 
+  function showBasisAction(mode) {
+    changeBasis.textContent = t(mode === "current" ? "Show saved ranking" : "Recalculate annual ranking");
+    changeBasis.hidden = false;
+  }
+
   function renderRanking(data) {
     const basis = {
       saved: "Ranking saved with this forecast.",
-      current: "The saved forecast has no ranking breakdown. This table uses current annual reports for the original comparison group.",
-      unavailable: "The saved forecast has no ranking breakdown, and a recalculated rank is unavailable.",
+      "saved-summary": "The original ranking breakdown is unavailable. The saved rank is shown for the forecast company when available.",
+      current: "This table uses current annual reports for the original comparison group.",
+      unavailable: "A recalculated annual rank is unavailable for this comparison group.",
     };
     status.textContent = t(basis[data.basis] || basis.unavailable);
     retry.hidden = data.basis !== "unavailable";
     const saved = data.saved_rank;
     const target = data.items.find(company => company.symbol === data.symbol);
-    const recalculated = data.basis !== "saved";
+    const recalculated = data.basis === "current" || data.basis === "unavailable";
+    if (recalculated || (data.basis === "saved-summary" && data.comparison_count > 1)) {
+      showBasisAction(recalculated ? "current" : "saved");
+    }
     const rankText = (rank, count, tied) => rank == null || !count ? t("Not available")
       : t(tied ? "Tied {rank}/{count}" : "{rank}/{count}").replace("{rank}", fmt(rank, 0)).replace("{count}", fmt(count, 0));
     const rankStat = (label, value, detail) => `<div class="stat"><span>${esc(t(label))}</span>
@@ -37,7 +47,7 @@
       summary.innerHTML += rankStat("Recalculated annual rank", rankText(target?.rank, data.ranked_count, sharedRank), coverage);
     }
     summary.hidden = false;
-    const headings = [recalculated ? "Recalculated rank" : "Rank", "Company", "Fiscal date", "Comparison score", "Actions"];
+    const headings = [recalculated ? "Recalculated rank" : "Saved annual rank", "Company", "Fiscal date", "Comparison score", "Actions"];
     rows.innerHTML = `<table class="outlook-peer-ranking-table">
       <caption class="sr-only">${esc(t("Peer ranking"))}</caption>
       <thead><tr>${headings.map(label => `<th scope="col">${esc(t(label))}</th>`).join("")}</tr></thead>
@@ -53,21 +63,24 @@
     </table>`;
   }
 
-  async function loadRanking(view) {
+  async function loadRanking(view, mode = "saved") {
+    view.mode = mode;
     summary.hidden = true;
     summary.innerHTML = "";
     rows.innerHTML = "";
     retry.hidden = true;
+    changeBasis.hidden = true;
     status.textContent = t("Loading peer ranking…");
     modal.setAttribute("aria-busy", "true");
     try {
-      const data = await api(`/api/company-outlook/predictions/${encodeURIComponent(view.id)}/peer-ranking`);
+      const data = await api(`/api/company-outlook/predictions/${encodeURIComponent(view.id)}/peer-ranking?view=${mode}`);
       if (!isCurrent(view)) return;
       renderRanking(data);
     } catch {
       if (!isCurrent(view)) return;
       status.textContent = t("Could not load the peer ranking.");
       retry.hidden = false;
+      if (mode === "current") showBasisAction(mode);
     } finally {
       if (isCurrent(view)) modal.removeAttribute("aria-busy");
     }
@@ -109,6 +122,7 @@
     summary.innerHTML = "";
     rows.innerHTML = "";
     retry.hidden = true;
+    changeBasis.hidden = true;
     modal.removeAttribute("aria-busy");
   };
 
@@ -125,7 +139,11 @@
     if (!active || !isCurrent(active)) return;
     if (event.target === retry) {
       $("outlookPeerRankingTitle").focus({ preventScroll: true });
-      void loadRanking(active);
+      void loadRanking(active, active.mode);
+    }
+    if (event.target === changeBasis) {
+      $("outlookPeerRankingTitle").focus({ preventScroll: true });
+      void loadRanking(active, active.mode === "current" ? "saved" : "current");
     }
     const button = event.target.closest?.("[data-outlook-peer-research]");
     if (button) void researchPeer(active, button);

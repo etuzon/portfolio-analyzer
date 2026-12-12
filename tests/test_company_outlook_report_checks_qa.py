@@ -322,15 +322,28 @@ def test_legacy_peer_details_show_saved_rank_beside_smaller_current_cohort(sched
     ranked = [{'symbol': symbol, 'rank': index} for index, symbol in
               enumerate(['DGII', 'CSCO', 'FFIV', 'EXTR'], start=1)]
     monkeypatch.setattr(main, '_saved_outlook_cohort', lambda _: (prediction, members))
-    monkeypatch.setattr(main, '_research_saved_outlook_peer', lambda *_: {'peer_ranking': ranked, 'companies': members})
+    current_calls = []
+
+    def current_reports(*args):
+        current_calls.append(args)
+        return {'peer_ranking': ranked, 'companies': members}
+
+    monkeypatch.setattr(main, '_research_saved_outlook_peer', current_reports)
     path = '/api/company-outlook/predictions/csco-legacy/peer-ranking'
-    result = reads(client, path)
+    saved_view = reads(client, path + '?view=saved')
+    assert saved_view['basis'] == 'saved-summary'
+    assert {row['symbol']: row.get('rank') for row in saved_view['items']} == dict.fromkeys(symbols) | {'CSCO': 6}
+    assert not current_calls
+    result = reads(client, path + '?view=current')
+    assert len(current_calls) == 1
     assert result['saved_rank'] == {'rank': 6, 'count': 7, 'tied': False, 'date': '2025-12-31T00:00:00Z'}
     assert (result['basis'], result['ranked_count'], result['comparison_count']) == ('current', 4, 7)
     assert {row['symbol'] for row in result['items']} == set(symbols)
     assert next(row['rank'] for row in result['items'] if row['symbol'] == 'CSCO') == 2
+    assert reads(client, path + '?view=saved') == saved_view
+    assert len(current_calls) == 1
     monkeypatch.setattr(main, '_research_saved_outlook_peer', lambda *_: {'peer_ranking': []})
-    unavailable = reads(client, path)
+    unavailable = reads(client, path + '?view=current')
     assert unavailable['basis'] == 'unavailable'
     assert unavailable['saved_rank'] == result['saved_rank']
     assert (unavailable['ranked_count'], unavailable['comparison_count']) == (0, 7)

@@ -1363,14 +1363,22 @@ def _saved_outlook_rank_summary(forecast: dict[str, Any]) -> dict[str, Any] | No
 
 
 @app.get("/api/company-outlook/predictions/{prediction_id}/peer-ranking")
-def company_outlook_saved_peer_ranking(prediction_id: str):
+def company_outlook_saved_peer_ranking(prediction_id: str, view: Literal["saved", "current", "auto"] = "auto"):
     prediction, members = _saved_outlook_cohort(prediction_id)
     baseline = prediction.get("baseline") or {}
-    context = {"symbol": prediction["symbol"], "saved_rank": _saved_outlook_rank_summary(prediction),
-               "comparison_count": len(members)}
+    saved_rank = _saved_outlook_rank_summary(prediction)
+    context = {"symbol": prediction["symbol"], "saved_rank": saved_rank, "comparison_count": len(members)}
     saved = baseline.get("peer_ranking")
-    if isinstance(saved, list) and saved:
+    if view != "current" and isinstance(saved, list) and saved:
         return {**context, "basis": "saved", "items": saved}
+    if view == "saved":
+        # Older forecasts kept a headline rank without a full comparison table.
+        # Only show the rank we can reproduce from that saved record.
+        items = members
+        if saved_rank is not None:
+            items = [{**member, "rank": saved_rank["rank"]} if member["symbol"] == prediction["symbol"] else member
+                     for member in members]
+        return {**context, "basis": "saved-summary", "items": items}
     if len(members) > 1:
         try:
             analysis = _research_saved_outlook_peer(prediction, members, prediction["symbol"])
@@ -1414,6 +1422,25 @@ def company_outlook_annual_ranks(response: Response):
     return ranks
 
 
+@app.get("/api/company-outlook/annual-scores")
+def company_outlook_annual_scores(response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    scores = {}
+    for forecast in local_store.list_company_report_predictions():
+        symbol = forecast["symbol"]
+        if symbol in scores:
+            continue
+        baseline = forecast.get("baseline")
+        status = forecast.get("score_status") or (baseline.get("score_status") if isinstance(baseline, dict) else None)
+        score = _number_or_none(forecast.get("score"))
+        if status == "insufficient" or score is None or not 0 <= score <= 100:
+            continue
+        label = str(forecast.get("label") or "").capitalize()
+        scores[symbol] = {"score": score, "label": label if label in {"Weak", "Mixed", "Good", "Strong"} else None,
+                          "date": forecast["created_at"]}
+    return scores
+
+
 @app.get("/api/company-outlook/recent")
 def company_outlook_recent(
     response: Response,
@@ -1434,8 +1461,12 @@ def company_outlook_recent(
     supported = listing in {"", "MANUAL", "US", "NASDAQ", "NYSE", "AMEX", "NYSEARCA", "OTC"}
     provider = SecCompanyFactsProvider({}, hub().cache) if supported else None
     response.headers["Cache-Control"] = "no-store"
-    return recent_outlook(provider, target, peer_symbols, datetime.now(timezone.utc).date(),
-                          discover_peers=not prediction_id and not peer_symbols)
+    result = recent_outlook(provider, target, peer_symbols, datetime.now(timezone.utc).date(),
+                            discover_peers=not prediction_id and not peer_symbols)
+    for company in result["companies"]:
+        score = company["score"]
+        company["score_band"] = _score_band(score)[0] if score is not None else None
+    return result
 
 
 def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None = None, *, found_report=None) -> dict[str, Any]:

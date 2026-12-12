@@ -8463,6 +8463,7 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 
 .outlook-holding-actions button {
   min-inline-size: 3.2em;
+  border-radius: 999px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -8878,6 +8879,7 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 [data-outlook-band="good"] { --outlook-band-text: #7de4d3; --outlook-band-bg: #183b35; --outlook-band-border: #378f7e; }
 [data-outlook-band="strong"] { --outlook-band-text: #98f1ac; --outlook-band-bg: #1d3927; --outlook-band-border: #4a995f; }
 .outlook-history-label[data-outlook-band],
+.outlook-holding-actions button[data-outlook-band],
 .outlook-result-score[data-outlook-band] { color: var(--outlook-band-text, #bcc6d4); background: var(--outlook-band-bg, #1b2028); border-color: var(--outlook-band-border, #3b414b); }
 .outlook-result-score[data-outlook-band] b { color: var(--outlook-band-text, #eef5ff); }
 

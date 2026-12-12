@@ -170,9 +170,9 @@
     if (!predictionId && peers.length) query.set("peers", peers.join(","));
     if (!predictionId && market) query.set("market", market);
     try {
-      const ranks = globalThis.HoldingOutlookRanks;
-      const data = !predictionId && !peers.length && ranks?.showsRecent(symbol, market)
-        ? await ranks.fetchRecent(symbol, market)
+      const scores = globalThis.HoldingOutlookScores;
+      const data = !predictionId && !peers.length && scores?.showsRecent(symbol, market)
+        ? await scores.fetchRecent(symbol, market)
         : await api(`/api/company-outlook/recent?${query}`, { signal: view.controller.signal });
       if (!binding(view)) return;
       result = data;
