@@ -122,6 +122,19 @@ peers. This is a narrower outcome than every driver of the financial score.
 Older models retain their saved values and legacy evaluation algorithms. Do
 not silently recompute their predictions as v5 or count them as v5 validation.
 
+Market Research → Company Analysis opens on the Company outlook tab each time. Select Company reports for filings and financial statements. Direct links to a company report open the Company reports tab.
+
+## Recent developments
+
+Use **Recent developments** after entering a ticker in Company outlook, from a saved forecast card, or below the stress-loss score in the dashboard's **Risk and outlook** column. **Annual outlook** in that column opens the company’s saved annual forecasts. The recent view works without a forecast or a portfolio position. It loads on demand through read-only `GET /api/company-outlook/recent`. A saved forecast supplies the original peer tickers. Otherwise use the entered peer tickers or discover peers by SEC industry code. Preserve the saved annual score, rank, and evaluation evidence.
+
+The `recent-disclosures-v1` comparison uses SEC EDGAR filings for supported U.S. listings. The provider reuses recent SEC responses for up to 30 minutes. Keep issuer identity and listing market separate, and expose unavailable source coverage. SEC filings are the news source for this ranking. The app shows available 8-K and 6-K disclosures with filing dates and original links.
+
+- Read the latest available 10-Q quarter ending within 150 days of the observation date. Use only 75–105 day standalone facts, including the same quarter a year earlier within 350–380 days, from the same accession and currency. Compute year-over-year revenue growth and net-margin change from reported figures. U.S. commercial banks with SIC 6021, 6022 or 6029 use net interest income plus noninterest income as operating revenue. This comparison describes changes in reported results and selected disclosures.
+- Rank the target and at least two distinct qualifying peer issuers with the same SEC SIC code, quarter ends within 45 days of the target, and accessible disclosure coverage. Retain evidence for unranked members in the view. The 0–100 base is 50 plus `25 × clamp((growth − group median growth) ÷ 20, −1, 1)` plus `25 × clamp((margin change − group median margin change) ÷ 5, −1, 1)`. Growth is in percent and margin change is in percentage points.
+- Use the prior 30 calendar dates including the cutoff for official news. Subtract the single largest deduction for an original 8-K: 15 for bankruptcy or receivership (1.03), 10 for accelerated or increased obligations (2.04), or 5 for non-reliance on prior financial statements (4.02). A complete disclosure window without these events has a zero adjustment. Other announcements provide context. Floor the score at 0, round to one decimal, then rank by 1 plus the number of strictly higher scores. This deterministic comparison has no validated investment-return interpretation.
+- Verify NEWT's 30/09/2026 bank operating revenue of 71.785 million USD against 74.937 million USD for 30/09/2025, a decline of about 4.21%, and its net-margin change of about −8.98 percentage points. Check dates, source links and rank eligibility independently. Use synthetic cohorts to test equal scores, news-driven ordering changes, repeated disclosures, unavailable news, and cross-industry exclusions.
+
 ## All-company checks and alerts
 
 In Market Research → Company Analysis → Company outlook, use **Check all company reports** in the forecast history to check pending and retryable forecasts across companies. A check on an individual card still covers that company. Completed forecasts stay out of the all-company scan. Both paths use the saved forecast's own baseline, peer group and cutoff. An empty batch, a successful check that finds no newer report, and a failed check have distinct results.

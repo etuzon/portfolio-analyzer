@@ -262,8 +262,9 @@ for(const language of ['he','en']){
   assert.equal(JSON.stringify(item),original,'rendering must not rewrite stored prediction evidence');
   assert.ok(html.includes(language==='he'?'הדוח השנתי שנותח':'Analyzed annual report'));
   assert.ok(html.includes('31/12/2025'));
-  assert.ok(html.includes(language==='he'?`מקום ${rank} מתוך 7`:`Place ${rank} of 7`));
-  assert.ok(html.includes(language==='he'?'1 = החזקה ביותר; 7 = החלשה ביותר':'1 = strongest; 7 = weakest'));
+  assert.ok(html.includes(language==='he'
+    ? `דירוג בעת יצירת התחזית: מקום ${rank} מתוך 7 בקבוצת ההשוואה (1 הוא המקום הגבוה ביותר).`
+    : `Saved rank at forecast creation: ${rank} of 7 in this comparison group (1 is strongest).`));
   assert.ok(html.includes(language==='he'?'כבר נותח ליצירת התחזית':'was already analyzed to create this forecast'));
   for(const kind of ['Score','Confidence','Pending'])assert.ok(html.includes(`aria-describedby="outlook${kind}Help0"`));
   assert.equal((html.match(/role="tooltip"/g)||[]).length,3);

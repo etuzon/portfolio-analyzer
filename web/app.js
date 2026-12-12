@@ -99,7 +99,7 @@ const state = {
   companyOutlookHistorySymbol: "",
   companyOutlookHistoryVersion: 0,
   companyOutlookEvaluationUi: {},
-  researchSection: "finance",
+  researchSection: "outlook",
   macroScenarioSettings: null,
   alertData: null,
   alertRuleFilter: "",
@@ -2127,7 +2127,7 @@ function ensureHierarchicalNav() {
       ${navMenuSummary("research", t("Market Research"))}
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="marketModal">${esc(t("marketScreener"))}</button>
-        <button class="nav-item" type="button" data-modal="researchModal" data-research-section="finance">${esc(t("Company Analysis"))}</button>
+        <button class="nav-item" type="button" data-modal="researchModal" data-research-section="outlook">${esc(t("Company Analysis"))}</button>
         <button class="nav-item" type="button" data-modal="macroScenarioModal">${esc(t("Macro Scenarios"))}</button>
         <button id="openCountryRatings" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="countryRatingsModal">${esc(t("Country ratings"))}</button>
       </div>
@@ -2590,6 +2590,7 @@ function applyLanguage() {
   ensureHierarchicalNav();
   bindNavAccordion();
   setResearchSection(state.researchSection);
+  globalThis.CompanyOutlookRecent?.render();
   if ($("securitiesTitle")) $("securitiesTitle").textContent = t(employeeOptionsWorkflowActive() ? "Employee Stock Options" : "Transactions");
   renderCurrentUser();
   renderAlarms();
@@ -4668,13 +4669,22 @@ function renderRows(items) {
         ? countryDisplayLabel(h.location)
         : cleanSourceLabel(h.sector || "");
     const rowRisk = state.riskSnapshot?.total?.position_risks?.get(item);
+    const outlookActions = securityExposureDirectEquity(item) ? `
+      <div class="outlook-holding-actions">
+        <button class="secondary compact-button" type="button" data-holding-outlook="annual" data-outlook-symbol="${esc(h.symbol)}"
+          data-outlook-market="${esc(h.stock_market || item.exchange || "")}"
+          aria-label="${esc(t("Annual outlook for {symbol}").replace("{symbol}", h.symbol))}">${esc(t("Annual outlook"))}</button>
+        <button class="secondary compact-button" type="button" data-holding-outlook="recent" data-outlook-symbol="${esc(h.symbol)}"
+          data-outlook-market="${esc(h.stock_market || item.exchange || "")}"
+          aria-label="${esc(t("Recent developments for {symbol}").replace("{symbol}", h.symbol))}">${esc(t("Recent developments"))}</button>
+      </div>` : "";
     const averageBuyPrice = Math.abs(Number(h.quantity || 0)) > 0
       ? Math.abs(Number(h.cost_basis || 0) / Number(h.quantity || 0))
       : 0;
     return `<tr data-portfolio-position="${esc(JSON.stringify([h.account_id, h.symbol, marketKey, h.currency, h.asset_class]))}">
       <td data-label="Security"><div class="security-cell"><div class="security-symbols">${companyLogoHtml(h)}<button class="symbol security-history-link" type="button" data-security-detail-symbol="${esc(h.symbol)}" data-security-detail-market-key="${esc(marketKey)}" data-security-detail-stock-market="${esc(market)}" data-security-detail-provider="${esc(provider)}" data-security-detail-asset="${esc(h.asset_class)}" data-security-detail-currency="${esc(h.currency)}" data-security-detail-location="${esc(h.country || h.location || "")}" title="Open security overview">${esc(h.symbol)}</button>${h.secondary_symbol ? `<span class="secondary-symbol" title="Secondary symbol">${esc(h.secondary_symbol)}</span>` : ""}<span class="ux-tooltip security-meta-tooltip" tabindex="0" role="note" aria-label="Security details" title="${esc(marketLine)}" data-tooltip="${esc(marketLine)}">i</span></div><div class="security-name">${esc(companyLine)}</div>${referenceBadge}${industryLine}${exposureLine}</div></td>
       <td data-label="Account"><div>${esc(cleanSourceLabel(h.account) || "∅")}</div><div class="sub">${esc(accountMeta)}</div>${holdingTransactionActionsHtml(h)}</td>
-      <td class="holding-risk-cell" data-label="${esc(optionLabel(rowRisk?.model === "portfolio-risk-v4" ? "Stress-loss score" : "Risk"))}">${riskBadge(rowRisk)}</td>
+      <td class="holding-risk-cell" data-label="${esc(t("Risk and outlook"))}"><div>${riskBadge(rowRisk)}${outlookActions}</div></td>
       <td data-label="Value / P&L"><div class="value-cell">
         <strong>${h.market_value === null ? esc(t("Not available")) : money(h.market_value, h.currency)}</strong>
         <button class="units-history-link" type="button" data-position-history-symbol="${esc(h.symbol)}" data-position-history-market="${esc(marketKey)}" data-position-history-account-id="${esc(h.account_id || "")}" data-position-history-account="${esc(cleanSourceLabel(h.account) || "")}" data-position-history-currency="${esc(h.currency || state.baseCurrency)}" data-position-history-quantity="${esc(h.quantity || 0)}" data-position-history-average="${esc(averageBuyPrice)}" data-position-history-asset="${esc(h.asset_class || "EQUITY")}" data-position-history-location="${esc(h.country || h.location || "")}" title="Open buy and sell history">${fmt(h.quantity, 3)} ${esc(optionLabel("units"))}</button>
@@ -11359,6 +11369,7 @@ function renderFinanceReport(report) {
 
 function resetCompanyOutlookHistoryUi() {
   globalThis.CompanyOutlookReportChecks?.reset();
+  globalThis.CompanyOutlookRecent?.reset();
   globalThis.resetOutlookPeerRanking?.();
   state.companyOutlookEvaluationUi = {};
   state.companyOutlookHistoryVersion = (state.companyOutlookHistoryVersion || 0) + 1;
@@ -11479,14 +11490,14 @@ function companyOutlookHistoryThesis(item) {
   if (companyOutlookUsesCurrentFormula(item)) {
     if (!companyOutlookHasScore(item)) return t("There is not enough comparable financial evidence to assign an outlook score.");
     const rank = companyOutlookRankText(item);
-    return `${item.symbol}: ${rank}. ${rank === t("Comparison unavailable") ? "" : `${t("1 is strongest in this comparison group.")} `}${t("The score uses comparable annual financial measurements. Report checks compare revenue growth and net margin with peers under the saved evaluation rule.")}`;
+    return `${item.symbol}: ${rank === t("Comparison unavailable") ? rank : `${t("Saved annual rank")} ${rank}`}. ${rank === t("Comparison unavailable") ? "" : `${t("1 is strongest in this comparison group.")} `}${t("The score uses comparable annual financial measurements. Report checks compare revenue growth and net margin with peers under the saved evaluation rule.")}`;
   }
   const source = item.thesis || "No report-backed summary was stored for this prediction.";
   const match = source.match(/^(.+) ranks (\d+) of (\d+) on available report growth signals\.\s*(.*)$/u);
   if (!match) return companyOutlookNarrative(source);
   const rank = Number(match[2]), count = Number(match[3]);
   const ranking = count <= 1 ? t("No other companies were available for comparison.")
-    : t("Place {rank} of {count} in this comparison group (1 = strongest; {count} = weakest).")
+    : t("Saved rank at forecast creation: {rank} of {count} in this comparison group (1 is strongest).")
       .replace("{rank}", fmt(rank, 0)).replaceAll("{count}", fmt(count, 0));
   return `${match[1]}: ${ranking} ${companyOutlookNarrative(match[4])}`;
 }
@@ -11631,6 +11642,7 @@ function renderCompanyOutlookHistory(data) {
         <p class="outlook-prediction-feedback${ui.status === "error" ? " is-error" : ""}" role="status" aria-live="polite" tabindex="-1">${esc(companyOutlookEvaluationMessage(item))}</p>
         <footer class="row-actions outlook-history-actions">
           ${item.baseline?.peers?.length ? `<button class="secondary compact-button" type="button" aria-haspopup="dialog" aria-controls="outlookPeerRankingModal" data-outlook-peer-ranking="${esc(item.id)}">${esc(t("Peer ranking"))}</button>` : ""}
+          ${item.baseline?.peers?.length ? `<button class="secondary compact-button" type="button" data-outlook-recent-prediction="${esc(item.id)}" data-outlook-recent-symbol="${esc(item.symbol)}">${esc(t("Recent developments"))}</button>` : ""}
           ${canCheck ? `<button class="secondary compact-button" type="button" title="${esc(companyOutlookUsesCurrentFormula(item) ? companyOutlookEvaluationHelp(item) : t("Checks all pending forecasts for this company using each forecast's own baseline and report cutoff."))}" data-evaluate-company-outlook="${esc(item.id)}"${busy ? " disabled" : ""}>${esc(t(busy ? "Checking…" : ui.status === "error" ? "Retry" : "Check company reports"))}</button>` : ""}
           <button class="secondary compact-button" type="button" data-delete-company-outlook="${esc(item.id)}" data-prediction-symbol="${esc(item.symbol)}"${busy ? " disabled" : ""}>${esc(t("Remove"))}</button>
         </footer>
@@ -16529,8 +16541,8 @@ async function removeUser(userId) {
   await loadUsers();
 }
 
-function setResearchSection(section = "finance") {
-  const selected = ["finance", "outlook", "signals"].includes(section) ? section : "finance";
+function setResearchSection(section = "outlook") {
+  const selected = ["outlook", "finance", "signals"].includes(section) ? section : "outlook";
   state.researchSection = selected;
   if ($("researchTitle")) $("researchTitle").textContent = t(selected === "signals" ? "Portfolio Signals" : "Company Analysis");
   if ($("researchTabs")) $("researchTabs").hidden = selected === "signals";
@@ -16548,7 +16560,10 @@ function setResearchSection(section = "finance") {
     tab.tabIndex = active && !tab.hidden ? 0 : -1;
   });
   if (selected === "outlook") globalThis.CompanyOutlookReportChecks?.open();
-  else globalThis.CompanyOutlookReportChecks?.pause();
+  else {
+    globalThis.CompanyOutlookReportChecks?.pause();
+    globalThis.CompanyOutlookRecent?.cancel();
+  }
 }
 
 function setDividendsSection(section = "calendar", { load = true } = {}) {
@@ -16968,7 +16983,10 @@ function closeModal(modal) {
     modalReturnFocus.set(modal.id, trigger || $("researchOutlookTab"));
   }
   modal.hidden = true;
-  if (modal.id === "researchModal") globalThis.CompanyOutlookReportChecks?.pause();
+  if (modal.id === "researchModal") {
+    globalThis.CompanyOutlookReportChecks?.pause();
+    globalThis.CompanyOutlookRecent?.cancel();
+  }
   modal.querySelector(".modal-home-link")?.remove();
   if (modal.id === "accountsModal" && state.returnToEmployeeOptionsAfterAccount) {
     state.returnToEmployeeOptionsAfterAccount = false;
@@ -17237,6 +17255,38 @@ document.addEventListener("click", (event) => {
   if (removeAlertConditionIndex !== undefined) removeAlertCondition(Number(removeAlertConditionIndex));
 
   if (event.target.closest("[data-add-alert-condition]")) addAlertCondition();
+
+  const holdingOutlook = event.target.closest("[data-holding-outlook]");
+  if (holdingOutlook) {
+    const symbol = cleanSecuritySymbol(holdingOutlook.dataset.outlookSymbol);
+    const market = holdingOutlook.dataset.outlookMarket || "";
+    const annual = holdingOutlook.dataset.holdingOutlook === "annual";
+    globalThis.CompanyOutlookRecent?.reset();
+    if (state.companyOutlook?.symbol !== symbol) {
+      state.companyOutlook = null;
+      $("companyOutlookResults").hidden = true;
+      $("companyOutlookEmpty").hidden = false;
+      $("companyOutlookStatus").textContent = "";
+    }
+    setResearchSection("outlook");
+    const ticker = $("outlookSymbol");
+    if (cleanSecuritySymbol(ticker.value) !== symbol) {
+      $("outlookPeers").value = "";
+      $("outlookIndustry").value = "";
+      $("outlookRelated").value = "";
+    }
+    ticker.value = symbol;
+    ticker.dataset.outlookHoldingSymbol = symbol;
+    ticker.dataset.outlookHoldingMarket = market;
+    ticker.removeAttribute("aria-invalid");
+    openModal("researchModal", holdingOutlook, {
+      outlookSymbol: symbol,
+      targetId: annual ? "companyOutlookHistoryHeading" : "",
+      focusId: annual ? "companyOutlookHistoryHeading" : "",
+    });
+    if (!annual) globalThis.CompanyOutlookRecent?.load({ symbol, market });
+    return;
+  }
 
   const marketReportSymbol = event.target.closest("[data-open-market-report]")?.dataset.openMarketReport;
   if (marketReportSymbol) {

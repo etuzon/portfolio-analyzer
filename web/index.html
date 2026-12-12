@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=company-outlook-report-checks" />
+  <link rel="stylesheet" href="/styles.css?v=company-outlook-recent" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
@@ -155,7 +155,7 @@
             <summary><span class="nav-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.35-4.35M11 8v6M8 11h6"/></svg></span><span class="nav-menu-label">Market Research</span></summary>
             <div class="nav-children">
               <button class="nav-item" type="button" data-modal="marketModal">Market Screener</button>
-              <button class="nav-item" type="button" data-modal="researchModal" data-research-section="finance">Company Analysis</button>
+              <button class="nav-item" type="button" data-modal="researchModal" data-research-section="outlook">Company Analysis</button>
               <button class="nav-item" type="button" data-modal="macroScenarioModal">Macro Scenarios</button>
               <button id="openCountryRatings" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="countryRatingsModal">Country ratings</button>
             </div>
@@ -343,7 +343,7 @@
                 <tr>
                   <th scope="col" data-holdings-sort-column="security"><button class="holdings-sort-button" type="button" data-holdings-sort="security" data-sort-label="Security"><span>Security</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></th>
                   <th scope="col" data-holdings-sort-column="account"><button class="holdings-sort-button" type="button" data-holdings-sort="account" data-sort-label="Account"><span>Account</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></th>
-                  <th scope="col" data-holdings-sort-column="risk"><button class="holdings-sort-button" type="button" data-holdings-sort="risk" data-sort-label="Stress-loss score"><span>Stress-loss score</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></th>
+                  <th scope="col" data-holdings-sort-column="risk"><button class="holdings-sort-button" type="button" data-holdings-sort="risk" data-sort-label="Stress-loss score"><span>Risk and outlook</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></th>
                   <th scope="col" data-holdings-sort-column="value"><span class="holdings-sort-heading">Value / P&amp;L</span><div class="holdings-sort-group"><button class="holdings-sort-button" type="button" data-holdings-sort="value" data-sort-label="Value"><span>Value</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button><button class="holdings-sort-button" type="button" data-holdings-sort="profit" data-sort-label="Unrealized P/L"><span>P/L</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></div></th>
                   <th scope="col" data-holdings-sort-column="range"><span class="holdings-sort-heading">1Y High / Low</span><div class="holdings-sort-group"><button class="holdings-sort-button" type="button" data-holdings-sort="high" data-sort-label="High"><span>High</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button><button class="holdings-sort-button" type="button" data-holdings-sort="low" data-sort-label="Low"><span>Low</span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></div></th>
                   <th scope="col" data-holdings-sort-column="income"><button class="holdings-sort-button" type="button" data-holdings-sort="income" data-sort-label="Net income change (%)"><span><span>Net income</span><small class="holdings-sort-detail">Change (%)</small></span><span class="holdings-sort-arrow" aria-hidden="true">↕</span></button></th>
@@ -1449,7 +1449,7 @@
                 <p>Portfolio edits and Refresh load the latest data. A lightweight notification connection reports background analysis progress without repeatedly downloading or redrawing the dashboard and holdings. Displayed results stay in place while the status count advances; one completed snapshot is applied when analysis finishes. Changes from another open session also notify this page. Unchanged notifications do no work. Your page position, active filters, keyboard focus and expanded details are preserved. If the connection is interrupted it reconnects while retaining displayed data; use Refresh to retry a failed load or unavailable notifications. Loading never blocks the page.</p>
                 <p>Unrealized P/L bars and totals use the chart currency shown beside Total P/L. Hover over a bar or focus it with the keyboard to read the holding's P/L in its local currency and converted to ILS at the current saved exchange rate; this does not measure historical FX gains or losses. Missing ILS conversion is shown as unavailable. Holdings without P/L or chart-currency conversion are omitted, and the total remains unavailable until those inputs are complete. Refresh the dashboard to retry missing inputs.</p>
                 <p>Net income shows the percentage change between the two latest available annual reports: (current − previous) / abs(previous) × 100. Green means an increase, red a decrease, and blue exactly no change. The two report dates remain visible; they may not be consecutive years. A zero or missing previous value leaves the percentage unavailable. A smaller loss can produce a positive change. Stress-loss score shows a whole number from 0 to 100, without decimals, a percent sign or an approximation sign. Estimate labels and missing-input warnings remain visible. Hover or focus the badge for the uncapped loss percentage, scenarios, units and evidence; select it to keep the explanation open. While focused, use arrow keys or Page Up and Page Down to scroll long explanations. Select it again, click elsewhere or press Escape to close it. The score is not a loss probability or forecast. In High / Low, Data available means the range was calculated from sufficient dated price history; Partial indicates limited history.</p>
-                <p>Select a Holdings column's sort button to order the filtered rows; select it again to reverse the order. The arrow shows the current direction. Value and P/L, High and Low, and Support, Resistance and MA have separate sort buttons. Net income and Dividend Trend sort by percentage change; MA uses the period selected in Settings. Stress-loss score sorts by its underlying unrounded loss percentage, including labelled estimates; equal rounded scores can therefore have different order. Unavailable assessments stay last in both directions; their secondary known-position percentages are not used for sorting. Monetary values are compared in dashboard currency using saved FX, while each row keeps its displayed currency. Missing values or required FX stay last in either direction. Sorting uses only loaded rows, makes no server request and keeps the current filters and sort during background updates. The choice lasts for this signed-in page session. On small screens, use Sort by and the direction button above the holding cards; Original order clears sorting. Keyboard users can focus a sort button and press Enter or Space.</p>
+                <p>Select a Holdings column's sort button to order the filtered rows; select it again to reverse the order. The arrow shows the current direction. Value and P/L, High and Low, and Support, Resistance and MA have separate sort buttons. Net income and Dividend Trend sort by percentage change; MA uses the period selected in Settings. Risk and outlook sorts by the underlying unrounded stress-loss percentage, including labelled estimates. Equal rounded scores can therefore appear in a different order. Unavailable assessments stay last in both directions; their secondary known-position percentages are not used for sorting. Monetary values are compared in dashboard currency using saved FX, while each row keeps its displayed currency. Missing values or required FX stay last in either direction. Sorting uses only loaded rows, makes no server request and keeps the current filters and sort during background updates. The choice lasts for this signed-in page session. On small screens, use Sort by and the direction button above the holding cards; Original order clears sorting. Keyboard users can focus a sort button and press Enter or Space.</p>
                 <p>Holdings shows saved Moody’s, S&amp;P Global Ratings and Fitch information in Credit ratings immediately after Dividend Trend. Each agency has a grade or explicit status; known Outlook / Watch details follow when available. User-entered overrides are marked Manual. An exclamation mark identifies old retrieved evidence or an old manual entry. Select the cell for rating scope, dates, sources and other rating categories in the security overview. Unknown does not mean Unrated. Funds and derivatives show Not applicable. Loading is non-blocking and only reads saved data; it does not call a provider or AI. Dashboard Refresh rereads these summaries. A failed read retains saved facts; open the overview to retry. Identical securities in separate accounts share the same evidence. Analytics available, Include missing and the existing sort controls keep their market/report scope; credit ratings are separate and this column is not sortable. Viewers can inspect saved ratings; Refresh ratings in the overview requires editing permission.</p>
                 <p>Open the rating details or Holdings information tooltip for each agency’s Last checked date in dd/mm/yyyy. Old search result marks expired research separately from Stale evidence for a saved rating. Refresh ratings researches again; Reload saved ratings only rereads saved evidence. Completed AI rating checks automatically reread saved risk inputs and refresh the dashboard's pending list. If that reload fails, use dashboard Refresh to retry. Reload Financial risk to update an open analysis.</p>
                 <p>In Holdings, unknown or missing Outlook and Watch values are hidden. A single known value stays visible without a separator; two known values appear together. The agency grade or availability status stays visible. This display rule does not change saved evidence, dates or rating statuses.</p>
@@ -1747,7 +1747,7 @@
               </article>
               <article class="help-feature">
                 <h3>Company Analysis</h3>
-                <p>Open Market Research → Company Analysis and switch between Company reports and Company outlook. Each tab keeps its existing ticker inputs and results. Open Portfolio Analysis → Portfolio Signals for signals based on your held securities.</p>
+                <p>Open Market Research → Company Analysis to start on Company outlook. Select Company reports to look up filings and financial statements. Each tab keeps its ticker inputs and results. Open Portfolio Analysis → Portfolio Signals for signals based on your held securities.</p>
                 <h4>Company Reports</h4>
                 <p>Enter a ticker and Get company report to review annual revenue, net income, growth, net margin, free cash flow, and long-term debt when available. Fiscal dates are report year-ends; hover or focus a value for its definition and comparison period.</p>
                 <p>Reports are cached locally. Fresh data is reused until the configured refresh interval expires; a refresh may download the complete provider dataset rather than only missing years. Saved evidence can remain available if an online refresh fails.</p>
@@ -1758,6 +1758,9 @@
                 <p>Closing Company outlook leaves the check running in the background. Reopen it to see progress or results without starting another check. Select Check progress if status could not be refreshed. A failed save keeps your schedule entries for retry.</p>
                 <p>Comparison options let you supply peer tickers and related companies. For a historical backtest, choose an as-of date; only reports filed by that date can support the analysis. Historical backtests and calibration runs do not establish prospective forecast accuracy.</p>
                 <p>Select Peer ranking on a forecast card to see the company and every saved peer in order. Companies tied on score share the same rank. For older forecasts, the ranking uses current reports from the saved comparison group and is labeled accordingly. Companies with insufficient evidence are listed without a rank. Select Deep research for any company in the group, including one you do not hold, to read its current report analysis. This opens the evidence without saving a forecast.</p>
+                <p>Enter a ticker and select Recent developments to compare its latest comparable quarter and recent official company disclosures with peers. Enter peer tickers in Comparison options to use your own group. Recent developments on a saved forecast uses its saved peer group. The current rank is dated and separate from the saved annual rank. Open a company's evidence for sources, dates, coverage and the effect of disclosures on the score. Missing comparable evidence leaves a rank unavailable. All signed-in users can open this view. Select Refresh developments to check again. SEC data may be reused for up to 30 minutes.</p>
+                <p>Recent developments uses SEC filings. A rank requires the selected company and at least two peers from the same SEC industry. Quarter ends must be within 45 days of the selected company's quarter end, and quarterly results can be up to 150 days old. The financial measurements compare the latest quarter with the same quarter a year earlier. Open How the score works to see how financial results and disclosures affect the rank.</p>
+                <p>In dashboard Holdings, open Annual outlook or Recent developments below a stock's stress-loss score in Risk and outlook. Annual outlook opens that company's forecast history. Recent developments loads its current evidence and rank.</p>
               </article>
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
@@ -2745,12 +2748,12 @@
             <button class="icon-button" type="button" data-close aria-label="Close research window">×</button>
           </div>
           <div id="researchTabs" class="research-tabs" role="tablist" aria-label="Company Analysis sections">
-            <button id="researchFinanceTab" class="research-tab active" type="button" role="tab" aria-controls="researchFinancePanel" data-research-tab="finance">Company reports</button>
-            <button id="researchOutlookTab" class="research-tab" type="button" role="tab" aria-controls="researchOutlookPanel" data-research-tab="outlook">Company outlook</button>
+            <button id="researchOutlookTab" class="research-tab active" type="button" role="tab" aria-selected="true" aria-controls="researchOutlookPanel" data-research-tab="outlook">Company outlook</button>
+            <button id="researchFinanceTab" class="research-tab" type="button" role="tab" aria-selected="false" aria-controls="researchFinancePanel" data-research-tab="finance" tabindex="-1">Company reports</button>
             <button id="researchSignalsTab" class="research-tab" type="button" role="tab" aria-controls="researchSignalsPanel" data-research-tab="signals" hidden>Portfolio Signals</button>
           </div>
         </div>
-        <div id="researchFinancePanel" class="online-report-panel research-panel" role="tabpanel" aria-labelledby="researchFinanceTab" data-research-panel="finance">
+        <div id="researchFinancePanel" class="online-report-panel research-panel" role="tabpanel" aria-labelledby="researchFinanceTab" data-research-panel="finance" hidden>
           <div class="section-head compact-head">
             <div>
               <h3>Financial statements and annual reports</h3>
@@ -2764,7 +2767,7 @@
           <div id="financeReportSummary" class="report-grid finance-report-summary"></div>
           <div id="financeReportTable" class="table-wrap finance-report-table"></div>
         </div>
-        <div id="researchOutlookPanel" class="online-report-panel company-outlook-panel research-panel" role="tabpanel" aria-labelledby="researchOutlookTab" data-research-panel="outlook" hidden>
+        <div id="researchOutlookPanel" class="online-report-panel company-outlook-panel research-panel" role="tabpanel" aria-labelledby="researchOutlookTab" data-research-panel="outlook">
           <div class="section-head compact-head">
             <div>
               <h3>Company and industry outlook</h3>
@@ -2783,7 +2786,10 @@
                 <select id="outlookHorizon"><option value="12">12 months</option><option value="6">6 months</option><option value="18">18 months</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option></select>
                 <small>When the prediction should be evaluated</small>
               </label>
-              <button id="runCompanyOutlook" class="outlook-primary-action" type="button">Analyze and save</button>
+              <div class="outlook-workbench-actions">
+                <button id="runCompanyOutlook" class="outlook-primary-action" type="button">Analyze and save</button>
+                <button id="loadCompanyOutlookRecent" class="secondary" type="button" aria-controls="companyOutlookRecent">Recent developments</button>
+              </div>
             </div>
 
             <details class="outlook-advanced">
@@ -2826,6 +2832,15 @@
               </label>
               <button id="runCompanyOutlookBacktest" class="secondary" type="button">Run backtest</button>
             </div>
+          </section>
+
+          <section id="companyOutlookRecent" class="outlook-recent-panel" aria-labelledby="companyOutlookRecentTitle" hidden>
+            <div class="section-head compact-head">
+              <h4 id="companyOutlookRecentTitle" tabindex="-1">Recent developments</h4>
+              <button id="refreshCompanyOutlookRecent" class="secondary compact-button" type="button">Refresh developments</button>
+            </div>
+            <p id="companyOutlookRecentStatus" class="status-line" role="status" aria-live="polite"></p>
+            <div id="companyOutlookRecentResults"></div>
           </section>
 
           <p id="companyOutlookStatus" class="status-line outlook-status" role="status" aria-live="polite"></p>
@@ -3772,7 +3787,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=company-outlook-report-checks"></script>
+  <script src="/i18n.js?v=company-outlook-recent"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -3827,7 +3842,8 @@
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
-  <script src="/app.js?v=company-outlook-report-checks"></script>
+  <script src="/app.js?v=company-outlook-recent"></script>
   <script src="/company-outlook-ranking.js"></script>
+  <script src="/company-outlook-recent.js"></script>
   </body>
 </html>

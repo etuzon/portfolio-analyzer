@@ -76,13 +76,14 @@ from .sovereign_ratings import COUNTRIES, normalize_country, country_descriptor
 from .sovereign_rating_service import SovereignRatingService
 from .country_rating_schedules import CountryRatingResearch, CountryRatingSchedules
 from .company_outlook_report_checks import CompanyOutlookReportChecks
+from .company_outlook_recent import recent_outlook
 from .portfolio_ai_research import PortfolioAIResearch
 from .enrichment_preflight import ApiPreflight
 from .metrics import analyze_holding, moving_averages, screen, support_resistance, technical_signals, to_dict, volume_metrics
 from .mcp_server import create_portfolio_mcp_server
 from .models import Ohlcv
 from .outlook_scoring import OUTLOOK_MODEL_VERSION, OUTLOOK_EVALUATION_VERSION, OUTLOOK_FISCAL_ALIGNMENT_DAYS, OUTLOOK_MINIMUM_PEERS, OUTLOOK_MINIMUM_RANK_WEIGHT, OUTLOOK_METRICS, OUTLOOK_TOTAL_WEIGHT, evaluation_contract
-from .providers import MarketDataHub, ProviderError, stock_market_key as _stock_market_key
+from .providers import MarketDataHub, ProviderError, SecCompanyFactsProvider, stock_market_key as _stock_market_key
 from .portfolio_refresh import PRICE_ANALYSIS_FIELDS, attach_market_analysis, prefer_recorded_prices, refresh_positions, revalue_holding, security_key
 from .report_pdf import build_portfolio_report_pdf
 from . import risk_history, risk_scenarios
@@ -1376,6 +1377,30 @@ def company_outlook_saved_peer_research(prediction_id: str, symbol: str):
     if normalized not in {member["symbol"] for member in members}:
         raise HTTPException(404, "Company is not in this forecast's comparison group")
     return _research_saved_outlook_peer(prediction, members, normalized)
+
+
+@app.get("/api/company-outlook/recent")
+def company_outlook_recent(
+    response: Response,
+    symbol: Annotated[str, Query(max_length=24)] = "",
+    peers: Annotated[str, Query(max_length=150)] = "",
+    market: Annotated[str, Query(max_length=32)] = "",
+    prediction_id: Annotated[str, Query(max_length=100)] = "",
+):
+    if prediction_id:
+        prediction, members = _saved_outlook_cohort(prediction_id)
+        target = prediction["symbol"]
+        peer_symbols = [member["symbol"] for member in members[1:]]
+    else:
+        target = _safe_symbol(symbol)
+        peer_symbols = [peer for peer in _symbol_list(peers, 7) if peer != target][:6]
+    listing = _stock_market_key(market)
+    # A bare US ticker can collide with a security listed on another exchange.
+    supported = listing in {"", "MANUAL", "US", "NASDAQ", "NYSE", "AMEX", "NYSEARCA", "OTC"}
+    provider = SecCompanyFactsProvider({}, hub().cache) if supported else None
+    response.headers["Cache-Control"] = "no-store"
+    return recent_outlook(provider, target, peer_symbols, datetime.now(timezone.utc).date(),
+                          discover_peers=not prediction_id and not peer_symbols)
 
 
 def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None = None, *, found_report=None) -> dict[str, Any]:

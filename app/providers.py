@@ -793,14 +793,17 @@ class SqliteCache:
                 """
             )
 
-    def get(self, key: str, *, require_fresh: bool = False) -> Any | None:
+    def get(self, key: str, *, require_fresh: bool = False, max_age_seconds: int | None = None) -> Any | None:
         with self._connect() as conn:
             row = conn.execute("select created_at, value from cache where key = ?", (key,)).fetchone()
             if not row:
                 return None
             created_at, value = row
             persistent = _persistent_cache_key(key)
-            if time.time() - float(created_at) > self.ttl_seconds and (require_fresh or not persistent):
+            age = time.time() - float(created_at)
+            if max_age_seconds is not None and age > max_age_seconds:
+                return None
+            if age > self.ttl_seconds and (require_fresh or not persistent):
                 # Retained evidence stays available to local/offline readers;
                 # online providers must still check its refresh interval.
                 if not persistent:
@@ -1823,15 +1826,18 @@ class SecCompanyFactsProvider(MarketDataProvider):
                 profile["shares_outstanding"] = shares
         return profile
 
-    def _company_submissions(self, cik: str) -> dict[str, Any]:
+    def _company_submissions(self, cik: str, *, max_age_seconds: int | None = None) -> dict[str, Any]:
         cache_key = f"sec:submissions:{cik}"
-        cached = self.cache.get(cache_key)
+        cached = (self.cache.get(cache_key) if max_age_seconds is None
+                  else self.cache.get(cache_key, max_age_seconds=max_age_seconds))
         if isinstance(cached, dict):
             return cached
         with httpx.Client(timeout=20, follow_redirects=True, headers=self._headers()) as client:
             response = client.get(f"https://data.sec.gov/submissions/CIK{cik}.json")
             response.raise_for_status()
             data = response.json()
+        if not isinstance(data, dict):
+            raise ProviderError("SEC submissions unavailable")
         self.cache.set(cache_key, data)
         return data
 
@@ -1860,9 +1866,10 @@ class SecCompanyFactsProvider(MarketDataProvider):
         excluded = str(criteria.get("exclude_symbol") or "").upper()
         return [row for row in rows if row["symbol"] != excluded][:int(criteria.get("limit") or 6)]
 
-    def _company_facts(self, cik: str) -> dict[str, Any]:
+    def _company_facts(self, cik: str, *, max_age_seconds: int | None = None) -> dict[str, Any]:
         cache_key = f"sec:companyfacts:{cik}"
-        cached = self.cache.get(cache_key, require_fresh=True)
+        cached = (self.cache.get(cache_key, require_fresh=True) if max_age_seconds is None
+                  else self.cache.get(cache_key, require_fresh=True, max_age_seconds=max_age_seconds))
         if _valid_sec_company_facts(cached):
             return cached
         with httpx.Client(timeout=20, follow_redirects=True, headers=self._headers()) as client:
@@ -1873,6 +1880,15 @@ class SecCompanyFactsProvider(MarketDataProvider):
             raise ProviderError("SEC company facts unavailable")
         self.cache.set(cache_key, data)
         return data
+
+    def recent_company_filings(self, symbol: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        ticker = self._ticker_row(symbol)
+        if not ticker:
+            return {}, {}
+        return ticker, self._company_submissions(ticker["cik"], max_age_seconds=1800)
+
+    def recent_company_facts(self, cik: str) -> dict[str, Any]:
+        return self._company_facts(cik, max_age_seconds=1800)
 
 
 class ExternalImportMarketDataProvider(MarketDataProvider):

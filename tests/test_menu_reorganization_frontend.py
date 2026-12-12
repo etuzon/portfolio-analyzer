@@ -45,7 +45,7 @@ for(language of ['en','he','en'])for(admin of [false,true]){
   assert.deepEqual(actual,groups[index]==='Settings'&&admin?[...destinations[index],'usersModal']:destinations[index]);
  });
  assert.equal((nav.innerHTML.match(/data-modal="varModal"/g)||[]).length,1);
- assert.ok(nav.innerHTML.includes('data-research-section="finance"'));
+ assert.ok(menus[2][2].includes('data-modal="researchModal" data-research-section="outlook"'));
  assert.ok(nav.innerHTML.includes('data-research-section="signals"'));
  assert.ok(menus[5][2].includes('data-securities-workflow="employee-options"'));
  assert.ok(!menus[0][2].includes('employee-options'));
@@ -77,7 +77,7 @@ const loadDividendCalendar=()=>{calendarLoads++;};
 const loadEvents=()=>{eventLoads++;return fail?Promise.reject(new Error('private response')):Promise.resolve();};
 ''' + functions("setResearchSection", "setDividendsSection") + r'''
 (async()=>{
- setResearchSection('outlook');assert.equal(nodes.researchTitle.textContent,'Company Analysis');assert.equal(researchPanels[1].hidden,false);assert.equal(researchTabs[2].hidden,true);
+ setResearchSection();assert.equal(nodes.researchTitle.textContent,'Company Analysis');assert.equal(researchPanels[1].hidden,false);assert.equal(researchTabs[1].attrs['aria-selected'],'true');assert.equal(researchTabs[2].hidden,true);
  setResearchSection('signals');assert.equal(nodes.researchTitle.textContent,'Portfolio Signals');assert.equal(nodes.researchTabs.hidden,true);assert.equal(researchPanels[2].hidden,false);assert.equal(researchTabs[2].tabIndex,-1);
  setResearchSection('finance');assert.equal(nodes.researchTabs.hidden,false);assert.equal(researchPanels[0].hidden,false);assert.equal(researchPanels[2].hidden,true);
  setDividendsSection();assert.equal(calendarLoads,1);assert.equal(eventLoads,0);assert.equal(dividendPanels[0].hidden,false);assert.equal(dividendPanels[1].hidden,true);

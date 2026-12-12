@@ -1,0 +1,102 @@
+from datetime import date
+from types import SimpleNamespace
+
+from fastapi.testclient import TestClient
+import pytest
+
+from app import main
+from app.company_outlook_recent import recent_outlook
+from test_portfolio_ai_research_integration import login
+from test_scheduling import schedule_environment
+
+
+CUTOFF = date(2026, 12, 12)
+QUARTER = ("10-Q", "2026-11-06", "2026-09-30", "")
+
+
+class FilingSource:
+    issuers = {"AAA": 1, "BBB": 2, "CCC": 3, "DDD": 4, "AAAA": 1}
+
+    def __init__(self, news=None, *, sic=None):
+        self.news = news or {}
+        self.sic = sic or {}
+
+    def recent_company_filings(self, symbol):
+        cik = self.issuers.get(symbol)
+        if cik is None:
+            return {}, {}
+        rows = [QUARTER, *self.news.get(symbol, [])]
+        columns = dict(zip(("form", "filingDate", "reportDate", "items"), map(list, zip(*rows))))
+        columns["accessionNumber"] = [f"{cik:010}-26-{i:06}" for i in range(len(rows))]
+        ticker = {"cik": f"{cik:010}", "title": symbol}
+        return ticker, {"cik": ticker["cik"], "sic": self.sic.get(symbol, "6021"), "name": symbol,
+                        "filings": {"recent": columns, "files": []}}
+
+    def recent_company_facts(self, cik):
+        issuer = int(cik)
+        common = {"form": "10-Q", "filed": "2026-11-06", "accn": f"{issuer:010}-26-000000"}
+
+        def facts(current, prior):
+            return {"units": {"USD": [
+                {**common, "start": "2026-01-01", "end": "2026-09-30", "val": 999},  # nine months
+                {**common, "start": "2026-07-01", "end": "2026-09-30", "val": current},
+                {**common, "start": "2025-07-01", "end": "2025-09-30", "val": prior},
+            ]}}
+
+        return {"cik": issuer, "facts": {"us-gaap": {
+            "InterestIncomeExpenseNet": facts(88, 80),
+            "NoninterestIncome": facts(22, 20),
+            "NetIncomeLoss": facts(11, 10),
+        }}}
+
+    def market_screener(self, criteria):
+        assert criteria == {"sic": "6021", "exclude_symbol": "AAA", "limit": 6}
+        return [{"symbol": symbol} for symbol in ("AAA", "BBB", "CCC")]
+
+
+@pytest.mark.parametrize(("news", "news_adjustment", "rank"), [
+    ([("8-K", "2026-11-20", "2026-11-20", "2.03,8.01")], 0, 1),
+    ([("8-K", "2026-11-13", "2026-11-13", "2.04"), ("8-K", "2026-12-12", "", "2.04,4.02")], -10, 3),
+    ([("8-K", "2026-11-12", "", "1.03"), ("8-K", "2026-12-13", "", "1.03")], 0, 1),
+    ([("8-K/A", "2026-11-20", "", "1.03")], 0, 1),
+])
+def test_recent_quarter_and_news_share_a_cohort_and_use_one_disclosure_deduction(news, news_adjustment, rank):
+    result = recent_outlook(FilingSource({"AAA": news}), "AAA", [], CUTOFF, discover_peers=True)
+    assert result["ranked_count"] == 3
+    target, *peers = result["companies"]
+    assert target["rank"] == rank
+    assert target["score"] == 50 + news_adjustment
+    assert all(peer["rank"] == 1 and peer["score"] == 50 for peer in peers)
+    assert target["quarter"]["revenue"] == 110
+    assert target["quarter"]["prior_revenue"] == 100
+    assert target["quarter"]["revenue_growth_percent"] == pytest.approx(10)
+    assert target["quarter"]["net_margin_change_pp"] == pytest.approx(0)
+    assert target["quarter"]["source_url"].startswith("https://www.sec.gov/Archives/")
+    assert target["news_adjustment"] == news_adjustment
+
+
+def test_distinct_eligible_peers_are_required_and_missing_news_is_not_zero():
+    provider = FilingSource({"BBB": [("8-K", "2026-11-13", "", "")]}, sic={"CCC": "6022"})
+    result = recent_outlook(provider, "AAA", ["AAAA", "BBB", "CCC", "DDD", "MISSING"], CUTOFF, discover_peers=False)
+    assert result["ranked_count"] == 0
+    assert len(result["companies"]) == 6
+    assert result["companies"][2]["news_adjustment"] is None
+    assert result["companies"][2]["quarter"]["revenue"] == 110
+    assert result["companies"][-1]["status"] == "unsupported"
+    assert all(company["rank"] is None for company in result["companies"])
+
+
+def test_recent_endpoint_allows_viewers_and_keeps_known_foreign_listings_out_of_sec_lookup(
+    schedule_environment, monkeypatch,
+):
+    _, auth, _, _ = schedule_environment
+    viewer, _ = login(auth, "Viewer", "recent-viewer")
+    assert TestClient(main.app).get("/api/company-outlook/recent", params={"symbol": "AAA"}).status_code == 401
+    monkeypatch.setattr(main, "hub", lambda: SimpleNamespace(cache=object()))
+    monkeypatch.setattr(main, "SecCompanyFactsProvider", lambda *_: FilingSource())
+    response = viewer.get("/api/company-outlook/recent", params={"symbol": "AAA", "market": "TASE"})
+    assert response.status_code == 200
+    assert response.json()["companies"][0]["status"] == "unsupported"
+    response = viewer.get("/api/company-outlook/recent", params={"symbol": "AAA", "market": "NASDAQ"})
+    assert response.status_code == 200
+    assert [row["symbol"] for row in response.json()["companies"]] == ["AAA", "BBB", "CCC"]
