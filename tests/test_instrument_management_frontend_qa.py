@@ -21,6 +21,7 @@ def run_ui(body):
 const assert=require('node:assert/strict');
 class HTMLElement {constructor(id){this.id=id;this.value='';this.hidden=false;this.disabled=false;this.dataset={};this.isConnected=true;this.attributes={};this.parentElement={append(){}};this.classList={};} closest(){return this.parentModal||null} setAttribute(k,v){this.attributes[k]=v} removeAttribute(k){delete this.attributes[k]} querySelector(){return null} focus(){document.activeElement=this}}
 const nodes=new Proxy({}, {get(target,key){return target[key] ||= new HTMLElement(key)}});const $=id=>nodes[id];
+const setTradingJournalSection=()=>{};const renderLocalTransactions=()=>{};
 const document={activeElement:null,querySelectorAll(){return []},querySelector(){return null}};
 const currentUser=()=>state.auth.user;const entryCalls=[];const openTransactionEntry=options=>entryCalls.push(options);
 const state={language:'en',manualSecurities:[],localAccounts:[],editingManualSecurityId:'',auth:{user:{role:'Operator'}}};
@@ -133,7 +134,7 @@ def test_transaction_and_employee_loading_failures_use_actionable_summaries():
 (async()=>{
 seed();loadLocalSecurities=async()=>{throw Error('raw provider or account details');};
 openModal('securitiesModal');await new Promise(resolve=>setImmediate(resolve));
-assert.equal($('securitiesListStatus').textContent,'Could not load transactions. Reopen Transactions to retry.');
+assert.equal($('securitiesListStatus').textContent,'Could not load transactions. Reopen Trading Journal to retry.');
 state.employeeMode=true;
 openModal('securitiesModal');await new Promise(resolve=>setImmediate(resolve));
 assert.equal($('employeeOptionListStatus').textContent,'Could not load employee option grants. Reopen Employee Stock Options to retry.');

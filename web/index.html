@@ -130,8 +130,7 @@
             <div class="nav-children">
               <button class="nav-item" type="button" data-modal="positionsModal">Positions</button>
               <button class="nav-item" type="button" data-modal="instrumentCatalogModal">Securities</button>
-              <button class="nav-item" type="button" data-modal="securitiesModal">Transactions</button>
-              <button class="nav-item" type="button" data-modal="tradingJournalModal">Trading Journal</button>
+              <button class="nav-item" type="button" data-modal="securitiesModal">Trading Journal</button>
               <button class="nav-item" type="button" data-modal="eventsModal" data-dividends-section="calendar">Dividends &amp; Events</button>
               <button class="nav-item" type="button" data-modal="pricesModal">Prices</button>
               <button id="enrichMissingData" class="nav-item" type="button" aria-haspopup="dialog" aria-controls="aiEnrichmentModal">Find missing data with AI</button>
@@ -739,14 +738,6 @@
       </section>
     </div>
 
-    <div id="tradingJournalModal" class="modal" hidden>
-      <div class="modal-backdrop" data-close></div>
-      <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="tradingJournalTitle">
-        <div class="section-head"><h2 id="tradingJournalTitle">Trading Journal</h2><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
-        <div id="tradingJournalContent"></div>
-      </section>
-    </div>
-
     <div id="benchmarkModal" class="modal" hidden>
       <div class="modal-backdrop" data-close></div>
       <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="benchmarkTitle">
@@ -947,176 +938,185 @@
       <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="securitiesTitle">
         <div class="section-head">
           <div>
-            <h2 id="securitiesTitle">Transactions</h2>
-            <p id="securitiesSubtitle" class="section-note">Choose a defined instrument and record its transaction in an account.</p>
+            <h2 id="securitiesTitle" tabindex="-1">Trading Journal</h2>
+            <p id="securitiesSubtitle" class="section-note" hidden></p>
           </div>
           <button class="icon-button" type="button" data-close aria-label="Close">×</button>
         </div>
-        <section id="tradePlannerSection" class="management-section trade-planner" aria-labelledby="tradePlannerTitle">
-          <div class="workflow-section-heading"><span><b id="tradePlannerTitle">Account recommendation</b><small>Choose a stock and action. Leave the amount empty to get a suggested size.</small></span></div>
-          <form id="tradePlannerForm" class="trade-planner-form">
-            <label class="management-field" for="tradePlanSymbol"><span>Stock symbol</span><input id="tradePlanSymbol" required maxlength="80" placeholder="Ticker" autocomplete="off" spellcheck="false" dir="ltr" /></label>
-            <label class="management-field" for="tradePlanMarket"><span>Stock market (optional)</span><input id="tradePlanMarket" list="marketOptions" placeholder="NASDAQ, NYSE, TASE…" autocomplete="off" /></label>
-            <label class="management-field" for="tradePlanAction"><span>Action</span><select id="tradePlanAction"><option value="BUY">Buy</option><option value="SHORT">Short</option></select></label>
-            <label class="management-field" for="tradePlanAmount"><span>Target trade amount (optional)</span><input id="tradePlanAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Suggest an amount" /></label>
-            <label class="management-field" for="tradePlanCurrency"><span>Amount currency</span><select id="tradePlanCurrency"></select></label>
-            <button id="suggestTradeAccount" type="submit">Suggest account &amp; amount</button>
-          </form>
-          <section class="trade-plan-result" data-trade-result="manual" aria-label="Account recommendation" aria-live="polite" hidden></section>
-        </section>
-        <section id="employeeOptionsGuide" class="employee-options-guide" aria-label="Employee stock option setup steps" hidden>
-          <button class="employee-guide-step active" type="button" data-employee-guide-step="1" aria-current="step">
-            <span class="employee-guide-number" aria-hidden="true">1</span>
-            <span><b>Grant</b><small>Company and grant terms</small></span>
-          </button>
-          <div class="employee-guide-connector" aria-hidden="true"></div>
-          <button class="employee-guide-step" type="button" data-employee-guide-step="2" disabled>
-            <span class="employee-guide-number" aria-hidden="true">2</span>
-            <span><b>Vesting</b><small>First vest, then repeat</small></span>
-          </button>
-          <div class="employee-guide-connector" aria-hidden="true"></div>
-          <button class="employee-guide-step" type="button" data-employee-guide-step="3" disabled>
-            <span class="employee-guide-number" aria-hidden="true">3</span>
-            <span><b>Review</b><small>Check dates and save</small></span>
-          </button>
-        </section>
-        <div id="employeeOptionsAccountNotice" class="employee-account-notice" role="status" hidden>
-          <span><b>An ESOP account is required.</b> Create one once, then add all employee grants to it.</span>
-          <button id="createEsopAccountFromOptions" class="secondary compact-button" type="button">Create ESOP account</button>
+        <div id="tradingJournalTabs" class="trading-journal-tabs" role="tablist" aria-label="Trading Journal">
+          <button id="tradeTransactionsTab" class="research-tab active" type="button" role="tab" aria-selected="true" aria-controls="tradeTransactionsPanel" data-trading-journal-tab="transactions">Transactions</button>
+          <button id="tradeDecisionsTab" class="research-tab" type="button" role="tab" aria-selected="false" aria-controls="tradeDecisionsPanel" tabindex="-1" data-trading-journal-tab="decisions">Trade decisions</button>
         </div>
-        <section id="employeeOptionWizard" class="employee-option-wizard" aria-labelledby="employeeOptionWizardTitle" hidden>
-          <div class="employee-wizard-heading">
-            <div>
-              <p class="eyebrow">Guided setup</p>
-              <h3 id="employeeOptionWizardTitle">Add employee option grant</h3>
-              <p id="employeeOptionWizardHint">You will review every vesting date before anything is saved.</p>
-            </div>
-            <button id="cancelEmployeeOptionWizard" class="secondary compact-button" type="button">Cancel</button>
+        <div id="tradeTransactionsPanel" role="tabpanel" aria-labelledby="tradeTransactionsTab">
+          <section id="tradePlannerSection" class="management-section trade-planner" aria-labelledby="tradePlannerTitle">
+            <div class="workflow-section-heading"><span><b id="tradePlannerTitle">Account recommendation</b><small>Choose a stock and action. Leave the amount empty to get a suggested size.</small></span></div>
+            <form id="tradePlannerForm" class="trade-planner-form">
+              <label class="management-field" for="tradePlanSymbol"><span>Stock symbol</span><input id="tradePlanSymbol" required maxlength="80" placeholder="Ticker" autocomplete="off" spellcheck="false" dir="ltr" /></label>
+              <label class="management-field" for="tradePlanMarket"><span>Stock market (optional)</span><input id="tradePlanMarket" list="marketOptions" placeholder="NASDAQ, NYSE, TASE…" autocomplete="off" /></label>
+              <label class="management-field" for="tradePlanAction"><span>Action</span><select id="tradePlanAction"><option value="BUY">Buy</option><option value="SHORT">Short</option></select></label>
+              <label class="management-field" for="tradePlanAmount"><span>Target trade amount (optional)</span><input id="tradePlanAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Suggest an amount" /></label>
+              <label class="management-field" for="tradePlanCurrency"><span>Amount currency</span><select id="tradePlanCurrency"></select></label>
+              <button id="suggestTradeAccount" type="submit">Suggest account &amp; amount</button>
+            </form>
+            <section class="trade-plan-result" data-trade-result="manual" aria-label="Account recommendation" aria-live="polite" hidden></section>
+          </section>
+          <section id="employeeOptionsGuide" class="employee-options-guide" aria-label="Employee stock option setup steps" hidden>
+            <button class="employee-guide-step active" type="button" data-employee-guide-step="1" aria-current="step">
+              <span class="employee-guide-number" aria-hidden="true">1</span>
+              <span><b>Grant</b><small>Company and grant terms</small></span>
+            </button>
+            <div class="employee-guide-connector" aria-hidden="true"></div>
+            <button class="employee-guide-step" type="button" data-employee-guide-step="2" disabled>
+              <span class="employee-guide-number" aria-hidden="true">2</span>
+              <span><b>Vesting</b><small>First vest, then repeat</small></span>
+            </button>
+            <div class="employee-guide-connector" aria-hidden="true"></div>
+            <button class="employee-guide-step" type="button" data-employee-guide-step="3" disabled>
+              <span class="employee-guide-number" aria-hidden="true">3</span>
+              <span><b>Review</b><small>Check dates and save</small></span>
+            </button>
+          </section>
+          <div id="employeeOptionsAccountNotice" class="employee-account-notice" role="status" hidden>
+            <span><b>An ESOP account is required.</b> Create one once, then add all employee grants to it.</span>
+            <button id="createEsopAccountFromOptions" class="secondary compact-button" type="button">Create ESOP account</button>
           </div>
+          <section id="employeeOptionWizard" class="employee-option-wizard" aria-labelledby="employeeOptionWizardTitle" hidden>
+            <div class="employee-wizard-heading">
+              <div>
+                <p class="eyebrow">Guided setup</p>
+                <h3 id="employeeOptionWizardTitle">Add employee option grant</h3>
+                <p id="employeeOptionWizardHint">You will review every vesting date before anything is saved.</p>
+              </div>
+              <button id="cancelEmployeeOptionWizard" class="secondary compact-button" type="button">Cancel</button>
+            </div>
 
-          <section class="employee-wizard-panel" data-employee-wizard-panel="1" aria-labelledby="employeeWizardGrantTitle">
-            <div class="workflow-section-heading">
-              <span class="workflow-step-badge">Step 1</span>
-              <span>
-                <b id="employeeWizardGrantTitle">Enter the grant terms</b>
-                <small>Copy these values from the grant agreement. Fields marked * are required.</small>
-              </span>
-            </div>
-            <div class="employee-wizard-grid employee-grant-terms-grid">
-              <label class="management-field employee-grant-company"><span>Company Name *</span><input id="employeeWizardCompany" list="employeeCompanyOptions" autocomplete="organization" aria-required="true" placeholder="Employer or issuer" /></label>
-              <label class="management-field employee-grant-id"><span>Grant ID</span><input id="employeeWizardGrantId" placeholder="Optional grant ID" /></label>
-              <label class="management-field"><span>Company Status *</span><select id="employeeWizardCompanyStatus"><option value="PRIVATE">Private Company</option><option value="PUBLIC">Public Company</option></select></label>
-              <label class="management-field"><span>Company Location *</span><select id="employeeWizardLocation" autocomplete="country-name" aria-required="true"></select></label>
-              <label class="management-field"><span>Currency *</span><select id="employeeWizardCurrency" aria-required="true"></select></label>
-              <div class="employee-grant-dates">
-                <label class="management-field"><span>Grant Date *</span><input id="employeeWizardGrantDate" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
-                <label class="management-field"><span>Expiration Date *</span><input id="employeeWizardExpiration" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
-                <label class="management-field"><span>Strike Price *</span><input id="employeeWizardStrikePrice" type="number" min="0.0001" step="0.0001" inputmode="decimal" aria-required="true" placeholder="Price per option" /></label>
+            <section class="employee-wizard-panel" data-employee-wizard-panel="1" aria-labelledby="employeeWizardGrantTitle">
+              <div class="workflow-section-heading">
+                <span class="workflow-step-badge">Step 1</span>
+                <span>
+                  <b id="employeeWizardGrantTitle">Enter the grant terms</b>
+                  <small>Copy these values from the grant agreement. Fields marked * are required.</small>
+                </span>
               </div>
-              <label class="management-field" data-employee-wizard-public hidden><span>Public Symbol *</span><input id="employeeWizardPublicSymbol" placeholder="Ticker" /></label>
-              <label class="management-field" data-employee-wizard-public hidden><span>Stock Market *</span><input id="employeeWizardPublicMarket" list="marketOptions" placeholder="NASDAQ, NYSE, TASE…" /></label>
-            </div>
-            <details class="employee-wizard-advanced">
-              <summary>Optional grant details</summary>
-              <div class="employee-wizard-grid">
-                <label class="management-field"><span>Tax/Plan Type</span><input id="employeeWizardTaxScheme" placeholder="For example, ISO or NSO" /></label>
-                <label class="management-field" data-employee-wizard-private><span>Latest Share Value</span><input id="employeeWizardShareValue" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Optional private valuation" /></label>
-                <label class="management-field" data-employee-wizard-private><span>Valuation Date</span><input id="employeeWizardValuationDate" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
-                <label class="management-field"><span>Restriction End Date</span><input id="employeeWizardRestrictionEnd" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
-                <label class="check employee-option-check"><input id="employeeWizardEarlyExercise" type="checkbox" /> Allow early exercise</label>
-                <label class="management-field field-wide"><span>Comments</span><input id="employeeWizardComments" placeholder="Optional notes" /></label>
+              <div class="employee-wizard-grid employee-grant-terms-grid">
+                <label class="management-field employee-grant-company"><span>Company Name *</span><input id="employeeWizardCompany" list="employeeCompanyOptions" autocomplete="organization" aria-required="true" placeholder="Employer or issuer" /></label>
+                <label class="management-field employee-grant-id"><span>Grant ID</span><input id="employeeWizardGrantId" placeholder="Optional grant ID" /></label>
+                <label class="management-field"><span>Company Status *</span><select id="employeeWizardCompanyStatus"><option value="PRIVATE">Private Company</option><option value="PUBLIC">Public Company</option></select></label>
+                <label class="management-field"><span>Company Location *</span><select id="employeeWizardLocation" autocomplete="country-name" aria-required="true"></select></label>
+                <label class="management-field"><span>Currency *</span><select id="employeeWizardCurrency" aria-required="true"></select></label>
+                <div class="employee-grant-dates">
+                  <label class="management-field"><span>Grant Date *</span><input id="employeeWizardGrantDate" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
+                  <label class="management-field"><span>Expiration Date *</span><input id="employeeWizardExpiration" class="date-field" inputmode="numeric" aria-required="true" placeholder="dd/mm/yyyy" /></label>
+                  <label class="management-field"><span>Strike Price *</span><input id="employeeWizardStrikePrice" type="number" min="0.0001" step="0.0001" inputmode="decimal" aria-required="true" placeholder="Price per option" /></label>
+                </div>
+                <label class="management-field" data-employee-wizard-public hidden><span>Public Symbol *</span><input id="employeeWizardPublicSymbol" placeholder="Ticker" /></label>
+                <label class="management-field" data-employee-wizard-public hidden><span>Stock Market *</span><input id="employeeWizardPublicMarket" list="marketOptions" placeholder="NASDAQ, NYSE, TASE…" /></label>
               </div>
-            </details>
-            <p id="employeeWizardGrantStatus" class="status-line" role="status" aria-live="polite"></p>
-            <div class="employee-wizard-actions end">
-              <button id="employeeWizardToVesting" type="button">Continue to vesting</button>
-            </div>
-          </section>
+              <details class="employee-wizard-advanced">
+                <summary>Optional grant details</summary>
+                <div class="employee-wizard-grid">
+                  <label class="management-field"><span>Tax/Plan Type</span><input id="employeeWizardTaxScheme" placeholder="For example, ISO or NSO" /></label>
+                  <label class="management-field" data-employee-wizard-private><span>Latest Share Value</span><input id="employeeWizardShareValue" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Optional private valuation" /></label>
+                  <label class="management-field" data-employee-wizard-private><span>Valuation Date</span><input id="employeeWizardValuationDate" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
+                  <label class="management-field"><span>Restriction End Date</span><input id="employeeWizardRestrictionEnd" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
+                  <label class="check employee-option-check"><input id="employeeWizardEarlyExercise" type="checkbox" /> Allow early exercise</label>
+                  <label class="management-field field-wide"><span>Comments</span><input id="employeeWizardComments" placeholder="Optional notes" /></label>
+                </div>
+              </details>
+              <p id="employeeWizardGrantStatus" class="status-line" role="status" aria-live="polite"></p>
+              <div class="employee-wizard-actions end">
+                <button id="employeeWizardToVesting" type="button">Continue to vesting</button>
+              </div>
+            </section>
 
-          <section class="employee-wizard-panel" data-employee-wizard-panel="2" aria-labelledby="employeeWizardVestingTitle" hidden>
-            <div class="workflow-section-heading">
-              <span class="workflow-step-badge">Step 2</span>
-              <span>
-                <b id="employeeWizardVestingTitle">Define when options vest</b>
-                <small>Start with the first vest, then describe the repeating interval. The final date is calculated automatically.</small>
-              </span>
-            </div>
-            <div class="employee-wizard-grid vesting-basics-grid">
-              <label class="management-field"><span>ESOP Account *</span><select id="employeeWizardAccount" aria-required="true"></select></label>
-              <label class="management-field"><span>Total Options Granted *</span><input id="employeeWizardQuantity" type="number" min="0.0001" step="0.0001" inputmode="decimal" aria-required="true" placeholder="For example, 4,000" /></label>
-              <label class="management-field"><span>Vesting Starts On *</span><input id="employeeWizardVestingStart" class="date-field" inputmode="numeric" aria-required="true" placeholder="Defaults to Grant Date" /></label>
-              <label class="management-field"><span>Schedule Type *</span><select id="employeeWizardVestingStyle"><option value="SCHEDULE">First vest, then repeat</option><option value="SINGLE">One vest date</option></select></label>
-            </div>
-            <div id="employeeWizardRecurringFields" class="employee-vesting-sentence">
-              <div class="employee-vesting-clause">
-              <span class="vesting-sentence-part">The first vest happens</span>
-              <label><span class="sr-only">Months until first vest</span><input id="employeeWizardFirstMonths" type="number" min="0" max="600" step="1" value="12" inputmode="numeric" /></label>
-              <span class="vesting-sentence-part">months after vesting starts, and vests</span>
-              <label><span class="sr-only">First vest amount</span><input id="employeeWizardFirstValue" type="number" min="0.0001" step="0.0001" value="25" inputmode="decimal" /></label>
-              <label><span class="sr-only">Vesting amount unit</span><select id="employeeWizardVestingMode"><option value="PERCENT">% of the grant</option><option value="ABSOLUTE">options</option></select></label>
+            <section class="employee-wizard-panel" data-employee-wizard-panel="2" aria-labelledby="employeeWizardVestingTitle" hidden>
+              <div class="workflow-section-heading">
+                <span class="workflow-step-badge">Step 2</span>
+                <span>
+                  <b id="employeeWizardVestingTitle">Define when options vest</b>
+                  <small>Start with the first vest, then describe the repeating interval. The final date is calculated automatically.</small>
+                </span>
               </div>
-              <div class="employee-vesting-clause">
-              <span class="vesting-sentence-part">Then vest</span>
-              <label><span class="sr-only">Recurring vest amount</span><input id="employeeWizardInstallmentValue" type="number" min="0.0001" step="0.0001" value="6.25" inputmode="decimal" /></label>
-              <span id="employeeWizardRecurringUnit" class="vesting-sentence-part">% of the grant every</span>
-              <label><span class="sr-only">Months between recurring vests</span><input id="employeeWizardInterval" type="number" min="1" max="600" step="1" value="3" inputmode="numeric" /></label>
-              <span class="vesting-sentence-part">months until all options are vested.</span>
+              <div class="employee-wizard-grid vesting-basics-grid">
+                <label class="management-field"><span>ESOP Account *</span><select id="employeeWizardAccount" aria-required="true"></select></label>
+                <label class="management-field"><span>Total Options Granted *</span><input id="employeeWizardQuantity" type="number" min="0.0001" step="0.0001" inputmode="decimal" aria-required="true" placeholder="For example, 4,000" /></label>
+                <label class="management-field"><span>Vesting Starts On *</span><input id="employeeWizardVestingStart" class="date-field" inputmode="numeric" aria-required="true" placeholder="Defaults to Grant Date" /></label>
+                <label class="management-field"><span>Schedule Type *</span><select id="employeeWizardVestingStyle"><option value="SCHEDULE">First vest, then repeat</option><option value="SINGLE">One vest date</option></select></label>
               </div>
-            </div>
-            <div id="employeeWizardSingleFields" class="employee-wizard-grid" hidden>
-              <label class="management-field"><span>Vest Date *</span><input id="employeeWizardSingleVestDate" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
-            </div>
-            <div id="employeeWizardVestingPreview" class="employee-wizard-preview" role="status" aria-live="polite"></div>
-            <p id="employeeWizardVestingStatus" class="status-line" role="status" aria-live="polite"></p>
-            <div class="employee-wizard-actions">
-              <button id="employeeWizardBackToGrant" class="secondary" type="button">Back</button>
-              <button id="employeeWizardToReview" type="button">Review grant</button>
-            </div>
-          </section>
+              <div id="employeeWizardRecurringFields" class="employee-vesting-sentence">
+                <div class="employee-vesting-clause">
+                <span class="vesting-sentence-part">The first vest happens</span>
+                <label><span class="sr-only">Months until first vest</span><input id="employeeWizardFirstMonths" type="number" min="0" max="600" step="1" value="12" inputmode="numeric" /></label>
+                <span class="vesting-sentence-part">months after vesting starts, and vests</span>
+                <label><span class="sr-only">First vest amount</span><input id="employeeWizardFirstValue" type="number" min="0.0001" step="0.0001" value="25" inputmode="decimal" /></label>
+                <label><span class="sr-only">Vesting amount unit</span><select id="employeeWizardVestingMode"><option value="PERCENT">% of the grant</option><option value="ABSOLUTE">options</option></select></label>
+                </div>
+                <div class="employee-vesting-clause">
+                <span class="vesting-sentence-part">Then vest</span>
+                <label><span class="sr-only">Recurring vest amount</span><input id="employeeWizardInstallmentValue" type="number" min="0.0001" step="0.0001" value="6.25" inputmode="decimal" /></label>
+                <span id="employeeWizardRecurringUnit" class="vesting-sentence-part">% of the grant every</span>
+                <label><span class="sr-only">Months between recurring vests</span><input id="employeeWizardInterval" type="number" min="1" max="600" step="1" value="3" inputmode="numeric" /></label>
+                <span class="vesting-sentence-part">months until all options are vested.</span>
+                </div>
+              </div>
+              <div id="employeeWizardSingleFields" class="employee-wizard-grid" hidden>
+                <label class="management-field"><span>Vest Date *</span><input id="employeeWizardSingleVestDate" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
+              </div>
+              <div id="employeeWizardVestingPreview" class="employee-wizard-preview" role="status" aria-live="polite"></div>
+              <p id="employeeWizardVestingStatus" class="status-line" role="status" aria-live="polite"></p>
+              <div class="employee-wizard-actions">
+                <button id="employeeWizardBackToGrant" class="secondary" type="button">Back</button>
+                <button id="employeeWizardToReview" type="button">Review grant</button>
+              </div>
+            </section>
 
-          <section class="employee-wizard-panel" data-employee-wizard-panel="3" aria-labelledby="employeeWizardReviewTitle" hidden>
-            <div class="workflow-section-heading">
-              <span class="workflow-step-badge">Step 3</span>
-              <span>
-                <b id="employeeWizardReviewTitle">Review before saving</b>
-                <small>Confirm the grant and exact vesting dates. You can edit the grant later.</small>
-              </span>
-            </div>
-            <div id="employeeWizardReview" class="employee-wizard-review"></div>
-            <p id="employeeOptionWizardStatus" class="status-line" role="status" aria-live="polite"></p>
-            <div class="employee-wizard-actions">
-              <button id="employeeWizardBackToVesting" class="secondary" type="button">Back</button>
-              <button id="saveEmployeeOptionGrant" type="button">Save grant</button>
-            </div>
+            <section class="employee-wizard-panel" data-employee-wizard-panel="3" aria-labelledby="employeeWizardReviewTitle" hidden>
+              <div class="workflow-section-heading">
+                <span class="workflow-step-badge">Step 3</span>
+                <span>
+                  <b id="employeeWizardReviewTitle">Review before saving</b>
+                  <small>Confirm the grant and exact vesting dates. You can edit the grant later.</small>
+                </span>
+              </div>
+              <div id="employeeWizardReview" class="employee-wizard-review"></div>
+              <p id="employeeOptionWizardStatus" class="status-line" role="status" aria-live="polite"></p>
+              <div class="employee-wizard-actions">
+                <button id="employeeWizardBackToVesting" class="secondary" type="button">Back</button>
+                <button id="saveEmployeeOptionGrant" type="button">Save grant</button>
+              </div>
+            </section>
           </section>
-        </section>
-        <section id="employeeOptionSavedSection" class="management-section employee-option-saved" aria-labelledby="employeeOptionSavedTitle" hidden>
-          <div class="employee-saved-heading">
-            <div>
-              <h3 id="employeeOptionSavedTitle">Your employee option grants</h3>
+          <section id="employeeOptionSavedSection" class="management-section employee-option-saved" aria-labelledby="employeeOptionSavedTitle" hidden>
+            <div class="employee-saved-heading">
+              <div>
+                <h3 id="employeeOptionSavedTitle">Your employee option grants</h3>
+              </div>
+              <button id="newEmployeeOptionGrant" class="secondary compact-button" type="button">Add grant</button>
             </div>
-            <button id="newEmployeeOptionGrant" class="secondary compact-button" type="button">Add grant</button>
+            <p id="employeeOptionListStatus" class="status-line" role="status" aria-live="polite"></p>
+            <div id="employeeOptionGrantsList" class="employee-grants-list"></div>
+          </section>
+          <div id="transactionListHeading" class="transaction-list-heading">
+            <h3 id="savedTransactionsLabel">Saved transactions</h3>
           </div>
-          <p id="employeeOptionListStatus" class="status-line" role="status" aria-live="polite"></p>
-          <div id="employeeOptionGrantsList" class="employee-grants-list"></div>
-        </section>
-        <div id="transactionListHeading" class="transaction-list-heading">
-          <h3 id="savedTransactionsLabel">Saved transactions</h3>
+          <p id="securitiesListStatus" class="status-line" role="status" aria-live="polite"></p>
+          <section id="transactionListFilters" class="transaction-list-toolbar" aria-label="Transaction filters and actions">
+            <div class="transaction-list-controls">
+              <label class="field transaction-list-account"><span>Account</span><select id="transactionFilterAccount"><option value="">All accounts</option></select></label>
+              <label class="field transaction-list-action"><span>Action</span><select id="transactionFilterAction"><option value="">All actions</option><option value="BUY">Buy</option><option value="SELL">Sell</option><option value="SHORT">Short</option><option value="ADD">Add</option><option value="REMOVE">Remove</option><option value="DIVIDEND">Dividend</option><option value="INTEREST">Interest</option><option value="FEE">Fee</option></select></label>
+              <label class="field transaction-list-search"><span>Search transactions</span><input id="transactionFilterQuery" type="search" placeholder="Symbol, name or comments" autocomplete="off" /></label>
+              <label class="field transaction-list-date"><span>From date</span><input id="transactionFilterFrom" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" aria-describedby="transactionFilterStatus" /></label>
+              <label class="field transaction-list-date"><span>To date</span><input id="transactionFilterTo" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" aria-describedby="transactionFilterStatus" /></label>
+              <button id="resetTransactionFilters" class="secondary transaction-list-reset" type="button">Reset filters</button>
+              <button id="newSecurityTransaction" class="transaction-list-new" type="button">New transaction</button>
+            </div>
+            <p id="transactionFilterStatus" class="section-note" role="status" aria-live="polite"></p>
+          </section>
+          <div id="securitiesList" class="transaction-table-wrap" role="region" tabindex="0" aria-labelledby="savedTransactionsLabel"></div>
         </div>
-        <p id="securitiesListStatus" class="status-line" role="status" aria-live="polite"></p>
-        <section id="transactionListFilters" class="transaction-list-toolbar" aria-label="Transaction filters and actions">
-          <div class="transaction-list-controls">
-            <label class="field transaction-list-account"><span>Account</span><select id="transactionFilterAccount"><option value="">All accounts</option></select></label>
-            <label class="field transaction-list-action"><span>Action</span><select id="transactionFilterAction"><option value="">All actions</option><option value="BUY">Buy</option><option value="SELL">Sell</option><option value="SHORT">Short</option><option value="ADD">Add</option><option value="REMOVE">Remove</option><option value="DIVIDEND">Dividend</option><option value="INTEREST">Interest</option><option value="FEE">Fee</option></select></label>
-            <label class="field transaction-list-search"><span>Search transactions</span><input id="transactionFilterQuery" type="search" placeholder="Symbol, name or comments" autocomplete="off" /></label>
-            <label class="field transaction-list-date"><span>From date</span><input id="transactionFilterFrom" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" aria-describedby="transactionFilterStatus" /></label>
-            <label class="field transaction-list-date"><span>To date</span><input id="transactionFilterTo" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" aria-describedby="transactionFilterStatus" /></label>
-            <button id="resetTransactionFilters" class="secondary transaction-list-reset" type="button">Reset filters</button>
-            <button id="newSecurityTransaction" class="transaction-list-new" type="button">New transaction</button>
-          </div>
-          <p id="transactionFilterStatus" class="section-note" role="status" aria-live="polite"></p>
-        </section>
-        <div id="securitiesList" class="transaction-table-wrap" role="region" tabindex="0" aria-labelledby="savedTransactionsLabel"></div>
+        <div id="tradeDecisionsPanel" role="tabpanel" aria-labelledby="tradeDecisionsTab" tabindex="0" hidden>
+          <div id="tradingJournalContent"></div>
+        </div>
       </section>
     </div>
 
@@ -1507,12 +1507,12 @@
               </article>
               <article class="help-feature">
                 <h3>Transactions</h3>
-                <p>In Portfolio Data → Transactions, choose Local ESOP company on a saved RSU acquisition. The contact belongs to that acquisition and appears separately from the broker. Save any combination of company name, website, phone, email and WhatsApp number. Enter website links with https:// or http://. Use Open ESOP website to visit the saved address. Clear the fields and save to remove the contact. Viewers can read contact details. Editing requires write access. If loading fails, use Retry. A failed save keeps your entries so you can correct them or retry.</p>
+                <p>In Portfolio Data → Trading Journal → Transactions, choose Local ESOP company on a saved RSU acquisition. The contact belongs to that acquisition and appears separately from the broker. Save any combination of company name, website, phone, email and WhatsApp number. Enter website links with https:// or http://. Use Open ESOP website to visit the saved address. Clear the fields and save to remove the contact. Viewers can read contact details. Editing requires write access. If loading fails, use Retry. A failed save keeps your entries so you can correct them or retry.</p>
                 <p>Price fields show their input unit beside the label. Hover over or focus the question mark for an example. U.S. stock prices use dollars per unit. For U.S. bond trades, enter dollars per $100 of face value and enter the face amount as the quantity. A quote of 97.591 on $21,000 face value costs $20,494.11 before accrued interest and fees. In transactions, use agorot for ILS prices on the Tel Aviv Stock Exchange (TASE). Other trades use the instrument currency unless they use the bond quote convention above. Dividends, interest and fees use the selected currency directly, including for bonds. The unit follows the selected instrument and account; changing the selection never converts an entered number. Review the unit before saving. Holding Buy/Sell history uses the same transaction units. Add historical price displays the unit for its own price input.</p>
                 <p>Use the controls above Saved transactions to filter by account, action, security symbol or name, comments and an inclusive date range. Enter dates as dd/mm/yyyy: 02/11/2026 means 2 November 2026. Saved transactions appear in a table. Select the Date, Security, Account, Action or Quantity column heading to sort; select it again to reverse direction. The arrow and column status show the active sort. New text sorts start ascending; dates and quantities start descending. The default is newest date first. Quantities remain the recorded security units. Missing sort values stay last. Filters and sorting use the loaded list without another request or any change to the ledger. The compact filters share one row when space allows: account, action, search, From date, To date and Reset filters. Search stays narrow enough to leave room for both dates; controls wrap on smaller screens. On small screens, focus or swipe the table region to scroll horizontally and reach every column and row action. Expand Details under a security to read its saved metadata and comments. Unit price uses the normalized recorded currency value; Entered price preserves the original input number. Sorting does not change those values. Invalid date drafts retain the last valid filter results while table sorting remains available.</p>
-                <p>Filters stay selected when the list reloads after saving, editing or deleting, when reopening Transactions, and when changing language. Reset filters restores the full saved list and newest-first order. Invalid or reversed date ranges retain the entered draft and previous results with a correction message. No matches is different from no saved transactions. Signing out or switching user clears the selection.</p>
+                <p>Filters stay selected when the list reloads after saving, editing or deleting, when reopening Trading Journal, when switching between tabs, and when changing language. Reset filters restores the full saved list and newest-first order. Invalid or reversed date ranges retain the entered draft and previous results with a correction message. No matches is different from no saved transactions. Signing out or switching user clears the selection.</p>
                 <p>The Sell filter also finds imported sales stored internally as Remove; the Remove filter can find those same quantity adjustments. This does not add sale proceeds again to an imported cash balance. All actions is useful when checking a redemption such as 88059ESH8. The list can show only records already saved in the app; a broker statement alone does not prove the activity was imported. Account cash adjustments and the dedicated employee-option workflow keep their existing separate scope. Viewers can filter and sort; editing and deleting still require editing permission.</p>
-                <p>Open Portfolio Data → Transactions and choose New transaction on the filter row to enter a local transaction in a separate window. New starts with Buy and today’s date; Edit opens the saved transaction in the same window. Choose the account, security or symbol, market, asset class, quantity, price and date in dd/mm/yyyy. Buy, sell and short affect account cash; adding or removing a security does not. Enter US equity prices in dollars, US bond quotes in dollars per $100 of face value and TASE prices in agorot when quoted in ILS. Other trades use the instrument currency. Save prevents duplicate submissions and closes the entry window only after the transaction is saved. A rejected save keeps entered values for correction and retry. If the save result is unknown, saving is disabled; close the entry and check saved transactions before entering it again. Cancel, Escape or Close discards unsaved entries without changing data. If the list or dashboard cannot refresh after saving, the saved transaction remains recorded; reopen Transactions or use dashboard Refresh. Viewers may inspect saved activity but cannot create or edit transactions.</p>
+                <p>Open Portfolio Data → Trading Journal → Transactions and choose New transaction on the filter row to enter a local transaction in a separate window. New starts with Buy and today’s date; Edit opens the saved transaction in the same window. Choose the account, security or symbol, market, asset class, quantity, price and date in dd/mm/yyyy. Buy, sell and short affect account cash; adding or removing a security does not. Enter US equity prices in dollars, US bond quotes in dollars per $100 of face value and TASE prices in agorot when quoted in ILS. Other trades use the instrument currency. Save prevents duplicate submissions and closes the entry window only after the transaction is saved. A rejected save keeps entered values for correction and retry. If the save result is unknown, saving is disabled; close the entry and check saved transactions before entering it again. Cancel, Escape or Close discards unsaved entries without changing data. If the list or dashboard cannot refresh after saving, the saved transaction remains recorded; reopen Trading Journal or use dashboard Refresh. Viewers may inspect saved activity but cannot create or edit transactions.</p>
                 <p>Open a security for its price chart, moving averages, and support/resistance; use Retry after a chart-loading failure. Exposure edits maintain a local economic-currency profile, distinct from the trading currency. Correct recorded transactions through Positions.</p>
                 <p>In Holdings, select Exposure to inspect company exposure. Direct stocks and RSU shares are identified automatically; fund asset categories and FX policy ceilings are not requested for them. Available company evidence shows current verified operating-country and currency facts with each source and information date, plus the provider industry classification when available. A country breakdown is kept as a breakdown. Domicile and trading currency do not establish business exposure. Unknown percentages stay unknown. Research missing evidence through Find missing data with AI, then reopen Exposure after the portfolio refreshes. Reported company facts show saved functional and reporting currencies, revenue and expense currencies, and operating geography separately from complete economic allocations. Each fact retains its scope, report and observation dates, source link, and any conflict or partial-source limitation. Revenue shares and worldwide operations do not fill missing risk allocations. Reported exposure context displays original source passages with separate report, publication and retrieval dates. Verification covers quotation provenance only; these passages do not supply complete risk allocations or increase model data completeness. Source qualifications remain in the quotation, and narrative-only limits stay visible. Selected report tables are labeled as source excerpts and do not establish that the full filing was reviewed. Opening Exposure reads the loaded portfolio and does not start research or change local overrides.</p>
                 <p>For currency exposure, research prioritizes available dated tables of net monetary balances over general accounting descriptions. Reported exposure context preserves the amounts, units, information date and limited scope. Those balances do not establish a complete equity FX allocation.</p>
@@ -1524,21 +1524,21 @@
               </article>
               <article class="help-feature">
                 <h3>Account recommendation</h3>
-                <p>In Transactions, choose a stock and buy or short action. Leave the amount empty for a suggested size, then review account cash, stress loss and horizon assumptions. A recommendation requires complete verified current inputs for the proposed account and trade; missing or stale prices, eligible ratings or instrument terms cannot support automatic sizing. Trade Simulation can display a labelled estimate, but automatic trade sizing requires the complete verified-input assessment. Update the listed evidence and recalculate. Sizing policy and investment-horizon assumptions remain separate from the scenario-loss calculation. A recommendation is a simulation and does not submit an order.</p>
+                <p>In Trading Journal → Transactions, choose a stock and buy or short action. Leave the amount empty for a suggested size, then review account cash, stress loss and horizon assumptions. A recommendation requires complete verified current inputs for the proposed account and trade; missing or stale prices, eligible ratings or instrument terms cannot support automatic sizing. Trade Simulation can display a labelled estimate, but automatic trade sizing requires the complete verified-input assessment. Update the listed evidence and recalculate. Sizing policy and investment-horizon assumptions remain separate from the scenario-loss calculation. A recommendation is a simulation and does not submit an order.</p>
                 <p>For a short, the projected risk calculation uses ledger cash including short-sale proceeds less the modeled fee. The planner also reserves collateral from spendable cash; reserved collateral remains an asset rather than a loss. Cash after modeled collateral and fee buffer shows the amount left under that spending policy.</p>
                 <p>Trade-sizing policy limits modeled stress loss to 37.5% of account net equity. An existing position may increase it by at most 2.5 percentage points; the first position in a cash-only account may increase it by at most 12.5 points. The app uses unrounded percentages for these checks. These are declared sizing controls, not calibrated suitability limits.</p>
                 <p>Projected trades affect holdings matching the selected listing, currency and asset type. Other listings stay separate; concentration is assessed independently by the shared risk model.</p>
               </article>
               <article class="help-feature">
-                <h3>Trading Journal</h3>
+                <h3>Trade decisions</h3>
                 <p>Only accounts with type Investment are included in this feature. All investment accounts combines those accounts only. ESOP/RSU, Bank and Long-Term Savings accounts are excluded from calculations, coverage and account choices. Shares held in an Investment account remain eligible according to the feature’s asset rules.</p>
                 <p>Choose a trade from the scrollable rows. Each row shows its security, action, trade date and investment account separately. Select a row to open its reason and reviews; use Tab followed by Enter or Space when using a keyboard.</p>
-                <p>Open Portfolio Data → Trading Journal, or choose Journal beside a buy, sell or short transaction in an Investment account in Buy / sell history or Position history details. Select a recorded trade, enter Why and optionally What would change my mind and a Review date, then save. Fully closed positions remain available. Each journal entry links to one whole recorded transaction, including when Position history allocates part of that transaction to a holding period.</p>
+                <p>Open Portfolio Data → Trading Journal. The Transactions tab opens first. Select Trade decisions to review a trade, or select Journal beside an eligible buy, sell or short in Transactions, Buy / sell history or Position history details. Select a recorded trade, enter Why and optionally What would change my mind and a Review date, then save. Fully closed positions remain available. Each journal entry links to one whole recorded transaction, including when Position history allocates part of that transaction to a holding period.</p>
                 <p>The journal preserves the trade facts captured when the entry was created, your first saved reason, and every later reasoning revision with its author and recording time. Recording times show when notes were written; they do not establish that the reason was recorded on the trade date. Saving a revised reason appends history. If the trade is corrected or deleted, the entry remains available with its captured facts and a changed or deleted link status; price evidence is unavailable for that link.</p>
                 <p>Revisit an entry and add a review rated Good, Mixed or Bad with required review notes or lessons learned. Each review is retained with its author and time; the latest review determines the displayed assessment. Pending means no review has been recorded. Review dates mark pending entries due in the journal. Use account, action and assessment filters and search to find past decisions; dashboard filters do not apply.</p>
                 <p>Price change since trade uses the latest later saved local price matching the captured symbol, market, asset class and currency. It shows the price date and raw percentage movement from the recorded unit price, independently of your manual assessment. Quotes older than 7 days are marked stale. Missing later prices, unsupported instruments and changed or deleted trades show an explanation. Prices are unadjusted; dividends, fees, taxes and splits can affect interpretation. This is price movement, not realized profit, total return or an automatic Good or Bad rating. Add or correct a later quote in Prices, then reload the journal.</p>
                 <p>Viewer users can read entries, reasons and review histories. Operators and administrators can save reasons and add reviews. Journal records are saved locally and included in full backups and local data export. Saving journal notes leaves the trade ledger, cash, financial analytics and trade simulations unchanged.</p>
-                <p>Loading stays inside the journal. Failed saves retain your draft for retry. If another user or tab saved first, reload the latest entry and reconcile your retained draft before saving again; stale revisions cannot overwrite history. Reload reads saved records without downloading market data.</p>
+                <p>Loading stays inside Trade decisions. Switching tabs keeps your draft. Failed saves retain your draft for retry. If another user or tab saved first, reload the latest entry and reconcile your retained draft before saving again; stale revisions cannot overwrite history. Reload reads saved records without downloading market data.</p>
 
                 <p>Notes linked to accounts outside the Investment scope remain stored but are hidden here and cannot be edited or reviewed. If a trade moves to an excluded account, its saved notes are also hidden. Eligible notes return when the linked account and trade are within the Investment scope again.</p>
               </article>
@@ -2724,7 +2724,7 @@
         <div id="tradeHistoryDetailSummary" class="report-grid trade-history-detail-summary"></div>
         <p id="tradeHistoryDetailIssues" class="section-note"></p>
         <p class="section-note">Annualized monetary P/L = total P/L ÷ calendar days held × 365. Each position uses its own currency.</p>
-        <p class="section-note">To correct a transaction, open Portfolio Data → Transactions.</p>
+        <p class="section-note">To correct a transaction, open Portfolio Data → Trading Journal → Transactions.</p>
         <div id="tradeHistoryDetailTransactions" class="table-wrap trade-history-table-wrap"></div>
       </section>
     </div>

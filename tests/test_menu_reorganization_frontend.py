@@ -34,7 +34,7 @@ const document={querySelector:()=>nav};
 const navMenuSummary=(_icon,label)=>`<summary>${esc(label)}</summary>`;
 ''' + functions("ensureHierarchicalNav") + r'''
 const groups=['Portfolio Data','Portfolio Analysis','Market Research','Accounts & People','Expenses','Retirement & Benefits','Settings','Help'];
-const destinations=[['positionsModal','instrumentCatalogModal','securitiesModal','tradingJournalModal','eventsModal','pricesModal'],['researchModal','reportsModal','benchmarkModal','riskHistoryModal','varModal','correlationModal','xrayModal','tradeSimulatorModal','optimizationModal'],['marketModal','researchModal','macroScenarioModal'],['accountsModal','creditCardExpensesModal','brokersModal','familyModal','familyModal'],['creditCardExpensesModal','creditCardExpensesModal','creditCardExpensesModal'],['fundsModal','fundsModal','securitiesModal'],['settingsModal','bannerModal'],['helpModal','aboutModal']];
+const destinations=[['positionsModal','instrumentCatalogModal','securitiesModal','eventsModal','pricesModal'],['researchModal','reportsModal','benchmarkModal','riskHistoryModal','varModal','correlationModal','xrayModal','tradeSimulatorModal','optimizationModal'],['marketModal','researchModal','macroScenarioModal'],['accountsModal','creditCardExpensesModal','brokersModal','familyModal','familyModal'],['creditCardExpensesModal','creditCardExpensesModal','creditCardExpensesModal'],['fundsModal','fundsModal','securitiesModal'],['settingsModal','bannerModal'],['helpModal','aboutModal']];
 for(language of ['en','he','en'])for(admin of [false,true]){
  ensureHierarchicalNav();
  const menus=[...nav.innerHTML.matchAll(/<details class="nav-menu"[^>]*>\s*<summary>(.*?)<\/summary>([\s\S]*?)<\/details>/g)];
@@ -49,6 +49,7 @@ for(language of ['en','he','en'])for(admin of [false,true]){
  assert.ok(nav.innerHTML.includes('data-research-section="signals"'));
  assert.ok(menus[5][2].includes('data-securities-workflow="employee-options"'));
  assert.ok(!menus[0][2].includes('employee-options'));
+ assert.ok(menus[0][2].includes(t('Trading Journal')));
  assert.ok(menus[3][2].includes('data-expense-section="companies"'));
  assert.ok(menus[4][2].includes('data-expense-section="cards"'));
  assert.ok(menus[4][2].includes('data-expense-section="standing_orders"'));

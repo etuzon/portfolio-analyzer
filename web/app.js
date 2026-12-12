@@ -2101,8 +2101,7 @@ function ensureHierarchicalNav() {
       <div class="nav-children">
         <button class="nav-item" type="button" data-modal="positionsModal">${esc(t("positions"))}</button>
         <button class="nav-item" type="button" data-modal="instrumentCatalogModal">${esc(t("Securities"))}</button>
-        <button class="nav-item" type="button" data-modal="securitiesModal">${esc(t("Transactions"))}</button>
-        <button class="nav-item" type="button" data-modal="tradingJournalModal">${esc(t("Trading Journal"))}</button>
+        <button class="nav-item" type="button" data-modal="securitiesModal">${esc(t("Trading Journal"))}</button>
         <button class="nav-item" type="button" data-modal="eventsModal" data-dividends-section="calendar">${esc(t("Dividends & Events"))}</button>
         <button class="nav-item" type="button" data-modal="pricesModal">${esc(t("prices"))}</button>
         <span data-ai-enrichment-slot hidden></span>
@@ -4509,7 +4508,7 @@ function preserveRenderedInteraction(root) {
   const rowKey = active?.closest("[data-portfolio-position]")?.dataset.portfolioPosition;
   const accountKey = active?.closest("[data-account-summary]")?.dataset.accountSummary;
   const riskGapKey = active?.closest("[data-risk-gap-key]")?.dataset.riskGapKey;
-  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
+  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-trading-journal|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
   const detailKey = (node) => JSON.stringify([node.closest?.("[data-account-summary]")?.dataset.accountSummary || "", node.id, node.className]);
   const detailStates = new Map();
   root.querySelectorAll("details").forEach((node) => {
@@ -9243,10 +9242,19 @@ function setSecuritiesWorkflow(workflow = "general") {
   if ($("transactionListFilters")) $("transactionListFilters").hidden = employeeOptions;
   $("instrumentDefinitionBadge").hidden = true;
   $("accountTransactionBadge").hidden = true;
-  $("securitiesTitle").textContent = t(employeeOptions ? "Employee Stock Options" : "Transactions");
-  $("securitiesSubtitle").textContent = t(employeeOptions
-    ? "Add, review, edit, or delete a grant and its complete vesting schedule."
-    : "Choose a defined instrument and record its transaction in an account.");
+  $("securitiesTitle").textContent = t(employeeOptions ? "Employee Stock Options" : "Trading Journal");
+  $("securitiesSubtitle").hidden = !employeeOptions;
+  $("securitiesSubtitle").textContent = t("Add, review, edit, or delete a grant and its complete vesting schedule.");
+  $("tradingJournalTabs").hidden = employeeOptions;
+  const transactionsPanel = $("tradeTransactionsPanel");
+  if (employeeOptions) {
+    setTradingJournalSection("transactions");
+    transactionsPanel.removeAttribute("role");
+    transactionsPanel.removeAttribute("aria-labelledby");
+  } else {
+    transactionsPanel.setAttribute("role", "tabpanel");
+    transactionsPanel.setAttribute("aria-labelledby", "tradeTransactionsTab");
+  }
   $("instrumentDefinitionTitle").textContent = employeeOptions ? "Enter grant details" : "Instrument definition";
   $("instrumentDefinitionHint").textContent = employeeOptions
     ? "Use the dates and strike price shown in your company grant agreement."
@@ -10048,6 +10056,8 @@ function transactionTableRows(rows) {
     const price = knownPrice ? money(tx.price, tx.currency, 4) : t("Not available");
     const esop = tx.asset_class === "RSU" && ["ADD", "BUY"].includes(tx.action)
       ? `<button class="secondary compact-button transaction-esop-contact" type="button" data-esop-contact="${esc(tx.id)}">${esc(t("Local ESOP company"))}</button>` : "";
+    const journal = investmentJournalTrade(tx)
+      ? `<button class="secondary compact-button" type="button" data-trading-journal="${esc(tx.id)}">${esc(t("Journal"))}</button>` : "";
     return `<tr data-transaction-id="${esc(tx.id)}">
       <td class="transaction-date"><bdi>${esc(TransactionList.dateKey(tx.trade_date) ? formatDate(tx.trade_date) : t("Not available"))}</bdi></td>
       <td class="transaction-action-cell">${esc(transactionListActionLabel(TransactionList.displayAction(tx)))}</td>
@@ -10058,7 +10068,7 @@ function transactionTableRows(rows) {
       <td class="transaction-cash">${esc(transactionListCashText(tx))}</td>
       <td class="transaction-actions">${tx.transition_id
         ? `<span class="badge ok" title="${esc(t("Created by an audited employee-option lifecycle action"))}">${esc(t("Lifecycle transaction · read-only"))}</span>`
-        : `<div class="transaction-row-actions"><button class="secondary compact-button" type="button"${canWrite() ? "" : " disabled"} data-edit-security="${esc(tx.id)}">${esc(t("Edit"))}</button><button class="secondary compact-button" type="button"${canWrite() ? "" : " disabled"} data-delete-security="${esc(tx.id)}">${esc(t("Delete"))}</button></div>`}</td>
+        : `<div class="transaction-row-actions">${journal}<button class="secondary compact-button" type="button"${canWrite() ? "" : " disabled"} data-edit-security="${esc(tx.id)}">${esc(t("Edit"))}</button><button class="secondary compact-button" type="button"${canWrite() ? "" : " disabled"} data-delete-security="${esc(tx.id)}">${esc(t("Delete"))}</button></div>`}</td>
     </tr>`;
   }).join("");
 }
@@ -10192,7 +10202,7 @@ async function openTransactionEntry({ transactionId = "", instrumentId = "", ret
     if (state.transactionEntry !== ui || ui.version !== version || $("transactionEntryModal").hidden) return;
     if (transactionId && !state.localTransactions.some((item) => item.id === transactionId)) {
       ui.loading = false;
-      $("securityStatus").textContent = t("This transaction is no longer available. Close the entry window and reload Transactions.");
+      $("securityStatus").textContent = t("This transaction is no longer available. Close the entry window and reopen Trading Journal.");
       renderTransactionEntry();
       return;
     }
@@ -10279,7 +10289,7 @@ async function saveSecurity() {
     await Promise.all([loadLocalSecurities(), loadPortfolio()]);
   } catch {
     if (state.transactionEntry !== ui || currentUser()?.id !== ownerId) return;
-    $("securitiesListStatus").textContent = t("Transaction saved. Reopen Transactions or use Refresh to reload the displayed data.");
+    $("securitiesListStatus").textContent = t("Transaction saved. Reopen Trading Journal or use Refresh to reload the displayed data.");
   }
 }
 
@@ -16615,6 +16625,7 @@ function returnToDashboard() {
     modal.hidden = true;
     modal.inert = false;
     modal.removeAttribute("aria-hidden");
+    delete modal.dataset.parentModalId;
     modal.querySelector(".modal-home-link")?.remove();
   });
   modalReturnFocus.clear();
@@ -16667,15 +16678,6 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
       parentModal.setAttribute("aria-hidden", "true");
     }
     requestAnimationFrame(() => { if (!modal.hidden) $(id === "transactionEntryModal" ? "transactionEntryTitle" : id === "instrumentEditorModal" ? (state.editingManualSecurityId ? "manualSecurityName" : "manualSecuritySymbol") : "brokerName").focus({ preventScroll: true }); });
-  }
-  if (id === "tradingJournalModal") {
-    const parentModal = returnFocus instanceof HTMLElement ? returnFocus.closest(".modal:not([hidden])") : null;
-    if (parentModal && parentModal !== modal) {
-      modal.dataset.parentModalId = parentModal.id;
-      parentModal.inert = true;
-      parentModal.setAttribute("aria-hidden", "true");
-    }
-    loadTradingJournal();
   }
   if (id === "xrayModal") loadXray();
   if (["stressRiskInputsModal", "riskRetrievalModal", "accountLoansModal"].includes(id)) {
@@ -16732,6 +16734,20 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
     requestAnimationFrame(() => { if (!modal.hidden) $("instrumentCatalogTitle").focus({ preventScroll: true }); });
   }
   if (id === "securitiesModal") {
+    const decisions = destination.journalSection === "decisions" && !employeeOptionsWorkflowActive();
+    setTradingJournalSection(decisions ? "decisions" : "transactions");
+    if (decisions) {
+      const parent = returnFocus?.closest?.(".modal:not([hidden])");
+      if (parent && parent !== modal) {
+        modal.dataset.parentModalId = parent.id;
+        parent.inert = true;
+        parent.setAttribute("aria-hidden", "true");
+      }
+      if (!tradingJournalView.busy && !tradingJournalView.loading) loadTradingJournal();
+    }
+    if (!employeeOptionsWorkflowActive()) requestAnimationFrame(() => {
+      if (!modal.hidden && !modal.inert) $(decisions ? "tradeDecisionsTab" : "securitiesTitle").focus({ preventScroll: true });
+    });
     const entryGeneration = state.transactionEntry?.version || 0;
     const opening = String((Number(modal.dataset.openGeneration) || 0) + 1);
     modal.dataset.openGeneration = opening;
@@ -16742,6 +16758,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
       employeeOptionsWorkflowActive() ? loadEmployeeOptionGrants() : Promise.resolve(),
     ]).then(() => {
       if (!isCurrentOpening() || (state.transactionEntry?.version || 0) !== entryGeneration) return;
+      if (!employeeOptionsWorkflowActive()) renderLocalTransactions();
       if (destination.instrumentId && !employeeOptionsWorkflowActive()) {
         openTransactionEntry({ instrumentId: destination.instrumentId, returnFocus: $("newSecurityTransaction") });
       }
@@ -16757,7 +16774,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
       const status = employeeOptionsWorkflowActive() ? $("employeeOptionListStatus") : $("securitiesListStatus");
       if (status) status.textContent = t(employeeOptionsWorkflowActive()
         ? "Could not load employee option grants. Reopen Employee Stock Options to retry."
-        : "Could not load transactions. Reopen Transactions to retry.");
+        : "Could not load transactions. Reopen Trading Journal to retry.");
     });
   }
   if (id === "pricesModal") {
@@ -16859,7 +16876,7 @@ function closeModal(modal) {
   if (modal.id === "brokerEditorModal" && state.brokerSaving) return;
   if (modal.id === "instrumentEditorModal" && state.manualSecuritySaving && !state.manualSecuritySaved) return;
   if (modal.id === "assistantModal") saveAssistantDraft();
-  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "tradingJournalModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "accountLoansModal", "priceEntryModal", "transactionEntryModal", "esopContactModal"].includes(modal.id) && modal.dataset.parentModalId) {
+  if (["assistantModal", "financialRiskModal", "stressRiskInputsModal", "riskRetrievalModal", "securityDetailModal", "securitiesModal", "brokerEditorModal", "instrumentEditorModal", "alarmRiskModal", "accountCashModal", "accountLoansModal", "priceEntryModal", "transactionEntryModal", "esopContactModal"].includes(modal.id) && modal.dataset.parentModalId) {
     const parentModal = $(modal.dataset.parentModalId);
     if (parentModal) {
       parentModal.inert = false;
@@ -16983,7 +17000,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
   }
-  if (moveWorkspaceTab(event, "[data-research-tab]") || moveWorkspaceTab(event, "[data-dividends-tab]")) return;
+  if (moveWorkspaceTab(event, "[data-research-tab]") || moveWorkspaceTab(event, "[data-dividends-tab]") || moveWorkspaceTab(event, "[data-trading-journal-tab]")) return;
 
   const activeModal = [...document.querySelectorAll(".modal:not([hidden])")].at(-1);
   if (!activeModal) {
@@ -17442,7 +17459,7 @@ document.addEventListener("click", (event) => {
     } else if (!$("instrumentCatalogModal").hidden) {
       closeModal($("instrumentCatalogModal"));
       setSecuritiesWorkflow("general");
-      openModal("securitiesModal", document.querySelector('[data-modal="securitiesModal"]'), { instrumentId: useManualSecurityId });
+      openModal("securitiesModal", document.querySelector('#appNavigation [data-modal="securitiesModal"]:not([data-securities-workflow])'), { instrumentId: useManualSecurityId });
     } else {
       if (item?.instrument_type !== "EMPLOYEE_STOCK_OPTION") {
         openTransactionEntry({ instrumentId: useManualSecurityId, returnFocus: event.target.closest("[data-use-manual-security]") });

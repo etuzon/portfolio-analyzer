@@ -84,6 +84,11 @@ For a new tool, select the capabilities required by the requested product. For c
 
 Any change to transactions, accounts, ownership, instruments, prices, imports, cache invalidation, or dashboard loading must preserve and refresh the financial analytics shown for current holdings. Reuse saved market evidence independently of the portfolio aggregate cache; never replace available reports or dividends with local-only missing placeholders. Apply the recurrence checks in [Corrections and Derived Financial State](references/implementation-guide.md#corrections-and-derived-financial-state) before completing such changes.
 
+## Trading Journal
+
+- Portfolio Data → Trading Journal is the single entry point. Transactions opens first for the ledger, account recommendations, and new and edited transactions. Trade decisions opens the saved reasons and reviews. The separate Employee Stock Options workflow in Retirement & Benefits uses the same dialog shell with the journal tabs hidden.
+- Journal beside an Investment account's buy, sell, or short selects that exact transaction in Trade decisions. Keep shortcuts in the ledger, Buy / sell history, and Position history details. A switch within the journal preserves ledger filters and decision drafts. Viewers can use the shortcuts to read decisions. Operators and administrators can save notes and reviews through the journal's local API. Loading and retry feedback belongs to the affected tab.
+
 ## Keep In-App Help Current
 
 Every added, changed, or removed functionality must include an update to the affected in-app Help entries in the same task, before completion or release. In this repository, maintain the Help dialog in `web/index.html` and its Hebrew translations in `web/i18n.js` together. Cover the actual navigation, prerequisites, inputs and units, steps, results, relevant permissions, and loading/missing/error/retry or cache behavior; remove instructions for obsolete controls. Verify explanations against the implemented UI, API, and calculations rather than inferring behavior from labels or old Help text.
@@ -165,6 +170,12 @@ Use one shared country and currency presentation contract throughout the applica
 - Reuse centralized option/label helpers for selectors and read-only metadata; do not build separate raw country or currency option lists per modal. Preserve the selected stored value when the language changes and refresh visible labels immediately.
 
 Keep the sidebar navigation hierarchical unless the user directly asks to change it. Preserve parent menu groups for related sections, such as dashboard/reporting, portfolio data, household/retirement, markets/alerts, and system/settings, instead of flattening all navigation items.
+
+Always center table headers horizontally within their columns in English and Hebrew, including Actions headers and sortable labels with their indicators. Apply the rule to CSS grid tables such as the Securities catalog as well as native tables. Align data cells according to their content.
+
+Use the shared `.modal-card.wide` width for table and catalog popups such as Securities so they match comparable dialogs and fit within the viewport. Set a custom width only when the content needs it. Verify dialog width and table fit in English and Hebrew at desktop and narrow widths.
+
+Use the same wide dialog sizing for dense editors such as Add or Edit Security. Size columns to their expected contents, with more room for instrument names and comments and enough space for localized market, type, country and currency values. Reduce the column count on smaller screens and verify representative values in both languages.
 
 Keep portfolio loading non-blocking unless the user directly asks to change it. The app shell must remain usable while portfolio analytics load in the background; show loading only as a lightweight topbar/status indication, not as a blocking overlay or modal.
 

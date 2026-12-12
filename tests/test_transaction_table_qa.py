@@ -80,6 +80,7 @@ def test_content_sized_filters_scroll_containment_details_and_action_reachabilit
       const row = [...table.tBodies[0].rows].find(item => item.querySelector('.transaction-account bdi') && item.querySelector('.transaction-row-actions button'));
       const rtl = getComputedStyle(table).direction === 'rtl';
       const inlineStart = rect => rtl ? rect.right : rect.left;
+      const center = rect => (rect.left + rect.right) / 2;
       const textStart = element => {
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
         let node;
@@ -90,12 +91,10 @@ def test_content_sized_filters_scroll_containment_details_and_action_reachabilit
           return inlineStart(range.getBoundingClientRect());
         }
       };
-      return [...table.tHead.rows[0].cells].map((header, index) => {
-        const labelStart = textStart(header.querySelector('button span') || header);
-        const cell = row.cells[index];
-        const action = cell.querySelector('.transaction-row-actions button');
-        const dataStart = action ? inlineStart(action.getBoundingClientRect()) : textStart(cell);
-        return Math.abs(labelStart - dataStart);
+      return [...table.tHead.rows[0].cells].map((header) => {
+        const range = document.createRange();
+        range.selectNodeContents(header.querySelector('button') || header);
+        return Math.abs(center(range.getBoundingClientRect()) - center(header.getBoundingClientRect()));
       }).concat(Math.abs(textStart(row.cells[3]) - textStart(row.cells[3].querySelector('bdi'))));
     })()""")
     assert max(offsets) <= 2, repr(offsets)

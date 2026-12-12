@@ -22,7 +22,7 @@ const formatDateTime=value=>formatDate(value.slice(0,10))+' 12:00';
 const nodes={},listeners={},pending=[];
 const document={activeElement:null,addEventListener(type,fn){(listeners[type] ||= []).push(fn);}};
 const target={querySelector(selector){return selector==='.journal-trade-choices'?nodes.journalTradeChoices:null;},_html:'',get innerHTML(){return this._html},set innerHTML(html){
- this._html=html;for(const id of Object.keys(nodes))if(!['tradingJournalContent','tradingJournalModal'].includes(id))delete nodes[id];
+ this._html=html;for(const id of Object.keys(nodes))if(!['tradingJournalContent','securitiesModal','tradeDecisionsPanel'].includes(id))delete nodes[id];
  for(const match of html.matchAll(/<(input|select|textarea|details|p|button|div|fieldset)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){
   const [,tag,attrs,id]=match;const content=['select','textarea'].includes(tag)?html.slice(match.index+match[0].length).split('</'+tag+'>')[0]:'';
   let value=decode((attrs.match(/\bvalue="([^"]*)"/)||[])[1]||'');
@@ -31,10 +31,11 @@ const target={querySelector(selector){return selector==='.journal-trade-choices'
   nodes[id]={id,value,checked:/\bchecked\b/.test(attrs),disabled:/\bdisabled\b/.test(attrs),readOnly:/\breadonly\b/.test(attrs),open:/\bopen\b/.test(attrs),textContent:content,innerHTML:content,focus(){document.activeElement=this;},setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;},scrollIntoView(){}};
  }
 }};
-nodes.tradingJournalContent=target;nodes.tradingJournalModal={hidden:true};const $=id=>nodes[id];
+nodes.tradingJournalContent=target;nodes.securitiesModal={hidden:true};nodes.tradeDecisionsPanel={hidden:true};const $=id=>nodes[id];
 const api=(path,options={})=>new Promise((resolve,reject)=>pending.push({path,options,resolve,reject}));
 let opened=0;
-const openModal=()=>{opened++;nodes.tradingJournalModal.hidden=false;loadTradingJournal();};
+const setSecuritiesWorkflow=()=>{};
+const openModal=(id, _returnFocus, destination)=>{assert.equal(id,'securitiesModal');assert.equal(destination.journalSection,'decisions');opened++;nodes.securitiesModal.hidden=false;nodes.tradeDecisionsPanel.hidden=false;loadTradingJournal();};
 const trade={id:'tx-a',account_id:'a',account_label:'Fixture account',symbol:'AAPL',name:'Apple',stock_market:'NASDAQ',currency:'USD',asset_class:'EQUITY',action:'BUY',trade_date:'2025-01-01',quantity:10,price:100};
 const second={...trade,id:'tx-b',symbol:'MSFT',action:'SELL',account_id:'b'};
 const entry={id:'tx-a',transaction_id:'tx-a',trade:{...trade},created_at:'2025-01-02T12:00:00Z',updated_at:'2025-01-02T12:00:00Z',revision:1,reason:'Original <reason>',thesis:'Risk <thesis>',review_date:'2025-06-01',reason_history:[{reason:'Original <reason>',thesis:'Risk <thesis>',review_date:'2025-06-01',recorded_at:'2025-01-02T12:00:00Z',author:'Fixture'}],reviews:[],review_status:'pending',link_status:'current',current_trade:{...trade},outcome:{status:'ok',price_change_percent:20,last_price:120,last_price_date:'2025-06-01',currency:'USD'}};
@@ -166,7 +167,7 @@ for(const language of ['en','he']){
 def test_review_requires_explicit_assessment_and_write_focus_is_restored():
     run_ui(r'''
 (async()=>{
- seed();nodes.tradingJournalModal.hidden=false;
+ seed();nodes.securitiesModal.hidden=false;nodes.tradeDecisionsPanel.hidden=false;
  assert.equal(nodes.journalRating.value,'');nodes.journalReviewNotes.value='A lesson';
  await saveTradingJournal('review');assert.equal(pending.length,0);assert.ok(tradingJournalView.message.includes('Choose Good'));
  nodes.journalReason.value='Changed reason';nodes.journalSaveReason.focus();

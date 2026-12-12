@@ -228,7 +228,7 @@ ensureHierarchicalNav();bindNavAccordion();
     expected_groups = ["Portfolio Data", "Portfolio Analysis", "Market Research", "Accounts & People", "Expenses", "Retirement & Benefits", "Settings", "Help"] if language == "en" else ["נתוני התיק", "ניתוח התיק", "מחקר שוק", "חשבונות ואנשים", "הוצאות", "פרישה והטבות", "הגדרות", "עזרה"]
     assert evaluate("qa.menuMap().map(g=>g.label)") == expected_groups
     assert evaluate("qa.menuMap().slice(0,3).map(g=>g.destinations)") == [
-        [["positionsModal", "", ""], ["instrumentCatalogModal", "", ""], ["securitiesModal", "", ""], ["tradingJournalModal", "", ""], ["eventsModal", "", "calendar"], ["pricesModal", "", ""], ["enrichMissingData", "", ""]],
+        [["positionsModal", "", ""], ["instrumentCatalogModal", "", ""], ["securitiesModal", "", ""], ["eventsModal", "", "calendar"], ["pricesModal", "", ""], ["enrichMissingData", "", ""]],
         [["researchModal", "signals", ""], ["reportsModal", "", ""], ["benchmarkModal", "", ""], ["financial-risk", "", ""], ["riskHistoryModal", "", ""], ["varModal", "", ""], ["correlationModal", "", ""], ["xrayModal", "", ""], ["tradeSimulatorModal", "", ""], ["optimizationModal", "", ""]],
         [["marketModal", "", ""], ["researchModal", "finance", ""], ["macroScenarioModal", "", ""], ["openCountryRatings", "", ""]],
     ]

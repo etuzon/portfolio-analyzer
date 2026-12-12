@@ -5051,26 +5051,27 @@ textarea.muted-control {
 }
 
 .instrument-form {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.9fr) minmax(0, 1.15fr) minmax(0, 1.25fr);
   align-items: start;
   margin-top: 0;
 }
 
-#instrumentEditorModal > .modal-card { --dialog-width: 1120px; }
 .instrument-form > [hidden] { display: none; }
 .instrument-form > .management-field { min-width: 0; }
 .instrument-form > .management-field > span { min-height: 15px; }
 .instrument-form > .management-field > :is(input, select) { min-width: 0; min-height: 38px; }
-.instrument-form > .field-wide { grid-column: auto; }
+.instrument-form > .management-field.field-wide { grid-column: span 3; }
 .manual-security-form-actions { grid-column: 1 / -1; flex-wrap: wrap; }
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   #instrumentEditorModal .instrument-form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .instrument-form > .management-field.field-wide { grid-column: 1 / -1; }
 }
-@media (max-width: 660px) {
+@media (max-width: 800px) {
   #instrumentEditorModal .instrument-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .instrument-form > .management-field:has(> #manualSecurityName) { grid-column: 1 / -1; }
 }
-@media (max-width: 410px) {
+@media (max-width: 520px) {
   #instrumentEditorModal .instrument-form { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -8298,7 +8299,8 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 }
 
 .research-tabs,
-.dividends-tabs {
+.dividends-tabs,
+.trading-journal-tabs:not([hidden]) {
   display: inline-flex;
   gap: 4px;
   margin-top: 14px;
@@ -8308,17 +8310,18 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
   background: #0d0f13;
 }
 
-.dividends-tabs {
+.dividends-tabs,
+.trading-journal-tabs {
   max-width: 100%;
   margin-block: 0 16px;
 }
 
-.dividends-tabs .research-tab {
+:is(.dividends-tabs, .trading-journal-tabs) .research-tab {
   flex: 1 1 0;
   min-width: 0;
 }
 
-.dividends-tabs .research-tab:focus-visible {
+:is(.dividends-tabs, .trading-journal-tabs) .research-tab:focus-visible {
   outline: 2px solid #64d2ff;
   outline-offset: 2px;
 }
@@ -12357,7 +12360,6 @@ html[dir="rtl"] .settings-menu-button.active {
   min-width: 0;
   box-sizing: border-box;
 }
-#instrumentCatalogModal > .modal-card { --dialog-width: 1320px; }
 .instrument-catalog {
   --catalog-columns: minmax(210px, 1.65fr) minmax(100px, .75fr) minmax(111px, .85fr) minmax(104px, .72fr) minmax(235px, 1.5fr);
   margin-block-start: 12px;
@@ -12407,6 +12409,7 @@ html[dir="rtl"] .settings-menu-button.active {
 .instrument-list-columns > button {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-width: 0;
   min-height: 34px;
@@ -12414,13 +12417,13 @@ html[dir="rtl"] .settings-menu-button.active {
   border: 0;
   background: none;
   color: #b8c3d6;
-  text-align: start;
+  text-align: center;
   font-size: 12px;
 }
 .instrument-list-columns > button[aria-pressed="true"] { color: #dbeeff; }
 .instrument-sort-mark { color: #8d9eb7; }
 [aria-pressed="true"] > .instrument-sort-mark { color: #84c6ff; }
-.instrument-actions-heading { color: #b8c3d6; text-align: end; font-size: 12px; font-weight: 700; }
+.instrument-actions-heading { color: #b8c3d6; text-align: center; font-size: 12px; font-weight: 700; }
 .instrument-list { display: grid; gap: 6px; margin-block-start: 7px; }
 .instrument-list .security-management-item { border: 1px solid #2e3540; border-radius: 8px; background: #1b1e24; }
 .instrument-list .security-management-main { display: grid; min-width: 0; gap: 5px; overflow-wrap: anywhere; }

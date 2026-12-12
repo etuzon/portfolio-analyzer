@@ -14,7 +14,7 @@
 /* This remains a table at every viewport; only this region scrolls horizontally. */
 #securitiesList.transaction-table-wrap { display: block; min-width: 0; max-width: 100%; max-height: 54vh; overflow: auto; border: 1px solid #394354; border-radius: 8px; }
 #securitiesList:focus-visible { outline: 2px solid #8bd1ff; outline-offset: 3px; }
-.saved-transactions-table { --transaction-cell-inset: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1340px; }
+.saved-transactions-table { --transaction-cell-inset: 8px; table-layout: fixed; border-collapse: separate; border-spacing: 0; width: 100%; min-width: 1385px; }
 .saved-transactions-table .transaction-col-date { width: 110px; }
 .saved-transactions-table .transaction-col-action { width: 110px; }
 .saved-transactions-table .transaction-col-security { width: 230px; }
@@ -22,12 +22,12 @@
 .saved-transactions-table .transaction-col-quantity { width: 135px; }
 .saved-transactions-table .transaction-col-price { width: 155px; }
 .saved-transactions-table .transaction-col-cash { width: 175px; }
-.saved-transactions-table .transaction-col-actions { width: 175px; }
+.saved-transactions-table .transaction-col-actions { width: 220px; }
 .saved-transactions-table th, .saved-transactions-table td { text-align: start; padding: 8px var(--transaction-cell-inset); vertical-align: top; }
-.saved-transactions-table th { position: sticky; top: 0; z-index: 2; background: #161b23; height: 44px; vertical-align: middle; white-space: nowrap; }
+.saved-transactions-table th { position: sticky; top: 0; z-index: 2; background: #161b23; height: 44px; text-align: center; vertical-align: middle; white-space: nowrap; }
 .saved-transactions-table th[data-transaction-sort-column] { padding-inline: 0; }
 .saved-transactions-table td { line-height: 1.5; }
-.saved-transactions-table .transaction-table-sort { display: inline-flex; align-items: center; justify-content: flex-start; gap: 7px; width: 100%; min-height: 44px; padding: 4px var(--transaction-cell-inset); background: transparent; border: 0; color: inherit; font: inherit; text-transform: none; white-space: nowrap; }
+.saved-transactions-table .transaction-table-sort { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; padding: 4px var(--transaction-cell-inset); background: transparent; border: 0; color: inherit; font: inherit; text-transform: none; white-space: nowrap; }
 .saved-transactions-table th[aria-sort] .transaction-table-sort, .saved-transactions-table .transaction-table-sort:hover { color: #e1edff; background: #222c3b; box-shadow: inset 0 0 0 1px #71839d; }
 .saved-transactions-table .transaction-table-sort:focus-visible, .transaction-table-details > summary:focus-visible { outline: 2px solid #8bd1ff; outline-offset: 2px; }
 .saved-transactions-table .transaction-date, .saved-transactions-table .transaction-quantity { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -47,7 +47,7 @@
 #esopContactFields input { min-width: 0; width: 100%; }
 #esopContactForm .form-actions { align-items: center; }
 #esopContactWebsite { color: #b8d9ff; text-decoration: underline; }
-.transaction-row-actions { display: flex; gap: 6px; }
+.transaction-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .transaction-row-actions > button { min-height: 44px; min-width: 60px; width: auto; padding-inline: 9px; white-space: nowrap; }
 .saved-transactions-table .transaction-actions .badge { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 650px) {

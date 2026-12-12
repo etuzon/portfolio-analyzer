@@ -1,7 +1,7 @@
 /* A recorded decision and later reviews remain separate, dated observations. */
 let tradingJournalView = {
   version: 0, operation: 0, loading: false, busy: false, data: null,
-  selected: "", rendered: "", error: "", message: "", drafts: {},
+  selected: "", pendingShortcut: "", rendered: "", error: "", message: "", drafts: {},
   filters: {account: "", action: "", review: "", query: ""},
 };
 
@@ -14,7 +14,7 @@ const TRADING_JOURNAL_HE = Object.freeze({
   "Loading saved journal…": "טוען את היומן השמור…", "Could not load the journal. Your draft is retained. Use Reload to retry.": "לא ניתן לטעון את היומן. הטיוטה נשמרה. לחצו על טעינה מחדש כדי לנסות שוב.",
   "Record why you made a trade, then revisit the decision and what you learned.": "רשמו מדוע ביצעתם עסקה, ובהמשך חזרו להחלטה וללקחים ממנה.",
   "Choose a recorded trade": "בחירת עסקה רשומה", "Security": "נייר ערך", "Account": "חשבון", "Select a buy, sell or short transaction": "בחרו עסקת קנייה, מכירה או מכירה בחסר",
-  "No recorded buy, sell or short transactions are available. Record a transaction in Portfolio Data → Transactions first.": "אין עסקאות קנייה, מכירה או מכירה בחסר רשומות. תחילה רשמו עסקה דרך נתוני התיק ← עסקאות.",
+  "No recorded buy, sell or short transactions are available. Use the Transactions tab to record a trade.": "אין עסקאות קנייה, מכירה או מכירה בחסר רשומות. לרישום עסקה, עברו ללשונית פעולות.",
   "No journal entries yet. Choose a recorded trade to add its reason.": "עדיין אין רשומות ביומן. בחרו עסקה רשומה כדי להוסיף את הסיבה לה.",
   "No entries match these filters.": "אין רשומות התואמות למסננים האלה.", "journal entries": "רשומות ביומן", "Open entry": "פתיחת רשומה", "Journal": "יומן",
   "Captured trade": "העסקה בעת הרישום", "Current ledger trade": "העסקה הנוכחית ביומן העסקאות", "Units": "יחידות", "Unit price": "מחיר ליחידה",
@@ -61,7 +61,22 @@ function tradingJournalDue(row) {
   return typeof row.review_due === "boolean" ? row.review_due : row.review_status==="pending" && !!row.review_date && row.review_date<=(tradingJournalView.data?.as_of_date || tradingJournalView.data?.as_of || "");
 }
 function tradingJournalRestoreFocus(id) {
-  if(!$("tradingJournalModal")?.hidden && $(id) && !$(id).disabled) $(id).focus?.({preventScroll:true});
+  const modal = $("securitiesModal");
+  if (!modal.hidden && !modal.inert && !$("tradeDecisionsPanel").hidden && !$(id)?.disabled) {
+    $(id)?.focus({ preventScroll: true });
+  }
+}
+
+function setTradingJournalSection(section) {
+  const decisions = section === "decisions";
+  $("tradeTransactionsPanel").hidden = decisions;
+  $("tradeDecisionsPanel").hidden = !decisions;
+  for (const [id, active] of [["tradeTransactionsTab", !decisions], ["tradeDecisionsTab", decisions]]) {
+    const tab = $(id);
+    tab.setAttribute("aria-selected", String(active));
+    tab.classList.toggle("active", active);
+    tab.tabIndex = active ? 0 : -1;
+  }
 }
 function tradingJournalSelected() { return (tradingJournalView.data?.items || []).find(row=>row.id === tradingJournalView.selected); }
 function tradingJournalTrade() {
@@ -82,7 +97,7 @@ function tradingJournalCapture() {
 }
 function resetTradingJournal() {
   const v=tradingJournalView;
-  tradingJournalView={version:v.version+1,operation:v.operation+1,loading:false,busy:false,data:null,selected:"",rendered:"",error:"",message:"",drafts:{},filters:{account:"",action:"",review:"",query:""}};
+  tradingJournalView={version:v.version+1,operation:v.operation+1,loading:false,busy:false,data:null,selected:"",pendingShortcut:"",rendered:"",error:"",message:"",drafts:{},filters:{account:"",action:"",review:"",query:""}};
   renderTradingJournal();
 }
 function tradingJournalFailure(error,fallback) {
@@ -141,7 +156,7 @@ function renderTradingJournal() {
     const selected=tradingJournalSelected();
     if(selected && !transactions.some(tx=>tx.id===selected.id)) transactions.push({...selected.trade,id:selected.id});
     if(transactions.length) html+=tradingJournalTradeChoices(transactions,disabled);
-    else html+=`<p class="journal-empty">${tradingJournalEsc("No recorded buy, sell or short transactions are available. Record a transaction in Portfolio Data → Transactions first.")}</p>`;
+    else html+=`<p class="journal-empty">${tradingJournalEsc("No recorded buy, sell or short transactions are available. Use the Transactions tab to record a trade.")}</p>`;
     const rows=tradingJournalFiltered();
     html+=`<p class="section-note journal-count">${rows.length} ${tradingJournalEsc("journal entries")}</p><div class="journal-layout"><div class="journal-list" aria-label="${tradingJournalEsc("Trading Journal")}">${rows.length ? rows.map(row=>`<article class="journal-list-entry${v.selected===row.id ? " selected" : ""}"><div class="journal-entry-heading"><bdi>${esc(row.trade.symbol)}</bdi><span class="journal-rating journal-rating-${esc(row.review_status)}">${esc(tradingJournalRating(row.review_status))}</span></div><p>${esc(tradingJournalAction(row.trade.action))} · <bdi>${esc(formatDate(row.trade.trade_date))}</bdi></p><p dir="auto">${esc(row.trade.account_label || "")}</p><p class="journal-entry-reason" dir="auto">${esc(row.reason || "")}</p>${row.review_date ? `<p class="section-note">${tradingJournalEsc(tradingJournalDue(row) ? "Due for review" : "Review date")}: <bdi>${esc(formatDate(row.review_date))}</bdi></p>` : ""}<div class="row-actions"><button type="button" class="secondary compact-button" data-journal-entry="${esc(row.id)}"${disabled}>${tradingJournalEsc("Open entry")}</button></div></article>`).join("") : `<p class="journal-empty">${tradingJournalEsc(d.items?.length ? "No entries match these filters." : "No journal entries yet. Choose a recorded trade to add its reason.")}</p>`}</div><div id="journalDetail" class="journal-detail">`;
     const trade=tradingJournalTrade();
@@ -189,13 +204,48 @@ async function loadTradingJournal() {
     v.loading=false;v.error=tradingJournalFailure(error,"Could not load the journal. Your draft is retained. Use Reload to retry.");renderTradingJournal();return false;
   }
 }
-function openTradingJournal(transactionId="",returnFocus=document.activeElement) {
+function selectTradingJournalShortcut(transactionId) {
   tradingJournalCapture();
   const v=tradingJournalView;
-  if(!v.busy && transactionId) {v.selected=String(transactionId);v.filters={account:"",action:"",review:"",query:""};v.message="";}
-  if($("tradingJournalModal")?.hidden && typeof openModal==="function") openModal("tradingJournalModal",returnFocus);
-  else {if(v.data) {tradingJournalDraft();renderTradingJournal();} else loadTradingJournal();}
+  v.selected = String(transactionId);
+  v.filters = { account: "", action: "", review: "", query: "" };
+  v.message = "";
 }
+
+function openTradingJournal(transactionId="",returnFocus=document.activeElement) {
+  const v=tradingJournalView;
+  if (transactionId) {
+    if (v.busy) v.pendingShortcut = transactionId;
+    else selectTradingJournalShortcut(transactionId);
+  }
+  const modal = $("securitiesModal");
+  if (modal.hidden || returnFocus?.closest?.("#securitiesModal") !== modal) {
+    setSecuritiesWorkflow("general");
+    openModal("securitiesModal", returnFocus, { journalSection: "decisions" });
+    return;
+  }
+  setTradingJournalSection("decisions");
+  $("tradeDecisionsTab").focus();
+  if (v.busy || v.loading) {
+    renderTradingJournal();
+  } else {
+    loadTradingJournal();
+  }
+}
+
+function finishTradingJournalOperation(focusId) {
+  const v = tradingJournalView;
+  v.busy = false;
+  if (v.pendingShortcut) {
+    selectTradingJournalShortcut(v.pendingShortcut);
+    v.pendingShortcut = "";
+    loadTradingJournal();
+    return;
+  }
+  renderTradingJournal();
+  tradingJournalRestoreFocus(focusId);
+}
+
 async function saveTradingJournal(kind="reason") {
   const v=tradingJournalView;
   if(!tradingJournalCanWrite() || v.busy || !v.selected) return;
@@ -233,7 +283,7 @@ async function saveTradingJournal(kind="reason") {
     v.message=tradingJournalFailure(error,"Could not save. Your draft is retained. Retry after checking the fields.");
   }
   if(operation!==tradingJournalView.operation) return;
-  v.busy=false;renderTradingJournal();tradingJournalRestoreFocus(isReview ? "journalSaveReview" : "journalSaveReason");
+  finishTradingJournalOperation(isReview ? "journalSaveReview" : "journalSaveReason");
 }
 async function discardTradingJournalDraft() {
   const v=tradingJournalView;
@@ -243,7 +293,7 @@ async function discardTradingJournalDraft() {
   const loaded=await loadTradingJournal();
   if(operation!==tradingJournalView.operation) return;
   if(loaded) {delete v.drafts[id];v.rendered="";tradingJournalDraft(id);v.message="Saved entry loaded.";}
-  v.busy=false;renderTradingJournal();tradingJournalRestoreFocus("journalDiscard");
+  finishTradingJournalOperation("journalDiscard");
 }
 document.addEventListener("input",event=>{
   if(event.target.id==="journalQuery") {tradingJournalView.filters.query=event.target.value;renderTradingJournal();return;}
@@ -259,6 +309,14 @@ document.addEventListener("submit",event=>{
   if(event.target.id==="journalReviewForm") {event.preventDefault();saveTradingJournal("review");}
 });
 document.addEventListener("click",event=>{
+  const tab = event.target.closest?.("[data-trading-journal-tab]");
+  if (tab) {
+    const section = tab.dataset.tradingJournalTab;
+    const load = section === "decisions" && $("tradeDecisionsPanel").hidden;
+    setTradingJournalSection(section);
+    if (load && !tradingJournalView.busy && !tradingJournalView.loading) loadTradingJournal();
+    return;
+  }
   const choice=event.target.closest?.("[data-journal-transaction]");
   if(choice && !tradingJournalView.busy) {
     tradingJournalCapture();tradingJournalView.selected=choice.dataset.journalTransaction;tradingJournalView.message="";
