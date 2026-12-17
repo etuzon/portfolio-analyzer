@@ -150,6 +150,14 @@ Advanced risk scoring should add suitability and market-risk proxies when data i
 
 ## Dashboard
 
+For chart changes, use the [chart visualization skill](../data-visualization-engineer/SKILL.md).
+Open a holding symbol or an alert's chart for security history. Keep the
+existing read permissions, history request and retry behavior. The Line and
+Candles views, volume, daily moving averages, levels and zoom share the same
+source observations. See the [chart guide](references/implementation-guide.md#interactive-charts)
+for grouping, missing data, interaction and verification.
+
+- Market Banner details open on pointer movement over a card, tap or keyboard focus. Preserve focus and the open quote across background redraws. Escape must keep the details closed through card replacement beneath a stationary pointer. Verify after paint with `tests/test_banner_ranges_independent_qa.py` and `tests/test_markets_pinned_independent_qa.py`.
 Make the first screen the actual analysis dashboard, not a marketing page. Use dense, readable tables/charts with filters, sortable metrics, provider-status badges, missing-data icons, and alert controls. Avoid storing credentials in localStorage.
 
 Keep interface copy concise and useful. Omit decorative labels and eyebrow text that repeat a nearby heading or add no information needed for a decision or action. For example, omit "Matches" / "התאמות" above "Active signals", "Automation" above "Saved rules", and "Audit trail" above "Run history". Preserve meaningful field labels, instructions, statuses, and accessibility names.

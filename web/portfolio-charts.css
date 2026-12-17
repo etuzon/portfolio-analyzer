@@ -1,0 +1,175 @@
+/* Keep time increasing from left to right in either interface direction. */
+portfolio-plot {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 10px;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+
+portfolio-plot .plot-surface {
+  direction: ltr;
+  min-width: 0;
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #819cd009, transparent);
+}
+
+portfolio-plot .plot-surface:focus-visible {
+  outline: 2px solid #8bd1ff;
+  outline-offset: 3px;
+}
+
+portfolio-plot .plot-surface svg {
+  display: block;
+  width: 100%;
+  height: 270px;
+  min-height: 0;
+  aspect-ratio: auto;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+portfolio-plot .plot-surface text {
+  fill: #bec9da;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+portfolio-plot .plot-surface .plot-grid {
+  stroke: #435167;
+  stroke-dasharray: 3 5;
+}
+
+portfolio-plot .plot-surface .plot-zero {
+  stroke: #8594ac;
+  stroke-dasharray: none;
+}
+
+portfolio-plot .plot-surface path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.7px;
+}
+
+portfolio-plot .plot-surface .plot-secondary path {
+  opacity: .85;
+  stroke-width: 1.7px;
+}
+
+portfolio-plot circle { stroke: #121823; stroke-width: 1.25px; }
+portfolio-plot .plot-cursor line { stroke: #c8d7eb; stroke-dasharray: 4 3; }
+portfolio-plot .plot-cursor circle { stroke: #f7f9ff; stroke-width: 1.65px; }
+
+portfolio-plot .plot-readout {
+  display: flex;
+  gap: 10px 22px;
+  align-items: baseline;
+  padding-block: 10px 4px;
+  border-top: 1px solid #343d4c;
+  font-size: 12px;
+  color: #c4cedb;
+}
+
+.plot-readout time {
+  font-weight: 650;
+  color: #d5deec;
+  flex-shrink: 0;
+}
+
+.plot-readout > div {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.plot-readout > div > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.plot-readout .plot-amount { color: #f1f5fd; font-weight: 700; }
+portfolio-plot .plot-readout svg.plot-key {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 8px;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+@container (max-width: 479px) {
+  portfolio-plot .plot-surface svg { height: 218px; }
+}
+
+@container (max-width: 570px) {
+  portfolio-plot .plot-readout { display: grid; gap: 8px; }
+  .plot-readout > div { display: grid; gap: 8px; }
+  .plot-readout > div > div { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, auto); }
+  .plot-readout .plot-amount { text-align: end; }
+}
+
+.chart-card.account-trend-card { display: block; }
+.chart-card .chart-header { flex-wrap: wrap; }
+.chart-card .chart-header > div { min-width: 0; overflow-wrap: anywhere; }
+.chart-card .chart-title, .report-chart .chart-title { font-size: 14px; line-height: 1.35; color: #ebeff6; }
+.chart-card .chart-subtitle, .report-chart .chart-subtitle { font-size: 12px; color: #b0bdce; line-height: 1.5; }
+.chart-card .chart-legend { flex-wrap: wrap; font-size: 12px; color: #bdc8d7; }
+.chart-card :is(.chart-legend, .donut-legend) i { flex-shrink: 0; }
+.chart-card .long-term-summary { font-size: 12px; }
+.chart-card .long-term-summary span { overflow-wrap: anywhere; }
+.profit-chart-card .profit-chart-scroll text { font-size: 11px; font-weight: 600; fill: #d4ddec; }
+.profit-chart-card .profit-chart-scroll .axis-line { stroke: #899ab1; }
+.profit-chart-card .profit-chart-scroll g:is(:hover,:focus-visible) rect { stroke: #fff; stroke-width: 1.5px; }
+.benchmark-plot figcaption { font-size: 14px; font-weight: 650; color: #ebeff6; }
+.pc-chart .pc-scale, .pc-chart .pc-time { font-size: 12px; color: #bdc9da; font-variant-numeric: tabular-nums; }
+.pc-chart .pc-time { flex-wrap: wrap; }
+.pc-chart .pc-plot svg, .pc-chart .pc-scale { height: 84px; }
+.pc-chart .pc-plot svg {
+  background: linear-gradient(180deg, #62bbff0a, transparent),
+              repeating-linear-gradient(transparent 0 24%, #344050 24% 25%);
+  border-color: #435167;
+}
+
+/* Give localized currency names room before wrapping the date pair. */
+.account-trend-card .account-trend-controls {
+  display: flex;
+  gap: 8px;
+}
+.account-trend-card .account-trend-controls .history-currency-control:not(.account-trend-date) {
+  flex: 1 1 210px;
+  min-width: min(100%, 180px);
+  max-width: 300px;
+}
+.account-trend-card .account-trend-date { flex: 0 0 130px; }
+
+.chart-card.bars-card, .chart-card.donut-card { container-type: inline-size; }
+.chart-card .mini-bars { gap: 5px; }
+.chart-card .mini-bar { min-height: 0; box-shadow: none; border-radius: 3px 3px 0 0; }
+.chart-card .mini-bars-legend { grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); }
+.chart-card .mini-bars-legend span, .chart-card .donut-legend span {
+  font-size: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-card .mini-bars-legend span { flex-wrap: wrap; }
+.chart-card .mini-bars-legend bdi:last-child { margin-inline-start: auto; color: #edf2fc; }
+@container (max-width: 340px) {
+  .chart-card .mini-bars { gap: 2px; }
+  .chart-card .mini-bar-wrap span { font-size: 10px; }
+  .chart-card .donut-legend { grid-template-columns: minmax(0,1fr); }
+}

@@ -232,7 +232,10 @@ def chromium(tmp_path):
         pytest.skip("Isolated Chromium required")
     websockets = pytest.importorskip("websockets.sync.client")
     profile = tmp_path / "isolated-chromium"
+    # Do not let remote scripts or fonts delay startup or contact outside hosts.
     process = subprocess.Popen([CHROME, "--headless", "--no-sandbox", "--disable-gpu",
+                                "--disable-background-networking", "--no-proxy-server",
+                                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
                                 f"--user-data-dir={profile}", "--remote-debugging-port=0", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:

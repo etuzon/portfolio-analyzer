@@ -183,6 +183,7 @@ def test_restore_replaces_both_scope_jobs_without_retaining_old_jobs(schedule_en
     class Scheduler:
         def pause(self): pass
         def resume(self): pass
+        def get_job(self, identifier): return registered.get(identifier)
         def remove_job(self, identifier): registered.pop(identifier, None)
         def add_job(self, callback, trigger, **kwargs): registered[kwargs["id"]] = kwargs
     monkeypatch.setattr(main, "scheduler", Scheduler())

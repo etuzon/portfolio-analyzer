@@ -392,3 +392,48 @@ Never hide a holding solely because market-data enrichment failed unless the use
 - A corrected screenshot, manual cache clear or data refresh is recovery evidence only. Completion requires a durable regression test of the dependency and loading lifecycle; preserve that test in future refactors.
 
 - A background market refresh must be bounded and observable by unique security, not by account-position count. Deduplicate identical listings across accounts; preserve each account's quantities, cost basis and long/short conventions. Use bounded concurrency and a configurable batch time budget, and publish completed securities immediately on the server with distinct queued, updating, ready and failed states. The dashboard deliberately retains its displayed snapshot while reporting aggregate progress, then applies the terminal snapshot once; never mark retained metrics freshly updated based only on a progress notification. On budget expiry retain cached evidence, end pending status and offer retry; reuse still-running requests across retries to avoid overlapping writes and unbounded threads. Re-test mixed fast/blocked/failed securities, duplicate accounts versus different listings, source edits/deletions during work, late completion, retries, exact progress counts, and final partial-failure messages.
+
+## Holdings startup
+
+- Only synchronize company outlook scores from `renderRows` once
+  `state.authenticatedAppStarted` is true. Rendering and sorting before
+  startup must not request scores. After sign-in, check the annual score
+  request and recent scores for visible rows.
+
+## Interactive charts
+
+- The security details and alert views use `/api/security/history`. Keep
+  `web/app.js` responsible for loading, retry, controls and the original date
+  selection. `web/security-chart.js` renders adjusted closes in Line mode.
+  In Candles, the open and close bound the body, with wicks to the high and
+  low. Hollow means a rise, filled a fall, and a dash equal open and close.
+  Preserve single-price observations as dots and fall back to Line when
+  OHLC is unavailable. Keep the adjusted-close summary and daily adjusted
+  averages distinct from the supplied OHLC. Never assign a level to a
+  different date when its anchor leaves the visible window.
+- Expand chart moves the same panel into a native dialog. Keep its symbol,
+  date, type, period, overlays, zoom, status and retry controls together.
+  On phones, use Chart controls to reveal the settings. Verify that closing
+  restores the inline panel, keyboard focus and selected range without
+  another request. Close the dialog on sign-out and parent dismissal.
+- Group adjacent complete candles by available width for display only.
+  Show first open, maximum high, minimum low, last close, dates, count and
+  total volume when every volume is known. Break at explicit gaps and
+  single-price rows. Zoom, daily averages and the visible period change
+  keep the original data. Hover, tap or use Shift with Left or Right to
+  inspect. Arrow keys pan, plus and minus zoom, and Escape resets zoom
+  before closing the dialog.
+- `web/portfolio-charts.js` renders account, long-term and benchmark history
+  from each view's existing data. Inspect with hover, tap, arrows or Home
+  and End. Escape returns to the latest date. Keep dates chronological in
+  both languages, preserve gaps and use the same strokes in keys and paths.
+  Long-term savings repeats the current fund amount across dates and
+  carries account balances forward between records. An explicit missing
+  balance breaks the affected series. Preserve genuine zeros.
+  Market vs cost basis uses the existing currency converter with signed
+  amounts, a shared zero line and striped cost bars. A missing amount or FX
+  rate leaves that bar unavailable. Preserve any known local amount on focus.
+- Run the isolated Chromium tests in `tests/test_security_plot.py`,
+  `tests/test_portfolio_chart_graphics.py` and `tests/test_account_card_alignment.py`.
+  Check sparse and dense histories at phone and desktop widths in English
+  and Hebrew. Verify a grouped candle by zooming into its individual dates.

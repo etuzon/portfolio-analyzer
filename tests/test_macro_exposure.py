@@ -1,6 +1,6 @@
 """Synthetic securities only. Cross the published workflow nodes with known economic identities."""
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from itertools import product
 from pathlib import Path
 import subprocess
@@ -353,7 +353,8 @@ def test_single_metal_exclusions_preserve_mixed_and_unknown_commodity_coverage()
 
 
 def test_scheduled_monitor_and_dashboard_use_identical_saved_classification():
-    today = date.today()
+    # portfolioExposure evaluates retrieval dates against the UTC day.
+    today = datetime.now(timezone.utc).date()
     items = [
         position("CORP", "Corporate note 2032", "BOND", stress_risk={
             "parameters": {"instrument_kind": "corporate_bond"}, "credit_rating": rating("BB")}),

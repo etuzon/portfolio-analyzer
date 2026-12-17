@@ -88,7 +88,7 @@ assert.doesNotMatch($('reportsByType').innerHTML,/100%/);
 
 
 def test_history_uses_elapsed_dates_and_preserves_account_colors_across_measures():
-    run(BASE + MONEY_FUNCTIONS + functions('historyCurrencyOptions','historyCurrencySelection','historyPointAmount','historyLinePath','historyCurrencyControl','renderAccountTrend') + r"""
+    run(BASE + MONEY_FUNCTIONS + (ROOT / 'web/portfolio-charts.js').read_text() + functions('historyCurrencyOptions','historyCurrencySelection','historyPointAmount','historyLinePath','historyCurrencyControl','renderAccountTrend') + r"""
 const trend={accounts:[{account:{label:'One',currency:'ILS'},points:[
   {date:'2026-10-01',value:100,profit_percent:0,native_available:true,native_currency:'ILS'},
   {date:'2026-10-02',value:105,profit_percent:5,native_available:true,native_currency:'ILS'},

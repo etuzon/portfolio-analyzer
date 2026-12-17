@@ -230,7 +230,7 @@ ensureHierarchicalNav();bindNavAccordion();
     assert evaluate("qa.menuMap().slice(0,3).map(g=>g.destinations)") == [
         [["positionsModal", "", ""], ["instrumentCatalogModal", "", ""], ["securitiesModal", "", ""], ["eventsModal", "", "calendar"], ["pricesModal", "", ""], ["enrichMissingData", "", ""]],
         [["researchModal", "signals", ""], ["reportsModal", "", ""], ["benchmarkModal", "", ""], ["financial-risk", "", ""], ["riskHistoryModal", "", ""], ["varModal", "", ""], ["correlationModal", "", ""], ["xrayModal", "", ""], ["tradeSimulatorModal", "", ""], ["optimizationModal", "", ""]],
-        [["marketModal", "", ""], ["researchModal", "finance", ""], ["macroScenarioModal", "", ""], ["openCountryRatings", "", ""]],
+        [["marketModal", "", ""], ["researchModal", "outlook", ""], ["macroScenarioModal", "", ""], ["openCountryRatings", "", ""]],
     ]
     assert evaluate("$('enrichMissingData')===qa.aiNode && $('assistantLauncher')===qa.chatNode && qa.chatNode.value==='Synthetic unsent question'") is True
     assert evaluate("document.querySelectorAll('#enrichMissingData').length") == 1
@@ -261,13 +261,13 @@ qa.signalTrigger.closest('details').open=true;qa.signalTrigger.focus();
     assert evaluate("$('researchModal').hidden") is True
     assert evaluate("document.activeElement.id==='navigationToggle'" if width < 760 else "document.activeElement===qa.signalTrigger") is True
     evaluate("""
-setMobileNavigation(true);qa.companyTrigger=document.querySelector('#appNavigation [data-research-section=finance]');
+setMobileNavigation(true);qa.companyTrigger=document.querySelector('#appNavigation [data-research-section=outlook]');
 qa.companyTrigger.closest('details').open=true;qa.companyTrigger.focus();
 """)
     key(command, "Enter", windows_code=13)
     time.sleep(.1)
     assert evaluate("$('researchTitle').textContent") == ("Company Analysis" if language == "en" else "ניתוח חברה")
-    assert evaluate("!$('researchTabs').hidden && !$('researchDescription').hidden && $('researchSignalsPanel').hidden && !$('researchFinancePanel').hidden") is True
+    assert evaluate("!$('researchTabs').hidden && !$('researchDescription').hidden && $('researchSignalsPanel').hidden && !$('researchOutlookPanel').hidden && $('researchFinancePanel').hidden") is True
     assert evaluate("$('researchSignalsTab').hidden && $('researchSignalsTab').tabIndex===-1") is True
     assert evaluate("[...$('researchTabs').querySelectorAll('[role=tab]')].filter(tab=>!tab.hidden).length") == 2
     assert evaluate("qa.calls.every(call=>call.method==='GET')") is True

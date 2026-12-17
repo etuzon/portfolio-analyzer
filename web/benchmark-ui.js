@@ -74,15 +74,19 @@ function benchmarkMetricCard(title,kind,portfolio,index) {
  return `<section class="benchmark-kpi"><h3>${benchmarkEsc(title)}</h3><strong><bdi>${esc(benchmarkPct(portfolio))}</bdi></strong><p>${benchmarkEsc(kind)}</p>${benchmarkReason(portfolio?.status) ? `<p class="benchmark-warning">${esc(benchmarkReason(portfolio.status))}</p>` : ""}<p>${benchmarkEsc(title.includes("XIRR") ? "Benchmark XIRR, same cash flows" : "Benchmark TWRR")}: <bdi>${esc(benchmarkPct(index))}</bdi></p>${benchmarkReason(index?.status) ? `<p class="benchmark-warning">${esc(benchmarkReason(index.status))}</p>` : ""}</section>`;
 }
 function benchmarkChart(points) {
- const rows=(points || []).filter(row=>Number.isFinite(row.portfolio_growth)||Number.isFinite(row.benchmark_growth));
- if(rows.length<2) return `<p class="section-note">${benchmarkEsc("No exact TWRR chart available")}</p>`;
- const values=rows.flatMap(row=>[row.portfolio_growth,row.benchmark_growth]).filter(Number.isFinite), low=Math.min(100,...values), high=Math.max(100,...values), span=high-low || 1;
- const w=900,h=245,left=55,right=22,top=16,bottom=34;
- const dates=rows.map(row=>Date.parse(row.date)), first=Math.min(...dates), last=Math.max(...dates), x=i=>left+(dates[i]-first)/(last-first || 1)*(w-left-right), y=value=>top+(high-value)/span*(h-top-bottom);
- const line=key=>{let start=true;return rows.map((row,i)=>{if(!Number.isFinite(row[key])){start=true;return "";}const point=`${start ? "M" : "L"}${x(i).toFixed(2)},${y(row[key]).toFixed(2)}`;start=false;return point;}).join(" ");};
- const grid=[0,.5,1].map(part=>{const value=low+span*part,pos=y(value);return `<line class="benchmark-grid" x1="${left}" x2="${w-right}" y1="${pos}" y2="${pos}"/><text x="${left-8}" y="${pos+4}" text-anchor="end">${esc(benchmarkNumber(value,1))}</text>`;}).join("");
+ const rows=(points || []).filter(row=>Number.isFinite(Date.parse(row.date))).sort((a,b)=>a.date.localeCompare(b.date));
+ if(rows.filter(row=>Number.isFinite(row.portfolio_growth)||Number.isFinite(row.benchmark_growth)).length<2) return `<p class="section-note">${benchmarkEsc("No exact TWRR chart available")}</p>`;
+ const values=rows.flatMap(row=>[row.portfolio_growth,row.benchmark_growth]).filter(Number.isFinite);
+ const low=Math.min(100,...values), high=Math.max(100,...values);
+ const plot=PortfolioCharts.plot({
+  id:"benchmarkGrowthPlot",label:benchmarkText("Growth of 100"),kind:"index",dates:rows.map(row=>row.date),
+  low:high===low?low-1:low,high,series:[
+   {label:benchmarkText("Portfolio"),color:"#b09bff",values:rows.map(row=>row.portfolio_growth)},
+   {label:benchmarkText("Benchmark"),color:"#62bbff",values:rows.map(row=>row.benchmark_growth)},
+  ],
+ });
  const table=rows.map(row=>`<tr><td>${esc(formatDate(row.date))}</td><td>${esc(benchmarkNumber(row.portfolio_growth))}</td><td>${esc(benchmarkNumber(row.benchmark_growth))}</td></tr>`).join("");
- return `<figure class="benchmark-plot"><figcaption class="benchmark-legend"><span>${benchmarkEsc("Portfolio")}</span><span>${benchmarkEsc("Benchmark")}</span></figcaption><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${benchmarkEsc("Growth of 100")}"><title>${benchmarkEsc("Growth of 100")}</title>${grid}<path d="${line("portfolio_growth")}" class="benchmark-line-portfolio" fill="none" stroke-width="2.8"/><path d="${line("benchmark_growth")}" class="benchmark-line-index" fill="none" stroke-width="2.8"/><text x="${left}" y="${h-7}">${esc(formatDate(rows[0].date))}</text><text x="${w-right}" y="${h-7}" text-anchor="end">${esc(formatDate(rows[rows.length-1].date))}</text></svg><p class="section-note">${benchmarkEsc("Growth of 100")}</p><details class="benchmark-history"><summary>${benchmarkEsc("Show chart values")}</summary><div class="table-wrap" tabindex="0" role="region" aria-label="${benchmarkEsc("Show chart values")}"><table><thead><tr><th scope="col">${benchmarkEsc("Date")}</th><th scope="col">${benchmarkEsc("Portfolio")}</th><th scope="col">${benchmarkEsc("Benchmark")}</th></tr></thead><tbody>${table}</tbody></table></div></details></figure>`;
+ return `<figure class="benchmark-plot"><figcaption>${benchmarkEsc("Growth of 100")}</figcaption>${plot}<details class="benchmark-history"><summary>${benchmarkEsc("Show chart values")}</summary><div class="table-wrap" tabindex="0" role="region" aria-label="${benchmarkEsc("Show chart values")}"><table><thead><tr><th scope="col">${benchmarkEsc("Date")}</th><th scope="col">${benchmarkEsc("Portfolio")}</th><th scope="col">${benchmarkEsc("Benchmark")}</th></tr></thead><tbody>${table}</tbody></table></div></details></figure>`;
 }
 function renderBenchmarkComparison() {
  const target=$("benchmarkContent"); if(!target) return;

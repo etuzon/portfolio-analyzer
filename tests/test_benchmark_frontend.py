@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run_ui(body):
+    app = (ROOT / "web/app.js").read_text()
+    path_helper = app[app.index("function historyLinePath("):app.index("function aggregateTrendAccounts(")]
     script = r'''
 const assert=require('node:assert/strict');
 const window={};
@@ -39,7 +41,7 @@ const pending=[];
 const api=(path,options={})=>new Promise((resolve,reject)=>pending.push({path,options,resolve,reject}));
 const data={accounts:[{id:'a',type:'Investment',account_id:'One'},{id:'b',type:'Investment',account_id:'Two'}],catalog:[{id:'sp500',name:'S&P 500',currency:'USD'},{id:'ta25',name:'TA-25',valid_to:'2017-02-08'}],dataset:{currency:'USD',source:'statement <safe>',flows_complete:true,valuations:[{date:'2025-01-01',value:1000},{date:'2026-01-01',value:1210}],cash_flows:[]},index_dataset:{name:'S&P 500',currency:'USD',basis:'price',source:'official <safe>',levels:[{date:'2025-01-01',level:100},{date:'2026-01-01',level:110}]},suggested_valuations:[{date:'2025-01-01',value:999}],result:{currency:'USD',date_from:'2025-01-01',date_to:'2026-01-01',portfolio:{xirr:{value:21,status:'ok'},twrr:{value:21,status:'ok'},opening_value:1000,closing_value:1210,net_flows:0,gain:210},benchmark:{xirr:{value:10,status:'ok'},twrr:{value:10,status:'ok'},ending_value:1100,level_dates:[{date:'2025-01-01',level_date:'2024-12-31',level:100}]},chart:[{date:'2025-01-01',portfolio_growth:100,benchmark_growth:100},{date:'2026-01-01',portfolio_growth:121,benchmark_growth:110}]}};
 function seed(scope=''){benchmarkView.data=data;benchmarkView.filters={account_id:scope,benchmark_id:'sp500',date_from:'2025-01-01',date_to:'2026-01-01'};benchmarkInitDrafts(data);renderBenchmarkComparison();}
-''' + (ROOT / "web/benchmark-ui.js").read_text() + "\n" + body
+''' + path_helper + (ROOT / "web/portfolio-charts.js").read_text() + (ROOT / "web/benchmark-ui.js").read_text() + "\n" + body
     result = subprocess.run(["node"], input=script, text=True, cwd=ROOT, capture_output=True)
     assert result.returncode == 0, result.stderr
 

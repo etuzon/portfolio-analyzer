@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/portfolio-vault/icon-48.png?v=1" />
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
-  <link rel="stylesheet" href="/styles.css?v=outlook-scores-saved-view" />
+  <link rel="stylesheet" href="/styles.css?v=charts-1" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
@@ -42,6 +42,8 @@
   <link rel="stylesheet" href="/credit-rating-history.css?v=1" />
   <link rel="stylesheet" href="/ai-credit-ratings.css?v=1" />
   <link rel="stylesheet" href="/sovereign-credit-ratings.css?v=1" />
+  <link rel="stylesheet" href="/portfolio-charts.css?v=1" />
+  <link rel="stylesheet" href="/security-chart.css?v=1" />
   </head>
   <body>
     <div id="authOverlay" class="auth-overlay">
@@ -1408,6 +1410,8 @@
                 <p>Select the portfolio icon to return to the dashboard.</p>
                 <p>On a phone, select Menu to open the navigation groups and scroll within the menu to reach all features. Selecting a feature closes the menu. Forms stack to fit the screen; scroll inside dialogs for additional fields and swipe wide tables horizontally to see all columns. Use the close button to return to your previous view.</p>
                 <p>Use Area to choose investments, long-term savings, employee equity, or all areas. View switches between Glance and Full; Edit lets you arrange or hide cards. Compact summaries use narrower cards and fill available gaps beside taller charts. Card widths follow the dashboard’s available space. Edit keeps your saved arrangement; the display can place later cards in earlier gaps, while keyboard and single-column reading order follow the saved sequence.</p>
+                <p>On account history, long-term funds and benchmark charts, hover or tap to inspect a date. Focus the chart and use Left or Right to move between dates, Home or End to jump, and Escape to return to the latest date.</p>
+                <p>The long-term savings chart shows each fund’s current amount on every date. For accounts with balance history, the last balance carries forward between records. A record with a missing balance leaves a gap.</p>
                 <p>Analytics refresh in the background while preserving your reading position, keyboard focus and expanded card details. In Portfolio stats or Portfolio snapshot, hover over Data gaps for a multiline breakdown by field, security and account. Select the count, or use Enter or Space, to open the complete scrollable details on desktop or touch screens. Each confirmed gap is one missing field in one position; the same field in two accounts counts twice. Updating and failed checks are shown separately and do not count as confirmed missing data. Details follow the displayed portfolio scope and update from loaded results without extra provider requests. All users can inspect them; close the dialog or press Escape to return to the count. Use Refresh to retry unavailable data. Unavailable dividend history does not confirm zero dividends. Currency tooltips use symbols and retain the converted base-currency value.</p>
                 <p>AI automation starts disabled. Admin and Operator users can save AI schedules; only Admin users can change backup schedules. Scheduled research uses the saving user’s permissions and skips runs if that user is disabled, deleted or no longer has editing access. The configured AI service must be available. Reopen the research window to load saved results and any active request.</p>
                 <p>In Portfolio Data → Find missing data with AI, open Research schedules and select Add schedule. Give each rule a name, select prices, company profile, company ratings, risk inputs or country ratings, then choose its scope, freshness policy, recurrence and timezone. Rules can combine data types and use different cadences. Securities can use Open positions, Open and closed positions or up to three exact selected listings. Country ratings use countries linked to accounts, all countries or up to three selected countries. Risk data source applies only to risk inputs; other selected categories use AI. Each risk rule processes its complete eligible scope through bounded child batches, independently of other rules. Saved rules show enabled or paused state, targets, scope, cadence, next run and last result. Edit keeps the rule ID; Save schedule changes only that rule without starting research. Run now starts a saved rule, including a paused rule. Delete removes future runs; current research may finish. Viewers can inspect schedules; Admin and Operator users can save, run or delete them. Execution uses the most recent saving user’s permissions. Old schedules migrate once with their original scopes and times and do not run duplicate legacy jobs. Older schedule editors keep named-rule names, data types and freshness choices. Unchanged scope controls preserve advanced selections; use Research schedules to review or change those selections.</p>
@@ -1447,6 +1451,8 @@
                 <p>Market values and unrealized P/L are recalculated from each account's recorded quantity and cost basis using the latest available dated quote in the security's currency. Use Refresh to retry unavailable quotes; saved values remain visible when no valid quote is available. Quote dates can differ from live broker prices. Locally registered securities can use a supported API route; otherwise their saved prices remain until an authorized price update. Refreshing current valuations does not change cash, transactions or recorded historical account values.</p>
                 <p>Economic currency exposure shows each currency's percentage and equivalent amount in that currency, using saved exchange rates. These amounts describe economic exposure, not cash balances or the security's trading currency. Unknown and Other currencies show a labeled base-currency equivalent. Missing source or conversion rates leave the amount unavailable; use Refresh to retry.</p>
                 <p>Portfolio edits and Refresh load the latest data. A lightweight notification connection reports background analysis progress without repeatedly downloading or redrawing the dashboard and holdings. Displayed results stay in place while the status count advances; one completed snapshot is applied when analysis finishes. Changes from another open session also notify this page. Unchanged notifications do no work. Your page position, active filters, keyboard focus and expanded details are preserved. If the connection is interrupted it reconnects while retaining displayed data; use Refresh to retry a failed load or unavailable notifications. Loading never blocks the page.</p>
+                <p>In Market vs cost basis, solid bars show market value and striped bars show cost. Hover or focus a pair to read the full symbol and both amounts in the dashboard currency and, when different, the original currency. Negative amounts extend below zero. Missing amounts or exchange rates leave the affected bar blank. Refresh the dashboard to retry.</p>
+                <p>After sign-in, Holdings loads company outlook scores in the background. An ellipsis means the score is loading. A dash means it is unavailable.</p>
                 <p>Unrealized P/L bars and totals use the chart currency shown beside Total P/L. Hover over a bar or focus it with the keyboard to read the holding's P/L in its local currency and converted to ILS at the current saved exchange rate; this does not measure historical FX gains or losses. Missing ILS conversion is shown as unavailable. Holdings without P/L or chart-currency conversion are omitted, and the total remains unavailable until those inputs are complete. Refresh the dashboard to retry missing inputs.</p>
                 <p>Net income shows the percentage change between the two latest available annual reports: (current − previous) / abs(previous) × 100. Green means an increase, red a decrease, and blue exactly no change. The two report dates remain visible; they may not be consecutive years. A zero or missing previous value leaves the percentage unavailable. A smaller loss can produce a positive change. Stress-loss score shows a whole number from 0 to 100, without decimals, a percent sign or an approximation sign. Estimate labels and missing-input warnings remain visible. Hover or focus the badge for the uncapped loss percentage, scenarios, units and evidence; select it to keep the explanation open. While focused, use arrow keys or Page Up and Page Down to scroll long explanations. Select it again, click elsewhere or press Escape to close it. The score is not a loss probability or forecast. In High / Low, Data available means the range was calculated from sufficient dated price history; Partial indicates limited history.</p>
                 <p>Select a Holdings column's sort button to order the filtered rows; select it again to reverse the order. The arrow shows the current direction. Value and P/L, High and Low, and Support, Resistance and MA have separate sort buttons. Net income and Dividend Trend sort by percentage change; MA uses the period selected in Settings. Risk and outlook sorts by the underlying unrounded stress-loss percentage, including labelled estimates. Equal rounded scores can therefore appear in a different order. Unavailable assessments stay last in both directions; their secondary known-position percentages are not used for sorting. Monetary values are compared in dashboard currency using saved FX, while each row keeps its displayed currency. Missing values or required FX stay last in either direction. Sorting uses only loaded rows, makes no server request and keeps the current filters and sort during background updates. The choice lasts for this signed-in page session. On small screens, use Sort by and the direction button above the holding cards; Original order clears sorting. Keyboard users can focus a sort button and press Enter or Space.</p>
@@ -1515,6 +1521,9 @@
                 <p>The Sell filter also finds imported sales stored internally as Remove; the Remove filter can find those same quantity adjustments. This does not add sale proceeds again to an imported cash balance. All actions is useful when checking a redemption such as 88059ESH8. The list can show only records already saved in the app; a broker statement alone does not prove the activity was imported. Account cash adjustments and the dedicated employee-option workflow keep their existing separate scope. Viewers can filter and sort; editing and deleting still require editing permission.</p>
                 <p>Open Portfolio Data → Trading Journal → Transactions and choose New transaction on the filter row to enter a local transaction in a separate window. New starts with Buy and today’s date; Edit opens the saved transaction in the same window. Choose the account, security or symbol, market, asset class, quantity, price and date in dd/mm/yyyy. Buy, sell and short affect account cash; adding or removing a security does not. Enter US equity prices in dollars, US bond quotes in dollars per $100 of face value and TASE prices in agorot when quoted in ILS. Other trades use the instrument currency. Save prevents duplicate submissions and closes the entry window only after the transaction is saved. A rejected save keeps entered values for correction and retry. If the save result is unknown, saving is disabled; close the entry and check saved transactions before entering it again. Cancel, Escape or Close discards unsaved entries without changing data. If the list or dashboard cannot refresh after saving, the saved transaction remains recorded; reopen Trading Journal or use dashboard Refresh. Viewers may inspect saved activity but cannot create or edit transactions.</p>
                 <p>Open a security for its price chart, moving averages, and support/resistance; use Retry after a chart-loading failure. Exposure edits maintain a local economic-currency profile, distinct from the trading currency. Correct recorded transactions through Positions.</p>
+                <p>In Price chart, Line shows adjusted closes. Candles shows Japanese candlesticks. A hollow body means the close exceeded the open, a filled body means it fell below the open and a dash means they were equal. Wicks show the high and low. A dot marks a single price. If the source lacks candle data, the chart shows a line.</p>
+                <p>Select Expand chart to open a larger view. Chart controls shows or hides the date, chart type, period, support and resistance, and moving averages. Zoom controls stay visible. Close the chart to return with your selections and zoom intact.</p>
+                <p>Hover, tap or focus the chart and press Shift with Left or Right to inspect prices and volume. Dense candles combine adjacent observations. Check the date range and count above the chart. Volume is summed for the group when available. Moving averages and the change across the visible range use daily adjusted closes. Drag or pinch to zoom, then use Earlier, Later or Reset.</p>
                 <p>In Holdings, select Exposure to inspect company exposure. Direct stocks and RSU shares are identified automatically; fund asset categories and FX policy ceilings are not requested for them. Available company evidence shows current verified operating-country and currency facts with each source and information date, plus the provider industry classification when available. A country breakdown is kept as a breakdown. Domicile and trading currency do not establish business exposure. Unknown percentages stay unknown. Research missing evidence through Find missing data with AI, then reopen Exposure after the portfolio refreshes. Reported company facts show saved functional and reporting currencies, revenue and expense currencies, and operating geography separately from complete economic allocations. Each fact retains its scope, report and observation dates, source link, and any conflict or partial-source limitation. Revenue shares and worldwide operations do not fill missing risk allocations. Reported exposure context displays original source passages with separate report, publication and retrieval dates. Verification covers quotation provenance only; these passages do not supply complete risk allocations or increase model data completeness. Source qualifications remain in the quotation, and narrative-only limits stay visible. Selected report tables are labeled as source excerpts and do not establish that the full filing was reviewed. Opening Exposure reads the loaded portfolio and does not start research or change local overrides.</p>
                 <p>For currency exposure, research prioritizes available dated tables of net monetary balances over general accounting descriptions. Reported exposure context preserves the amounts, units, information date and limited scope. Those balances do not establish a complete equity FX allocation.</p>
                 <p>After a temporary AI provider interruption, already-read complete report passages can be revalidated and retained as descriptive context. The request still shows the failure, and missing numerical inputs remain unknown. Request diagnostics include a specific failure reason when available. Use Retry remaining checks after the service recovers; each retry keeps the same call limits.</p>
@@ -2263,12 +2272,23 @@
           <div class="section-head"><h3 id="securityMarketReferenceTitle">API reference data</h3><button class="secondary compact-button" type="button" data-bond-reference="detail">Load API reference</button></div>
           <div class="bond-reference-content"></div>
         </section>
-        <div class="management-section">
+        <dialog id="expandedChart" aria-labelledby="expandedChartHeading">
+          <header class="expanded-chart-header">
+            <h3 id="expandedChartHeading"><bdi id="expandedChartSymbol" dir="ltr" data-i18n-skip></bdi> <span id="expandedChartTitle">Price chart</span></h3>
+            <button type="button" id="toggleChartControls" class="secondary compact-button" aria-controls="securityChartControls" aria-expanded="true">Chart controls</button>
+            <button type="button" id="closeExpandedChart" class="icon-button" aria-label="Close chart" autofocus>×</button>
+          </header>
+        </dialog>
+        <div class="management-section" id="securityChartPanel">
           <div class="section-head compact-head">
-            <div>
+            <div class="stock-chart-heading">
               <p id="securityChartTitle" class="form-caption">Price chart</p>
+              <button id="expandSecurityChart" type="button" class="secondary compact-button" aria-haspopup="dialog" aria-controls="expandedChart">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M7 17H3v-4m10 4h4v-4"/></svg>
+                <span>Expand chart</span>
+              </button>
             </div>
-            <div class="security-chart-controls">
+            <div class="security-chart-controls" id="securityChartControls">
               <label class="chart-date-field"><span>From</span><input id="securityChartStartDate" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" /></label>
               <div class="dashboard-view-toggle security-chart-toggle" aria-label="Security chart type">
                 <button type="button" data-security-chart-mode="line">Line</button>
@@ -2296,7 +2316,6 @@
               <label class="chart-checkbox"><input class="security-ma-toggle" type="checkbox" value="30" checked /> <span>MA 30</span></label>
             </div>
           </div>
-          <div id="securityTechnicalSignal" class="technical-signal" role="status" aria-live="polite"></div>
           <div class="chart-zoom-toolbar" role="group" aria-label="Chart zoom controls" aria-describedby="securityChartZoomHelp">
             <button class="secondary compact-button" type="button" data-security-chart-zoom="in" aria-label="Zoom in">Zoom in</button>
             <button class="secondary compact-button" type="button" data-security-chart-zoom="out" aria-label="Zoom out">Zoom out</button>
@@ -2304,13 +2323,14 @@
             <button class="secondary compact-button" type="button" data-security-chart-zoom="later" aria-label="Show later dates">Later</button>
             <button class="secondary compact-button" type="button" data-security-chart-zoom="reset">Reset</button>
             <span id="securityChartZoomStatus" class="chart-zoom-status" aria-live="polite">Full range</span>
-            <span id="securityChartZoomHelp" class="sr-only">Drag across the chart to zoom. Pinch on touchscreens, or use plus, minus, arrow keys, and Escape.</span>
+            <span id="securityChartZoomHelp" class="sr-only">Inspect values with Shift and Left or Right. Drag or pinch to zoom, use plus or minus to zoom, arrows to pan and Escape to reset.</span>
           </div>
           <div class="security-chart-load-status">
             <p id="securityChartStatus" class="status-line" role="status" aria-live="polite"></p>
             <button id="retrySecurityHistory" class="secondary compact-button" type="button" hidden>Retry</button>
           </div>
           <div id="securityDetailChart" class="security-chart" aria-busy="false"></div>
+          <div id="securityTechnicalSignal" class="technical-signal" role="status" aria-live="polite"></div>
           <p id="securityLocalPriceScope" class="section-note" hidden>Chart and saved prices use local valuation data. API reference observations are displayed separately above.</p>
         </div>
         <div class="management-section">
@@ -3789,7 +3809,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=outlook-scores-saved-view"></script>
+  <script src="/i18n.js?v=charts-1"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -3802,7 +3822,9 @@
   <script src="/correlation-ui.js?v=2"></script>
   <script src="/xray-ui.js?v=2"></script>
   <script src="/dividend-calendar-ui.js?v=1"></script>
-  <script src="/benchmark-ui.js?v=3"></script>
+  <script src="/portfolio-charts.js?v=1"></script>
+  <script src="/security-chart.js?v=1"></script>
+  <script src="/benchmark-ui.js?v=4"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
   <script src="/var-ui.js?v=2"></script>
@@ -3844,7 +3866,7 @@
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
-  <script src="/app.js?v=outlook-scores-saved-view"></script>
+  <script src="/app.js?v=charts-1"></script>
   <script src="/company-outlook-ranking.js?v=outlook-scores-saved-view"></script>
   <script src="/company-outlook-recent.js?v=outlook-scores-saved-view"></script>
   <script src="/holding-outlook-scores.js"></script>

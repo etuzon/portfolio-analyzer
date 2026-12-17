@@ -1,0 +1,226 @@
+/* Price history in the security dialog. Keep dates left-to-right in both locales. */
+#securityDetailModal .security-chart-controls {
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+}
+#securityDetailModal .security-chart-toggle button,
+#securityDetailModal .chart-multi-toggle,
+#securityDetailModal .chart-checkbox {
+  min-height: 34px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#securityDetailModal .chart-multi-toggle label {
+  min-height: 30px;
+  cursor: pointer;
+  padding-inline: 3px;
+}
+#securityDetailModal .chart-checkbox:has(:checked) {
+  border-color: #4d799f;
+  background: #17293c;
+}
+#securityDetailModal .chart-zoom-status {
+  color: #b7c7d9;
+  font-size: 12px;
+  font-weight: 600;
+}
+.security-chart {
+  --up: #4ddebb;
+  --down: #ff7c89;
+  background: #0e1621;
+  border-color: #324154;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  min-height: 0;
+}
+.security-chart .empty { padding: 44px 12px; }
+.security-chart .chart-notice {
+  position: static;
+  margin: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.security-chart svg {
+  min-height: 0;
+  direction: ltr;
+  user-select: none;
+}
+.security-chart svg text {
+  fill: #bac9dc;
+  font: 500 12px Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.security-chart svg [hidden] { display: none; }
+.security-chart .stock-summary,
+.security-chart .stock-inspector,
+.security-chart .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #b4c6da;
+}
+.security-chart .stock-summary { padding: 10px 15px 4px; }
+.stock-summary strong { font-size: 21px; font-weight: 700; color: #f4f8fe; }
+.stock-summary .stock-grouped { margin-inline-start: auto; color: #a7cdf9; }
+.stock-summary bdi, .stock-inspector bdi, .security-chart .chart-legend bdi {
+  color: #f0f5ff;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.stock-summary .positive bdi { color: var(--up); }
+.stock-summary .negative bdi { color: var(--down); }
+.security-chart .stock-inspector {
+  padding: 6px 15px 10px;
+  border-bottom: 1px solid #26364a;
+  background: #111d2b;
+}
+.stock-inspector > span, .stock-summary > span {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  align-items: baseline;
+}
+.stock-inspector > bdi { color: #95caff; }
+.security-chart-footer {
+  padding: 11px 15px;
+  border-top: 1px solid #26364a;
+  gap: 8px 20px;
+}
+.security-chart-footer .sub { color: #a8bbd1; font-size: 12px; }
+.security-chart .chart-legend {
+  min-width: 0;
+  gap: 8px 14px;
+}
+.security-chart .chart-legend span { flex-wrap: wrap; }
+.security-chart .chart-legend i { flex: none; }
+.security-chart .chart-legend .key-up { border: 1.5px solid var(--up); height: 12px; }
+.security-chart .chart-legend .key-down { background: var(--down); height: 12px; }
+.security-chart .chart-legend .key-flat { background: #c6d2e1; height: 2px; }
+.security-chart .chart-legend .key-single { background: #c6d2e1; border-radius: 50%; height: 6px; width: 6px; }
+.security-chart .chart-legend .key-line { background: #5cbaff; height: 3px; width: 18px; }
+.security-chart .chart-legend .key-volume-flat { background: #a1aab7; }
+.security-chart .chart-legend .key-volume-up { background: #216758; border: 1px solid var(--up); }
+.security-chart .chart-legend .key-volume-down { background: #d46472; }
+.security-chart .chart-legend .ma-key { width: 32px; height: 6px; cursor: default; }
+.security-chart .level-support { color: var(--up); }
+.security-chart .level-resistance { color: var(--down); }
+
+@media(max-width: 760px) {
+  #securityDetailModal > .modal-card { padding-inline: 10px; }
+  #securityDetailModal .management-section:has(.security-chart) { padding-inline: 6px; }
+  #securityDetailModal .security-chart-controls { gap: 5px; }
+  #securityDetailModal .security-chart-toggle { justify-content: space-between; }
+  #securityDetailModal .security-chart-toggle button { padding-inline: 6px; min-height: 36px; }
+  #securityDetailModal .chart-multi-toggle { white-space: normal; }
+  #securityDetailModal .chart-zoom-toolbar { display: flex; flex-wrap: wrap; gap: 5px; }
+  #securityDetailModal .chart-zoom-toolbar button {
+    flex: 1 0 auto;
+    width: auto;
+    min-height: 38px;
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  #securityDetailModal .chart-zoom-status { flex: 1 1 100%; }
+  .security-chart .stock-summary, .security-chart .stock-inspector, .security-chart-footer {
+    padding-inline: 9px;
+    gap: 5px 10px;
+  }
+  .stock-summary .stock-grouped { margin-inline-start: 0; }
+  .security-chart .chart-legend { gap: 5px 12px; }
+}
+.security-chart + .technical-signal { margin-block-start: 12px; }
+
+.stock-chart-heading, #expandSecurityChart, .expanded-chart-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stock-chart-heading { justify-content: space-between; flex-wrap: wrap; }
+.stock-chart-heading .form-caption { margin: 0; }
+#expandSecurityChart {
+  width: auto;
+  gap: 6px;
+  min-height: 36px;
+  color: #b9deff;
+  border-color: #3a6287;
+  background: #132a40;
+}
+#expandSecurityChart:hover { background: #1f4264; }
+#expandedChart {
+  width: calc(100vw - 24px);
+  height: calc(100dvh - 24px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0 12px 12px;
+  border-radius: 12px;
+  border: 1px solid #3a506a;
+  background: #0e1621;
+  color: #f2f7ff;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#expandedChart::backdrop { background: rgb(1 6 13 / 83%); }
+.expanded-chart-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  min-height: 54px;
+  padding: 6px 0;
+  background: #0e1621;
+  border-bottom: 1px solid #293b50;
+}
+.expanded-chart-header h3 { font-size: 17px; margin: 0; margin-inline-end: auto; min-width: 0; overflow-wrap: anywhere; }
+#expandedChartSymbol { color: #9ed1ff; margin-inline-end: 6px; }
+#toggleChartControls { width: auto; min-height: 38px; display: flex; gap: 9px; align-items: center; }
+#toggleChartControls::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#toggleChartControls[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+#closeExpandedChart { width: 40px; height: 40px; flex: none; }
+#expandedChart .stock-chart-heading { display: none; }
+#securityDetailModal #expandedChart #securityChartPanel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#expandedChart #securityChartPanel > .section-head {
+  margin: 6px 0;
+  max-height: 45dvh;
+  overflow: auto;
+  align-items: stretch;
+}
+#expandedChart .chart-zoom-toolbar { margin: 6px 0; }
+#expandedChart button:focus-visible { outline: 2px solid #84bcff; outline-offset: -2px; }
+#expandedChart .security-chart-footer { padding-block: 8px; }
+@media (max-width:760px), (max-height:560px) {
+  #expandedChart {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+    scrollbar-gutter: auto;
+  }
+  #expandedChartTitle { display: none; }
+  .expanded-chart-header { min-height: 48px; padding-block: 4px; gap: 6px; }
+  .expanded-chart-header h3 { font-size: 15px; }
+  #toggleChartControls { flex: none; font-size: 12px; }
+  #expandedChart .chart-zoom-toolbar button { min-height: 38px; }
+  #expandedChart .security-chart-controls { flex-wrap: wrap; }
+}
+html:has(#expandedChart[open]), body:has(#expandedChart[open]) { overflow: hidden; scrollbar-gutter: auto; }
+#expandedChart { scrollbar-width: thin; scrollbar-color: #47617e #0e1621; }

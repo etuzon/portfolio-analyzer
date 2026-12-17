@@ -192,6 +192,7 @@ class _VisibleEnglishParser(HTMLParser):
 
 
 TECHNICAL_UI_VALUES = {
+    "python3 scripts/install-linux.py",  # Literal command inside Help’s data-i18n-skip code block.
     "stress_loss_pct = 100 × largest_modeled_loss / positive_net_equity",
     "1M", "6M", "1Y", "3Y", "5Y",
     "MA 7", "MA 10", "MA 15", "MA 30",

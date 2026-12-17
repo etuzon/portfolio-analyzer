@@ -111,6 +111,7 @@ assert.ok(!/[א-ת]/u.test(nodes.securityChartStatus.textContent));
 def test_chart_footer_counts_and_volume_states_follow_language_in_full_and_zoomed_ranges():
     script = "const window = {};\n" + (ROOT / "web/i18n.js").read_text()
     script += SOURCE[SOURCE.index("const TRANSLATIONS ="):SOURCE.index("function locale(")]
+    script += (ROOT / "web/security-chart.js").read_text()
     script += js_functions("t", "renderSecurityChart")
     script += r"""
 const assert = require('node:assert/strict');
@@ -121,7 +122,7 @@ const frame = {innerHTML: ''};
 const $ = () => frame;
 const esc = value => String(value ?? '');
 const fmt = value => String(value);
-const signedMoney = value => `$${value}`;
+const currencySymbol = () => "$";
 const formatDate = value => value;
 const setDateField = () => {};
 const clampedHistoryDate = value => value;
@@ -158,8 +159,8 @@ points = points.map(point => ({...point, volume: 1234}));
 state.securityHistoryMeta.volume = {latest: 9876, average_20d: 5432};
 renderSecurityChart();
 assert.ok(footer().includes('מחזור 9876 · ממוצע 20 ימים 5432 · ממוצע 90 ימים לא זמין'));
-assert.ok(footer().includes('מחזור בעלייה'));
-assert.ok(footer().includes('מחזור בירידה'));
+assert.ok(footer().includes('מחזור · סגירה גבוהה יותר'));
+assert.ok(footer().includes('מחזור · סגירה נמוכה יותר'));
 assert.ok(!/[A-Za-z]/u.test(footer().replace(/<[^>]*>/gu, '')));
 state.language = 'en';
 renderSecurityChart();

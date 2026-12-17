@@ -5582,14 +5582,6 @@ textarea.muted-control {
   font-weight: 700;
 }
 
-.technical-signal-kicker {
-  color: #58a6ff;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .technical-signal-score {
   flex: 0 0 auto;
   padding: 5px 8px;
@@ -5735,35 +5727,6 @@ textarea.muted-control {
   justify-content: space-between;
   gap: 8px;
   padding: 0 12px 10px;
-}
-
-.chart-hover-tip {
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  gap: 3px;
-  min-width: 118px;
-  padding: 8px 10px;
-  border: 1px solid #334055;
-  border-radius: 7px;
-  background: rgba(9, 13, 20, 0.96);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
-  pointer-events: none;
-}
-
-.chart-hover-tip[hidden] {
-  display: none;
-}
-
-.chart-hover-tip b {
-  color: #f4f7ff;
-  font-size: 12px;
-}
-
-.chart-hover-tip span {
-  color: #21a7ff;
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .account-form {
@@ -13167,3 +13130,17 @@ html[dir="rtl"] #correlationModal .correlation-legend { border-image:linear-grad
   .pc-header .pc-report { margin-inline-start: 0; }
   .pc-metrics { gap: 9px 20px; }
 }
+
+/* Match the striped cost legend to the corresponding bars, including in monochrome. */
+.comparison-card .cost-key {
+  background: repeating-linear-gradient(135deg, #e2e9f4 0 3px, #65758c 3px 4px);
+}
+.comparison-card .comparison-axis-label { font-size: 11.5px; fill: #d4ddec; }
+.comparison-card .comparison-scroll { min-width: 0; overflow-x: auto; direction: ltr; scrollbar-width: thin; }
+.comparison-card .comparison-scroll svg { width: auto; margin-inline: auto; height: 224px; }
+.comparison-card .axis-line { stroke: #91a5bb; }
+.comparison-card { position: relative; }
+.comparison-card .chart-grid { stroke: #405067; stroke-dasharray: 3 5; }
+.comparison-card .comparison-bar { filter: none; }
+.comparison-card [data-comparison-bar]:is(:hover, :focus-visible) .comparison-bar { stroke: #fff; stroke-width: 1px; }
+.comparison-card [data-comparison-bar]:focus-visible { outline: 2px solid #8bd1ff; outline-offset: 2px; }

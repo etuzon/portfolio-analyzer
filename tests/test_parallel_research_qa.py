@@ -72,17 +72,30 @@ def test_parallel_window_out_of_order_progress_and_branch_dependency():
     request = parent.start("qa-owner", {}, "en")
     status = lambda: parent.get(request["request_id"], "qa-owner")
     try:
-        eventually(lambda: len(market.calls) == 2)
+        # The fake records each call before start() returns. The parent can
+        # publish a child only after receiving that return value. Observe a
+        # single published snapshot while both workers are held on events.
+        def published(branch, *identifiers):
+            snapshot = status()
+            children = sorted((child["branch"], child["request_id"]) for child in snapshot["current_children"])
+            if children == [(branch, identifier) for identifier in identifiers]:
+                return snapshot["progress"]
+
+        initial = eventually(lambda: published("market", "1", "2"))
+        assert len(market.calls) == 2
         assert not credit.calls
-        assert status()["progress"]["completed"] == 0
-        assert len(status()["progress"]["current_securities"]) == 2
+        assert initial["completed"] == 0
+        assert len(initial["current_securities"]) == 2
+        assert {row["security_key"] for row in initial["current_securities"]} == {security(1)["security_key"], security(2)["security_key"]}
         market.releases["2"].set()
-        eventually(lambda: len(market.calls) == 3)
-        assert status()["progress"]["completed"] == 1
-        assert {row["security_key"] for row in status()["progress"]["current_securities"]} == {security(1)["security_key"], security(3)["security_key"]}
+        replacement = eventually(lambda: published("market", "1", "3"))
+        assert len(market.calls) == 3
+        assert replacement["completed"] == 1
+        assert {row["security_key"] for row in replacement["current_securities"]} == {security(1)["security_key"], security(3)["security_key"]}
         assert not credit.calls
         market.release_all()
-        eventually(lambda: len(credit.calls) == 1)
+        eventually(lambda: published("credit", "1"))
+        assert len(credit.calls) == 1
         credit.release_all()
         eventually(lambda: status()["status"] == "completed")
         assert status()["progress"]["current_securities"] == []

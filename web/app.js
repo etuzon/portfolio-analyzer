@@ -2044,6 +2044,9 @@ function openDatePickerFor(input) {
   if (Number(input.dataset.lastPickerOpen || 0) + 450 > now) return;
   input.dataset.lastPickerOpen = String(now);
   const picker = nativeDatePicker();
+  // A modal dialog makes controls outside it inert, including the shared date input.
+  const host = input.closest?.("dialog[open]") || document.body;
+  if (picker.parentNode !== host) host.appendChild(picker);
   const { min, max } = pickerBoundsForDateField(input);
   picker.min = min;
   picker.max = max;
@@ -4508,10 +4511,12 @@ function bindCompanyLogoImages(scope) {
 function preserveRenderedInteraction(root) {
   if (!root) return () => {};
   const active = root.contains(document.activeElement) ? document.activeElement : null;
+  const plot = active?.closest("portfolio-plot");
+  const plotDate = plot?.model?.dates[plot.index];
   const rowKey = active?.closest("[data-portfolio-position]")?.dataset.portfolioPosition;
   const accountKey = active?.closest("[data-account-summary]")?.dataset.accountSummary;
   const riskGapKey = active?.closest("[data-risk-gap-key]")?.dataset.riskGapKey;
-  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-trading-journal|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro|company-report)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
+  const identity = active ? [...active.attributes].filter((attr) => /^(id|data-position-action|data-clear-alarm|data-open-macro-monitor|data-profit-holding-key|data-comparison-bar|data-update-account-cash|data-cash-entry|data-risk-badge|data-risk-inputs-security-key|data-stress-risk-exposure|data-holdings-credit-info|data-edit-security|data-delete-security|data-trading-journal|data-open-risk-scenarios|data-open-risk-input-retrieval|data-open-(signal|risk|dividend|vesting|maturity|macro|company-report)-alarm|data-alarm-signal-type|data-.*(symbol|market-key|market|account-id|currency|asset))$/.test(attr.name)).map((attr) => [attr.name, attr.value]) : [];
   const detailKey = (node) => JSON.stringify([node.closest?.("[data-account-summary]")?.dataset.accountSummary || "", node.id, node.className]);
   const detailStates = new Map();
   root.querySelectorAll("details").forEach((node) => {
@@ -4545,6 +4550,11 @@ function preserveRenderedInteraction(root) {
       : node.className === className);
     if (replacement?.dataset?.pcField) focusWithoutDatePicker(replacement);
     else replacement?.focus({ preventScroll: true });
+    if (plotDate) {
+      const chart = replacement?.closest("portfolio-plot");
+      const index = chart?.model?.dates.indexOf(plotDate);
+      if (index >= 0) chart.inspect(index, true);
+    }
     if (caret && replacement?.value === active.value) replacement.setSelectionRange(...caret);
   };
 }
@@ -4702,7 +4712,7 @@ function renderRows(items) {
   }).join("");
   bindCompanyLogoImages($("rows"));
   restoreInteraction();
-  globalThis.HoldingOutlookScores?.sync();
+  if (state.authenticatedAppStarted) globalThis.HoldingOutlookScores?.sync();
 }
 
 function chartPath(values, width, height, pad = 14) {
@@ -4867,24 +4877,23 @@ function renderAccountValueTrend() {
   const missing = points.some((point) => !Number.isFinite(point.value) || !Number.isFinite(point.cash));
   const gapNote = missing ? `<p class="section-note">${esc(t(selection.native ? "Some history points are unavailable in recorded account currency. Missing or mixed-currency evidence is shown as a gap." : "Some history points are unavailable because a value, account record or exchange rate is missing."))}</p>` : "";
   if (!values.length) return `<div class="chart-card account-trend-card">${header}${range.error ? "" : `<div class="empty">${esc(t(points.length ? "No comparable history values are available in this currency view." : "No account history in this date range"))}</div>`}${gapNote}${note}</div>`;
-  const width = 640, height = 230, left = 82, right = 22, top = 22, bottom = 188;
   const rawMin = Math.min(...values), rawMax = Math.max(...values, 1), span = rawMax - rawMin || Math.max(Math.abs(rawMax), 1);
-  const min = rawMin >= 0 ? Math.max(0, rawMin - span * .08) : rawMin - span * .08, max = rawMax + span * .08;
-  const firstDate = Date.parse(points[0].date), lastDate = Date.parse(points.at(-1).date);
-  const x = (point) => left + (Date.parse(point.date) - firstDate) / (lastDate - firstDate || 1) * (width - left - right);
-  const y = (value) => bottom - (value - min) / (max - min || 1) * (bottom - top);
-  const ticks = [max, min + (max - min) * .67, min + (max - min) * .33, min];
-  const dateTicks = points.length <= 3 ? points : [points[0], points[Math.floor((points.length - 1) / 2)], points.at(-1)];
-  const accountLines = accountSeries.map((entry, index) => {
-    const lookup = new Map(entry.points.map((point) => [point.date, point]));
-    const aligned = points.map((point) => lookup.get(point.date) || { date: point.date, value: null });
-    return `<path class="account-trend-account-line" d="${historyLinePath(aligned, x, y)}" fill="none" stroke="${colorAt(index)}"><title>${esc(accountLabel(entry.account))}</title></path>`;
-  }).join("");
-  const markers = ["value", "cash"].map((field) => points.filter((point) => Number.isFinite(point[field])).map((point) => {
-    const tooltip = `${formatDate(point.date)} · ${selectedLabel} · ${t(field === "value" ? "Total amount" : "Cash")}: ${trendAmount(point, field, selection.currency, selection.mode)}`;
-    return `<g tabindex="0" role="img" aria-label="${esc(tooltip)}"><circle class="trend-hit" cx="${x(point).toFixed(1)}" cy="${y(point[field]).toFixed(1)}" r="14" fill="transparent"><title>${esc(tooltip)}</title></circle><circle cx="${x(point).toFixed(1)}" cy="${y(point[field]).toFixed(1)}" r="3.5" fill="${field === "value" ? "#21a7ff" : "#ffae18"}"><title>${esc(tooltip)}</title></circle></g>`;
-  }).join("")).join("");
-  return `<div class="chart-card account-trend-card">${header}<div class="chart-legend"><span><i style="background:#21a7ff"></i>${esc(t("Total amount"))}</span><span><i style="background:#ffae18"></i>${esc(t("Cash"))}</span></div>${gapNote}<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(`${t("Historic account total amount and cash")} · ${selection.currency}`)}">${ticks.map((tick) => `<line class="chart-grid" x1="${left}" y1="${y(tick).toFixed(1)}" x2="${width-right}" y2="${y(tick).toFixed(1)}"></line><text class="axis-label y-axis-label" x="${left-8}" y="${(y(tick)+3).toFixed(1)}">${esc(money(tick, selection.currency, 0))}</text>`).join("")}<text class="axis-title" x="16" y="${top+(bottom-top)/2}" transform="rotate(-90 16 ${top+(bottom-top)/2})">${esc(selection.currency)}</text>${accountLines}<path d="${historyLinePath(points, x, y)}" fill="none" stroke="#21a7ff" stroke-width="4" stroke-linejoin="round"></path><path d="${historyLinePath(points, x, y, "cash")}" fill="none" stroke="#ffae18" stroke-width="3" stroke-dasharray="7 6"></path>${markers}${dateTicks.map((point, index) => `<text class="axis-label" x="${x(point).toFixed(1)}" y="218" text-anchor="${index === 0 ? "start" : index === dateTicks.length-1 ? "end" : "middle"}">${esc(formatDate(point.date))}</text>`).join("")}</svg>${note}</div>`;
+  const series = ["value", "cash"].map((field, index) => ({
+    label: t(index ? "Cash" : "Total amount"), color: index ? "#ffc66e" : "#62bbff",
+    values: points.map(point => point[field]),
+    local: selection.native ? null : points.map(point => localTrendAmount(point, field)),
+  }));
+  for (const entry of accountSeries) {
+    const lookup = new Map(entry.points.map(point => [point.date, point.value]));
+    series.push({ label: accountLabel(entry.account), color: colorAt(series.length-1), context: true,
+      values: points.map(point => lookup.get(point.date) ?? null) });
+  }
+  const plot = PortfolioCharts.plot({
+    id: "accountValuePlot", label: `${t("Historic account total amount and cash")} · ${selection.currency}`,
+    currency: selection.currency, series, dates: points.map(point => point.date),
+    low: rawMin >= 0 ? Math.max(0, rawMin - span * .08) : rawMin - span * .08, high: rawMax + span * .08,
+  });
+  return `<div class="chart-card account-trend-card">${header}${gapNote}${plot}${note}</div>`;
 }
 
 function rerenderAccountValueTrend() {
@@ -4923,15 +4932,17 @@ function emptyLongTermSeries(dates) {
   return Object.fromEntries(dates.map((date) => [date, 0]));
 }
 
-function addLongTermValue(groups, key, dates, valueByDate) {
-  if (!groups[key]) groups[key] = emptyLongTermSeries(dates);
-  dates.forEach((date) => {
-    groups[key][date] += Number(valueByDate[date] || 0);
-  });
+function addLongTermSeries(target, dates, values, divisor = 1) {
+  for (const date of dates) {
+    // One unknown constituent makes this date's sum unknown, including shared balances.
+    target[date] = Number.isFinite(target[date]) && Number.isFinite(values[date])
+      ? target[date] + values[date] / divisor : null;
+  }
 }
 
-function longTermSeriesHasValue(values, dates) {
-  return dates.some((date) => Math.abs(Number(values[date] || 0)) > 0.005);
+function addLongTermValue(groups, key, dates, values, divisor = 1) {
+  if (!groups[key]) groups[key] = emptyLongTermSeries(dates);
+  addLongTermSeries(groups[key], dates, values, divisor);
 }
 
 function longTermAccountSeries(dates) {
@@ -4942,14 +4953,19 @@ function longTermAccountSeries(dates) {
       const points = trendSeriesForAccount(trendsById.get(account.id));
       const values = emptyLongTermSeries(dates);
       if (points.length) {
-        let latest = 0;
-        dates.forEach((date) => {
-          const point = points.find((item) => item.date === date);
-          if (point) latest = Number(point.value || 0);
+        const recorded = new Map(points.map(point => [point.date, point.value]));
+        let latest = null;
+        for (const date of dates) {
+          if (recorded.has(date)) latest = recorded.get(date);
           values[date] = latest;
-        });
+        }
       } else {
-        dates.forEach((date) => { values[date] = normalizedAmount(accountCashBalance(account, date), account.currency || state.baseCurrency); });
+        const knownOpening = account.initial_cash != null && String(account.initial_cash).trim() !== ""
+          && Number.isFinite(Number(account.initial_cash));
+        for (const date of dates) {
+          const cash = knownOpening ? accountCashBalance(account, date) : null;
+          values[date] = account.currency === state.baseCurrency ? cash : reportAmount(cash, account.currency);
+        }
       }
       return { account, values };
     });
@@ -4958,8 +4974,8 @@ function longTermAccountSeries(dates) {
 function longTermData() {
   const dates = longTermDates();
   const today = dates.at(-1) || todayString();
-  const byPerson = {};
-  const byCategory = {};
+  const byPerson = Object.create(null);
+  const byCategory = Object.create(null);
   const total = emptyLongTermSeries(dates);
   const details = [];
   let monthly = 0;
@@ -4967,14 +4983,12 @@ function longTermData() {
   (state.localFunds || [])
     .filter((fund) => state.longTermIncludePension || String(fund.kind || "").trim().toLowerCase() !== "pension")
     .forEach((fund) => {
-    const amount = normalizedAmount(fund.amount, state.baseCurrency);
+    const amount = fund.amount != null && String(fund.amount).trim() !== "" && Number.isFinite(Number(fund.amount))
+      ? Number(fund.amount) : null;
     const values = Object.fromEntries(dates.map((date) => [date, amount]));
     const people = (fund.persons || []).length ? fund.persons : [{ name: "Unassigned" }];
-    const share = amount / Math.max(people.length, 1);
-    dates.forEach((date) => { total[date] += amount; });
-    people.forEach((person) => {
-      addLongTermValue(byPerson, longTermPersonKey(person), dates, Object.fromEntries(dates.map((date) => [date, share])));
-    });
+    addLongTermSeries(total, dates, values);
+    people.forEach(person => addLongTermValue(byPerson, longTermPersonKey(person), dates, values, people.length));
     addLongTermValue(byCategory, fund.kind || "Fund", dates, values);
     const monthlyEstimate = fund.kind === "Pension" && fund.monthly_estimate !== null && fund.monthly_estimate !== undefined
       ? Number(fund.monthly_estimate || 0)
@@ -4984,22 +4998,14 @@ function longTermData() {
     });
 
   longTermAccountSeries(dates).forEach(({ account, values }) => {
-    if (!longTermSeriesHasValue(values, dates)) return;
     const people = (account.persons || []).length ? account.persons : [{ name: "Unassigned" }];
-    dates.forEach((date) => { total[date] += Number(values[date] || 0); });
-    people.forEach((person) => {
-      addLongTermValue(
-        byPerson,
-        longTermPersonKey(person),
-        dates,
-        Object.fromEntries(dates.map((date) => [date, Number(values[date] || 0) / Math.max(people.length, 1)])),
-      );
-    });
+    addLongTermSeries(total, dates, values);
+    people.forEach(person => addLongTermValue(byPerson, longTermPersonKey(person), dates, values, people.length));
     addLongTermValue(byCategory, t("accountHoldingsCash"), dates, values);
-    details.push({ label: accountLabel(account), value: Number(values[today] || 0), monthly: 0, type: t("accountHoldingsCash") });
+    details.push({ label: accountLabel(account), value: values[today], monthly: 0, type: t("accountHoldingsCash") });
   });
 
-  const sortByLatest = (left, right) => Number(right.values[today] || 0) - Number(left.values[today] || 0);
+  const sortByLatest = (left, right) => (right.values[today] ?? -Infinity) - (left.values[today] ?? -Infinity);
   return {
     dates,
     today,
@@ -5020,7 +5026,7 @@ function renderLongTermDashboard() {
   const data = longTermData();
   const view = ["total", "people", "funds"].includes(state.longTermView) ? state.longTermView : "total";
   const lines = data.lineSets[view] || data.lineSets.total;
-  const latest = Number(data.total[data.today] || 0);
+  const balance = value => Number.isFinite(value) ? money(value, state.baseCurrency, 0) : t("Not available");
   const pensionToggle = `
     <label class="long-term-pension-toggle">
       <input type="checkbox" data-long-term-include-pension ${state.longTermIncludePension ? "checked" : ""} />
@@ -5037,40 +5043,18 @@ function renderLongTermDashboard() {
       </div>`;
   }
 
-  const width = 640;
-  const height = 230;
-  const padLeft = 116;
-  const padRight = 22;
-  const padTop = 22;
-  const padBottom = 40;
-  const plotWidth = width - padLeft - padRight;
-  const plotHeight = height - padTop - padBottom;
-  const allValues = lines.flatMap((line) => data.dates.map((date) => Number(line.values[date] || 0)));
-  const rawMax = Math.max(...allValues, 1);
-  const max = rawMax * 1.08;
-  const x = (_date, index) => padLeft + (index / Math.max(1, data.dates.length - 1)) * plotWidth;
-  const yValue = (value) => padTop + plotHeight - (Number(value || 0) / (max || 1)) * plotHeight;
-  const yTicks = [max, max * 0.67, max * 0.33, 0];
-  const xTicks = data.dates.length <= 3 ? data.dates : [data.dates[0], data.dates[Math.floor((data.dates.length - 1) / 2)], data.dates.at(-1)];
-  const paths = lines.map((line, index) => {
-    const points = data.dates.map((date) => ({ date, value: Number(line.values[date] || 0) }));
-    const path = linePath(points, (_point, pointIndex) => x(_point.date, pointIndex), (point) => yValue(point.value));
-    const color = colorAt(index);
-    return `
-      <path class="long-term-line" d="${path}" fill="none" stroke="${color}"></path>
-      ${points.map((point, pointIndex) => `
-        <circle class="trend-hit" cx="${x(point.date, pointIndex).toFixed(1)}" cy="${yValue(point.value).toFixed(1)}" r="15" fill="transparent">
-          <title>${esc(`${formatDate(point.date)}\n${line.label}\n${money(point.value, state.baseCurrency, 0)}`)}</title>
-        </circle>
-      `).join("")}
-    `;
-  }).join("");
-  const lineLegend = lines.map((line, index) => `
-    <span title="${esc(`${line.label}\n${money(Number(line.values[data.today] || 0), state.baseCurrency, 0)}`)}"><i style="background:${colorAt(index)}"></i>${esc(line.label)}</span>
-  `).join("");
-  const personStats = Object.entries(data.byPerson)
-    .sort(([, left], [, right]) => Number(right[data.today] || 0) - Number(left[data.today] || 0))
-    .slice(0, 4);
+  const personLabel = label => label === "Unassigned" ? t("Unassigned") : label;
+  const series = lines.map((line, index) => ({
+    label: view === "total" ? t("Total") : view === "funds" ? optionLabel(line.label) : personLabel(line.label),
+    color: colorAt(index), values: data.dates.map(date => line.values[date]),
+  }));
+  const values = series.flatMap(line => line.values).filter(Number.isFinite);
+  const plot = values.length ? PortfolioCharts.plot({
+    id: "longTermPlot", label: `${t("Long-term funds line graph")} · ${state.baseCurrency}`,
+    currency: state.baseCurrency, series, dates: data.dates,
+    low: Math.min(0, ...values), high: Math.max(1, ...values) * 1.08,
+  }) : `<div class="empty">${esc(t("No comparable history values are available in this currency view."))}</div>`;
+  const personStats = data.lineSets.people.slice(0, 4);
   const monthlySummary = state.longTermIncludePension
     ? ` · <span class="${data.monthly ? "" : "muted-inline"}">${esc(optionLabel("Monthly pension estimate"))} ${data.monthly ? fmt(data.monthly, 0) : optionLabel("N/A")}</span>`
     : "";
@@ -5079,7 +5063,7 @@ function renderLongTermDashboard() {
       <div class="chart-header">
         <div>
           <div class="chart-title">Long-term funds</div>
-          <small class="chart-subtitle">${esc(optionLabel("Saved"))} ${money(latest, state.baseCurrency, 0)}${monthlySummary}</small>
+          <small class="chart-subtitle">${esc(optionLabel("Saved"))} ${esc(balance(data.total[data.today]))}${monthlySummary}</small>
         </div>
         <div class="long-term-controls">
           <div class="long-term-control-row">
@@ -5090,106 +5074,84 @@ function renderLongTermDashboard() {
               <button type="button" data-long-term-view="funds" class="${view === "funds" ? "active" : ""}">Funds</button>
             </div>
           </div>
-          <div class="chart-legend long-term-legend">${lineLegend}</div>
         </div>
       </div>
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Long-term funds line graph">
-        ${yTicks.map((tick) => {
-          const tickY = yValue(tick);
-          return `
-            <line class="chart-grid" x1="${padLeft}" y1="${tickY.toFixed(1)}" x2="${width - padRight}" y2="${tickY.toFixed(1)}"></line>
-            <text class="axis-label y-axis-label" x="${padLeft - 8}" y="${(tickY + 3).toFixed(1)}">${money(tick, state.baseCurrency, 0)}</text>
-          `;
-        }).join("")}
-        <line class="axis-line" x1="${padLeft}" y1="${height - padBottom}" x2="${width - padRight}" y2="${height - padBottom}"></line>
-        <line class="axis-line" x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${height - padBottom}"></line>
-        ${paths}
-        ${xTicks.map((date, index) => {
-          const tickX = x(date, data.dates.indexOf(date));
-          const anchor = index === 0 ? "start" : index === xTicks.length - 1 ? "end" : "middle";
-          return `<text class="axis-label" x="${tickX.toFixed(1)}" y="${height - 12}" text-anchor="${anchor}">${esc(formatDate(date))}</text>`;
-        }).join("")}
-      </svg>
+      ${plot}
       <div class="long-term-summary">
-        ${personStats.length ? personStats.map(([label, values], index) => `
-          <span title="${esc(`${label}\n${money(values[data.today], state.baseCurrency, 0)}`)}"><i style="background:${colorAt(index)}"></i>${esc(label)} <b>${money(values[data.today], state.baseCurrency, 0)}</b></span>
+        ${personStats.length ? personStats.map(({label, values}, index) => `
+          <span title="${esc(`${personLabel(label)}\n${balance(values[data.today])}`)}"><i style="background:${colorAt(index)}"></i>${esc(personLabel(label))} <b>${balance(values[data.today])}</b></span>
         `).join("") : '<span>No assigned family members</span>'}
       </div>
     </div>`;
 }
 
 function renderMarketCostBars(items) {
-  const top = [...items].sort((a, b) => normalizedField(b, "market_value") - normalizedField(a, "market_value")).slice(0, 7);
-  const width = 360;
-  const longestLabel = Math.max(9, ...top.map((item) => String(item.holding.symbol || "").length));
-  const padBottom = 44 + Math.max(0, longestLabel - 9) * 3;
-  const height = 168 + padBottom;
-  const padLeft = 28;
-  const padRight = 22;
-  const padTop = 22;
-  const plotHeight = height - padTop - padBottom;
-  const rows = top.map((item) => ({
-    symbol: item.holding.symbol,
-    market: Math.max(0, normalizedField(item, "market_value")),
-    cost: Math.max(0, normalizedField(item, "cost_basis")),
-    localMarket: Math.max(0, Number(item.holding.market_value || 0)),
-    localCost: Math.max(0, Number(item.holding.cost_basis || 0)),
-    currency: item.holding.currency || state.baseCurrency,
+  const quotes = Object.entries(state.fxRates || {}).map(([pair, rate]) => ({ pair, quote: { rate } }));
+  const convert = PortfolioTradePlanner.converter(quotes, state.baseCurrency);
+  const comparisons = items.map(({holding: h}) => ({
+    symbol: String(h.symbol || ""), currency: h.currency,
+    market: convert(h.market_value, h.currency), cost: convert(h.cost_basis, h.currency),
+    localMarket: convert(h.market_value, h.currency, h.currency),
+    localCost: convert(h.cost_basis, h.currency, h.currency),
   }));
-  const max = Math.max(...rows.flatMap((row) => [row.market, row.cost]), 1);
-  const groupWidth = (width - padLeft - padRight) / Math.max(rows.length, 1);
-  const barWidth = Math.min(14, Math.max(6, groupWidth * 0.24));
-  const gap = Math.min(5, Math.max(3, groupWidth * 0.08));
-  const baseline = height - padBottom;
-  const barHeight = (value) => {
-    if (!value) return 0;
-    return Math.max(3, (value / max) * plotHeight);
-  };
+  const missing = comparisons.filter(row => row.market === null || row.cost === null).length;
+  const rows = comparisons.sort((a,b) => a.market === null ? Number(b.market !== null)
+    : b.market === null ? -1 : b.market - a.market).slice(0, 7);
+  const width = Math.max(352, 70 + rows.length * 56);
+  const height = 224, left = 48, right = width - 16, top = 18, bottom = 163;
+  const slot = (right-left) / Math.max(1, rows.length);
+  const barWidth = Math.min(18, slot * .28);
+  const values = rows.flatMap(row => [row.market, row.cost]).filter(Number.isFinite);
+  const high = Math.max(0, ...values), low = Math.min(0, ...values);
+  const y = value => bottom - (value - low)/(high-low || 1) * (bottom-top);
+  const baseline = y(0);
+  const amount = (value, currency) => value === null ? t("Not available") : money(value, currency, 2);
+  const bar = (value, x, kind, fill) => value === null ? "" :
+    `<rect class="comparison-bar ${kind}" x="${x}" y="${Math.min(baseline,y(value))}" width="${barWidth}" height="${Math.abs(y(value)-baseline)}" rx="3" fill="${fill}"/>`;
+  const labels = rows.map(({symbol}) => symbol.length > 9 ? symbol.slice(0,4) + "…" + symbol.slice(-4) : symbol);
   return `
     <div class="chart-card area-card comparison-card">
       <div class="chart-header">
-        <div class="chart-title">Market vs cost basis</div>
-        <div class="chart-legend" aria-hidden="true">
-          <span><i class="market-key"></i>Market</span>
-          <span><i class="cost-key"></i>Cost</span>
+        <div class="chart-title">${esc(t("Market vs cost basis"))} · ${esc(currencySymbol(state.baseCurrency))}</div>
+        <div class="chart-legend">
+          <span><i class="market-key"></i>${esc(t("Market"))}</span>
+          <span><i class="cost-key"></i>${esc(t("Cost"))}</span>
         </div>
       </div>
-      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Market value compared with cost basis">
-        <defs>
-          <linearGradient id="barMarket" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stop-color="#8c86ff" />
-            <stop offset="100%" stop-color="#5b58f6" />
-          </linearGradient>
-          <linearGradient id="barCost" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stop-color="#f5f6fb" />
-            <stop offset="100%" stop-color="#d9dde8" />
-          </linearGradient>
-        </defs>
-        <line class="chart-grid" x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}"></line>
-        <line class="chart-grid" x1="${padLeft}" y1="${padTop + plotHeight / 2}" x2="${width - padRight}" y2="${padTop + plotHeight / 2}"></line>
-        <line class="axis-line" x1="${padLeft}" y1="${baseline}" x2="${width - padRight}" y2="${baseline}"></line>
-        ${rows.map((row, index) => {
-          const center = padLeft + groupWidth * index + groupWidth / 2;
-          const marketHeight = barHeight(row.market);
-          const costHeight = barHeight(row.cost);
-          const marketX = center - barWidth - gap / 2;
-          const costX = center + gap / 2;
-          const labelX = center + 6;
-          const labelY = baseline + 16;
-          const localTooltip = row.currency !== state.baseCurrency
-            ? `\nLocal market: ${money(row.localMarket, row.currency, 0)}\nLocal cost: ${money(row.localCost, row.currency, 0)}`
-            : "";
-          const tooltip = `${row.symbol}\nMarket: ${money(row.market, state.baseCurrency, 0)}\nCost: ${money(row.cost, state.baseCurrency, 0)}${localTooltip}`;
-          return `
-            <g>
-              <title>${esc(tooltip)}</title>
-              <rect class="comparison-bar market-bar" x="${marketX.toFixed(1)}" y="${(baseline - marketHeight).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${marketHeight.toFixed(1)}" rx="4" fill="url(#barMarket)"></rect>
-              <rect class="comparison-bar cost-bar" x="${costX.toFixed(1)}" y="${(baseline - costHeight).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${costHeight.toFixed(1)}" rx="4" fill="url(#barCost)"></rect>
-              <text class="tilted-axis-label comparison-axis-label" x="${labelX.toFixed(1)}" y="${labelY.toFixed(1)}" transform="rotate(-25 ${labelX.toFixed(1)} ${labelY.toFixed(1)})">${esc(row.symbol)}</text>
-            </g>
-          `;
-        }).join("")}
-      </svg>
+      ${missing ? `<div class="section-note">${esc(t("Holdings with missing amounts or exchange rates"))} · ${missing}</div>` : ""}
+      <div class="comparison-scroll">
+        <svg viewBox="0 0 ${width} ${height}" style="min-width:${width}px" role="group" aria-label="${esc(t("Market value compared with cost basis"))}">
+          <defs>
+            <linearGradient id="barMarket" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a49aff"/><stop offset="100%" stop-color="#716fff"/>
+            </linearGradient>
+            <pattern id="barCost" patternUnits="userSpaceOnUse" width="5" height="5">
+              <rect width="5" height="5" fill="#e2e9f4"/>
+              <path d="M-1,1L1,-1 M0,5L5,0 M4,6L6,4" stroke="#65758c" stroke-width="1.35"/>
+            </pattern>
+          </defs>
+          ${[top,(top+bottom)/2,bottom].map(py => `<line class="chart-grid" x1="10" y1="${py}" x2="${right}" y2="${py}"/>`).join("")}
+          <line class="axis-line" x1="10" y1="${baseline}" x2="${right}" y2="${baseline}"/>
+          <text x="10" y="${baseline-4}">0</text>
+          ${rows.map((row,index) => {
+            const center = left + slot * (index + .5);
+            const readings = [row.symbol, `${t("Market")} ${amount(row.market, state.baseCurrency)}`,
+              `${t("Cost")} ${amount(row.cost, state.baseCurrency)}`];
+            if (row.currency && row.currency !== state.baseCurrency) readings.push(
+              `${t("Local market value")} ${amount(row.localMarket, row.currency)}`,
+              `${t("Local cost basis")} ${amount(row.localCost, row.currency)}`);
+            const label = labels.indexOf(labels[index]) !== labels.lastIndexOf(labels[index])
+              ? `${index+1} · ${row.symbol.slice(-5)}` : labels[index];
+            return `<g data-comparison-bar="${esc(row.symbol)}" tabindex="0" role="img" aria-label="${esc(readings.join("\n"))}">
+              <rect x="${center-slot/2}" y="${top}" width="${slot}" height="${bottom-top}" fill="transparent"/>
+              ${bar(row.market, center-barWidth-2, "market-bar", "url(#barMarket)")}
+              ${bar(row.cost, center+2, "cost-bar", "url(#barCost)")}
+              <text class="tilted-axis-label comparison-axis-label" transform="translate(${center+6} ${bottom+16}) rotate(-28)">${esc(label)}</text>
+            </g>`;
+          }).join("")}
+        </svg>
+      </div>
+      <div class="profit-chart-tooltip" role="tooltip" hidden></div>
     </div>`;
 }
 
@@ -5291,7 +5253,7 @@ function renderCashByCurrencyBars() {
       <div class="chart-title">${esc(title)}</div>
       <div class="cash-currency-bars" role="img" aria-label="${esc(title)}">
         ${rows.map((row, index) => {
-          const width = Math.max(row.baseValue / max * 100, 2);
+          const width = row.baseValue / max * 100;
           const amount = fmt(row.amount, 0);
           const tooltip = `${bidiIsolate(`${amount}${currencySymbol(row.currency)}`, "ltr")}\n${optionLabel("Base equivalent")}: ${money(row.baseValue, state.baseCurrency, 0)}`;
           return `
@@ -5500,14 +5462,14 @@ function renderMiniBars(items) {
           const localTooltip = currency !== state.baseCurrency ? `\nLocal value: ${money(localValue, currency, 0)}` : "";
           const tooltip = `${item.holding.symbol}\nMarket value: ${money(value, state.baseCurrency, 0)}${localTooltip}`;
           return `<div class="mini-bar-wrap" title="${esc(tooltip)}">
-            <div class="mini-bar" style="height:${Math.max(6, (value / max) * 112)}px;background:${colorAt(index)}"></div>
+            <div class="mini-bar" style="height:${Math.max(0, (value / max) * 112)}px;background:${colorAt(index)}"></div>
             <span>${String(index + 1).padStart(2, "0")}</span>
           </div>`;
         }).join("")}
       </div>
       <div class="mini-bars-legend">
-        ${top.slice(0, 6).map((item, index) => `
-          <span title="${esc(item.holding.symbol)}"><i style="background:${colorAt(index)}"></i>${String(index + 1).padStart(2, "0")} - ${esc(item.holding.symbol.slice(0, 8))}</span>
+        ${top.map((item, index) => `
+          <span title="${esc(item.holding.symbol)}"><i style="background:${colorAt(index)}"></i><bdi dir="ltr">${String(index + 1).padStart(2, "0")} · ${esc(item.holding.symbol)}</bdi><bdi>${esc(compactMoney(normalizedField(item, "market_value"), state.baseCurrency))}</bdi></span>
         `).join("")}
       </div>
     </div>`;
@@ -5564,13 +5526,13 @@ function renderProfitBars(items) {
   const maxAbs = Math.max(...top.map((entry) => Math.abs(entry.value)), 1);
   const longestAmount = Math.max(1, ...top.map((entry) => String(fmt(entry.value, 0)).length));
   const longestSymbol = Math.max(9, ...top.map((entry) => String(entry.item.holding.symbol || "").length));
-  const minBarSlot = Math.max(36, longestAmount * 6.5 + 10);
-  const padLeft = Math.max(38, Math.ceil(longestSymbol * 6 * Math.cos(25 * Math.PI / 180) - minBarSlot / 2 - 2));
+  const minBarSlot = Math.max(48, longestAmount * 8 + 14);
+  const padLeft = Math.max(38, Math.ceil(longestSymbol * 8 * Math.cos(25 * Math.PI / 180) - minBarSlot / 2 - 2));
   const padRight = 26;
   const baseline = 78;
   const topGuide = 25;
   const symbolY = baseline + 82;
-  const height = symbolY + Math.max(32, Math.ceil(longestSymbol * 3) + 10);
+  const height = symbolY + Math.max(32, Math.ceil(longestSymbol * 4) + 10);
   const width = Math.max(430, padLeft + padRight + top.length * minBarSlot);
   const barSlot = (width - padLeft - padRight) / Math.max(1, top.length);
   const barWidth = Math.min(22, Math.max(8, barSlot * 0.54));
@@ -5590,7 +5552,7 @@ function renderProfitBars(items) {
         <line x1="${padLeft}" y1="${baseline}" x2="${width - padRight}" y2="${baseline}" class="axis-line"></line>
         ${top.map(({ item, value, local, currency, ils }, index) => {
           const tooltip = `${item.holding.symbol}\n${t("Local P/L")}: ${money(local, currency, 2)}\n${t("Converted to ILS")}: ${ils === null ? t("Not available") : money(ils, "ILS", 2)}\n${t("ILS P/L uses the current saved exchange rate, not historical FX gains or losses.")}`;
-          const barHeight = Math.max(3, Math.abs(value) / maxAbs * 48);
+          const barHeight = Math.abs(value) / maxAbs * 48;
           const x = padLeft + index * barSlot + (barSlot - barWidth) / 2;
           const y = value >= 0 ? baseline - barHeight : baseline;
           const color = value >= 0 ? gainColor : lossColor;
@@ -5614,18 +5576,18 @@ function renderProfitBars(items) {
 }
 
 function showProfitChartTooltip(event) {
-  const bar = event.target.closest?.("[data-profit-holding-key]");
+  const bar = event.target.closest?.("[data-profit-holding-key], [data-comparison-bar]");
   if (!bar) return;
-  const tooltip = bar.closest(".profit-chart-card")?.querySelector(".profit-chart-tooltip");
+  const tooltip = bar.closest(".profit-chart-card, .comparison-card")?.querySelector(".profit-chart-tooltip");
   if (!tooltip) return;
   tooltip.textContent = bar.getAttribute("aria-label");
   tooltip.hidden = false;
 }
 
 function hideProfitChartTooltip(event) {
-  const bar = event.target.closest?.("[data-profit-holding-key]");
+  const bar = event.target.closest?.("[data-profit-holding-key], [data-comparison-bar]");
   if (!bar || bar.contains(event.relatedTarget)) return;
-  const tooltip = bar.closest(".profit-chart-card")?.querySelector(".profit-chart-tooltip");
+  const tooltip = bar.closest(".profit-chart-card, .comparison-card")?.querySelector(".profit-chart-tooltip");
   if (tooltip) tooltip.hidden = true;
 }
 
@@ -8206,7 +8168,7 @@ function renderSecurityTechnicalSignal() {
     return `
       <div class="technical-signal-condition ${status}">
         <span class="technical-condition-icon" aria-hidden="true">${icon}</span>
-        <span><b>${esc(condition.label || fallbackLabels[key] || key)}</b><small>${esc(conditionDetail(key, condition))}</small></span>
+        <span><b>${esc(t(condition.label || fallbackLabels[key] || key))}</b><small>${esc(t(conditionDetail(key, condition)))}</small></span>
       </div>
     `;
   }).join("");
@@ -8216,30 +8178,37 @@ function renderSecurityTechnicalSignal() {
   frame.className = `technical-signal ${missing ? "missing" : triggered ? "confirmed" : "watch"}`;
   frame.innerHTML = `
     <div class="technical-signal-head">
-      <div><span class="technical-signal-kicker">Technical signal</span><h3>${esc(title)}</h3><p>${esc(summary)}</p></div>
-      <span class="technical-signal-score">${esc(score)}</span>
+      <div><h3>${esc(t(title))}</h3><p>${esc(t(summary))}</p></div>
+      <span class="technical-signal-score">${esc(t(score))}</span>
     </div>
     <div class="technical-signal-conditions">${conditions}</div>
-    <p class="technical-signal-disclaimer">Research indicator · not investment advice</p>
+    <p class="technical-signal-disclaimer">${esc(t("Research indicator · not investment advice"))}</p>
   `;
 }
 
 function securityChartPoints() {
-  return (state.securityHistory || [])
-    .map((point) => {
-      const close = Number(point.adjusted_close || point.close || point.price || 0);
-      return {
-        date: point.date,
-        price: close,
-        open: Number(point.open || close),
-        high: Number(point.high || close),
-        low: Number(point.low || close),
-        close: Number(point.close || close),
-        adjustedClose: close,
-        volume: Number(point.volume || 0),
-      };
-    })
-    .filter((point) => point.date && Number.isFinite(point.price) && point.price > 0);
+  const result = [];
+  let breakBefore = false;
+  const quote = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null;
+  const history = [...(state.securityHistory || [])].sort((a,b) => String(a.date).localeCompare(String(b.date)));
+  for (const row of history) {
+    const close = quote(row.close);
+    const price = quote(row.adjusted_close) ?? close ?? quote(row.price);
+    if (!row.date || !price) {
+      breakBefore = true;
+      continue;
+    }
+    const open = quote(row.open), high = quote(row.high), low = quote(row.low);
+    const volume = row.volume != null && row.volume !== "" && Number.isFinite(Number(row.volume)) && Number(row.volume) >= 0
+      ? Number(row.volume) : null;
+    // Saved single prices can have identical OHLC placeholders and no reported trades.
+    const ohlc = Boolean(open && high && low && close && high >= Math.max(open, close)
+      && low <= Math.min(open, close) && (high > low || volume > 0));
+    result.push({ date: row.date, price, open, high, low, close, ohlc, breakBefore,
+      volume: !ohlc && !volume ? null : volume });
+    breakBefore = false;
+  }
+  return result;
 }
 
 function securityChartZoomWindow(pointCount) {
@@ -8348,9 +8317,11 @@ function renderSecurityChartZoomControls(allPoints, window) {
 function renderSecurityChart() {
   document.querySelectorAll("[data-security-chart-period]").forEach((button) => {
     button.classList.toggle("active", button.dataset.securityChartPeriod === state.securityChartPeriod);
+    button.setAttribute("aria-pressed", String(button.dataset.securityChartPeriod === state.securityChartPeriod));
   });
   document.querySelectorAll("[data-security-chart-mode]").forEach((button) => {
     button.classList.toggle("active", button.dataset.securityChartMode === state.securityChartMode);
+    button.setAttribute("aria-pressed", String(button.dataset.securityChartMode === state.securityChartMode));
   });
   document.querySelectorAll(".security-sr-toggle").forEach((input) => {
     input.checked = (state.securityChartLevelPeriods || []).includes(input.value);
@@ -8372,143 +8343,45 @@ function renderSecurityChart() {
     return;
   }
   const meta = state.securityHistoryMeta || {};
-  const showCandles = state.securityChartMode === "candles" && meta.has_candles;
-  const hasVolume = points.some((point) => point.volume > 0);
-  const width = 820;
-  const height = hasVolume ? 340 : 270;
-  const padTop = 24;
-  const padRight = 36;
-  const padBottom = 36;
-  const padLeft = 58;
-  const volumeGap = hasVolume ? 20 : 0;
-  const volumeHeight = hasVolume ? 58 : 0;
-  const plotWidth = width - padLeft - padRight;
-  const plotHeight = height - padTop - padBottom - volumeGap - volumeHeight;
-  const selectedMaWindows = state.securityChartMaWindows || [];
-  const maSeries = Object.fromEntries(selectedMaWindows.map((window) => [window, movingAverageSeries(allPoints, Number(window))
-    .filter((point) => point.index >= zoomWindow.start && point.index <= zoomWindow.end)
-    .map((point) => ({ ...point, index: point.index - zoomWindow.start }))]));
-  const selectedLevelPeriods = state.securityChartLevelPeriods || [];
-  const chartLevels = selectedLevelPeriods.flatMap((period) => supportResistanceChartLevels(meta.support_resistance || {}, period, points));
-  const levelPrices = chartLevels.map((level) => level.price).filter(Number.isFinite);
-  const priceValues = points.flatMap((point) => [point.high, point.low, point.price])
-    .concat(Object.values(maSeries).flat().map((point) => point.value))
-    .concat(levelPrices);
-  const min = Math.min(...priceValues);
-  const max = Math.max(...priceValues);
-  const span = max - min || 1;
-  const mid = min + span / 2;
-  const x = (index) => padLeft + (index / Math.max(points.length - 1, 1)) * plotWidth;
-  const y = (price) => padTop + ((max - price) / span) * plotHeight;
-  const d = points.map((point, index) => `${index ? "L" : "M"} ${x(index).toFixed(1)} ${y(point.price).toFixed(1)}`).join(" ");
-  const first = points[0];
-  const middle = points[Math.floor((points.length - 1) / 2)];
-  const middleX = x(Math.floor((points.length - 1) / 2));
-  const last = points.at(-1);
-  const change = last.price - first.price;
-  const changePct = first.price ? (change / Math.abs(first.price)) * 100 : 0;
-  const cls = change > 0 ? "positive" : change < 0 ? "negative" : "neutral";
-  const lastX = x(points.length - 1);
-  const lastY = y(last.price);
-  const calloutWidth = 108;
-  const calloutHeight = 36;
-  const calloutX = Math.max(padLeft + 4, Math.min(width - padRight - calloutWidth, lastX - calloutWidth - 10));
-  const calloutY = lastY < height / 2
-    ? Math.min(height - padBottom - calloutHeight - 4, lastY + 18)
-    : Math.max(padTop + 4, lastY - calloutHeight - 18);
-  const calloutTextColor = change > 0 ? "#45e38a" : change < 0 ? "#ff5b73" : "#58a6ff";
-  const candleWidth = Math.max(3, Math.min(11, plotWidth / Math.max(points.length, 1) * 0.62));
-  const volumeBase = height - padBottom;
-  const volumeTop = volumeBase - volumeHeight;
-  const maxVolume = Math.max(...points.map((point) => point.volume), 1);
-  const maColors = { 7: "#ffae18", 10: "#9b4dff", 15: "#5f67ff", 30: "#f7f9ff" };
-  const maPaths = Object.entries(maSeries)
-    .filter(([, series]) => series.length)
-    .map(([window, series]) => {
-      const path = series.map((point, index) => `${index ? "L" : "M"} ${x(point.index).toFixed(1)} ${y(point.value).toFixed(1)}`).join(" ");
-      return `<path d="${path}" fill="none" stroke="${maColors[window] || "#aab4cf"}" stroke-width="1.8" opacity="0.9" />`;
-    }).join("");
-  const levelMarkers = chartLevels.map((level, index) => {
-    const px = x(level.index);
-    const py = y(level.price);
-    const markerX = Math.max(padLeft + 2, Math.min(width - padRight - 48, px + (level.kind === "support" ? 7 : -42)));
-    const markerY = Math.max(padTop + 2, Math.min(padTop + plotHeight - 14, py - 7 + (index % 3) * 13));
-    const color = level.kind === "support" ? "#2dde98" : "#ff5b73";
-    return `
-      <g>
-        <title>${esc(level.label)} ${esc(t(level.kind === "support" ? "Support" : "Resistance"))} ${esc(fmt(level.price, 4))}</title>
-        <rect x="${markerX.toFixed(1)}" y="${markerY.toFixed(1)}" width="9" height="9" rx="1.5" fill="${color}" />
-        <text x="${(markerX + 13).toFixed(1)}" y="${(markerY + 8.5).toFixed(1)}" fill="${color}" font-size="11" font-weight="900">${esc(level.label)}</text>
-      </g>
-    `;
-  }).join("");
-  const candles = points.map((point, index) => {
-    const px = x(index);
-    const up = point.close >= point.open;
-    const color = up ? "#2dde98" : "#ff5b73";
-    const bodyTop = Math.min(y(point.open), y(point.close));
-    const bodyHeight = Math.max(Math.abs(y(point.close) - y(point.open)), 2);
-    return `
-      <line x1="${px.toFixed(1)}" y1="${y(point.high).toFixed(1)}" x2="${px.toFixed(1)}" y2="${y(point.low).toFixed(1)}" stroke="${color}" stroke-width="1.4" />
-      <rect x="${(px - candleWidth / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${candleWidth.toFixed(1)}" height="${bodyHeight.toFixed(1)}" rx="1.5" fill="${up ? "rgba(45,222,152,0.34)" : "rgba(255,91,115,0.34)"}" stroke="${color}" stroke-width="1" />
-    `;
-  }).join("");
-  const volumeBars = hasVolume ? points.map((point, index) => {
-    const px = x(index);
-    const previous = points[index - 1] || point;
-    const up = point.close >= previous.close;
-    const barHeight = Math.max(1, (point.volume / maxVolume) * volumeHeight);
-    const barWidth = Math.max(2, Math.min(9, plotWidth / Math.max(points.length, 1) * 0.72));
-    return `<rect x="${(px - barWidth / 2).toFixed(1)}" y="${(volumeBase - barHeight).toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="1.5" fill="${up ? "#2dde98" : "#ff5b73"}" opacity="0.72" />`;
-  }).join("") : "";
-  const legend = [
-    showCandles ? `<span><i style="background:#2dde98"></i>${esc(t("Up candle"))}</span><span><i style="background:#ff5b73"></i>${esc(t("Down candle"))}</span>` : `<span><i style="background:#21a7ff"></i>${esc(t("Adjusted close"))}</span>`,
-    ...selectedMaWindows.map((window) => `<span><i style="background:${maColors[window] || "#aab4cf"}"></i>MA ${esc(window)}</span>`),
-    ...selectedLevelPeriods.flatMap((period) => [
-      `<span><i style="background:#2dde98"></i>${esc(levelPeriodLabel(period))} ${esc(t("Support"))}</span>`,
-      `<span><i style="background:#ff5b73"></i>${esc(levelPeriodLabel(period))} ${esc(t("Resistance"))}</span>`,
-    ]),
-    hasVolume ? `<span><i style="background:#2dde98"></i>${esc(t("Volume up"))}</span><span><i style="background:#ff5b73"></i>${esc(t("Volume down"))}</span>` : "",
-  ].filter(Boolean).join("");
+  const showCandles = state.securityChartMode === "candles" && meta.has_candles && points.some(p => p.ohlc);
+  const hasVolume = points.some(p => p.volume > 0);
+  const width = frame.clientWidth || 820;
+  const maSeries = Object.fromEntries(state.securityChartMaWindows.map(period => [period,
+    movingAverageSeries(allPoints, Number(period))
+      .filter(p => p.index >= zoomWindow.start && p.index <= zoomWindow.end)
+      .map(p => ({ ...p, index: p.index - zoomWindow.start }))]));
+  const levels = (state.securityChartLevelPeriods || []).flatMap(period =>
+    supportResistanceChartLevels(meta.support_resistance || {}, period, points));
+  const plot = window.SecurityPlot.render({ width, points, maSeries, levels, showCandles,
+    expandedHeight: frame.expandedHeight,
+    hasVolume, currency: state.securityDetail?.currency || "USD" });
   const volumeText = hasVolume
-    ? `${t("Volume")} ${fmt(meta.volume?.latest || last.volume, 0)} · ${t("Avg 20D")} ${meta.volume?.average_20d ? fmt(meta.volume.average_20d, 0) : t("N/A")} · ${t("Avg 90D")} ${meta.volume?.average_90d ? fmt(meta.volume.average_90d, 0) : t("N/A")}`
+    ? `${t("Loaded history")} · ${t("Volume")} ${fmt(meta.volume?.latest ?? allPoints.at(-1).volume, 0)} · ${t("Avg 20D")} ${meta.volume?.average_20d ? fmt(meta.volume.average_20d, 0) : t("N/A")} · ${t("Avg 90D")} ${meta.volume?.average_90d ? fmt(meta.volume.average_90d, 0) : t("N/A")}`
     : t("No volume data from provider for this period");
   const pointCountText = `${fmt(points.length, 0)}${zoomWindow.isFull ? "" : ` ${t("of")} ${fmt(allPoints.length, 0)}`} ${t(points.length === 1 ? "price point" : "price points")}`;
-  const chartNotice = state.securityChartMode === "candles" && !meta.has_candles ? `<div class="chart-notice">${esc(t("Candles need OHLC data. Showing line chart for this source."))}</div>` : "";
+  const chartNotice = state.securityChartMode === "candles" && !showCandles
+    ? `<div class="chart-notice">${esc(t("Candles need OHLC data. Showing line chart for this source."))}</div>` : "";
+  const focused = frame.querySelector?.("svg") === document.activeElement && document.activeElement;
   frame.innerHTML = `
-    ${chartNotice}
-    <svg viewBox="0 0 ${width} ${height}" role="img" tabindex="0" aria-label="${esc(t("Interactive security price history. Drag horizontally to zoom."))}">
-      ${[max, mid, min].map((value) => `<line x1="${padLeft}" y1="${y(value).toFixed(1)}" x2="${width - padRight}" y2="${y(value).toFixed(1)}" stroke="#1e2835" stroke-dasharray="5 7" />`).join("")}
-      <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${height - padBottom}" stroke="#344052" />
-      <line x1="${padLeft}" y1="${(padTop + plotHeight).toFixed(1)}" x2="${width - padRight}" y2="${(padTop + plotHeight).toFixed(1)}" stroke="#344052" />
-      ${hasVolume ? `<line x1="${padLeft}" y1="${volumeTop.toFixed(1)}" x2="${width - padRight}" y2="${volumeTop.toFixed(1)}" stroke="#26303d" stroke-dasharray="5 7" /><line x1="${padLeft}" y1="${volumeBase.toFixed(1)}" x2="${width - padRight}" y2="${volumeBase.toFixed(1)}" stroke="#344052" />${volumeBars}<text x="${padLeft}" y="${(volumeTop - 6).toFixed(1)}" fill="#9cacc2" font-size="11" font-weight="800">${esc(t("Volume"))}</text>` : ""}
-      <line x1="${middleX.toFixed(1)}" y1="${height - padBottom}" x2="${middleX.toFixed(1)}" y2="${(height - padBottom + 5).toFixed(1)}" stroke="#344052" />
-      ${[max, mid, min].map((value) => `<text x="${padLeft - 8}" y="${(y(value) + 4).toFixed(1)}" fill="#9cacc2" font-size="11" font-weight="700" text-anchor="end">${esc(fmt(value, 4))}</text>`).join("")}
-      ${showCandles ? candles : `<path d="${d}" fill="none" stroke="#21a7ff" stroke-width="3" />`}
-      ${maPaths}
-      ${levelMarkers}
-      <g data-security-hover-marker hidden>
-        <line data-security-hover-line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${height - padBottom}" stroke="#8fb7e8" stroke-width="1" stroke-dasharray="4 5" opacity="0.75" />
-        <circle data-security-hover-point cx="${padLeft}" cy="${height - padBottom}" r="4.5" fill="#f7f9ff" stroke="#21a7ff" stroke-width="2" />
-      </g>
-      <rect data-security-zoom-selection x="${padLeft}" y="${padTop}" width="0" height="${height - padTop - padBottom}" rx="3" fill="rgba(33,167,255,0.18)" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none" hidden />
-      <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="4" fill="#ffb21a" />
-      <rect x="${calloutX.toFixed(1)}" y="${calloutY.toFixed(1)}" width="${calloutWidth}" height="${calloutHeight}" rx="7" fill="#0b1018" stroke="#2d3543" opacity="0.96" />
-      <text x="${(calloutX + calloutWidth - 9).toFixed(1)}" y="${(calloutY + 15).toFixed(1)}" fill="#dce7ff" font-size="13" font-weight="800" text-anchor="end">${esc(fmt(last.price, 4))}</text>
-      <text x="${(calloutX + calloutWidth - 9).toFixed(1)}" y="${(calloutY + 30).toFixed(1)}" fill="${calloutTextColor}" font-size="11" font-weight="800" text-anchor="end">${esc(signedMoney(change, state.securityDetail?.currency || "USD"))} · ${esc(changePct.toFixed(2))}%</text>
-      <text x="${padLeft}" y="${height - 10}" fill="#9cacc2" font-size="11" font-weight="700">${esc(formatDate(first.date))}</text>
-      <text x="${middleX.toFixed(1)}" y="${height - 10}" fill="#9cacc2" font-size="11" font-weight="700" text-anchor="middle">${esc(formatDate(middle.date))}</text>
-      <text x="${width - padRight}" y="${height - 10}" fill="#9cacc2" font-size="11" font-weight="700" text-anchor="end">${esc(formatDate(last.date))}</text>
-      <rect data-security-chart-hitbox x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${height - padTop - padBottom}" fill="transparent" />
-    </svg>
-    <div class="chart-hover-tip" hidden></div>
+    ${chartNotice}${plot.html}
     <div class="security-chart-footer">
-      <div class="chart-legend">${legend}</div>
-      <div class="sub ${cls}">${esc(pointCountText)} · ${esc(volumeText)}</div>
+      <div class="chart-legend">${plot.legend}</div>
+      <div class="sub">${esc(pointCountText)} · ${esc(volumeText)}</div>
     </div>
   `;
-  attachSecurityChartHover(frame, points, { width, height, padLeft, padRight, padTop, padBottom, plotWidth, plotHeight, min, max });
-  attachSecurityChartZoom(frame, allPoints, zoomWindow, { width, height, padLeft, padRight, padTop, padBottom, plotWidth });
+  attachSecurityChartHover(frame, plot);
+  attachSecurityChartZoom(frame, allPoints, zoomWindow, plot.dims);
+  if (focused) focusSecurityChart();
+  if (typeof ResizeObserver !== "undefined" && !frame.chartObserver) {
+    frame.chartObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(frame.chartResize);
+      frame.chartResize = requestAnimationFrame(() => {
+        const svg = frame.querySelector("svg");
+        if (svg && frame.clientWidth && svg.viewBox.baseVal.width !== frame.clientWidth) renderSecurityChart();
+      });
+    });
+    frame.chartObserver.observe(frame);
+  }
 }
 
 function levelPeriodLabel(period) {
@@ -8523,16 +8396,12 @@ function supportResistanceChartLevels(levels, period, points) {
     const price = Number(level.price);
     if (!Number.isFinite(price) || price <= 0) return null;
     const dateIndex = points.findIndex((point) => point.date === level.date);
-    const priceIndex = points.reduce((best, point, index) => {
-      const diff = Math.abs(point.price - price);
-      return diff < best.diff ? { index, diff } : best;
-    }, { index: Math.max(points.length - 1, 0), diff: Number.POSITIVE_INFINITY }).index;
     return {
       kind,
       period,
       label: levelPeriodLabel(period),
       price,
-      index: dateIndex >= 0 ? dateIndex : priceIndex,
+      index: dateIndex,
     };
   }).filter(Boolean);
 }
@@ -8542,50 +8411,52 @@ function movingAverageSeries(points, window) {
   return points.map((point, index) => {
     if (index + 1 < window) return null;
     const slice = points.slice(index + 1 - window, index + 1);
+    if (slice.some((item, i) => i && item.breakBefore)) return null;
     return { index, value: slice.reduce((total, item) => total + item.price, 0) / window };
   }).filter(Boolean);
 }
 
-function attachSecurityChartHover(frame, points, dims) {
+function attachSecurityChartHover(frame, plot) {
   const svg = frame.querySelector("svg");
   const hitbox = frame.querySelector("[data-security-chart-hitbox]");
   const marker = frame.querySelector("[data-security-hover-marker]");
   const line = frame.querySelector("[data-security-hover-line]");
   const point = frame.querySelector("[data-security-hover-point]");
-  const tip = frame.querySelector(".chart-hover-tip");
-  if (!svg || !hitbox || !marker || !line || !point || !tip) return;
-  const xFor = (index) => dims.padLeft + (index / Math.max(points.length - 1, 1)) * dims.plotWidth;
-  const yFor = (price) => dims.padTop + ((dims.max - price) / (dims.max - dims.min || 1)) * dims.plotHeight;
-  const hide = () => {
-    marker.setAttribute("hidden", "");
-    tip.hidden = true;
-  };
-  hitbox.addEventListener("mouseleave", hide);
-  hitbox.addEventListener("mousemove", (event) => {
-    const rect = svg.getBoundingClientRect();
-    const svgX = ((event.clientX - rect.left) / rect.width) * dims.width;
-    const ratio = Math.max(0, Math.min(1, (svgX - dims.padLeft) / dims.plotWidth));
-    const index = Math.round(ratio * (points.length - 1));
-    const selected = points[index];
-    if (!selected) return;
-    const px = xFor(index);
-    const py = yFor(selected.price);
+  const tip = frame.querySelector(".stock-inspector");
+  const { bars, barX, showCandles, readout, dims } = plot;
+  let active = -1;
+  const inspect = index => {
+    if (active === index) return;
+    active = index;
+    const bar = bars[index];
+    const px = barX(bar);
+    const py = dims.y(showCandles ? bar.close ?? bar.price : bar.price);
     marker.removeAttribute("hidden");
-    line.setAttribute("x1", px.toFixed(1));
-    line.setAttribute("x2", px.toFixed(1));
-    point.setAttribute("cx", px.toFixed(1));
-    point.setAttribute("cy", py.toFixed(1));
-    tip.hidden = false;
-    tip.innerHTML = `
-      <b>${esc(formatDate(selected.date))}</b>
-      <span>Close ${esc(money(selected.price, state.securityDetail?.currency || "USD", 4))}</span>
-      <span>Open ${esc(fmt(selected.open, 4))} · High ${esc(fmt(selected.high, 4))} · Low ${esc(fmt(selected.low, 4))}</span>
-      <span>Volume ${esc(fmt(selected.volume || 0, 0))}</span>
-    `;
-    const tipLeft = Math.max(8, Math.min(rect.width - tip.offsetWidth - 8, (px / dims.width) * rect.width - tip.offsetWidth / 2));
-    const tipTop = Math.max(8, Math.min(rect.height - tip.offsetHeight - 8, (py / dims.height) * rect.height - tip.offsetHeight - 12));
-    tip.style.left = `${tipLeft}px`;
-    tip.style.top = `${tipTop}px`;
+    line.setAttribute("d", `M${px} ${dims.padTop}V${dims.base} M${dims.padLeft} ${py}h${dims.plotWidth}`);
+    point.setAttribute("cx", px);
+    point.setAttribute("cy", py);
+    tip.innerHTML = readout(bar);
+  };
+  const hide = () => {
+    active = -1;
+    marker.setAttribute("hidden", "");
+    tip.innerHTML = readout(bars.at(-1));
+  };
+  const seek = event => {
+    const rect = hitbox.getBoundingClientRect();
+    const index = Math.max(0, Math.min(bars.at(-1).end, Math.floor((event.clientX - rect.left) / dims.slot)));
+    inspect(bars.findIndex(b => b.end >= index));
+  };
+  hitbox.addEventListener("pointermove", event => { if (!event.buttons) seek(event); });
+  hitbox.addEventListener("pointerdown", seek);
+  hitbox.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") hide(); });
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", event => {
+    if (!event.shiftKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const index = active < 0 ? (event.key === "ArrowLeft" ? bars.length - 1 : 0)
+      : active + (event.key === "ArrowLeft" ? -1 : 1);
+    inspect(Math.max(0, Math.min(bars.length - 1, index)));
   });
 }
 
@@ -8701,6 +8572,8 @@ function attachSecurityChartZoom(frame, allPoints, zoomWindow, dims) {
     zoomSecurityChart(event.deltaY > 0 ? 1.35 : 0.72, anchor, { focusChart: true });
   }, { passive: false });
   svg.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented) return;
+    if (event.key === "Escape" && zoomWindow.isFull) return;
     if (["+", "="].includes(event.key)) zoomSecurityChart(0.72, 0.5, { focusChart: true });
     else if (["-", "_"].includes(event.key)) zoomSecurityChart(1.35, 0.5, { focusChart: true });
     else if (event.key === "ArrowLeft") panSecurityChart(-1, { focusChart: true });
@@ -8708,6 +8581,7 @@ function attachSecurityChartZoom(frame, allPoints, zoomWindow, dims) {
     else if (["Escape", "0", "Home"].includes(event.key)) resetSecurityChartZoom({ focusChart: true });
     else return;
     event.preventDefault();
+    event.stopPropagation();
   });
 }
 
@@ -11253,29 +11127,17 @@ function renderAccountTrend(trend) {
   const header = `<div class="chart-header"><div><div class="chart-title">${esc(metricLabel)}</div><small class="chart-subtitle"><bdi dir="ltr">${esc(period)}</bdi> · ${esc(selection.currency)}${!isAmount ? ` · ${esc(t("Saved or calculated P/L %; not a period return"))}` : ""}</small></div></div>${controls}`;
   const draw = () => {
     if (!valid.length) return `${header}<div class="empty">${esc(t("No comparable history values are available in this currency view."))}</div>${gapNote}${note}`;
-    const width = 920, height = 270, left = 100, right = 40, top = 22, bottom = 226;
-    const minimum = Math.min(...valid.map((point) => point.plotted), 0), maximum = Math.max(...valid.map((point) => point.plotted), 1);
-    const first = Date.parse(startDate), last = Date.parse(endDate);
-    const x = (point) => left + (Date.parse(point.date) - first) / (last - first || 1) * (width - left - right);
-    const y = (value) => bottom - (value - minimum) / (maximum - minimum || 1) * (bottom - top);
-    const display = (value) => !Number.isFinite(value) ? t("Not available") : isAmount ? compactMoney(value, selection.currency) : pct(value);
-    const grid = [0, .5, 1].map((fraction) => {
-      const value = minimum + (maximum - minimum) * fraction;
-      return `<line x1="${left}" y1="${y(value)}" x2="${width-right}" y2="${y(value)}"></line><text x="${left-12}" y="${y(value)+4}" text-anchor="end">${esc(display(value))}</text>`;
-    }).join("");
-    const lines = accounts.map((entry) => {
-      const path = historyLinePath(entry.points, x, y, "plotted");
-      const markers = entry.points.filter((point) => Number.isFinite(point.plotted)).map((point) => {
-        const tooltip = `${accountLabel(entry.account)} · ${formatDate(point.date)} · ${metricLabel}: ${isAmount ? money(point.plotted, selection.currency, 2) : pct(point.plotted)}`;
-        return `<g tabindex="0" role="img" aria-label="${esc(tooltip)}"><circle cx="${x(point)}" cy="${y(point.plotted)}" r="4" fill="${entry.color}"><title>${esc(tooltip)}</title></circle></g>`;
-      }).join("");
-      return `<g><title>${esc(accountLabel(entry.account))}</title><path d="${path}" fill="none" stroke="${entry.color}" stroke-width="3"/>${markers}</g>`;
-    }).join("");
-    const legend = accounts.map((entry) => {
-      const point = entry.points.at(-1);
-      return `<div class="report-trend-account" title="${esc(accountLabel(entry.account))}"><b><i style="--line-color:${entry.color}"></i>${esc(accountLabel(entry.account))}</b><span>${esc(display(point?.plotted))}${point ? ` · ${esc(formatDate(point.date))}` : ""}</span></div>`;
-    }).join("");
-    return `${header}${gapNote}<div class="report-plot-scroll"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(`${metricLabel} · ${isAmount ? selection.currency : "%"}`)}"><title>${esc(t("Account history"))} · ${esc(period)}</title>${grid}${lines}<text x="${left}" y="256">${esc(formatDate(startDate))}</text>${startDate !== endDate ? `<text x="${width-right}" y="256" text-anchor="end">${esc(formatDate(endDate))}</text>` : ""}</svg></div><div class="report-trend-legend">${legend}</div>${note}`;
+    const series = accounts.map(entry => {
+      const values = new Map(entry.points.map(point => [point.date, point.plotted]));
+      return { label: accountLabel(entry.account), color: entry.color, values: dates.map(date => values.get(date) ?? null) };
+    });
+    const plot = PortfolioCharts.plot({
+      label: `${metricLabel} · ${isAmount ? selection.currency : "%"}`,
+      currency: isAmount ? selection.currency : null, kind: isAmount ? "money" : "percent",
+      id: "reportTrendPlot", report: true, series, dates,
+      low: Math.min(...valid.map(point => point.plotted), 0), high: Math.max(...valid.map(point => point.plotted), 1),
+    });
+    return `${header}${gapNote}${plot}${note}`;
   };
   const restore = preserveRenderedInteraction(root);
   const scroller = root.closest(".modal-card");
@@ -18320,6 +18182,8 @@ $("priceLocation").addEventListener("change", () => syncCurrencyFromLocation("pr
 ["manualSecuritySymbol", "manualSecondarySymbol", "manualUnderlyingSymbol", "securitySymbol", "priceSymbol", "financeReportSymbol", "outlookSymbol"].forEach((id) => {
   $(id).addEventListener("blur", () => { $(id).value = cleanSecuritySymbol($(id).value); });
 });
+
+window.SecurityPlot?.installDialog?.();
 
 async function startAuthenticatedApp() {
   if (state.authenticatedAppStarted || !currentUser() || currentUser().must_change_password) return;

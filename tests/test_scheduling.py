@@ -222,6 +222,7 @@ def test_restore_reconfigures_ai_job_from_restored_runtime(schedule_environment,
     class Scheduler:
         def pause(self): pass
         def resume(self): pass
+        def get_job(self, identifier): return registered.get(identifier)
         def remove_job(self, identifier): registered.pop(identifier, None)
         def add_job(self, callback, trigger, **kwargs): registered[kwargs["id"]] = trigger
 
