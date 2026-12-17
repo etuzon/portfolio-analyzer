@@ -1,0 +1,5 @@
+year,url,sha256,records,retrieved
+2021,https://filings.xbrl.org/indexes/filings-2021.json,113422b43f6ff23041f710ed9d2ebf6601b0e7fc302f74fe170fb866d9d9130f,5472,2026-12-13T20:36:49.614025+00:00
+2022,https://filings.xbrl.org/indexes/filings-2022.json,1022636e457367abb0d235eb2e9b38fbf099929c2dffcde7b730063ac6cfccfa,5778,2026-12-13T20:37:13.811071+00:00
+2023,https://filings.xbrl.org/indexes/filings-2023.json,960d7f9d981e4e5fce38701ccd48f4edf6e2a3a136ccd21531d44ad807ff7538,5317,2026-12-13T20:17:37.740738+00:00
+2024,https://filings.xbrl.org/indexes/filings-2024.json,91fee119bb64a47644eb48ed61850ee050f78e563fb4730abff61f43cc7610b8,4513,2026-12-13T20:37:25.890293+00:00

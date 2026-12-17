@@ -4,8 +4,12 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 import pytest
 
+from isolated_runtime import require_pytest_runtime
+
+require_pytest_runtime()
+
 from app import main
-from app.company_outlook_recent import recent_outlook
+from app.company_outlook_recent import holdings_recent_snapshot, recent_outlook, refresh_holdings_recent_input
 from test_portfolio_ai_research_integration import login
 from test_scheduling import schedule_environment
 
@@ -84,6 +88,106 @@ def test_distinct_eligible_peers_are_required_and_missing_news_is_not_zero():
     assert result["companies"][2]["quarter"]["revenue"] == 110
     assert result["companies"][-1]["status"] == "unsupported"
     assert all(company["rank"] is None for company in result["companies"])
+
+
+def test_holdings_report_and_news_runs_refresh_separate_inputs(monkeypatch):
+    source = FilingSource()
+    cache = {}
+    source.cache = SimpleNamespace(get=cache.get, set=cache.__setitem__)
+    report_calls = []
+    read_facts = source.recent_company_facts
+
+    def track_facts(cik):
+        report_calls.append(cik)
+        return read_facts(cik)
+
+    monkeypatch.setattr(source, "recent_company_facts", track_facts)
+    assert refresh_holdings_recent_input(source, "AAA", CUTOFF, reports=True)["status"] == "scored"
+    assert len(report_calls) == 3
+    assert holdings_recent_snapshot(source.cache, "AAA", CUTOFF) is None
+    assert refresh_holdings_recent_input(source, "AAA", CUTOFF, reports=False)["status"] == "scored"
+    assert len(report_calls) == 3, "The news schedule must not retrieve quarterly financial facts"
+    snapshot = holdings_recent_snapshot(source.cache, "AAA", CUTOFF)
+    assert snapshot["companies"][0]["score"] == 50
+    source.news["AAA"] = [("8-K", "2026-12-12", "", "2.04")]
+    assert refresh_holdings_recent_input(source, "AAA", CUTOFF, reports=False)["status"] == "scored"
+    assert holdings_recent_snapshot(source.cache, "AAA", CUTOFF)["companies"][0]["score"] == 40
+    assert len(report_calls) == 3
+
+    quarter = cache["holding-outlook:quarter:AAA"]["quarter"]
+    cache["holding-outlook:quarter:AAA"].update(
+        quarter={**quarter, "filed": "2026-12-13", "revenue_growth_percent": 20},
+        previous=quarter,
+    )
+    next_day = date(2026, 12, 13)
+    result = holdings_recent_snapshot(source.cache, "AAA", next_day)
+    assert result["as_of"] == CUTOFF.isoformat()
+    assert result["companies"][0]["score"] == 40
+    monkeypatch.setattr(source, "market_screener", lambda query: [
+        {"symbol": symbol} for symbol in (("DDD",) if query["exclude_symbol"] == "AAA" else ("BBB", "CCC"))
+    ])
+    assert refresh_holdings_recent_input(source, "AAA", next_day, reports=True)["status"] == "scored"
+    assert refresh_holdings_recent_input(source, "DDD", next_day, reports=False)["status"] == "scored"
+    result = holdings_recent_snapshot(source.cache, "AAA", next_day)
+    assert result["as_of"] == CUTOFF.isoformat()
+    assert [item["symbol"] for item in result["companies"]] == ["AAA", "BBB", "CCC"]
+    assert result["companies"][0]["score"] == 40
+
+
+@pytest.mark.parametrize("changed", ["AAA", "BBB"])
+def test_holdings_read_withholds_reassigned_issuer_without_rewriting_evidence(changed):
+    source = FilingSource()
+    cache = {}
+    source.cache = SimpleNamespace(get=cache.get, set=cache.__setitem__)
+    for reports in (True, False):
+        refresh_holdings_recent_input(source, "AAA", CUTOFF, reports=reports)
+    directory = [{"ticker": k, "cik_str": v} for k, v in source.issuers.items()]
+    cache["sec:company-tickers"] = directory
+    original = holdings_recent_snapshot(source.cache, "AAA", CUTOFF)
+    assert original["ranked_count"] == 3
+    cache["sec:company-tickers"] = [dict(r, cik_str=9) if r["ticker"] == changed else r for r in directory]
+    result = holdings_recent_snapshot(source.cache, "AAA", CUTOFF)
+    assert result["ranked_count"] == 0
+    row = next(c for c in result["companies"] if c["symbol"] == changed)
+    assert row["quarter"] is None and row["news_adjustment"] is None
+    cache["sec:company-tickers"] = directory
+    assert holdings_recent_snapshot(source.cache, "AAA", CUTOFF) == original
+
+
+def test_holdings_annual_forecast_only_adds_new_fiscal_period(schedule_environment):
+    payload = {"symbol": "AAA", "score": 56, "baseline": {"target": {"fiscal_date": "2025-12-31"}}}
+    first = main.local_store.save_company_report_prediction(payload, new_period_only=True)
+    assert first is not None
+    assert main.local_store.save_company_report_prediction({**payload, "score": 66}, new_period_only=True) is None
+    assert main.local_store.has_company_report_forecast_for_period("AAA", "2025-12-31")
+    later = {**payload, "baseline": {"target": {"fiscal_date": "2026-12-31"}}}
+    assert main.local_store.save_company_report_prediction(later, new_period_only=True) is not None
+    saved = {row["id"]: row for row in main.local_store.list_company_report_predictions("AAA")}
+    assert len(saved) == 2
+    assert saved[first["id"]]["score"] == 56
+
+
+def test_saved_holdings_recent_scores_never_call_providers(schedule_environment, monkeypatch):
+    client, _, _, _ = schedule_environment
+    cache = object()
+    monkeypatch.setattr(main, "hub", lambda: SimpleNamespace(cache=cache))
+    monkeypatch.setattr(main, "_holdings_outlook_candidates", lambda: [
+        {"symbol": "AAA", "market": "NYSE"}, {"symbol": "AAA", "market": "TASE"},
+    ])
+    reads = []
+
+    def read_snapshot(market_cache, symbol, today):
+        assert market_cache is cache
+        reads.append(symbol)
+        return {"companies": [{"score": 40}], "as_of": today.isoformat()}
+
+    monkeypatch.setattr(main, "holdings_recent_snapshot", read_snapshot)
+    response = client.get("/api/company-outlook/holdings/recent-scores")
+    assert response.status_code == 200
+    assert reads == ["AAA"]
+    assert [{k: v for k, v in row.items() if k != "date"} for row in response.json()] == [
+        {"symbol": "AAA", "market": "NYSE", "score": 40, "label": "Mixed"},
+    ]
 
 
 def test_recent_endpoint_allows_viewers_and_keeps_known_foreign_listings_out_of_sec_lookup(

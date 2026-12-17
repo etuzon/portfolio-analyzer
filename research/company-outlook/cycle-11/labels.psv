@@ -1,0 +1,44 @@
+v6|Annual v6|מודל שנתי v6
+third|Standalone Q3|רבעון שלישי בלבד
+thirdQ2|Standalone Q2|רבעון שני בלבד
+nine|First nine months|תשעה חודשים
+growth|v6 + Q3 growth|v6 עם צמיחה ברבעון השלישי
+margin|v6 + Q3 margin|v6 עם שיעור הרווח ברבעון השלישי
+both|v6 + both Q3 measures|v6 עם שני נתוני הרבעון השלישי
+persistence|Repeat prior year|חזרה על השנה הקודמת
+neutral|Always neutral|תמיד ניטרלי
+accel|Q3 growth acceleration|האצה בצמיחה ברבעון השלישי
+net|Q3 net margin trend|מגמת הרווחיות הנקייה ברבעון השלישי
+operating|Q3 operating margin trend|מגמת הרווחיות התפעולית ברבעון השלישי
+cash|Q3 cash support|תמיכה בתזרים המזומנים
+debt|Q3 interest coverage|כיסוי ריבית
+stability|Q3 liquidity|נזילות ברבעון השלישי
+industry|Q3 industry condition|מצב הענף ברבעון השלישי
+normalized|Group profit where available|רווח מאוחד כשהנתון זמין
+strict|Explicit group profit throughout|רווח מאוחד מפורש לכל הקבוצה
+continuing|Continuing group profit where available|רווח מאוחד מפעילות נמשכת כשהנתון זמין
+debtBasis|Debt components where available|רכיבי חוב כשהנתונים זמינים
+combined|Group profit and proposed peers|רווח מאוחד ועמיתות מוצעות
+accounting|Withhold on accounting flags|הימנעות עקב אי־ודאות חשבונאית
+events|Withhold on exceptional events|הימנעות בעקבות אירועים חריגים
+floor|Require adequate sales bases|דרישה לבסיס הכנסות מספק
+comparable|Require similar size and no contact flag|גודל דומה וללא חשש לזיקה
+agree|Require both comparisons to agree|דרישה להסכמה בשתי ההשוואות
+stable|Stable after removing one peer|יציבות לאחר הסרת עמיתה אחת
+allChecks|All four checks plus scope and peer limits|ארבע הבדיקות ומגבלות הפעילות והעמיתות
+peer|Proposed peers|עמיתות מוצעות
+business|Business and revenue sources|מודל עסקי ומקורות הכנסה
+customer|Customer markets|שווקי לקוחות
+geography|Geographic and economic terms|מונחי חשיפה גאוגרפית וכלכלית
+recurring|Recurring and transaction terms|מונחי הכנסות חוזרות ועסקאות
+size|Sales distance|קרבה בהכנסות
+lagSales|Earlier sales distance|קרבה בהכנסות קודמות
+capital|Capital intensity|עצימות הון
+structure|Liabilities to assets|התחייבויות ביחס לנכסים
+maturity|Retained earnings to assets|עודפים ביחס לנכסים
+profitability|Earlier net margin|שיעור רווח נקי קודם
+trend|Earlier sales growth|צמיחת הכנסות קודמת
+owners|Exclude apparent links|הסרת חברות עם זיקה אפשרית
+two|Two peers by size|שתי עמיתות לפי גודל
+three|Three peers by size|שלוש עמיתות לפי גודל
+five|Five peers by size|חמש עמיתות לפי גודל

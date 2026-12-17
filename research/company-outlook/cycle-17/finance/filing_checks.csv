@@ -1,0 +1,11 @@
+id,issuer,period,public,availability,reported_sales,reported_op,wip,q3_sales,q3_op,prior_sales,prior_op,source
+sri0,Stoneridge,FY2021,2022-02-28 16:56:30,SEC acceptance ET,770462,15411,,,,,,https://www.sec.gov/Archives/edgar/data/1043337/000155837022002389/sri-20211231x10k.htm
+sri1,Stoneridge,FY2022,2023-03-02 14:03:21,SEC acceptance ET,899923,2935,,,,,,https://www.sec.gov/Archives/edgar/data/1043337/000104333723000013/sri-20221231.htm
+sri2,Stoneridge,9M2022,2022-11-02 17:07:32,SEC acceptance ET,668751,-3049,6206,226757,5863,566809,19815,https://www.sec.gov/Archives/edgar/data/1043337/000155837022016028/sri-20220930x10q.htm
+sri3,Stoneridge,9M2023,2023-11-01 16:05:18,SEC acceptance ET,746303,6814,11645,238164,6512,668751,-3049,https://www.sec.gov/Archives/edgar/data/1043337/000104333723000056/sri-20230930.htm
+sri4,Stoneridge,FY2024,2025-03-03 17:09:32,SEC acceptance ET,908295,-381,,,,975818,12836,https://www.sec.gov/Archives/edgar/data/1043337/000104333725000012/sri-20241231.htm
+fslr0,First Solar,FY2021,2022-03-01 16:27:15,SEC acceptance ET,2923377,586751,,,,,,https://www.sec.gov/Archives/edgar/data/1274494/000127449422000009/fslr-20211231.htm
+fslr1,First Solar,FY2022,2023-02-28 16:13:52,SEC acceptance ET,2619319,-27236,,,,,,https://www.sec.gov/Archives/edgar/data/1274494/000127449423000002/fslr-20221231.htm
+fslr2,First Solar,9M2022,2022-10-28,Cycle 16 SEC filing date,1616928,18670,59764,628933,-68353,2016058,413592,https://www.sec.gov/Archives/edgar/data/1274494/000127449422000040/fslr-20220930.htm
+fslr3,First Solar,9M2023,2023-10-31 16:18:08,SEC acceptance ET,2160049,459482,92494,801090,272965,1616928,18670,https://www.sec.gov/Archives/edgar/data/1274494/000127449423000025/fslr-20230930.htm
+fslr4,First Solar,FY2024,2025-02-25 16:11:24,SEC acceptance ET,4206289,1394420,,,,3318602,857266,https://www.sec.gov/Archives/edgar/data/1274494/000127449425000010/fslr-20241231.htm

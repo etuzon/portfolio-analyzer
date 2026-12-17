@@ -1,0 +1,17 @@
+[
+ {
+ "en":["Shanghai · the price of avoiding warnings","We tried all 182 Shanghai windows. Of 151 paired decisions, 100 passed the price and action checks. Buying each stock returned 25.67% on average in yuan. Buying CSI 300 ETF 510300 returned 18.90%. Holding cash on the 87 Pressure warnings reduced the stock strategy to 4.77%. Switching those purchases to the ETF returned 20.83%. Even the 32 priced correct warnings preceded an average 12.48% stock gain. Costs were 10 basis points per side."],
+ "he":["שנגחאי · מחיר ההימנעות מקנייה בעקבות התרעה","בדקנו את כל 182 התקופות בשנגחאי. מתוך 151 החלטות משותפות עברו 100 את בדיקות המחירים והחלוקות. קניית המניות הניבה בממוצע 25.67% ביואן וקרן הסל 510300 על מדד CSI 300 הניבה 18.90%. השארת הכסף במזומן בעקבות 87 התרעות הלחץ הורידה את התשואה ל־4.77%. החלפת המניות האלה בקרן הסל הניבה 20.83%. גם אחרי 32 ההתרעות המוצדקות שהיו להן מחירים עלו המניות בממוצע ב־12.48%. העלות הייתה 0.1% לכל צד."],
+ "links":[["510300","https://static.cninfo.com.cn/finalpage/2016-01-14/1201911082.PDF"],["CSV","../money/shanghai/methods.csv"]]
+ },
+ {
+ "en":["Seven of nine changed decisions could be priced","Product peers* flagged Fenjiu (600809) before a 330.20% gain. Gross profit reminder* and Cash receipts reminder* each removed the Dongfeng alert before a 105.36% gain. Laobaigan (600559) closed at 23.35 yuan after opening at 55.39. Each old share became 2.5 shares plus 0.30 yuan, leaving a 5.72% gain after costs. Missing sessions excluded 600258 and 600702. These two periods cannot establish a reliable investment rule."],
+ "he":["יש מחירים לשבע מתוך תשע החלטות שהשתנו","השוואה לפי מוצר* התריעה על פנז׳יו (600809) לפני עלייה של 330.20%. התזכורות לפי רווח גולמי* ולפי תקבולים* הסירו שתיהן את ההתרעה על דונגפנג לפני עלייה של 105.36%. מניית 600559 נסגרה ב־23.35 יואן לעומת מחיר פתיחה של 55.39. כל מניה הפכה ל־2.5 מניות ועוד 0.30 יואן במזומן, כך שהרווח אחרי עלויות היה 5.72%. ימי מסחר חסרים מנעו חישוב לשתי מניות, 600258 ו־600702. שתי תקופות אינן מספיקות לביסוס כלל השקעה."],
+ "links":[["600809","https://static.cninfo.com.cn/finalpage/2020-06-12/1207919068.PDF#page=1"],["CSV","../money/shanghai/windows.csv"]]
+ },
+ {
+ "en":["What waiting until Q1 changed","For the same 100 names, waiting in cash until the first open after each Q1 report and then buying every stock yielded 32.71%. The ETF on those dates earned 25.47%. Switching warnings to the ETF earned 26.52% under both delayed Pressure and Pressure less Q1 recoveries*. The later market entry explains more than the release decision here. No credit transfers to December."],
+ "he":["מה השתנה אחרי דוחות הרבעון הראשון","באותן 100 תצפיות, המתנה במזומן עד פתיחת המסחר הראשונה אחרי כל דוח רבעוני ואז קנייה של כל המניות הניבו 32.71%. קרן הסל באותם מועדים הניבה 25.47%. מעבר לקרן בעקבות התרעה הניב 26.52% גם בשימוש מאוחר בהתרעת לחץ וגם אחרי הסרת התאוששויות ברבעון הראשון*. כאן מועד הכניסה המאוחר השפיע יותר מהסרת ההתרעה. אין לייחס את התוצאות להחלטה בדצמבר."],
+ "links":[["CSV","../money/shanghai/later.csv"]]
+ }
+]

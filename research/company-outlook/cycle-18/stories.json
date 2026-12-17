@@ -1,0 +1,554 @@
+[
+  {
+    "name": "ZIM",
+    "date": "2022-08-17",
+    "en": {
+      "signal": "Q2 freight fell 6.55% from Q1 yet rose 54% year over year. Guidance held. By 16/11/2022, $3,353 per TEU trailed the nine-month $3,600. Repricing freight alone implied a 3.01 point margin fall. Quarterly margin was already down.",
+      "then": "FY2023 margin fell 97.49 points. Even adding back $2,063.4m of impairments leaves a $447.6m operating loss. The same warning in 2023 missed a recovery of 78.63 points in 2024.",
+      "action": "Stress charter obligations at lower rates. Check how much capacity can actually be returned. The price calculation added no alerts to the quarterly rule."
+    },
+    "he": {
+      "signal": "תעריף ההובלה ברבעון השני ירד ב־6.55% לעומת הראשון אך עלה ב־54% לעומת אשתקד. התחזית נותרה בעינה. ב־16/11/2022 דווח על 3,353 דולר ליחידת מכולה תקנית לעומת 3,600 בתשעת החודשים. עדכון התעריף לבדו הצביע על ירידה של 3.01 נקודות אחוז בשיעור הרווח התפעולי. השחיקה הרבעונית כבר ניכרה.",
+      "then": "ב־2023 נפל שיעור הרווח ב־97.49 נקודות אחוז. גם בנטרול ירידות ערך של 2,063.4 מיליון דולר נותר הפסד תפעולי של 447.6 מיליון דולר. אותה אזהרה ב־2023 החמיצה התאוששות של 78.63 נקודות אחוז ב־2024.",
+      "action": "כדאי לבחון את עלויות החכירה בתרחיש של תעריפים נמוכים ולברר כמה אוניות אפשר להחזיר. בדיקת המחיר לא הוסיפה התרעות מעבר לכלל הרבעוני."
+    },
+    "links": [
+      [
+        "18/05/2022",
+        "https://investors.zim.com/news/news-details/2022/ZIM-Reports-Record-Financial-Results-for-the-First-Quarter-of-2022/default.aspx"
+      ],
+      [
+        "17/08/2022",
+        "https://investors.zim.com/news/news-details/2022/ZIM-Reports-Financial-Results-for-the-Second-Quarter-of-2022/default.aspx"
+      ],
+      [
+        "16/11/2022",
+        "https://investors.zim.com/news/news-details/2022/ZIM-Reports-Financial-Results-for-the-Third-Quarter-and-First-Nine-Months-of-2022/default.aspx"
+      ],
+      [
+        "13/03/2024",
+        "https://www.sec.gov/Archives/edgar/data/1654126/000117891324000920/zk2431081.htm"
+      ],
+      [
+        "12/03/2025",
+        "https://investors.zim.com/news/news-details/2025/ZIM-Reports-Financial-Results-for-the-Fourth-Quarter-and-the-Full-Year-of-2024/default.aspx"
+      ]
+    ],
+    "category": {
+      "en": "Israel and FIMI",
+      "he": "ישראל ופימי"
+    }
+  },
+  {
+    "name": "ICL",
+    "date": "2022-11-09",
+    "en": {
+      "signal": "Potash averaged $697 per tonne including freight and insurance, versus $712 over nine months. Repricing $2,142m of external potash sales implied only a 0.36 point decline, below the warning threshold.",
+      "then": "In 2023, tonnes sold increased while the annual average price fell from $682 to $393. Group operating margin lost 19.97 percentage points. One year later the price rule caught a further 3.81 point fall.",
+      "action": "Check destination prices, purchase delays and contract repricing dates separately. A new cash flow classification in 2024 raised comparative 2023 operating cash flow by $115m."
+    },
+    "he": {
+      "signal": "מחיר האשלג הממוצע ברבעון היה 697 דולר לטונה כולל הובלה וביטוח, לעומת 712 דולר בתשעת החודשים. עדכון המחיר במכירות אשלג ללקוחות חיצוניים בסך 2,142 מיליון דולר הצביע על שחיקה של 0.36 נקודת אחוז בלבד, מתחת לסף ההתרעה.",
+      "then": "ב־2023 עלתה הכמות שנמכרה אך המחיר השנתי הממוצע ירד מ־682 ל־393 דולר. שיעור הרווח התפעולי של הקבוצה ירד ב־19.97 נקודות אחוז. כעבור שנה זיהה כלל המחיר ירידה נוספת של 3.81 נקודות אחוז.",
+      "action": "כדאי לבדוק מחירים בשוקי היעד, דחיית קניות ומועדי עדכון מחירי חוזים בנפרד. שינוי בסיווג התזרים ב־2024 הגדיל את תזרים המזומנים מפעילות שוטפת בנתוני ההשוואה ל־2023 ב־115 מיליון דולר."
+    },
+    "links": [
+      [
+        "09/11/2022",
+        "https://www.sec.gov/Archives/edgar/data/941221/000117891322003879/zk2228663.htm"
+      ],
+      [
+        "28/02/2024",
+        "https://investors.icl-group.com/reports-news-and-events/press-releases/press-releases-details/2024/ICL-Reports-Fourth-Quarter-and-Full-Year-2023-Results/default.aspx"
+      ],
+      [
+        "13/03/2025",
+        "https://www.sec.gov/Archives/edgar/data/941221/000117891325000821/zk2532797.htm"
+      ]
+    ],
+    "category": {
+      "en": "Israel and FIMI",
+      "he": "ישראל ופימי"
+    }
+  },
+  {
+    "name": "Tefron · FIMI",
+    "date": "2006-11-07",
+    "en": {
+      "signal": "Q3 production was disrupted and intimate apparel weakened despite margin gains. On 20/02/2007 Tefron flagged a Nike timing shift, a stronger shekel and pricing pressure, yet still expected higher 2007 sales.",
+      "then": "On 05/07/2007 management cut its outlook to lower annual sales and much lower profitability. Initial orders differed from later indications backed by material commitments. Operating profit fell from $25.883m to $1.752m. Covenant breaches followed in 2008 and 2009.",
+      "action": "Ask for committed quantities and profit per production run. Davidi later described a profitable fund exit and an operating mistake. Minority holders could not reproduce the entry terms or direct product development."
+    },
+    "he": {
+      "signal": "ברבעון השלישי נפגע הייצור ומכירות ההלבשה התחתונה נחלשו, אף ששיעור הרווח עלה. ב־20/02/2007 דיווחה תפרון על שינוי בתזמון אצל נייקי, התחזקות השקל ולחץ על המחירים. החברה עדיין צפתה עלייה במכירות ב־2007.",
+      "then": "ב־05/07/2007 עדכנה ההנהלה את התחזית לירידה במכירות השנתיות ולירידה ניכרת ברווחיות. החברה הבחינה בין הזמנות ראשונות לבין צפי להזמנות שגובה בהתחייבויות לחומרי גלם. הרווח התפעולי ירד מ־25.883 מיליון דולר ל־1.752 מיליון. ב־2008 וב־2009 הפרה החברה אמות מידה פיננסיות.",
+      "action": "כדאי לבקש נתוני כמויות מחייבות ורווח לסדרת ייצור. דוידי תיאר בדיעבד רווח לקרן לצד טעות תפעולית. בעלי מניות המיעוט לא יכלו לשחזר את תנאי הכניסה או לקבוע כיצד להשקיע בפיתוח המוצר."
+    },
+    "links": [
+      [
+        "07/11/2006",
+        "https://www.sec.gov/Archives/edgar/data/1044863/000117891306002042/zk63087.htm"
+      ],
+      [
+        "20/02/2007",
+        "https://www.sec.gov/Archives/edgar/data/1044863/000117891307000320/zk73427.htm"
+      ],
+      [
+        "05/07/2007",
+        "https://www.sec.gov/Archives/edgar/data/1044863/000117891307001352/zk73941.htm"
+      ],
+      [
+        "28/02/2008",
+        "https://www.sec.gov/Archives/edgar/data/1044863/000117891308000527/zk84911.htm"
+      ],
+      [
+        "Tefron 2009",
+        "https://www.sec.gov/Archives/edgar/data/1044863/000117891310001797/zk1008523.htm"
+      ],
+      [
+        "06/01/2011",
+        "https://www.globes.co.il/news/article.aspx?did=1000613970"
+      ]
+    ],
+    "category": {
+      "en": "Israel and FIMI",
+      "he": "ישראל ופימי"
+    }
+  },
+  {
+    "name": "Lipman · FIMI",
+    "date": "2004-01-28",
+    "en": {
+      "signal": "The prospectus recorded a 1.35m share purchase by FIMI affiliates’ vehicle and rights to nominate two directors under a voting agreement. A public buyer entered on different terms.",
+      "then": "Dione weakened margins and led to a $10.5m goodwill charge for 2005. VeriFone still bought Lipman on 01/11/2006 for cash and stock. Trading ceased as part of the transaction.",
+      "action": "Separate the acquired business’s return from the price a strategic buyer paid. The deal establishes neither audited fund proceeds nor a reason to expect a takeover at another weak company."
+    },
+    "he": {
+      "signal": "התשקיף תיעד רכישה של 1.35 מיליון מניות באמצעות חברה הקשורה לפימי וזכות להציע שני דירקטורים במסגרת הסכם הצבעה. תנאי הקנייה בבורסה היו שונים.",
+      "then": "דיון פגעה בשולי הרווח וב־2005 נרשמה ירידת ערך מוניטין של 10.5 מיליון דולר. וריפון רכשה את ליפמן ב־01/11/2006 תמורת מזומן ומניות. המסחר במניות הופסק במסגרת העסקה.",
+      "action": "יש להפריד בין תשואת הפעילות שנרכשה לבין המחיר ששילם רוכש אסטרטגי. העסקה אינה מאמתת את תקבולי הקרן ואינה מצדיקה ציפייה לרכישת חברה חלשה אחרת."
+    },
+    "links": [
+      [
+        "28/01/2004",
+        "https://www.sec.gov/Archives/edgar/data/1270484/000095013604000206/file001.htm"
+      ],
+      [
+        "Lipman 2006",
+        "https://www.sec.gov/Archives/edgar/data/1270484/000095013606007056/file2.htm"
+      ],
+      [
+        "05/10/2006",
+        "https://www.sec.gov/Archives/edgar/data/1270484/000095013606008390/file2.htm"
+      ],
+      [
+        "VeriFone 2006",
+        "https://www.sec.gov/Archives/edgar/data/1312073/000110465906082159/a06-25668_110k.htm"
+      ]
+    ],
+    "category": {
+      "en": "Israel and FIMI",
+      "he": "ישראל ופימי"
+    }
+  },
+  {
+    "name": "Partner · FIMI",
+    "date": "2011-01-06",
+    "en": {
+      "signal": "Davidi discussed FIMI’s unsuccessful 2009 bid while the winning investor appeared ahead. Partner had disclosed a roughly 45% owner and a quarterly dividend of about NIS 300m in November 2009.",
+      "then": "In 2012 cellular service revenue fell from NIS 4,248m to 3,592m and segment operating profit fell 42%. Group operating profit fell 17% as reported, or 36% against 2011 before impairment.",
+      "action": "Test pricing power after deregulation. A lost auction supplies no observable FIMI return, and dividends can mask weakening economics."
+    },
+    "he": {
+      "signal": "דוידי דן בהצעת פימי שלא זכתה ב־2009, כשהזוכה נראה אז ברווח. בנובמבר 2009 דיווחה פרטנר על בעלת שליטה המחזיקה כ־45% ועל דיבידנד רבעוני של כ־300 מיליון ש״ח.",
+      "then": "ב־2012 ירדו ההכנסות משירותי סלולר מ־4,248 ל־3,592 מיליון ש״ח והרווח התפעולי במגזר ירד ב־42%. הרווח התפעולי המאוחד ירד ב־17% לפי הנתונים המדווחים, או ב־36% בהשוואה ל־2011 לפני ירידת הערך.",
+      "action": "חשוב לבחון את כוח התמחור לאחר פתיחת השוק לתחרות. אי אפשר למדוד את התשואה שפימי הייתה משיגה לו זכתה. דיבידנדים עלולים להסתיר שחיקה בפעילות."
+    },
+    "links": [
+      [
+        "09/11/2009",
+        "https://www.sec.gov/Archives/edgar/data/1096691/000117891309002675/zk97472.htm"
+      ],
+      [
+        "06/01/2011",
+        "https://www.globes.co.il/news/article.aspx?did=1000613970"
+      ],
+      [
+        "27/02/2013",
+        "https://www.sec.gov/Archives/edgar/data/1096691/000117891313000522/zk1312699.htm"
+      ]
+    ],
+    "category": {
+      "en": "Israel and FIMI",
+      "he": "ישראל ופימי"
+    }
+  },
+  {
+    "name": "MYR Group",
+    "date": "2023-04-26",
+    "en": {
+      "signal": "The first quarter showed a $5.1m operating hit from project estimates and a $25.2m balance of recognized changes or claims still under negotiation. By September the figures were $32.2m over nine months and $57.1m outstanding. Q3 margin and Cycle 17 were silent. The prior annual signal and v6 warned.",
+      "then": "The 2024 annual margin fell 1.93 points as estimate changes cut operating income by $146.5m. The same clue gave a false alarm in 2024. Estimates still cost $52.8m in 2025, yet margin recovered 2.95 points.",
+      "action": "Ask which projects remain open and whether customers have approved the claims. A smaller additional loss can improve the year-on-year comparison. Five decisions give only one company."
+    },
+    "he": {
+      "signal": "ברבעון הראשון הפחיתו עדכוני אומדנים 5.1 מיליון דולר מהרווח התפעולי. יתרת ההכנסות שהוכרו משינויים ותביעות שעדיין במשא ומתן הייתה 25.2 מיליון. בספטמבר הגיעה הפגיעה המצטברת ל־32.2 מיליון וההכנסות שבמחלוקת ל־57.1 מיליון. הרבעון האחרון וסבב 17 לא התריעו. הנתון השנתי וגרסה 6 התריעו.",
+      "then": "ב־2024 ירד שיעור הרווח התפעולי ב־1.93 נקודות אחוז. עדכוני האומדנים גרעו 146.5 מיליון דולר. אותה התרעה נכשלה ב־2024. ב־2025 נגרעו 52.8 מיליון אך שיעור הרווח התאושש ב־2.95 נקודות אחוז.",
+      "action": "בדקו אילו עבודות עדיין פתוחות והאם אושרו התביעות. הפסד נוסף קטן יותר יכול לשפר את התוצאה לעומת השנה הקודמת. חמש החלטות בחברה אחת."
+    },
+    "links": [
+      [
+        "26/04/2023",
+        "https://www.sec.gov/Archives/edgar/data/700923/000070092323000042/myrg-20230331.htm"
+      ],
+      [
+        "26/07/2023",
+        "https://www.sec.gov/Archives/edgar/data/700923/000070092323000056/myrg-20230630.htm"
+      ],
+      [
+        "25/10/2023",
+        "https://www.sec.gov/Archives/edgar/data/700923/000070092323000064/myrg-20230930.htm"
+      ],
+      [
+        "26/02/2025",
+        "https://www.sec.gov/Archives/edgar/data/700923/000070092325000006/myrg-20241231.htm"
+      ],
+      [
+        "30/10/2024",
+        "https://www.sec.gov/Archives/edgar/data/700923/000070092324000052/myrg-20240930.htm"
+      ],
+      [
+        "25/02/2026",
+        "https://www.sec.gov/Archives/edgar/data/700923/000070092326000007/myrg-20251231.htm"
+      ]
+    ],
+    "category": {
+      "en": "Operating warnings",
+      "he": "התרעות תפעוליות"
+    }
+  },
+  {
+    "name": "Eastman Kodak",
+    "date": "2023-05-09",
+    "en": {
+      "signal": "In Q1 lower Print volume cost $40m of sales, offset by $30m of pricing and mix. By Q3 the volume drag was $37m for just $4m of offset. Nine-month opening revenue fell from $36m to $31m. Q3, nine months, the last annual change, Cycle 17 and both peer models missed.",
+      "then": "FY2024 revenue fell $74m. Gross profit lost $7m, overhead rose $20m and other operating items partly offset the damage. Operating profit of $4m became a $7m loss even as net income rose from $75m to $102m.",
+      "action": "Test customer volumes after each price increase. Prepaid service revenue did not measure the Print volume loss. The warning was right but its causal link is weak."
+    },
+    "he": {
+      "signal": "ברבעון הראשון גרעה הירידה בכמות בתחום הדפוס 40 מיליון דולר מהמכירות ומחיר ותמהיל קיזזו 30 מיליון. ברבעון השלישי נגרעו 37 מיליון ורק 4 מיליון קוזזו. בתשעה חודשים ירדה ההכנסה מיתרות פתיחה מ־36 ל־31 מיליון. הרבעון, תשעת החודשים, השינוי השנתי האחרון, סבב 17 ושתי גרסאות מודל העמיתים החמיצו.",
+      "then": "ב־2024 ירדו ההכנסות ב־74 מיליון דולר. הרווח הגולמי פחת ב־7 מיליון והוצאות המכירה וההנהלה גדלו ב־20 מיליון. סעיפים אחרים קיזזו חלק מהפגיעה. רווח תפעולי של 4 מיליון הפך להפסד של 7 מיליון אף שהרווח הנקי עלה מ־75 ל־102 מיליון.",
+      "action": "בדקו את הכמויות אחרי כל העלאת מחיר. הכנסות משירות ששולם מראש אינן מודדות את הירידה בכמויות הדפוס. ההתרעה הצליחה אך הקשר הסיבתי חלש."
+    },
+    "links": [
+      [
+        "09/05/2023",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774923013304/ekc20230331_10q.htm"
+      ],
+      [
+        "08/11/2023",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774923030954/ekc20230930_10q.htm"
+      ],
+      [
+        "17/03/2025",
+        "https://www.sec.gov/Archives/edgar/data/31235/000095017025040256/kodk-20241231.htm"
+      ]
+    ],
+    "category": {
+      "en": "Operating warnings",
+      "he": "התרעות תפעוליות"
+    }
+  },
+  {
+    "name": "NACCO Industries",
+    "date": "2022-08-03",
+    "en": {
+      "signal": "The June report flagged future depreciation at the Mississippi mine. On 02/11/2022 management expected materially worse 2023 earnings there. Cost increases would precede contractual escalation. Other mines had different protections. Q3 warned, while the royalty stream and Cycle 17 missed.",
+      "then": "The group swung from $69.986m operating profit to a $70.137m loss. A $65.9m impairment recorded in late 2023 magnified the damage. Even reversing it mechanically leaves a loss. Group operating profit recovered to $35.705m in 2024.",
+      "action": "Stress delivered tons, diesel and repair expenses against the actual index lag. The contract identified the exposed mine well before the impairment. It did not predict the charge or the stock return."
+    },
+    "he": {
+      "signal": "דוח יוני התריע על הוצאות פחת עתידיות במכרה במיסיסיפי. ב־02/11/2022 צפתה ההנהלה ירידה ניכרת ברווח שם ב־2023. ההתייקרות הקדימה את ההצמדה החוזית. במכרות אחרים היו תנאים שונים. הרבעון האחרון התריע, התמלוגים וסבב 17 החמיצו.",
+      "then": "רווח תפעולי קבוצתי של 69.986 מיליון דולר הפך להפסד של 70.137 מיליון. ירידת ערך של 65.9 מיליון החריפה את הפגיעה. גם בנטרול חשבונאי נותר הפסד. ב־2024 הרווח התפעולי התאושש ל־35.705 מיליון.",
+      "action": "השוו טונות שסופקו, דלק ותיקונים לפיגור בעדכון המחיר. החוזה זיהה את המכרה החשוף מוקדם, ללא תחזית לסכום המחיקה או לתשואה."
+    },
+    "links": [
+      [
+        "03/08/2022",
+        "https://www.sec.gov/Archives/edgar/data/789933/000078993322000050/nacco-20220630.htm"
+      ],
+      [
+        "02/11/2022",
+        "https://www.sec.gov/Archives/edgar/data/789933/000078993322000063/nacco-20220930.htm"
+      ],
+      [
+        "06/03/2024",
+        "https://www.sec.gov/Archives/edgar/data/789933/000078993324000016/nacco-20231231.htm"
+      ],
+      [
+        "01/11/2023",
+        "https://www.sec.gov/Archives/edgar/data/789933/000078993323000054/nacco-20230930.htm"
+      ],
+      [
+        "05/03/2025",
+        "https://www.sec.gov/Archives/edgar/data/789933/000078993325000006/nacco-20241231.htm"
+      ]
+    ],
+    "category": {
+      "en": "Operating warnings",
+      "he": "התרעות תפעוליות"
+    }
+  },
+  {
+    "name": "ZoomInfo",
+    "date": "2023-05-01",
+    "en": {
+      "signal": "Management expected macro pressure on retention after 104% in 2022. By October the opening revenue stream had grown to $375.8m from $325.9m and management considered the credit allowance insignificant. Both peer flags and all three simple margin comparisons missed.",
+      "then": "Annual net retention was later reported at 87% in both 2023 and 2024. In 2024 the company tightened prepayment rules, revised receivable reserves and recorded $53.3m of office impairment. Margin fell 12.91 points.",
+      "action": "Ask for bookings and collections by vintage and customer size. The early retention concern could justify diligence. It did not reveal the office write-down or the later reserve charge."
+    },
+    "he": {
+      "signal": "לאחר שימור הכנסות נטו של 104% ב־2022 הזהירה ההנהלה מלחץ כלכלי. באוקטובר ההכנסה מיתרות פתיחה עלתה מ־325.9 ל־375.8 מיליון דולר וההפרשה להפסדי אשראי הוגדרה לא מהותית. שתי תחזיות העמיתים ושלוש השוואות הרווחיות החמיצו.",
+      "then": "שימור ההכנסות השנתי היה 87% ב־2023 וב־2024. ב־2024 הוחמרו דרישות התשלום מראש, עודכנו הפרשות ונרשמה ירידת ערך של 53.3 מיליון דולר בגין משרדים. שיעור הרווח ירד ב־12.91 נקודות אחוז.",
+      "action": "בקשו הזמנות וגבייה לפי זמן הצטרפות וגודל לקוח. החשש לשימור הצדיק בירור, אך לא גילה את המחיקה במשרדים או את סכום ההפרשה."
+    },
+    "links": [
+      [
+        "01/05/2023",
+        "https://www.sec.gov/Archives/edgar/data/1794515/000179451523000080/zi-20230331.htm"
+      ],
+      [
+        "30/10/2023",
+        "https://www.sec.gov/Archives/edgar/data/1794515/000179451523000169/zi-20230930.htm"
+      ],
+      [
+        "25/02/2025",
+        "https://www.sec.gov/Archives/edgar/data/1794515/000179451525000045/zi-20241231.htm"
+      ]
+    ],
+    "category": {
+      "en": "Operating warnings",
+      "he": "התרעות תפעוליות"
+    }
+  },
+  {
+    "name": "Activision Blizzard",
+    "date": "2021-11-02",
+    "en": {
+      "signal": "The previous opening-balance alarm was false. A year later the measure rose from $1.3bn to $1.7bn. Monthly active users fell 4% sequentially but were comparable year over year. Quarterly net bookings increased. No main alarm anticipated the 2022 margin drop.",
+      "then": "Margin fell 14.84 points amid weaker title comparisons. Microsoft’s subsequent agreement offered $95, a 45.3% premium to the 14/01/2022 close. On 13/10/2023 eligible shares became rights to that cash.",
+      "action": "Price the standalone business and the deal separately. The bid was unknown at the cutoff. A correct margin warning could have induced a sale before the premium. This is no measured return from the decision date."
+    },
+    "he": {
+      "signal": "התרעת יתרת הפתיחה הקודמת הייתה שגויה. כעבור שנה עלה הסכום מ־1.3 ל־1.7 מיליארד דולר. מספר המשתמשים הפעילים בחודש ירד ב־4% לעומת הרבעון הקודם אך היה דומה למקביל אשתקד. ההזמנות נטו גדלו. לא התקבלה התרעה מרכזית.",
+      "then": "שיעור הרווח ירד ב־14.84 נקודות אחוז על רקע חולשה במכירות כותרים. מיקרוסופט הציעה בהמשך 95 דולר, פרמיה של 45.3% על שער 14/01/2022. ב־13/10/2023 המניות הזכאיות הומרו בזכות לקבל את התמורה.",
+      "action": "העריכו בנפרד את העסק ואת העסקה. ההצעה לא הייתה ידועה במועד ההחלטה. התרעה נכונה יכלה לגרום למכירה לפני הפרמיה. אין כאן מדידת תשואה ממועד ההחלטה."
+    },
+    "links": [
+      [
+        "29/10/2020",
+        "https://www.sec.gov/Archives/edgar/data/718877/000162828020015105/atvi-20200930.htm"
+      ],
+      [
+        "25/02/2022",
+        "https://www.sec.gov/Archives/edgar/data/718877/000162828022003992/atvi-20211231.htm"
+      ],
+      [
+        "02/11/2021",
+        "https://www.sec.gov/Archives/edgar/data/718877/000162828021021200/atvi-20210930.htm"
+      ],
+      [
+        "23/02/2023",
+        "https://www.sec.gov/Archives/edgar/data/718877/000162828023004842/atvi-20221231.htm"
+      ],
+      [
+        "02/11/2021",
+        "https://www.sec.gov/Archives/edgar/data/718877/000110465921133016/tm2131449d1_ex99-1.htm"
+      ],
+      [
+        "Microsoft · 2022",
+        "https://www.sec.gov/Archives/edgar/data/718877/000110465922025210/tm225196-3_prem14a.htm"
+      ],
+      [
+        "13/10/2023",
+        "https://www.sec.gov/Archives/edgar/data/718877/000110465923108985/tm2328253d1_8k.htm"
+      ]
+    ],
+    "category": {
+      "en": "Financing and exits",
+      "he": "מימון ויציאה מהמסחר"
+    }
+  },
+  {
+    "name": "Yellow Corporation",
+    "date": "2023-02-09",
+    "en": {
+      "signal": "A $500m asset-based facility had just $47.7m available in December. Management would access $6.7m. On 03/05/2023 it reported $154.7m cash plus $12.8m managed access, against $1,296.8m due in two 2024 maturities.",
+      "then": "The July waiver introduced weekly liquidity reporting. A threatened strike led customers to move shipments even though the notice was recalled. Yellow filed on 06/08/2023, 95 days after the March accounts were filed. Nasdaq began delisting proceedings.",
+      "action": "Stress a sudden loss of freight and eligible receivables before the maturity date. The public figures supported a funding review. The trigger and filing date were unknowable. This is a selected credit case outside the margin panel."
+    },
+    "he": {
+      "signal": "במסגרת אשראי של 500 מיליון דולר היו בדצמבר רק 47.7 מיליון זמינים. ההנהלה הייתה מנצלת 6.7 מיליון. ב־03/05/2023 דווח על 154.7 מיליון במזומן ועוד 12.8 מיליון זמינים לפי מדיניות החברה מול שני פירעונות בסך 1,296.8 מיליון ב־2024.",
+      "then": "בהסדר יולי נדרש דיווח נזילות שבועי. איום בשביתה גרם ללקוחות להעביר משלוחים אף שההודעה בוטלה. ב־06/08/2023 הוגשה בקשה להגנה מפני נושים, 95 ימים אחרי פרסום דוחות מרץ. החלו הליכי מחיקה מהמסחר.",
+      "action": "בדקו אובדן פתאומי של הובלות וחייבים כשירים לפני הפירעון. המספרים הצדיקו בדיקת מימון אך לא חשפו את מועד הכשל. זהו מקרה אשראי נבחר מחוץ למדגם הרווחיות."
+    },
+    "links": [
+      [
+        "09/02/2023",
+        "https://www.sec.gov/Archives/edgar/data/716006/000095017023002332/yell-20221231.htm"
+      ],
+      [
+        "03/05/2023",
+        "https://www.sec.gov/Archives/edgar/data/716006/000095017023017145/yell-20230331.htm"
+      ],
+      [
+        "10/07/2023",
+        "https://www.sec.gov/Archives/edgar/data/716006/000095017023032330/yell-20230707.htm"
+      ],
+      [
+        "2023 Q2",
+        "https://www.sec.gov/Archives/edgar/data/716006/000095017023042071/yell-20230630.htm"
+      ],
+      [
+        "09/08/2023",
+        "https://www.sec.gov/Archives/edgar/data/716006/000095017023040179/yell-20230807.htm"
+      ]
+    ],
+    "category": {
+      "en": "Financing and exits",
+      "he": "מימון ויציאה מהמסחר"
+    }
+  },
+  {
+    "name": "MRC Global",
+    "date": "2024-11-06",
+    "en": {
+      "signal": "Revenue from opening deposits declined to $6m from $8m. The operating comparisons also warned.",
+      "then": "DNOW acquired MRC Global and the exchange filed for removal from listing. No comparable stand-alone FY2025 margin was available.",
+      "action": "Retain the attempt and the exit. Counting a missing year as either a correct warning or stability biases the test."
+    },
+    "he": {
+      "signal": "ההכנסה מיתרת המקדמות ירדה מ־8 ל־6 מיליון דולר. גם השוואות הרווח התפעולי התריעו.",
+      "then": "חברת DNOW רכשה את החברה והבורסה הגישה בקשת מחיקה. אין שיעור רווח עצמאי בר השוואה ל־2025.",
+      "action": "שמרו את הניסיון ואת סיבת היציאה. ייחוס הצלחה או יציבות לשנה החסרה מטה את הבדיקה."
+    },
+    "links": [
+      [
+        "06/11/2024",
+        "https://www.sec.gov/Archives/edgar/data/1439095/000143774924033577/mrc20240930_10q.htm"
+      ],
+      [
+        "06/11/2025",
+        "https://www.sec.gov/Archives/edgar/data/1439095/000119312525269775/d265684d8k.htm"
+      ]
+    ],
+    "category": {
+      "en": "Financing and exits",
+      "he": "מימון ויציאה מהמסחר"
+    }
+  },
+  {
+    "name": "Allison Transmission",
+    "date": "2024-10-30",
+    "en": {
+      "signal": "The tag showed $29m vs $35m. But opening $130m plus $37m of additions less $29m earned equals $138m. The note reports a full movement.",
+      "then": "The margin fell 1.52 points. This looked like a new detection. Assuming no reversals, revenue from old obligations could have been anywhere from zero to $29m, compared with zero to $35m earlier.",
+      "action": "A numerical hit fails its economic definition. Withhold a directional conclusion until the note isolates opening amounts."
+    },
+    "he": {
+      "signal": "התג הציג 29 מול 35 מיליון דולר. יתרת פתיחה של 130 מיליון ועוד 37 מיליון תוספות פחות 29 מיליון שהוכרו נותנת 138 מיליון. הביאור מציג תנועה מלאה.",
+      "then": "שיעור הרווח ירד ב־1.52 נקודות אחוז. לכאורה זהו זיהוי נוסף. בהנחה שאין ביטולי רישום, ההכנסה מהתחייבויות ישנות יכולה להיות בין אפס ל־29 מיליון, מול אפס עד 35 מיליון קודם.",
+      "action": "התאמה מספרית נכשלת בהגדרה הכלכלית. אין לקבוע כיוון בלי פירוט של ההכנסה מיתרת הפתיחה."
+    },
+    "links": [
+      [
+        "30/10/2024",
+        "https://www.sec.gov/Archives/edgar/data/1411207/000095017024118639/alsn-20240930.htm"
+      ],
+      [
+        "24/02/2026",
+        "https://www.sec.gov/Archives/edgar/data/1411207/000119312526065627/alsn-20251231.htm"
+      ]
+    ],
+    "category": {
+      "en": "Revenue quality",
+      "he": "איכות ההכנסות"
+    }
+  },
+  {
+    "name": "GEICO · Berkshire Hathaway",
+    "date": "1981-02-27",
+    "en": {
+      "signal": "Buffett’s retrospective described underestimated claims, underpriced policies and near failure. He backed Jack Byrne and the structural cost advantage in 1976.",
+      "then": "The 1980 letter shows $47.138m cost. In 1983 Berkshire tendered shares for $21m, keeping the same ownership percentage. A restated $19.575m gain implies $1.425m cost removed. That explains the later $45.713m carrying cost. In 1995 Berkshire agreed to buy the remaining half for $2.3bn.",
+      "action": "Verify loss development and adequate capital until policies reset. The enduring advantage must survive realistic claims costs. The date shown is the letter, not a contemporaneous forecast."
+    },
+    "he": {
+      "signal": "באפט תיאר בדיעבד הערכת חסר של תביעות, תמחור נמוך וסכנת קריסה. ב־1976 הוא נתן אמון בג׳ק ביירן וביתרון העלות המבני.",
+      "then": "ב־1980 דווחה עלות של 47.138 מיליון דולר. ב־1983 מכרה ברקשייר מניות לגייקו תמורת 21 מיליון בלי שינוי בשיעור הבעלות. רווח שהוצג מחדש בסך 19.575 מיליון משקף גריעת עלות של 1.425 מיליון. כך מוסברת יתרת עלות של 45.713 מיליון. ב־1995 הוסכם על רכישת המחצית שנותרה תמורת 2.3 מיליארד דולר.",
+      "action": "בדקו את התפתחות התביעות ואת ההון עד חידוש הפוליסות. יתרון התחרות חייב לשרוד עלויות אמיתיות. התאריך הוא מועד המכתב בדיעבד."
+    },
+    "links": [
+      [
+        "1980",
+        "https://www.berkshirehathaway.com/letters/1980.html"
+      ],
+      [
+        "1983",
+        "https://www.berkshirehathaway.com/letters/1983.html"
+      ],
+      [
+        "1984",
+        "https://www.berkshirehathaway.com/letters/1984.html"
+      ],
+      [
+        "1995",
+        "https://www.berkshirehathaway.com/letters/1995.html"
+      ],
+      [
+        "1996",
+        "https://www.berkshirehathaway.com/letters/1996.html"
+      ],
+      [
+        "2010",
+        "https://www.berkshirehathaway.com/letters/2010ltr.pdf#page=8"
+      ]
+    ],
+    "category": {
+      "en": "Buffett",
+      "he": "באפט"
+    }
+  },
+  {
+    "name": "Tesco · Berkshire Hathaway",
+    "date": "2015-02-27",
+    "en": {
+      "signal": "Buffett’s letter describes losing confidence in management in 2013. Berkshire sold 114m shares at a $43m profit but kept substantial exposure.",
+      "then": "On 22/09/2014 Tesco disclosed accelerated commercial income and delayed costs. Its interim report confirmed a £263m overstatement of expected profit. After exiting in 2014 Berkshire reported a $444m after-tax loss on the investment.",
+      "action": "Test whether traffic can return without lasting price cuts and whether supplier income is earned. This later explanation cannot time a historical exit. GEICO shows why reflexively exiting every troubled company can also fail."
+    },
+    "he": {
+      "signal": "במכתב תיאר באפט אובדן אמון בהנהלה ב־2013. ברקשייר מכרה 114 מיליון מניות ברווח של 43 מיליון דולר אך נשארה חשופה.",
+      "then": "ב־22/09/2014 דיווחה טסקו על הקדמת הכנסה מסחרית ודחיית הוצאות. דוח הביניים אישר הפרזה של 263 מיליון ליש״ט בתחזית הרווח. לאחר היציאה ב־2014 דיווחה ברקשייר על הפסד של 444 מיליון דולר לאחר מס בהשקעה.",
+      "action": "בדקו אם אפשר להשיב קונים ללא הוזלה קבועה ואם ההכנסה מספקים אכן נצברה. ההסבר המאוחר אינו מתזמן יציאה. גייקו ממחישה גם את הסיכון במכירה אוטומטית."
+    },
+    "links": [
+      [
+        "22/09/2014",
+        "https://www.tescoplc.com/news/news-releases/2014/trading-update-1"
+      ],
+      [
+        "2014/15",
+        "https://www.tescoplc.com/media/hm2hnfbe/interim_2014-15_results_statement.pdf"
+      ],
+      [
+        "2014",
+        "https://www.berkshirehathaway.com/letters/2014ltr.pdf#page=16"
+      ]
+    ],
+    "category": {
+      "en": "Buffett",
+      "he": "באפט"
+    }
+  }
+]

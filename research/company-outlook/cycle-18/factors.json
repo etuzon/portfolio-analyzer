@@ -1,0 +1,3146 @@
+[
+ {
+  "name": {
+   "en": "Decline in tagged contract revenue",
+   "he": "ירידה בהכנסות חוזיות לפי התיוג"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A decline in nine-month revenue earned from obligations outstanding on 1 January can signal fewer commitments or slower delivery. Check both opening totals.",
+   "he": "ירידה בהכנסה בתשעה חודשים מהתחייבויות שהיו קיימות בתחילת ינואר עשויה להעיד על פחות הזמנות או עיכוב באספקה. יש לבדוק את שתי יתרות הפתיחה."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "Shorter contracts or smaller deposits reduce this stream. A turnover table can include new sales.",
+   "he": "חוזים קצרים או מקדמות קטנות מקטינים את הסכום. טבלת תנועה יכולה לכלול מכירות חדשות."
+  },
+  "method": "stream",
+  "group": 0,
+  "test": {
+   "en": "87 calls before controls. 69 matched grades. Exploratory.",
+   "he": "87 תחזיות לפני התאמה. 69 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Opening revenue, unchecked",
+   "he": "הכנסות מיתרת פתיחה ללא התאמה"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Same dollar decline without requiring the two prior balance checks. Measures the effect of looser coverage.",
+   "he": "אותה ירידה כספית ללא בדיקת שתי יתרות הפתיחה. בוחנת את השפעת הרחבת הכיסוי."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "ANSYS includes unbilled backlog. ViacomCBS changed its reporting perimeter.",
+   "he": "אנסיס כוללת צבר שטרם חויב. ויאקום שינתה את היקף האיחוד."
+  },
+  "method": "rawflow",
+  "group": 6,
+  "test": {
+   "en": "174 calls before controls. 130 matched grades. Exploratory.",
+   "he": "174 תחזיות לפני התאמה. 130 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Opening revenue with prior confirmation",
+   "he": "הכנסות מיתרת פתיחה עם אימות קודם"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "The prior nine-month amount must match its original and available component sums must reconcile. This checks revisions.",
+   "he": "סכום התקופה המקבילה חייב להתאים למקור וסכומי הרכיבים הזמינים חייבים להתאים לסך הכול. כך נבדקים תיקונים."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "A scope error can repeat. Rounding can prevent a valid match.",
+   "he": "טעות בהגדרה עלולה לחזור. עיגול יכול למנוע התאמה תקינה."
+  },
+  "method": "repeat",
+  "group": 7,
+  "test": {
+   "en": "74 calls before controls. 64 matched grades. Exploratory.",
+   "he": "74 תחזיות לפני התאמה. 64 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Lower opening liability",
+   "he": "ירידה בהתחייבות בפתיחה"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A smaller December total one year apart could leave less prepaid work to absorb fixed costs.",
+   "he": "ירידה בסך ההתחייבויות בדצמבר מול השנה הקודמת עשויה להקטין את היקף העבודה ששולמה מראש לכיסוי הוצאות קבועות."
+  },
+  "when": {
+   "en": "Last two annual reports before the decision.",
+   "he": "שני הדוחות השנתיים שקדמו להחלטה."
+  },
+  "false": {
+   "en": "Faster completion can empty the balance.",
+   "he": "השלמת עבודה מהירה יכולה לצמצם את היתרה."
+  },
+  "method": "opening",
+  "group": 8,
+  "test": {
+   "en": "248 calls before controls. 160 matched grades. Exploratory.",
+   "he": "248 תחזיות לפני התאמה. 160 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Lower fraction recognized",
+   "he": "ירידה בשיעור ההכרה"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Divide each nine-month release by positive opening liabilities. A lower share suggests slower conversion.",
+   "he": "מחלקים את ההכנסה שהוכרה בתשעת החודשים ביתרה חיובית בפתיחה. שיעור יורד עשוי להצביע על עיכוב."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "Longer contracts can reduce the fraction while earned dollars rise.",
+   "he": "בחוזים ארוכים השיעור יכול לרדת כשההכנסה עולה."
+  },
+  "method": "fraction",
+  "group": 9,
+  "test": {
+   "en": "87 calls before controls. 69 matched grades. Exploratory.",
+   "he": "87 תחזיות לפני התאמה. 69 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Lower September liability",
+   "he": "ירידה בהתחייבות בספטמבר"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A smaller total balance can signal fewer new customer commitments.",
+   "he": "ירידה ביתרה הכוללת עשויה להעיד על פחות התחייבויות מצד לקוחות."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "Faster delivery, exchange rates and billing terms also matter.",
+   "he": "גם אספקה מהירה, מטבע ותנאי חיוב משנים את היתרה."
+  },
+  "method": "balance",
+  "group": 10,
+  "test": {
+   "en": "246 calls before controls. 158 matched grades. Exploratory.",
+   "he": "246 תחזיות לפני התאמה. 158 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Lower remaining obligations",
+   "he": "ירידה במחויבויות ביצוע שנותרו"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A decline in the transaction price of unsatisfied work can leave capacity idle.",
+   "he": "ירידה במחיר העסקאות שטרם בוצעו עלולה להשאיר כושר ייצור פנוי."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "Short contracts may be omitted. Duration and margin can change.",
+   "he": "ייתכן שחוזים קצרים הושמטו. משך העבודה והרווחיות יכולים להשתנות."
+  },
+  "method": "remaining",
+  "group": 11,
+  "test": {
+   "en": "212 calls before controls. 146 matched grades. Exploratory.",
+   "he": "212 תחזיות לפני התאמה. 146 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "More contract assets",
+   "he": "עלייה בנכסי חוזה"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "More recognized work conditional on milestones can delay billing and strain cash.",
+   "he": "גידול בהכנסה שהזכות לתשלום בגינה מותנית באבני דרך עלול לדחות חיובים וליצור לחץ תזרימי."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "Profitable expansion also requires more work before billing.",
+   "he": "גם בצמיחה רווחית גדלה העבודה לפני החיוב."
+  },
+  "method": "asset",
+  "group": 12,
+  "test": {
+   "en": "115 calls before controls. 74 matched grades. Exploratory.",
+   "he": "115 תחזיות לפני התאמה. 74 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "More current contract assets",
+   "he": "עלייה בנכסי חוזה שוטפים"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A rise in the short-term portion may flag near-term certification or payment risk.",
+   "he": "עלייה ברכיב השוטף עשויה להתריע על סיכון באישור או בתשלום בטווח הקרוב."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "Reclassification from long term can indicate collection is closer.",
+   "he": "מעבר מסיווג לזמן ארוך עשוי דווקא להעיד על גבייה מתקרבת."
+  },
+  "method": "assetcur",
+  "group": 13,
+  "test": {
+   "en": "122 calls before controls. 83 matched grades. Exploratory.",
+   "he": "122 תחזיות לפני התאמה. 83 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "More unbilled receivables",
+   "he": "עלייה בחובות שטרם חויבו"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Growing work awaiting an invoice can delay collection.",
+   "he": "גידול בעבודה הממתינה לחשבונית עלול לעכב גבייה."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "A contractual billing calendar can create the same pattern.",
+   "he": "גם לוח חיובים חוזי עשוי ליצור אותו דפוס."
+  },
+  "method": "unbilled",
+  "group": 14,
+  "test": {
+   "en": "50 calls before controls. 31 matched grades. Exploratory.",
+   "he": "50 תחזיות לפני התאמה. 31 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Less transferred to receivables",
+   "he": "ירידה בהעברה לחייבים"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Fewer contract assets becoming unconditional claims may mean delayed acceptance.",
+   "he": "פחות נכסי חוזה שהפכו לחוב בלתי מותנה עשויים להעיד על עיכוב באישור."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "More upfront payment reduces the need for conversion.",
+   "he": "יותר תשלום מראש מפחית את הצורך בהעברה."
+  },
+  "method": "passed",
+  "group": 15,
+  "test": {
+   "en": "4 calls before controls. 1 matched grades. Exploratory.",
+   "he": "4 תחזיות לפני התאמה. 1 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Larger purchase commitments",
+   "he": "עלייה בהתחייבויות רכש"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Higher purchases due in twelve months can lock in input costs before demand is clear.",
+   "he": "גידול בהתחייבויות רכש לשנה הקרובה עלול לקבע עלויות לפני שהביקוש ברור."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "A binding customer order or price protection can cover them.",
+   "he": "הזמנה מחייבת או הגנת מחיר עשויות לכסות אותן."
+  },
+  "method": "obligation",
+  "group": 16,
+  "test": {
+   "en": "6 calls before controls. 4 matched grades. Exploratory.",
+   "he": "6 תחזיות לפני התאמה. 4 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Higher capitalized contract cost",
+   "he": "עלייה בעלויות חוזה שהוונו"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Rising unamortized costs can create exposure if customers leave before payback.",
+   "he": "עלויות שטרם הופחתו גדלות ועלולות להיפגע אם לקוחות יעזבו לפני החזר ההשקעה."
+  },
+  "when": {
+   "en": "September balance sheets, one year apart.",
+   "he": "מאזני ספטמבר בהפרש שנה."
+  },
+  "false": {
+   "en": "Growth in profitable subscriptions has similar accounting.",
+   "he": "צמיחה במנויים רווחיים נרשמת באופן דומה."
+  },
+  "method": "cost",
+  "group": 17,
+  "test": {
+   "en": "61 calls before controls. 40 matched grades. Exploratory.",
+   "he": "61 תחזיות לפני התאמה. 40 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Larger inventory write-down",
+   "he": "עלייה במחיקות מלאי"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Rising charges may reveal obsolete units or cost above recoverable price.",
+   "he": "גידול במחיקות יכול להעיד על התיישנות או על עלות גבוהה ממחיר המימוש."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "The loss may already be fully recognized.",
+   "he": "ייתכן שההפסד כבר הוכר במלואו."
+  },
+  "method": "stockloss",
+  "group": 18,
+  "test": {
+   "en": "43 calls before controls. 27 matched grades. Exploratory.",
+   "he": "43 תחזיות לפני התאמה. 27 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "More new warranty accruals",
+   "he": "עלייה בהפרשות לאחריות חדשה"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A larger provision on new warranties can indicate rising repair costs.",
+   "he": "הפרשה גדולה יותר על אחריות חדשה עלולה להעיד על התייקרות תיקונים."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "Higher unit sales alone can increase the accrual.",
+   "he": "גידול בכמות המכירות לבדו יכול להגדיל את ההפרשה."
+  },
+  "method": "warranty",
+  "group": 19,
+  "test": {
+   "en": "38 calls before controls. 31 matched grades. Exploratory.",
+   "he": "38 תחזיות לפני התאמה. 31 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Loss provision on contracts",
+   "he": "הפרשה להפסד מחוזים"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "A positive loss provision may identify costs above enforceable revenue.",
+   "he": "הפרשה חיובית עשויה להצביע על עלויות מעל להכנסה שניתן לאכוף."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "The charge can recognize the full expected loss today. No matched data here.",
+   "he": "ייתכן שמלוא ההפסד הצפוי כבר הוכר. אין כאן נתונים מותאמים."
+  },
+  "method": "loss",
+  "group": 20,
+  "test": {
+   "en": "0 calls before controls. 0 matched grades. Exploratory.",
+   "he": "0 תחזיות לפני התאמה. 0 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "More receivable write-offs",
+   "he": "עלייה במחיקת חובות"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Increased use of the allowance can indicate failed collections.",
+   "he": "עלייה במחיקות כנגד ההפרשה עשויה להעיד על כשלי גבייה."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "Old defaults may already be priced and provided for.",
+   "he": "ייתכן שכשל ישן כבר תומחר ונכלל בהפרשה."
+  },
+  "method": "baddebt",
+  "group": 21,
+  "test": {
+   "en": "46 calls before controls. 36 matched grades. Exploratory.",
+   "he": "46 תחזיות לפני התאמה. 36 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Negative prior performance adjustment",
+   "he": "תיקון שלילי בגין ביצוע קודם"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Negative revenue on previously satisfied obligations can reveal concessions or disputed consideration.",
+   "he": "הכנסה שלילית מעבודה שכבר בוצעה עשויה להעיד על ויתורים או מחלוקת על תמורה."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "A resolved settlement can end the dispute.",
+   "he": "הסכם סופי יכול לסיים את המחלוקת."
+  },
+  "method": "catchup",
+  "group": 22,
+  "test": {
+   "en": "31 calls before controls. 20 matched grades. Exploratory.",
+   "he": "31 תחזיות לפני התאמה. 20 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Estimated billings decline",
+   "he": "ירידה באומדן החיובים"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Nine-month sales plus liability change less contract asset change. A decline could signal weaker new business.",
+   "he": "מכירות בתשעה חודשים בתוספת השינוי בהתחייבויות ובניכוי השינוי בנכסי חוזה. ירידה עשויה להצביע על חולשה בעסקים חדשים."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "Deals, translation, impairments and payment calendars break the approximation.",
+   "he": "רכישות, תרגום מטבע, ירידת ערך ולוחות תשלום עלולים לשבש את האומדן."
+  },
+  "method": "invoices",
+  "group": 23,
+  "test": {
+   "en": "52 calls before controls. 36 matched grades. Exploratory.",
+   "he": "52 תחזיות לפני התאמה. 36 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Billings without asset adjustment",
+   "he": "אומדן חיובים ללא התאמת נכסים"
+  },
+  "category": {
+   "en": "Contract tests",
+   "he": "בדיקות חוזים"
+  },
+  "why": {
+   "en": "Use only sales plus liability change. Falling adjusted sales may indicate lower advance funding.",
+   "he": "משתמשים במכירות ובשינוי בהתחייבות בלבד. ירידה עשויה להעיד על פחות מימון מראש."
+  },
+  "when": {
+   "en": "Original Q3 filing. Compare the same nine months.",
+   "he": "בדוח הרבעון השלישי המקורי מול תשעת החודשים המקבילים."
+  },
+  "false": {
+   "en": "Ignores work earned before it becomes billable.",
+   "he": "מתעלם מעבודה שהוכרה לפני שניתן לחייב בגינה."
+  },
+  "method": "partial",
+  "group": 24,
+  "test": {
+   "en": "192 calls before controls. 146 matched grades. Exploratory.",
+   "he": "192 תחזיות לפני התאמה. 146 תוצאות מותאמות. בדיקה ראשונית."
+  }
+ },
+ {
+  "name": {
+   "en": "Price reset",
+   "he": "עדכון מחיר"
+  },
+  "category": {
+   "en": "Israeli drivers",
+   "he": "גורמים בישראל"
+  },
+  "when": {
+   "en": "Q3 release before 12 December.",
+   "he": "פרסום הרבעון השלישי לפני 12 בדצמבר."
+  },
+  "why": {
+   "en": "What if the Q3 unit price replaced the nine-month average? Reprice exposed sales only.",
+   "he": "מה יקרה אם מחיר הרבעון השלישי יחליף את ממוצע תשעת החודשים במכירות החשופות בלבד?"
+  },
+  "false": {
+   "en": "Mix, freight rates and contracts can reset again.",
+   "he": "התמהיל, תעריפי ההובלה והחוזים עשויים להשתנות שוב."
+  },
+  "method": "price",
+  "group": 25
+ },
+ {
+  "name": {
+   "en": "Volume at fixed cost",
+   "he": "כמות בעלות קבועה"
+  },
+  "category": {
+   "en": "Israeli drivers",
+   "he": "גורמים בישראל"
+  },
+  "when": {
+   "en": "Q3 release before 12 December.",
+   "he": "פרסום הרבעון השלישי לפני 12 בדצמבר."
+  },
+  "why": {
+   "en": "Use three times Q3 units in place of nine-month units at unchanged total costs.",
+   "he": "מחליפים את כמות תשעת החודשים בפי שלושה מכמות הרבעון האחרון ללא שינוי בעלות הכוללת."
+  },
+  "false": {
+   "en": "Variable costs can adjust.",
+   "he": "עלויות משתנות עשויות להתאים את עצמן."
+  },
+  "method": "volume",
+  "group": 25
+ },
+ {
+  "name": {
+   "en": "Volume at zero added profit",
+   "he": "כמות ללא תוספת רווח"
+  },
+  "category": {
+   "en": "Israeli drivers",
+   "he": "גורמים בישראל"
+  },
+  "when": {
+   "en": "Q3 release before 12 December.",
+   "he": "פרסום הרבעון השלישי לפני 12 בדצמבר."
+  },
+  "why": {
+   "en": "Use the same volume shift with no incremental operating profit.",
+   "he": "אותו שינוי בכמות ללא תוספת לרווח התפעולי."
+  },
+  "false": {
+   "en": "A changing denominator alone shifts margin.",
+   "he": "שינוי במכנה לבדו מזיז את שיעור הרווח."
+  },
+  "method": "volume_zero_profit",
+  "group": 25
+ },
+ {
+  "name": {
+   "en": "Lower unit price",
+   "he": "ירידה במחיר ליחידה"
+  },
+  "category": {
+   "en": "Israeli drivers",
+   "he": "גורמים בישראל"
+  },
+  "when": {
+   "en": "Q3 release before 12 December.",
+   "he": "פרסום הרבעון השלישי לפני 12 בדצמבר."
+  },
+  "why": {
+   "en": "Falling Q3 price versus last year can lower contribution.",
+   "he": "ירידה במחיר מול הרבעון המקביל עלולה לשחוק תרומה."
+  },
+  "false": {
+   "en": "Costs may fall faster.",
+   "he": "העלויות עשויות לרדת מהר יותר."
+  },
+  "method": "price_yoy",
+  "group": 25
+ },
+ {
+  "name": {
+   "en": "Fewer units",
+   "he": "ירידה בכמות"
+  },
+  "category": {
+   "en": "Israeli drivers",
+   "he": "גורמים בישראל"
+  },
+  "when": {
+   "en": "Q3 release before 12 December.",
+   "he": "פרסום הרבעון השלישי לפני 12 בדצמבר."
+  },
+  "why": {
+   "en": "Lower Q3 physical volume can hurt utilization.",
+   "he": "ירידה בכמות מול הרבעון המקביל יכולה לפגוע בניצולת."
+  },
+  "false": {
+   "en": "Closing an unprofitable line can help.",
+   "he": "סגירת קו מפסיד יכולה להועיל."
+  },
+  "method": "volume_yoy",
+  "group": 25
+ },
+ {
+  "name": {
+   "en": "Earnings persistence",
+   "he": "יציבות הרווח"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Q3 net margin below both previous annual margins.",
+   "he": "שיעור הרווח הנקי ברבעון השלישי נמוך מבכל אחת משתי השנים הקודמות."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Taxes and seasonality can mimic erosion.",
+   "he": "מיסוי ועונתיות עלולים להיראות כשחיקה."
+  },
+  "test": {
+   "en": "564 grades vs original Q3. Detections +20 / −44, false alarms +31 / −56.",
+   "he": "564 תוצאות מול הרבעון המקורי. נוספו 20 זיהויים ואבדו 44. נוספו 31 התרעות שווא והוסרו 56."
+  }
+ },
+ {
+  "name": {
+   "en": "Cash after investment",
+   "he": "מזומן אחרי השקעות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Last annual operating cash flow less cash spent on fixed assets below net income.",
+   "he": "התזרים השנתי מפעילות שוטפת בניכוי רכישות רכוש קבוע נמוך מהרווח הנקי."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Growth spending can depress cash. Maintenance needs are unknown.",
+   "he": "השקעה בצמיחה צורכת מזומן. צורכי התחזוקה אינם ידועים."
+  },
+  "test": {
+   "en": "572 grades vs original Q3. Detections +44 / −63, false alarms +73 / −100.",
+   "he": "572 תוצאות מול הרבעון המקורי. נוספו 44 זיהויים ואבדו 63. נוספו 73 התרעות שווא והוסרו 100."
+  }
+ },
+ {
+  "name": {
+   "en": "Q3 gross margin",
+   "he": "שיעור הרווח הגולמי ברבעון השלישי"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Quarterly gross margin falls year over year.",
+   "he": "שיעור הרווח הגולמי ירד מול הרבעון המקביל."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Input costs and mix can dominate actual pricing.",
+   "he": "עלויות ותמהיל עשויים להסביר את השינוי גם ללא שינוי במחירים."
+  },
+  "test": {
+   "en": "336 grades vs original Q3. Detections +17 / −14, false alarms +29 / −23.",
+   "he": "336 תוצאות מול הרבעון המקורי. נוספו 17 זיהויים ואבדו 14. נוספו 29 התרעות שווא והוסרו 23."
+  }
+ },
+ {
+  "name": {
+   "en": "Repeated compression",
+   "he": "שחיקה חוזרת"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Operating margin fell year over year in the last FY and separately in Q3.",
+   "he": "שיעור הרווח התפעולי ירד הן בשנה האחרונה והן ברבעון השלישי מול התקופות המקבילות."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "This prior diagnostic cannot identify a management effect.",
+   "he": "המדד מהמחקר הקודם אינו מבודד את השפעת ההנהלה."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +5 / −55, false alarms +8 / −99.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 5 זיהויים ואבדו 55. נוספו 8 התרעות שווא והוסרו 99."
+  }
+ },
+ {
+  "name": {
+   "en": "Selling and overhead costs",
+   "he": "הוצאות מכירה והנהלה"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Q3 selling, general and administrative expense per sales dollar rose.",
+   "he": "הוצאות מכירה, הנהלה וכלליות ביחס למכירות עלו ברבעון השלישי."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Possible fixed-cost pressure. Variable commissions can also rise.",
+   "he": "ייתכן עומס של עלויות קבועות. גם עמלות משתנות עשויות לעלות."
+  },
+  "test": {
+   "en": "395 grades vs original Q3. Detections +30 / −15, false alarms +51 / −41.",
+   "he": "395 תוצאות מול הרבעון המקורי. נוספו 30 זיהויים ואבדו 15. נוספו 51 התרעות שווא והוסרו 41."
+  }
+ },
+ {
+  "name": {
+   "en": "Acquisition or disposal",
+   "he": "רכישה או מימוש"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Original 8-K item 2.01 filed this year by cutoff.",
+   "he": "דיווח מקורי לפי סעיף 2.01 בטופס 8-K מתחילת השנה ועד מועד החיתוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "A perimeter change can disrupt comparisons in either direction.",
+   "he": "שינוי בהיקף הפעילות עשוי לשבש השוואות לשני הכיוונים."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +12 / −102, false alarms +19 / −164.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 12 זיהויים ואבדו 102. נוספו 19 התרעות שווא והוסרו 164."
+  }
+ },
+ {
+  "name": {
+   "en": "Quarterly sales",
+   "he": "מכירות רבעוניות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Q3 sales below the prior Q3.",
+   "he": "מכירות הרבעון השלישי נמוכות מבתקופה המקבילה."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Check units, currency and acquisitions before inferring lost demand.",
+   "he": "יש לבדוק כמויות, מטבע ורכישות לפני שמסיקים שהביקוש ירד."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +39 / −70, false alarms +51 / −107.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 39 זיהויים ואבדו 70. נוספו 51 התרעות שווא והוסרו 107."
+  }
+ },
+ {
+  "name": {
+   "en": "Inventory to sales",
+   "he": "מלאי ביחס למכירות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September net inventory per Q3 sales dollar rose from last September.",
+   "he": "המלאי נטו בספטמבר ביחס למכירות הרבעון השלישי עלה לעומת אשתקד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Check the numerator, title, delivery and reserves. Sales alone can fall.",
+   "he": "בדקו את המלאי עצמו, הבעלות, מועדי האספקה וההפרשות. ייתכן שרק המכירות ירדו."
+  },
+  "test": {
+   "en": "323 grades vs original Q3. Detections +40 / −18, false alarms +34 / −33.",
+   "he": "323 תוצאות מול הרבעון המקורי. נוספו 40 זיהויים ואבדו 18. נוספו 34 התרעות שווא והוסרו 33."
+  }
+ },
+ {
+  "name": {
+   "en": "Current contract liabilities",
+   "he": "התחייבויות שוטפות בגין חוזים"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September current contract liabilities relative to Q3 sales fell year over year.",
+   "he": "ההתחייבויות השוטפות בגין חוזים ביחס למכירות הרבעון השלישי ירדו לעומת אשתקד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Delivery or changed terms can reduce advances without cancellation.",
+   "he": "אספקה או שינוי בתנאים עשויים להקטין מקדמות גם ללא ביטול הזמנות."
+  },
+  "test": {
+   "en": "291 grades vs original Q3. Detections +36 / −20, false alarms +49 / −48.",
+   "he": "291 תוצאות מול הרבעון המקורי. נוספו 36 זיהויים ואבדו 20. נוספו 49 התרעות שווא והוסרו 48."
+  }
+ },
+ {
+  "name": {
+   "en": "Current deficit",
+   "he": "גירעון בהון החוזר"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Current assets below current liabilities at September end.",
+   "he": "הנכסים השוטפים נמוכים מההתחייבויות השוטפות בסוף ספטמבר."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Rapid collections and committed credit can offset the gap.",
+   "he": "גבייה מהירה ומסגרות אשראי מחייבות עשויות לגשר על הפער."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +17 / −115, false alarms +34 / −167.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 17 זיהויים ואבדו 115. נוספו 34 התרעות שווא והוסרו 167."
+  }
+ },
+ {
+  "name": {
+   "en": "Current debt pressure",
+   "he": "לחץ חלויות שוטפות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Current portion of long-term debt exceeds September cash and equivalents.",
+   "he": "חלויות שוטפות של חוב ארוך עולות על מזומן ושווי מזומן בספטמבר."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Excludes other obligations and refinancing facilities.",
+   "he": "חובות אחרים ומקורות מימון מחדש אינם כלולים."
+  },
+  "test": {
+   "en": "407 grades vs original Q3. Detections +12 / −71, false alarms +19 / −100.",
+   "he": "407 תוצאות מול הרבעון המקורי. נוספו 12 זיהויים ואבדו 71. נוספו 19 התרעות שווא והוסרו 100."
+  }
+ },
+ {
+  "name": {
+   "en": "Return on capital",
+   "he": "תשואה על ההון המושקע"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Annual operating profit divided by average assets less cash and current liabilities plus current long-term debt fell.",
+   "he": "הרווח התפעולי השנתי ביחס להון הממוצע ירד. ההון מחושב כנכסים פחות מזומן והתחייבויות שוטפות בתוספת חלויות חוב ארוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Before tax. Incremental returns require a matched investment and earnings bridge.",
+   "he": "לפני מס. תשואה על השקעה נוספת דורשת התאמה לתוספת הרווח."
+  },
+  "test": {
+   "en": "329 grades vs original Q3. Detections +32 / −26, false alarms +59 / −51.",
+   "he": "329 תוצאות מול הרבעון המקורי. נוספו 32 זיהויים ואבדו 26. נוספו 59 התרעות שווא והוסרו 51."
+  }
+ },
+ {
+  "name": {
+   "en": "Competitor sales",
+   "he": "מכירות המתחרות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Median Q3 sales growth of original peers below zero.",
+   "he": "חציון הצמיחה במכירות המתחרות המקוריות ברבעון השלישי שלילי."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Weak demand or a common cost shock may pressure the issuer.",
+   "he": "ביקוש חלש או זעזוע משותף בעלויות עלולים להכביד על החברה."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +49 / −81, false alarms +63 / −128.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 49 זיהויים ואבדו 81. נוספו 63 התרעות שווא והוסרו 128."
+  }
+ },
+ {
+  "name": {
+   "en": "Higher US rates",
+   "he": "עליית ריבית בארה״ב"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "June Federal Reserve target ceiling above last June.",
+   "he": "הגבול העליון של יעד הריבית האמריקאית ביוני גבוה מביוני הקודם."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Only a few rate cycles. Check currency, resets and hedges.",
+   "he": "מספר מחזורי הריבית קטן. בדקו מטבע, מועדי עדכון וגידור."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +86 / −40, false alarms +130 / −75.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 86 זיהויים ואבדו 40. נוספו 130 התרעות שווא והוסרו 75."
+  }
+ },
+ {
+  "name": {
+   "en": "Adverse filing",
+   "he": "דיווח חריג"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Original 8-K item 1.03, 2.04 or 4.02 by cutoff this year.",
+   "he": "דיווח מקורי בטופס 8-K לפי סעיף 1.03, 2.04 או 4.02 מתחילת השנה עד החיתוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Prior event screen. Read the trigger, including possible corporate actions.",
+   "he": "מסנן מהמחקר הקודם. בדקו את הסיבה, לרבות שינוי מבני אפשרי."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +2 / −120, false alarms +4 / −194.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 2 זיהויים ואבדו 120. נוספו 4 התרעות שווא והוסרו 194."
+  }
+ },
+ {
+  "name": {
+   "en": "Inventory growth",
+   "he": "עלייה במלאי"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September net inventory dollars above a year ago.",
+   "he": "סכום המלאי נטו בספטמבר עלה לעומת אשתקד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "New capacity, inflation and acquisitions also increase stock.",
+   "he": "הרחבת כושר הייצור, אינפלציה ורכישות מגדילות גם הן את המלאי."
+  },
+  "test": {
+   "en": "347 grades vs original Q3. Detections +49 / −24, false alarms +57 / −46.",
+   "he": "347 תוצאות מול הרבעון המקורי. נוספו 49 זיהויים ואבדו 24. נוספו 57 התרעות שווא והוסרו 46."
+  }
+ },
+ {
+  "name": {
+   "en": "Raw materials",
+   "he": "חומרי גלם"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September raw materials per Q3 sales dollar rose year over year.",
+   "he": "חומרי גלם בספטמבר ביחס למכירות הרבעון השלישי עלו לעומת אשתקד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Safety stocks may protect supply. Check purchase commitments.",
+   "he": "מלאי ביטחון עשוי להגן על האספקה. בדקו התחייבויות רכש."
+  },
+  "test": {
+   "en": "142 grades vs original Q3. Detections +20 / −10, false alarms +18 / −15.",
+   "he": "142 תוצאות מול הרבעון המקורי. נוספו 20 זיהויים ואבדו 10. נוספו 18 התרעות שווא והוסרו 15."
+  }
+ },
+ {
+  "name": {
+   "en": "Work in process",
+   "he": "מלאי בתהליך"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September work in process relative to Q3 sales rose year over year.",
+   "he": "המלאי בתהליך בספטמבר ביחס למכירות הרבעון השלישי עלה לעומת אשתקד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Could reflect a bottleneck or ramp-up. Check cycle time and yield.",
+   "he": "ייתכן צוואר בקבוק או גידול בייצור. בדקו זמני ייצור ותפוקה תקינה."
+  },
+  "test": {
+   "en": "158 grades vs original Q3. Detections +19 / −10, false alarms +22 / −23.",
+   "he": "158 תוצאות מול הרבעון המקורי. נוספו 19 זיהויים ואבדו 10. נוספו 22 התרעות שווא והוסרו 23."
+  }
+ },
+ {
+  "name": {
+   "en": "Finished goods",
+   "he": "תוצרת גמורה"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September finished goods per Q3 sales dollar rose year over year.",
+   "he": "תוצרת גמורה בספטמבר ביחס למכירות הרבעון השלישי עלתה לעומת אשתקד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Confirm title and cancellation rights before assuming unsold product.",
+   "he": "בדקו בעלות וזכויות ביטול לפני שמסיקים שהסחורה לא נמכרה."
+  },
+  "test": {
+   "en": "200 grades vs original Q3. Detections +23 / −15, false alarms +19 / −23.",
+   "he": "200 תוצאות מול הרבעון המקורי. נוספו 23 זיהויים ואבדו 15. נוספו 19 התרעות שווא והוסרו 23."
+  }
+ },
+ {
+  "name": {
+   "en": "Receivables",
+   "he": "יתרות לקוחות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September net current receivables per Q3 sales dollar rose.",
+   "he": "יתרות לקוחות שוטפות נטו בספטמבר ביחס למכירות הרבעון השלישי עלו."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Sales timing and longer terms can mimic late collection. Check aging.",
+   "he": "עיתוי מכירות והארכת תנאים דומים לעיכוב בגבייה. בדקו גיול חובות."
+  },
+  "test": {
+   "en": "487 grades vs original Q3. Detections +47 / −36, false alarms +70 / −69.",
+   "he": "487 תוצאות מול הרבעון המקורי. נוספו 47 זיהויים ואבדו 36. נוספו 70 התרעות שווא והוסרו 69."
+  }
+ },
+ {
+  "name": {
+   "en": "Doubtful debt allowance",
+   "he": "הפרשה לחובות מסופקים"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September allowance per dollar of positive net current receivables rose.",
+   "he": "ההפרשה ביחס ליתרת לקוחות שוטפת נטו וחיובית עלתה בספטמבר."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Changed loss estimates can move the allowance before default.",
+   "he": "שינוי באומדן ההפסד עשוי להקדים כשל בפועל."
+  },
+  "test": {
+   "en": "280 grades vs original Q3. Detections +33 / −21, false alarms +41 / −40.",
+   "he": "280 תוצאות מול הרבעון המקורי. נוספו 33 זיהויים ואבדו 21. נוספו 41 התרעות שווא והוסרו 40."
+  }
+ },
+ {
+  "name": {
+   "en": "Trade working capital",
+   "he": "הון חוזר מסחרי"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "September receivables plus inventory less payables, divided by Q3 sales, rose.",
+   "he": "לקוחות בתוספת מלאי ובניכוי ספקים בספטמבר ביחס למכירות הרבעון השלישי עלו."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "A larger funding need can also finance growth.",
+   "he": "צורך גדול במימון עשוי לשרת גם צמיחה."
+  },
+  "test": {
+   "en": "196 grades vs original Q3. Detections +28 / −18, false alarms +26 / −20.",
+   "he": "196 תוצאות מול הרבעון המקורי. נוספו 28 זיהויים ואבדו 18. נוספו 26 התרעות שווא והוסרו 20."
+  }
+ },
+ {
+  "name": {
+   "en": "Contract liability amount",
+   "he": "סכום ההתחייבויות בגין חוזים"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Current contract liabilities fell in dollars from last September.",
+   "he": "סכום ההתחייבויות השוטפות בגין חוזים ירד מספטמבר הקודם."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "A faster conversion into revenue also lowers this balance.",
+   "he": "גם המרה מהירה יותר להכנסות מקטינה את היתרה."
+  },
+  "test": {
+   "en": "314 grades vs original Q3. Detections +21 / −25, false alarms +32 / −58.",
+   "he": "314 תוצאות מול הרבעון המקורי. נוספו 21 זיהויים ואבדו 25. נוספו 32 התרעות שווא והוסרו 58."
+  }
+ },
+ {
+  "name": {
+   "en": "Remaining obligations",
+   "he": "מחויבויות ביצוע שנותרו"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Remaining performance obligations relative to Q3 sales fell from last September.",
+   "he": "מחויבויות ביצוע שנותרו ביחס למכירות הרבעון השלישי ירדו מספטמבר הקודם."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Duration, exclusions and cancellations differ from order backlog.",
+   "he": "המח״מ, ההחרגות ותנאי הביטול שונים מאלה של צבר ההזמנות."
+  },
+  "test": {
+   "en": "163 grades vs original Q3. Detections +16 / −11, false alarms +38 / −28.",
+   "he": "163 תוצאות מול הרבעון המקורי. נוספו 16 זיהויים ואבדו 11. נוספו 38 התרעות שווא והוסרו 28."
+  }
+ },
+ {
+  "name": {
+   "en": "Customer advances",
+   "he": "מקדמות מלקוחות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Separately tagged current customer advances per Q3 sales dollar fell.",
+   "he": "מקדמות שוטפות מלקוחות שדווחו בנפרד ביחס למכירות הרבעון השלישי ירדו."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Sparse disclosure. An absent tag gives no evidence of zero advances.",
+   "he": "הדיווח חלקי. היעדר נתון אינו מעיד שאין מקדמות."
+  },
+  "test": {
+   "en": "No matched outcomes.",
+   "he": "אין תוצאות מותאמות."
+  }
+ },
+ {
+  "name": {
+   "en": "Credit expense",
+   "he": "הוצאות אשראי מסופק"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month doubtful accounts provision per sales dollar rose.",
+   "he": "ההפרשה לחובות מסופקים בתשעה חודשים ביחס למכירות עלתה."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Estimate changes and customer mix can move provisions.",
+   "he": "אומדנים ותמהיל לקוחות עשויים לשנות את ההפרשה."
+  },
+  "test": {
+   "en": "220 grades vs original Q3. Detections +24 / −20, false alarms +39 / −29.",
+   "he": "220 תוצאות מול הרבעון המקורי. נוספו 24 זיהויים ואבדו 20. נוספו 39 התרעות שווא והוסרו 29."
+  }
+ },
+ {
+  "name": {
+   "en": "Interest burden",
+   "he": "נטל הריבית"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month interest expense relative to sales rose.",
+   "he": "הוצאות ריבית בתשעה חודשים ביחס למכירות עלו."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Interest usually falls below operating income. Inspect the funding channel.",
+   "he": "הריבית לרוב נרשמת אחרי הרווח התפעולי. בדקו כיצד המימון משפיע על הפעילות."
+  },
+  "test": {
+   "en": "363 grades vs original Q3. Detections +41 / −42, false alarms +46 / −38.",
+   "he": "363 תוצאות מול הרבעון המקורי. נוספו 41 זיהויים ואבדו 42. נוספו 46 התרעות שווא והוסרו 38."
+  }
+ },
+ {
+  "name": {
+   "en": "Share-based pay",
+   "he": "תגמול מבוסס מניות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month share-based compensation per sales dollar rose.",
+   "he": "תגמול מבוסס מניות בתשעה חודשים ביחס למכירות עלה."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Vesting and grant timing differ from cash cost and dilution.",
+   "he": "עיתוי ההבשלה וההענקה שונה מעיתוי העלות במזומן והדילול."
+  },
+  "test": {
+   "en": "576 grades vs original Q3. Detections +64 / −41, false alarms +99 / −80.",
+   "he": "576 תוצאות מול הרבעון המקורי. נוספו 64 זיהויים ואבדו 41. נוספו 99 התרעות שווא והוסרו 80."
+  }
+ },
+ {
+  "name": {
+   "en": "Operating cash margin",
+   "he": "שיעור התזרים השוטף"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month operating cash flow divided by sales declined.",
+   "he": "תזרים מפעילות שוטפת בתשעה חודשים ביחס למכירות ירד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Supplier payments and collections can reverse next quarter.",
+   "he": "עיתוי תשלומים וגבייה עשוי להתהפך ברבעון הבא."
+  },
+  "test": {
+   "en": "658 grades vs original Q3. Detections +62 / −43, false alarms +83 / −73.",
+   "he": "658 תוצאות מול הרבעון המקורי. נוספו 62 זיהויים ואבדו 43. נוספו 83 התרעות שווא והוסרו 73."
+  }
+ },
+ {
+  "name": {
+   "en": "Cash after fixed investment",
+   "he": "תזרים אחרי השקעה ברכוש קבוע"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month operating cash less cash purchases of fixed assets per sales dollar fell.",
+   "he": "תזרים שוטף בניכוי רכישות רכוש קבוע בתשעה חודשים ביחס למכירות ירד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Expansion and replacement spending are mixed.",
+   "he": "הסכום כולל גם הרחבה וגם החלפה של נכסים."
+  },
+  "test": {
+   "en": "572 grades vs original Q3. Detections +57 / −38, false alarms +69 / −64.",
+   "he": "572 תוצאות מול הרבעון המקורי. נוספו 57 זיהויים ואבדו 38. נוספו 69 התרעות שווא והוסרו 64."
+  }
+ },
+ {
+  "name": {
+   "en": "Nine-month gross margin",
+   "he": "שיעור רווח גולמי בתשעה חודשים"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Gross profit as a share of nine-month sales fell.",
+   "he": "שיעור הרווח הגולמי בתשעה חודשים ירד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Mix and product costs may reverse before the next year.",
+   "he": "תמהיל המוצרים ועלותם עשויים להשתנות עד השנה הבאה."
+  },
+  "test": {
+   "en": "336 grades vs original Q3. Detections +15 / −16, false alarms +45 / −18.",
+   "he": "336 תוצאות מול הרבעון המקורי. נוספו 15 זיהויים ואבדו 16. נוספו 45 התרעות שווא והוסרו 18."
+  }
+ },
+ {
+  "name": {
+   "en": "Nine-month net margin",
+   "he": "שיעור רווח נקי בתשעה חודשים"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Net income as a share of nine-month sales fell.",
+   "he": "שיעור הרווח הנקי בתשעה חודשים ירד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Separate financing, tax and discontinued operations.",
+   "he": "הפרידו מימון, מס ופעילות שהופסקה."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +43 / −36, false alarms +75 / −37.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 43 זיהויים ואבדו 36. נוספו 75 התרעות שווא והוסרו 37."
+  }
+ },
+ {
+  "name": {
+   "en": "Operating income",
+   "he": "רווח תפעולי"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month operating income decreased in dollars.",
+   "he": "סכום הרווח התפעולי בתשעה חודשים ירד."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Scale can change even with stable margins.",
+   "he": "היקף הפעילות עשוי להשתנות גם ברווחיות יציבה."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +28 / −37, false alarms +62 / −50.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 28 זיהויים ואבדו 37. נוספו 62 התרעות שווא והוסרו 50."
+  }
+ },
+ {
+  "name": {
+   "en": "Nine-month sales",
+   "he": "מכירות בתשעה חודשים"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month sales decreased.",
+   "he": "המכירות בתשעה חודשים ירדו."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Check acquisitions, volumes and customer losses.",
+   "he": "בדקו רכישות, כמויות ואובדן לקוחות."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +31 / −77, false alarms +46 / −112.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 31 זיהויים ואבדו 77. נוספו 46 התרעות שווא והוסרו 112."
+  }
+ },
+ {
+  "name": {
+   "en": "Repeated restructuring",
+   "he": "ארגון מחדש חוזר"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Positive restructuring charges reported in both nine-month periods.",
+   "he": "הוצאות ארגון מחדש חיוביות בשתי התקופות של תשעה חודשים."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "A finite program can span years. Require both observations.",
+   "he": "תוכנית מוגבלת עשויה להימשך שנים. נדרש דיווח בשתי התקופות."
+  },
+  "test": {
+   "en": "96 grades vs original Q3. Detections +17 / −5, false alarms +21 / −8.",
+   "he": "96 תוצאות מול הרבעון המקורי. נוספו 17 זיהויים ואבדו 5. נוספו 21 התרעות שווא והוסרו 8."
+  }
+ },
+ {
+  "name": {
+   "en": "Interest coverage",
+   "he": "כיסוי ריבית"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Nine-month operating profit below positive interest expense.",
+   "he": "רווח תפעולי בתשעה חודשים נמוך מהוצאות ריבית חיוביות."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Check netting and capitalized interest before inferring debt stress.",
+   "he": "בדקו קיזוזים וריבית שהוונה לפני מסקנה לגבי קושי בשירות החוב."
+  },
+  "test": {
+   "en": "363 grades vs original Q3. Detections +15 / −60, false alarms +28 / −59.",
+   "he": "363 תוצאות מול הרבעון המקורי. נוספו 15 זיהויים ואבדו 60. נוספו 28 התרעות שווא והוסרו 59."
+  }
+ },
+ {
+  "name": {
+   "en": "Cash below earnings",
+   "he": "תזרים נמוך מהרווח"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Operating cash flow below net income over nine months.",
+   "he": "תזרים מפעילות שוטפת נמוך מהרווח הנקי בתשעה חודשים."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Check working capital and ownership. Few warnings can inflate accuracy.",
+   "he": "בדקו הון חוזר ובעלות. מיעוט התרעות עשוי להעלות את הדיוק."
+  },
+  "test": {
+   "en": "658 grades vs original Q3. Detections +28 / −89, false alarms +26 / −160.",
+   "he": "658 תוצאות מול הרבעון המקורי. נוספו 28 זיהויים ואבדו 89. נוספו 26 התרעות שווא והוסרו 160."
+  }
+ },
+ {
+  "name": {
+   "en": "Second-year principal",
+   "he": "קרן לפירעון בשנה השנייה"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Year-two principal in the last annual maturity schedule exceeds September cash.",
+   "he": "קרן החוב לשנה השנייה בלוח הסילוקין השנתי האחרון עולה על המזומן בספטמבר."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Repayments, refinancing and restrictions can change after year-end.",
+   "he": "פירעונות, מימון מחדש ומגבלות שימוש עשויים להשתנות אחרי סוף השנה."
+  },
+  "test": {
+   "en": "414 grades vs original Q3. Detections +18 / −75, false alarms +20 / −96.",
+   "he": "414 תוצאות מול הרבעון המקורי. נוספו 18 זיהויים ואבדו 75. נוספו 20 התרעות שווא והוסרו 96."
+  }
+ },
+ {
+  "name": {
+   "en": "Auditor change",
+   "he": "החלפת רואה חשבון"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Original 8-K item 4.01 filed this year by cutoff.",
+   "he": "דיווח מקורי לפי סעיף 4.01 בטופס 8-K מתחילת השנה עד החיתוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Read disagreements and audit opinions separately.",
+   "he": "בדקו בנפרד מחלוקות ואת חוות הדעת."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +8 / −120, false alarms +6 / −192.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 8 זיהויים ואבדו 120. נוספו 6 התרעות שווא והוסרו 192."
+  }
+ },
+ {
+  "name": {
+   "en": "Unreliable statements",
+   "he": "אי־הסתמכות על דוחות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Original 8-K item 4.02 by cutoff this year.",
+   "he": "דיווח מקורי לפי סעיף 4.02 בטופס 8-K מתחילת השנה עד החיתוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "A correction can affect a prior period or a nonoperating account.",
+   "he": "התיקון עשוי לחול על תקופה קודמת או סעיף שאינו תפעולי."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +2 / −121, false alarms +3 / −196.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 2 זיהויים ואבדו 121. נוספו 3 התרעות שווא והוסרו 196."
+  }
+ },
+ {
+  "name": {
+   "en": "Exit costs",
+   "he": "עלויות הפסקת פעילות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Original 8-K item 2.05 by cutoff this year.",
+   "he": "דיווח מקורי לפי סעיף 2.05 בטופס 8-K מתחילת השנה עד החיתוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Costs may precede savings. Check funding and timing.",
+   "he": "הוצאות עשויות להקדים חיסכון. בדקו מימון ועיתוי."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +1 / −121, false alarms +7 / −182.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 1 זיהויים ואבדו 121. נוספו 7 התרעות שווא והוסרו 182."
+  }
+ },
+ {
+  "name": {
+   "en": "Material impairment",
+   "he": "ירידת ערך מהותית"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Original 8-K item 2.06 by cutoff this year.",
+   "he": "דיווח מקורי לפי סעיף 2.06 בטופס 8-K מתחילת השנה עד החיתוך."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "A write-down can reset the comparison base.",
+   "he": "מחיקה עשויה לשנות את בסיס ההשוואה."
+  },
+  "test": {
+   "en": "663 grades vs original Q3. Detections +1 / −120, false alarms +1 / −191.",
+   "he": "663 תוצאות מול הרבעון המקורי. נוספו 1 זיהויים ואבדו 120. נוספו 1 התרעות שווא והוסרו 191."
+  }
+ },
+ {
+  "name": {
+   "en": "Peer operating margins",
+   "he": "רווחיות תפעולית של המתחרות"
+  },
+  "category": {
+   "en": "Cycle 17 · archive",
+   "he": "סבב 17 · ארכיון"
+  },
+  "why": {
+   "en": "Median Q3 year-over-year change in original peers’ operating margins below zero.",
+   "he": "חציון השינוי השנתי בשיעור הרווח התפעולי של המתחרות ברבעון השלישי שלילי."
+  },
+  "when": {
+   "en": "Published by 12 December, original comparison.",
+   "he": "פורסם עד 12 בדצמבר, השוואה מקורית."
+  },
+  "false": {
+   "en": "Common demand pressure may be offset by different price and input exposures.",
+   "he": "חשיפות שונות למחירים ולתשומות עשויות לקזז חולשה בביקוש."
+  },
+  "test": {
+   "en": "594 grades vs original Q3. Detections +68 / −50, false alarms +89 / −75.",
+   "he": "594 תוצאות מול הרבעון המקורי. נוספו 68 זיהויים ואבדו 50. נוספו 89 התרעות שווא והוסרו 75."
+  }
+ },
+ {
+  "name": {
+   "en": "Adverse Q3 revisions",
+   "he": "עדכונים שליליים ברבעון השלישי"
+  },
+  "category": {
+   "en": "Construction",
+   "he": "בנייה"
+  },
+  "group": 28,
+  "method": "q_rev",
+  "why": {
+   "en": "Higher costs to finish or disputed work can reduce expected profit on fixed prices.",
+   "he": "התייקרות השלמת העבודה או מחלוקת על אישורה עלולות לשחוק את הרווח בחוזה במחיר קבוע."
+  },
+  "when": {
+   "en": "Q3 notes. Compare claims with prior September. Test negative revision impacts independently.",
+   "he": "ביאורי הרבעון השלישי. תביעות מול ספטמבר קודם. השפעה שלילית של עדכון אומדנים נבדקת בנפרד."
+  },
+  "false": {
+   "en": "A revision may absorb the remaining loss. A claim can be collected.",
+   "he": "ייתכן שכל ההפסד כבר הוכר או שהתביעה תשולם."
+  }
+ },
+ {
+  "name": {
+   "en": "Adverse nine-month revisions",
+   "he": "עדכונים שליליים בתשעה חודשים"
+  },
+  "category": {
+   "en": "Construction",
+   "he": "בנייה"
+  },
+  "group": 28,
+  "method": "m_rev",
+  "why": {
+   "en": "Higher costs to finish or disputed work can reduce expected profit on fixed prices.",
+   "he": "התייקרות השלמת העבודה או מחלוקת על אישורה עלולות לשחוק את הרווח בחוזה במחיר קבוע."
+  },
+  "when": {
+   "en": "Q3 notes. Compare claims with prior September. Test negative revision impacts independently.",
+   "he": "ביאורי הרבעון השלישי. תביעות מול ספטמבר קודם. השפעה שלילית של עדכון אומדנים נבדקת בנפרד."
+  },
+  "false": {
+   "en": "A revision may absorb the remaining loss. A claim can be collected.",
+   "he": "ייתכן שכל ההפסד כבר הוכר או שהתביעה תשולם."
+  }
+ },
+ {
+  "name": {
+   "en": "More recognized claims",
+   "he": "גידול בתביעות שהוכרו"
+  },
+  "category": {
+   "en": "Construction",
+   "he": "בנייה"
+  },
+  "group": 28,
+  "method": "claims_rise",
+  "why": {
+   "en": "Higher costs to finish or disputed work can reduce expected profit on fixed prices.",
+   "he": "התייקרות השלמת העבודה או מחלוקת על אישורה עלולות לשחוק את הרווח בחוזה במחיר קבוע."
+  },
+  "when": {
+   "en": "Q3 notes. Compare claims with prior September. Test negative revision impacts independently.",
+   "he": "ביאורי הרבעון השלישי. תביעות מול ספטמבר קודם. השפעה שלילית של עדכון אומדנים נבדקת בנפרד."
+  },
+  "false": {
+   "en": "A revision may absorb the remaining loss. A claim can be collected.",
+   "he": "ייתכן שכל ההפסד כבר הוכר או שהתביעה תשולם."
+  }
+ },
+ {
+  "name": {
+   "en": "Customer concentration",
+   "he": "ריכוז לקוחות"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Loss of one buyer may strand an entire production line.",
+   "he": "אובדן קונה אחד עלול להשבית קו ייצור שלם."
+  },
+  "when": {
+   "en": "Major customer note and renewal date.",
+   "he": "ביאור לקוחות עיקריים ומועד חידוש."
+  },
+  "false": {
+   "en": "Guaranteed minimums or redeployment protect contribution.",
+   "he": "מינימום מובטח או הסבה מגינים על התרומה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Loss of a named customer",
+   "he": "אובדן לקוח מזוהה"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Lost contribution can exceed avoidable costs.",
+   "he": "התרומה שאובדת עשויה לעלות על החיסכון בעלויות."
+  },
+  "when": {
+   "en": "First termination notice, with effective date separate.",
+   "he": "הודעת סיום ראשונה בנפרד ממועד כניסתה לתוקף."
+  },
+  "false": {
+   "en": "A low-margin customer can free scarce capacity.",
+   "he": "לקוח עם רווחיות נמוכה עשוי לפנות קיבולת נדירה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Customer takes production in-house",
+   "he": "מעבר לייצור עצמי של הלקוח"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Manufacturing income may end when know-how transfers.",
+   "he": "הכנסות הייצור עלולות להסתיים עם העברת הידע."
+  },
+  "when": {
+   "en": "Technology agreement, approval and transition calendar.",
+   "he": "הסכם טכנולוגיה, אישור ולוח המעבר."
+  },
+  "false": {
+   "en": "A royalty or replacement product can earn more.",
+   "he": "תמלוגים או מוצר חלופי עשויים להניב יותר."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Unfavorable renewal",
+   "he": "הרעה בתנאי החידוש"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Rebates and shorter terms reduce contracted contribution.",
+   "he": "הנחות וקיצור התקופה מפחיתים תרומה חוזית."
+  },
+  "when": {
+   "en": "Signed amendment and repricing schedule.",
+   "he": "תיקון חתום ולוח עדכון מחירים."
+  },
+  "false": {
+   "en": "New minimum quantity or shorter collection offsets cuts.",
+   "he": "כמות מזערית חדשה או גבייה מהירה מקזזות הפחתה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Cancellations and delays",
+   "he": "ביטולים ודחיות"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Idle capacity and refund obligations consume cash.",
+   "he": "קיבולת מובטלת וחובת החזר צורכות מזומנים."
+  },
+  "when": {
+   "en": "Gross orders and terminations by delivery cohort.",
+   "he": "הזמנות ברוטו וביטולים לפי מועדי מסירה."
+  },
+  "false": {
+   "en": "A delay can reverse or release a loss-making job.",
+   "he": "דחייה עשויה להתבטל או לשחרר פרויקט מפסיד."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Purchasing commitments",
+   "he": "התחייבות הלקוח לרכישה"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Optional forecasts leave investment uncovered.",
+   "he": "תחזיות לא מחייבות מותירות השקעה ללא כיסוי."
+  },
+  "when": {
+   "en": "Executed purchase order, recourse and buyer credit.",
+   "he": "הזמנה חתומה, זכות תביעה ואיתנות הקונה."
+  },
+  "false": {
+   "en": "Even a binding buyer may default. Repeat orders may be dependable.",
+   "he": "גם קונה מחויב יכול לקרוס. הזמנות חוזרות עשויות להיות יציבות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Distributor sell-through",
+   "he": "מכירות המפיץ לצרכן"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Shipments above end demand borrow future sales.",
+   "he": "משלוחים מעבר לביקוש הסופי מקדימים מכירות עתידיות."
+  },
+  "when": {
+   "en": "Dated channel quantities, returns and weeks of stock.",
+   "he": "כמויות בערוץ, החזרות ושבועות מלאי במועד נתון."
+  },
+  "false": {
+   "en": "A new channel or launch needs initial stock.",
+   "he": "ערוץ חדש או השקה דורשים מלאי ראשוני."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Customer acceptance",
+   "he": "אישור מסירה בידי לקוח"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Failed tests can defer billing and raise rework costs.",
+   "he": "כישלון בבדיקה דוחה חיוב ומייקר תיקונים."
+  },
+  "when": {
+   "en": "Acceptance clauses and first milestone slippage.",
+   "he": "סעיפי קבלה ועיכוב ראשון באבן דרך."
+  },
+  "false": {
+   "en": "Administrative sign-off may have no economic effect.",
+   "he": "אישור מנהלי בלבד עשוי להיות חסר השפעה כלכלית."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Organic volume",
+   "he": "כמות בפעילות הקיימת"
+  },
+  "category": {
+   "en": "Customers and demand",
+   "he": "לקוחות וביקוש"
+  },
+  "why": {
+   "en": "Acquired sales can hide shrinking existing operations.",
+   "he": "מכירות שנרכשו עלולות להסתיר התכווצות בפעילות הקיימת."
+  },
+  "when": {
+   "en": "Same-scope product bridge after deals, disposals and FX.",
+   "he": "גשר מוצר בהיקף זהה אחרי עסקאות, מימושים ומטבע."
+  },
+  "false": {
+   "en": "Deliberate pruning of low-return sales improves profit.",
+   "he": "צמצום מכוון של מכירות לא רווחיות משפר רווח."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Raw material cover",
+   "he": "כיסוי חומרי גלם"
+  },
+  "category": {
+   "en": "Inventory and production",
+   "he": "מלאי וייצור"
+  },
+  "why": {
+   "en": "Surplus dedicated materials may be unsalable.",
+   "he": "חומרים ייעודיים עודפים עלולים להישאר ללא קונה."
+  },
+  "when": {
+   "en": "Units at September versus firm consumption schedule.",
+   "he": "יחידות בספטמבר מול תוכנית שימוש מחייבת."
+  },
+  "false": {
+   "en": "Safety stock can protect against shortages.",
+   "he": "מלאי ביטחון עשוי להגן ממחסור."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Work in progress and bottlenecks",
+   "he": "עבודה בתהליך וצווארי בקבוק"
+  },
+  "category": {
+   "en": "Inventory and production",
+   "he": "מלאי וייצור"
+  },
+  "why": {
+   "en": "Longer cycle times tie up labor and cash.",
+   "he": "התארכות מחזור הייצור מרתקת עובדים ומזומנים."
+  },
+  "when": {
+   "en": "Stage quantities and elapsed days per production lot.",
+   "he": "כמויות לפי שלב וימים לכל אצווה."
+  },
+  "false": {
+   "en": "Nearly completed funded jobs can convert quickly.",
+   "he": "עבודה ממומנת הקרובה לסיום עשויה להימסר במהירות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Finished goods aging",
+   "he": "גיל המוצרים המוגמרים"
+  },
+  "category": {
+   "en": "Inventory and production",
+   "he": "מלאי וייצור"
+  },
+  "why": {
+   "en": "Old stock may require discounts or write-offs.",
+   "he": "מלאי ותיק עלול לדרוש הנחות ומחיקות."
+  },
+  "when": {
+   "en": "Aging buckets and later price protection known by cutoff.",
+   "he": "קבוצות גיל והגנת מחיר שפורסמה עד מועד החיתוך."
+  },
+  "false": {
+   "en": "Long-lived spares are different from obsolete units.",
+   "he": "חלפים לשימוש ארוך אינם בהכרח מלאי מיושן."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Physical quantities and costs",
+   "he": "כמויות פיזיות ועלויות"
+  },
+  "category": {
+   "en": "Inventory and production",
+   "he": "מלאי וייצור"
+  },
+  "why": {
+   "en": "Cost inflation can obscure a real build in units.",
+   "he": "עליית עלויות מקשה לזהות הצטברות ביחידות."
+  },
+  "when": {
+   "en": "Unit counts, standard costs, method and currency changes.",
+   "he": "ספירת יחידות, עלות תקן, שינוי שיטה ומטבע."
+  },
+  "false": {
+   "en": "Book value can rise without one extra unit.",
+   "he": "השווי בספרים יכול לעלות ללא תוספת יחידה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Order coverage of inventory",
+   "he": "כיסוי מלאי בהזמנות"
+  },
+  "category": {
+   "en": "Inventory and production",
+   "he": "מלאי וייצור"
+  },
+  "why": {
+   "en": "Unallocated goods carry full price and return risk.",
+   "he": "סחורה ללא שיוך חשופה לשינויי מחיר והחזרה."
+  },
+  "when": {
+   "en": "Map product lots to noncancelable orders net of returns.",
+   "he": "שיוך אצוות להזמנות מחייבות בניכוי החזרות."
+  },
+  "false": {
+   "en": "Customer credit or a resale market may protect recovery.",
+   "he": "אשראי לקוח או שוק משני עשויים להגן על ההחזר."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Capacity utilization",
+   "he": "ניצולת קיבולת"
+  },
+  "category": {
+   "en": "Inventory and production",
+   "he": "מלאי וייצור"
+  },
+  "why": {
+   "en": "Less throughput increases overhead per good unit.",
+   "he": "פחות תפוקה מגדילה תקורה ליחידה תקינה."
+  },
+  "when": {
+   "en": "Rated capacity, scheduled downtime and actual good units.",
+   "he": "קיבולת נקובה, השבתה מתוכננת ויחידות תקינות בפועל."
+  },
+  "false": {
+   "en": "Planned maintenance or a new line depresses temporary utilization.",
+   "he": "תחזוקה מתוכננת או קו חדש מפחיתים ניצולת זמנית."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Binding work versus estimates",
+   "he": "עבודה מחייבת מול אומדנים"
+  },
+  "category": {
+   "en": "Delivery and contracts",
+   "he": "אספקה וחוזים"
+  },
+  "why": {
+   "en": "Options and framework limits may never turn into sales.",
+   "he": "אופציות ותקרת הסכמי מסגרת עלולות שלא להפוך למכירות."
+  },
+  "when": {
+   "en": "Firm awards, options and termination rights by contract.",
+   "he": "זכיות מחייבות, אופציות וזכויות ביטול לפי חוזה."
+  },
+  "false": {
+   "en": "A framework may have high recurring utilization.",
+   "he": "שיעור ניצול קבוע גבוה אפשרי גם בהסכם מסגרת."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Backlog conversion",
+   "he": "מימוש צבר"
+  },
+  "category": {
+   "en": "Delivery and contracts",
+   "he": "אספקה וחוזים"
+  },
+  "why": {
+   "en": "A longer delivery schedule weakens near-term coverage.",
+   "he": "פריסת מסירות ארוכה מקטינה כיסוי לטווח הקצר."
+  },
+  "when": {
+   "en": "Schedules by target fiscal year and customer handover.",
+   "he": "לוח לפי שנת היעד והעברת שליטה ללקוח."
+  },
+  "false": {
+   "en": "Same-period bookings can fill the gap.",
+   "he": "הזמנות חדשות עשויות להימסר באותה תקופה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Fixed-price cost to complete",
+   "he": "עלות להשלמה במחיר קבוע"
+  },
+  "category": {
+   "en": "Delivery and contracts",
+   "he": "אספקה וחוזים"
+  },
+  "why": {
+   "en": "Unrecoverable labor overruns consume future profit.",
+   "he": "חריגות עבודה ללא שיפוי שוחקות רווח עתידי."
+  },
+  "when": {
+   "en": "Revised total cost, approved claims and provision roll-forward.",
+   "he": "עדכון עלות כוללת, תביעות שאושרו ותנועת הפרשה."
+  },
+  "false": {
+   "en": "An upfront loss reserve can already include future deficits.",
+   "he": "ייתכן שהפרשה מראש כבר כוללת הפסדים עתידיים."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Profit in existing orders",
+   "he": "רווח בהזמנות קיימות"
+  },
+  "category": {
+   "en": "Delivery and contracts",
+   "he": "אספקה וחוזים"
+  },
+  "why": {
+   "en": "A large low-margin book blocks better work.",
+   "he": "צבר גדול ודל רווח תופס מקום של עבודה טובה יותר."
+  },
+  "when": {
+   "en": "Expected remaining consideration less unrecognized costs.",
+   "he": "תמורה שנותרה בניכוי עלויות שטרם הוכרו."
+  },
+  "false": {
+   "en": "Learning, indexation or options may restore economics.",
+   "he": "למידה, הצמדה או אופציות עשויות לשקם רווחיות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Changes in payment terms",
+   "he": "שינוי תנאי תשלום"
+  },
+  "category": {
+   "en": "Delivery and contracts",
+   "he": "אספקה וחוזים"
+  },
+  "why": {
+   "en": "Delayed advances or retentions increase financing needs.",
+   "he": "דחיית מקדמות או עיכבון מגדילים צורך במימון."
+  },
+  "when": {
+   "en": "Milestones, retention and collection schedule at renewal.",
+   "he": "אבני דרך, עיכבון ולוח גבייה בעת החידוש."
+  },
+  "false": {
+   "en": "Financing priced into the contract can compensate.",
+   "he": "תמחור המימון בחוזה עשוי לפצות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Realized price versus mix",
+   "he": "מחיר בפועל מול תמהיל"
+  },
+  "category": {
+   "en": "Contribution and cost structure",
+   "he": "תרומה ומבנה עלויות"
+  },
+  "why": {
+   "en": "Higher average prices can mask like-for-like discounting.",
+   "he": "מחיר ממוצע עולה עלול להסתיר הנחות במוצר זהה."
+  },
+  "when": {
+   "en": "Net unit price by product, customer and currency.",
+   "he": "מחיר נטו ליחידה לפי מוצר, לקוח ומטבע."
+  },
+  "false": {
+   "en": "A richer mix can be sustainable.",
+   "he": "תמהיל רווחי יותר עשוי להישמר."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Operating leverage",
+   "he": "מינוף תפעולי"
+  },
+  "category": {
+   "en": "Contribution and cost structure",
+   "he": "תרומה ומבנה עלויות"
+  },
+  "why": {
+   "en": "Lost units sacrifice unit contribution while rent remains.",
+   "he": "ירידה בכמות גורעת תרומה כאשר שכר הדירה קבוע."
+  },
+  "when": {
+   "en": "Variable cost per unit and fixed commitments at cutoff.",
+   "he": "עלות משתנה ליחידה והתחייבויות קבועות במועד ההחלטה."
+  },
+  "false": {
+   "en": "Flexible shifts, outsourcing or closure can release cost.",
+   "he": "משמרות גמישות, מיקור חוץ או סגירה עשויים לחסוך."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Input pass-through lag",
+   "he": "עיכוב בגלגול התייקרות"
+  },
+  "category": {
+   "en": "Contribution and cost structure",
+   "he": "תרומה ומבנה עלויות"
+  },
+  "why": {
+   "en": "Input prices reset before contract prices.",
+   "he": "מחיר התשומה מתעדכן לפני מחיר החוזה."
+  },
+  "when": {
+   "en": "Index formula, caps and reset dates.",
+   "he": "נוסחת הצמדה, תקרה ומועדי עדכון."
+  },
+  "false": {
+   "en": "Hedges or retroactive reimbursement can cover the gap.",
+   "he": "גידור או שיפוי למפרע עשויים לכסות את הפער."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Sole supplier",
+   "he": "ספק יחיד"
+  },
+  "category": {
+   "en": "Contribution and cost structure",
+   "he": "תרומה ומבנה עלויות"
+  },
+  "why": {
+   "en": "A missing part can prevent shipment of a whole system.",
+   "he": "רכיב חסר עלול למנוע מסירת מערכת שלמה."
+  },
+  "when": {
+   "en": "Qualified sources, lead times and inventory cover.",
+   "he": "מקורות מאושרים, זמני אספקה וכיסוי מלאי."
+  },
+  "false": {
+   "en": "Qualified substitutes or reusable stock reduce exposure.",
+   "he": "תחליפים מאושרים או מלאי זמין מקטינים חשיפה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Repeated exceptional costs",
+   "he": "הוצאות חריגות חוזרות"
+  },
+  "category": {
+   "en": "Contribution and cost structure",
+   "he": "תרומה ומבנה עלויות"
+  },
+  "why": {
+   "en": "Repeated restructuring reduces sustainable earnings.",
+   "he": "ארגון מחדש חוזר מפחית רווח מייצג."
+  },
+  "when": {
+   "en": "Original reconciliations across years, cash and reversals.",
+   "he": "התאמות מקוריות לאורך שנים, מזומן וביטולי הפרשות."
+  },
+  "false": {
+   "en": "A closed facility with no continuing costs can be unique.",
+   "he": "סגירת מתקן ללא עלויות נמשכות עשויה להיות חד־פעמית."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Gross profit absorption",
+   "he": "כיסוי הוצאות ברווח גולמי"
+  },
+  "category": {
+   "en": "Contribution and cost structure",
+   "he": "תרומה ומבנה עלויות"
+  },
+  "why": {
+   "en": "A narrowing spread leaves less cash for fixed operations.",
+   "he": "מרווח מצטמצם מקטין מקורות לכיסוי פעילות קבועה."
+  },
+  "when": {
+   "en": "Comparable gross profit by channel and units sold.",
+   "he": "רווח גולמי בר השוואה לפי ערוץ וכמות נמכרת."
+  },
+  "false": {
+   "en": "Cost reclassification can change gross profit without changing operating profit.",
+   "he": "סיווג הוצאות עשוי לשנות רווח גולמי בלי לשנות רווח תפעולי."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Receivable aging",
+   "he": "גיל חובות לקוחות"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Disputed balances can postpone cash beyond debt dates.",
+   "he": "חוב במחלוקת עלול לדחות גבייה מעבר למועד פירעון."
+  },
+  "when": {
+   "en": "Overdue buckets by customer and collections known by cutoff.",
+   "he": "פיגור לפי לקוח וגבייה ידועה עד מועד ההחלטה."
+  },
+  "false": {
+   "en": "Seasonal billing or insured receivables may be sound.",
+   "he": "חיוב עונתי או חוב מבוטח עשויים להיות תקינים."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Peak working capital",
+   "he": "שיא צורכי ההון החוזר"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Inventory and collection gaps require peak-season funding.",
+   "he": "פערי מלאי וגבייה דורשים מימון בעונת השיא."
+  },
+  "when": {
+   "en": "Monthly purchases, collections, payroll and vendor terms.",
+   "he": "רכש, גבייה, שכר ותנאי ספקים מדי חודש."
+  },
+  "false": {
+   "en": "Annual snapshots can miss predictable seasonal inflows.",
+   "he": "תמונה שנתית עלולה להחמיץ תקבולים עונתיים צפויים."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Cash conversion quality",
+   "he": "איכות המרת הרווח למזומן"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Factoring and stretched payables can temporarily lift cash.",
+   "he": "ניכיון ודחיית תשלומים עשויים להעלות תזרים זמנית."
+  },
+  "when": {
+   "en": "Receivables sales and supplier financing disclosures.",
+   "he": "דיווח על מכירת חובות ומימון ספקים."
+  },
+  "false": {
+   "en": "Genuine collection improvements can persist.",
+   "he": "שיפור אמיתי בגבייה עשוי להימשך."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Maintenance spending",
+   "he": "השקעת תחזוקה"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Deferral inflates distributable cash and risks downtime.",
+   "he": "דחייה מנפחת מזומן לחלוקה ומסכנת רציפות."
+  },
+  "when": {
+   "en": "Asset ages, replacement bids and maintenance schedule.",
+   "he": "גיל הציוד, הצעות החלפה ולוח תחזוקה."
+  },
+  "false": {
+   "en": "Expansion spending can depress current free cash productively.",
+   "he": "הרחבה יצרנית עשויה להקטין תזרים פנוי זמנית."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Debt maturities and renewal cost",
+   "he": "מועדי חוב ועלות חידוש"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "A bullet payment or repricing can break coverage.",
+   "he": "פירעון חד או תמחור מחדש עלולים לפגוע בכיסוי."
+  },
+  "when": {
+   "en": "Dated maturities, signed replacement terms and fees.",
+   "he": "לוח פירעונות, תנאים חלופיים חתומים ועמלות."
+  },
+  "false": {
+   "en": "Existing swaps or funded takeout can protect cash.",
+   "he": "עסקת החלף או מימון חלופי מובטח מגינים על המזומן."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Usable credit and collateral",
+   "he": "אשראי נגיש ובטוחות"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Headline facilities exceed actual draw capacity.",
+   "he": "המסגרת הנקובה עשויה לעלות על יכולת המשיכה."
+  },
+  "when": {
+   "en": "Borrowing base, reserves, drawings and letters of credit.",
+   "he": "בסיס אשראי, ניכויים, ניצול וערבויות."
+  },
+  "false": {
+   "en": "A temporary borrowing-base reduction may reverse.",
+   "he": "צמצום זמני בבסיס האשראי עשוי להתהפך."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Covenant headroom",
+   "he": "מרווח מאמות מידה"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "A breach can trap cash or accelerate repayment.",
+   "he": "הפרה יכולה להגביל מזומנים או להקדים פירעון."
+  },
+  "when": {
+   "en": "Contract definitions, test dates, cure and effective waivers.",
+   "he": "הגדרות חוזיות, מועדי בדיקה, תיקון וויתור בתוקף."
+  },
+  "false": {
+   "en": "Ordinary ratios may omit permitted add-backs.",
+   "he": "יחסים רגילים עשויים להתעלם מהתאמות מותרות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Going concern",
+   "he": "עסק חי"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Substantial doubt questions access to operating funding.",
+   "he": "ספק מהותי מערער על זמינות המימון לפעילות."
+  },
+  "when": {
+   "en": "First public management assessment and auditor report separately.",
+   "he": "הערכת ההנהלה ודוח המבקר במועדי פרסום נפרדים."
+  },
+  "false": {
+   "en": "The warning may follow default or precede a funded rescue.",
+   "he": "ההערה עשויה להופיע אחרי כשל או לפני חילוץ ממומן."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Sponsor support",
+   "he": "תמיכת בעל שליטה"
+  },
+  "category": {
+   "en": "Liquidity and credit",
+   "he": "נזילות ואשראי"
+  },
+  "why": {
+   "en": "Discretionary funding may disappear during stress.",
+   "he": "מימון לפי שיקול דעת עלול להיעלם בעת לחץ."
+  },
+  "when": {
+   "en": "Binding capital agreement, priority and dilution terms.",
+   "he": "הסכם הון מחייב, קדימות ותנאי דילול."
+  },
+  "false": {
+   "en": "A funded backstop can preserve enterprise value.",
+   "he": "התחייבות ממומנת עשויה לשמר את שווי העסק."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Original guidance and credibility",
+   "he": "תחזית מקורית ואמינות"
+  },
+  "category": {
+   "en": "Management and investment",
+   "he": "הנהלה והשקעה"
+  },
+  "why": {
+   "en": "Repeated comparable misses weaken the operating budget.",
+   "he": "החמצות חוזרות באותו בסיס מחלישות את התקציב."
+  },
+  "when": {
+   "en": "Preserve the first range and evaluate only resolved prior forecasts.",
+   "he": "שמרו את הטווח הראשון ובדקו רק תחזיות עבר שהסתיימו."
+  },
+  "false": {
+   "en": "A shared shock can defeat sound planning.",
+   "he": "זעזוע משותף פוגע גם בתכנון טוב."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Guidance revisions",
+   "he": "עדכוני תחזית"
+  },
+  "category": {
+   "en": "Management and investment",
+   "he": "הנהלה והשקעה"
+  },
+  "why": {
+   "en": "Cuts may reveal demand loss or cost pressure.",
+   "he": "הפחתה עשויה לחשוף אובדן ביקוש או התייקרות."
+  },
+  "when": {
+   "en": "Revision timestamp and implied unreported residual.",
+   "he": "מועד העדכון והיתרה המשתמעת שטרם דווחה."
+  },
+  "false": {
+   "en": "The cut may simply recognize the quarter just reported.",
+   "he": "הפחתה עשויה לשקף רק את הרבעון שפורסם."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Execution milestones",
+   "he": "אבני דרך בביצוע"
+  },
+  "category": {
+   "en": "Management and investment",
+   "he": "הנהלה והשקעה"
+  },
+  "why": {
+   "en": "Commissioning delays postpone margin recovery.",
+   "he": "עיכוב בהפעלה דוחה שיקום רווחיות."
+  },
+  "when": {
+   "en": "Promised date, installed capacity and accepted throughput.",
+   "he": "מועד מובטח, קיבולת מותקנת ותפוקה שאושרה."
+  },
+  "false": {
+   "en": "Delaying a negative-return line may save capital.",
+   "he": "דחיית קו בעל תשואה שלילית יכולה לחסוך הון."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Returns on acquisitions",
+   "he": "תשואת רכישות"
+  },
+  "category": {
+   "en": "Management and investment",
+   "he": "הנהלה והשקעה"
+  },
+  "why": {
+   "en": "High cash consideration and integration needs can swamp synergies.",
+   "he": "מחיר מזומן גבוה ועלויות שילוב עלולים לבלוע חיסכון."
+  },
+  "when": {
+   "en": "Deal terms then same-perimeter cash and invested capital by vintage.",
+   "he": "תנאי עסקה ובהמשך תזרים והון באותו היקף לפי שנת רכישה."
+  },
+  "false": {
+   "en": "Startup costs can predate genuine long-run gains.",
+   "he": "הוצאות התחלה עשויות להקדים שיפור אמיתי."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Capital allocation",
+   "he": "הקצאת הון"
+  },
+  "category": {
+   "en": "Management and investment",
+   "he": "הנהלה והשקעה"
+  },
+  "why": {
+   "en": "Reinvestment below required return erodes value per share.",
+   "he": "השקעה מתחת לתשואה הנדרשת שוחקת ערך למניה."
+  },
+  "when": {
+   "en": "Capex cohorts, incremental after-tax profit and issued shares.",
+   "he": "השקעות לפי שנת ביצוע, תוספת רווח אחרי מס ומניות שהונפקו."
+  },
+  "false": {
+   "en": "Return estimates during construction understate mature returns.",
+   "he": "מדידה בהקמה ממעיטה בתשואה לאחר הבשלה."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Funded recovery",
+   "he": "מימון תוכנית שיקום"
+  },
+  "category": {
+   "en": "Management and investment",
+   "he": "הנהלה והשקעה"
+  },
+  "why": {
+   "en": "A viable repair can fail before cash savings arrive.",
+   "he": "תיקון אפשרי עלול להיכשל לפני הגעת החיסכון."
+  },
+  "when": {
+   "en": "Cash milestones, signed funding and governance rights.",
+   "he": "אבני דרך תזרימיות, מימון חתום וזכויות ממשל."
+  },
+  "false": {
+   "en": "An owner may already have secured bridge funding.",
+   "he": "ייתכן שהבעלים כבר הבטיח מימון גישור."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Industry demand and competitors",
+   "he": "ביקוש ענפי ומתחרים"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Competitor cuts can expose a price war or lost share.",
+   "he": "הוזלות אצל מתחרים עשויות לחשוף מלחמת מחירים או אובדן נתח."
+  },
+  "when": {
+   "en": "Peer releases and orders public before the decision.",
+   "he": "דוחות מתחרים והזמנות שפורסמו לפני ההחלטה."
+  },
+  "false": {
+   "en": "Different customer segments need not share the downturn.",
+   "he": "פלחי לקוחות שונים אינם חייבים להיפגע יחד."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Interest rates",
+   "he": "ריבית"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Higher financing costs can depress customer affordability.",
+   "he": "מימון יקר עלול לפגוע בכושר הרכישה של הלקוחות."
+  },
+  "when": {
+   "en": "Contemporaneous mortgage or loan quotes and rate resets.",
+   "he": "הצעות אשראי או משכנתה ומועדי עדכון בזמן אמת."
+  },
+  "false": {
+   "en": "Rate locks and subsidies can sustain orders.",
+   "he": "קיבוע ריבית וסובסידיות עשויים לתמוך בהזמנות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Exchange rates",
+   "he": "שערי חליפין"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "A stronger cost currency can compress export contribution.",
+   "he": "התחזקות מטבע ההוצאה עלולה לשחוק תרומת יצוא."
+  },
+  "when": {
+   "en": "Invoicing, local payroll and hedge expiry by currency.",
+   "he": "מטבע החיוב, שכר מקומי ופקיעת גידור לכל מטבע."
+  },
+  "false": {
+   "en": "Natural hedges may neutralize accounting translation.",
+   "he": "גידור טבעי עשוי לנטרל השפעת תרגום חשבונאי."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Commodity exposure",
+   "he": "חשיפה לסחורות"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Benchmark prices can signal lower realized selling prices.",
+   "he": "מחירי ייחוס עשויים לאותת על ירידה במחירי המכירה."
+  },
+  "when": {
+   "en": "Published prices, delivery windows, grade and freight basis.",
+   "he": "מחירים שפורסמו, חלון מסירה, איכות ותנאי הובלה."
+  },
+  "false": {
+   "en": "Locked contracts or cheaper inputs offset spot weakness.",
+   "he": "חוזים קבועים או תשומות זולות מקזזים חולשה במחיר המיידי."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Supply disruption",
+   "he": "שיבוש אספקה"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Longer routes tie up capital and delay acceptance.",
+   "he": "התארכות נתיב מרתקת הון ודוחה קבלה."
+  },
+  "when": {
+   "en": "Route closure and exposed shipments on that date.",
+   "he": "סגירת נתיב ומשלוחים חשופים באותו מועד."
+  },
+  "false": {
+   "en": "Higher freight rates can benefit a carrier.",
+   "he": "התייקרות הובלה עשויה להועיל למוביל."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Geopolitical disruption",
+   "he": "שיבוש גאופוליטי"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Site or port closure can interrupt exports.",
+   "he": "סגירת אתר או נמל עלולה לפגוע ביצוא."
+  },
+  "when": {
+   "en": "First dated operating notice with location.",
+   "he": "דיווח תפעולי ראשון עם תאריך ומיקום."
+  },
+  "false": {
+   "en": "A company may reroute production or gain demand.",
+   "he": "החברה יכולה להסיט ייצור או ליהנות מעלייה בביקוש."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Workforce availability",
+   "he": "זמינות כוח אדם"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Mobilization and skill shortages push up overtime and delay delivery.",
+   "he": "גיוס ומחסור במיומנות מייקרים שעות נוספות ודוחים מסירות."
+  },
+  "when": {
+   "en": "Staff absences, shifts and subcontract commitments.",
+   "he": "היעדרויות, משמרות והתחייבויות קבלן משנה."
+  },
+  "false": {
+   "en": "Spare teams or automation can absorb the loss.",
+   "he": "צוותי גיבוי או אוטומציה עשויים לספוג את החסר."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ },
+ {
+  "name": {
+   "en": "Foreign customer dependency",
+   "he": "תלות בלקוחות בחו״ל"
+  },
+  "category": {
+   "en": "External conditions",
+   "he": "תנאים חיצוניים"
+  },
+  "why": {
+   "en": "Export restrictions can prevent delivery or collection.",
+   "he": "מגבלות יצוא עלולות למנוע מסירה או גבייה."
+  },
+  "when": {
+   "en": "License terms, country sales and receivables by destination.",
+   "he": "תנאי רישיון, מכירות וחובות לפי מדינת יעד."
+  },
+  "false": {
+   "en": "Alternative buyers or valid exemptions protect sales.",
+   "he": "קונים חלופיים או פטור תקף עשויים להגן על המכירות."
+  },
+  "test": {
+   "en": "Question for a filing review. No separate validated predictive estimate.",
+   "he": "שאלה לבדיקת דיווח. אין אומדן ניבוי מאומת נפרד."
+  }
+ }
+]

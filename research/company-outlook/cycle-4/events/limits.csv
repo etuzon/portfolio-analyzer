@@ -1,0 +1,3 @@
+model,gain_pp,required_pp,issuer_wins,required,passes
+adjusted,0.8064961508899144,0.5,3,3,True
+raw,-0.6543787147251826,1,0,3,False

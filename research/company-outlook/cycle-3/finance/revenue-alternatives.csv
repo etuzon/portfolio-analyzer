@@ -1,0 +1,11 @@
+phase,rule,n,hits,v6,neutral,persistence
+early,operating,397,201,184,179,202
+early,industry,439,214,200,196,223
+early,current_debt,352,172,168,159,184
+early,interest,49,24,24,25,25
+early,service,3,2,2,1,3
+final,operating,368,197,177,170,197
+final,industry,397,207,188,185,208
+final,current_debt,253,125,122,120,139
+final,interest,81,42,42,34,47
+final,service,24,11,9,9,13

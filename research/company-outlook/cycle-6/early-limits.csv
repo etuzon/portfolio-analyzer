@@ -1,0 +1,2 @@
+same_coverage,gain,issuer_lower,beat_neutral,beat_persistence,reversals,year,sic,balanced_accuracy,macro_f1,unseen_count,unseen_issuer_lower,all_pass,incremental_lower
+True,False,False,True,False,True,False,False,False,False,True,False,False,False

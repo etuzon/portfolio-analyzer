@@ -1,0 +1,16 @@
+panel,target,name,annual_parts,v6,growth,margin,both,partial_score,partial_parts,v6_direction,partial_direction,explicit_members,strict_score
+forward,0000899460,MANNKIND CORP,9.6 0.0 1.4 0.0 0.0 0.0 0.0,24.4,38.9,20.0,33.1,24.4,9.6 0.0 1.4 0.0 0.0 0.0 0.0,negative,negative,2,
+forward,0000001800,ABBOTT LABORATORIES,6.1 0.0 4.3 0.8 2.0 0.3 0.0,30.0,39.5,25.6,34.5,30.0,6.1 0.0 4.3 0.8 2.0 0.3 0.0,negative,negative,2,
+forward,0001159036,"HALOZYME THERAPEUTICS, INC.",12.0 0.0 3.5 5.0 0.0 0.8 0.0,47.3,58.4,56.0,63.9,47.3,12.0 0.0 3.5 5.0 0.0 0.8 0.0,neutral,neutral,1,
+forward,0000029002,DIODES INC /DEL/,6.3 7.4 1.1 2.3 2.0 0.6 2.7,49.8,60.4,42.5,52.8,44.2,6.3 5.0 1.2 2.3 2.0 0.6 2.5,neutral,neutral,1,
+forward,0000066570,MSA SAFETY INC,4.9 4.6 6.7 2.9 2.0 0.7 2.6,54.2,52.3,54.5,52.8,54.2,4.9 4.6 6.7 2.9 2.0 0.7 2.6,neutral,neutral,3,54.2
+forward,0000092380,SOUTHWEST AIRLINES CO,6.4 10.0 4.9 2.8 1.0 0.6 3.3,64.4,53.2,64.2,54.6,64.4,6.4 10.0 4.9 2.8 1.0 0.6 3.3,neutral,neutral,0,
+forward,0001637880,"TRI-STATE GENERATION & TRANSMISSION ASSOCIATION, INC.",0.3 0.0 4.6 1.1 2.0 0.5 2.1,23.6,20.2,29.5,25.5,23.1,0.3 0.0 4.6 1.1 2.0 0.5 1.9,negative,negative,2,
+forward,0001058090,CHIPOTLE MEXICAN GRILL INC,6.8 10.0 4.4 3.2 2.0 0.8 2.6,66.2,68.4,60.5,63.4,73.8,6.8 10.0 5.4 3.2 2.0 0.8 5.0,positive,positive,1,
+forward,0000816761,TERADATA CORP /DE/,1.3 4.8 3.0 1.0 2.0 0.4 2.8,34.0,35.1,34.7,35.5,34.0,1.3 4.8 3.0 1.0 2.0 0.4 2.8,negative,negative,1,
+forward,0001866633,"CONSENSUS CLOUD SOLUTIONS, INC.",4.1 10.0 10.0 5.0 0.0 0.5 5.0,76.9,79.5,81.1,82.5,76.9,4.1 10.0 10.0 5.0 0.0 0.5 5.0,positive,positive,0,
+forward,0001794515,ZOOMINFO TECHNOLOGIES INC.,3.7 10.0 5.8 3.4 0.0 0.2 5.0,62.4,53.3,54.9,48.5,62.4,3.7 10.0 5.8 3.4 0.0 0.2 5.0,neutral,neutral,1,
+forwardMix,0001232524,JAZZ PHARMACEUTICALS PLC,7.4 10.0 10.0 5.0 0.1 0.0 5.0,83.3,74.6,80.7,73.7,83.3,7.4 10.0 10.0 5.0 0.1 0.0 5.0,positive,positive,0,
+forwardMix,0001340476,DIRTT ENVIRONMENTAL SOLUTIONS LTD,4.6 10.0 5.5 0.2 2.0 0.7 3.0,57.8,45.6,65.5,53.7,57.8,4.6 10.0 5.5 0.2 2.0 0.7 3.0,neutral,neutral,3,57.8
+forwardMix,0002065708,ANDERSEN GROUP INC.,3.2 0.0 2.6 0.0 0.6 1.0 0.0,16.4,17.7,13.8,15.4,10.7,3.2 0.0 0.0 0.0 0.6 1.0 0.0,negative,negative,2,
+forwardMix,0001637207,"PLANET FITNESS, INC.",6.4 0.0 6.6 5.0 0.0 1.0 2.0,46.7,46.5,48.7,48.2,46.9,6.4 0.0 6.7 5.0 0.0 1.0 2.0,neutral,neutral,2,

@@ -5,6 +5,9 @@ from datetime import datetime, timezone
 from threading import Barrier
 from types import SimpleNamespace
 
+from isolated_runtime import require_pytest_runtime
+require_pytest_runtime()
+
 from app import main
 from test_scheduling import schedule_environment
 

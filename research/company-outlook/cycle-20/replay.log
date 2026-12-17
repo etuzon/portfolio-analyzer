@@ -1,0 +1,27 @@
+Checking roster.py
+Checking br.py train
+Checking us.py input
+Checking br.py first
+Checking issue.py first
+Checking br.py second
+Checking issue.py second
+Checking br_observe.py
+Checking us.py target
+Checking regulator_check.py
+Checking extract_prices.py
+Checking extract_ctxs.py
+Checking extract_lthm.py
+Checking attach.py
+Checking grade.py
+Checking market.py
+Checking diagnostics.py
+Checking make_stories.py
+Checking predict.py
+Checking check.py
+Checking bridges.py
+Checking audit.py
+Checking make_cards.py
+Checking economics.py
+Checking precision.py
+Checking report/build.py
+All 158 copied and regenerated files agree. Historical siblings True Raw source checks True

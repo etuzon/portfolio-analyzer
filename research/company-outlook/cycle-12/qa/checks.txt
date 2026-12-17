@@ -1,0 +1,47 @@
+Integrity [1475, 598] prior research and production files, local timestamps and method digests.
+Earlier 409 calls, 15 panels, 592 submission histories, latest acceptance 2026-12-12T02:23:17.000Z
+Pending 1702 panels 127 groups 202 different calls 482 with new issuers 472 signs {'negative': 454, 'neutral': 880, 'positive': 368}
+Dated first original figures 7757 for 607 members, 619 document digests, 312 reserved issuer IDs absent from collection.
+127 filing windows, all synthetic original timestamps and quarter dates, one-microsecond lock edges and 1,702 incomplete-group grade checks passed.
+Original interim documents 1132, dated signed undimensioned USD facts 53542.
+Bridges 924. Quarterly differences 32 across 18 groups plus Dolphin attribution residual USD 1.
+443 interim profiles and all long-term debt exceptions checked.
+Statement and supplement disclosures located for all 19 comparative issuers, Dolphin and five post-result bridge cases.
+Peer filings 45 ordered pairs 86 method records 247 agreements on 18 pairs 13 exact and 14 eligibility. Historical passages 29
+192 supplementary statements. 30100 verified unit/period/tag amounts. 375 amounts withheld.
+321 owner claims, 107 period groups, supplementary cash and coverage, 10 additional debt bridges.
+Face-to-tag sensitivity {'in group': 14, 'direct': 13, 'changed': 0}
+26460 simulations, 25800 distinct inputs, including fault and regime. Regimes {'normal': 8820, 'adverse': 8820, 'extreme': 8820}
+v6 and Q3 original groups 1680 frozen outcomes 6720 reviewed expert rows 48
+annual 12 common matches and opposite errors [('base', 9, 0), ('checked', 9, 0), ('expert', 10, 1), ('both', 10, 1)]
+fourth 11 common matches and opposite errors [('base', 10, 0), ('checked', 10, 0), ('expert', 6, 0), ('both', 6, 0)]
+q1 12 common matches and opposite errors [('base', 9, 0), ('checked', 9, 0), ('expert', 9, 0), ('both', 9, 0)]
+q2 12 common matches and opposite errors [('base', 5, 0), ('checked', 5, 0), ('expert', 5, 0), ('both', 5, 0)]
+Following year. Concurrent grades 723 extra on concurrent mechanical basis 0 grades 133 components and disjoint ceiling (24, 25)
+40 power designs. Wilson lower bound at 30 grades needs 28 hits to reach 75%. Previous and passing lower bounds 0.7438 0.7868
+44 calibration bands, 16 scores, 36 withholding scenarios.
+850 earlier-quarter filing lookups, two sales pairs, owner net, relative changes and 2,550 rows of seven lag or regime rules.
+227 method rows and 5,000 paired cluster draws per usable axis, including crossed draws. 3552 subgroup rows and 84 common-support comparisons.
+120 matched calibration rows, 1602 regime and removal comparisons and 12 field-quality contrasts.
+ESEF date and entity counts reproduced from index metadata.
+old 409 distinct companies 592 disjoint ceiling 178 middle sensitivity 26.01
+new 1702 distinct companies 607 disjoint ceiling 202 middle sensitivity 40.48
+combined 2111 distinct companies 784 disjoint ceiling 242 middle sensitivity 40.66
+first_time 472 distinct companies 192 disjoint ceiling 64 middle sensitivity 30.86
+Verified 2111 screens by nine dimensions and 14 dependence panels.
+Pending-only filters before outcome collection, sensitivity coverage {'evidence_only': 1306, 'support_only': 1319, 'joint': 990, 'deletable': 7, 'known_scope': 113}
+Report addresses 3645 recaptured original input digests {'annual_match': 850, 'quarter_match': 850, 'legacy': 149, 'failures': 24} unresolved 0 []
+Offline report c19d0abd18692319cb96ddce354f7b9e1e8ca39f97eebd0cf8b304a13d585e5b
+Chrome/157.0.8103.38
+Offline browser checked en 1400 all 8 routes.
+Offline browser checked he 1400 all 8 routes.
+Offline browser checked en 360 all 8 routes.
+Offline browser checked he 360 all 8 routes.
+Offline browser checked en 981 all 8 routes.
+Offline browser checked he 981 all 8 routes.
+Offline browser checked en 320 all 8 routes.
+Offline browser checked he 320 all 8 routes.
+Keyboard expansion, panel filters, charts, language state, resets and empty searches passed.
+32 additional historical disjoint ceilings by exact company packing.
+Preserved 781 original rows for following
+Preserved 15 original rows for following_metrics

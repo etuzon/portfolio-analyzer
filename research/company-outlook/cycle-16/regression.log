@@ -1,0 +1,15 @@
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+app/local_portfolio.py:5968: 1 warning
+tests/test_outlook_evidence_v6.py: 5 warnings
+tests/test_outlook_scoring_v5.py: 18 warnings
+tests/test_company_outlook_accuracy.py: 3 warnings
+tests/test_company_report_check_history.py: 56 warnings
+tests/test_company_outlook_recent.py: 8 warnings
+  /etuzon/projects/ai/accounts-manager/app/local_portfolio.py:5968: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+160 passed, 91 warnings in 7.19s

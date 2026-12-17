@@ -1,0 +1,10 @@
+factor,rule,roster,issued,lost,known,alerts,detections,events_outside,severe_outside,correct
+wrate,rise_both,781,23,758,23,23,10,252,51,10
+wrate,rise_rate,781,23,758,23,23,10,252,51,10
+wrate,agree,781,42,739,41,23,10,245,50,21
+crate,rise_both,781,55,726,47,47,20,242,51,20
+crate,rise_rate,781,57,724,48,48,20,242,51,20
+crate,agree,781,89,692,76,47,20,232,48,39
+wrtyrate,rise_both,781,14,767,13,13,8,254,52,8
+wrtyrate,rise_rate,781,17,764,16,16,8,254,52,8
+wrtyrate,agree,781,29,752,25,13,8,250,51,16

@@ -8430,6 +8430,69 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
   font-variant-numeric: tabular-nums;
 }
 
+.holding-outlook-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 10px;
+}
+
+.holding-outlook-toolbar .status-line,
+.holding-outlook-run .status-line {
+  min-width: 0;
+  margin-block: 0;
+  overflow-wrap: anywhere;
+}
+
+.holding-outlook-run {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 7px;
+  padding-block: 10px;
+  border-block-start: 1px solid #2b3340;
+}
+
+.holding-outlook-run h3 {
+  margin: 0;
+}
+
+.holding-outlook-run > details {
+  width: 100%;
+}
+
+.holding-outlook-run-results summary {
+  cursor: pointer;
+  padding-block: 5px;
+}
+
+.holding-outlook-run-results ul {
+  margin-block: 3px 8px;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.holding-outlook-run-results li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  border-block-start: 1px solid #2b3340;
+  padding-block: 5px;
+}
+
+.holding-outlook-run-results li :is(bdi, span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.holding-outlook-run-results li small {
+  display: block;
+  color: #aebbd0;
+}
+
 .outlook-workbench-actions > button {
   min-height: 40px;
 }
@@ -8696,6 +8759,53 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 .outlook-summary .stat b,
 .outlook-scorecard .stat b { line-height: 1.25; }
 
+.outlook-track {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #33455b;
+  border-radius: 10px;
+  background: #141c28;
+  color: #b7c6d9;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.outlook-track-head,
+.outlook-track-line,
+.outlook-track-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.outlook-track-head { justify-content: space-between; }
+.outlook-track strong { color: #f1f6ff; }
+.outlook-track-status { color: #d4deec; font-weight: 650; }
+.outlook-track-line strong { margin-inline-start: 4px; font-size: 15px; }
+.outlook-track bdi { white-space: nowrap; }
+.outlook-track-details { border-top: 1px solid #33455b; }
+.outlook-track-details summary {
+  width: fit-content;
+  padding-block: 7px 3px;
+  color: #91ceff;
+  font-weight: 650;
+  cursor: pointer;
+}
+/* Leave room for the sticky Company Analysis heading and stacked tabs. */
+.outlook-track-details summary,
+[data-reload-outlook-history],
+#companyOutlookHistoryHeading { scroll-margin-block-start: 225px; }
+
+.outlook-track-details summary:hover { text-decoration: underline; }
+.outlook-track-details summary:focus-visible { outline: 2px solid #91ceff; outline-offset: 2px; }
+.outlook-track-details .outlook-track-line { margin-top: 6px; color: #edf4ff; }
+.outlook-track-details p { margin: 6px 0 0; max-width: 88ch; }
+
 .outlook-words {
   border: 1px solid rgba(33, 167, 255, 0.2);
   border-inline-start: 3px solid #21a7ff;
@@ -8919,8 +9029,42 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 }
 
 .outlook-recent-panel .outlook-peer-ranking-table {
-  min-width: 560px;
+  min-width: 640px;
 }
+
+.outlook-recent-panel .outlook-peer-ranking-table td:first-child,
+.outlook-recent-panel .outlook-peer-ranking-table th {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.outlook-recent-panel .outlook-peer-ranking-table td bdi { white-space: nowrap; }
+.outlook-recent-panel .outlook-peer-ranking-table :is(th, td):first-child { min-width: 64px; }
+.outlook-recent-panel .outlook-peer-ranking-table :is(th, td):last-child { min-width: 88px; }
+.outlook-recent-panel .outlook-peer-ranking-table td:nth-child(2) { max-width: 320px; }
+.outlook-table .outlook-evidence-note { white-space: normal; max-inline-size: 28ch; }
+#companyOutlookRecent:not([hidden]) ~ #companyOutlookEmpty { display: none; }
+
+@media (max-width: 760px) {
+  #companyOutlookTable .outlook-table { min-width: 0; }
+  #companyOutlookTable .outlook-table td { white-space: normal; overflow-wrap: anywhere; }
+  #companyOutlookTable .outlook-table td:first-child { row-gap: 3px; }
+  #companyOutlookTable .outlook-table td:first-child > * { grid-column: 2; min-width: 0; }
+}
+
+.outlook-recent-panel .outlook-disclosure-risk,
+.outlook-holding-actions [data-outlook-risk]::before {
+  color: #ffbf81;
+  font-weight: 700;
+}
+
+.outlook-holding-actions [data-outlook-risk]::before {
+  content: "⚠";
+  margin-inline-end: 3px;
+}
+
+.outlook-recent-evidence li + li { margin-block-start: 5px; }
+.outlook-recent-evidence li { overflow-wrap: anywhere; }
+.outlook-scorecard .outlook-validation-note { grid-column: 1 / -1; margin: 0; }
 
 .outlook-recent-evidence {
   margin-block: 8px;
@@ -12567,6 +12711,16 @@ html[dir="rtl"] .settings-menu-button.active {
 .holdings-table-wrap .holdings-table thead th { text-align:center; }
 .holdings-table-wrap .holdings-table td.holding-risk-cell { text-align:center; padding-inline:6px; }
 .holdings-table-wrap .holding-risk-cell .risk-badge { padding:4px 6px; gap:5px; white-space:nowrap; }
+.holdings-table-wrap .holding-risk-cell .risk-badge.risk-incomplete {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.holding-risk-cell .risk-incomplete .risk-data-status {
+  flex-basis: 100%;
+  max-width: 100%;
+  overflow-wrap: normal;
+  text-align: center;
+}
 
 #transactionEntryModal > .modal-card > .section-head { flex-direction:row; align-items:flex-start; }
 #transactionEntryModal #accountTransactionSection { margin:0; padding:0; border:0; background:transparent; }

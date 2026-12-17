@@ -1,0 +1,35 @@
+issuer,source,diagnostic,value
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,YoY pp as filed,4.705808754020954
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,YoY pp remove credits both years,1.3545144461010703
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,YoY pp remove net disclosed operating effects,0.9607864537091781
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,annual YoY pp,-4.77247740913073
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,annual YoY pp before equity,-4.704271227644807
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,Q1 2021 YoY pp,-11.45714104612246
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,annual profit shortfall,333.85335008908334
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,zero incremental churn price rise to avoid event,368.29891618464285
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,CVM gross profit per kg 2020,1.198372338819266
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,CVM gross profit per kg 2021,1.2930794526983382
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,prior gross per kg on lost volume,-340.3377442246715
+MDIA3,M0 pp7–9 M1 pp15+33 CVM accounts 3.01 3.03 3.04.06 3.05,new gross per kg on actual volume,161.27674422467203
+CAMT,CA pp107–108,pro forma sales change %,-4.529851748747438
+CAMT,CA pp107–108 CB p90,FY24 sales increase vs FY23 pro forma %,28.50163158997696
+NVMI,NA p121,product gross profit delta,-31.694000000000017
+NVMI,NA p121,service gross profit delta,7.901000000000003
+NVMI,NA p121 N4 operations,gross movement old base pp,0.1179441992861241
+NVMI,NA p120,cash plus short deposits less principal,27.423999999999978
+KRNT,K2023 K2024 note 2x and balance sheets,allowance % gross FY22,1.0837322682017092
+KRNT,K2023 K2024 note 2x and balance sheets,allowance % gross FY23,5.287328417240716
+KRNT,K2023 K2024 note 2x and balance sheets,allowance % gross FY24,12.373162699793848
+KRNT,K2021 20-F cash,FY21 audited cash,39.167
+KRNT,K9 K2024 consolidated cash,FY24 cash after lease builds and PP&E,33.585
+KRNT,K9 K2024 consolidated cash,FY24 cash less AR inflow,5.412000000000003
+KRNT,K9 K2024 consolidated cash,FY24 funding after share repurchases,-50.470000000000006
+KRNT,K2023 note 2x,FY23 YoY pp ex full FY23 provision,-11.743939073213056
+ORL,B8i p65 and B9 p64,FY22 pre-settlement USD/bbl,19.8
+ORL,B8i p65 and B9 p64,FY22 pre-settlement less benchmark,0.6000000000000014
+ORL,B8i p65 and B9 p64,FY23 pre-settlement USD/bbl,15.8
+ORL,B8i p65 and B9 p64,FY23 pre-settlement less benchmark,2.9000000000000004
+ORL,B8i p65 and B9 p64,FY24 pre-settlement USD/bbl,10.6
+ORL,B8i p65 and B9 p64,FY24 pre-settlement less benchmark,2.6999999999999993
+ORL,B3 p16,Q3 reported hedge gain less settlement loss basis,186
+ORL,B3 p16+27,Q3 YoY pp after subtracting current hedge timing only,1.3624031228137516

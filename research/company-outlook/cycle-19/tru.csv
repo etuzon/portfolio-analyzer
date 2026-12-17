@@ -1,0 +1,6 @@
+id,symbol,ex,amount,pay,source
+36,TRU,2020-11-24,0.075,2020-12-10,https://chartexchange.com/symbol/nyse-tru/historical/dividends/
+36,TRU,2021-03-10,0.075,2021-03-26,https://chartexchange.com/symbol/nyse-tru/historical/dividends/
+36,TRU,2021-05-25,0.095,,https://investors.transunion.com/~/media/Files/T/Transunion-IR/reports-and-presentations/transunion-q2-2021-form-10-Q.pdf#page=38
+36,TRU,2021-08-24,0.095,2021-09-09,https://chartexchange.com/symbol/nyse-tru/historical/dividends/
+36,TRU,2021-11-23,0.095,2021-12-09,https://chartexchange.com/symbol/nyse-tru/historical/dividends/

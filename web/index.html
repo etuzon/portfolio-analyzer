@@ -21,6 +21,7 @@
     <link rel="shortcut icon" href="/assets/portfolio-vault/favicon.ico?v=1" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/portfolio-vault/icon-180.png?v=1" />
   <link rel="stylesheet" href="/styles.css?v=charts-1" />
+  <link rel="stylesheet" href="/company-outlook-monitor.css?v=2" />
   <link rel="stylesheet" href="/holdings-sort.css?v=20261114-stress-loss-v4" />
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
@@ -268,6 +269,12 @@
               <h2>Holdings</h2>
             </div>
             <span id="count" class="count"></span>
+          </div>
+
+          <div id="holdingOutlookToolbar" class="holding-outlook-toolbar" hidden>
+            <button id="runHoldingOutlooks" class="secondary compact-button" type="button" disabled>Run outlooks for all holdings</button>
+            <button id="manageHoldingOutlooks" class="secondary compact-button" type="button" aria-haspopup="dialog" aria-controls="holdingOutlookRunsModal">Outlook schedules and results</button>
+            <p id="holdingOutlookToolbarStatus" class="status-line" role="status" aria-live="polite" hidden></p>
           </div>
 
           <div class="toolbar holdings-filter-toolbar">
@@ -1762,14 +1769,36 @@
                 <p>Reports are cached locally. Fresh data is reused until the configured refresh interval expires; a refresh may download the complete provider dataset rather than only missing years. Saved evidence can remain available if an online refresh fails.</p>
                 <h4>Company Outlook</h4>
                 <p>Analyze a ticker against comparable industry peers. A complete score requires the shared financial measurements and at least two usable peers; incomplete analyses show available evidence without saving a directional forecast. Financial companies require a specialized model. Related industries provide context rather than extra score points.</p>
+                <p>For a current annual rank, reports must be dated and no older than 550 days. Two listings of one issuer count once when an SEC identifier is available. Conflicting SEC industry codes exclude a peer even in a manual group. Check the company rows for missing measurements and exclusions.</p>
                 <p>Scored analyses save their original forecast and report baseline. In Forecast evaluation history, use Check company reports on a card to check one company, or Check all company reports to check pending and retryable forecasts across all companies. Each comparison uses its saved annual report baseline, peer group and cutoff. The current evaluation measures revenue growth and net margin versus peers, not stock-price returns. A no-new-report check receives no accuracy grade. Review failed companies in the check results and check again to retry.</p>
-                <p>Open Automatic report checks to set daily, weekly or monthly checks and a timezone. Enable Automatic schedule and select Save schedule. The schedule starts disabled and runs while the app is running. Select Alert me when a newer annual report is found to receive an in-app alarm for each company and report period. Open the alarm to review that company's forecasts. Admins and Operators can start checks and change the schedule. Viewers can read the results and timing.</p>
+                <p>Open Automatic report checks to set daily, weekly or monthly checks and a timezone. Enable Automatic schedule and select Save schedule. The schedule starts disabled and runs while the app is running. Disabling the schedule, changing its owner or losing permission stops subsequent checks in the batch. Select Alert me when a newer annual report is found to receive an in-app alarm for each company and report period. Open the alarm to review that company's forecasts. Admins and Operators can start checks and change the schedule. Viewers can read the results and timing.</p>
+                <p>Before enabling live SEC report checks, have the administrator configure a public organization and contact for SEC requests. Conflicting first filings or incompatible reporting bases can leave a forecast ungraded.</p>
                 <p>Closing Company outlook leaves the check running in the background. Reopen it to see progress or results without starting another check. Select Check progress if status could not be refreshed. A failed save keeps your schedule entries for retry.</p>
                 <p>Comparison options let you supply peer tickers and related companies. For a historical backtest, choose an as-of date; only reports filed by that date can support the analysis. Historical backtests and calibration runs do not establish prospective forecast accuracy.</p>
+                <p>In Market Research → Company Analysis → Company outlook, select Validation and research. All signed-in users can read it.</p>
+                <p>Overview shows the annual v6 criteria, independently held research counts and the Research Director’s decision. Open How to read the lower bound for the Wilson range assumptions. Calendar shows original reporting windows in UTC and independently released totals for closed panels.</p>
+                <p>In Model comparison, select a study and model. Compare accuracy on a 0–100% scale and mean absolute error on the scale shown. Sales growth is in percent. Profit change is measured relative to prior sales, in percentage points. Open Read the statistics and Read paired uncertainty for definitions. Select a year bar to review its matched forecasts. Historical and shadow results do not count toward prospective validation.</p>
+                <p>In Forecasts, filter by company, sector, industry, year, horizon or result. When the company field is a search box, type part of a name or ticker and select Apply or press Enter. Clear filters restores all rows in the selected study. Open a row to compare predictions, view available saved rationale, and distinguish dated filings and later outcomes. Research history preserves the original reviews.</p>
+                <p>Refresh reloads the saved snapshot while you keep reading. The monitor can reuse in-memory calculations for the same journal revision and verifies research releases on every refresh. Failed or denied requests clear the results. Retry to reload. Return to forecasts for report checks and schedules.</p>
+                <p>The calendar shows deadlines even when delivery is disconnected. The dashboard does not collect original publications. Confirm coverage and any gaps with the independent custodian. If totals are missing, ask the administrator to check the signed inventory and the daily review. Refresh cannot import a release.</p>
+                <p>An incomplete archive or a change to the stored file format can hide a tally. Ask the administrator to restore the exact verified file and its receipt together. Identical signed retries do not add grades.</p>
+                <p>In the separate local research panel, open Cycle history to see the Research Director’s decision and ranked alternatives after independent review. A new direction can follow a completed study when review and run limits permit. Research cycles do not change saved forecasts or count toward forecast accuracy.</p>
+                <p>Validation counts each eligible issuer and annual outcome once. The company and all frozen peers must first report after recording and by the cutoff. Revisions stay separate. A missing original withholds the grade. Conflicting or quarterly inputs exclude the forecast from annual validation. Deleting a card retains its validation history. The model and neutral benchmark use identical outcomes. At least 30 distinct observations, 75% exact accuracy and a 75% unrounded lower bound of the two-sided 95% Wilson interval are required.</p>
+                <p>The daily Director review runs while the application is running. It reads saved grades and independently released totals. A weaker year triggers review because coverage may have changed. Prior-year shadow forecasts are saved only with new annual forecasts that have complete inputs. They add no independent trials.</p>
+                <p>After Analyze and save, look for Forecast accuracy below the score or on a saved forecast in Forecast evaluation history. Open How accuracy is measured for the counts. All signed-in users can read them. The window allows 30 days per month for the next annual filing, through the date shown on the card.</p>
+                <p>Accuracy shows correct directions out of eligible results for annual model v6 across all saved companies in the same window, even when viewing one ticker. Dates cover the first through last eligible evaluation in UTC. Earlier models, historical tests and quarterly comparisons are separate. The overall evaluation grade can include earlier models and backtests.</p>
+                <p>The outcome is positive when revenue growth beats the saved peer median by more than 1 percentage point and net margin beats its median by more than 0.5 percentage points. Both below their medians by more than those amounts means negative. Other comparable results, including exact boundaries, are neutral.</p>
+                <p>Awaiting results means no eligible grades yet. Pending reports, incomplete comparisons with grades withheld and excluded forecasts are counted separately. A small sample or shared peers limit reliability. Past accuracy gives no probability for this forecast or for a share price increase. Reload forecast history retries a failed read of saved checks without starting another report check.</p>
                 <p>Select Peer ranking on a forecast card to see the saved annual rank, its date, and the saved comparison group. Older forecasts may contain only the forecast company's rank. If the saved breakdown is missing, select Recalculate annual ranking to compare that group using current annual reports. The recalculated denominator counts only companies with comparable data. Other members remain visible without ranks. Select Show saved ranking to return to the original forecast. Companies with equal scores share a rank. Deep research opens a company's current reports without saving a forecast.</p>
                 <p>Enter a ticker and select Recent developments to compare its latest comparable quarter and recent official company disclosures with peers. Enter peer tickers in Comparison options to use your own group. Recent developments on a saved forecast uses its saved peer group. The current rank is dated and separate from the saved annual rank. Open a company's evidence for sources, dates, coverage and the effect of disclosures on the score. Missing comparable evidence leaves a rank unavailable. All signed-in users can open this view. Select Refresh developments to check again. SEC data may be reused for up to 30 minutes.</p>
+                <p>If the SEC issuer identifier conflicts with the requested company, the app rejects that response. Check the ticker and retry once the source is corrected.</p>
                 <p>Recent developments uses SEC filings. A rank requires the selected company and at least two peers from the same SEC industry. Quarter ends must be within 45 days of the selected company's quarter end, and quarterly results can be up to 150 days old. The financial measurements compare the latest quarter with the same quarter a year earlier. Open How the score works to see how financial results and disclosures affect the rank.</p>
+                <p>Recent developments uses SEC filings for supported US listings, independently of the historical backtest date. It omits general press and social media. Read the original filing for amounts and guidance. The 30-day window includes the check date and uses filing dates. An 8-K may cover several events on different dates.</p>
+                <p>Only the largest eligible deduction from an original 8-K applies. A warning marks bankruptcy, possible debt acceleration or non-reliance disclosures even when the score is high. Incomplete coverage leaves the adjustment and rank unavailable. A zero adjustment means no qualifying deduction was found in the covered filings.</p>
+                <p>Holdings can show a scheduled comparison for up to 29 days after its check. Check the date, then select Refresh developments to request current evidence. The source can reuse SEC responses for 30 minutes.</p>
                 <p>In dashboard Holdings, Risk and outlook shows two scores out of 100 below the stress-loss score. The latest available saved annual score appears first, followed by the recent developments score. The color reflects each score's band. Recent scores load as rows come into view. A dash means no score is available. Hover or focus a score for its type, band and date, or select it for details.</p>
+                <p>Above Holdings, select Run outlooks for all holdings to check reports and news in the background. The run covers all open stock and RSU holdings across accounts, processes each listing once, and uses the full holdings list even when filters are set. The report check refreshes annual and quarterly evidence and saves a usable annual forecast only for a new fiscal period. The news check refreshes official company disclosures for supported listings and updates the recent developments score when comparable evidence is available.</p>
+                <p>Open Outlook schedules and results to see progress, results by listing and reasons for unavailable scores. You can retry a check from its own results. Set separate schedules for financial reports and company news so news can be checked more frequently. Both schedules start disabled. Choose a frequency and timezone for each, then save it. Scheduled checks run while the app is running. Admins and Operators can start checks and save schedules. Viewers can see results. Closing the window leaves the work running.</p>
               </article>
               <article class="help-feature">
                 <h3>Macro Scenarios</h3>
@@ -1902,7 +1931,7 @@
                 <p>Open Settings → Market Banner, or Manage beside the dashboard strip. Choose Type, then search market instruments by name, symbol or English/Hebrew alias. Select a result, optionally enter a display name, and Add. Arrow keys move through suggestions; Enter selects the highlighted result without adding it. Escape closes suggestions first. Changing Type clears the instrument selection and keeps your optional display name.</p>
                 <p>Index suggestions include S&amp;P 500, separate Nasdaq Composite and Nasdaq 100 choices, and Israeli TA-35, TA-90 and TA-125. Searching TA-100 or TLV100 finds TA-125, clearly labelled as formerly TA-100; it does not create a separate current TA-100 quote. Index levels use points. Commodity suggestions are named futures, with their per-unit price basis shown; they are not spot prices.</p>
                 <p>Security price means a security quote, rather than an exchange-rate field. For a custom ticker, type its provider symbol and explicitly choose Use custom symbol. Suggestions are a curated list, not every instrument worldwide; names, symbols and commodity units identify the selected instrument. Availability and quote dates depend on configured data providers. Missing prices stay unavailable, and saved prices retain their dates. Use dashboard Refresh to retry quote loading. If suggestions fail to load, use their Retry action or choose a custom symbol.</p>
-                <p>Admin and Operator can add, reorder or remove banner items; Viewers can inspect them. Duplicate instruments and additions beyond 24 items are blocked. Choices are saved in this browser and included in saved client state. The compact market strip stays pinned below navigation as you scroll. Scroll the strip sideways to reach more instruments. Hover, tap, or keyboard-focus a card to read its full name, unit, quote date and status; Escape closes the details. Each quote loads independently, so a slow source does not hide other prices. Requests stop waiting after 30 seconds; unavailable quotes can be retried with dashboard Refresh. A failed refresh keeps the selected cards visible; any retained quote keeps its original date and is marked as saved data. Use dashboard Refresh to retry without adding the instrument again. Removing an item removes its card immediately. In Manage, use the up and down arrows beside an instrument to move it earlier or later. Order changes appear immediately and are saved with your choices, including across reloads. The first item appears on the right in Hebrew and on the left in English; changing the interface language keeps your chosen order.</p>
+                <p>Admin and Operator can add, reorder or remove banner items; Viewers can inspect them. Duplicate instruments and additions beyond 24 items are blocked. Choices are saved in this browser and included in saved client state. The compact market strip stays pinned below navigation as you scroll. Scroll the strip sideways to reach more instruments. Hover, tap, or keyboard-focus a card to read its full name, unit, quote date and status. Press Escape to close the details. Quote updates keep them closed until you move the pointer over a card, tap it or focus it again. Each quote loads independently, so a slow source does not hide other prices. Requests stop waiting after 30 seconds; unavailable quotes can be retried with dashboard Refresh. A failed refresh keeps the selected cards visible; any retained quote keeps its original date and is marked as saved data. Use dashboard Refresh to retry without adding the instrument again. Removing an item removes its card immediately. In Manage, use the up and down arrows beside an instrument to move it earlier or later. Order changes appear immediately and are saved with your choices, including across reloads. The first item appears on the right in Hebrew and on the left in English; changing the interface language keeps your chosen order.</p>
                 <p>Hover, keyboard-focus or tap a market card to view available historical low and high values for the past 1, 3 and 5 calendar years. Dates use dd/mm/yyyy; each range shows its units, source and observation dates. Daily price highs/lows and daily FX reference rates are labelled separately. Partial history shows its actual available dates, and missing ranges remain unavailable. Futures history may combine successive contracts. Historical ranges load in the background only when details are opened, using enabled providers and cached observations; saved history keeps its original dates. Use dashboard Refresh to retry. Tab can reach the details region to scroll it; Escape closes it and returns focus to the card.</p>
               </article>
               <article class="help-feature">
@@ -2788,11 +2817,14 @@
           <div id="financeReportTable" class="table-wrap finance-report-table"></div>
         </div>
         <div id="researchOutlookPanel" class="online-report-panel company-outlook-panel research-panel" role="tabpanel" aria-labelledby="researchOutlookTab" data-research-panel="outlook">
+          <section id="outlookMonitor" aria-labelledby="outlookMonitorTitle" data-i18n-skip hidden></section>
+          <div id="outlookForecastView" class="company-outlook-panel">
           <div class="section-head compact-head">
             <div>
               <h3>Company and industry outlook</h3>
               <p class="section-note">Start with a ticker. We compare its filings with peers and save the result so it can be evaluated later.</p>
             </div>
+            <button id="openOutlookMonitor" type="button" class="secondary" data-open-monitor aria-controls="outlookMonitor">Validation and research</button>
           </div>
           <section id="companyOutlookWorkbench" class="outlook-workbench" aria-label="Company outlook setup">
             <div class="outlook-primary-form">
@@ -2804,7 +2836,7 @@
               <label class="field" for="outlookHorizon">
                 <span>Prediction horizon</span>
                 <select id="outlookHorizon"><option value="12">12 months</option><option value="6">6 months</option><option value="18">18 months</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option></select>
-                <small>When the prediction should be evaluated</small>
+                <small>Time allowed for the next annual filing</small>
               </label>
               <div class="outlook-workbench-actions">
                 <button id="runCompanyOutlook" class="outlook-primary-action" type="button">Analyze and save</button>
@@ -2873,6 +2905,7 @@
           <div id="companyOutlookResults" class="outlook-results" hidden>
             <div class="outlook-result-heading"><div><h4 id="companyOutlookResultTitle" tabindex="-1">Score and report evidence</h4></div></div>
             <div id="companyOutlookSummary" class="report-grid outlook-summary"></div>
+            <div id="companyOutlookAccuracy" aria-live="polite" hidden></div>
             <div id="companyOutlookWords" class="outlook-words"></div>
             <div id="companyOutlookTable" class="table-wrap finance-report-table"></div>
             <div class="outlook-diagram-wrap">
@@ -2884,6 +2917,7 @@
           <div class="outlook-history">
             <div class="section-head compact-head outlook-report-check-header">
               <div><h4 id="companyOutlookHistoryHeading" tabindex="-1">Forecast evaluation history</h4><p class="section-note">Saved forecasts retain their original score and evaluation rule for comparison with later reports.</p></div>
+              <button type="button" class="secondary" data-open-monitor aria-controls="outlookMonitor">Validation and research</button>
               <button id="checkAllCompanyReports" class="secondary" type="button" disabled>Check all company reports</button>
             </div>
             <div class="outlook-report-check-status">
@@ -2910,6 +2944,7 @@
             </details>
             <div id="companyOutlookScorecard" class="report-grid outlook-scorecard"></div>
             <div id="companyOutlookHistory" class="stack management-list"></div>
+          </div>
           </div>
         </div>
         <div id="researchSignalsPanel" class="online-report-panel research-panel signals-panel" role="tabpanel" aria-labelledby="researchTitle" data-research-panel="signals" hidden>
@@ -3774,6 +3809,60 @@
       </section>
     </div>
 
+    <div id="holdingOutlookRunsModal" class="modal" hidden>
+      <div class="modal-backdrop" data-close></div>
+      <section class="modal-card wide holding-outlook-runs-card" role="dialog" aria-modal="true" aria-labelledby="holdingOutlookRunsTitle">
+        <div class="section-head">
+          <h2 id="holdingOutlookRunsTitle" tabindex="-1" data-modal-initial-focus>Outlook schedules and results</h2>
+          <button class="icon-button" type="button" data-close aria-label="Close">×</button>
+        </div>
+        <p id="holdingOutlookRunsStatus" class="status-line" role="status" aria-live="polite" tabindex="-1" hidden></p>
+        <button id="refreshHoldingOutlookRuns" class="secondary compact-button" type="button" hidden>Check progress</button>
+        <section class="holding-outlook-run" data-holding-outlook-mode="annual" aria-labelledby="holdingOutlookReportsTitle">
+          <h3 id="holdingOutlookReportsTitle">Financial reports (annual and quarterly)</h3>
+          <p class="status-line" data-holding-outlook-progress role="status" aria-live="polite"></p>
+          <button class="secondary compact-button" type="button" data-holding-outlook-retry hidden>Retry check</button>
+          <details class="holding-outlook-run-results" data-holding-outlook-results hidden>
+            <summary>Results by listing</summary>
+            <ul data-holding-outlook-items></ul>
+          </details>
+          <details class="automatic-schedule-panel" data-holding-outlook-schedule hidden>
+            <summary>Financial reports schedule</summary>
+            <p class="section-note" data-holding-outlook-next></p>
+            <form novalidate>
+              <fieldset class="outlook-report-schedule-fields">
+                <legend class="sr-only">Financial reports schedule</legend>
+                <div data-holding-outlook-editor></div>
+                <button class="secondary compact-button" type="submit">Save schedule</button>
+              </fieldset>
+            </form>
+            <p class="status-line" data-holding-outlook-schedule-status role="status" aria-live="polite" hidden></p>
+          </details>
+        </section>
+        <section class="holding-outlook-run" data-holding-outlook-mode="recent" aria-labelledby="holdingOutlookNewsTitle">
+          <h3 id="holdingOutlookNewsTitle">Company news</h3>
+          <p class="status-line" data-holding-outlook-progress role="status" aria-live="polite"></p>
+          <button class="secondary compact-button" type="button" data-holding-outlook-retry hidden>Retry check</button>
+          <details class="holding-outlook-run-results" data-holding-outlook-results hidden>
+            <summary>Results by listing</summary>
+            <ul data-holding-outlook-items></ul>
+          </details>
+          <details class="automatic-schedule-panel" data-holding-outlook-schedule hidden>
+            <summary>Company news schedule</summary>
+            <p class="section-note" data-holding-outlook-next></p>
+            <form novalidate>
+              <fieldset class="outlook-report-schedule-fields">
+                <legend class="sr-only">Company news schedule</legend>
+                <div data-holding-outlook-editor></div>
+                <button class="secondary compact-button" type="submit">Save schedule</button>
+              </fieldset>
+            </form>
+            <p class="status-line" data-holding-outlook-schedule-status role="status" aria-live="polite" hidden></p>
+          </details>
+        </section>
+      </section>
+    </div>
+
     <div id="outlookPeerRankingModal" class="modal" hidden>
       <div class="modal-backdrop" data-close></div>
       <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="outlookPeerRankingTitle">
@@ -3866,9 +3955,12 @@
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
+  <script src="/company-outlook-accuracy.js?v=outlook-accuracy-v1"></script>
   <script src="/app.js?v=charts-1"></script>
+  <script src="/company-outlook-monitor.js?v=2"></script>
   <script src="/company-outlook-ranking.js?v=outlook-scores-saved-view"></script>
-  <script src="/company-outlook-recent.js?v=outlook-scores-saved-view"></script>
-  <script src="/holding-outlook-scores.js"></script>
+  <script src="/company-outlook-recent.js?v=outlook-evidence-v6"></script>
+  <script src="/holding-outlook-scores.js?v=outlook-evidence-v6"></script>
+  <script src="/holding-outlook-runs.js?v=outlook-evidence-v6"></script>
   </body>
 </html>

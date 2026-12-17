@@ -1,0 +1,56 @@
+index|year|url|lines|section
+10_annual|2021|https://www.sec.gov/Archives/edgar/data/1099160/000119312521048932/d48230d10k.htm|588–589, 971–1001|FCC market radio headroom
+10_q3|2021|https://www.sec.gov/Archives/edgar/data/1099160/000119312521321590/d164391d10q.htm|450–465, 505–506, 529, 906–910, 1039–1060|Advertising, secured notes, esports
+10_outcome|2021|https://www.sec.gov/Archives/edgar/data/1099160/000119312523080428/d333750d10k.htm|1046–1126, 1163, 1202–1206,2863|Impairments by date and asset
+11_q3|2021|https://www.sec.gov/Archives/edgar/data/1320760/000143774921026742/tssi20210930_10q.htm|176–194, 343, 438–456, 517–518, 531–534, 574–576, 660–700, 726, 735–746, 994–1016, 1077–1095|Billing, factoring, senior collateral, MHW, cash timing
+11_base|2021|https://www.sec.gov/Archives/edgar/data/1320760/000143774922007676/tssi20211231_10k.htm|1911–1927|Loan availability
+11_outcome|2021|https://www.sec.gov/Archives/edgar/data/1320760/000143774923008857/tssi20221231_10k.htm|682–695, 1012–1016, 1034, 1614–1616, 1791–1812, 1834–1835|Mix, financing fees, repayment and supplier funding
+21_annual|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333723000013/sri-20221231.htm|361|Customer concentration
+21_q3|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333723000056/sri-20230930.htm|834–848, 1095–1111, 1225–1234, 1250–1260|Volumes, launches, purchased inputs
+21_outcome|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333725000012/sri-20241231.htm|328, 716–727, 795–802, 818–853|Volume, price and component cost
+33_q3|2023|https://www.sec.gov/Archives/edgar/data/1290900/000162828023038031/cvgi-20230930.htm|350–352, 895–901, 1040–1042|Commercial Vehicle Group markets and price recovery
+34_release|2023|https://www.sec.gov/Archives/edgar/data/75362/000095017023054708/pcar-ex99_1.htm|25–28, 111–113,169–170|PACCAR third-quarter release
+34_q3|2023|https://www.sec.gov/Archives/edgar/data/75362/000095017023058179/pcar-20230930.htm|196, 287–301, 1691–1703, 2390–2393, 2420–2431|PACCAR inventory, operating cash, expectations and credit
+34_outcome|2023|https://www.sec.gov/Archives/edgar/data/75362/000095017025023145/pcar-20241231.htm|192, 598–616, 683–694, 720–756|PACCAR activity, pricing, cost, investment and industry data
+17_q3|2023|https://www.sec.gov/Archives/edgar/data/69488/000095017023057417/mye-20230930.htm|1068–1072|Myers volume and mix
+17_outcome|2023|https://www.sec.gov/Archives/edgar/data/69488/000095017025034598/mye-20241231.htm|767–769, 780, 800|Myers acquisition, pricing and charge
+23_q3|2023|https://www.sec.gov/Archives/edgar/data/1122976/000112297623000056/avnt-20230930.htm|709–718|Avient cost and demand
+23_outcome|2023|https://www.sec.gov/Archives/edgar/data/1122976/000112297625000008/avnt-20241231.htm|576–582|Avient sales and gross profit
+18_q3|2023|https://www.sec.gov/Archives/edgar/data/96271/000095017023062262/ck0000096271-20230930.htm|265–276, 480–485, 591, 1031–1042|Tampa transfer and electric activity
+28_q3|2024|https://www.sec.gov/Archives/edgar/data/96271/000095017024124278/ck0000096271-20240930.htm|797–801, 825|Tampa storm recovery
+19_q3|2023|https://www.sec.gov/Archives/edgar/data/755001/000095017023059748/utl-20230930.htm|345–348|Unitil weather and rate
+19_outcome|2023|https://www.sec.gov/Archives/edgar/data/755001/000095017025017154/utl-20241231.htm|999–1002|Unitil gross profit
+20_q3|2023|https://www.sec.gov/Archives/edgar/data/885568/000095017023059939/ck0000885568-20230930.htm|639–651, 675–686|ODEC formula
+20_outcome|2023|https://www.sec.gov/Archives/edgar/data/885568/000095017025040959/ck0000885568-20241231.htm|1164–1179, 1493, 1852|ODEC net margin and operating result
+24_q3|2023|https://www.sec.gov/Archives/edgar/data/1361538/000155837023018043/prim-20230930x10q.htm|853–867, 925–928, 943–961, 990–993, 1898–1906, 1926, 1940–1967|Primoris backlog, modifications, estimated loss recognition
+24_base|2023|https://www.sec.gov/Archives/edgar/data/1361538/000155837024001719/prim-20231231x10k.htm|3555–3563|Primoris annual MSA
+24_follow|2023|https://www.sec.gov/Archives/edgar/data/1361538/000155837024014294/prim-20240930x10q.htm|695–699, 775–821, 1636–1662|Primoris following September and reclassified data
+24_outcome|2023|https://www.sec.gov/Archives/edgar/data/1361538/000155837025001397/prim-20241231x10k.htm|305–306, 709–715, 1437–1440|Primoris cancellations and modifications
+21_refi|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333723000061/sri-20231102.htm|62–78|Stoneridge refinancing and restrictions
+35_q3|2024|https://www.sec.gov/Archives/edgar/data/1257640/000155837024014630/kro-20240930x10q.htm|1095–1116, 1134–1159, 1324–1367|Kronos capacity, pricing, sales and production volumes
+35_next|2024|https://www.sec.gov/Archives/edgar/data/1257640/000155837025006743/kro-20250331x10q.htm|936–940, 955–983|Kronos customer demand, unit costs and Q1 rebound
+35_q2|2024|https://www.sec.gov/Archives/edgar/data/1257640/000155837025010527/kro-20250630x10q.htm|914, 967–982, 994–1022|Kronos storage, idle cost and Q2 reversal
+35_q3b|2024|https://www.sec.gov/Archives/edgar/data/1257640/000110465925107746/kro-20250930x10q.htm|1010–1027, 1035–1064|Kronos Q3 idle cost and price
+35_outcome|2024|https://www.sec.gov/Archives/edgar/data/1257640/000110465926025219/kro-20251231x10k.htm|228–229, 305–320, 617–637, 668–721, 985–1036|Kronos capacity, idle cost and competition
+33_outcome|2023|https://www.sec.gov/Archives/edgar/data/1290900/000162828025012913/cvgi-20241231.htm|879,953–956|CVG price recovery and volume
+41_parent|2022|https://www.sec.gov/Archives/edgar/data/1254699/000125469924000004/qvc-20231231.htm|67,439–440|QVC ownership
+43_parent|2022|https://www.sec.gov/Archives/edgar/data/1355096/000155837024002032/qrtea-20231231x10k.htm|349|Qurate ownership
+36_late|2020|https://www.sec.gov/Archives/edgar/data/913277/000110465923026079/clar-20221231x10k.htm|1070,1339,1453|Clarus Adventure goodwill and Rhino-Rack
+37_late|2020|https://www.sec.gov/Archives/edgar/data/1136893/000113689323000028/fis-20221231.htm|758,1090–1091,2218|FIS operating impairments including Merchant
+38_late|2021|https://www.sec.gov/Archives/edgar/data/789933/000078993324000016/nacco-20231231.htm|184,1847–1849,2763|NACCO MLMC long-lived assets and inventory
+39_late|2021|https://www.sec.gov/Archives/edgar/data/1446847/000155837024001275/irwd-20231231x10k.htm|2222,2531,2593|Ironwood research acquisition
+40_late|2022|https://www.sec.gov/Archives/edgar/data/1111928/000111192825000023/ipgp-20241231.htm|975–985,1114|IPG assets and disposal
+41_late|2022|https://www.sec.gov/Archives/edgar/data/1254699/000125469925000014/qvc-20241231.htm|1331–1332,1388|QVC impairments
+42_late|2022|https://www.sec.gov/Archives/edgar/data/1280058/000128005825000010/blkb-20241231.htm|1250,1314,2353,2839|Blackbaud EVERFI impairments
+43_late|2022|https://www.sec.gov/Archives/edgar/data/1355096/000155837025001837/qvcga-20241231x10k.htm|1364,1560–1569|Qurate QxH impairment
+44_late|2022|https://www.sec.gov/Archives/edgar/data/1442236/000095017025037891/qrhc-20241231.htm|1160–1168|Quest impairment
+45_late|2022|https://www.sec.gov/Archives/edgar/data/1514991/000151499125000009/amcx-20241231.htm|1239–1243,1335–1338|AMC charge
+47_late|2023|https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm|1151,1369–1370|Westlake Chlorovinyls
+48_late|2023|https://www.sec.gov/Archives/edgar/data/1722482/000162828026007118/avtr-20251231.htm|872,960|Avantor Distribution
+10_base|2021|https://www.sec.gov/Archives/edgar/data/1099160/000119312522050000/d291732d10k.htm|1174–1198|Beasley updated market headroom
+10_next|2021|https://www.sec.gov/Archives/edgar/data/1099160/000119312522144976/d333846d10q.htm|840–842|Beasley sale
+10_q2|2021|https://www.sec.gov/Archives/edgar/data/1099160/000119312522220686/d341117d10q.htm|433–444,473–482|Beasley rate and write-down
+21_base|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333724000007/sri-20231231.htm|710,803|Stoneridge fourth quarter
+21_next|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333724000089/sri-20240331.htm|1032–1033,1116|Stoneridge expected program wind down
+21_q2|2023|https://www.sec.gov/Archives/edgar/data/1043337/000104333724000106/sri-20240630.htm|1116–1117,1195|Stoneridge repeat
+11_next|2021|https://www.sec.gov/Archives/edgar/data/1320760/000143774922012634/tssi20220331_10q.htm|1020–1021|TSS customer prepayments

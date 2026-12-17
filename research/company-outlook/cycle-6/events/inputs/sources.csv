@@ -1,0 +1,8 @@
+symbol,url,utc,sha256
+AMZN,https://data.sec.gov/submissions/CIK0001018724.json,2026-12-12T21:01:14.705631+00:00,718793cf61a484505c028d5d5fa3e0ae623a76f8e30f3b1a095fe36d00119d7b
+AMZN,https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json,2026-12-12T21:01:16.120814+00:00,acddb7c0a6973a1fd08372de3b292298a34eae7f42a7eedc4bdebd3ac659c8fd
+EBAY,https://data.sec.gov/submissions/CIK0001065088.json,2026-12-12T21:01:26.399986+00:00,e6162d4bb2b40623fe6f58843c17a0020e2364c77814a976e1b6fe463c04fc58
+EBAY,https://data.sec.gov/api/xbrl/companyfacts/CIK0001065088.json,2026-12-12T21:01:28.010118+00:00,371b87340f99c6a666c5a1cb6d74fe332cbbf779e7f1809af0e433ced1572a9a
+META,https://data.sec.gov/submissions/CIK0001326801.json,2026-12-12T21:01:29.303799+00:00,d029f43fd648202cc0289ee8e9ac57d2e3c265e08c2e1c91a38a2085dcbe1ac7
+META,https://data.sec.gov/submissions/CIK0001326801-submissions-001.json,2026-12-12T21:01:30.597594+00:00,d99910a7fca617b1a5a7262aef89b44df4011bea1c13f1a8244a360c35b4fe42
+META,https://data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json,2026-12-12T21:01:32.033956+00:00,f8e539cea9d363752df2f9bb33078c19ae897ff7f34d49fe4d9a732d032b94f7

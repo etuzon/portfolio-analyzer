@@ -1,0 +1,5 @@
+# Supplement dated 12/12/2026
+
+Declared **after** the early results and **before** reading final grades. The primary test, limits and frozen calls are unchanged. The early period had no graded cohorts with operating income and positive reported interest for every member. Leave that result unavailable.
+
+As a diagnostic, consider just the target’s operating income divided by strictly positive interest expense in its original annual accession, using the maintained parser’s InterestExpenseNonoperating or InterestExpenseDebt and OperatingIncomeLoss tags. Exclude net interest income, missing values and nonpositive denominators. A loss counts as a shortfall. Where this ratio is strictly below 1, change a v6 positive to neutral. Equality retains the call. Compare to v6 on the identical covered subset. Even on an accounting basis this measures operating profit relative to interest expense, without maturity schedules, principal, capitalized interest or cash flows. The tags cannot establish every issuer’s gross borrowing cost. The rule has no promotion rights.

@@ -1,0 +1,223 @@
+{
+ "decisions": [
+  {
+   "en": "Retain annual v6 as a benchmark. It trails simple alternatives on known results.",
+   "he": "להשאיר את המודל השנתי בגרסה 6 כבסיס להשוואה. בחינה של תוצאות מוכרות מצאה יתרון לחלופות פשוטות.",
+   "benefit": 3,
+   "evidence": 3,
+   "effort": 1,
+   "risk": 1
+  },
+  {
+   "en": "Verify original statements, control and fiscal periods before grading.",
+   "he": "לאמת את הדוחות המקוריים, השליטה ותקופות הדיווח לפני הערכה.",
+   "benefit": 3,
+   "evidence": 3,
+   "effort": 2,
+   "risk": 1
+  },
+  {
+   "en": "Keep normalization reversible. Reconcile each adjustment to the notes.",
+   "he": "לשמור על אפשרות לחזור לנתונים המקוריים ולבסס כל התאמה על הביאורים.",
+   "benefit": 3,
+   "evidence": 3,
+   "effort": 3,
+   "risk": 2
+  },
+  {
+   "en": "Continue prospective tests across independent groups and new reporting seasons.",
+   "he": "להמשיך בבדיקות שנרשמו מראש בין קבוצות עצמאיות ובתקופות דיווח נוספות.",
+   "benefit": 3,
+   "evidence": 3,
+   "effort": 3,
+   "risk": 1
+  },
+  {
+   "en": "Use specific evidence warnings. Keep numerical quality ratings out of forecasts.",
+   "he": "להציג התרעות לפי הבעיה שנמצאה ולהימנע מציון מספרי לאיכות הראיות.",
+   "benefit": 3,
+   "evidence": 2,
+   "effort": 2,
+   "risk": 1
+  },
+  {
+   "en": "Withhold unsupported calls for individual firms until identity, periods and amounts reconcile.",
+   "he": "להפסיק לפרסם תחזית לחברה שאין לה בסיס מספק עד לאימות הזהות, התקופות והסכומים.",
+   "benefit": 3,
+   "evidence": 3,
+   "effort": 2,
+   "risk": 1
+  },
+  {
+   "en": "Develop a separate quarterly study using standalone Q3 at this origin.",
+   "he": "להמשיך במחקר רבעוני נפרד על בסיס הרבעון השלישי לבדו במועד זה.",
+   "benefit": 2,
+   "evidence": 2,
+   "effort": 2,
+   "risk": 2
+  },
+  {
+   "en": "Review economic peers manually. Defer automatic replacement.",
+   "he": "לבדוק ידנית התאמה כלכלית של חברות ההשוואה ולדחות החלפה אוטומטית.",
+   "benefit": 2,
+   "evidence": 2,
+   "effort": 3,
+   "risk": 2
+  },
+  {
+   "en": "Restrict by comparable reporting and business model. Avoid a sector whitelist.",
+   "he": "להגביל לפי התאמת הדיווח והמודל העסקי ולהימנע מרשימה סגורה של ענפים.",
+   "benefit": 2,
+   "evidence": 2,
+   "effort": 2,
+   "risk": 2
+  },
+  {
+   "en": "Test broader abstention against its missed opportunities before adoption.",
+   "he": "לבדוק מה מפסידים כשנמנעים מתחזיות נוספות לפני אימוץ הכלל.",
+   "benefit": 2,
+   "evidence": 2,
+   "effort": 2,
+   "risk": 2
+  },
+  {
+   "en": "Defer public confidence percentages until independent calibration succeeds.",
+   "he": "לדחות פרסום אחוזי ביטחון עד לאימות הכיול במדגם עצמאי.",
+   "benefit": 1,
+   "evidence": 1,
+   "effort": 3,
+   "risk": 3
+  }
+ ],
+ "cases": [
+  {
+   "name": "Core Laboratories",
+   "en": "Positive in Q3 2024, negative in Q1 2025. The growth gap fell from +8.97 to −10.54 points and the margin gap from +3.05 to −0.57. January sanctions disrupted assay demand and suspended a February shipment. Parent loss was $154,000. The margin gap cleared the reversal threshold by just 0.07 points. The shock and unequal business mix are competing explanations.",
+   "he": "ברבעון השלישי של 2024 הכיוון היה חיובי וברבעון הראשון של 2025 התוצאה הייתה שלילית. פער הצמיחה ירד מ־8.97 ל־‎−10.54 נקודות אחוז ופער הרווחיות מ־3.05 ל־‎−0.57. העיצומים בינואר שיבשו את הביקוש לבדיקות ומשלוח שתוכנן לפברואר הושהה. ההפסד המיוחס לבעלים היה 154 אלף דולר. הפער עבר את סף ההיפוך ב־0.07 נקודות בלבד. גם ההבדל בתמהיל העסקים עשוי להסביר את התוצאה.",
+   "urls": [
+    "https://www.sec.gov/Archives/edgar/data/1958086/000095017024117122/clb-20240930.htm",
+    "https://www.sec.gov/Archives/edgar/data/1958086/000095017025058900/clb-20250331.htm"
+   ]
+  },
+  {
+   "name": "American Axle",
+   "en": "Neutral in Q3 2024, negative in Q1 2025. Management had already disclosed lower volumes. Q3 sales fell from $1,551.9m to $1,504.9m but still beat peer growth by 3.33 points. Q1 sales of $1,411.3m and income of $7.1m left both gaps negative. A relative rule masked absolute weakness.",
+   "he": "ברבעון השלישי של 2024 התחזית הייתה ניטרלית וברבעון הראשון של 2025 התוצאה הייתה שלילית. ההנהלה כבר דיווחה על ירידה בכמויות. המכירות ברבעון השלישי ירדו מ־1,551.9 ל־1,504.9 מיליון דולר ועדיין פער הצמיחה מול קבוצת ההשוואה היה חיובי ב־3.33 נקודות אחוז. מכירות של 1,411.3 מיליון דולר ורווח של 7.1 מיליון דולר ברבעון הראשון הותירו שני פערים שליליים. ההשוואה היחסית הסתירה חולשה במכירות.",
+   "urls": [
+    "https://www.sec.gov/Archives/edgar/data/1062231/000106223124000094/axl-20240930.htm",
+    "https://www.sec.gov/Archives/edgar/data/1062231/000106223125000050/axl-20250331.htm"
+   ]
+  },
+  {
+   "name": "Viad / Pursuit",
+   "en": "Neutral in Q3 2024, negative in Q1 2025. The $535m agreement to sell GES was disclosed before forecasting. Closing on 31/12/2024 shifted GES into discontinued operations. Seasonal tourism then had $37.579m in Q1 sales against $37.231m on the recast basis. The −96.14 point margin gap spans a changed business. Retain the original miss.",
+   "he": "ברבעון השלישי של 2024 התחזית הייתה ניטרלית וברבעון הראשון של 2025 התוצאה הייתה שלילית. ההסכם למכירת GES תמורת 535 מיליון דולר פורסם לפני התחזית. עם השלמת העסקה ב־31/12/2024 עברה הפעילות לסעיף פעילויות שהופסקו. המכירות בעסקי התיירות העונתיים היו 37.579 מיליון דולר מול 37.231 מיליון בהשוואה שהוצגה מחדש. פער הרווחיות של ‎−96.14 נקודות אחוז משקף גם שינוי בפעילות. הטעות המקורית נשמרה.",
+   "urls": [
+    "https://www.sec.gov/Archives/edgar/data/884219/000095017024123522/vvi-20240930.htm",
+    "https://www.sec.gov/Archives/edgar/data/884219/000095017025068127/prsu-20250331.htm"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+   "en": "SEC filing histories and company facts",
+   "he": "רשות ניירות הערך של ארה״ב · דיווחים ונתונים"
+  },
+  {
+   "url": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets",
+   "en": "SEC extracts and their limits",
+   "he": "נתוני הדוחות בארה״ב ומגבלותיהם"
+  },
+  {
+   "url": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/financial-analysis-techniques",
+   "en": "CFA Institute · comparing financial statements",
+   "he": "מכון CFA · השוואת דוחות כספיים"
+  },
+  {
+   "url": "https://www.ifrs.org/projects/completed-projects/2022/principal-versus-agent-software-reseller-ifrs-15/tentative-agenda-decision-and-comment-letters/",
+   "en": "IFRS 15 · principal and agent",
+   "he": "תקן דיווח כספי בינלאומי 15 · ספק עיקרי או סוכן"
+  },
+  {
+   "url": "https://www.nber.org/papers/w15991",
+   "en": "Hoberg and Phillips · product markets",
+   "he": "הוברג ופיליפס · שוקי מוצרים"
+  },
+  {
+   "url": "https://www.nber.org/papers/t0327",
+   "en": "Cameron, Gelbach and Miller · shared shocks",
+   "he": "קמרון, גלבך ומילר · תלות בין קבוצות"
+  },
+  {
+   "url": "https://filings.xbrl.org/docs/api",
+   "en": "XBRL International · annual filing indexes",
+   "he": "מפתח דוחות שנתיים בינלאומיים"
+  },
+  {
+   "url": "https://www.esma.europa.eu/issuer-disclosure/electronic-reporting",
+   "en": "ESMA · European reporting format",
+   "he": "רשות ניירות הערך האירופית · דיווח דיגיטלי"
+  }
+ ],
+ "findings": [
+  {
+   "en": "At most 50 unused SEC triples remained under the previous screen. Across 2021–24, the international index gave 1,091 distinct entities with timely authority dates and no recorded errors or inconsistencies. That allows at most 363 triples before peer and control checks. No untouched historical result was opened. The 500-case objective remains unmet.",
+   "he": "בבדיקה הקודמת נותרו לכל היותר 50 שלשות בארה״ב. במפתח הבינלאומי לשנים 2021–2024 נמצאו 1,091 ישויות עם תאריך מתאים של הרשות וללא שגיאות או סתירות רשומות. נותרו לכל היותר 363 שלשות לפני בדיקת ענף ושליטה. לא נפתחו תוצאות היסטוריות שמורות. היעד של 500 מקרים עדיין לא הושג."
+  },
+  {
+   "en": "Matched annual tags gave 140/304 hits versus 193/419 outside that screen. Q3 predicting Q1 gave 299/512 versus 159/232. Different populations preclude a causal reading. A financial check can catch a real error without improving prediction.",
+   "he": "בהתאמה בין התגים לדוח השנתי התקבלו 140 הצלחות מתוך 304 לעומת 193 מתוך 419 מחוץ לקבוצה. בתחזית לרבעון הראשון לפי השלישי התקבלו 299 מתוך 512 לעומת 159 מתוך 232. ההבדלים באוכלוסיות מונעים הסקה סיבתית. בדיקה חשבונאית עשויה לאתר שגיאות גם בלי לשפר את התחזית."
+  },
+  {
+   "en": "The strict joint check left no eligible expert sample. A later review reconciled sales rounding and debt definitions. With Select Water’s explicit zero debt, annual matches rose from 9 to 10 of 12, but a new severe reversal appeared. On implied Q4 reviewed peers matched 6/11 against 10/11, on Q1 both matched 9/12, on Q2 both 5/12. All were known outcomes.",
+   "he": "אחרי הבדיקה המחמירה לא נותר מדגם לשילוב הבחירה המקצועית עם בדיקת הדוחות. בדיקה נוספת הסבירה הפרשי עיגול והגדרות חוב. אישור מפורש של אפס חוב בחברת סלקט ווטר הרחיב את המדגם. ההצלחות בשנה עלו מ־9 ל־10 מתוך 12, אך נוסף היפוך חמור. ברבעון הרביעי המחושב ההשוואה המקצועית הצליחה ב־6 מתוך 11 לעומת 10 מתוך 11 במקור. ברבעון הראשון שתיהן הצליחו ב־9 מתוך 12 ובשני ב־5 מתוך 12. כל התוצאות היו מוכרות."
+  },
+  {
+   "en": "The two reviewers agreed on suitability in 14 of 18 pairs. Disagreements concentrated in enterprise software. An order visibility proxy improved Q1 hits from 13 to 20 on only 38 outcomes and fell behind on annual results. Neither result warrants automation.",
+   "he": "שני הבודקים הסכימו על התאמה ב־14 מתוך 18 זוגות. המחלוקות התרכזו בתוכנה לארגונים. שימוש בהתחייבויות ביצוע שנותרו העלה את מספר ההצלחות ברבעון הראשון מ־13 ל־20 מתוך 38 תוצאות בלבד ונחלש בבחינה השנתית. אין בסיס להחלטה אוטומטית."
+  },
+  {
+   "en": "Use management’s midpoint for sales only. Earlier corrections helped in some panels, but company-specific history did not consistently outperform a correction based on other firms. A revenue range cannot establish a margin outcome.",
+   "he": "להשאיר את אמצע טווח ההנהלה כבסיס למכירות בלבד. התאמות קודמות עזרו בחלק מהקבוצות, אך היסטוריית החברה לא גברה בעקביות על התאמה לפי חברות אחרות. טווח מכירות אינו קובע את שיעור הרווח."
+  },
+  {
+   "en": "Before any model change require the original validation gates, a matched gain of at least three percentage points with positive lower bounds across independent periods and linked firms, no additional severe reversals, successful replication and explicit approval.",
+   "he": "לפני שינוי מודל יש לעמוד בדרישות האימות המקוריות, להראות שיפור של שלוש נקודות אחוז לפחות באותם מקרים עם גבול תחתון חיובי בתקופות עצמאיות ובקבוצות חברות קשורות, למנוע עלייה בהיפוכים חמורים, לשחזר את התוצאה ולקבל אישור מפורש."
+  }
+ ],
+ "overlap": [
+  {
+   "sample": "old",
+   "n": 409,
+   "max": 178,
+   "ess": 26.0,
+   "en": "Existing panels",
+   "he": "קבוצות קיימות"
+  },
+  {
+   "sample": "new",
+   "n": 1702,
+   "max": 202,
+   "ess": 40.5,
+   "en": "New registrations",
+   "he": "תחזיות חדשות"
+  },
+  {
+   "sample": "combined",
+   "n": 2111,
+   "max": 242,
+   "ess": 40.7,
+   "en": "All pending",
+   "he": "כל התחזיות הממתינות"
+  },
+  {
+   "sample": "first_time",
+   "n": 472,
+   "max": 64,
+   "ess": 30.9,
+   "en": "New companies only",
+   "he": "חברות חדשות בלבד"
+  }
+ ]
+}

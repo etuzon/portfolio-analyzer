@@ -1,0 +1,6 @@
+ticker,issuer,date,cash,units,listing,source
+CTXS,Citrix,2022-09-30,104,0,,https://www.sec.gov/Archives/edgar/data/877890/000119312522256805/d393433d8k.htm
+ATVI,Activision Blizzard,2023-10-13,95,0,,https://www.sec.gov/Archives/edgar/data/718877/000110465923108985/tm2328253d1_8k.htm
+X,United States Steel,2025-06-18,55,0,,https://www.sec.gov/Archives/edgar/data/1163302/000110465925060674/tm2517314d1_8k.htm
+ALXN,Alexion,2021-07-21,60,2.1243,AZN,https://www.sec.gov/Archives/edgar/data/899866/000110465921094624/tm2122733d25_8k.htm
+ANSS,Ansys,2025-07-17,199.91,0.3399,SNPS,https://www.sec.gov/Archives/edgar/data/883241/000114036125026139/ef20051970_8k.htm

@@ -1,0 +1,16 @@
+sample,field,location,alerts,declines,false,unknown,severe
+US,gross_bridge,both,63,25,28,10,8
+US,gross_bridge,gross,73,26,39,8,7
+US,gross_bridge,neither,46,11,32,3,2
+US,gross_bridge,other,128,52,66,10,13
+US,gross_bridge,unknown,308,101,167,40,21
+CN,gross_bridge,both,24,5,19,0,1
+CN,gross_bridge,gross,49,24,24,1,4
+CN,gross_bridge,neither,6,3,2,1,0
+CN,gross_bridge,other,48,15,26,7,4
+CN,gross_bridge,unknown,6,3,3,0,0
+CN,cash_sales,both_down,54,22,30,2,3
+CN,cash_sales,cash_down,13,5,8,0,0
+CN,cash_sales,neither,49,16,27,6,4
+CN,cash_sales,sales_down,17,7,9,1,2
+CN,cash_sales,unknown,0,0,0,0,0

@@ -1,0 +1,13 @@
+phase,gap,missing,sole_gap
+early,current_ratio,590,86
+early,debt_to_revenue_percent,8529,2353
+early,free_cash_flow_margin_percent,5540,1010
+early,net_income_growth_percent,7404,1580
+early,net_margin_change_percent,81,0
+early,profit_margin_percent,74,0
+final,current_ratio,275,67
+final,debt_to_revenue_percent,5710,1649
+final,free_cash_flow_margin_percent,1845,322
+final,net_income_growth_percent,6368,2235
+final,net_margin_change_percent,7,0
+final,profit_margin_percent,4,0

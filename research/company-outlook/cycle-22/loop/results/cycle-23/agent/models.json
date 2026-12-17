@@ -1,0 +1,11 @@
+[
+  {
+    "example": "Hand calculation, not executed: replacement(23557,4252,17914,3278,12066,345,2869,True) returns True. Hexcel's recovered-margin Q4 operating income would be about $49.52m against a $69.27m boundary. Synthetic equality check: replacement(600,6,300,0,300,0,100,True) returns False; the decline is exactly 0.5 points. Changing only Q3 sales to 99 returns True. Unverified inputs return None.",
+    "formula": "Let r=R_FYprior−R_9prior, o=O_FYprior−O_9prior, T_R=R_9now+r, T_O=O_9now+o and h=T_O/T_R−1/200. For possible remaining-quarter sales s, the minimum O4 avoiding a more-than-0.5-point decline from the trailing margin is B(s)=h(R_9now+s)−O_9now. Annotate replacement exposure if s=R_Q3now and s×o/r<B(s). This assumes the preceding Q4 operating margin is completely restored on current Q3 sales. The annotation predicts only that FY Y may fall materially below its trailing margin; the original annual A outcome and every original warning remain unchanged.",
+    "implementation": "def replacement(fy_r, fy_o, prior9_r, prior9_o, now9_r, now9_o, q3_r, verified):\n    if verified is not True or any(type(x) is not int for x in (fy_r, fy_o, prior9_r, prior9_o, now9_r, now9_o, q3_r)):\n        return None\n    if not (fy_r > prior9_r > 0 and now9_r > q3_r > 0):\n        return None\n    r, o = fy_r - prior9_r, fy_o - prior9_o\n    tr, to = now9_r + r, now9_o + o\n    b = (200 * to - tr) * (now9_r + q3_r) - 200 * tr * now9_o\n    return 200 * tr * o * q3_r < r * b",
+    "name": "Q4 Replacement Boundary",
+    "objective": "A",
+    "parameters": "Common exact integer monetary scale, e.g. USD 0.1 million; signed consolidated GAAP operating income and positive consolidated revenue. Require original, available, comparable FY and both nine-month observations, positive residual prior Q4 sales and verified current Q3 sales. Keep separately identified fiscal-Q3 analogues separate from exact September dates. No estimated missing inputs. Unknown if verification or domain fails. A true annotation can be attached only to a known yellow/red review; false or unknown never removes a trigger. No fitted coefficients, historical outcome thresholds or assumptions about actual unit contribution. The 1/200 boundary is borrowed from the fixed economic materiality threshold, not the quarterly trigger.",
+    "version": "v1"
+  }
+]

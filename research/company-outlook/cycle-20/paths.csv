@@ -1,0 +1,88 @@
+sample,path,source,n,declines,severe,base,cleared,activity
+US,all,all,665,262,53,516,36,593
+US,all,base silence,149,58,5,0,0,77
+US,all,base warning,516,204,48,516,36,516
+US,000,all,162,80,7,91,36,91
+US,000,base silence,71,32,2,0,0,0
+US,000,base warning,91,48,5,91,36,91
+US,001,all,65,28,9,65,0,65
+US,001,base warning,65,28,9,65,0,65
+US,010,all,41,15,3,22,0,41
+US,010,base silence,19,7,2,0,0,19
+US,010,base warning,22,8,1,22,0,22
+US,011,all,52,19,6,52,0,52
+US,011,base warning,52,19,6,52,0,52
+US,0?0,all,3,1,1,2,0,2
+US,0?0,base silence,1,0,0,0,0,0
+US,0?0,base warning,2,1,1,2,0,2
+US,0?1,all,3,2,0,3,0,3
+US,0?1,base warning,3,2,0,3,0,3
+US,100,all,68,22,5,34,0,68
+US,100,base silence,34,12,1,0,0,34
+US,100,base warning,34,10,4,34,0,34
+US,101,all,39,13,3,39,0,39
+US,101,base warning,39,13,3,39,0,39
+US,110,all,69,21,6,47,0,69
+US,110,base silence,22,7,0,0,0,22
+US,110,base warning,47,14,6,47,0,47
+US,111,all,156,61,13,156,0,156
+US,111,base warning,156,61,13,156,0,156
+US,1?0,all,1,0,0,0,0,1
+US,1?0,base silence,1,0,0,0,0,1
+US,1?1,all,1,0,0,1,0,1
+US,1?1,base warning,1,0,0,1,0,1
+US,?10,all,2,0,0,1,0,2
+US,?10,base silence,1,0,0,0,0,1
+US,?10,base warning,1,0,0,1,0,1
+US,?11,all,1,0,0,1,0,1
+US,?11,base warning,1,0,0,1,0,1
+US,??1,all,2,0,0,2,0,2
+US,??1,base warning,2,0,0,2,0,2
+BR,all,all,316,140,16,259,16,291
+BR,all,base silence,57,24,4,0,0,32
+BR,all,base warning,259,116,12,259,16,259
+BR,000,all,61,22,1,44,16,44
+BR,000,base silence,17,6,0,0,0,0
+BR,000,base warning,44,16,1,44,16,44
+BR,001,all,28,12,1,28,0,28
+BR,001,base warning,28,12,1,28,0,28
+BR,010,all,22,13,2,15,0,22
+BR,010,base silence,7,6,1,0,0,7
+BR,010,base warning,15,7,1,15,0,15
+BR,011,all,31,12,0,31,0,31
+BR,011,base warning,31,12,0,31,0,31
+BR,0?0,all,8,4,2,6,0,6
+BR,0?0,base silence,2,1,1,0,0,0
+BR,0?0,base warning,6,3,1,6,0,6
+BR,0?1,all,10,4,0,10,0,10
+BR,0?1,base warning,10,4,0,10,0,10
+BR,100,all,24,16,2,14,0,24
+BR,100,base silence,10,4,0,0,0,10
+BR,100,base warning,14,12,2,14,0,14
+BR,101,all,18,11,1,18,0,18
+BR,101,base warning,18,11,1,18,0,18
+BR,110,all,31,10,1,20,0,31
+BR,110,base silence,11,3,1,0,0,11
+BR,110,base warning,20,7,0,20,0,20
+BR,111,all,40,18,2,40,0,40
+BR,111,base warning,40,18,2,40,0,40
+BR,1?0,all,5,1,1,4,0,5
+BR,1?0,base silence,1,0,0,0,0,1
+BR,1?0,base warning,4,1,1,4,0,4
+BR,1?1,all,7,3,0,7,0,7
+BR,1?1,base warning,7,3,0,7,0,7
+BR,?00,all,5,3,0,4,0,4
+BR,?00,base silence,1,1,0,0,0,0
+BR,?00,base warning,4,2,0,4,0,4
+BR,?01,all,4,4,1,4,0,4
+BR,?01,base warning,4,4,1,4,0,4
+BR,?10,all,5,1,0,2,0,5
+BR,?10,base silence,3,0,0,0,0,3
+BR,?10,base warning,2,1,0,2,0,2
+BR,?11,all,6,1,0,6,0,6
+BR,?11,base warning,6,1,0,6,0,6
+BR,??0,all,8,4,1,3,0,3
+BR,??0,base silence,5,3,1,0,0,0
+BR,??0,base warning,3,1,0,3,0,3
+BR,??1,all,3,1,1,3,0,3
+BR,??1,base warning,3,1,1,3,0,3

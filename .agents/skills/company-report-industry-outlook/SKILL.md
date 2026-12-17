@@ -5,6 +5,12 @@ description: Analyze public company financial reports against same-industry peer
 
 # Company Report Industry Outlook
 
+For Israeli company fundamentals or analysis based on Warren Buffett or
+Ishay Davidi and FIMI, use [Buffett and Davidi company analysis](../buffett-davidi-analysis/SKILL.md).
+In direct chat this works from public or supplied evidence without an app.
+Keep the findings separate from scores and saved predictions. For a focused
+owner analysis use that skill's answer format without requiring a scorecard.
+
 ## Core Output
 
 Produce a report-backed industry outlook that answers:
@@ -83,7 +89,20 @@ same reported period. Compare them to a same-industry peer median. Do not
 invent values where an XBRL concept is not filed; lower confidence and name the
 missing statement evidence instead.
 
+For an early warning read the inventory, revenue, concentration and debt
+notes together with later announcements available by the decision date.
+Trace the actual buyer, ability to cancel, costs to complete and cash terms.
+Distinguish an auditor’s emphasis from a modified opinion or a change of firm.
+See [earliest warnings and opposing cases](../buffett-davidi-analysis/references/deterioration.md).
+
 ## Peer And Industry Judgment
+
+Separate deteriorating unit economics from losing ground to peers. For
+an investor's early warning, show the company's own margin, cash generation
+and funding evidence alongside the peer gaps. Reconcile extraordinary items
+on the original reporting basis, then calculate whether removing one could
+actually change the conclusion. Keep a separate explanation for sales.
+See [worked failures and counterexamples](../buffett-davidi-analysis/references/early-warnings.md).
 
 Compare the target against peers on:
 
@@ -182,3 +201,29 @@ Before finalizing an analysis or implementation, check:
 - Diagram: Mermaid syntax is valid, node labels include key numbers, and feedback loops are capped at 3.
 - Score: component scores add to the final score and missing data lowers confidence.
 - Prediction history: saved prediction records can be evaluated later without changing the original thesis.
+
+## Contracts and guidance
+
+Separate orders on hand from sales booked and delivered in the same period. Reconcile opening recognition, new additions, customer acceptance, actual receipts and remaining performance dates. For a guidance update subtract the known year to date on the same basis. Grade the remaining period and original range separately before transferring anything to next year.
+
+See [contract evidence, numerical checks and counterexamples](../buffett-davidi-analysis/references/contract-evidence.md).
+
+## Collections and remaining exposure
+
+Identify whether earlier quarters or regulatory orders already warned. Price the new amount exposed after provisions and test a healthy issuer with the same industry clue. See [worked examples and counterexamples](../buffett-davidi-analysis/references/collections.md).
+
+## Testing a recovery
+
+Test whether earlier weakness reversed on the same quarterly basis. A high utilization year can precede losses. Separate new capacity from actual output, reconcile hedge settlements to the quoted industry spread and test whether a higher unit profit survived lower volume.
+
+See [recovery tests and counterexamples](../buffett-davidi-analysis/references/recovery.md).
+
+## Evidence behind an industry warning
+
+Read the business description before assigning demand drivers. São José had stopped manufacturing and selling textiles in 2009. Its 2022 textile classification obscured its rental exposure. For Wetzel, later industry data showed heavy output down 37.5% against light output up 1.3%. At the decision date use dated production schedules, customer inventory and product weights, leaving future volumes unknown.
+
+See [worked cases on warning reviews, funding and ownership](../buffett-davidi-analysis/references/triage.md).
+
+## Verify shared economic exposure
+
+Separate a thermal plant buying coal from a hydroelectric generator and a coal producer. Check tariff timing and physical input exposure. In Shanghai, a beer match found a true decline while two added spirits warnings were false. Product similarity alone cannot authorize a replacement. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/industry/README.md).

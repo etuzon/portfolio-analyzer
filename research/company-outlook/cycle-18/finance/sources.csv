@@ -1,0 +1,36 @@
+id,cik,published,fiscal_end,document,locator,accessed_UTC_day,url
+ZIM2020Q,1654126,2021-01-29,2020-09-30,424B4,Interim income statement,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000110465921009381/tm2031687-15_424b4.htm
+ZIM2020F,1654126,2021-03-22,2020-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.zim.com/news/news-details/2021/ZIM-Reports-Financial-Results-for-the-Fourth-Quarter-and-Full-Year-2020/default.aspx
+ZIM2021F,1654126,2022-03-09,2021-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.zim.com/news/news-details/2022/ZIM-Reports-Record-Financial-Results-for-the-Fourth-Quarter-and-Full-Year-2021/default.aspx
+ZIM2022F,1654126,2023-03-13,2022-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.zim.com/news/news-details/2023/ZIM-Reports-Financial-Results-for-the-Fourth-Quarter-and-Full-Year-of-2022/default.aspx
+ZIM2023F,1654126,2024-03-13,2023-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.zim.com/news/news-details/2024/ZIM-Reports-Financial-Results-for-the-Fourth-Quarter-and-the-Full-Year-of-2023/default.aspx
+ZIM2024F,1654126,2025-03-12,2024-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.zim.com/news/news-details/2025/ZIM-Reports-Financial-Results-for-the-Fourth-Quarter-and-the-Full-Year-of-2024/default.aspx
+ZIM2025F,1654126,2026-03-09,2025-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.zim.com/news/news-details/2026/ZIM-Reports-Financial-Results-for-the-Fourth-Quarter-and-the-Full-Year-of-2025/default.aspx
+ZIM2021Q,1654126,2021-11-17,2021-09-30,IR release,Key statistics and consolidated income,2026-12-15,https://investors.zim.com/news/news-details/2021/ZIM-Reports-Record-Financial-Results-for-the-Third-Quarter-of-2021/default.aspx
+ZIM2022Q,1654126,2022-11-16,2022-09-30,IR release,Key statistics and consolidated income,2026-12-15,https://investors.zim.com/news/news-details/2022/ZIM-Reports-Financial-Results-for-the-Third-Quarter-and-First-Nine-Months-of-2022/default.aspx
+ZIM2023Q,1654126,2023-11-15,2023-09-30,IR release,Key statistics and consolidated income,2026-12-15,https://investors.zim.com/news/news-details/2023/ZIM-Reports-Financial-Results-for-the-Third-Quarter-and-the-First-Nine-Months-of-2023/default.aspx
+ZIM2024Q,1654126,2024-11-20,2024-09-30,IR release,Key statistics and consolidated income,2026-12-15,https://investors.zim.com/news/news-details/2024/ZIM-Reports-Financial-Results-for-the-Third-Quarter-of-2024-Raises-Full-Year-2024-Guidance/default.aspx
+ZIM2020Y,1654126,2021-03-22,2020-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000110465921039375/tm217869d3_20f.htm
+ZIM2021Y,1654126,2022-03-09,2021-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000141057822000304/tmb-20211231x20f.htm
+ZIM2022Y,1654126,2023-03-13,2022-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000117891323000936/zk2329334.htm
+ZIM2023Y,1654126,2024-03-13,2023-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000117891324000920/zk2431081.htm
+ZIM2024Y,1654126,2025-03-12,2024-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000117891325000793/zk2532795.htm
+ZIM2025Y,1654126,2026-03-09,2025-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/1654126/000117891326000784/zk2634463.htm
+ICL2020Q,941221,2020-11-12,2020-09-30,6-K,Potash results and production plus interim consolidated income,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891320003086/zk2025111.htm
+ICL2020F,941221,2021-02-11,2020-12-31,6-K,FY results and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891321000413/zk2125501.htm
+ICL2021F,941221,2022-02-09,2021-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.icl-group.com/reports-news-and-events/press-releases/press-releases-details/2022/ICL-Reports-Record-Fourth-Quarter-2021-Results/default.aspx
+ICL2022F,941221,2023-02-15,2022-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.icl-group.com/reports-news-and-events/press-releases/press-releases-details/2023/ICL-Reports-Record-Full-Year-and-Fourth-Quarter-2022-Results/default.aspx
+ICL2023F,941221,2024-02-28,2023-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.icl-group.com/reports-news-and-events/press-releases/press-releases-details/2024/ICL-Reports-Fourth-Quarter-and-Full-Year-2023-Results/default.aspx
+ICL2024F,941221,2025-02-26,2024-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.icl-group.com/reports-news-and-events/press-releases/press-releases-details/2025/ICL-Reports-Fourth-Quarter-and-Full-Year-2024-Results/default.aspx
+ICL2025F,941221,2026-02-18,2025-12-31,IR release,FY results and cash flows,2026-12-15,https://investors.icl-group.com/reports-news-and-events/press-releases/press-releases-details/2026/ICL-Reports-Fourth-Quarter-and-Full-Year-2025-Results/default.aspx
+ICL2021Q,941221,2021-11-04,2021-09-30,6-K,Potash results and production plus interim consolidated income,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891321003375/zk2126728.htm
+ICL2022Q,941221,2022-11-09,2022-09-30,6-K,Potash results and production plus interim consolidated income,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891322003879/zk2228663.htm
+ICL2023Q,941221,2023-11-08,2023-09-30,6-K,Potash results and production plus interim consolidated income,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891323003559/zk2330476.htm
+ICL2024Q,941221,2024-11-12,2024-09-30,6-K,Potash results and production plus interim consolidated income,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891324003562/zk2432252.htm
+ICL2019Y,941221,2020-03-05,2019-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891320000718/zk2024107.htm
+ICL2025Y,941221,2026-03-11,2025-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891326000817/zk2634483.htm
+ICL2024Y,941221,2025-03-13,2024-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891325000821/zk2532797.htm
+ICL2023Y,941221,2024-03-14,2023-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891324000941/zk2431092.htm
+ICL2022Y,941221,2023-02-28,2022-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891323000758/zk2329283.htm
+ICL2021Y,941221,2022-02-23,2021-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891322000767/zk2227317.htm
+ICL2020Y,941221,2021-03-02,2020-12-31,20-F,Consolidated income and cash flows,2026-12-15,https://www.sec.gov/Archives/edgar/data/941221/000117891321000853/zk2125662.htm

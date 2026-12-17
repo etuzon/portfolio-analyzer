@@ -1,0 +1,7 @@
+issuer,scenario,fcf_margin_pct,peer_median_pct,fcf_gap_pp,score,v6,persistence,cash_persistence
+Casa Systems,v6,7.403227,7.056935,0.346291,33.6,negative,negative,neutral
+Casa Systems,broader_Maxar_only,7.403227,2.655367,4.747860,35.1,neutral,negative,neutral
+Casa Systems,broader_all,7.044665,2.655367,4.389297,34.9,negative,negative,neutral
+Cambium Networks,v6,7.056935,7.403227,-0.346291,87.3,positive,positive,neutral
+Cambium Networks,broader_Maxar_only,7.056935,2.655367,4.401568,89.1,positive,positive,positive
+Cambium Networks,broader_all,5.893632,2.655367,3.238265,88.7,positive,positive,positive

@@ -1,0 +1,77 @@
+600573.2015.q3 old%, new%, change pp 10.58566 10.95187 0.36622
+600090.2015.q3 old%, new%, change pp 19.60815 18.59381 -1.01434
+600600.2015.q3 old%, new%, change pp 11.48429 7.86340 -3.62089
+600573.2016.fy old%, new%, change pp 2.88039 1.06106 -1.81933
+600702.2019.q3 old%, new%, change pp 22.64200 30.72304 8.08104
+600809.2019.q3 old%, new%, change pp 24.42917 27.97865 3.54948
+600199.2019.q3 old%, new%, change pp -1.52126 -22.59068 -21.06942
+600559.2019.q3 old%, new%, change pp 12.97955 10.43758 -2.54198
+600702.2020.fy old%, new%, change pp 26.86523 28.41597 1.55074
+600809.2020.fy old%, new%, change pp 24.63164 30.27118 5.63955
+600744.2019.q3 old%, new%, change pp 0.98086 3.42710 2.44624
+600886.2019.q3 old%, new%, change pp 35.36306 35.54812 0.18506
+600744.2020.fy old%, new%, change pp 0.66444 1.24560 0.58116
+600886.2020.fy old%, new%, change pp 24.12494 29.51617 5.39124
+600744.2021.fy old%, new%, change pp 1.24560 -22.62095 -23.86655
+600886.2021.fy old%, new%, change pp 29.51617 14.68305 -14.83312
+600971.2019.q3 old%, new%, change pp 20.95499 22.26834 1.31335
+600971.2020.fy old%, new%, change pp 23.55993 18.16279 -5.39714
+600971.2021.fy old%, new%, change pp 18.12318 23.47878 5.35560
+600006.2019.q3 old%, new%, change pp 2.71646 2.41277 -0.30369
+600006.2020.fy old%, new%, change pp 2.98686 4.36959 1.38273
+600006.2021.fy old%, new%, change pp 4.36959 2.46844 -1.90115
+600702.2021.fy old%, new%, change pp 28.41597 33.69421 5.27824
+600809.2021.fy old%, new%, change pp 30.27118 35.19836 4.92718
+600573.2016.q1 old%, new%, change pp -9.25468 -15.02898 -5.77430
+600702.2020.q1 old%, new%, change pp 21.97175 15.22645 -6.74530
+600809.2020.q1 old%, new%, change pp 31.77241 38.70152 6.92911
+600744.2020.q1 old%, new%, change pp 1.56953 -1.03826 -2.60779
+600886.2020.q1 old%, new%, change pp 23.67627 32.61891 8.94264
+600971.2020.q1 old%, new%, change pp 20.34734 20.52138 0.17404
+600006.2020.q1 old%, new%, change pp 3.40768 3.11924 -0.28845
+600573.2017.fy old%, new%, change pp 1.06058 7.27049 6.20991
+600562.2015.q3 old%, new%, change pp 16.32508 21.80168 5.47659
+600562.2016.q1 old%, new%, change pp 16.87987 18.89433 2.01446
+600562.2016.fy old%, new%, change pp 19.22474 20.72220 1.49746
+600562.2017.fy old%, new%, change pp 20.72220 16.71378 -4.00842
+600258.2015.q3 old%, new%, change pp 5.01230 9.55902 4.54672
+600258.2016.q1 old%, new%, change pp 14.02316 9.24282 -4.78034
+600258.2016.fy old%, new%, change pp 10.00235 7.16364 -2.83871
+600258.2017.fy old%, new%, change pp 7.25749 12.30814 5.05065
+600559.2015.q3 old%, new%, change pp 5.73520 8.54480 2.80960
+600559.2016.q1 old%, new%, change pp 4.88498 6.31457 1.42959
+600559.2016.fy old%, new%, change pp 7.33571 6.91327 -0.42244
+600559.2017.fy old%, new%, change pp 6.90154 8.97639 2.07485
+Beer sold kL, FY15 estimated 281092.62452 234768.56000
+Beer per kL, price/mix then cost then GP 2631.27037 2603.85240
+Beer per kL, price/mix then cost then GP 1730.10893 1731.16130
+Beer per kL, price/mix then cost then GP 901.16143 872.69111
+Volume and unit GP effects, total -41745460.41742 -6683938.09258 -48429398.51000
+Beer price fall %, inputs inflation %, required uplift ex bank CNY/kL 1.07195 2.74132 21.10839
+Beer realized growth %, miss vs 10 pp -9.34372 -27.93190 -19.34372 -37.93190
+FY17 ex disposal -33919029.66000
+600702.2020.fy price, cost, implied price/mix % 303527.58305 41618.37971 27.62672
+600809.2020.fy price, cost, implied price/mix % 125717.95951 33377.02969 3.76512
+Fenjiu cross filing and restated growth % 26.62707 25.92290
+Trade AR gross, provision increase, net change -507150581.05000 49264944.67000 -556415525.72000
+Huayin fuel cost tolerance % 2.41449
+Current debt proxy, FY20 run-rate residue, annual gap 6084588086.93000 1387204320.95000 3381783423.59000
+Illustrative quarter-end cash, renewal 0 141254400.89500 -1033091540.60000 -2207437482.09500 -3381783423.59000
+Illustrative quarter-end cash, renewal 0.5 901827911.76125 488055481.13250 74283050.50375 -339489380.12500
+Illustrative quarter-end cash, renewal 1 1662401422.62750 2009202502.86500 2356003583.10250 2702804663.34000
+FY21 before, after financing -615334258.10000 936106377.42000
+Hengyuan per tonne 2020 price / COGS / GP / washed price 613.96758 380.57590 233.39168 1058.73479
+Hengyuan per tonne 2021 price / COGS / GP / washed price 802.42814 464.47071 337.95743 1427.87587
+Dongfeng plan errors, % -11.97825 -2.36768
+Auto sales / RM shock, all in and ex investment % 4.39239 5.49263 1.08157 1.35248
+600562.2014.fy work done and unbilled 381506803.39000
+600562.2016.fy work done and unbilled 760538882.75000
+600562.2017.fy work done and unbilled 859653991.14000
+Guorui net trade and bills increase, bill share % 156179859.35000 95.57471
+BTG quarterly gross profit change 58965204.95000
+BTG revenue outside purchased group, gap vs prior, goodwill %, residual shares %, annual profit / closing count 1301253504.58000 -31546101.81000 59.89367 34.04014 0.31030
+Laobaigan excess operating profit above strict boundary, plan gaps sales and cost 1891159.21347 42187897.27000 46953206.39000
+Wholesale realization CNY per litre, then change % 45.00828 35.27702 -21.62104
+Advances up / CFO increase % 85.53044
+Laobaigan overdue notes subsequent recovery % and unconfirmed remainder 99.67174 20000.00000
+Homeinns mature annual revenue per available room 148.08600

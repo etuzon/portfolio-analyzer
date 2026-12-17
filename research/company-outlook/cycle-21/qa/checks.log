@@ -1,0 +1,192 @@
+15/12/2026 15:11:57 UTC
+
+common
+0 0 None False
+29 29 0.8830302015002591 False
+27 30 0.7437891742081592 False
+28 30 0.7867654163738308 True
+75 100 0.656955364519384 False
+Eight event tests, five Wilson tests and zero-warning precision passed. No validation observations.
+
+us
+US base {'method': 'base', 'comparator': 'base', 'attempts': 781, 'issued': 749, 'paired': 749, 'n': 665, 'tp': 204, 'tn': 91, 'fp': 312, 'fn': 58, 'severe': 53, 'severe_hits': 48, 'correct': 295, 'precision': 39.53488372093023, 'recall': 77.86259541984732, 'fpr': 77.41935483870968, 'accuracy': 44.3609022556391, 'wilson_pct': 40.62804904347095, 'balanced': 50.22162029056882, 'alerts': 516, 'caught': 0, 'lost': 0, 'severe_new': 0, 'severe_lost': 0, 'fp_added': 0, 'fp_cleared': 0, 'ungraded_changes': 0}
+US reminder {'method': 'memory', 'comparator': 'base', 'attempts': 781, 'issued': 749, 'paired': 749, 'n': 665, 'tp': 230, 'tn': 40, 'fp': 363, 'fn': 32, 'severe': 53, 'severe_hits': 51, 'correct': 270, 'precision': 38.785834738617204, 'recall': 87.78625954198473, 'fpr': 90.07444168734492, 'accuracy': 40.6015037593985, 'wilson_pct': 36.93335853565844, 'balanced': 48.85590892731991, 'alerts': 593, 'caught': 26, 'lost': 0, 'severe_new': 3, 'severe_lost': 0, 'fp_added': 51, 'fp_cleared': 0, 'ungraded_changes': 9}
+Severe misses [('0001099160', 'BEASLEY BROADCAST GROUP INC', 2021, 0), ('0001169445', 'COMPUTER PROGRAMS & SYSTEMS INC', 2022, 1), ('0001043337', 'STONERIDGE INC', 2023, 0), ('0001442236', 'QUEST RESOURCE HOLDING CORP', 2023, 1), ('0001828016', 'PLAYTIKA HOLDING CORP.', 2024, 1)]
+Errors 317 unique issuers 229 industry codes 56
+Native FY+1 benchmark rechecked separately on 500 historical comparisons.
+
+input_check
+BR September candidates 718 kept 292 excluded {'industry': 148, 'late': 17, 'classification': 255, 'calendar': 6} new legal IDs 52
+BR input periods 1460 {'eligible': 800, 'basis': 41, 'no_consolidated': 509, 'revised': 110}
+Verified roster and 20440 input cells, plus codes and document identities.
+
+policy
+BR September candidates 718 kept 292 excluded {'industry': 148, 'late': 17, 'classification': 255, 'calendar': 6} new legal IDs 52
+BR input periods 1460 {'eligible': 800, 'basis': 41, 'no_consolidated': 509, 'revised': 110}
+base {None: 165, 1: 111, 0: 16}
+split {None: 165, 1: 102, 0: 25}
+breadth {None: 165, 1: 97, 0: 30}
+pressure {None: 165, 1: 113, 0: 14}
+exchange {None: 165, 1: 104, 0: 23}
+joint {None: 165, 0: 82, 1: 45}
+red {None: 165, 0: 94, 1: 33}
+
+brazil
+Attempted periods 876 ambiguous metadata rows 0 conflicts 2
+2023 fy {'complete': 144, 'no_consolidated': 97, 'no_v1': 14, 'revised': 31, 'time': 1, 'basis': 5}
+2022 fy {'complete': 136, 'revised': 46, 'no_consolidated': 101, 'basis': 6, 'no_v1': 1, 'time': 2}
+2023 q1 {'complete': 159, 'no_consolidated': 101, 'basis': 6, 'revised': 20, 'no_v1': 6}
+
+grades
+BR September candidates 718 kept 292 excluded {'industry': 148, 'late': 17, 'classification': 255, 'calendar': 6} new legal IDs 52
+BR input periods 1460 {'eligible': 800, 'basis': 41, 'no_consolidated': 509, 'revised': 110}
+BR prediction cells including issuer, sector and classification 10804
+BR all annual labels {(1, 0): 57, (None, None): 148, (0, 0): 79, (1, 1): 8}
+all base n=95 tp=36 fp=45 fn=6 tn=8 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=0
+all split n=95 tp=33 fp=41 fn=9 tn=12 severe_hits=4 severe=6 severe_lost=1 ungraded_changes=2
+all breadth n=95 tp=30 fp=41 fn=12 tn=12 severe_hits=4 severe=6 severe_lost=1 ungraded_changes=4
+all pressure n=95 tp=37 fp=46 fn=5 tn=7 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=0
+all exchange n=95 tp=34 fp=42 fn=8 tn=11 severe_hits=4 severe=6 severe_lost=1 ungraded_changes=2
+all joint n=95 tp=13 fp=21 fn=29 tn=32 severe_hits=2 severe=6 severe_lost=3 ungraded_changes=19
+all red n=95 tp=11 fp=9 fn=31 tn=44 severe_hits=1 severe=6 severe_lost=4 ungraded_changes=17
+all wait n=95 tp=22 fp=15 fn=20 tn=38 severe_hits=2 severe=6 severe_lost=3 ungraded_changes=14
+all remaining n=95 tp=30 fp=28 fn=12 tn=25 severe_hits=4 severe=6 severe_lost=1 ungraded_changes=7
+all implied n=95 tp=8 fp=14 fn=34 tn=39 severe_hits=0 severe=6 severe_lost=5 ungraded_changes=25
+all safe n=95 tp=35 fp=44 fn=7 tn=9 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=2
+all isolated n=95 tp=30 fp=41 fn=12 tn=12 severe_hits=4 severe=6 severe_lost=1 ungraded_changes=5
+all durable n=95 tp=33 fp=41 fn=9 tn=12 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=4
+all repeat n=73 tp=18 fp=25 fn=15 tn=15 severe_hits=2 severe=6 severe_lost=3 ungraded_changes=8
+all demand n=95 tp=30 fp=41 fn=12 tn=12 severe_hits=4 severe=6 severe_lost=1 ungraded_changes=4
+all memory n=95 tp=39 fp=49 fn=3 tn=4 severe_hits=6 severe=6 severe_lost=0 ungraded_changes=0
+all rescue n=95 tp=35 fp=44 fn=7 tn=9 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=2
+all logit n=95 tp=19 fp=17 fn=23 tn=36 severe_hits=4 severe=6 severe_lost=2 ungraded_changes=19
+all industry n=83 tp=18 fp=11 fn=20 tn=34 severe_hits=4 severe=6 severe_lost=2 ungraded_changes=17
+all tree n=95 tp=19 fp=26 fn=23 tn=27 severe_hits=4 severe=6 severe_lost=2 ungraded_changes=13
+all q3 n=95 tp=25 fp=32 fn=17 tn=21 severe_hits=2 severe=6 severe_lost=3 ungraded_changes=9
+all nine n=95 tp=25 fp=31 fn=17 tn=22 severe_hits=4 severe=6 severe_lost=2 ungraded_changes=10
+all annual n=95 tp=13 fp=23 fn=29 tn=30 severe_hits=2 severe=6 severe_lost=3 ungraded_changes=21
+all peer n=92 tp=30 fp=31 fn=10 tn=21 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=3
+new base n=19 tp=10 fp=7 fn=0 tn=2 severe_hits=2 severe=2 severe_lost=0 ungraded_changes=0
+matched_prior base n=64 tp=27 fp=26 fn=5 tn=6 severe_hits=4 severe=5 severe_lost=0 ungraded_changes=0
+q1 base n=87 tp=34 fp=39 fn=6 tn=8 severe_hits=5 severe=6 severe_lost=0 ungraded_changes=0
+BR annual severe cases
+08.065.557/0001-12 base=1 split=1 breadth=1 pressure=1 joint=1 red=0 escalation=0 recovery=1
+10.571.175/0001-02 base=1 split=1 breadth=1 pressure=1 joint=0 red=0 escalation=1 recovery=0
+17.159.005/0001-64 base=0 split=0 breadth=0 pressure=0 joint=0 red=0 escalation=0 recovery=0
+35.727.157/0001-06 base=1 split=1 breadth=1 pressure=1 joint=1 red=1 escalation=0 recovery=0
+61.080.313/0001-91 base=None split=None breadth=None pressure=None joint=None red=None escalation=None recovery=None
+61.409.892/0001-73 base=None split=None breadth=None pressure=None joint=None red=None escalation=None recovery=None
+67.010.660/0001-24 base=1 split=0 breadth=0 pressure=1 joint=0 red=0 escalation=0 recovery=0
+84.683.671/0001-94 base=1 split=1 breadth=1 pressure=1 joint=0 red=0 escalation=0 recovery=0
+
+filings
+121702 verified 020435ITR30-09-2022v1.xml
+122152 verified 005983ITR30-09-2022v1.xml
+121564 verified 020451ITR30-09-2022v1.xml
+135247 verified 020435DFP31-12-2023v1.xml
+135169 verified 005983DFP31-12-2023v1.xml
+134933 verified 020451DFP31-12-2023v1.xml
+123988 verified 020451DFP31-12-2022v1.xml
+126382 verified 020435ITR31-03-2023v1.xml
+126617 verified 005983ITR31-03-2023v1.xml
+126165 verified 020451ITR31-03-2023v1.xml
+Verified fields 104 matched nonempty archive cells 96
+
+priner
+{'doc': '134752', 'url': 'https://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=134752', 'filename': '024236DFP31-12-2023v1.xml', 'sha256_xml': '2500a1cf18c135bbb54e0db97dceffdba597628583cc84566d9d6360274720e6', 'sha256_packet': 'ea9eb3fa1a3fb2b8b56a7c153ec852f0a8cab9e990edb87cb32b5739dc35842c', 'utc': '2026-12-15T14:36:06Z', 'id': '18.593.815/0001-97', 'filed': '2024-03-14', 'sales': 1046411, 'prev_sales': 813494, 'op': 87399, 'prev_op': 104458, 'actual': 1, 'severe': 0, 'delta': Fraction(-1910371906600, 425624535017)}
+
+ledger
+Matched 1073 locked predictions and grades. Checks 375018 across 185 columns.
+US graded base 665
+base tp=204 fp=312 severe_hits=48 severe_lost=0 ungraded_changes=0
+split tp=191 fp=298 severe_hits=48 severe_lost=0 ungraded_changes=4
+breadth tp=176 fp=279 severe_hits=44 severe_lost=4 ungraded_changes=5
+pressure tp=215 fp=332 severe_hits=51 severe_lost=0 ungraded_changes=3
+exchange tp=202 fp=318 severe_hits=51 severe_lost=0 ungraded_changes=6
+joint tp=87 fp=147 severe_hits=24 severe_lost=24 ungraded_changes=29
+red tp=58 fp=106 severe_hits=13 severe_lost=35 ungraded_changes=36
+staged tp=108 fp=132 severe_hits=29 severe_lost=19 ungraded_changes=29
+release tp=167 fp=169 severe_hits=43 severe_lost=5 ungraded_changes=14
+BR graded base 95
+base tp=36 fp=45 severe_hits=5 severe_lost=0 ungraded_changes=0
+split tp=33 fp=41 severe_hits=4 severe_lost=1 ungraded_changes=2
+breadth tp=30 fp=41 severe_hits=4 severe_lost=1 ungraded_changes=4
+pressure tp=37 fp=46 severe_hits=5 severe_lost=0 ungraded_changes=0
+exchange tp=34 fp=42 severe_hits=4 severe_lost=1 ungraded_changes=2
+joint tp=13 fp=21 severe_hits=2 severe_lost=3 ungraded_changes=19
+red tp=11 fp=9 severe_hits=1 severe_lost=4 ungraded_changes=17
+staged tp=22 fp=15 severe_hits=2 severe_lost=3 ungraded_changes=14
+release tp=30 fp=28 severe_hits=4 severe_lost=1 ungraded_changes=7
+
+statistics_audit
+summary 70 3792
+pairs 2522 138668
+quality 392 16856
+common 103 4796
+secondary 415 14525
+slices 5200 244400
+omit 6610 52880
+Rows {'summary': 70, 'pairs': 2522, 'quality': 392, 'common': 103, 'secondary': 415, 'slices': 5200, 'omit': 6610, 'growth': 88, 'transition': 32, 'attrition': 154, 'duplicates': 8} Total 15594 Values 478489
+
+economic_audit
+Case coverage 317 229 IDs, 56 industries 217 with 411 pairs
+Cash 267 paired source cash less PP&E 54 fully matched three working capital changes Counter({(-1, -1): 23, (1, 1): 14, (1, -1): 9, (-1, 1): 8})
+Exposure decisions 876 gap field threshold_gap
+Deep US cases 11 of which 5 severe misses. Source rows 30
+Verified cells Counter({'error': 77031, 'exposure': 13140, 'context': 10778, 'rival': 4932, 'error calculations': 4755, 'independent input': 2536, 'cash flow': 1268, 'evidence': 410, 'case': 213, 'scenario': 11})
+
+market_check
+Before identity corrections 4 [('ARIS', '2024', '320.71616694993315', 'merger'), ('BWA', '2022', '-3.0662796197634568', 'spin'), ('MDU', '2022', '-4.8808608394589115', 'spin'), ('MDU', '2023', '72.91936492063601', 'spin')]
+1268 market sessions 1498 quotes 2083 action adjustments 749 outcomes 306 aggregate rows
+Outcome status Counter({'': 576, 'no_window': 105, 'unknown_share': 60, 'conflict': 4, 'spin': 3, 'merger': 1})
+Verified cells Counter({'quotes': 56924, 'returns': 21721, 'action': 8332, 'payoffs': 4284, 'calendar': 2536})
+Large distributions [('MDU', '2022', '2023-06-01', 'sa', 0.45772443005903746), ('BWA', '2022', '2023-07-05', 'sa', 0.13687087861973127), ('ONTF', '2022', '2023-05-19', 'hf', 0.15866086910410274), ('ONTF', '2022', '2023-05-19', 'sa', 0.15866084425036392), ('MDU', '2023', '2024-11-01', 'sa', 0.805946728042325)]
+
+investor_audit
+Investor sources 62 verified hashes at capture 39 cards 9
+PCBT Q4 margin change -0.49656211597587296 pp, expense to boundary 1.665757946210269 USDk
+PCBT issuer_dividend 10bp 82.34895703836021 61.74987317604364 -20.59908386231656
+PCBT provider_dividend 10bp 82.34600695014824 61.74725634509548 -20.59875060505276
+ELTK issuer_dividend 10bp -19.428972853630388 6.2955117171984645 25.724484570828853
+ELTK provider_dividend 10bp -19.86232945137055 5.7237942780111455 25.586123729381693
+Verified cells Counter({'invest operating': 234, 'invest price scenario': 72, 'invest bridge': 54, 'invest cash': 30, 'invest action': 14, 'invest raw price': 14})
+
+mechanisms_audit
+4121 matched economic attempts and 70 omission groups Counter({'economic pair': 20605, 'ranges': 420, 'economic counts': 156})
+
+primary_audit
+before 4
+capture 12
+sealed 9
+us 15
+protocol 14
+freeze 12
+readings 33
+Production, tests and project rules 595
+Pre-existing untracked project files with end-of-review hashes 7
+Clock order ['2026-12-15T14:22:37Z', '2026-12-15T14:25:47Z', '2026-12-15T14:27:05Z', '2026-12-15T14:27:49Z', '2026-12-15T14:27:49Z', '2026-12-15T14:27:57Z']
+Originals 14 issuer filings, 34 attachments, 160 financial facts, 8 XML also retrieved separately, 19 source dates
+RNI funding, provision movement, cost to complete, Wetzel other operating items, Ford stress windows verified
+Original split withdrawals 9 with 4 false alarms, 3 declines and 2 unknown. Direct Priner adds 1 decline only in a diagnostic. RNI comparative confirmed separately.
+
+embedded
+economic_counts 26 rows 8 fields
+economic_pairs 4121 rows 7 fields
+pairs 2522 rows 44 fields
+quality 392 rows 59 fields
+growth 88 rows 22 fields
+payoffs 306 rows 17 fields
+transition 32 rows 11 fields
+sectors 26 rows 3 fields
+slices 936 rows 14 fields
+ledger 1073 rows 143 fields
+Checked 337262 embedded cells, 820 peer filings and 28 bilingual case texts with 119 references
+
+skill_audit
+Unaltered original skill prefixes 12 additional historical guide ../../../.agents/skills/buffett-davidi-analysis/references/triage.md verified destinations and HTTPS schemes 27
+
+guide_checks
+Executive tables 220 performance cells and 25 diagnostic cells
+Guide comparisons, bounds, sector and year omissions, costs and unknowns verified
+6 guides checked for 223 relative paths
+15/12/2026 15:12:13 UTC

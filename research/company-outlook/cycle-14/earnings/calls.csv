@@ -1,0 +1,37 @@
+sample,id,origin,cutoff,basis,G,A,R,C,P,T,repeated,R_gap
+stress,KDP,2013,2014-02-12,DPS,305,320,320,320,320,314,,
+stress,KDP,2014,2015-02-12,DPS,356,365,357,357,365,407,derivatives=+4 pension=+4,
+stress,KDP,2015,2016-02-17,DPS,397,402,400,400,402,438,derivatives=+2,
+stress,KDP,2016,2017-02-14,DPS,454,439,439,439,439,511,,
+stress,KDP,2017,,gap,,,,,,,,No original Item 2.02 annual release found
+stress,KDP,2018,2019-02-28,gap,,,,,,,,Reverse acquisition. Combined operations cover part of FY. Pro forma bridge excluded
+stress,KDP,2019,2020-02-27,KDP,88,122,,,,,,Prior Reverse acquisition. Combined operations cover part of FY. Pro forma bridge excluded
+main,KDP,2020,2021-02-25,KDP,93,140,108,108,122,98,amortization=+7 compensation=+2 debt=+2 litigation=+3 restructuring=+18,
+main,KDP,2021,2022-02-24,KDP,150,160,118,118,140,207,amortization=+7 debt=+7 impairment=+4 litigation=+2 pandemic=+2 restructuring=+20,
+main,KDP,2022,2023-02-23,KDP,101,168,109,100,147,52,amortization=+7 deal=-3 debt=+13 impairment=+26 pandemic=+1 restructuring=+21 tax=-6,
+main,KDP,2023,2024-02-22,KDP,155,179,157,155,163,209,amortization=+7 debt=+1 restructuring=+16 tax=-2,
+main,KDP,2024,2025-02-25,KDP,105,192,171,170,179,55,amortization=+7 compensation=+1 debt=+1 restructuring=+13 tax=-1,
+stress,KO,2013,2014-02-18,KO,190,208,194,193,193,183,restructuring=+15 tax=-1,
+stress,KO,2014,2015-02-10,KO,160,204,190,190,190,130,restructuring=+14,
+stress,KO,2015,2016-02-09,KO,167,200,178,178,183,174,deal=+5 restructuring=+17,
+stress,KO,2016,2017-02-09,KO,149,191,156,156,178,131,deal=+21 equity=+1 restructuring=+13,
+stress,KO,2017,2018-02-16,KO,29,,,,,-91,,Continuing-only bridge. Consolidated GAAP row 247
+stress,KO,2018,2019-02-14,KO,150,,,,,271,,Continuing-only bridge. Consolidated GAAP row 235
+stress,KO,2019,2020-01-30,KO,207,211,,,,264,,Prior Continuing-only bridge. Consolidated GAAP row 235
+main,KO,2020,2021-02-10,KO,179,195,191,169,185,151,deal=-22 equity=+5 impairment=+11 restructuring=+10,
+main,KO,2021,2022-02-10,KO,225,232,238,214,225,271,deal=-24 equity=+1 impairment=+1 restructuring=+7 tax=+9,
+main,KO,2022,2023-02-14,KO,219,248,241,241,246,213,equity=+1 impairment=+4 restructuring=+2,
+main,KO,2023,2024-02-13,KO,247,269,251,243,266,275,deal=+19 equity=+3 impairment=+1 restructuring=+3 tax=-8,
+main,KO,2024,2025-02-11,KO,246,288,244,244,286,245,deal=+24 equity=+2 impairment=+16 restructuring=+2,
+stress,PEP,2013,2014-02-13,PEP,432,437,441,428,429,472,deal=+1 restructuring=+8 tax=-13,
+stress,PEP,2014,2015-02-11,PEP,427,463,432,432,442,422,currency=+7 derivatives=+3 restructuring=+21,
+stress,PEP,2015,2016-02-11,PEP,367,457,445,445,445,307,restructuring=+12,
+stress,PEP,2016,2017-02-15,PEP,436,485,450,450,476,505,deal=+26 restructuring=+9,
+stress,PEP,2017,2018-02-13,PEP,338,523,508,507,507,240,derivatives=-1 restructuring=+16,
+stress,PEP,2018,2019-02-15,PEP,878,566,548,548,548,1418,restructuring=+18,
+stress,PEP,2019,2020-02-13,PEP,520,553,530,529,532,162,deal=+3 restructuring=+21 tax=-1,
+main,PEP,2020,2021-02-11,PEP,512,552,511,507,535,504,deal=+17 derivatives=-4 pension=+11 restructuring=+17,
+main,PEP,2021,2022-02-10,PEP,549,626,610,610,611,586,pension=+1 restructuring=+15,
+main,PEP,2022,2023-02-09,PEP,642,679,838,635,655,735,deal=-203 derivatives=+3 pension=+17 restructuring=+24,
+main,PEP,2023,2024-02-09,PEP,656,762,666,666,737,670,derivatives=+2 impairment=+68 pension=+1 restructuring=+25,
+main,PEP,2024,2025-02-04,PEP,695,816,710,710,775,734,deal=+1 impairment=+38 pension=+16 recall=+10 restructuring=+41,

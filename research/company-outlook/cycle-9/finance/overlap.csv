@@ -1,0 +1,5 @@
+panel,scope,targets,issuer_ids,peer_only,components,holiday_overlap,guidance_exposed_groups,control_flags,buyout_groups
+original,FY2026,95,95,,18,0001018724,3,15,8
+original,paired_subset,29,31,0001057352 0001408198,7,0001018724,3,0,0
+screened,FY2026,50,50,,14,0001326801,2,12,8
+screened,paired_subset,31,31,,9,0001326801,2,0,0

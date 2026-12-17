@@ -1,0 +1,9 @@
+sample,left,right,paired,different_support
+US,isolated,prior,749,0
+US,central,repeat,730,0
+US,remaining,wrate,4,250
+US,creditgap,never,25,756
+BR,breadth,demand,127,0
+BR,isolated,prior,127,0
+BR,rescue,safe,127,0
+BR,central,repeat,131,0

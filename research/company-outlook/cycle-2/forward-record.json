@@ -1,0 +1,10 @@
+{
+  "model": "report-outlook-v6",
+  "candidate": "margin-confirm-v1",
+  "outcome": "peer-revenue-margin-v1",
+  "forecast_sha256": "435ae293fb060ff4b06558d33f89fca29275a62866686da126654519b663b05e",
+  "script_sha256": "42ba775909800c1e3ba9d11c505bbc5884af38f772bf937f1c98132fdc5c24e1",
+  "pending": 95,
+  "validation_credit": 0,
+  "recorded_utc": "2026-12-12T18:29:09.995469+00:00"
+}

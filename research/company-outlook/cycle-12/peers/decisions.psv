@@ -1,0 +1,51 @@
+target|candidates|grade|relevance|en|he
+LGI|CCS|A|D|Similar US spec-home buyer and inventory exposure. Mortgage operations add a small second line.|רוכשי בתים בארה״ב וחשיפה למלאי דומים. פעילות המשכנתאות משנית.
+LGI|MI|A|D|Development inventory and closings transmit similar rate shocks, with additional mortgage activity.|מלאי בפיתוח ומסירות מעבירים זעזועי ריבית דומים, לצד פעילות משכנתאות.
+LGI|SDH|B|D|Entry buyers overlap, but land options and minority allocation affect capital and parent margins.|חפיפה ברוכשי דירה ראשונה, אך אופציות לקרקע וזכויות מיעוט משנות את צורכי ההון ורווחיות חברת האם.
+LGI|Pulte NVR|B|D|Same home demand, with considerably larger scale and mortgage operations. See each land model.|ביקוש דומה לדיור, עם היקף גדול יותר ופעילות משכנתאות. מודל הקרקעות שונה בכל חברה.
+NVR|Pulte MI|A|D|Material US home closings plus mortgage operations. Land ownership remains a risk to matching margins.|מסירות בתים בארה״ב לצד משכנתאות. הבדלי בעלות בקרקע עוד עלולים לפגוע בהשוואת הרווחיות.
+NVR|CCS SDH LGI|B|D|Housing demand overlaps. Smaller scale and the land, buyer or financing mix limit the comparison.|ביקוש משותף לדיור. היקף קטן ותמהיל שונה של קרקעות, רוכשים או מימון מגבילים את ההשוואה.
+Southwest|Alaska JetBlue|A|D|Scheduled passenger fares, loyalty and fleet economics overlap. Regional fuel and route mix still differ.|תעריפי נוסעים בטיסות סדירות, מועדוני לקוחות וכלכלת הצי דומים. נותרו הבדלים במחירי הדלק ובקווים.
+Southwest|Frontier|B|D|Domestic fare competition is relevant, but unbundling and leased aircraft change both margins and PP&E.|תחרות בתעריפי הפנים רלוונטית, אך תמחור נפרד וחכירת מטוסים משנים רווחיות ורכוש קבוע.
+Southwest|Delta|B|D|Domestic competition is real. Refining and international routes alter the earnings cycle.|תחרות בטיסות פנים קיימת. זיקוק וקווים בין־לאומיים משנים את מחזור הרווח.
+Southwest|Global|X|R|Shared aircraft inputs, but contract capacity lacks comparable consumer fare exposure.|תשומות תעופה דומות, אך מכירת קיבולת בחוזה שונה מחשיפה לתעריפי נוסעים.
+JetBlue|Alaska Southwest|A|D|Passenger and loyalty economics with US route exposure. Fleet debt and geographic differences remain.|נוסעים ומועדוני לקוחות לצד חשיפה לקווים בארה״ב. נותרים הבדלי מימון הצי וגאוגרפיה.
+JetBlue|Frontier Delta|B|D|Scheduled travel overlaps, but the ancillary or refinery contribution changes pricing and costs.|טיסות סדירות דומות, אך שירותים נלווים או זיקוק משנים את התמחור והעלות.
+JetBlue|Global|X|R|Crewed capacity and charters depend on contracts and utilization rather than passenger yield.|קיבולת עם צוות וטיסות שכר תלויות בחוזים ובניצולת. התשואה לנוסע פחות רלוונטית.
+Jones|Equator|B|D|An outsourced, distributed beverage brand, but much smaller with distinct import and tariff exposure.|מותג משקאות בייצור חיצוני ובהפצה דומה, אך קטן בהרבה וחשוף ליבוא ולמכס.
+Jones|Buda|B|D|Non-alcoholic drinks overlap. Private label, fresh production and one major buyer limit substitution.|משקאות ללא אלכוהול חופפים. מותג פרטי, ייצור טרי וריכוז לקוחות מגבילים את התחליפיות.
+Jones|WVVI|X|R|Distribution overlaps, but the vineyard and hospitality cycle is structurally different.|יש חפיפה בהפצה, אך המחזור של כרמים ואירוח שונה מהותית.
+MXL|Astera|A|D|Outsourced connectivity silicon and data-centre capital budgets overlap. Concentration is the key caveat.|שבבי תקשורת בייצור חיצוני ותקציבי השקעה במרכזי נתונים משותפים. ריכוז הלקוחות הוא המגבלה העיקרית.
+MXL|AAOI|B|D|Optical and cable demand overlaps, with much heavier in-house manufacturing and downstream exposure.|ביקוש דומה לאופטיקה ולכבלים, עם ייצור עצמי נרחב יותר וחשיפה למערכות קצה.
+MXL|Shoals|X|N|Solar project electrical systems follow utility construction and contract recognition, outside the chip cycle.|מערכות חשמל למיזמים סולאריים תלויות בבנייה ובהכרה לפי חוזה, מחוץ למחזור השבבים.
+Choice|Xenia Park|X|R|Room demand informs fees, but property owners bear hotel operating costs, financing and REIT constraints.|ביקוש לחדרים משפיע על עמלות, אך בעלי הנכסים נושאים בעלויות המלון, במימון ובמגבלות קרן נדל״ן.
+Choice|Travel|X|R|Holiday spending overlaps. Vacation interest sales and consumer credit do not replicate brand royalties.|יש חפיפה בהוצאה על נופש. מכירת זכויות נופש ואשראי לצרכן שונים מתמלוגי מותג.
+SPS|Appian Vertex|B|R|Business workflow subscriptions and onboarding overlap. Neither has the same retail fulfilment network.|מנויי תוכנה לתהליכים עסקיים וקליטת לקוחות דומים. רשת ביצוע ההזמנות הקמעונאית שונה.
+SPS|Workiva Fresh|B|R|Recurring business processes and renewal budgets overlap, with different buying teams and end tasks.|תהליכים ארגוניים חוזרים ותקציבי חידוש דומים, עם צוותי רכש ומשימות שונים.
+SPS|Bandwidth Twilio|X|R|Communications support business workflows, but carrier pass-through and traffic dominate.|תקשורת תומכת בתהליכים ארגוניים, אך גלגול דמי מפעילים ונפח תעבורה הם הגורמים העיקריים.
+SPS|Rapid7 Palantir|X|R|Enterprise buyers alone cannot align security or government demand with retail fulfilment.|לקוחות ארגוניים לבדם אינם מצדיקים השוואה בין אבטחה או רכש ממשלתי לביצוע הזמנות קמעונאיות.
+SPS|Clear Roblox CoreWeave|X|N|No shared fulfilment end market or comparable cost base was established.|לא נמצא שוק משותף לביצוע הזמנות או בסיס עלויות דומה.
+Workiva|Vertex|B|D|Finance compliance budgets and subscription renewals overlap. Tax rules, licenses and controlled ownership differ.|תקציבי ציות פיננסי וחידוש מנויים חופפים. דיני מס, רישיונות ובעלות עם שליטה שונים.
+Workiva|Appian Fresh SPS|B|R|Enterprise workflows, renewals and platform delivery overlap. Regulatory demand and user teams differ.|תהליכים ארגוניים, חידוש חוזים ואספקת תוכנה חופפים. רגולציה וצוותי המשתמשים שונים.
+Workiva|Rapid7|B|R|Risk controls and term subscriptions overlap. Security operations and financing differ.|בקרת סיכון ומנויים לתקופה חופפים. פעילות אבטחת המידע והמימון שונים.
+Workiva|Palantir|X|R|Data tools overlap, but government exposure, size and contract options dominate the comparison.|כלי נתונים דומים, אך חשיפה ממשלתית, גודל וסעיפי חוזה שולטים בהשוואה.
+Workiva|Bandwidth Twilio Clear Roblox CoreWeave|X|N|No shared compliance buying process. Usage, capacity or consumer demand has a different cost structure.|אין הליך רכש משותף לציות. שימוש, קיבולת או ביקוש צרכני כרוכים במבנה עלויות שונה.
+Twilio|Bandwidth|A|D|Direct voice and messaging overlap with similar carrier fee pass-through. Scale and network ownership still differ.|חפיפה ישירה בשיחות ובהודעות ובגלגול דמי מפעילים. ההיקף והבעלות ברשת עדיין שונים.
+Twilio|Fresh|U|R|Customer interactions overlap, but comparable metered messaging exposure is unquantified.|יש חפיפה בקשר עם לקוחות, אך היקף ההודעות המחויבות לפי שימוש אינו ידוע.
+Twilio|CoreWeave|X|R|Cloud capacity is related infrastructure, with committed demand and heavy equipment finance.|קיבולת ענן היא תשתית קשורה, עם ביקוש בחוזים מחייבים ומימון ציוד נרחב.
+Twilio|Palantir Workiva Appian Rapid7 Vertex SPS|X|R|Enterprise buyers overlap. Contract software lacks a demonstrated comparable carrier-fee and traffic mechanism.|לקוחות ארגוניים חופפים. בתוכנה חוזית לא הוכח דפוס דומה של דמי מפעילים ותעבורה.
+Twilio|Roblox Clear|X|N|Consumer purchases and memberships follow different timing from enterprise communications traffic.|עיתוי רכישות צרכניות ומנויים שונה מתעבורת תקשורת ארגונית.
+Biodesix|Grail|B|D|Blood-based cancer detection overlaps, but broad screening, self-pay and royalties differ.|יש דמיון בגילוי סרטן בבדיקות דם, עם הבדלים בסקר רחב, תשלום עצמי ותמלוגים.
+Biodesix|Exagen|B|R|Similar small specialist laboratory and payer economics. Different disease and prescribing specialists.|מעבדה מתמחה קטנה ומודל החזרים דומה. מחלה ומומחים מפנים שונים.
+Biodesix|Guardant Caris Natera|B|R|Clinical cancer testing and insurance matter to both. Larger platforms and different indications limit fit.|בדיקות סרטן וביטוח חשובים בשני הצדדים. מעבדות גדולות והתוויות שונות מגבילות את ההתאמה.
+Biodesix|Billion|U|R|The small oncology line is visible. A meaningful lung-testing overlap is unverified.|תחום האונקולוגיה הקטן גלוי. חפיפה מהותית בבדיקות ריאה לא אומתה.
+Biodesix|RadNet Fortrea|X|R|Diagnostics or clinical development are related, but scanners and project services have different utilization drivers.|דימות ופיתוח קליני קשורים לתחום. ניצולת מכשירים ופרויקטים תלויה בגורמים אחרים.
+Caris|Guardant|A|D|US molecular oncology and treatment selection share clinical ordering and reimbursement. Screening and data sales differ.|אונקולוגיה מולקולרית והתאמת טיפול בארה״ב חולקות הפניות והחזרים. הסקר ומכירת הנתונים שונים.
+Caris|Natera|B|D|Clinical oncology DNA tests and payer estimates overlap, though the oncology share is unclear.|בדיקות דנ״א אונקולוגיות ואומדני החזר חופפים, אך חלקה של האונקולוגיה אינו ברור.
+Caris|Biodesix Grail|B|R|Cancer diagnostics overlap. Narrow lung tests or broad screening differ from treatment profiling and scale.|אבחון סרטן חופף. בדיקות ריאה ממוקדות או סקר רחב שונים מאפיון לטיפול ומהיקף הפעילות.
+Caris|Billion|X|R|Oncology is a minority line. Prenatal testing dominates demand and the customer mix.|אונקולוגיה היא תחום משני. בדיקות טרום־לידה דומיננטיות בביקוש ובתמהיל הלקוחות.
+Caris|Exagen RadNet Fortrea|X|R|Healthcare buyers or trial services overlap, but no comparable core oncology profiling business is established.|יש חפיפה בלקוחות בריאות או בשירותי ניסויים, אך לא נמצאה פעילות מרכזית דומה באפיון אונקולוגי.
+Natera|Billion|A|D|Prenatal screening and oncology tests share physician orders, molecular workflows and insurance collection risk.|סקר טרום־לידה ובדיקות סרטן חולקים הפניות רופאים, תהליכים מולקולריים וסיכון גבייה ממבטחים.
+Natera|Guardant Caris|B|D|Clinical oncology tests and payer estimates overlap. Women’s and organ health exposure differs.|בדיקות סרטן ואומדני החזר דומים. חשיפה לבריאות האישה והאיברים שונה.
+Natera|Grail Biodesix|B|R|Blood testing overlaps, but scale, screening market and payer mix make these weaker alternatives.|בדיקות דם חופפות, אך גודל, שוק הסקר ותמהיל המבטחים מחלישים את ההשוואה.
+Natera|Exagen RadNet Fortrea|X|R|A laboratory, imaging service or trial project serving different indications does not reproduce this genetic test mix.|מעבדה, שירות דימות או ניסוי להתוויות אחרות אינם משקפים את תמהיל הבדיקות הגנטיות.

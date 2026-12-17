@@ -6,6 +6,10 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from isolated_runtime import require_pytest_runtime
+
+require_pytest_runtime()
+
 from app import main
 from app.auth import AuthStore, SESSION_COOKIE_NAME
 from app.local_portfolio import LocalPortfolioStore

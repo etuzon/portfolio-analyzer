@@ -26,6 +26,13 @@ Build portfolio dashboards, screeners, import workflows, and alerts around a loc
 
 ## Feature skills
 
+For stock charts, technical alert probabilities and post-alert price moves, use
+[technical stock analysis](../technical-stock-analysis/SKILL.md).
+
+For standalone research on Israeli companies, owner earnings or operating
+changes under new control, see [Buffett and Davidi company analysis](../buffett-davidi-analysis/SKILL.md).
+This research can run outside the app and does not alter Company Outlook.
+
 For monthly retrospectives on avoidable investment decisions across four overlapping time windows, use the [monthly portfolio review skill](../monthly-portfolio-review/SKILL.md).
 
 For fresh Linux machines, use the [Linux installation wizard skill](../accounts-manager-linux-install/SKILL.md) for interactive or silent setup and PostgreSQL import sources.

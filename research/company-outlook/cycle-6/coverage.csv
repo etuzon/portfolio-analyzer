@@ -1,0 +1,7 @@
+phase,season,attempts,potential_duplicates,supported_sales,complete_targets,before_screen,issued,screened_peer_change,graded,grade_rate,ungraded,issuers,industries,before_completeness,graded_before_completeness,extra_issued,extra_graded
+early,all,30322,167,18463,1770,169,113,17,72,0.0023745135545148737,41,51,15,3,3,176,110
+early,December,5987,11,3424,504,88,82,7,55,0.00918657090362452,27,34,10,2,2,35,19
+early,June,24335,156,15039,1266,81,31,10,17,0.000698582288884323,14,17,5,1,1,141,91
+final,all,16128,40,10347,961,152,41,0,38,0.0023561507936507935,3,21,6,3,3,123,94
+final,December,2039,0,1290,230,45,41,0,38,0.018636586562040217,3,21,6,3,3,25,23
+final,June,14089,40,9057,731,107,0,0,0,0.0,0,0,0,0,0,98,71

@@ -1,0 +1,13 @@
+reviews,timing_method,issued,graded,ungraded,graded_missing_bridge,eligible,tagged,timing_tp,timing_fp,timing_fn,timing_tn,timing_accuracy_pct,true_A_in_tags,false_A_in_tags,serious_A_in_tags,A_grade_changes
+Cycle 19 Combined,Q4 Replacement Boundary* v1,584,516,68,134,382,62,27,35,132,188,56.282722513089006,22,40,3,0
+Cycle 19 Combined,Nine-month margin,584,516,68,134,382,135,96,39,63,184,73.29842931937172,47,88,13,0
+Cycle 19 Combined,Repeat prior Q4 (never tag),584,516,68,134,382,0,0,0,159,223,58.37696335078534,0,0,0,0
+Cycle 19 Combined,Always tag,584,516,68,134,382,382,159,223,0,0,41.62303664921466,156,226,38,0
+Cycle 21 Pressure Reminder,Q4 Replacement Boundary* v1,618,547,71,143,404,62,27,35,136,206,57.67326732673267,22,40,3,0
+Cycle 21 Pressure Reminder,Nine-month margin,618,547,71,143,404,140,97,43,66,198,73.01980198019803,48,92,14,0
+Cycle 21 Pressure Reminder,Repeat prior Q4 (never tag),618,547,71,143,404,0,0,0,163,241,59.65346534653465,0,0,0,0
+Cycle 21 Pressure Reminder,Always tag,618,547,71,143,404,404,163,241,0,0,40.34653465346535,164,240,40,0
+Incremental Pressure alerts,Q4 Replacement Boundary* v1,34,31,3,9,22,0,0,0,4,18,81.81818181818181,0,0,0,0
+Incremental Pressure alerts,Nine-month margin,34,31,3,9,22,5,1,4,3,14,68.18181818181819,1,4,1,0
+Incremental Pressure alerts,Repeat prior Q4 (never tag),34,31,3,9,22,0,0,0,4,18,81.81818181818181,0,0,0,0
+Incremental Pressure alerts,Always tag,34,31,3,9,22,22,4,18,0,0,18.181818181818183,8,14,2,0

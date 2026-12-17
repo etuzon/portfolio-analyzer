@@ -1,0 +1,2 @@
+same_coverage,gain,reversals,beat_v6,beat_third,beat_growth,beat_margin,beat_persistence,beat_neutral,beat_nine,issuer_v6,linked_v6,clear_count,clear_issuer_v6,issuer_third,linked_third,clear_issuer_third,issuer_persistence,balanced_accuracy,macro_f1,year,sic,all_pass
+True,True,True,True,False,True,True,True,True,False,True,True,True,False,False,False,False,True,True,True,True,True,False

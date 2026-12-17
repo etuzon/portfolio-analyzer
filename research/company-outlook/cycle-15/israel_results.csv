@@ -1,0 +1,21 @@
+company,period,measure,unit,value
+Ham-Let,2018,gross_profit_to_annual_sales,pct,32.7426
+Ham-Let,2018,op_profit_to_annual_sales,pct,9.7970
+Ham-Let,2018,finished_to_annual_sales,pct,21.9435
+Ham-Let,2019,gross_profit_to_annual_sales,pct,27.4936
+Ham-Let,2019,op_profit_to_annual_sales,pct,4.1357
+Ham-Let,2019,finished_to_annual_sales,pct,24.5783
+Ham-Let,2019 vs 2018,sales_change,pct,2.9497
+Ham-Let,2019 vs 2018,finished_change,pct,15.3110
+Ham-Let,2019 vs 2018,op_profit_change,pct,-56.5410
+Ham-Let,2019 vs 2018,gross_profit_to_annual_sales_change,pp,-5.2490
+Ham-Let,2019 vs 2018,op_profit_to_annual_sales_change,pp,-5.6613
+Ham-Let,2019 vs 2018,finished_to_annual_sales_change,pp,2.6348
+Ham-Let,2019 vs 2018,op_cash_change,USD_m,11.3750
+Ham-Let,2019 vs 2018,finance_expense_change,USD_m,2.8250
+Gilat,2015,op_profit_before_restructuring_only,USD_m,-42.1930
+Ormat Technologies,2017 vs 2016,electricity_gp_change,pp,1.9000
+Ormat Technologies,2017 vs 2016,product_gp_change,pp,-10.3000
+Ormat Technologies,2017 vs 2016,group_gp_change,pp,-2.2000
+Ormat Technologies,26/02/2018 vs 27/02/2017,reported_backlog_change_unequal_dates,USD_m,-8.0000
+ISCAR group,05/07/2006,implied_equity_at_same_terms,USD_bn,5.0000

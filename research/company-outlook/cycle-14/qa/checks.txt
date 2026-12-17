@@ -1,0 +1,141 @@
+All 1899 prior and 673 software, test and skill files match initial snapshot. HEAD unchanged.
+Original backlog lines retained except for the two permitted summaries. Additional lines confined to F-011 / F-012.
+Earlier 12 source files, 409 rows in 15 panels. 592 distinct identifiers including alternatives.
+Cycle 12 1702 rows in 127 cells. Total 2111 pending as registered. No settlement check or regrading.
+Supplemental 181 × 2 × 7 slots fully overlap. 2,176 calls, 358 withheld, zero additional periods.
+Wilson lower bound at 27 and 28 of 30 = 74.3789% and 78.6765%.
+Matched QA inventory to 330 software test files and owner’s seven log summaries. 5962 passed, 1 opt-in skipped.
+Historical SEC screen over 61 filing indexes. Distinct CIK, distinct possible triples, maximum disjoint = (170, 805, 50)
+Same SEC frame less successful Cycle 12-13 fact receipts (170, 805, 50) issuer-only before matching 999
+Same SEC frame also protecting reserves (170, 805, 50) issuer-only before matching 990
+Company-only date screen before reading amounts or outcomes. Origin x issuer and distinct issuers
+Q3 29 29
+Q3 × matching prior Q3 4 4
+Q3 × same-year Q1 6 6
+previous FY annual 6 5
+previous FY annual × preceding FY 1 1
+Q3 × FY where following year aged 2 2
+International disclosure date, plus no recorded error, plus index date. Issuers and triple ceilings [(1547, 515), (1091, 363), (830, 276)]
+Optimistic ceilings if SEC and international screens do not overlap [565, 413, 326]
+Operating q1 {'attempts': 850, 'matched': 636, 'hit': 324, 'prior': 232, 'reversal': 319, 'severe': 209}
+Operating fy {'attempts': 781, 'matched': 509, 'hit': 195, 'prior': 215, 'reversal': 211, 'severe': 214}
+Original relative task annual 723 {'v6': 333, 'third': 517, 'nine': 600, 'persistence': 369, 'neutral': 351}
+Original relative task actual 744 {'v6': 304, 'third': 458, 'nine': 410, 'persistence': 314, 'neutral': 329}
+Dated historical records {'eligible': 9199, 'missing_filing': 271, 'history': 29, 'period': 1} covered by 1434 local receipts.
+Verified 5163 USD tag presence counts at Q3 and FY, before comparability filters.
+Rebuilt 92834 additional USD fields in original context.
+Previous 133 overlap {'additional': 367, 'identical': 133}
+Future year grades Counter({'': 281, 'neutral': 231, 'negative': 141, 'positive': 128}) strict 369
+Matched latest vs original persistence disagreement 0
+fy robust persistence {'attempted': 781, 'issued': 331, 'paired': 331, 'graded': 225, 'wins': 19, 'losses': 12, 'unknown': 13, 'hits': 99, 'severe': 14, 'balanced': 0.4200065167807103, 'macro_f1': 0.4188118811881188, 'control_hits': 92, 'control_severe': 18, 'control_balanced': 0.3957363962202672, 'control_macro_f1': 0.397387291963427}
+ann robust persistence {'attempted': 850, 'issued': 366, 'paired': 366, 'graded': 339, 'wins': 20, 'losses': 22, 'unknown': 1, 'hits': 169, 'severe': 11, 'balanced': 0.4697984749455338, 'macro_f1': 0.47834201397281106, 'control_hits': 171, 'control_severe': 21, 'control_balanced': 0.481781045751634, 'control_macro_f1': 0.4872237821975054}
+Q1_oper fg Q3_oper {'attempted': 850, 'issued': 265, 'paired': 221, 'graded': 201, 'wins': 37, 'losses': 44, 'unknown': 14, 'hits': 99, 'severe': 75, 'balanced': 0.4318394024276377, 'macro_f1': 0.4192107252257628, 'control_hits': 106, 'control_severe': 67, 'control_balanced': 0.4175536881419234, 'control_macro_f1': 0.4153087562569181}
+Q1_oper fg Q1_reverse {'attempted': 850, 'issued': 265, 'paired': 221, 'graded': 201, 'wins': 51, 'losses': 52, 'unknown': 11, 'hits': 99, 'severe': 75, 'balanced': 0.4318394024276377, 'macro_f1': 0.4192107252257628, 'control_hits': 100, 'control_severe': 75, 'control_balanced': 0.36209150326797385, 'control_macro_f1': 0.3540444822212778}
+q1 fg_veto q3 {'attempted': 850, 'issued': 265, 'paired': 265, 'graded': 238, 'wins': 13, 'losses': 28, 'unknown': 7, 'hits': 133, 'severe': 7, 'balanced': 0.5368252456544376, 'macro_f1': 0.5444058620822698, 'control_hits': 148, 'control_severe': 12, 'control_balanced': 0.620895097584438, 'control_macro_f1': 0.6234797109156481}
+Verified 40534 inputs including 18955 original withholdings. Late net, gross and pooled mix 62 16 78
+Verified 48 early univariate regressions by least squares and 1418 outcome opportunities from 2012–18. Early modal classes {'q1': 'down', 'fy': 'down'}
+Verified every pre-grade direction and fitted estimate in [2481, 1631] peer and company rows.
+Reconciled both historical study groups, all 4112 results, reasons present for missing outcomes.
+Annual operating comparison. Attempts, complete controls with outcomes 781 509
+finished graded, test and last annual hits (165, 86, 75) opposite 50 61
+finished crossed 95% range in percentage points (-11.0, 24.3)
+Annual finished production graded, test and last annual hits 133 71 60
+Annual finished other graded, test and last annual hits 32 15 15
+Annual finished 2021 graded, test and last annual hits 35 13 17
+capital graded, test and last annual hits (165, 71, 66) opposite 74 70
+cash50 graded, test and last annual hits (414, 156, 174) opposite 183 160
+cash100 graded, test and last annual hits (414, 169, 174) opposite 176 160
+demand graded, test and last annual hits (398, 193, 168) opposite 144 154
+demand crossed 95% range in percentage points (-7.2, 19.7)
+rates graded, test and last annual hits (483, 153, 205) opposite 129 187
+Verified all held-out regression errors and 3×3 direction cells, with the original and bounded outcome definitions. Historical outcomes remain exposed.
+Rebuilt 361 paired comparisons, 5,000 paired bootstrap draws per eligible axis, 3582 subgroups and 35 standalone benchmark cuts.
+fy 225 grades. Distinct issuers and maximum disjoint groups (155, 36)
+robust hits 99 opposite 14 illustrative cost at 3:1 154
+persistence hits 92 opposite 18 illustrative cost at 3:1 169
+v6 hits 87 opposite 32 illustrative cost at 3:1 202
+q3 hits 133 opposite 3 illustrative cost at 3:1 98
+nine hits 114 opposite 12 illustrative cost at 3:1 135
+neutral hits 88 opposite 0 illustrative cost at 3:1 137
+all 225 wins - losses 7
+strict 174 wins - losses 6
+other 51 wins - losses 1
+year 5 wins/losses/ties 3 2 0 balanced pp 1.8409 leave-one-out net hits 3 8
+year, cases, net hits [(2020, 16, -1), (2021, 48, 2), (2022, 37, 3), (2023, 76, 4), (2024, 48, -1)]
+cik 152 wins/losses/ties 17 10 125 balanced pp 1.5351 leave-one-out net hits 6 8
+sic 31 wins/losses/ties 9 3 19 balanced pp 3.575 leave-one-out net hits 4 10
+
+Q1_oper 201 grades. Distinct issuers and maximum disjoint groups (103, 103)
+fg hits 99 opposite 75 illustrative cost at 3:1 252
+Q3_oper hits 106 opposite 67 illustrative cost at 3:1 229
+Q1_season hits 75 opposite 100 illustrative cost at 3:1 326
+Q1_reverse hits 100 opposite 75 illustrative cost at 3:1 251
+flat hits 14 opposite 0 illustrative cost at 3:1 187
+all 201 wins - losses -7
+explicit net 120 wins - losses -9
+plain 81 wins - losses 2
+year 6 wins/losses/ties 4 2 0 balanced pp -1.2191 leave-one-out net hits -11 4
+year, cases, net hits [(2020, 33, 2), (2021, 33, -6), (2022, 32, 1), (2023, 47, 4), (2024, 41, -11), (2025, 15, 3)]
+cik 103 wins/losses/ties 23 27 53 balanced pp -1.1165 leave-one-out net hits -9 -5
+sic 32 wins/losses/ties 7 13 12 balanced pp -4.6208 leave-one-out net hits -14 -3
+
+q1 238 grades. Distinct issuers and maximum disjoint groups (181, 40)
+fg_veto hits 133 opposite 7 illustrative cost at 3:1 119
+q3 hits 148 opposite 12 illustrative cost at 3:1 114
+persistence hits 91 opposite 27 illustrative cost at 3:1 201
+v6 hits 81 opposite 34 illustrative cost at 3:1 225
+nine hits 131 opposite 18 illustrative cost at 3:1 143
+neutral hits 94 opposite 0 illustrative cost at 3:1 144
+all 238 wins - losses -15
+year 6 wins/losses/ties 2 3 1 balanced pp -4.6908 leave-one-out net hits -16 -6
+year, cases, net hits [(2020, 38, 0), (2021, 34, 1), (2022, 42, -6), (2023, 53, -9), (2024, 48, -2), (2025, 23, 1)]
+cik 123 wins/losses/ties 11 23 89 balanced pp -3.8889 leave-one-out net hits -16 -13
+sic 34 wins/losses/ties 5 15 14 balanced pp -13.5053 leave-one-out net hits -16 -12
+
+Full Q3 checks 24 paired comparisons and 1304 group diagnostics. Maximum issuer-disjoint by sample {('future', 'all'): 61, ('future', 'strict'): 52, ('future', 'old'): 25, ('future', 'extended'): 59, ('q1', 'all'): 76, ('year', 'all'): 78}
+Inventory continuous controls 40 paired loss checks, 5514 omission checks and uncertainty reproduced.
+Quality coverage 314 193 maximum issuer-disjoint (152, 34)
+Historical operating level up 43 unique targets 33 {'relative': {'up': 36, 'down': 7}, 'own': {'up': 20, 'down': 17, 'flat': 6}, 'joint': {'flat': 23, 'up': 17, 'down': 3}}
+Historical operating level down 47 unique targets 35 {'relative': {'down': 38, 'up': 8, 'flat': 1}, 'own': {'up': 21, 'flat': 12, 'down': 14}, 'joint': {'flat': 18, 'down': 24, 'up': 5}}
+Historical operating level flat 103 unique targets 78 {'relative': {'down': 50, 'up': 49, 'flat': 4}, 'own': {'down': 53, 'up': 45, 'flat': 5}, 'joint': {'flat': 35, 'down': 37, 'up': 31}}
+Verified all 6 paired quality results.
+Chronological no-reuse 74 groups across 259 identifiers. No conditioning on availability.
+as_tagged third 41 23 5 0.5515 0 0 0
+as_tagged nine 41 22 5 0.5212 4 3 7
+as_tagged persistence 41 14 7 0.3273 13 4 19
+as_tagged v6 41 12 8 0.2828 16 5 20
+as_tagged neutral 41 15 0 0.3333 12 4 13
+corroborated third 29 16 4 0.5705 0 0 0
+corroborated nine 29 17 4 0.5962 2 3 12
+corroborated persistence 29 7 4 0.2436 11 2 25
+corroborated v6 29 9 7 0.3269 11 4 29
+corroborated neutral 29 8 0 0.3333 11 3 16
+Simulation independent profit bridge verified 23 channels, 3 industries, 32 distinct draws each = 2,208 matched triplets and 6,624 rows.
+carry 2070 issued out of 2,208. Matched absolute and incremental hits 1617 1969
+break 2070 issued out of 2,208. Matched absolute and incremental hits 322 0
+detached 2070 issued out of 2,208. Matched absolute and incremental hits 815 0
+SEC diluted EPS. 42 FY audit facts and {'originals': 41, 'vertical': 29, 'horizontal': 4, 'horizontal subtotal': 5} verified including 38 GAAP-to-adjusted bridges.
+Verified individual EPS issuers, scaling and 20 isolated family effects.
+36 historical opportunities, main and stress error and direction tables, paired spreads, 5,000-draw sensitivities and exclusions verified.
+Commercial audit 34 SEC receipts, three underlying inventory bridges, Tefron amounts, commercial statements, all 18 original annual sales bridges and 14 numeric targets including two prior years.
+14 commercial attempts and 160 comparisons checked. Guided ranges {'over': 9, 'inside': 1, 'under': 2, 'unavailable': 2}
+Customer and supplier checks. 41 first originals, 34 matched quarter revenue rows, 7 customer shares, 14 attempts, 13 common observations across separate directions, 8 summaries and 52 omission results.
+Verified eight GM North America wholesale disclosures in both rows and seven follow-up comparisons.
+Verified 852 embedded rows, 1279 industry and other groups, 17 horizon-year comparisons, 127 windows and 116 receipt URLs.
+Verified all 1,631 case rows including references, actuals, factor values, dated filing links, hit counts and matched support. {('q1', 'prior'): 7, ('q1', 'outcome'): 15, ('future', 'outcome'): 55, ('future', 'prior'): 29} links unavailable.
+Report SHA-256 ddfa2e8f6aa1d8bd2668634f3ad9c9336d341b44fd27db3e739fe84d7a54512c
+Chrome/157.0.8103.38
+Verified en 1440 px
+Verified he 1440 px
+Verified en 900 px
+Verified he 900 px
+Verified en 390 px
+Verified he 390 px
+Verified en 320 px
+Verified he 320 px
+80 section checks. 1020 control changes. 0 local paths resolved, 3860 external URLs observed and kept offline.
+Verified locked research file fingerprints on 123 distinct paths across financial and study areas.
+Verified 13 Cycle 14 paths from the project backlog.
+All 1899 prior and 673 software, test and skill files match initial snapshot. HEAD unchanged.
+Original backlog lines retained except for the two permitted summaries. Additional lines confined to F-011 / F-012.
+All selected QA checks passed.

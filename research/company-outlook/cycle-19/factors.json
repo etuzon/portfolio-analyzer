@@ -1,0 +1,314 @@
+{
+  "wrate": {
+    "en": {
+      "name": "Write-offs / sales",
+      "why": "More unpaid balances per dollar sold may expose a weak customer cohort.",
+      "false": "An old reserve can absorb the loss. Net recoveries and mixed rows change the measure."
+    },
+    "he": {
+      "name": "מחיקות ביחס למכירות",
+      "why": "יותר חוב אבוד לכל דולר מכירות עשוי להעיד על חולשה של קבוצת לקוחות.",
+      "false": "הפרשה קודמת עשויה לספוג את ההפסד. גבייה מאוחרת וסעיפים מעורבים משנים את המדד."
+    }
+  },
+  "crate": {
+    "en": {
+      "name": "Current contract assets / sales",
+      "why": "More revenue awaits a billing condition at September end.",
+      "false": "A normal milestone schedule can delay invoicing without impairing profit."
+    },
+    "he": {
+      "name": "נכסי חוזה שוטפים ביחס למכירות",
+      "why": "בסוף ספטמבר חלק גדול יותר מההכנסה ממתין לעמידה בתנאי חיוב.",
+      "false": "לוח אבני דרך רגיל עשוי לעכב חיוב בלי לפגוע ברווח."
+    }
+  },
+  "wrtyrate": {
+    "en": {
+      "name": "Warranty additions / sales",
+      "why": "Higher expected repair cost per sales dollar may persist in new production.",
+      "false": "The expense is already booked. Longer coverage or richer mix can raise it."
+    },
+    "he": {
+      "name": "תוספות לאחריות ביחס למכירות",
+      "why": "עלות תיקונים צפויה גבוהה יותר לכל דולר מכירות עלולה להימשך בייצור חדש.",
+      "false": "ההוצאה כבר נרשמה. כיסוי ארוך או תמהיל יקר יותר עשויים להסביר את העלייה."
+    }
+  },
+  "baddebt": {
+    "en": {
+      "name": "Write-offs in dollars",
+      "why": "A higher nine-month amount can signal failed collection.",
+      "false": "Growing sales, allowance use and foreign exchange can mimic it."
+    },
+    "he": {
+      "name": "מחיקות בדולרים",
+      "why": "עלייה בסכום שנמחק בתשעה חודשים עשויה להעיד על כשל גבייה.",
+      "false": "צמיחת מכירות, ניצול הפרשות ומטבע עלולים להסביר אותה."
+    }
+  },
+  "assetcur": {
+    "en": {
+      "name": "Current contract assets",
+      "why": "A higher September balance can reflect customer acceptance risk.",
+      "false": "More work in progress can be profitable and collectible."
+    },
+    "he": {
+      "name": "נכסי חוזה שוטפים",
+      "why": "יתרה גבוהה יותר בספטמבר עשויה לשקף סיכון באישור מסירה.",
+      "false": "גידול בעבודה בביצוע עשוי להיות רווחי ובר גבייה."
+    }
+  },
+  "warranty": {
+    "en": {
+      "name": "New warranty accruals",
+      "why": "Rising additions can reveal quality problems before payment.",
+      "false": "Unit growth changes warranty costs even at unchanged failure rates."
+    },
+    "he": {
+      "name": "הפרשות לאחריות חדשה",
+      "why": "עלייה בהפרשות יכולה לחשוף בעיות איכות לפני התשלום.",
+      "false": "צמיחה בכמות המוצרים משנה את העלות גם בשיעור תקלות קבוע."
+    }
+  },
+  "netwrite": {
+    "en": {
+      "name": "Net write-offs / sales",
+      "why": "Subtract explicitly reported recoveries before comparing nine-month rates.",
+      "false": "A net line or an expense tagged as recovery makes the subtraction invalid."
+    },
+    "he": {
+      "name": "מחיקות נטו ביחס למכירות",
+      "why": "מפחיתים גבייה מדווחת של חובות שנמחקו לפני השוואת השיעור בתשעה חודשים.",
+      "false": "בשורה נטו או כשהוצאה סווגה כגבייה החיסור שגוי."
+    }
+  },
+  "absorption": {
+    "en": {
+      "name": "Receivables in cash flow",
+      "why": "A larger receivable increase relative to sales can consume working capital.",
+      "false": "A smaller cash release can also trigger this rule. Check the sign first."
+    },
+    "he": {
+      "name": "לקוחות בתזרים המזומנים",
+      "why": "עלייה גדולה יותר בחוב ביחס למכירות יכולה לצרוך הון חוזר.",
+      "false": "גם שחרור קטן יותר של מזומן עשוי להפעיל התרעה. יש לבדוק את הסימן."
+    }
+  },
+  "provision": {
+    "en": {
+      "name": "Provision / sales",
+      "why": "Rising credit costs can precede a collection shortfall.",
+      "false": "Cash-flow adjustments can differ from expense and include other accounts."
+    },
+    "he": {
+      "name": "הפרשה ביחס למכירות",
+      "why": "עלות אשראי עולה עשויה להקדים חוסר בגבייה.",
+      "false": "התאמות בתזרים עשויות להיות שונות מההוצאה ולכלול חשבונות נוספים."
+    }
+  },
+  "reserve": {
+    "en": {
+      "name": "Allowance / gross receivables",
+      "why": "More allowance against reconstructed gross balances suggests riskier accounts.",
+      "false": "Sales reserves or a shrinking portfolio can move the ratio."
+    },
+    "he": {
+      "name": "הפרשה ביחס לחוב ברוטו",
+      "why": "עלייה בחלק ההפרשה בחוב המשוחזר עשויה להעיד על יותר סיכון.",
+      "false": "הפרשות למכירות או תיק לקוחות מצטמצם עשויים לשנות את היחס."
+    }
+  },
+  "arload": {
+    "en": {
+      "name": "Receivables / sales",
+      "why": "Higher September net receivables relative to nine-month sales can indicate slower collection.",
+      "false": "Lower sales alone or a change in factoring can raise it."
+    },
+    "he": {
+      "name": "יתרת לקוחות ביחס למכירות",
+      "why": "עלייה בחוב נטו בספטמבר ביחס למכירות בתשעה חודשים עשויה להעיד על גבייה איטית.",
+      "false": "די בירידה במכירות או בשינוי בניכיון חובות כדי להעלות את היחס."
+    }
+  },
+  "payments": {
+    "en": {
+      "name": "Warranty settlements / sales",
+      "why": "Higher settlements may identify continuing defects.",
+      "false": "Settlements can include parts and labour or use an existing provision."
+    },
+    "he": {
+      "name": "סילוק תביעות אחריות ביחס למכירות",
+      "why": "גידול בסכומי התביעות שסולקו עשוי להעיד על פגם מתמשך.",
+      "false": "הסילוק עשוי לכלול חלקים ועבודה או לנצל הפרשה קיימת."
+    }
+  },
+  "reestimate": {
+    "en": {
+      "name": "Prior warranty revisions",
+      "why": "An upward revision can indicate underestimated costs.",
+      "false": "Booking the full loss can leave little additional exposure."
+    },
+    "he": {
+      "name": "עדכון לאחריות קודמת",
+      "why": "עדכון כלפי מעלה עשוי לחשוף הערכת חסר של עלויות.",
+      "false": "אחרי רישום מלוא ההפסד ייתכן שנותרה חשיפה קטנה."
+    }
+  },
+  "standardrate": {
+    "en": {
+      "name": "Standard warranties / sales",
+      "why": "Higher standard warranty additions alone may isolate manufacturing risk.",
+      "false": "Contract scope can change even when reported under the same heading."
+    },
+    "he": {
+      "name": "אחריות רגילה ביחס למכירות",
+      "why": "עלייה בהפרשה לאחריות רגילה בלבד עשויה לבודד סיכון ייצור.",
+      "false": "תכולת האחריות עשויה להשתנות תחת אותה כותרת."
+    }
+  },
+  "assetloss": {
+    "en": {
+      "name": "Contract credit losses / sales",
+      "why": "Rising provisions on conditional receivables suggest weaker recoverability.",
+      "false": "Known losses may already be funded. Very few firms disclose this separately."
+    },
+    "he": {
+      "name": "הפסדי אשראי בחוזים ביחס למכירות",
+      "why": "עלייה בהפרשות על זכויות מותנות עשויה להצביע על קושי בגבייה.",
+      "false": "ההפסד הידוע עשוי להיות מכוסה. מעט חברות מדווחות בנפרד."
+    }
+  },
+  "remaining": {
+    "en": {
+      "name": "Remaining obligations",
+      "why": "A smaller contracted balance may mean fewer future deliveries.",
+      "false": "The supplier may have delivered earlier or signed shorter agreements."
+    },
+    "he": {
+      "name": "מחויבויות ביצוע שנותרו",
+      "why": "יתרה חוזית קטנה יותר עשויה להעיד על פחות מסירות בעתיד.",
+      "false": "ייתכן שהספק הקדים מסירות או חתם על הסכמים קצרים יותר."
+    }
+  },
+  "unbilled": {
+    "en": {
+      "name": "Unbilled receivables",
+      "why": "A rising amount awaiting invoices may create funding pressure.",
+      "false": "Ordinary billing dates can temporarily raise it."
+    },
+    "he": {
+      "name": "חובות לפני חיוב",
+      "why": "גידול בחוב שטרם חויב עשוי ליצור לחץ מימוני.",
+      "false": "מועדי חיוב רגילים עלולים להעלות את היתרה זמנית."
+    }
+  },
+  "debtgap": {
+    "en": {
+      "name": "Current debt vs cash",
+      "why": "Current portion of long debt above cash suggests a need to refinance.",
+      "false": "Committed credit or incoming cash may bridge the gap."
+    },
+    "he": {
+      "name": "חלויות שוטפות מול מזומן",
+      "why": "חלויות של חוב ארוך מעל המזומן מצביעות על צורך אפשרי במיחזור.",
+      "false": "אשראי מחייב או תקבולים קרובים עשויים לסגור את הפער."
+    }
+  },
+  "rentgap": {
+    "en": {
+      "name": "Debt and leases vs cash",
+      "why": "Add the current lease liability to current long debt to check cash cover.",
+      "false": "A liability is not the same as a monthly payment calendar."
+    },
+    "he": {
+      "name": "חוב וחכירות מול מזומן",
+      "why": "מוסיפים את התחייבות החכירה השוטפת לחלויות החוב ובודקים כיסוי במזומן.",
+      "false": "יתרת ההתחייבות אינה לוח תשלומים חודשי."
+    }
+  },
+  "creditgap": {
+    "en": {
+      "name": "Debt vs cash and credit",
+      "why": "Compare current long debt with cash plus reported remaining line capacity.",
+      "false": "Borrowing-base tests can block draws. An unused line alone offers no assurance."
+    },
+    "he": {
+      "name": "חוב מול מזומן ואשראי",
+      "why": "משווים חלויות חוב למזומן בתוספת יתרת מסגרת אשראי מדווחת.",
+      "false": "מגבלות בטוחה עלולות למנוע משיכה גם אם המסגרת פנויה."
+    }
+  },
+  "intrate": {
+    "en": {
+      "name": "Interest paid / sales",
+      "why": "More net cash interest per dollar of sales reduces flexibility.",
+      "false": "Interest is below operating income. Payment timing and refinancing matter."
+    },
+    "he": {
+      "name": "ריבית ששולמה ביחס למכירות",
+      "why": "עלייה בתשלומי ריבית נטו ביחס למכירות מצמצמת גמישות.",
+      "false": "הריבית מחוץ לרווח התפעולי. מועדי תשלום ומיחזור משפיעים."
+    }
+  },
+  "overhead": {
+    "en": {
+      "name": "Selling and administration / sales",
+      "why": "Rising quarterly overhead intensity may expose costs that are slow to adjust.",
+      "false": "Investment in expansion or short-term deal costs can explain it."
+    },
+    "he": {
+      "name": "מכירה והנהלה ביחס למכירות",
+      "why": "עלייה בשיעור הוצאות הרבעון עשויה להצביע על קושי להתאים עלויות.",
+      "false": "השקעה בהתרחבות או הוצאה זמנית בעסקה עשויות להסביר זאת."
+    }
+  },
+  "gross": {
+    "en": {
+      "name": "Gross margin down",
+      "why": "A year-over-year Q3 decline may reveal weaker prices or cost absorption.",
+      "false": "A planned price reset or favorable change in mix can reverse it."
+    },
+    "he": {
+      "name": "ירידה במרווח הגולמי",
+      "why": "ירידה ברבעון השלישי לעומת אשתקד עשויה להעיד על שחיקת מחיר או כיסוי עלויות.",
+      "false": "עדכון מחיר או שינוי תמהיל יכולים להפוך את המגמה."
+    }
+  },
+  "salesdown": {
+    "en": {
+      "name": "Q3 sales down",
+      "why": "Quarterly sales below last year may leave fixed capacity underused.",
+      "false": "Leaving low-margin work can improve returns."
+    },
+    "he": {
+      "name": "ירידה במכירות ברבעון השלישי",
+      "why": "ירידה לעומת אשתקד עשויה להשאיר כושר ייצור פנוי.",
+      "false": "יציאה מעבודות ברווחיות נמוכה עשויה לשפר תשואה."
+    }
+  },
+  "fixed": {
+    "en": {
+      "name": "Fixed overhead stress",
+      "why": "Repeat Q3 sales growth at constant gross margin and unchanged costs below gross profit.",
+      "false": "A small sales base or a changed perimeter can make this extrapolation extreme."
+    },
+    "he": {
+      "name": "תרחיש הוצאות קבועות",
+      "why": "חוזרים על קצב המכירות הרבעוני עם שיעור רווח גולמי קבוע וללא שינוי בהוצאות שמתחתיו.",
+      "false": "בסיס מכירות זעיר או שינוי בהיקף האיחוד עלולים ליצור תחזית קיצונית."
+    }
+  },
+  "sectorcall": {
+    "en": {
+      "name": "Sector median",
+      "why": "The median change in peer operating margins is below −0.5 percentage points.",
+      "false": "Peers may have different customers, price resets or credit protections."
+    },
+    "he": {
+      "name": "חציון הענף",
+      "why": "חציון השינוי במרווחי התפעול של העמיתים נמוך ממינוס חצי נקודת אחוז.",
+      "false": "לעמיתים עשויים להיות לקוחות, מועדי תמחור והגנות אשראי שונים."
+    }
+  }
+}

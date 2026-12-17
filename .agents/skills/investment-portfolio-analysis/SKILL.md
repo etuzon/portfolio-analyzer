@@ -24,3 +24,13 @@ For performance and risk, separate price return from total return, realized from
 Use [portfolio performance and reconciliation](../principal-financial-analyst/references/portfolio-performance.md) to calculate returns, reconcile account transfers, or explain benchmark differences. Use [household financial planning](../principal-financial-analyst/references/household-planning.md) when spending, debt or retirement withdrawals drive the decision.
 
 Useful primary references: [SEC investor guidance on allocation and diversification](https://www.investor.gov/introduction-investing/getting-started/asset-allocation), [NIST correlation definition](https://www.itl.nist.gov/div898/software/dataplot/refman2/auxillar/correlat.htm). Check current guidance when giving advice.
+
+## Price the cost of confirmation
+
+Reconcile the same listed claim, exchange calendar and distributions between the initial open and the delayed open through a common exit. Compare the early and delayed legs only on complete pairs. With adjusted returns, avoid adding dividends again. Separately count gains forgone and losses avoided. Independent one-dollar opportunities with overlapping horizons cannot be summed into an investable portfolio.
+
+See [worked cases on warning reviews, funding and ownership](../buffett-davidi-analysis/references/triage.md).
+
+## Test whether the accounting call matters to the trade
+
+Measure both the loss avoided and the gain forgone on identical executable dates. An illustrative perfect-knowledge rotation beat passive by 0.55 percentage points on 555 decisions and trailed by 0.82 without one winner. Separate overlapping windows, delayed decisions and untraceable exits. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/money/README.md).

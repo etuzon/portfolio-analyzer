@@ -1,0 +1,10 @@
+symbol,accession,tag,start,end,usd,scale,context
+AMZN,0001018724-26-000040,RevenueFromContractWithCustomerExcludingAssessedTax,2026-07-01,2026-09-30,201944000000,6,c-23
+AMZN,0001018724-26-000040,RevenueFromContractWithCustomerExcludingAssessedTax,2026-01-01,2026-09-30,584069000000,6,c-1
+AMZN,0001018724-26-000026,RevenueFromContractWithCustomerExcludingAssessedTax,2026-01-01,2026-06-30,382125000000,6,c-1
+EBAY,0001065088-26-000212,RevenueFromContractWithCustomerExcludingAssessedTax,2026-07-01,2026-09-30,3206000000,6,c-5
+EBAY,0001065088-26-000212,RevenueFromContractWithCustomerExcludingAssessedTax,2026-01-01,2026-09-30,9429000000,6,c-1
+EBAY,0001065088-26-000177,RevenueFromContractWithCustomerExcludingAssessedTax,2026-01-01,2026-06-30,6223000000,6,c-1
+META,0001628280-26-066773,RevenueFromContractWithCustomerExcludingAssessedTax,2026-07-01,2026-09-30,64601000000,6,c-10
+META,0001628280-26-066773,RevenueFromContractWithCustomerExcludingAssessedTax,2026-01-01,2026-09-30,181712000000,6,c-1
+META,0001628280-26-050705,RevenueFromContractWithCustomerExcludingAssessedTax,2026-01-01,2026-06-30,117111000000,6,c-1

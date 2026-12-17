@@ -1,0 +1,13 @@
+sample,method,n,error_pct_of_baseline
+main,G,15,22.4326
+main,A,15,15.6685
+main,R,15,18.0781
+main,C,15,17.2534
+main,P,15,13.8142
+main,T,15,37.2719
+stress,G,14,29.4742
+stress,A,14,28.8522
+stress,R,14,23.8738
+stress,C,14,23.6286
+stress,P,14,25.3516
+stress,T,14,42.4542

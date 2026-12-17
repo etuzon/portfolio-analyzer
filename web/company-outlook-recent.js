@@ -14,13 +14,27 @@
   let message = "";
 
   const disclosureItems = {
+    "1.01": "Material agreement signed or amended",
+    "1.02": "Material agreement terminated",
     "1.03": "Bankruptcy or receivership",
+    "1.05": "Material cybersecurity incident",
+    "2.01": "Acquisition or sale completed",
     "2.02": "Financial results",
     "2.03": "New financial obligation",
-    "2.04": "Increase or acceleration of an obligation",
-    "4.02": "Previously issued financial statements cannot be relied on",
-    "5.02": "Director or executive officer changes",
+    "2.04": "Possible increase or acceleration of an obligation",
+    "2.05": "Exit or restructuring costs",
+    "2.06": "Material impairment",
+    "3.01": "Listing status or compliance notice",
+    "3.02": "Unregistered equity sale",
+    "3.03": "Changes to shareholder rights",
+    "4.01": "Change of auditor",
+    "4.02": "Notice of non-reliance on previous financial statements or audit reports",
+    "5.02": "Director, executive or compensation changes",
+    "5.03": "Charter, bylaws or fiscal year change",
+    "5.07": "Shareholder vote",
+    "7.01": "Regulation FD disclosure",
     "8.01": "Other reported events",
+    "9.01": "Financial statements and exhibits",
   };
   const isolate = value => `\u2066${value}\u2069`;
 
@@ -50,6 +64,49 @@
       && !$("researchModal").hidden && !$("researchOutlookPanel").hidden;
   }
 
+  function itemName(code) {
+    return disclosureItems[code] ? t(disclosureItems[code]) : copy("SEC item {item}", { item: isolate(code) });
+  }
+
+  function disclosure(item, company) {
+    const dateLine = [copy("Filed {date}", { date: isolate(formatDate(item.filed)) })];
+    if (item.report_date && item.report_date !== item.filed && item.form.startsWith("8-K")) {
+      dateLine.push(copy("Earliest reported event {date}", { date: isolate(formatDate(item.report_date)) }));
+    }
+    const items = (item.items || []).map(code => {
+      const label = disclosureItems[code] ? isolate(code) + " " + itemName(code) : itemName(code);
+      if (item.applied_item === code) {
+        const amount = copy("Applicable deduction of {points} points", { points: fmt(Math.abs(company.news_adjustment), 0) });
+        return `<strong class="outlook-disclosure-risk">${esc(label)} · ${esc(amount)}</strong>`;
+      }
+      const repeated = item.form === "8-K" && company.news_status === "available" && company.risk_items?.includes(code);
+      return esc(label + (repeated ? " · " + t("No additional deduction") : ""));
+    });
+    const context = !item.applied_item && (item.form !== "8-K" || !item.items.some(code => company.risk_items?.includes(code)));
+    return `<li><bdi dir="ltr">${esc(item.form)}</bdi> · ${esc(dateLine.join(" · "))}
+      ${context ? " · " + esc(t("Evidence only")) : ""}
+      ${items.length ? `<div>${items.join(" · ")}</div>` : ""}
+      ${sourceLink(item.source_url, "Open official disclosure")}</li>`;
+  }
+
+  function disclosureSummary(company) {
+    if (!company) return "";
+    const flags = company.risk_items || [];
+    const warning = flags.length ? `<p class="outlook-disclosure-risk"><strong>${esc(t("Review these disclosures"))}</strong>
+      · ${esc(flags.map(itemName).join(" · "))}</p>` : "";
+    if (company.news_status !== "available") {
+      const reason = company.news_status === "unsupported" ? "Official disclosure coverage is unsupported for this company."
+        : "Disclosure coverage is incomplete. The adjustment and rank are unavailable.";
+      return warning + `<p class="section-note">${esc(t(reason))}</p>`;
+    }
+    const filing = company.news.find(item => item.applied_item);
+    if (!filing) return warning + `<p class="section-note">${esc(t(company.news.length
+      ? "No original 8-K triggered a deduction." : "No recent official disclosures were found."))}</p>`;
+    return warning + `<p>${esc(copy("Item {item} filed {date} accounts for the {points}-point deduction.", {
+      item: isolate(filing.applied_item), date: isolate(formatDate(filing.filed)), points: fmt(-company.news_adjustment, 0),
+    }))} ${sourceLink(filing.source_url, "Open official disclosure")}</p>`;
+  }
+
   function evidence(company, expanded) {
     const quarter = company.quarter;
     const change = Number.isFinite(quarter?.net_margin_change_pp)
@@ -72,11 +129,7 @@
     const news = company.news || [];
     const newsStatus = company.news_status === "unsupported" ? "Official disclosure coverage is unsupported for this company."
       : company.news_status !== "available" ? "Official disclosure coverage is unavailable." : "";
-    const newsDetails = news.map(item => `<li><bdi dir="ltr">${esc(item.form)}</bdi> · <time datetime="${esc(item.filed)}">${esc(isolate(formatDate(item.filed)))}</time>
-        ${item.items?.length ? ` · ${esc(item.items.map(code => disclosureItems[code] ? t(disclosureItems[code]) : copy("SEC item {item}", { item: isolate(code) })).join(", "))}` : ""}
-        · ${esc(t(item.affects_rank ? "Scoring event" : "Evidence only"))}
-        ${sourceLink(item.source_url, "Open official disclosure")}
-      </li>`).join("");
+    const newsDetails = news.map(item => disclosure(item, company)).join("");
     return `<details class="outlook-recent-evidence" data-outlook-recent-evidence="${esc(company.symbol)}"${expanded ? " open" : ""}>
       <summary>${esc(t("Evidence"))} · <bdi dir="ltr">${esc(company.symbol)}</bdi></summary>
       <ul>${quarterDetails}</ul>
@@ -98,18 +151,21 @@
     const companies = result.companies;
     const target = companies.find(company => company.symbol === result.symbol);
     const ordered = [...companies].sort((a, b) => (a.rank ?? companies.length + 1) - (b.rank ?? companies.length + 1));
-    const rank = target?.rank == null ? t("Not available") : `${fmt(target.rank, 0)}/${fmt(result.ranked_count, 0)}`;
+    const tied = companies.some(company => company !== target && company.rank === target?.rank);
+    const rank = target?.rank == null ? t("Not available") : copy(tied ? "Tied {rank}/{count}" : "{rank}/{count}",
+      { rank: fmt(target.rank, 0), count: fmt(result.ranked_count, 0) });
     const coverage = copy("{ranked} of {total} companies ranked", { ranked: fmt(result.ranked_count, 0), total: fmt(companies.length, 0) });
     status.textContent = copy("{symbol} · {coverage} · As of {date}", {
       symbol: isolate(result.symbol), coverage, date: isolate(formatDate(result.as_of)),
     });
     const expanded = new Set([...results.querySelectorAll("details[open]")].map(node => node.dataset.outlookRecentEvidence));
     const methodOpened = Boolean(results.querySelector("[data-outlook-recent-method][open]"));
-    const headings = ["Rank", "Company", "Revenue growth versus prior year", "Disclosure adjustment (points)", "Score"];
+    const headings = ["Rank", "Company", "Revenue growth versus prior year", "Net margin change (pp)", "Disclosure adjustment (points)", "Score"];
     results.innerHTML = `
-      <p><b>${esc(t("Recent developments rank"))}</b> <bdi${target?.rank == null ? "" : ' dir="ltr"'}>${esc(rank)}</bdi></p>
-      ${!result.ranked_count ? `<p class="section-note">${esc(t("A rank requires comparable evidence for the selected company and at least two peers."))}</p>` : ""}
-      <p class="section-note">${esc(copy("The rank uses comparable quarterly results and scoring events in official disclosures from the past {days} days. Rank 1 has the highest score.", { days: fmt(result.window_days, 0) }))}</p>
+      <p><b>${esc(t("Recent developments rank"))}</b> <bdi>${esc(rank)}</bdi></p>
+      ${disclosureSummary(target)}
+      ${!result.ranked_count && target?.news_status === "available" ? `<p class="section-note">${esc(t("A rank requires comparable evidence for the selected company and at least two peers."))}</p>` : ""}
+      <p class="section-note">${esc(copy("Rank 1 has the highest score. The comparison uses quarterly results and the last {days} days of SEC filings. The saved annual forecast stays unchanged.", { days: fmt(result.window_days, 0) }))}</p>
       <div class="outlook-peer-ranking-rows" role="region" aria-label="${esc(t("Recent developments rank"))}" tabindex="0">
         <table class="outlook-peer-ranking-table">
           <caption class="sr-only">${esc(t("Recent developments rank"))}</caption>
@@ -120,8 +176,10 @@
               <bdi dir="ltr">${esc(company.symbol)}</bdi>
               ${company.name && company.name !== company.symbol ? `<small dir="auto">${esc(company.name)}</small>` : ""}
               ${company === target ? `<small>${esc(t("Selected company"))}</small>` : ""}
+              ${company.risk_items?.length ? `<small class="outlook-disclosure-risk">${esc(company.risk_items.map(itemName).join(" · "))}</small>` : ""}
             </td>
             <td><bdi>${esc(Number.isFinite(company.quarter?.revenue_growth_percent) ? isolate(`${signed(company.quarter.revenue_growth_percent)}%`) : t("Not available"))}</bdi></td>
+            <td><bdi>${esc(Number.isFinite(company.quarter?.net_margin_change_pp) ? isolate(signed(company.quarter.net_margin_change_pp)) : t("Not available"))}</bdi></td>
             <td><bdi>${esc(Number.isFinite(company.news_adjustment) ? isolate(signed(company.news_adjustment)) : t("Not available"))}</bdi></td>
             <td><bdi>${esc(Number.isFinite(company.score) ? isolate(`${fmt(company.score, 1)}/100`) : t("Not available"))}</bdi></td>
           </tr>`).join("")}</tbody>
@@ -130,6 +188,7 @@
       <details class="outlook-recent-evidence" data-outlook-recent-method${methodOpened ? " open" : ""}>
         <summary>${esc(t("How the score works"))}</summary>
         <p>${esc(t("The score starts at 50. Year-over-year revenue growth and net margin change are compared with the group medians. Each measurement can add or subtract up to 25 points, reaching the limit at 20 and 5 percentage points from the median, respectively."))}</p>
+        <p>${esc(t("The app reads SEC filing categories. An earnings category alone does not say whether results improved or guidance changed. Amendments and 6-K reports provide context only."))}</p>
         <p>${esc(t("Only the largest applicable deduction in the disclosure window is applied: 15 points for bankruptcy or receivership, 10 for acceleration or increase of an obligation, or 5 for financial statements that cannot be relied on. The score has a floor of zero. Equal scores share the same rank."))}</p>
       </details>
       ${companies.map(company => evidence(company, expanded.has(company.symbol))).join("")}`;
@@ -152,7 +211,7 @@
     render();
   }
 
-  async function load({ symbol, peers = [], market = "", predictionId = "" }, { focus = true } = {}) {
+  async function load({ symbol, peers = [], market = "", predictionId = "" }, { focus = true, refresh = false } = {}) {
     cancel();
     const user = currentUser();
     if (!user) return;
@@ -172,7 +231,7 @@
     try {
       const scores = globalThis.HoldingOutlookScores;
       const data = !predictionId && !peers.length && scores?.showsRecent(symbol, market)
-        ? await scores.fetchRecent(symbol, market)
+        ? await scores.fetchRecent(symbol, market, { refresh })
         : await api(`/api/company-outlook/recent?${query}`, { signal: view.controller.signal });
       if (!binding(view)) return;
       result = data;
@@ -201,12 +260,14 @@
     const market = field.dataset.outlookHoldingSymbol === symbol ? field.dataset.outlookHoldingMarket : "";
     void load({ symbol, peers, market });
   });
+  $("outlookPeers").addEventListener("input", reset);
   $("outlookSymbol").addEventListener("input", event => {
+    reset();
     delete event.target.dataset.outlookHoldingSymbol;
     delete event.target.dataset.outlookHoldingMarket;
   });
   refresh.addEventListener("click", () => {
-    if (lastInput) void load(lastInput);
+    if (lastInput) void load(lastInput, { refresh: true });
   });
   document.addEventListener("click", event => {
     const trigger = event.target.closest?.("[data-outlook-recent-prediction]");

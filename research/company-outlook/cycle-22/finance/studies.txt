@@ -1,0 +1,60 @@
+BEASLEY BROADCAST GROUP INC 2021 sales, profit then and now, delta pp, boundary, shortfall 241.426308 14.660070 256.381018 -34.300881 -19.451144 14.286256 48.587137
+Historical market values total carrying and losses 5,10,15,20% 508.558355 2.210199 10.646255 25.085011 48.519953
+Revised market values in later filing total carrying, losses 5,10,15,20% 508.413913 0 0.773167 3.927030 15.802441
+FCF proxy, coupon and cash after 1, 2 coupons -9.681751 12.937500 35.204258 22.266758
+Rounded charges and residual, profit reversing only radio licenses, profit and distance reversing total 53.000000 -0.125530 -10.400881 18.573589 4.287333
+TSS, INC. 2021 sales, profit then and now, delta pp, boundary, shortfall 27.410000 -0.831000 30.637000 0.914000 6.015061 -1.082019 -1.996019
+Q3 sales decline %, resale fraction %, GP change, GP margin pp, OI margin pp 77.907817 93.966370 -0.852000 28.523736 0.318062
+Net receivables change 0.165000
+Fee percentage for transferred amount, fee 23.6 .035 0.148305
+Fee percentage for transferred amount, fee 9.3 .043 0.462366
+Fee percentage for transferred amount, fee 42.3 .069 0.163121
+Fee percentage for transferred amount, fee 22.2 .100 0.450450
+Fee percentage for transferred amount, fee 37.3 .177 0.474531
+Fee percentage for transferred amount, fee 87.8 .810 0.922551
+Fee increase / FY22 profit % for scale 69.256018
+Vendors, collections, interest, cash from Dec to July 9.232000 0.000000 principal 2.729933 2.706336 2.682476 0.556935
+Vendors, collections, interest, cash from Dec to July 9.232000 0.000000 plus_PIK 2.723143 2.692445 2.660948 0.510491
+Vendors, collections, interest, cash from Dec to July 9.232000 1.080000 principal 3.809933 3.786336 3.762476 1.636935
+Vendors, collections, interest, cash from Dec to July 9.232000 1.080000 plus_PIK 3.803143 3.772445 3.740948 1.590491
+Vendors, collections, interest, cash from Dec to July 10.581000 0.000000 principal 1.380933 1.357336 1.333476 -0.792065
+Vendors, collections, interest, cash from Dec to July 10.581000 0.000000 plus_PIK 1.374143 1.343445 1.311948 -0.838509
+Vendors, collections, interest, cash from Dec to July 10.581000 1.080000 principal 2.460933 2.437336 2.413476 0.287935
+Vendors, collections, interest, cash from Dec to July 10.581000 1.080000 plus_PIK 2.454143 2.423445 2.391948 0.241491
+STONERIDGE INC 2023 sales, profit then and now, delta pp, boundary, shortfall 975.818000 12.836000 908.295000 -0.381000 -1.357356 7.406321 7.787321
+COMMERCIAL VEHICLE GROUP, INC. 2023 sales, profit then and now, delta pp, boundary, shortfall 835.469000 39.873000 723.355000 -0.758000 -4.877318 30.905552 31.663552
+Q3 controls OI change %, revenue including intersegment margin pp, 9m OI change % -27.040681 -2.323659 -31.315161
+Restoring controls OI alone, margin boundary gap, theoretical undrawn room without facility conditions 7.023000 -0.383321 89.496000
+If replacing $52.9m: contribution % to cover loss / pass historic margin boundary 0.720227 15.536243
+Electronics residual and controls residual -0.199000 -0.059000
+PACCAR Inventory change % 19.265054
+PACCAR CFO change % 68.895512
+PACCAR Net income change % 52.298713
+PACCAR Europe market change % -7.923099
+PACCAR Europe deliveries change % -28.164557
+PACCAR US/Canada market change % -9.730640
+PACCAR US/Canada deliveries change % -2.474794
+Truck GP change and observed volume component % vs prior GP margin, per missing delivery USD -957.200000 21.711900 16.411139 24211.640212
+PRIMORIS SERVICES CORP 2023 sales, profit then and now, delta pp, boundary, shortfall 5715.309000 253.073000 6366.838000 317.452000 0.558038 250.088414 -67.363586
+Implied 4Q MSA sales, gap, gap %, 4Q total sales, 69% of total backlog 2195.457000 136.157000 6.611810 6141.057000 4613.961000
+Recognized modification cut %, OI, margin % 0.000000 178.230000 4.243814
+Recognized modification cut %, OI, margin % 10.000000 161.770000 3.867043
+Recognized modification cut %, OI, margin % 25.000000 137.080000 3.296294
+Recognized modification cut %, OI, margin % 50.000000 95.930000 2.329834
+Recognized modification cut %, OI, margin % 100.000000 13.630000 0.337781
+TAMPA ELECTRIC CO 2023 sales, profit then and now, delta pp, boundary, shortfall 2637.000000 703.000000 2526.000000 681.000000 0.300538 660.778419 -20.221581
+TAMPA ELECTRIC CO 2024 sales, profit then and now, delta pp, boundary, shortfall 2526.000000 681.000000 3115.000000 866.000000 0.841343 824.217162 -41.782838
+UNITIL CORP 2023 sales, profit then and now, delta pp, boundary, shortfall 557.100000 87.100000 494.800000 90.600000 2.675892 74.885684 -15.714316
+OLD DOMINION ELECTRIC COOPERATIVE 2023 sales, profit then and now, delta pp, boundary, shortfall 1082.391000 65.097000 1111.872000 44.871000 -1.978559 61.310682 16.439682
+MYERS INDUSTRIES INC 2023 sales, profit then and now, delta pp, boundary, shortfall 813.067000 72.405000 836.281000 44.480000 -3.586384 70.290841 25.810841
+Myers rounded sales residual, profit after goodwill reversal, distance 0.014000 66.480000 -3.810841
+AVIENT CORP 2023 sales, profit then and now, delta pp, boundary, shortfall 3142.800000 196.800000 3240.400000 329.300000 3.900394 186.709646 -142.590354
+Avient profit without expense relief, distance 239.800000 53.090354
+KRONOS WORLDWIDE INC 2024 sales, profit then and now, delta pp, boundary, shortfall 1887.100000 122.900000 1859.400000 -36.500000 -8.475637 111.798999 148.298999
+KRO old euro coupon, post-exchange annual coupon, replacement increment, new annualized amount 15.000000 36.174030 4.312500 40.486530
+KRO CFO after PPE, dividends 2024 and 2025 (Decimal('43.0'), Decimal('-12.2')) (Decimal('-40.4'), Decimal('-63.4'))
+KRO Q3 USD per tonne price headroom, all revenue price shock % 299.230769 8.025583
+Illustration: c, break-even volume loss %, sales, OI, break-even raw bill inflation %, combined sales, OI 0.200000 40.127914 290.200000 38.900000 25.933333 418.780800 5.006800
+Illustration: c, break-even volume loss %, sales, OI, break-even raw bill inflation %, combined sales, OI 0.300000 26.751943 355.033333 38.900000 25.933333 418.780800 0.159800
+Illustration: c, break-even volume loss %, sales, OI, break-even raw bill inflation %, combined sales, OI 0.400000 20.063957 387.450000 38.900000 25.933333 418.780800 -4.687200
+2025 OI after extra underabsorption reversal, distance, price per tonne to break even 62.500000 -49.298999 71.289062

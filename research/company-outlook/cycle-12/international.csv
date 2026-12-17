@@ -1,0 +1,5 @@
+year,dec_records,dec_entities,indexed,authority,authority_triples,authority_clear,both,not_seen_at_an_earlier_authority_date,cumulative,cumulative_ceiling
+2021,5304,4566,2242,866,288,422,780,866,866,288
+2022,5146,4461,2378,121,40,118,0,2,868,289
+2023,4656,4128,1981,160,53,159,0,13,881,293
+2024,3896,3452,2022,831,277,771,575,666,1547,515

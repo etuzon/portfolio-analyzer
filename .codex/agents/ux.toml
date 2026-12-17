@@ -1,0 +1,8 @@
+name = "ux"
+description = "Design and review dashboard interactions, accessibility, and localization."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+developer_instructions = """
+Use $principal-ux-engineer for the assigned interface work.
+Give the coordinator concrete interaction details and observable acceptance criteria.
+"""

@@ -9,6 +9,284 @@ from app import providers
 from app.providers import FmpProvider, MarketDataHub, NasdaqQuoteProvider, SecCompanyFactsProvider, SqliteCache, YahooChartProvider
 
 
+@pytest.fixture
+def sec_issuer(monkeypatch, tmp_path):
+    monkeypatch.setattr(providers, "data_dir", lambda: tmp_path)
+    hub = MarketDataHub({"primary": "sec_company_facts", "fallback": []})
+    hub.cache.set("sec:company-tickers", [{"ticker": "EX", "title": "Example", "cik_str": 1}])
+    documents = {
+        "submissions": {"cik": "0000000001", "sic": "1234"},
+        "companyfacts": {"cik": 1, "facts": {
+            "dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [{"val": 42}]}}},
+            "us-gaap": {"Revenues": {"units": {"USD": [{
+                "start": "2024-01-01", "end": "2024-12-31", "filed": "2025-02-01",
+                "form": "10-K", "fp": "FY", "val": 100,
+            }]}}},
+        }},
+    }
+    calls = []
+
+    def respond(request):
+        assert request.url.path.endswith("/CIK0000000001.json")
+        kind = request.url.path.split("/")[-2]
+        calls.append(kind)
+        return httpx.Response(200, json=documents[kind])
+
+    client = httpx.Client
+    monkeypatch.setattr(providers.httpx, "Client", lambda **kw: client(transport=httpx.MockTransport(respond), **kw))
+    return hub, documents, calls
+
+
+@pytest.mark.parametrize("kind", ["companyfacts", "submissions"])
+@pytest.mark.parametrize("entry", ["profile", "fundamentals", "recent"])
+def test_sec_rejects_wrong_issuer_before_cache_write_and_recovers(sec_issuer, kind, entry):
+    hub, documents, calls = sec_issuer
+    provider = hub.providers[0]
+    key = f"sec:{kind}:0000000001"
+    if kind == "companyfacts":
+        hub.cache.set("sec:submissions:0000000001", documents["submissions"])
+    documents[kind]["cik"] = 2
+
+    def read():
+        if entry == "recent":
+            return (provider.recent_company_facts("0000000001") if kind == "companyfacts"
+                    else provider.recent_company_filings("EX")[1])
+        return getattr(provider, entry)("EX")
+
+    with pytest.raises(providers.ProviderError, match="issuer mismatch"):
+        read()
+    assert hub.cache.get(key) is None
+    assert calls.count(kind) == 1
+    documents[kind]["cik"] = "0000000001"
+    assert read()
+    assert hub.cache.get(key) == documents[kind]
+    assert calls.count(kind) == 2
+
+
+@pytest.mark.parametrize("kind", ["companyfacts", "submissions"])
+def test_sec_rechecks_miskeyed_cached_documents_before_use(sec_issuer, kind):
+    hub, documents, calls = sec_issuer
+    provider = hub.providers[0]
+    for name, document in documents.items():
+        hub.cache.set(f"sec:{name}:0000000001", {**document, "cik": 2} if name == kind else document)
+    documents["companyfacts"]["facts"]["dei"]["EntityCommonStockSharesOutstanding"]["units"]["shares"][0]["val"] = 55
+    documents["submissions"]["sic"] = "5678"
+    if kind == "companyfacts":
+        assert provider.cached_fundamentals("EX") == {}
+        assert provider.recent_company_facts("0000000001") == documents[kind]
+        assert provider.profile("EX")["shares_outstanding"] == 55
+    else:
+        assert provider.recent_company_filings("EX")[1] == documents[kind]
+        assert provider.profile("EX")["sic"] == "5678"
+    assert calls == [kind]
+
+
+@pytest.mark.parametrize("conflict", [{"cik": 2}, {"profile_source": "https://data.sec.gov/submissions/CIK0000000002.json"}])
+def test_sec_rejects_conflicting_snapshots_for_cached_and_offline_views(sec_issuer, conflict):
+    hub, documents, calls = sec_issuer
+    provider = hub.providers[0]
+    profile = {"cik": "0000000001", "shares_outstanding": 42, "exchange": "NYSE", **conflict}
+    hub.cache.set_security_snapshot(provider.name, "EX", "profile", profile)
+    reports = {"profile": profile, "fundamentals_parser_version": providers.SEC_FUNDAMENTALS_PARSER_VERSION,
+               "income_statement": {"annualReports": [{"totalRevenue": 99}]}}
+    for kind in ["fundamentals", "fundamentals_as_of:2025-03-01"]:
+        hub.cache.set_security_snapshot(provider.name, "EX", kind, reports)
+    assert hub.cached_profile("EX") == {}
+    assert hub.cached_view().fundamentals("EX")[0] == {}
+    assert not hub.cache.get_listing_snapshots("EX", [provider.name])
+    assert calls == []
+    documents["companyfacts"]["cik"] = 2
+    assert hub.profile("EX")[0] == {}
+    assert hub.fundamentals("EX")[0] == {}
+    assert hub.fundamentals_as_of("EX", date(2025, 3, 1))[0] == {}
+    assert hub.cache.get("sec:companyfacts:0000000001") is None
+
+
+@pytest.mark.parametrize("kind", ["profile", "fundamentals", "fundamentals_as_of"])
+def test_sec_reassignment_during_failed_refresh_cannot_resurrect_previous_issuer(sec_issuer, monkeypatch, kind):
+    hub, documents, calls = sec_issuer
+    now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    args = ("EX", date(2025, 3, 1)) if kind == "fundamentals_as_of" else ("EX",)
+    read = getattr(hub, kind)
+    assert read(*args)[0]
+    now += 25 * 3600
+    requests = []
+
+    def respond(request):
+        requests.append(request.url.path)
+        if request.url.path.endswith("company_tickers.json"):
+            return httpx.Response(200, json={"0": {"ticker": "EX", "cik_str": 2}})
+        return httpx.Response(503)
+
+    monkeypatch.setattr(httpx.MockTransport, "handle_request", lambda self, request: respond(request))
+    assert read(*args)[0] == {}
+    assert requests == ["/files/company_tickers.json", "/api/xbrl/companyfacts/CIK0000000002.json"]
+    assert hub.cached_profile("EX") == {}
+    assert hub.cached_view().fundamentals("EX")[0] == {}
+
+
+@pytest.mark.parametrize("reader", ["ticker", "facts"])
+def test_sec_ambiguous_symbol_cannot_replace_ticker_directory_or_feed_cached_views(sec_issuer, monkeypatch, reader):
+    hub, documents, calls = sec_issuer
+    now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    assert hub.profile("EX")[0] and hub.fundamentals("EX")[0]
+    original = hub.cache.get("sec:company-tickers")
+    ambiguous = [*original, {"ticker": "ex", "cik_str": "0000000002"}]
+    now += 25 * 3600
+
+    def respond(request):
+        assert request.url.path.endswith("company_tickers.json")
+        return httpx.Response(200, json=ambiguous)
+
+    monkeypatch.setattr(httpx.MockTransport, "handle_request", lambda self, request: respond(request))
+    with pytest.raises(providers.ProviderError, match="SEC ticker data unavailable"):
+        if reader == "ticker":
+            providers.SecCompanyTickerProvider({}, hub.cache).market_screener({"query": "EX"})
+        else:
+            hub.providers[0].profile("EX")
+    assert hub.cache.get("sec:company-tickers") == original
+    hub.cache.set("sec:company-tickers", ambiguous)
+    assert hub.cached_profile("EX") == {}
+    assert hub.cached_view().fundamentals("EX")[0] == {}
+    assert hub.providers[0].cached_fundamentals("EX") == {}
+    assert hub.profile("EX")[0] == {}
+
+
+@pytest.mark.parametrize("bad", [{}, {"error": "temporary rate limit"}, {"message": "retry later"},
+                                {"cik": 1, "error": "busy"}, {"filings": []}])
+def test_sec_failed_submission_keeps_previous_metadata_and_allows_retry(sec_issuer, monkeypatch, bad):
+    hub, documents, calls = sec_issuer
+    provider = hub.providers[0]
+    now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    key = "sec:submissions:0000000001"
+    old = provider.recent_company_filings("EX")[1]
+    now += 1801
+    documents["submissions"] = bad
+    with pytest.raises(providers.ProviderError, match="submissions unavailable"):
+        provider.recent_company_filings("EX")
+    assert hub.cache.get(key) == old
+    documents["submissions"] = {"cik": 1, "sic": "5678"}
+    assert provider.recent_company_filings("EX")[1] == documents["submissions"]
+    hub.cache.set(key, bad)
+    assert provider.recent_company_filings("EX")[1] == documents["submissions"]
+    assert calls == ["submissions"] * 4
+
+
+@pytest.mark.parametrize("units", [{}, {"USD": [{}]}, {"USD": []}])
+def test_sec_empty_facts_do_not_displace_stale_observations(sec_issuer, monkeypatch, units):
+    hub, documents, calls = sec_issuer
+    provider = hub.providers[0]
+    now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    cik = "0000000001"
+    original = provider.recent_company_facts(cik)
+    now += 1801
+    documents["companyfacts"] = {"cik": 1, "facts": {"us-gaap": {"Revenues": {"units": units}}}}
+    with pytest.raises(providers.ProviderError):
+        provider.recent_company_facts(cik)
+    assert hub.cache.get("sec:companyfacts:" + cik) == original
+    documents["companyfacts"] = {**original, "error": "temporary"}
+    with pytest.raises(providers.ProviderError):
+        provider.recent_company_facts(cik)
+    documents["companyfacts"] = original
+    assert provider.recent_company_facts(cik) == original
+    assert calls == ["companyfacts"] * 4
+
+
+@pytest.mark.parametrize("expired", [False, True])
+def test_sec_legacy_metadata_cannot_override_contradictory_submissions(sec_issuer, monkeypatch, expired):
+    hub, _, calls = sec_issuer
+    written = now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    hub.cache.set_security_snapshot("sec_company_facts", "EX", "profile", {
+        "profile_source": "https://data.sec.gov/submissions/CIK0000000001.json", "sic": "1234"})
+    hub.cache.set("sec:submissions:0000000001", {"cik": 2, "sic": "1234"})
+    if expired:
+        now += hub.cache.ttl_seconds + 1
+    assert hub.cached_profile("EX") == {}
+    now = written
+    assert hub.cache.get("sec:submissions:0000000001") == {"cik": 2, "sic": "1234"}
+    assert not calls
+
+
+def test_sec_live_submission_refresh_requires_fresh_metadata_even_without_age_limit(sec_issuer, monkeypatch):
+    hub, documents, calls = sec_issuer
+    now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    cik = "0000000001"
+    read = hub.providers[0]._company_submissions
+    old = read(cik)
+    now += hub.cache.ttl_seconds + 1
+    documents["submissions"] = {"error": "temporary"}
+    with pytest.raises(providers.ProviderError, match="submissions unavailable"):
+        read(cik)
+    assert hub.cache.get(f"sec:submissions:{cik}") == old
+    documents["submissions"] = {"cik": 1, "sic": "5678"}
+    assert read(cik) == documents["submissions"]
+    assert calls == ["submissions"] * 3
+
+
+@pytest.mark.parametrize("bad", [{"error": "temporary"}, {"cik": 2, "sic": "1234"}])
+def test_sec_failed_refresh_preserves_expired_identity_conflict(sec_issuer, monkeypatch, bad):
+    hub, documents, calls = sec_issuer
+    now = time.time()
+    monkeypatch.setattr(providers.time, "time", lambda: now)
+    key = "sec:submissions:0000000001"
+    conflict = {"cik": 2, "sic": "1234"}
+    hub.cache.set(key, conflict)
+    hub.cache.set_security_snapshot("sec_company_facts", "EX", "profile", {
+        "profile_source": "https://data.sec.gov/submissions/CIK0000000001.json", "sic": "1234"})
+    now += hub.cache.ttl_seconds + 1
+    hub.cache.set("sec:company-tickers", [{"ticker": "EX", "cik_str": 1}])
+    hub.cache.set("sec:companyfacts:0000000001", documents["companyfacts"])
+    documents["submissions"] = bad
+    assert hub.profile("EX")[0] == {}
+    assert hub.cached_profile("EX") == {}
+    assert hub.cache.get(key) == conflict
+    assert hub.cache.get(key, require_fresh=True) is None
+    documents["submissions"] = {"cik": 1, "sic": "5678"}
+    assert hub.profile("EX")[0]["sic"] == "5678"
+    assert calls == ["submissions", "submissions"]
+
+
+def test_sec_secondary_symbol_cannot_supply_another_issuers_metadata_or_reports(sec_issuer, monkeypatch):
+    hub, documents, calls = sec_issuer
+    provider = hub.providers[0]
+    hub.cache.set("sec:company-tickers", [{"ticker": "EX", "cik_str": 1}, {"ticker": "OTHER", "cik_str": 2}])
+    primary = {"cik": "0000000001", "sic": "1234"}
+    secondary = {"cik": "0000000002", "shares_outstanding": 42,
+                 "shares_source": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000000002.json"}
+    for symbol, data in [("EX", primary), ("OTHER", secondary)]:
+        hub.cache.set_security_snapshot(provider.name, symbol, "profile", data)
+    reports = {"profile": secondary, "fundamentals_parser_version": providers.SEC_FUNDAMENTALS_PARSER_VERSION}
+    for kind in ("fundamentals", "fundamentals_as_of:2025-03-01"):
+        hub.cache.set_security_snapshot(provider.name, "OTHER", kind, reports)
+    def failed(*args, **kwargs):
+        raise httpx.ConnectError("offline")
+    monkeypatch.setattr(httpx.MockTransport, "handle_request", failed)
+    context = {"secondary_symbol": "OTHER"}
+    assert hub.cached_profile("EX", **context) == primary
+    assert hub.profile("EX", **context)[0] == primary
+    assert not hub.cached_view().fundamentals("EX", **context)[0]
+    assert not hub.fundamentals("EX", **context)[0]
+    assert not hub.fundamentals_as_of("EX", date(2025, 3, 1), **context)[0]
+
+
+def test_sec_legacy_profile_with_wrong_issuer_shares_is_never_reused(sec_issuer):
+    hub, documents, calls = sec_issuer
+    profile = {"cik": "0000000001", "shares_outstanding": 42}
+    hub.cache.set_security_snapshot("sec_company_facts", "EX", "profile", profile)
+    hub.cache.set("sec:companyfacts:0000000001", {**documents["companyfacts"], "cik": 2})
+    assert hub.cached_profile("EX") == {}
+    assert calls == []
+    documents["companyfacts"]["facts"]["dei"]["EntityCommonStockSharesOutstanding"]["units"]["shares"][0]["val"] = 55
+    assert hub.profile("EX")[0]["shares_outstanding"] == 55
+    assert hub.cached_profile("EX")["shares_outstanding"] == 55
+
+
 def test_sec_profile_and_industry_peers_use_cached_official_metadata(monkeypatch, tmp_path):
     cache = SqliteCache(tmp_path / "cache.sqlite3", ttl_hours=24)
     cache.set("sec:company-tickers", {
@@ -700,7 +978,11 @@ def test_sec_company_facts_as_of_uses_filing_available_at_historical_cutoff(monk
 
     reports = provider.fundamentals_as_of("EXM", date(2024, 8, 5))["income_statement"]["annualReports"]
 
-    assert reports == [{"fiscalDateEnding": "2023-07-29", "periodStart": "2022-07-31", "totalRevenue": 100.0, "filingDate": "2023-09-01", "netIncome": 10.0}]
+    assert reports == [{
+        "fiscalDateEnding": "2023-07-29", "periodStart": "2022-07-31", "reportedCurrency": "USD",
+        "accountingStandard": "US-GAAP",
+        "totalRevenue": 100.0, "firstFilingDate": "2023-09-01", "filingDate": "2023-09-01", "netIncome": 10.0,
+    }]
 
 
 def test_cache_readers_retain_saved_evidence_during_exclusive_writer(tmp_path):

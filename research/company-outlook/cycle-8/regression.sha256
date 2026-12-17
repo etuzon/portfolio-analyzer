@@ -1,0 +1,6 @@
+e85dd973c284cc9b0f032aa05c6235774b17b4d71c0dfb1fa58d9bade600f083  .runtime/f012-cycle8/regression/start
+cb68a19ac1fd19a60f8a6809f30d3c3a7311f756e245d9c450d62db35c0f668e  .runtime/f012-cycle8/regression/full.log
+ea31b65962f113b2c97cba34eccfb22d6675385c1ebe86c91b96a98ffa68c475  .runtime/f012-qa/recheck.start
+b5ced4af5cf84c65f72129c51b29c388c856ab043d8e758c8ab7c823396ff724  .runtime/f012-qa/recheck.end
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  .runtime/f012-qa/recheck.exit
+b23035fb760dcae27a056ba3e458754d64cb8e13b95933c79c7635e6938ee8fd  .runtime/f012-qa/recheck.log

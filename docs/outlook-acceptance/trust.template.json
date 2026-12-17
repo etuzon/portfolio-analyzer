@@ -1,0 +1,160 @@
+{
+  "keys": {
+    "selection": null,
+    "custody": null,
+    "accounting": null,
+    "grading": null
+  },
+  "windows": {
+    "c4-guidance": {
+      "lock": null,
+      "panels": [
+        3
+      ]
+    },
+    "c6-guidance": {
+      "lock": null,
+      "panels": [
+        3
+      ]
+    },
+    "c2-annual": {
+      "lock": null,
+      "panels": [
+        95
+      ]
+    },
+    "c3-annual": {
+      "lock": null,
+      "panels": [
+        50
+      ]
+    },
+    "c12-q4-2026": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-us-2026": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-foreign-2026": {
+      "lock": null,
+      "panels": []
+    },
+    "c8-q1-1": {
+      "lock": null,
+      "panels": [
+        29
+      ]
+    },
+    "c8-q1-2": {
+      "lock": null,
+      "panels": [
+        31
+      ]
+    },
+    "c10-q1-1": {
+      "lock": null,
+      "panels": [
+        11
+      ]
+    },
+    "c10-q1-2": {
+      "lock": null,
+      "panels": [
+        4
+      ]
+    },
+    "c10-q1-3": {
+      "lock": null,
+      "panels": [
+        62
+      ]
+    },
+    "c11-q1-1": {
+      "lock": null,
+      "panels": [
+        27
+      ]
+    },
+    "c11-q1-2": {
+      "lock": null,
+      "panels": [
+        5
+      ]
+    },
+    "c13-q1-1": {
+      "lock": null,
+      "panels": [
+        181
+      ]
+    },
+    "c12-q1-2027": {
+      "lock": null,
+      "panels": []
+    },
+    "c7-q2-1": {
+      "lock": null,
+      "panels": [
+        29
+      ]
+    },
+    "c7-q2-2": {
+      "lock": null,
+      "panels": [
+        31
+      ]
+    },
+    "c11-q2-1": {
+      "lock": null,
+      "panels": [
+        26
+      ]
+    },
+    "c11-q2-2": {
+      "lock": null,
+      "panels": [
+        3
+      ]
+    },
+    "c12-q2-2027": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-q3-2027": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-q4-2027": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-us-2027": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-foreign-2027": {
+      "lock": null,
+      "panels": []
+    },
+    "c13-2027": {
+      "lock": null,
+      "panels": [
+        181
+      ]
+    },
+    "c12-q1-2028": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-q2-2028": {
+      "lock": null,
+      "panels": []
+    },
+    "c12-q3-2028": {
+      "lock": null,
+      "panels": []
+    }
+  }
+}

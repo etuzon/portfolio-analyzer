@@ -1,0 +1,9 @@
+US 2020–23 excluding both former issuers at every origin. Attempts, both screens, stored two-year labels 611 581 498
+With both raw future amounts in this ledger 0
+Matched issuers, sectors, groups, origins 256 55 53 4
+op_last TP FP FN TN 56 27 92 323
+op_check TP FP FN TN 83 49 65 301
+No ledger columns for constant-mix realized price and unit costs, maintenance/expansion split or opening operating capital bridge. Zero complete challenger inputs from ledger alone.
+Document checks only. First and last by CIK of 4 paper issuers (SIC 2621) at earliest origin, physical output and input costs economically relevant.
+INTERNATIONAL PAPER CO /NEW/ 0000051434 2020-02-19 https://www.sec.gov/Archives/edgar/data/51434/000005143420000011/a10-k123119.htm 2020-10-30 https://www.sec.gov/Archives/edgar/data/51434/000005143420000042/ip-20200930.htm
+DOMTAR CORP 0001381531 2020-02-25 https://www.sec.gov/Archives/edgar/data/1381531/000156459020006192/ufs-10k_20191231.htm 2020-11-06 https://www.sec.gov/Archives/edgar/data/1381531/000156459020051765/ufs-10q_20200930.htm

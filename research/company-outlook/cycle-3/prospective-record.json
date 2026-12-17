@@ -1,0 +1,19 @@
+{
+  "recorded_utc": "2026-12-12T18:59:15.690156+00:00",
+  "seal": "372f79d017f221a89bfa00f4fecf20d1fe9e19ad20b9efacb9d3525401bcfab5",
+  "model": "report-outlook-v6",
+  "contract": {
+    "version": "peer-revenue-margin-v1",
+    "target": "peer_relative_revenue_growth_and_net_margin",
+    "minimum_peers": 2,
+    "require_full_cohort": true,
+    "revenue_tolerance_pp": 1.0,
+    "margin_tolerance_pp": 0.5,
+    "report_selection": "next_annual",
+    "fiscal_alignment_days": 120,
+    "baseline_comparable": true
+  },
+  "primary": "cash",
+  "pending": 50,
+  "validation_credit": 0
+}

@@ -1,0 +1,9 @@
+reference,n,correct,detected,turns_caught,false_alarms,c18_found,c18_lost,c18_added,c18_removed
+v6,69,41,3,2,10,2,0,9,7
+v7,69,44,4,3,8,3,2,9,5
+early,69,32,9,5,25,3,7,7,20
+stream,69,41,5,3,12,0,0,0,0
+q3own,69,38,12,7,22,3,10,7,17
+annual,69,34,9,4,23,2,6,4,15
+never,69,48,0,0,0,5,0,12,0
+always,69,21,21,8,48,0,16,0,36

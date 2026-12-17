@@ -1,0 +1,225 @@
+factor,target,omit,n,correct,tp,fp,fn,tn,accuracy_pct,balanced_pct,precision_pct,recall_pct
+gross_rise,actual,,9,8,2,1,0,6,88.8889,92.8571,66.6667,100.0
+gross_rise,actual,2021,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+gross_rise,actual,2022,6,6,0,0,0,6,100.0,,,
+gross_rise,actual,2023,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+gross_rise,actual,PulteGroup,6,6,2,0,0,4,100.0,100.0,100.0,100.0
+gross_rise,actual,Taylor Morrison,6,5,1,1,0,4,83.3333,90.0,50.0,100.0
+gross_rise,actual,Meritage Homes,6,5,1,1,0,4,83.3333,90.0,50.0,100.0
+gross_rise,deliveries,,9,8,3,0,1,5,88.8889,87.5,100.0,75.0
+gross_rise,deliveries,2021,6,6,3,0,0,3,100.0,100.0,100.0,100.0
+gross_rise,deliveries,2022,6,5,0,0,1,5,83.3333,50.0,,0.0
+gross_rise,deliveries,2023,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+gross_rise,deliveries,PulteGroup,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+gross_rise,deliveries,Taylor Morrison,6,6,2,0,0,4,100.0,100.0,100.0,100.0
+gross_rise,deliveries,Meritage Homes,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+gross_rise,realized,,9,6,2,1,2,4,66.6667,65.0,66.6667,50.0
+gross_rise,realized,2021,6,3,2,1,2,1,50.0,50.0,66.6667,50.0
+gross_rise,realized,2022,6,4,0,0,2,4,66.6667,50.0,,0.0
+gross_rise,realized,2023,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+gross_rise,realized,PulteGroup,6,4,2,0,2,2,66.6667,75.0,100.0,50.0
+gross_rise,realized,Taylor Morrison,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+gross_rise,realized,Meritage Homes,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+gross_rise,gross_pp,,9,8,3,0,1,5,88.8889,87.5,100.0,75.0
+gross_rise,gross_pp,2021,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+gross_rise,gross_pp,2022,6,5,0,0,1,5,83.3333,50.0,,0.0
+gross_rise,gross_pp,2023,6,6,3,0,0,3,100.0,100.0,100.0,100.0
+gross_rise,gross_pp,PulteGroup,6,6,2,0,0,4,100.0,100.0,100.0,100.0
+gross_rise,gross_pp,Taylor Morrison,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+gross_rise,gross_pp,Meritage Homes,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+common_2022,actual,,9,8,2,1,0,6,88.8889,92.8571,66.6667,100.0
+common_2022,actual,2021,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+common_2022,actual,2022,6,6,0,0,0,6,100.0,,,
+common_2022,actual,2023,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+common_2022,actual,PulteGroup,6,6,2,0,0,4,100.0,100.0,100.0,100.0
+common_2022,actual,Taylor Morrison,6,5,1,1,0,4,83.3333,90.0,50.0,100.0
+common_2022,actual,Meritage Homes,6,5,1,1,0,4,83.3333,90.0,50.0,100.0
+common_2022,deliveries,,9,8,3,0,1,5,88.8889,87.5,100.0,75.0
+common_2022,deliveries,2021,6,6,3,0,0,3,100.0,100.0,100.0,100.0
+common_2022,deliveries,2022,6,5,0,0,1,5,83.3333,50.0,,0.0
+common_2022,deliveries,2023,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+common_2022,deliveries,PulteGroup,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+common_2022,deliveries,Taylor Morrison,6,6,2,0,0,4,100.0,100.0,100.0,100.0
+common_2022,deliveries,Meritage Homes,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+common_2022,realized,,9,6,2,1,2,4,66.6667,65.0,66.6667,50.0
+common_2022,realized,2021,6,3,2,1,2,1,50.0,50.0,66.6667,50.0
+common_2022,realized,2022,6,4,0,0,2,4,66.6667,50.0,,0.0
+common_2022,realized,2023,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+common_2022,realized,PulteGroup,6,4,2,0,2,2,66.6667,75.0,100.0,50.0
+common_2022,realized,Taylor Morrison,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+common_2022,realized,Meritage Homes,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+common_2022,gross_pp,,9,8,3,0,1,5,88.8889,87.5,100.0,75.0
+common_2022,gross_pp,2021,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+common_2022,gross_pp,2022,6,5,0,0,1,5,83.3333,50.0,,0.0
+common_2022,gross_pp,2023,6,6,3,0,0,3,100.0,100.0,100.0,100.0
+common_2022,gross_pp,PulteGroup,6,6,2,0,0,4,100.0,100.0,100.0,100.0
+common_2022,gross_pp,Taylor Morrison,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+common_2022,gross_pp,Meritage Homes,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+flat,actual,,9,7,0,0,2,7,77.7778,50.0,,0.0
+flat,actual,2021,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,actual,2022,6,6,0,0,0,6,100.0,,,
+flat,actual,2023,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,actual,PulteGroup,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,actual,Taylor Morrison,6,5,0,0,1,5,83.3333,50.0,,0.0
+flat,actual,Meritage Homes,6,5,0,0,1,5,83.3333,50.0,,0.0
+flat,deliveries,,9,5,0,0,4,5,55.5556,50.0,,0.0
+flat,deliveries,2021,6,3,0,0,3,3,50.0,50.0,,0.0
+flat,deliveries,2022,6,5,0,0,1,5,83.3333,50.0,,0.0
+flat,deliveries,2023,6,2,0,0,4,2,33.3333,50.0,,0.0
+flat,deliveries,PulteGroup,6,3,0,0,3,3,50.0,50.0,,0.0
+flat,deliveries,Taylor Morrison,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,deliveries,Meritage Homes,6,3,0,0,3,3,50.0,50.0,,0.0
+flat,realized,,9,5,0,0,4,5,55.5556,50.0,,0.0
+flat,realized,2021,6,2,0,0,4,2,33.3333,50.0,,0.0
+flat,realized,2022,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,realized,2023,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,realized,PulteGroup,6,2,0,0,4,2,33.3333,50.0,,0.0
+flat,realized,Taylor Morrison,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,realized,Meritage Homes,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,gross_pp,,9,5,0,0,4,5,55.5556,50.0,,0.0
+flat,gross_pp,2021,6,2,0,0,4,2,33.3333,50.0,,0.0
+flat,gross_pp,2022,6,5,0,0,1,5,83.3333,50.0,,0.0
+flat,gross_pp,2023,6,3,0,0,3,3,50.0,50.0,,0.0
+flat,gross_pp,PulteGroup,6,4,0,0,2,4,66.6667,50.0,,0.0
+flat,gross_pp,Taylor Morrison,6,3,0,0,3,3,50.0,50.0,,0.0
+flat,gross_pp,Meritage Homes,6,3,0,0,3,3,50.0,50.0,,0.0
+q3,actual,,9,6,0,1,2,6,66.6667,42.8571,0.0,0.0
+q3,actual,2021,6,3,0,1,2,3,50.0,37.5,0.0,0.0
+q3,actual,2022,6,5,0,1,0,5,83.3333,,0.0,
+q3,actual,2023,6,4,0,0,2,4,66.6667,50.0,,0.0
+q3,actual,PulteGroup,6,3,0,1,2,3,50.0,37.5,0.0,0.0
+q3,actual,Taylor Morrison,6,5,0,0,1,5,83.3333,50.0,,0.0
+q3,actual,Meritage Homes,6,4,0,1,1,4,66.6667,40.0,0.0,0.0
+q3,deliveries,,9,4,0,1,4,4,44.4444,40.0,0.0,0.0
+q3,deliveries,2021,6,2,0,1,3,2,33.3333,33.3333,0.0,0.0
+q3,deliveries,2022,6,4,0,1,1,4,66.6667,40.0,0.0,0.0
+q3,deliveries,2023,6,2,0,0,4,2,33.3333,50.0,,0.0
+q3,deliveries,PulteGroup,6,2,0,1,3,2,33.3333,33.3333,0.0,0.0
+q3,deliveries,Taylor Morrison,6,4,0,0,2,4,66.6667,50.0,,0.0
+q3,deliveries,Meritage Homes,6,2,0,1,3,2,33.3333,33.3333,0.0,0.0
+q3,realized,,9,6,1,0,3,5,66.6667,62.5,100.0,25.0
+q3,realized,2021,6,3,1,0,3,2,50.0,62.5,100.0,25.0
+q3,realized,2022,6,5,1,0,1,4,83.3333,75.0,100.0,50.0
+q3,realized,2023,6,4,0,0,2,4,66.6667,50.0,,0.0
+q3,realized,PulteGroup,6,3,1,0,3,2,50.0,62.5,100.0,25.0
+q3,realized,Taylor Morrison,6,4,0,0,2,4,66.6667,50.0,,0.0
+q3,realized,Meritage Homes,6,5,1,0,1,4,83.3333,75.0,100.0,50.0
+q3,gross_pp,,9,4,0,1,4,4,44.4444,40.0,0.0,0.0
+q3,gross_pp,2021,6,1,0,1,4,1,16.6667,25.0,0.0,0.0
+q3,gross_pp,2022,6,4,0,1,1,4,66.6667,40.0,0.0,0.0
+q3,gross_pp,2023,6,3,0,0,3,3,50.0,50.0,,0.0
+q3,gross_pp,PulteGroup,6,3,0,1,2,3,50.0,37.5,0.0,0.0
+q3,gross_pp,Taylor Morrison,6,3,0,0,3,3,50.0,50.0,,0.0
+q3,gross_pp,Meritage Homes,6,2,0,1,3,2,33.3333,33.3333,0.0,0.0
+orders,actual,,9,5,2,4,0,3,55.5556,71.4286,33.3333,100.0
+orders,actual,2021,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+orders,actual,2022,6,3,0,3,0,3,50.0,,0.0,
+orders,actual,2023,6,2,2,4,0,0,33.3333,50.0,33.3333,100.0
+orders,actual,PulteGroup,6,4,2,2,0,2,66.6667,75.0,50.0,100.0
+orders,actual,Taylor Morrison,6,3,1,3,0,2,50.0,70.0,25.0,100.0
+orders,actual,Meritage Homes,6,3,1,3,0,2,50.0,70.0,25.0,100.0
+orders,deliveries,,9,7,4,2,0,3,77.7778,80.0,66.6667,100.0
+orders,deliveries,2021,6,6,3,0,0,3,100.0,100.0,100.0,100.0
+orders,deliveries,2022,6,4,1,2,0,3,66.6667,80.0,33.3333,100.0
+orders,deliveries,2023,6,4,4,2,0,0,66.6667,50.0,66.6667,100.0
+orders,deliveries,PulteGroup,6,5,3,1,0,2,83.3333,83.3333,75.0,100.0
+orders,deliveries,Taylor Morrison,6,4,2,2,0,2,66.6667,75.0,50.0,100.0
+orders,deliveries,Meritage Homes,6,5,3,1,0,2,83.3333,83.3333,75.0,100.0
+orders,realized,,9,3,2,4,2,1,33.3333,35.0,33.3333,50.0
+orders,realized,2021,6,3,2,1,2,1,50.0,50.0,66.6667,50.0
+orders,realized,2022,6,1,0,3,2,1,16.6667,12.5,0.0,0.0
+orders,realized,2023,6,2,2,4,0,0,33.3333,50.0,33.3333,100.0
+orders,realized,PulteGroup,6,2,2,2,2,0,33.3333,25.0,50.0,50.0
+orders,realized,Taylor Morrison,6,2,1,3,1,1,33.3333,37.5,25.0,50.0
+orders,realized,Meritage Homes,6,2,1,3,1,1,33.3333,37.5,25.0,50.0
+orders,gross_pp,,9,5,3,3,1,2,55.5556,57.5,50.0,75.0
+orders,gross_pp,2021,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+orders,gross_pp,2022,6,2,0,3,1,2,33.3333,20.0,0.0,0.0
+orders,gross_pp,2023,6,3,3,3,0,0,50.0,50.0,50.0,100.0
+orders,gross_pp,PulteGroup,6,4,2,2,0,2,66.6667,75.0,50.0,100.0
+orders,gross_pp,Taylor Morrison,6,3,2,2,1,1,50.0,50.0,50.0,66.6667
+orders,gross_pp,Meritage Homes,6,3,2,2,1,1,50.0,50.0,50.0,66.6667
+book,actual,,9,5,1,3,1,4,55.5556,53.5714,25.0,50.0
+book,actual,2021,6,2,1,3,1,1,33.3333,37.5,25.0,50.0
+book,actual,2022,6,3,0,3,0,3,50.0,,0.0,
+book,actual,2023,6,5,1,0,1,4,83.3333,75.0,100.0,50.0
+book,actual,PulteGroup,6,3,1,2,1,2,50.0,50.0,33.3333,50.0
+book,actual,Taylor Morrison,6,3,0,2,1,3,50.0,30.0,0.0,0.0
+book,actual,Meritage Homes,6,4,1,2,0,3,66.6667,80.0,33.3333,100.0
+book,deliveries,,9,3,1,3,3,2,33.3333,32.5,25.0,25.0
+book,deliveries,2021,6,1,1,3,2,0,16.6667,16.6667,25.0,33.3333
+book,deliveries,2022,6,2,0,3,1,2,33.3333,20.0,0.0,0.0
+book,deliveries,2023,6,3,1,0,3,2,50.0,62.5,100.0,25.0
+book,deliveries,PulteGroup,6,2,1,2,2,1,33.3333,33.3333,33.3333,33.3333
+book,deliveries,Taylor Morrison,6,2,0,2,2,2,33.3333,25.0,0.0,0.0
+book,deliveries,Meritage Homes,6,2,1,2,2,1,33.3333,33.3333,33.3333,33.3333
+book,realized,,9,7,3,1,1,4,77.7778,77.5,75.0,75.0
+book,realized,2021,6,4,3,1,1,1,66.6667,62.5,75.0,75.0
+book,realized,2022,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+book,realized,2023,6,5,1,0,1,4,83.3333,75.0,100.0,50.0
+book,realized,PulteGroup,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+book,realized,Taylor Morrison,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+book,realized,Meritage Homes,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+book,gross_pp,,9,5,2,2,2,3,55.5556,55.0,50.0,50.0
+book,gross_pp,2021,6,2,2,2,2,0,33.3333,25.0,50.0,50.0
+book,gross_pp,2022,6,4,1,2,0,3,66.6667,80.0,33.3333,100.0
+book,gross_pp,2023,6,4,1,0,2,3,66.6667,66.6667,100.0,33.3333
+book,gross_pp,PulteGroup,6,3,1,2,1,2,50.0,50.0,33.3333,50.0
+book,gross_pp,Taylor Morrison,6,3,1,1,2,2,50.0,50.0,50.0,33.3333
+book,gross_pp,Meritage Homes,6,4,2,1,1,2,66.6667,66.6667,66.6667,66.6667
+units,actual,,9,4,1,4,1,3,44.4444,46.4286,20.0,50.0
+units,actual,2021,6,1,1,4,1,0,16.6667,25.0,20.0,50.0
+units,actual,2022,6,3,0,3,0,3,50.0,,0.0,
+units,actual,2023,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+units,actual,PulteGroup,6,3,1,2,1,2,50.0,50.0,33.3333,50.0
+units,actual,Taylor Morrison,6,2,0,3,1,2,33.3333,20.0,0.0,0.0
+units,actual,Meritage Homes,6,3,1,3,0,2,50.0,70.0,25.0,100.0
+units,deliveries,,9,4,2,3,2,2,44.4444,45.0,40.0,50.0
+units,deliveries,2021,6,2,2,3,1,0,33.3333,33.3333,40.0,66.6667
+units,deliveries,2022,6,2,0,3,1,2,33.3333,20.0,0.0,0.0
+units,deliveries,2023,6,4,2,0,2,2,66.6667,75.0,100.0,50.0
+units,deliveries,PulteGroup,6,2,1,2,2,1,33.3333,33.3333,33.3333,33.3333
+units,deliveries,Taylor Morrison,6,3,1,2,1,2,50.0,50.0,33.3333,50.0
+units,deliveries,Meritage Homes,6,3,2,2,1,1,50.0,50.0,50.0,66.6667
+units,realized,,9,6,3,2,1,3,66.6667,67.5,60.0,75.0
+units,realized,2021,6,3,3,2,1,0,50.0,37.5,60.0,75.0
+units,realized,2022,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+units,realized,2023,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+units,realized,PulteGroup,6,5,3,0,1,2,83.3333,87.5,100.0,75.0
+units,realized,Taylor Morrison,6,3,1,2,1,2,50.0,50.0,33.3333,50.0
+units,realized,Meritage Homes,6,4,2,2,0,2,66.6667,75.0,50.0,100.0
+units,gross_pp,,9,6,3,2,1,3,66.6667,67.5,60.0,75.0
+units,gross_pp,2021,6,3,3,2,1,0,50.0,37.5,60.0,75.0
+units,gross_pp,2022,6,4,1,2,0,3,66.6667,80.0,33.3333,100.0
+units,gross_pp,2023,6,5,2,0,1,3,83.3333,83.3333,100.0,66.6667
+units,gross_pp,PulteGroup,6,3,1,2,1,2,50.0,50.0,33.3333,50.0
+units,gross_pp,Taylor Morrison,6,4,2,1,1,2,66.6667,66.6667,66.6667,66.6667
+units,gross_pp,Meritage Homes,6,5,3,1,0,2,83.3333,83.3333,75.0,100.0
+price,actual,,9,4,0,3,2,4,44.4444,28.5714,0.0,0.0
+price,actual,2021,6,1,0,3,2,1,16.6667,12.5,0.0,0.0
+price,actual,2022,6,3,0,3,0,3,50.0,,0.0,
+price,actual,2023,6,4,0,0,2,4,66.6667,50.0,,0.0
+price,actual,PulteGroup,6,2,0,2,2,2,33.3333,25.0,0.0,0.0
+price,actual,Taylor Morrison,6,3,0,2,1,3,50.0,30.0,0.0,0.0
+price,actual,Meritage Homes,6,3,0,2,1,3,50.0,30.0,0.0,0.0
+price,deliveries,,9,2,0,3,4,2,22.2222,20.0,0.0,0.0
+price,deliveries,2021,6,0,0,3,3,0,0.0,0.0,0.0,0.0
+price,deliveries,2022,6,2,0,3,1,2,33.3333,20.0,0.0,0.0
+price,deliveries,2023,6,2,0,0,4,2,33.3333,50.0,,0.0
+price,deliveries,PulteGroup,6,1,0,2,3,1,16.6667,16.6667,0.0,0.0
+price,deliveries,Taylor Morrison,6,2,0,2,2,2,33.3333,25.0,0.0,0.0
+price,deliveries,Meritage Homes,6,1,0,2,3,1,16.6667,16.6667,0.0,0.0
+price,realized,,9,6,2,1,2,4,66.6667,65.0,66.6667,50.0
+price,realized,2021,6,3,2,1,2,1,50.0,50.0,66.6667,50.0
+price,realized,2022,6,5,2,1,0,3,83.3333,87.5,66.6667,100.0
+price,realized,2023,6,4,0,0,2,4,66.6667,50.0,,0.0
+price,realized,PulteGroup,6,4,2,0,2,2,66.6667,75.0,100.0,50.0
+price,realized,Taylor Morrison,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+price,realized,Meritage Homes,6,4,1,1,1,3,66.6667,62.5,50.0,50.0
+price,gross_pp,,9,4,1,2,3,3,44.4444,42.5,33.3333,25.0
+price,gross_pp,2021,6,1,1,2,3,0,16.6667,12.5,33.3333,25.0
+price,gross_pp,2022,6,4,1,2,0,3,66.6667,80.0,33.3333,100.0
+price,gross_pp,2023,6,3,0,0,3,3,50.0,50.0,,0.0
+price,gross_pp,PulteGroup,6,2,0,2,2,2,33.3333,25.0,0.0,0.0
+price,gross_pp,Taylor Morrison,6,3,1,1,2,2,50.0,50.0,50.0,33.3333
+price,gross_pp,Meritage Homes,6,3,1,1,2,2,50.0,50.0,50.0,33.3333

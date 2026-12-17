@@ -1,0 +1,10 @@
+panel,method,n,tp,fp,fn,tn,severe
+common,early,508,96,161,106,145,21
+common,q3own,508,93,144,109,162,17
+common,annual,508,102,134,100,172,19
+common,v6,508,51,85,151,221,28
+common,v7,508,52,78,150,228,27
+common,never,508,0,0,202,306,41
+paired,raw,143,44,38,25,36,5
+paired,wip,159,46,44,25,44,2
+paired,finished,201,56,51,35,59,5

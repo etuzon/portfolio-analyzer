@@ -1,0 +1,567 @@
+[
+  {
+    "name": "Kamada",
+    "title": [
+      "A disclosed contract change beat a strong quarter",
+      "שינוי בחוזה התריע על הידרדרות למרות רבעון חזק"
+    ],
+    "context": [
+      "Israel · FIMI held 21.13% on 26/02/2020. A significant stake alone cannot preserve customer demand.",
+      "ישראל · ב־26/02/2020 החזיקה פימי ב־21.13% מהחברה. גם בעל מניות מרכזי אינו יכול להבטיח את המשך הביקוש."
+    ],
+    "before": [
+      "On 03/09/2019 Kamada projected about $65m of sales to Takeda in 2020 and $25m–50m in 2021 as production shifted to the customer. By 12/12/2020 the latest quarterly operating margin had risen, giving no warning. The annual report had already flagged idle capacity.",
+      "ב־03/09/2019 חזתה קמהדע מכירות לטקדה של כ־65 מיליון דולר ב־2020 ושל 25–50 מיליון ב־2021, עם העברת הייצור ללקוח. ב־12/12/2020 שיעור הרווח התפעולי ברבעון האחרון דווקא עלה ולכן לא התקבלה התרעה. הדוח השנתי כבר הצביע על סיכון של עודף כושר ייצור."
+    ],
+    "after": [
+      "Sales of this product to Takeda fell from $64.9m to $26.2m. The company went from $19.237m operating profit to a $0.696m loss. Margin fell 15.11 percentage points. In 2022 margin rebounded 4.18 points despite a Q3 2021 warning. An acquisition and royalty income changed the comparison.",
+      "מכירות המוצר לטקדה ירדו מ־64.9 ל־26.2 מיליון דולר. החברה עברה מרווח תפעולי של 19.237 מיליון דולר להפסד של 696 אלף דולר. שיעור הרווח ירד ב־15.11 נקודות אחוז. ב־2022 הוא התאושש ב־4.18 נקודות למרות ההתרעה ברבעון השלישי של 2021. רכישה ותמלוגים שינו את בסיס ההשוואה."
+    ],
+    "action": [
+      "Before extrapolating, identify the buyer’s right to take over production. Compare lost contribution with royalty receipts, replacement business and the cost of idle capacity.",
+      "לפני שממשיכים את המגמה, בדקו אם הלקוח רשאי להעביר אליו את הייצור. השוו את אובדן התרומה לרווח לתמלוגים, לפעילות חלופית ולעלות הקיבולת הפנויה."
+    ],
+    "sources": [
+      {
+        "label": [
+          "2019 agreement",
+          "הסכם 2019"
+        ],
+        "url": "https://www.kamada.com/news/kamada-announces-extension-of-glassia-alpha1-proteinase-inhibitor-human-supply-and-distribution-agreement-with-takeda-through-2021-and-expected-transition-of-glassia-manufacturing-to-takeda-2/"
+      },
+      {
+        "label": [
+          "Exposure and FIMI",
+          "חשיפה ופימי"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1567529/000121390020004782/f20f2019_kamadaltd.htm"
+      },
+      {
+        "label": [
+          "Q3 2020",
+          "רבעון שלישי 2020"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1567529/000121390020036342/ea129614ex99-1_kamadaltd.htm"
+      },
+      {
+        "label": [
+          "2021 results",
+          "תוצאות 2021"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1567529/000121390022012308/f20f2021_kamadaltd.htm"
+      },
+      {
+        "label": [
+          "Acquisition",
+          "רכישה"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1567529/000121390021060996/ea149966ex99-1_kamada.htm"
+      },
+      {
+        "label": [
+          "2022 results",
+          "תוצאות 2022"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1567529/000121390023020114/f20f2022_kamadaltd.htm"
+      }
+    ]
+  },
+  {
+    "name": "SolarEdge Technologies",
+    "title": [
+      "Orders weakened before the war",
+      "החולשה בהזמנות קדמה למלחמה"
+    ],
+    "context": [
+      "Israel · Manufacturer inventory and stock at European distributors are two different quantities.",
+      "ישראל · מלאי אצל היצרן ומלאי אצל המפיצים באירופה הם שני נתונים שונים."
+    ],
+    "before": [
+      "Finished goods rose from $202.5m at year-end to $333.0m in March and $487.4m in June, disclosed on 08/05/2023 and 07/08/2023. On 19/10/2023 SolarEdge reported European cancellations and delays during Q3. On 26/10/2023 Enphase reported a 34% sequential fall in European revenue. Both disclosures preceded 12/12/2023.",
+      "מלאי התוצרת הגמורה עלה מ־202.5 מיליון דולר בסוף השנה ל־333.0 במרץ ול־487.4 ביוני. הנתונים פורסמו ב־08/05/2023 וב־07/08/2023. ב־19/10/2023 דיווחה סולאראדג׳ על ביטולים ודחיות באירופה ברבעון השלישי. ב־26/10/2023 דיווחה אנפייז על ירידה של 34% במכירות באירופה לעומת הרבעון הקודם. שתי ההודעות קדמו ל־12/12/2023."
+    ],
+    "after": [
+      "FY2024 operating margin fell 190.85 points. The inventory note and auditor both give $738.757m of write-downs. Even reversing that entire charge leaves a $969.531m operating loss. In 2025 margin improved 164.03 points, yet the operating loss was still $301.679m.",
+      "שיעור הרווח התפעולי ב־2024 צנח ב־190.85 נקודות אחוז. ביאור המלאי ורואה החשבון מציינים הפחתות של 738.757 מיליון דולר. גם בביטול מלוא ההפחתות נותר הפסד תפעולי של 969.531 מיליון דולר. ב־2025 השיעור השתפר ב־164.03 נקודות אחוז אך עדיין נרשם הפסד תפעולי של 301.679 מיליון דולר."
+    ],
+    "action": [
+      "Compare installations with shipments and distributor stock. A buildup warrants investigation. Cancellations support revising expected sales. A margin rebound alone cannot establish profitability.",
+      "השוו התקנות למשלוחים ולמלאי אצל מפיצים. הצטברות מלאי מצדיקה בדיקה. ביטולי הזמנות מצדיקים בחינה מחודשת של תחזית המכירות. שיפור בשיעור הרווח לבדו אינו מעיד על חזרה לרווחיות."
+    ],
+    "sources": [
+      {
+        "label": [
+          "March inventory",
+          "מלאי מרץ"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891323001734/zk2329654.htm"
+      },
+      {
+        "label": [
+          "June inventory",
+          "מלאי יוני"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891323002728/zk2330103.htm"
+      },
+      {
+        "label": [
+          "Cancellations",
+          "ביטולים"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891323003352/exhibit_99-1.htm"
+      },
+      {
+        "label": [
+          "Competitor",
+          "מתחרה"
+        ],
+        "url": "https://investor.enphase.com/news-releases/news-release-details/enphase-energy-reports-financial-results-third-quarter-2023"
+      },
+      {
+        "label": [
+          "2024 note 6",
+          "ביאור 6 לשנת 2024"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891325000605/zk2532709.htm"
+      },
+      {
+        "label": [
+          "2025 results",
+          "תוצאות 2025"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891326000632/zk2634374.htm"
+      }
+    ]
+  },
+  {
+    "name": "SolarEdge Technologies",
+    "title": [
+      "Separate financing and workforce risk from demand",
+      "הבחנה בין סיכון מימון, כוח אדם וביקוש"
+    ],
+    "context": [
+      "Israel · The Bank of Israel left its policy rate at 4.75% on 27/11/2023. The shekel had strengthened 8% against the dollar since the preceding decision.",
+      "ישראל · ב־27/11/2023 הותיר בנק ישראל את הריבית על 4.75%. מאז ההחלטה הקודמת התחזק השקל ב־8% מול הדולר."
+    ],
+    "before": [
+      "By 12/12/2023 about 11% of the Israeli workforce had been called to reserve duty. Some shekel payroll was hedged for one to nine months. A $632.5m zero-coupon issue was due on 15/09/2025. The policy rate did not reset its coupon.",
+      "עד 12/12/2023 גויסו למילואים כ־11% מהעובדים בישראל. חלק מהוצאות השכר בשקלים גודרו לתקופה של חודש עד תשעה חודשים. לפירעון ב־15/09/2025 עמדו איגרות חוב ללא ריבית בסך 632.5 מיליון דולר. החלטת הריבית לא שינתה את הקופון."
+    ],
+    "after": [
+      "In 2024 SolarEdge issued $337m of 2.25% notes due 2029 and repurchased $285m of old principal. After a further $5.25m repurchase, it paid $342.25m in cash at maturity in 2025. The severe operating decline did not identify a default.",
+      "ב־2024 הנפיקה החברה איגרות חוב בסך 337 מיליון דולר בריבית 2.25% לפירעון ב־2029, ורכשה בחזרה חוב ישן בערך נקוב של 285 מיליון דולר. לאחר רכישה נוספת של 5.25 מיליון דולר היא שילמה במועד הפירעון ב־2025 עוד 342.25 מיליון דולר במזומן. הירידה התפעולית החדה לא הביאה לכשל בפירעון זה."
+    ],
+    "action": [
+      "Measure uncovered payroll and shipment delays. Separate coupon, repurchase price, principal, conversion terms and restricted funds. Ask whether liquidity lasts until the next maturity.",
+      "בדקו את עלויות השכר שאינן מגודרות ואת העיכובים במשלוחים. הבחינו בין ריבית, מחיר רכישה חוזרת, קרן, תנאי המרה וכספים מוגבלים. בדקו אם הנזילות מספיקה עד מועד הפירעון הבא."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Bank of Israel",
+          "בנק ישראל"
+        ],
+        "url": "https://www.boi.org.il/en/communication-and-publications/press-releases/c27-11-23/"
+      },
+      {
+        "label": [
+          "Risk and hedges",
+          "סיכונים וגידור"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891323003538/zk2330473.htm"
+      },
+      {
+        "label": [
+          "Refinancing",
+          "מימון מחדש"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891325000605/zk2532709.htm"
+      },
+      {
+        "label": [
+          "Repayment",
+          "פירעון"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1419612/000117891326000632/zk2634374.htm"
+      }
+    ]
+  },
+  {
+    "name": "TAT Technologies",
+    "title": [
+      "A growing backlog can contain fewer purchase orders",
+      "צבר ההזמנות גדל אך היקף הזמנות הרכש ירד"
+    ],
+    "context": [
+      "Israel and US · The 2021 filing reported 59.21% FIMI ownership. Operating improvement is observable. Its attribution to the fund remains uncertain.",
+      "ישראל וארה״ב · בדוח 2021 דווח על החזקת פימי בשיעור 59.21%. השיפור התפעולי נראה בדוחות, אך אין דרך לבודד את תרומת הקרן."
+    ],
+    "before": [
+      "On 29/03/2023 TAT reported consolidation of two Israeli sites, a transfer of activity to the US and net debt up from $0.5m to $19.4m. By 12/12/2023 the annual work-in-process ratio warned, but the latest Q3 showed $1.76m operating profit after a $0.508m loss a year earlier.",
+      "ב־29/03/2023 דיווחה תאת על איחוד שני אתרים בישראל, העברת פעילות לארה״ב ועלייה בחוב נטו מ־0.5 ל־19.4 מיליון דולר. ב־12/12/2023 היחס השנתי בין מלאי בתהליך למכירות התריע, אך ברבעון השלישי נרשם רווח תפעולי של 1.76 מיליון דולר לעומת הפסד של 508 אלף דולר שנה קודם."
+    ],
+    "after": [
+      "FY2024 margin rose 2.88 points. From year-end 2023 to 2024 the stated total rose from $434m to $471m, but orders fell from $85m to $42m. The remainder was estimated sales without purchase orders. Even that decline failed to predict FY2025, when revenue rose to $178.015m.",
+      "ב־2024 עלה שיעור הרווח התפעולי ב־2.88 נקודות אחוז. מסוף 2023 לסוף 2024 עלה הצבר הכולל מ־434 ל־471 מיליון דולר, אך הזמנות הרכש ירדו מ־85 ל־42 מיליון. היתרה הייתה אומדן מכירות ללא הזמנות רכש. גם הירידה בהזמנות לא חזתה את מכירות 2025, שעלו ל־178.015 מיליון דולר."
+    ],
+    "action": [
+      "Separate firm orders from nonbinding framework estimates. Require delivery dates, cancellations, collection evidence and measured throughput before attributing gains to restructuring.",
+      "הפרידו בין הזמנות רכש לבין אומדנים על פי הסכמי מסגרת שאינם מחייבים רכישה. בדקו מועדי אספקה, ביטולים, גבייה ותפוקה לפני שמייחסים את השיפור לארגון מחדש."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Control",
+          "שליטה"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/808439/000117891322001064/zk2227375.htm"
+      },
+      {
+        "label": [
+          "Site changes",
+          "שינויים באתרי הייצור"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/808439/000117891323001180/zk2329456.htm"
+      },
+      {
+        "label": [
+          "Q3 2023",
+          "רבעון שלישי 2023"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/808439/000117891323003612/zk2330529.htm"
+      },
+      {
+        "label": [
+          "2023 orders",
+          "הזמנות 2023"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/808439/000117891324000845/zk2431093.htm"
+      },
+      {
+        "label": [
+          "2024 orders",
+          "הזמנות 2024"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/808439/000117891325001046/zk2532883.htm"
+      },
+      {
+        "label": [
+          "2025 outcome",
+          "תוצאות 2025"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/808439/000117891326001363/zk2634525.htm"
+      }
+    ]
+  },
+  {
+    "name": "Tadir-Gan",
+    "title": [
+      "When a controlling shareholder cannot restore demand",
+      "כשבעל השליטה אינו יכול להשיב את הביקוש"
+    ],
+    "context": [
+      "Israel · A FIMI failure described by Ishay Davidi. Review and decision dates are shown. Exact exchange posting times were unavailable.",
+      "ישראל · כישלון של פימי שתיאר ישי דוידי. התאריכים מתייחסים לסקירה ולהחלטות. זמני הפרסום המדויקים בבורסה לא אומתו."
+    ],
+    "before": [
+      "The review dated 31/05/2018 drew attention to obligations and management’s plans without qualifying its conclusion. Q1 sales fell from $19.217m to $15.470m. A $377,000 gross profit became a $422,000 gross loss. The report cited a customer’s reduced project and delays in Germany.",
+      "בסקירה מ־31/05/2018 הפנו רואי החשבון את תשומת הלב להתחייבויות ולתוכניות ההנהלה, ללא הסתייגות. המכירות ברבעון הראשון ירדו מ־19.217 ל־15.470 מיליון דולר. רווח גולמי של 377 אלף דולר הפך להפסד של 422 אלף. הדוח ציין צמצום פרויקט של לקוח ועיכובים בגרמניה."
+    ],
+    "after": [
+      "On 29/08/2018 the board decided against further funding for subsidiary ADB. Its management decided to seek insolvency proceedings. Davidi subsequently acknowledged mistakes in team selection and in recognizing exposure to Volkswagen.",
+      "ב־29/08/2018 החליט הדירקטוריון להפסיק את המימון לחברה הבת ADB. הנהלת החברה הבת החליטה לפנות להליכי חדלות פירעון. בהמשך הודה דוידי בטעויות בבניית הצוות ובזיהוי הסיכון מול פולקסווגן."
+    ],
+    "action": [
+      "Before relying on a rescue, test customer payment terms, committed funding and how quickly a replacement order could use the idle capacity. Compare TAT’s improving margins after restructuring.",
+      "לפני שמסתמכים על חילוץ, בדקו את תנאי התשלום של הלקוחות, התחייבויות מימון ומועד אפשרי לניצול הקיבולת הפנויה להזמנה חלופית. השוו לשיפור ברווחיות בתאת לאחר הארגון מחדש."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Q1 and review, pp. 3–5, 17",
+          "רבעון ראשון וסקירה, עמ׳ 3–5, 17"
+        ],
+        "url": "https://mayafiles.tase.co.il/rpdf/1165001-1166000/P1165147-00.pdf#page=5"
+      },
+      {
+        "label": [
+          "Interim report, p. 4",
+          "דוח ביניים, עמ׳ 4"
+        ],
+        "url": "https://mayafiles.tase.co.il/rpdf/1182001-1183000/P1182043-00.pdf#page=4"
+      },
+      {
+        "label": [
+          "Davidi interview",
+          "ראיון עם דוידי"
+        ],
+        "url": "https://www.calcalist.co.il/local/articles/0,7340,L-3753193,00.html"
+      }
+    ]
+  },
+  {
+    "name": "Stoneridge",
+    "title": [
+      "A missed loss despite an improving quarter",
+      "שיפור ברבעון הסתיר מעבר להפסד"
+    ],
+    "context": [
+      "US · Review as of 12/12/2023. The annual model extrapolated a 2.16 point margin gain. A new lending agreement addressed a different risk.",
+      "ארה״ב · בדיקה ל־12/12/2023. תחזית המודל לשנה המלאה הייתה עלייה של 2.16 נקודות אחוז בשיעור הרווח. הסכם אשראי חדש טיפל בסיכון אחר."
+    ],
+    "before": [
+      "On 01/11/2023 the filing showed work in process up from $6.206m to $11.645m year over year. Q3 sales rose just 5%. Management flagged weaker expected electric vehicle production, strike disruption and $0.7m of supplier support. On 02/11/2023 a $275m secured revolver replaced the old facility through 02/11/2026.",
+      "ב־01/11/2023 דווח על עלייה במלאי בתהליך מ־6.206 ל־11.645 מיליון דולר מול השנה הקודמת. המכירות ברבעון השלישי גדלו ב־5% בלבד. ההנהלה ציינה צפי לירידה בייצור רכב חשמלי, שיבושי שביתה ותמיכה בספק בסך 700 אלף דולר. ב־02/11/2023 הוחלפה מסגרת האשראי הקודמת במסגרת מתחדשת ומובטחת של 275 מיליון דולר עד 02/11/2026."
+    ],
+    "after": [
+      "FY2024 operating profit turned from $12.836m to a $381,000 loss. Margin fell 1.36 points. Lower volumes and products reaching the end of production hurt sales. The refinancing did not restore demand.",
+      "ב־2024 הפך רווח תפעולי של 12.836 מיליון דולר להפסד של 381 אלף דולר. שיעור הרווח ירד ב־1.36 נקודות אחוז. ירידה בכמויות וסיום ייצור של מוצרים פגעו במכירות. המימון מחדש לא החזיר את הביקוש."
+    ],
+    "action": [
+      "Recheck program launches, unit orders and costs after customer shutdowns. Update funding risk for the replacement line, subject to leverage and interest coverage covenants. Compare First Solar before using the warning elsewhere.",
+      "בדקו מועדי השקה, כמויות בהזמנות ועלויות לאחר השבתות אצל לקוחות. עדכנו את סיכון המימון לפי המסגרת החדשה בכפוף להתניות מינוף וכיסוי ריבית. לפני הכללה השוו למקרה של פירסט סולאר."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Q3 2022",
+          "רבעון שלישי 2022"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000155837022016028/sri-20220930x10q.htm"
+      },
+      {
+        "label": [
+          "Q3 2023",
+          "רבעון שלישי 2023"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000056/sri-20230930.htm"
+      },
+      {
+        "label": [
+          "New facility",
+          "מסגרת חדשה"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000061/sri-20231102.htm"
+      },
+      {
+        "label": [
+          "2024 filing",
+          "דוח 2024"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333725000012/sri-20241231.htm"
+      }
+    ]
+  },
+  {
+    "name": "First Solar",
+    "title": [
+      "The same production warning misfired",
+      "אותה התרעה על מלאי בתהליך התבררה כהתרעת שווא"
+    ],
+    "context": [
+      "US · Another 12/12/2023 decision. The two factories served different markets. This is a challenge to a universal warning.",
+      "ארה״ב · בדיקה נוספת ל־12/12/2023. המפעלים משרתים שווקים שונים, ולכן אין להסיק שמדובר בסימן אזהרה אחיד."
+    ],
+    "before": [
+      "The 31/10/2023 filing showed work in process of $92.494m versus $59.764m a year earlier, growing faster than Q3 sales. It also described new production lines, higher selling prices per watt and US manufacturing credits.",
+      "בדוח מ־31/10/2023 הסתכם המלאי בתהליך ב־92.494 מיליון דולר לעומת 59.764 מיליון שנה קודם. הגידול הקדים את צמיחת המכירות ברבעון השלישי. החברה דיווחה גם על קווי ייצור חדשים, עלייה במחיר המכירה לוואט וזיכויי מס על ייצור בארה״ב."
+    ],
+    "after": [
+      "The annual model signaled no decline. Operating margin rose 7.32 points in 2024. Credits, termination payments and higher shipments helped results. The work-in-process ratio gave a false alarm.",
+      "המודל השנתי לא התריע על ירידה. שיעור הרווח התפעולי עלה ב־7.32 נקודות אחוז ב־2024. זיכויים, תשלומים בגין סיום חוזים וגידול במשלוחים תרמו לתוצאות. היחס בין מלאי בתהליך למכירות נתן התרעת שווא."
+    ],
+    "action": [
+      "Test dependence on credits and cancellation payments. Verify commissioning milestones and shipments. Module makers and residential system distributors face different demand risks.",
+      "בדקו כמה מהרווח תלוי בזיכויים ובפיצויים על סיום חוזים, ומה התפוקה בפועל בקווים החדשים. הביקוש ללוחות סולאריים והביקוש למערכות ביתיות אצל מפיצים מחייבים בדיקות נפרדות."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Q3 2022",
+          "רבעון שלישי 2022"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1274494/000127449422000040/fslr-20220930.htm"
+      },
+      {
+        "label": [
+          "Q3 2023",
+          "רבעון שלישי 2023"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1274494/000127449423000025/fslr-20230930.htm"
+      },
+      {
+        "label": [
+          "2024 filing",
+          "דוח 2024"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1274494/000127449425000010/fslr-20241231.htm"
+      }
+    ]
+  },
+  {
+    "name": "Bed Bath & Beyond",
+    "title": [
+      "The cash warning preceded the auditor’s warning",
+      "התרעת התזרים קדמה להפניית תשומת הלב של רואה החשבון"
+    ],
+    "context": [
+      "US · Distress timeline only. The fiscal calendar differs from the annual margin sample.",
+      "ארה״ב · ציר זמן של מצוקה פיננסית. שנת הכספים שונה מזו שבמדגם השנתי של שיעור הרווח."
+    ],
+    "before": [
+      "On 30/09/2022 the company reported $582.4m used in operations over six months, versus $46m generated a year earlier. Cash including restricted balances was $166.7m on 27/08/2022. After new financing, management cited roughly $690m of borrowing capacity and expected at least 12 months of funding.",
+      "ב־30/09/2022 דיווחה החברה על תזרים שלילי מפעילות שוטפת של 582.4 מיליון דולר בחצי שנה, לעומת תזרים חיובי של 46 מיליון שנה קודם. המזומנים, כולל כספים מוגבלים, הסתכמו ב־166.7 מיליון דולר ב־27/08/2022. לאחר הרחבת המימון העריכה ההנהלה שנותרה יכולת משיכה של כ־690 מיליון דולר ושהמקורות יספיקו ל־12 חודשים לפחות."
+    ],
+    "after": [
+      "Management disclosed substantial doubt on 05/01/2023. Defaults followed around 13/01/2023. The company filed for Chapter 11 on 23/04/2023. Nasdaq trading stopped on 03/05/2023. The auditor’s June report came too late to warn of the filing.",
+      "ב־05/01/2023 הודיעה ההנהלה על ספקות משמעותיים לגבי המשך הפעילות. הפרת תנאי אשראי נרשמה סביב 13/01/2023. החברה פנתה להגנה מפני נושים ב־23/04/2023. המסחר בנאסד״ק הושעה ב־03/05/2023. דוח רואה החשבון מיוני כבר לא היה יכול להתריע מראש על הפנייה."
+    ],
+    "action": [
+      "Reconstruct cash needs by week. Stress holiday receipts, vendor credit and the borrowing base against covenant tests. A credit limit is conditional. Avoid projecting a default date from historical cash use.",
+      "בנו תחזית מזומנים שבועית. בחנו תרחישי תקבולים בעונת החגים, אשראי ספקים ושווי הבטוחות מול אמות המידה הפיננסיות. זמינות האשראי מותנית בעמידה בתנאים. אין להסיק מועד כשל מקצב השימוש במזומנים בעבר."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Liquidity",
+          "נזילות"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000150/bbby-20220827.htm"
+      },
+      {
+        "label": [
+          "January warning",
+          "אזהרת ינואר"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000119312523002004/d427733dex991.htm"
+      },
+      {
+        "label": [
+          "Default",
+          "הפרת תנאים"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615823000026/bbby-20221126.htm"
+      },
+      {
+        "label": [
+          "Bankruptcy filing",
+          "בקשה להגנה מפני נושים"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000119312523111754/d465247d8k.htm"
+      },
+      {
+        "label": [
+          "Auditor and suspension",
+          "רואה החשבון והשעיית המסחר"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615823000059/bbby-20230225.htm"
+      }
+    ]
+  },
+  {
+    "name": "Precision Castparts",
+    "title": [
+      "Buffett overestimated normal earnings",
+      "באפט העריך את הרווח המייצג ביתר"
+    ],
+    "context": [
+      "Berkshire Hathaway · A competitive advantage and a poor acquisition price can coexist.",
+      "ברקשייר האת׳וויי · גם חברה בעלת יתרון תחרותי עלולה להירכש במחיר גבוה מדי."
+    ],
+    "before": [
+      "On 28/05/2015 Precision disclosed $8.1bn of backlog, roughly 13% of sales to GE and orders generally terminable against compensation. On 10/08/2015 Berkshire announced a $235 per share cash deal worth about $37.2bn including net debt. Buffett praised its position in aerospace.",
+      "ב־28/05/2015 דיווחה פרסיז׳ן על צבר של 8.1 מיליארד דולר, כ־13% מהמכירות ל־GE ואפשרות לבטל את רוב ההזמנות תמורת פיצוי. ב־10/08/2015 הכריזה ברקשייר על רכישה במזומן לפי 235 דולר למניה ובשווי של כ־37.2 מיליארד דולר כולל חוב נטו. באפט שיבח את מעמדה בתעשיית התעופה."
+    ],
+    "after": [
+      "In his 2020 letter Buffett linked nearly all of an $11bn write-down to paying too much. He still valued the management and tangible asset returns. The 2015 accounts could reveal concentration, without predicting the pandemic.",
+      "במכתב לשנת 2020 ייחס באפט כמעט את כל ההפחתה של 11 מיליארד דולר למחיר הגבוה ששילם. הוא המשיך להעריך את ההנהלה ואת התשואה על הנכסים המוחשיים. דוחות 2015 חשפו ריכוזיות, אך לא אפשרו לחזות את המגפה."
+    ],
+    "action": [
+      "Stress build rates across customers sharing the same aircraft program. Compare through-cycle operating cash after sustaining investment with the full purchase price. A cancellation payment for work done can leave future capacity idle.",
+      "בחנו ירידה בקצב הייצור אצל לקוחות התלויים באותו דגם מטוס. השוו תזרים לאורך מחזור העסקים לאחר השקעות לשימור הפעילות למחיר הרכישה המלא. פיצוי על עבודה שבוצעה עדיין עלול להותיר קיבולת ייצור פנויה."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Pre-deal filing",
+          "דוח לפני העסקה"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/79958/000007995815000035/pcp2015052810k.htm"
+      },
+      {
+        "label": [
+          "Purchase agreement",
+          "הסכם רכישה"
+        ],
+        "url": "https://www.berkshirehathaway.com/news/aug1015.pdf"
+      },
+      {
+        "label": [
+          "2015 letter",
+          "מכתב 2015"
+        ],
+        "url": "https://www.berkshirehathaway.com/letters/2015ltr.pdf"
+      },
+      {
+        "label": [
+          "2020 letter",
+          "מכתב 2020"
+        ],
+        "url": "https://www.berkshirehathaway.com/letters/2020ltr.pdf"
+      }
+    ]
+  },
+  {
+    "name": "Dexter Shoe · See’s Candies",
+    "title": [
+      "Strong managers and fragile economics",
+      "ניהול מצוין ויתרון תחרותי שברירי"
+    ],
+    "context": [
+      "Berkshire Hathaway · Selected investments. The accounting evidence supports a question about durability, with no calibrated success rate.",
+      "ברקשייר האת׳וויי · השקעות שנבחרו להמחשה. הנתונים מסייעים לבחון עמידות של יתרון עסקי, אך אינם מספקים שיעור הצלחה מייצג."
+    ],
+    "before": [
+      "The 1993 letter praised Dexter’s managers despite low-cost imports. Buffett had paid $433m in Berkshire stock. See’s had a different test. From purchase in 1972 to the 1983 discussion, annual after-tax earnings rose from about $2m to $13m as net tangible assets rose from $8m to about $20m.",
+      "במכתב 1993 שיבח באפט את הנהלת דקסטר חרף התחרות מיבוא זול. הוא שילם במניות ברקשייר בשווי 433 מיליון דולר. בסיז נבחן גורם אחר. מהרכישה ב־1972 ועד לדיון במכתב 1983 עלה הרווח השנתי אחרי מס מכ־2 ל־13 מיליון דולר, והנכסים המוחשיים נטו עלו מ־8 לכ־20 מיליון."
+    ],
+    "after": [
+      "In 2001 Berkshire’s shoe group lost $46.2m before tax. Dexter’s losses outweighed profits at two other brands. Buffett cited costly delays and the use of Berkshire shares. See’s ultimately reported $82m pretax earnings for 2007.",
+      "ב־2001 הפסידה חטיבת הנעליים של ברקשייר 46.2 מיליון דולר לפני מס. הפסדי דקסטר עלו על רווחי שני מותגים אחרים. באפט ציין את עלות העיכוב בפעולה ואת התשלום במניות ברקשייר. לעומת זאת, הרווח לפני מס בסיז הגיע ב־2007 ל־82 מיליון דולר."
+    ],
+    "action": [
+      "Compare repeat purchases, costs after import competition and capital required for each dollar of earnings. Keep tax bases separate. The extra $11m of annual after-tax earnings on about $12m of additional tangible assets compares two endpoints. It gives no annualized return.",
+      "בדקו רכישות חוזרות, עלויות מול יבוא והון נוסף הדרוש לכל דולר רווח. הפרידו בין רווח לפני מס ואחרי מס. תוספת של כ־11 מיליון דולר ברווח השנתי לאחר מס מול גידול של כ־12 מיליון בנכסים המוחשיים משקפת השוואה בין שתי נקודות זמן ואינה תשואה שנתית."
+    ],
+    "sources": [
+      {
+        "label": [
+          "1993 letter",
+          "מכתב 1993"
+        ],
+        "url": "https://www.berkshirehathaway.com/letters/1993.html"
+      },
+      {
+        "label": [
+          "2001 letter",
+          "מכתב 2001"
+        ],
+        "url": "https://www.berkshirehathaway.com/2001ar/2001letter.html"
+      },
+      {
+        "label": [
+          "See’s economics",
+          "הנתונים של סיז"
+        ],
+        "url": "https://www.berkshirehathaway.com/letters/1983.html"
+      },
+      {
+        "label": [
+          "2007 assessment",
+          "הערכה ב־2007"
+        ],
+        "url": "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+      }
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+attempt,issuer,holding_year,share,grade,first,last,change_pct,basis,url
+8,MARTIN MARIETTA MATERIALS INC,2023,MLM,false alarm,203.17,301.94,48.61446079637741792587488310,annual report performance series,https://www.sec.gov/Archives/edgar/data/916076/000095017024044568/2023_mlm_annual_report.pdf#page=85
+11,"LSB INDUSTRIES, INC.",2024,LXU,miss,288.09,234.84,-18.48380714360095803394772467,annual report performance series,https://investors.lsbindustries.com/static-files/5bdac1ca-7ccc-41b2-b608-2de5c44e5193#page=91
+16,"LSB INDUSTRIES, INC.",2025,LXU,false alarm,290.95,325.79,11.97456607664547173053789310,annual report performance series,https://www.sec.gov/Archives/edgar/data/60714/000119312526151350/d16965dars.pdf#page=87
+19,AMC NETWORKS INC.,2025,AMCX class A,false alarm,27.68,26.61,-3.865606936416184971098265900,Class A indexed prices,https://investors.amcglobalmedia.com/static-files/a1a2ddc9-f5e6-43f8-8eac-bfe243a5d0c9#page=40

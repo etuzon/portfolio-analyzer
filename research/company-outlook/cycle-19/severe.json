@@ -1,0 +1,708 @@
+[
+  {
+    "name": "BEASLEY BROADCAST GROUP INC",
+    "cik": "0001099160",
+    "year": "2021",
+    "date": "05/11/2021",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312521154914/d43816d10q.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312521239243/d172221d10q.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312521321590/d164391d10q.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312522050000/d291732d10k.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312522144976/d333846d10q.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312522220686/d341117d10q.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312522279058/d402019d10q.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312523080428/d333750d10k.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1099160/000119312522208645/d370563dex991.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Cash released by receivables fell to $1.69m from $12.59m. Write-offs fell too. Neither demonstrated rising customer default.",
+      "then": "The next year’s $52.87m impairment exceeded the $34.30m operating loss. Cash from operations actually recovered.",
+      "action": "Stress licence values separately from advertising receipts. Adding back that charge alone leaves $18.57m profit."
+    },
+    "he": {
+      "signal": "גבייה שחררה 1.69 מיליון דולר לעומת 12.59 מיליון. גם מחיקות החוב ירדו. אין כאן עדות מספקת להרעה באיכות הלקוחות.",
+      "then": "ירידת ערך של 52.87 מיליון דולר עלתה על ההפסד התפעולי של 34.30 מיליון. תזרים המזומנים מפעילות דווקא התאושש.",
+      "action": "לבחון בנפרד את שווי הרישיונות ואת תקבולי הפרסום. ללא ירידת הערך נותר רווח של 18.57 מיליון דולר."
+    }
+  },
+  {
+    "name": "GREAT LAKES DREDGE & DOCK CORP",
+    "cik": "0001372020",
+    "year": "2021",
+    "date": "02/11/2021",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000156459021023311/gldd-10q_20210331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000156459021040239/gldd-10q_20210630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000156459021053544/gldd-10q_20210930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000156459022006231/gldd-10k_20211231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000156459022017416/gldd-10q_20220331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000156459022027462/gldd-10q_20220630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000095017022020844/gldd-20220930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000095017023003211/gldd-20221231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1372020/000117184322005229/exh_991.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Maintenance backlog fell $85.9m from December. Covid costs were already in earnings. Q3 gross profit was almost flat.",
+      "then": "Fewer high-margin capital projects, downtime, inflation and difficult sites helped cut gross margin from 20% to 4.8%.",
+      "action": "Reprice the remaining dredging work by vessel and working day. The order book gives no guaranteed margin."
+    },
+    "he": {
+      "signal": "צבר עבודות התחזוקה ירד ב־85.9 מיליון דולר מדצמבר. עלויות הקורונה כבר נרשמו והרווח הגולמי ברבעון כמעט לא השתנה.",
+      "then": "פחות פרויקטים רווחיים, השבתות, אינפלציה ואתרי עבודה קשים תרמו לירידה בשיעור הרווח הגולמי מ־20% ל־4.8%.",
+      "action": "לחשב מחדש את רווחיות החפירה לפי כלי שיט וימי עבודה. הצבר אינו מבטיח רווחיות."
+    }
+  },
+  {
+    "name": "AVALON HOLDINGS CORP",
+    "cik": "0001061069",
+    "year": "2022",
+    "date": "10/11/2022",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774922012173/awx20220331_10q.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774922020392/awx20220630_10q.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774922026962/awx20220930_10q.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774923007669/awx20221231_10k.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774923013661/awx20230331_10q.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774923023360/awx20230630_10q.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774923031315/awx20230930_10q.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1061069/000143774924008877/awx20231231_10k.htm"
+      ],
+      [
+        "PDF 18",
+        "https://www.avalonholdings.com/annualreport032024.pdf#page=18"
+      ],
+      [
+        "IR",
+        "https://www.prnewswire.com/news-releases/avalon-holdings-corporation-announces-second-quarter-results-301898723.html"
+      ]
+    ],
+    "en": {
+      "signal": "Receivables used $3.49m of cash versus $1.21m. The filing did not establish a loss on those balances.",
+      "then": "Waste contribution fell $414k. Golf added only $231k before central costs. Depreciation rose about $343k. A $347k profit turned into a $273k loss.",
+      "action": "Test the two activities separately. A modest cost miss could consume the whole annual cushion."
+    },
+    "he": {
+      "signal": "יתרות הלקוחות ספגו 3.49 מיליון דולר לעומת 1.21 מיליון. הדוח לא הוכיח הפסד בגבייה.",
+      "then": "תרומת הפסולת ירדה ב־414 אלף דולר. הגולף הוסיף רק 231 אלף לפני עלויות מטה. הפחת גדל בכ־343 אלף. רווח של 347 אלף הפך להפסד של 273 אלף.",
+      "action": "לבדוק כל פעילות בנפרד. חריגה קטנה בעלויות עלולה למחוק את כל הרווח השנתי."
+    }
+  },
+  {
+    "name": "COMPUTER PROGRAMS & SYSTEMS INC",
+    "cik": "0001169445",
+    "year": "2022",
+    "date": "07/11/2022",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944522000006/cpsi-20220331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944522000010/cpsi-20220630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944522000016/cpsi-20220930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944523000003/cpsi-20221231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944523000008/cpsi-20230331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944523000012/cpsi-20230630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944523000020/cpsi-20230930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000116944524000017/cpsi-20231231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1169445/000115752323000778/a53396100ex99_1.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Receivables absorbed $6.88m after releasing $1.30m. The HRG acquisition changed the revenue base. Lower combined claims and bad debt obscured offsets.",
+      "then": "Goodwill charges of about $35.9m explain most of the $42.60m loss. Even excluding them leaves a deficit.",
+      "action": "Separate acquired billings and age old balances before inferring collection failure. Stress the acquired unit’s cash generation."
+    },
+    "he": {
+      "signal": "יתרות הלקוחות ספגו 6.88 מיליון דולר אחרי ששחררו 1.30 מיליון. רכישת HRG שינתה את בסיס ההכנסות והקשתה על פענוח ההוצאות.",
+      "then": "הפחתת מוניטין של כ־35.9 מיליון דולר מסבירה את רוב ההפסד בסך 42.60 מיליון. גם בלעדיה נותר הפסד.",
+      "action": "להפריד חיובים שנרכשו ולבחון את גיל החובות ואת יכולת הפעילות שנרכשה לייצר מזומנים."
+    }
+  },
+  {
+    "name": "IRONWOOD PHARMACEUTICALS INC",
+    "cik": "0001446847",
+    "year": "2022",
+    "date": "03/11/2022",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837022007359/irwd-20220331x10q.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837022012191/irwd-20220630x10q.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837022016235/irwd-20220930x10q.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837023001462/irwd-20221231x10k.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837023008092/irwd-20230331x10q.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837023014242/irwd-20230630x10q.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837023018589/irwd-20230930x10q.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000155837024001275/irwd-20231231x10k.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1446847/000110465923055770/tm2314422d1_ex99-1.htm"
+      ]
+    ],
+    "en": {
+      "signal": "The US Linzess collaboration split profits and losses equally with AbbVie. Q2 had already warned. The subsequent acquisition was unknown.",
+      "then": "Acquired research cost $1,095.45m in the operating statement. Removing it leaves $150.02m, down from $250.34m.",
+      "action": "Separate partner concentration and ordinary costs from a later capital allocation decision."
+    },
+    "he": {
+      "signal": "חלוקת הרווחים וההפסדים עם AbbVie בארה״ב הייתה שווה. הרבעון השני כבר התריע. הרכישה המאוחרת עדיין לא הייתה ידועה.",
+      "then": "מחקר שנרכש נרשם כהוצאה תפעולית של 1,095.45 מיליון דולר. בלעדיה נותרו 150.02 מיליון לעומת 250.34 מיליון.",
+      "action": "להפריד בין תלות בשותף ועלויות שוטפות לבין החלטה מאוחרת להקצות הון."
+    }
+  },
+  {
+    "name": "CAMBIUM NETWORKS CORP",
+    "cik": "0001738177",
+    "year": "2022",
+    "date": "04/11/2022",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017022008124/cmbm-20220331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017022015120/cmbm-20220630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017022022188/cmbm-20220930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017023004712/cmbm-20221231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017023019648/cmbm-20230331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017023037148/cmbm-20230630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017023058824/cmbm-20230930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017024032168/cmbm-20231231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1738177/000095017023036451/cmbm-ex99_1.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Inventory rose $18.6m against component scarcity and expected Q4 demand. Nine-month sales fell $44.75m despite the strong quarter.",
+      "then": "Distributor inventory, rotations and discounts accompanied a $76.70m sales drop. Cost of sales fell just $0.40m.",
+      "action": "Reconcile distributor sell-through, return rights and unsold units. A shortage can rationally justify safety stock."
+    },
+    "he": {
+      "signal": "המלאי גדל ב־18.6 מיליון דולר עקב מחסור וציפייה לביקוש ברבעון הרביעי. המכירות בתשעה חודשים ירדו ב־44.75 מיליון למרות רבעון חזק.",
+      "then": "מלאי אצל מפיצים, החלפות והנחות ליוו ירידה של 76.70 מיליון דולר במכירות. עלות המכר ירדה רק ב־0.40 מיליון.",
+      "action": "לבדוק מכירות לצרכן, זכויות החזרה ומלאי שלא נמכר. מחסור עשוי להצדיק מלאי ביטחון."
+    }
+  },
+  {
+    "name": "EASTMAN KODAK CO",
+    "cik": "0000031235",
+    "year": "2023",
+    "date": "08/11/2023",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774923013304/ekc20230331_10q.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774923022515/ekc20230630_10q.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774923030954/ekc20230930_10q.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774924007849/ekc20231231_10k.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774924015681/ekc20240331_10q.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774924025552/ekc20240523_10q.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774924034553/ekc20240930_10q.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/31235/000095017025040256/kodk-20241231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/31235/000143774924025568/ex_711099.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Lower volume cost $40m in Q1 against $30m of price and mix. The Q3 volume hit was $37m. Opening deferral conversion also weakened.",
+      "then": "Gross profit fell $7m and selling and administrative expense rose $20m. Operating profit moved from $4m to a $7m loss even as net income rose.",
+      "action": "Follow units, fixed cost absorption and pension income separately. The volume clue preceded the Q3 signal."
+    },
+    "he": {
+      "signal": "הירידה בכמות גרעה 40 מיליון דולר ברבעון הראשון מול תוספת של 30 מיליון ממחיר ותמהיל. ברבעון השלישי הכמות גרעה 37 מיליון. גם מימוש ההכנסה הנדחית נחלש.",
+      "then": "הרווח הגולמי ירד ב־7 מיליון דולר והוצאות המכירה וההנהלה גדלו ב־20 מיליון. רווח תפעולי של 4 מיליון הפך להפסד של 7 מיליון למרות עלייה ברווח הנקי.",
+      "action": "לעקוב בנפרד אחרי הכמויות, כיסוי העלויות הקבועות וההכנסה מפנסיה. הירידה בכמות נראתה מוקדם יותר."
+    }
+  },
+  {
+    "name": "TOPGOLF CALLAWAY BRANDS CORP.",
+    "cik": "0000837465",
+    "year": "2023",
+    "date": "08/11/2023",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746523000018/modg-20230331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746523000028/modg-20230630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746523000036/modg-20230930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746524000016/ely-20231231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746524000032/modg-20240331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746524000069/modg-20240630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746524000078/modg-20240930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746525000024/modg-20241231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/837465/000083746524000030/earningsreleaseq12024.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Nine new venues obscured pressure at existing venues. Heat and corporate event demand could prove temporary.",
+      "then": "A $1,352.4m goodwill charge drove a $1,257.2m loss. Excluding it still leaves only $95.2m against $237.7m.",
+      "action": "Check visits and contribution per mature venue against rent and staffing. New sites can hide falling utilization."
+    },
+    "he": {
+      "signal": "תשעה אתרים חדשים הסתירו חולשה באתרים ותיקים. החום וחולשת הביקוש לאירועי חברות יכלו להיות זמניים.",
+      "then": "הפחתת מוניטין של 1,352.4 מיליון דולר הובילה להפסד של 1,257.2 מיליון. גם בלעדיה נותרו רק 95.2 מיליון לעומת 237.7 מיליון.",
+      "action": "לבחון ביקורים ותרומה באתר ותיק מול שכר ושכירות. פתיחת אתרים יכולה להסתיר ירידה בניצולת."
+    }
+  },
+  {
+    "name": "STONERIDGE INC",
+    "cik": "0001043337",
+    "year": "2023",
+    "date": "01/11/2023",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000038/sri-20230331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000051/sri-20230630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000056/sri-20230930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333724000007/sri-20231231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333724000089/sri-20240331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333724000106/sri-20240630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333724000121/sri-20240930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333725000012/sri-20241231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1043337/000104333724000120/sri-20241030xexx991earning.htm"
+      ]
+    ],
+    "en": {
+      "signal": "New nine-month warranty accruals rose from $7.40m to $10.52m, faster than sales. Q1 already contained a warranty clue.",
+      "then": "New accruals plus revisions reached $20.41m versus $16.26m. Volume and programme runoff also hurt. Operating loss was $381k.",
+      "action": "Check later claims on the affected products, recoveries and production schedules. Do not expense the same accrual twice."
+    },
+    "he": {
+      "signal": "הפרשות חדשות לאחריות בתשעה חודשים עלו מ־7.40 ל־10.52 מיליון דולר, מהר מהמכירות. סימן מוקדם הופיע כבר ברבעון הראשון.",
+      "then": "הפרשות חדשות ועדכונים הגיעו ל־20.41 מיליון דולר לעומת 16.26 מיליון. גם ירידה בכמויות וסיום תוכניות פגעו בתוצאה. ההפסד היה 381 אלף דולר.",
+      "action": "לבדוק תביעות מאוחרות במוצרים הרלוונטיים, שיפוי ותוכניות ייצור. אין לרשום את ההפרשה כהוצאה פעמיים."
+    }
+  },
+  {
+    "name": "QUEST RESOURCE HOLDING CORP",
+    "cik": "0001442236",
+    "year": "2023",
+    "date": "14/11/2023",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017023022186/qrhc-20230331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017023042366/qrhc-20230630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017023063666/qrhc-20230930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017024029890/qrhc-20231231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017024056831/qrhc-20240331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017024093847/qrhc-20240630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017024123237/qrhc-20240930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017025037891/qrhc-20241231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1442236/000095017024123235/qrhc-ex99_1.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Net write-offs of $1.029m followed net recoveries of $93k. That sign change fails a nonnegative gross screen. Q3 profit was only $469k.",
+      "then": "Bad debt expense rose about $0.2m. A $5.51m held-for-sale impairment exceeded the $4.46m loss. Gross profit barely changed.",
+      "action": "Reconcile recoveries separately and obtain the unpaid customer balance. A useful review clue cannot claim this loss as a credit hit."
+    },
+    "he": {
+      "signal": "מחיקות נטו של 1.029 מיליון דולר באו אחרי גבייה נטו של 93 אלף. ההיפוך בסימן אינו עומד בתנאי הסינון למחיקות ברוטו. הרווח הרבעוני היה 469 אלף בלבד.",
+      "then": "הוצאות חוב אבוד גדלו בכ־0.2 מיליון דולר. ירידת ערך של 5.51 מיליון עלתה על ההפסד בסך 4.46 מיליון. הרווח הגולמי כמעט לא השתנה.",
+      "action": "לבודד גבייה של חובות שנמחקו ולברר את החוב שנותר. הסימן מצדיק בדיקה אך אינו מסביר את ההפסד."
+    }
+  },
+  {
+    "name": "INTERNATIONAL ISOTOPES INC",
+    "cik": "0001038277",
+    "year": "2024",
+    "date": "12/11/2024",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774924016847/inis20240331_10q.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774924026677/inis20240630_10q.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774924034408/inis20240930c_10q.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774925006015/inis20241231_10k.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774925017028/inis20250331_10q.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774925026370/inis20250630_10q.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774925035011/inis20250930_10q.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1038277/000143774926010700/inis20251231_10k.htm"
+      ],
+      [
+        "IR",
+        "https://intisoid.com/wp-content/uploads/2025/11/INIS-2025-Q3-PR_20251113_FinalR1.pdf#page=3"
+      ]
+    ],
+    "en": {
+      "signal": "Supply resumed after more than $300k of lost orders. Management expected recovery. Replacement availability was uncertain.",
+      "then": "A later outage cost roughly $500k in sales. Even at full contribution that cannot explain a $963k profit swing.",
+      "action": "Verify supply redundancy, customer reorders and outage costs. Test the thin profit base before extrapolating a rebound."
+    },
+    "he": {
+      "signal": "האספקה חודשה אחרי אובדן הזמנות של יותר מ־300 אלף דולר. ההנהלה ציפתה להתאוששות והיצע חלופי עדיין לא היה ודאי.",
+      "then": "השבתה מאוחרת גרעה כ־500 אלף דולר במכירות. גם בתרומה מלאה אין בכך כדי להסביר שינוי של 963 אלף ברווח.",
+      "action": "לבדוק גיבוי לאספקה, הזמנות חוזרות ועלויות השבתה. לבחון את בסיס הרווח הדק לפני שמניחים התאוששות."
+    }
+  },
+  {
+    "name": "SUNCOKE ENERGY, INC.",
+    "cik": "0001514705",
+    "year": "2024",
+    "date": "31/10/2024",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470524000008/sxc-20240331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470524000017/sxc-20240630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470524000021/sxc-20240930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470525000004/sxc-20241231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470525000007/sxc-20250331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470525000019/sxc-20250630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470525000036/sxc-20250930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470526000010/sxc-20251231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1514705/000151470525000017/sxcearningsrelease2025q2.htm"
+      ]
+    ],
+    "en": {
+      "signal": "Granite City’s extension kept take-or-pay through June 2025 on materially worse economics. Protected volumes and coal pass-through left other exposure.",
+      "then": "A separate later Algoma breach and $90.1m Haverhill I impairment compounded price and yield pressure. Excluding that charge leaves $45.7m versus $151.9m.",
+      "action": "Map the reset and termination rights plant by plant. The Granite City terms did not predict a different customer’s breach."
+    },
+    "he": {
+      "signal": "הארכת ההסכם בגרניט סיטי שמרה על התחייבות לתשלום עד יוני 2025 בתנאים כלכליים גרועים בהרבה. הגנת הכמות וגלגול עלות הפחם השאירו סיכונים אחרים.",
+      "then": "הפרה מאוחרת מצד אלגומה וירידת ערך של 90.1 מיליון דולר במפעל הוורהיל הצטרפו ללחצי מחיר ותפוקה. ללא ההפחתה נותרו 45.7 מיליון מול 151.9 מיליון.",
+      "action": "למפות מועדי עדכון וזכויות ביטול לפי מפעל. התנאים בגרניט סיטי לא חזו הפרה מצד לקוח אחר."
+    }
+  },
+  {
+    "name": "PLAYTIKA HOLDING CORP.",
+    "cik": "0001828016",
+    "year": "2024",
+    "date": "07/11/2024",
+    "links": [
+      [
+        "Q1",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801624000019/playtika-20240331.htm"
+      ],
+      [
+        "Q2",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801624000029/playtika-20240630.htm"
+      ],
+      [
+        "Q3",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801624000035/playtika-20240930.htm"
+      ],
+      [
+        "FY",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801625000011/playtika-20241231.htm"
+      ],
+      [
+        "Q1 +1",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801625000026/playtika-20250331.htm"
+      ],
+      [
+        "Q2 +1",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801625000038/playtika-20250630.htm"
+      ],
+      [
+        "Q3 +1",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801625000048/playtika-20250930.htm"
+      ],
+      [
+        "FY +1",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801626000010/playtika-20251231.htm"
+      ],
+      [
+        "8-K 99.1",
+        "https://www.sec.gov/Archives/edgar/data/1828016/000182801625000023/a2025q1ex991-earningsrelea.htm"
+      ]
+    ],
+    "en": {
+      "signal": "The proposed SuperPlay purchase disclosed $700m upfront and up to $1,250m in additional contingent payments.",
+      "then": "A $398.6m adjustment for SuperPlay and InnPlay Labs exceeded the move from $391.6m profit to a $5.1m loss. Higher performance can raise the liability.",
+      "action": "Model payout economics and payment dates separately from underlying player demand. The maximum payment was never the expected expense."
+    },
+    "he": {
+      "signal": "בעסקת סופרפליי הוצגו 700 מיליון דולר בתשלום ראשון ועד 1,250 מיליון בתשלומים מותנים נוספים.",
+      "then": "התאמה של 398.6 מיליון דולר בגין סופרפליי ואינפליי לאבס עלתה על המעבר מרווח של 391.6 מיליון להפסד של 5.1 מיליון. הצלחה עשויה להגדיל את ההתחייבות.",
+      "action": "לחשב בנפרד את התשלומים ומועדיהם ואת הביקוש של השחקנים. התשלום המרבי אינו תחזית להוצאה."
+    }
+  }
+]

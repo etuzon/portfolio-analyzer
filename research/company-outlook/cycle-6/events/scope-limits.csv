@@ -1,0 +1,4 @@
+sample,model,gain_pp,required_pp,issuer_wins,required,passes
+paired,adjusted,1.820228248310982,0.5,3,3,True
+paired,raw,-0.1726603791714947,1,0,3,False
+all nominal,raw,-0.09302224899158942,1,0,3,False

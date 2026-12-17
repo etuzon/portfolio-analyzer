@@ -1,0 +1,9 @@
+source,period,scope,ccy,scale,sales,op,raw,wip,finished,total,writeoff,containerboard,packaging
+TEF2008,2007,consolidated,USD,1000,158614,1836,13324,14137,6332,33793,1260,,
+TEF2008,2008,consolidated,USD,1000,173829,-19228,12343,11323,8459,32125,4523,,
+TEF2009,2009,consolidated,USD,1000,115538,-20926,7148,7650,4980,19778,2808,,
+HaderaFY2018,2016,consolidated,ILS,1000,1643089,55253,,,,,,,
+HaderaFY2018,2017,consolidated,ILS,1000,1655093,95522,,,,,,46439,41880
+HaderaFY2018,2018,consolidated,ILS,1000,1789080,131085,,,,,,91064,34356
+HaderaQ32019,Q3-2018,consolidated,ILS,1000,431067,33650,,,,,,24030,4972
+HaderaQ32019,Q3-2019,consolidated,ILS,1000,386232,1129,,,,,,-9496,11976

@@ -1,0 +1,129 @@
+#outlookForecastView > .section-head { flex-wrap:wrap; gap:12px; }
+#outlookForecastView > .section-head > div { flex:1 1 320px; }
+#outlookForecastView [data-open-monitor] { color:#9ad8ff; border-color:#365575; width:auto; }
+#outlookMonitor {
+  --om-border:#333b46;
+  --om-accent:#85ceff;
+  color:#eff5ff;
+  display:grid;
+  gap:14px;
+  grid-template-columns:minmax(0,1fr);
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+#outlookMonitor :is(h3,h4,h5,p,figure,dl,dd) { margin:0; }
+#outlookMonitor h3 { font-size:21px; }
+#outlookMonitor h4 { font-size:16px; line-height:1.35; }
+#outlookMonitor h5 { font-size:14px; }
+#outlookMonitor :is(p,small,dt,label,figcaption) { color:#b6c2d2; }
+#outlookMonitor :is(p,label,figcaption) { font-size:13px; }
+#outlookMonitor :is(button,select,input[type=search]) { min-height:36px; font-size:13px; width:auto; white-space:normal; }
+#outlookMonitor button { padding:7px 12px; max-width:100%; }
+#outlookMonitor button:hover { background:#273244; }
+#outlookMonitor button[aria-pressed=true] { background:#23394f; border-color:#538ab7; color:#d6eeff; }
+#outlookMonitor :is(button,a,select,summary,[tabindex]) { scroll-margin-top:185px; scroll-margin-bottom:12px; }
+#outlookMonitor :is(button,a,input,select,summary,[tabindex]):focus-visible { outline:2px solid var(--om-accent); outline-offset:2px; }
+#outlookMonitor a { color:var(--om-accent); text-underline-offset:3px; }
+#outlookMonitor .om-line, .om-pager, .om-nav, .om-filters { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.om-line { justify-content:space-between; }
+.om-pager { color:#b6c2d2; }
+#outlookMonitor #omStatus { color:#f0cf8b; font-size:13px; }
+#outlookMonitor #omStatus:empty { margin-block-start:-14px; }
+#outlookMonitor button[aria-disabled=true] { opacity:.65; cursor:wait; }
+.om-nav { border-bottom:1px solid var(--om-border); gap:4px; padding-bottom:12px; }
+#outlookMonitor .om-nav button:not([aria-pressed=true]) { color:#c4ccdb; background:transparent; border-color:transparent; }
+#outlookMonitor .om-nav button:hover { background:#232a34; }
+.om-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.om-box {
+  display:grid;
+  align-content:start;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  background:#191d24;
+  border:1px solid var(--om-border);
+  border-radius:10px;
+  padding:18px;
+}
+.om-disposition { padding-block:11px; gap:4px; border-inline-start:3px solid var(--om-accent); }
+#outlookMonitor .om-box > button { justify-self:start; color:var(--om-accent); }
+.om-tag { display:inline-flex; padding:3px 9px; font-size:12px; color:#f0cf8b; background:#342f26; border:1px solid #53452f; border-radius:6px; }
+.om-cards { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)); }
+.om-cards > div { padding:12px; background:#10151d; border:1px solid #2a3545; border-radius:8px; }
+.om-cards span { display:block; color:#bfcbdb; font-size:12px; font-weight:600; }
+.om-cards strong { display:block; font-size:clamp(17px,1.4vw,23px); color:#e8f2ff; margin-top:4px; }
+.om-cards > div:first-child strong { color:var(--om-accent); }
+#outlookMonitor details { border-top:1px solid var(--om-border); padding-block:8px; }
+#outlookMonitor details + details { margin-top:-10px; }
+#outlookMonitor summary { cursor:pointer; color:var(--om-accent); line-height:1.45; font-weight:600; padding-block:4px; }
+#outlookMonitor summary:hover { color:white; }
+#outlookMonitor details[open] > summary { margin-bottom:10px; }
+#outlookMonitor .om-window { border-top:1px solid var(--om-border); padding-block:10px; display:grid; gap:8px; grid-template-columns:1fr 1fr 1fr; }
+.om-window small { display:block; }
+.om-filters { align-items:end; }
+.om-filters label { display:grid; flex:1 1 145px; min-width:0; gap:4px; }
+.om-filters.om-study label:first-child { flex:2 1 300px; }
+.om-filters.om-study label:last-child { flex:1 1 210px; }
+.om-forecast-filters > :first-child { flex:2 1 230px; }
+.om-company-search { display:flex; align-items:end; gap:6px; min-width:0; }
+#outlookMonitor :is(select,input[type=search]) { min-width:0; width:100%; text-overflow:ellipsis; }
+#outlookMonitor .om-empty { padding:12px; border-inline-start:3px solid var(--om-accent); background:#161c25; }
+.om-measures { display:grid; gap:4px; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
+.om-measures div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid var(--om-border); padding:6px; flex-wrap:wrap; font-size:13px; }
+.om-measures dd { font-weight:600; }
+#outlookMonitor .om-table { overflow:auto; max-height:55vh; }
+#outlookMonitor table { min-width:100%; width:100%; }
+#outlookMonitor :is(td,th) { padding:9px; text-align:center; text-transform:none; white-space:nowrap; font-size:13px; }
+#outlookMonitor th { color:#c6d1e1; }
+#outlookMonitor td:first-child { text-align:start; }
+#outlookMonitor figure { display:grid; gap:4px; --om-plot:minmax(0,1fr) minmax(40px,1.2fr) 98px; }
+#outlookMonitor figcaption { margin-block-end:6px; }
+#outlookMonitor figure :is(button,.om-scale) { display:grid; grid-template-columns:var(--om-plot); gap:10px; align-items:center; text-align:start; font-weight:500; padding:7px; }
+#outlookMonitor .om-scale { padding-block:0; padding-inline:8px; color:#b6c2d2; font-size:11px; }
+.om-scale span:nth-child(2) { display:flex; justify-content:space-between; gap:4px; }
+#outlookMonitor figure button > :last-child { justify-self:end; }
+.om-missing { color:#b6c2d2; }
+.om-track { display:block; overflow:hidden; height:10px; border-radius:3px; background:#384352; }
+.om-track:empty { visibility:hidden; }
+.om-track i { display:block; height:100%; background:#8cbada; }
+[aria-pressed=true] .om-track i { background:#52d5bc; }
+#outlookMonitor .om-row { display:inline-grid; vertical-align:top; grid-template-columns:1.4fr 1fr repeat(3,1fr); gap:10px; width:calc(100% - 28px); align-items:center; color:#eef4ff; font-weight:400; }
+.om-row strong { color:var(--om-accent); }
+.om-detail { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; background:#11161d; padding:14px; border-radius:8px; }
+.om-case { display:grid; gap:6px; border-inline-start:3px solid var(--om-accent); padding:8px 10px; background:#191f2a; }
+.om-thesis { white-space:pre-wrap; }
+.om-note-list p + p { margin-block-start:8px !important; }
+@media (max-width:1000px) {
+  .om-split { grid-template-columns:minmax(0,1fr); }
+  #outlookMonitor .om-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .research-card:has(#outlookMonitor:not([hidden])) .research-modal-top { position:static; }
+  #outlookMonitor .om-window { grid-template-columns:minmax(0,1fr); }
+  #outlookMonitor button { min-height:40px; padding:6px 8px; }
+  #outlookMonitor .om-header .om-pager { width:100%; }
+  #outlookMonitor .om-header .om-pager > span { flex-basis:100%; }
+  #outlookMonitor .om-nav button { flex:1 1 auto; }
+  .om-box, .om-detail { padding:10px; }
+  #outlookMonitor figure :is(button,.om-scale) { grid-template-columns:minmax(0,1fr) auto; gap:6px; }
+  #outlookMonitor .om-scale span:first-child { display:none; }
+  #outlookMonitor .om-scale span:nth-child(2) { grid-column:1 / -1; }
+  .om-track { grid-column:1 / -1; grid-row:2; }
+  .om-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .om-cards > div { padding:8px; }
+  .om-cards > div:last-child:nth-child(odd) { grid-column:1 / -1; }
+  #outlookMonitor .om-row { font-size:12px; gap:6px; }
+  #outlookMonitor .om-row > :last-child { grid-column:1 / -1; }
+}
+@media (max-width:700px) {
+  .research-card:has(#outlookMonitor:not([hidden])) #researchDescription { display:none; }
+  .research-card:has(#outlookMonitor:not([hidden])) .research-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:6px; }
+  .research-card:has(#outlookMonitor:not([hidden])) .research-tab { min-width:0; padding-inline:4px; }
+  #outlookMonitor { gap:10px; }
+  #outlookMonitor #omStatus:empty { margin-block-start:-10px; }
+  #outlookMonitor .om-detail th { min-width:84px; white-space:normal; }
+  #outlookMonitor .om-detail td { min-width:68px; white-space:normal; }
+  #outlookMonitor .om-detail td bdi { white-space:nowrap; }
+  #outlookMonitor .om-detail :is(td,th) { padding:7px; }
+}

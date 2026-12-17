@@ -1,0 +1,21 @@
+accession,subject,classification,target_period_end,new_low_m,new_high_m
+0001193125-22-067015,CFO appointment,other,,,
+0001193125-22-261327,Export controls and supply improvements,range,2022-10-30,6150,6650
+0001193125-22-267228,Director appointment,other,,,
+0001193125-25-162237,Director appointment,other,,,
+0001628280-25-043753,Export restrictions reduce expected quarterly revenue by 110m USD,partial_impact,2025-10-26,,
+0001628280-25-046107,Workforce reduction,other,,,
+0001628280-26-007444,Commerce Department settlement,other,,,
+0000707549-24-000076,Buyback authorization and share split,other,,,
+0001104659-22-002742,CFO change and prior guidance reaffirmed before study calls,other,,,
+0000723125-22-000039,Revenue may be at or below prior low,warning,2022-09-01,,
+0000723125-22-000056,Output cuts,other,,,
+0000723125-23-000028,China customer restrictions,other,,,
+0000723125-23-000034,Exposure to China customer restrictions,other,,,
+0000723125-23-000048,CHIPS applications,other,,,
+0001104659-23-121460,Revenue approaching 4700m USD,qualitative_target,2023-11-30,,
+0001104659-24-045952,Earthquake production impact,other,,,
+0001104659-24-049030,CHIPS application,other,,,
+0001104659-24-086571,Share repurchase plan,other,,,
+0001104659-24-127174,Government incentives,other,,,
+0001104659-25-075940,Better DRAM pricing and execution,range,2025-08-28,11100,11300

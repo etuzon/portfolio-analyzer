@@ -1,0 +1,11 @@
+phase,excluded,removed,kept,v6,cash_persistence,neutral,persistence
+early,none,0,294,136,146,149,137
+early,sales_cash,6,288,135,145,147,136
+early,both_present,22,272,129,137,139,131
+early,same_year,22,272,129,137,139,131
+early,all_years,26,268,128,135,137,130
+final,none,0,297,123,116,139,115
+final,sales_cash,7,290,122,115,134,113
+final,both_present,8,289,123,116,132,114
+final,same_year,10,287,122,115,131,113
+final,all_years,22,275,116,108,124,107

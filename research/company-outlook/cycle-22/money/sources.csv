@@ -1,0 +1,4 @@
+name,sha256,url,utc
+SPY and US companies,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,
+AZN,19421d07accfd03a69f66042d0e626ebdeee6b53a81357efd4846a609b35a1e2,https://huggingface.co/datasets/HexQuant/Stocks-Daily-Price/tree/cdc5ccc0a7b34bd0a5969a538ed49939051969e9/data,
+SPY overlap,822a185ef0ea84f75ee866ddd27bd7d812b1d6949c82885c18d625b7842bc45b,https://api.stockanalysis.com/api/symbol/e/SPY/history?range=5Y,2026-12-15T15:35:52.764313+00:00

@@ -1,0 +1,120 @@
+name,metric,value,unit,evidence
+Polyram,Q3 2024 margin change,0.731853,pp,poq24 p17
+Polyram,9M 2024 margin change,2.18501,pp,poq24 p17
+Rimoni,Q3 2024 margin change,-0.741699,pp,rmq24 p27
+Rimoni,9M 2024 margin change,1.535454,pp,rmq24 p27
+Palram,Q3 2024 margin change,1.652371,pp,paq24 p29
+Palram,9M 2024 margin change,5.538127,pp,paq24 p29
+Polyram,Q3 2024 compounds change,-3.687677,pp,poq24 pp29–30
+Polyram,Q3 2024 Bondyram change,8.452999,pp,poq24 pp29–30
+Polyram,Q3 operating change without Bondyram,-4434,ILS thousands,poq24 pp29–30
+Polyram,Q4 2025 operating profit from costs,14678,ILS thousands,po25 pp51 and 161
+Polyram,Q4 2025 discrepancy,2005,ILS thousands,po25 pp51 and 161
+Polyram,Bondyram gross drop share,74.589266,%,po25 p141
+Polyram,Bondyram operating improvement from other cost decrease,7650,ILS thousands,po25 p141
+Polyram,Bondyram proxy prior used tonnes,37050.0,annual rate tonnes,po24 p25
+Polyram,Bondyram proxy new used tonnes,34840.0,annual rate tonnes,po25 p25
+Polyram,Bondyram implied utilization at constant prior output,55.298507,%,po24 p25 and po25 p25
+Polyram,Thailand construction excess,20.0,%,thai and po25 p3
+Polyram,Q3 2025 Asia sales change,-34.910612,%,poq25 p33
+Polyram,Difference in prior US sales difference,-12299,ILS thousands,po25 p142 vs poq25 p33
+Polyram,Difference in prior Asia sales difference,-1811,ILS thousands,po25 p142 vs poq25 p33
+Polyram,Outside Israel 2025,81.950769,%,po25 p142
+Polyram,2025 sales US outside local manufacturing,4.42,% approximation,po25 p76
+Polyram,2025 acquisition cash,45056,ILS thousands,po25 p99
+Polyram,After purchases leases distribution acquisition and principal,-67639,ILS thousands,po25 pp73–74
+Polyram,Conditional EBITDA compression limit at fixed net debt,41.5,%,po25 pp33 and 110–111
+Polyram,30-day gross uses 2024,235996,ILS thousands,po25 p134
+Polyram,30-day gross uses 2025,324409,ILS thousands,po25 p134
+Polyram,30-day gross uses less cash 2025,286132,ILS thousands,po25 pp74 and 134
+Polyram,Nominal domestic and overseas unused,152000,ILS thousands,po25 p33
+Polyram,Repricing cost at 1 pp for one year on 2025 short loans,2603.29,ILS thousands,po25 p109
+Polyram,Hypothetical remaining uses excluding rollover or receipts and crediting only unused lines,134132,ILS thousands,"po25 pp33,74,134"
+Polyram,Book borrowings ex leases,314494,ILS thousands,po25 p67
+Polyram,Unallocated change vs rounded domestic utilization,5494,ILS thousands,"po25 pp33,67"
+Polyram,Gross overdue 2024,27245,ILS thousands,po25 p94
+Polyram,Gross overdue 2025,19962,ILS thousands,po25 p93
+Polyram,Unprovided 90+ change,540,ILS thousands,po25 pp93–94
+Polyram,Unprovided 90+ all lost 2025 as sales share,0.219866,%,"po25 pp68,93"
+Polyram,Operating cash change excluding working capital,-21651,ILS thousands,po25 p73
+Polyram,Fee per year,1500,ILS thousands,po25 p166
+Rimoni,2025 change excluding all other gain in both years,-0.346138,pp,rm25 p72
+Rimoni,2025 change subtracting only 2024 compensation,-0.545738,pp approximate,rm25 pp51 and 72
+Rimoni,2024 overstatement if using front table,2849,ILS thousands,"rm25 pp8,72 and 114"
+Rimoni,2025 pre-tax discrepancy,1000,ILS thousands,rm25 pp72 and 113
+Rimoni,2025 contract asset net change,-1292,ILS thousands,rm25 p91
+Rimoni,2025 contract profit improvement,3256,ILS thousands,rm25 p105
+Rimoni,2025 cost overrun at unchanged revenue to erase contract profit,6.638312,% of recognized cost,rm25 p105
+Rimoni,Injection segment operating change,-4140,ILS thousands,rm25 pp113–114
+Rimoni,Net cash after reported flows and currency,-7483,ILS thousands,rm25 p75
+Rimoni,2025 non-domestic target market share,23.088471,%,rm25 p115
+Rimoni,2025 exposure using major customer share,11.672093,%,rm25 p115
+Rimoni,Days if joined to large customer,144.744641,days invalid join,"rm25 pp89,115"
+Rimoni,Days if joined to related party,416.739691,days invalid join,"rm25 pp89,111"
+Rimoni,Total past due 2024,2203,ILS thousands,rm25 p90
+Rimoni,Total past due 2025,1724,ILS thousands,rm25 p90
+Rimoni,Over 60 days relative to 2025 sales,0.080839,%,"rm25 pp72,90"
+Rimoni,Share of all arrears needed to cause a half-point loss,52.738979,%,"rm25 pp72,90"
+Rimoni,2020 cost per share using rounded stake,47.559468,ILS,rm21 p3 and rm23 p7
+Rimoni,2022 gross FIMI seller proceeds,54218.843,ILS thousands,rm23 p7
+Rimoni,2020 adjusted base consideration,148432.409418,ILS thousands,rm25 p112
+Rimoni,2022 gross spread on block vs base only,22521.092978,ILS thousands,rm23 p7 and rm25 p112
+Rimoni,Illustrative contingent amount using full pretax land gain,5667.035139,ILS thousands,rm25 p112 and rm21a p104
+Rimoni,2022 sale volume vs market volume,2322.503448,times daily volume,rm23 p7 and r5q
+Rimoni,2025 other seller price multiplication,11000.0,ILS thousands,rm25 p6
+Rimoni,2025 cash payout over net income,132.469916,%,"rm25 pp72,75"
+Rimoni,2025 total cash decrease,-7483,ILS thousands,rm25 p70
+Rimoni,2022 carried dividend,21009.5,ILS thousands,rm21a p8
+Palram,2025 foreign client share,90.004358,%,pa25 p138
+Palram,2025 polycarbonate used capacity change,-2300.0,tonnes approximate,pa24 p13 and pa25 p13
+Palram,2025 operating change by five segments,-77811,ILS thousands,pa25 pp135–136
+Palram,Share of operating fall from polycarbonate and PVC,90.581023,%,pa25 pp135–136
+Palram,Gross overdue 2024,62454,ILS thousands,pa25 p113
+Palram,Gross overdue 2025,35737,ILS thousands,pa25 p113
+Palram,Change in credit provision less reversals for collection,220,ILS thousands,pa25 p112
+Palram,Change in cash absorbed by inventory and receivables,162801,ILS thousands,pa25 p88
+Palram,Operating cash change excluding inventory and receivables,-109669,ILS thousands,pa25 p88
+Palram,Home Depot change low endpoint,-50939.365,ILS thousands,pa24 p11 and pa25 p11
+Palram,Home Depot change high endpoint,-14999.775,ILS thousands,pa24 p11 and pa25 p11
+Palram,Implied contribution limit from halving HD if 11% initial share,24.911604,%,pa24 p11 and pa25 p84
+Palram,Operating cash change excluding all listed working capital,-44824,ILS thousands,pa25 p88
+Palram,After ordinary purchases leases minorities acquisitions and common,38280,ILS thousands,pa25 p89
+Palram,Cash greater than current liabilities,30455,ILS thousands,pa25 pp82–83
+Home Depot,2024 comparable sales actual less November guide,0.7,pp,"h3, h4, h5, h6"
+Home Depot,2025 comparable sales actual less original guide,-0.7,pp,"h3, h4, h5, h6"
+Home Depot,2025 reported margin,12.684977,%,"h3, h4, h5, h6"
+Home Depot,2025 margin change,-0.809764,pp,"h3, h4, h5, h6"
+Home Depot,original sales,163980.392,USD million,"h3, h4, h5, h6"
+Home Depot,original implied operating,21317.45096,USD million,"h3, h4, h5, h6"
+Home Depot,original implied diluted EPS,14.4627,USD per share,"h3, h4, h5, h6"
+Home Depot,original sales miss actual minus guide,702.608,USD million,"h3, h4, h5, h6"
+Home Depot,original op miss actual minus guide,-427.45096,USD million,"h3, h4, h5, h6"
+Home Depot,original EPS miss actual minus guide,-0.2327,USD per share,"h3, h4, h5, h6"
+Home Depot,November sales,164299.42,USD million,"h3, h4, h5, h6"
+Home Depot,November implied operating,20701.72692,USD million,"h3, h4, h5, h6"
+Home Depot,November implied diluted EPS,14.0154,USD per share,"h3, h4, h5, h6"
+Home Depot,November sales miss actual minus guide,383.58,USD million,"h3, h4, h5, h6"
+Home Depot,November op miss actual minus guide,188.27308,USD million,"h3, h4, h5, h6"
+Home Depot,November EPS miss actual minus guide,0.2146,USD per share,"h3, h4, h5, h6"
+Home Depot,November implied final 13 weeks sales,37814.42,USD million,"h3, h4, h5, h6"
+Home Depot,November implied final 13 weeks op,3660.72692,USD million,"h3, h4, h5, h6"
+Covestro,PM EBITDA change stripped of two adverse movements,-40,EUR million,cv PM segment
+Covestro,PM EBITDA margin change,-2.044106,pp,cv PM segment
+Oakwood,June 2002 repossession inventory increase,34.551957,%,o1
+Oakwood,2002 nine months loss excluding tax benefit,-171.7,USD million,o1
+Oakwood,Days from Q3 release to Chapter 11,101,days,"o1, o2"
+Oakwood,FY2002 unsold property increase,18.905724,%,o3
+Clayton,Q2 2009 actual pretax change,-39,USD million,b09q pp30–31
+Clayton,Q2 2009 pretax change holding provisions flat,3,USD million,b09q pp30–31
+Clayton,Net loss rate change 2008 to 2009,0.69,pp,b2010 p15
+Clayton,2012 revenue bridge,82,USD million,b12a p82
+Clayton,2012 pretax change,101,USD million,b12a p82
+Champion,Q1 pretax change excluding listed items,-15.2,USD million,c1
+Champion,Q2 2009 operating margin change,-9.197096,pp,c2
+Champion,Repurchase loss to paid cash,25.0,%,c2
+Champion,Liquidity shortfall,8.0,USD million,c2
+Champion,Adjusted EBITDA shortfall,7.1,USD million,c2
+Champion,Days from April warning to petition,205,days,"c1, c3"
+Champion,Days from August report to petition,94,days,"c2m, c3"
+Berkshire,Irish banks mark,-217,USD million,b2008 p15
+Berkshire,Irish banks mark as share of cost,-88.934426,%,b2008 p15

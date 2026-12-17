@@ -1,0 +1,172 @@
+y,cik,sic,unit,taxonomy,peers,proposed,agree,combined,neutral,normalized,peer,persistence,strict,tier,actual,missing
+2024,0000313807,2911,USD,ifrs-full,0001140625 0000904851,,negative,,neutral,negative,,negative,negative,2,neutral,
+2024,0000749098,3714,USD,us-gaap,0001720250 0001835654,0001720250 0001835654,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,neutral,
+2024,0000756894,1040,USD,ifrs-full,0001172724 0001203464,0000766011 0001172724,negative,neutral,neutral,negative,neutral,negative,negative,2,,0001172724:missing_or_conflicting 0001203464:missing_or_conflicting
+2024,0000766011,1040,USD,ifrs-full,0001341335 0000918608,0000756894 0001172724,,neutral,neutral,negative,neutral,negative,negative,1,,0000766011:missing_or_conflicting 0001341335:comparative_changed
+2024,0000844551,1311,USD,ifrs-full,0001119639 0001464591,0001119639 0001464591,positive,positive,neutral,positive,positive,positive,positive,2,,0001119639:missing_or_conflicting
+2024,0000876779,7372,USD,ifrs-full,0001793663 0001899830,0001847806 0001793663,,positive,neutral,neutral,positive,neutral,neutral,1,,0000876779:absent_changed_or_joint 0001793663:basis
+2024,0000885740,7372,USD,us-gaap,0001854587 0001835963,0001015922 0001691221,neutral,positive,neutral,neutral,positive,neutral,,2,,0000885740:absent_changed_or_joint
+2024,0000901832,2834,USD,ifrs-full,0001801198 0001567529,0001567529 0001801198,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001801198:missing_or_conflicting 0001567529:missing_or_conflicting
+2024,0000904851,2911,USD,ifrs-full,0001140625 0000313807,,positive,,neutral,positive,,positive,positive,2,negative,
+2024,0000911971,4412,USD,us-gaap,0001386716 0001415921,0001341170 0001503584,negative,negative,neutral,neutral,negative,negative,,2,negative,
+2024,0000916793,3576,USD,us-gaap,0001005516 0001365767,0001887673 0001365767,negative,neutral,neutral,negative,neutral,negative,,2,negative,
+2024,0000917851,1000,USD,ifrs-full,0001713930 0001322422,0001713930 0001322422,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,negative,
+2024,0000918608,1040,USD,ifrs-full,0001203464 0001341335,,,,neutral,negative,,negative,negative,1,,0001203464:missing_or_conflicting 0001341335:comparative_changed
+2024,0000928876,3674,USD,us-gaap,0001477641 0001329394,0000932787 0001477641,,positive,neutral,positive,positive,positive,positive,1,positive,
+2024,0000932787,3674,USD,us-gaap,0000928876 0001477641,0000928876 0001477641,,positive,neutral,positive,positive,positive,positive,1,positive,
+2024,0001000177,4400,USD,us-gaap,0001772253 0001944057,0001207179 0001772253,,negative,neutral,negative,negative,negative,,1,,0001944057:absent_changed_or_joint
+2024,0001003935,7372,USD,us-gaap,0001015922 0001598110,0001990251 0001854587,neutral,positive,neutral,neutral,positive,neutral,,2,,0001598110:absent_changed_or_joint
+2024,0001005516,3576,USD,us-gaap,0000916793 0001365767,0001365767 0001887673,,neutral,neutral,positive,neutral,positive,,1,positive,
+2024,0001010134,7389,USD,us-gaap,0001762301 0001851112,0001851112 0001094366,,positive,neutral,positive,positive,positive,,1,neutral,
+2024,0001013131,1000,USD,ifrs-full,0001322422 0001713930,,positive,,neutral,positive,,positive,positive,2,,0001013131:missing_or_conflicting
+2024,0001015922,7372,USD,us-gaap,0001003935 0001598110,0001742341 0000885740,neutral,positive,neutral,neutral,positive,neutral,,2,,0001598110:absent_changed_or_joint
+2024,0001033767,3674,TWD,ifrs-full,0001122411 0001046179,0001122411 0001046179,,negative,neutral,negative,negative,negative,negative,1,,0001033767:missing_or_conflicting 0001046179:missing_or_conflicting
+2024,0001045986,7371,USD,ifrs-full,0001868995 0001848739,0001868995 0001848739,neutral,positive,neutral,positive,neutral,neutral,positive,2,,0001045986:missing_or_conflicting
+2024,0001046179,3674,TWD,ifrs-full,0001122411 0001033767,0001033767 0001122411,positive,positive,neutral,positive,positive,positive,positive,2,,0001046179:missing_or_conflicting 0001033767:missing_or_conflicting
+2024,0001094366,7389,USD,us-gaap,0001851112 0001762301,0001983550 0001010134,,positive,neutral,neutral,positive,neutral,,1,positive,
+2024,0001105101,7370,USD,us-gaap,0001920294 0001513845,0001794350 0001513845,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001920294:missing_or_conflicting 0001513845:comparative_changed
+2024,0001119083,7371,USD,us-gaap,0001705402 0001754323,0001338940 0001705402,positive,positive,neutral,positive,positive,positive,,2,,0001705402:absent_changed_or_joint
+2024,0001119639,1311,USD,ifrs-full,0001306965 0000844551,0000844551 0001464591,,negative,neutral,negative,negative,negative,negative,1,,0001119639:missing_or_conflicting
+2024,0001122411,3674,TWD,ifrs-full,0001033767 0001046179,0001033767 0001046179,negative,negative,neutral,negative,negative,negative,negative,2,,0001033767:missing_or_conflicting 0001046179:missing_or_conflicting
+2024,0001140625,2911,USD,ifrs-full,0000313807 0000904851,,,,neutral,neutral,,neutral,neutral,0,positive,
+2024,0001166663,4412,USD,us-gaap,0001289877 0001430725,0001318885 0001430725,,negative,neutral,negative,negative,negative,,1,neutral,
+2024,0001172724,1040,USD,ifrs-full,0000756894 0001203464,0000756894 0000766011,,neutral,neutral,negative,neutral,negative,negative,1,,0001172724:missing_or_conflicting 0001203464:missing_or_conflicting
+2024,0001203464,1040,USD,ifrs-full,0000918608 0001341335,0001172724 0000756894,positive,positive,neutral,positive,positive,positive,positive,2,,0001203464:missing_or_conflicting 0001341335:comparative_changed
+2024,0001207179,4400,USD,us-gaap,0001564180 0001944057,0001000177 0001772253,,neutral,neutral,neutral,negative,neutral,,1,,0001944057:absent_changed_or_joint
+2024,0001286973,1000,USD,ifrs-full,0001013131 0001322422,0001322422 0000917851,negative,neutral,neutral,negative,neutral,negative,negative,2,,0001013131:missing_or_conflicting
+2024,0001289877,4412,USD,us-gaap,0001369241 0001166663,,neutral,,neutral,neutral,,neutral,,2,negative,
+2024,0001291855,3674,USD,us-gaap,0001863006 0001951222,0001863006 0001951222,positive,positive,neutral,positive,positive,positive,,2,neutral,
+2024,0001306965,1311,USD,ifrs-full,0001119639 0000844551,,,,neutral,negative,,negative,negative,1,,0001119639:missing_or_conflicting
+2024,0001318885,4412,USD,us-gaap,0001341170 0001448397,0001166663 0001430725,negative,negative,neutral,negative,negative,negative,,2,negative,
+2024,0001322422,1000,USD,ifrs-full,0001713930 0001013131,0001286973 0000917851,,positive,neutral,negative,positive,negative,negative,1,,0001013131:missing_or_conflicting
+2024,0001328919,4412,USD,us-gaap,0001448397 0001341170,0001415921 0001481241,neutral,positive,neutral,neutral,positive,neutral,,2,neutral,
+2024,0001329099,7370,CNY,us-gaap,0001526125 0001793862,0001783407 0001728190,,positive,neutral,neutral,positive,neutral,,0,,0001793862:absent_changed_or_joint
+2024,0001329394,3674,USD,us-gaap,0001477641 0000928876,0001951222 0001291855,,positive,neutral,positive,positive,positive,positive,1,positive,
+2024,0001331284,4412,USD,ifrs-full,0001604481 0001483934,,neutral,,neutral,neutral,,neutral,neutral,2,,0001604481:missing_or_conflicting
+2024,0001338940,7371,USD,us-gaap,0001705402 0001119083,0001705402 0001119083,,negative,neutral,negative,negative,negative,,1,,0001705402:absent_changed_or_joint
+2024,0001341170,4412,USD,us-gaap,0001318885 0001448397,0001503584 0001794846,,neutral,neutral,neutral,neutral,neutral,,1,positive,
+2024,0001341335,1040,USD,ifrs-full,0000918608 0001203464,,negative,,neutral,negative,,negative,negative,2,,0001341335:comparative_changed 0001203464:missing_or_conflicting
+2024,0001365767,3576,USD,us-gaap,0000916793 0001005516,0001005516 0001887673,,neutral,neutral,positive,neutral,positive,,1,neutral,
+2024,0001369241,4412,USD,us-gaap,0001289877 0000911971,0001577437 0001430725,,neutral,neutral,positive,neutral,positive,,1,positive,
+2024,0001386716,4412,USD,us-gaap,0000911971 0001415921,0001951067 0001166663,,positive,neutral,neutral,positive,positive,,1,negative,
+2024,0001415921,4412,USD,us-gaap,0001386716 0000911971,0001328919 0001481241,,neutral,neutral,negative,neutral,neutral,,1,positive,
+2024,0001420529,8200,CNY,us-gaap,0001821468 0001967631,0001821468 0001768259,,neutral,neutral,positive,neutral,positive,positive,1,positive,
+2024,0001421876,2834,EUR,ifrs-full,0001612042 0001438569,0001612042 0001438569,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001438569:missing_or_conflicting
+2024,0001430725,4412,USD,us-gaap,0001166663 0001289877,0001318885 0001166663,,positive,neutral,neutral,positive,neutral,,1,positive,
+2024,0001438569,2834,EUR,ifrs-full,0001612042 0001421876,0001612042 0001421876,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001438569:missing_or_conflicting
+2024,0001448397,4412,USD,us-gaap,0001328919 0001341170,,neutral,,neutral,neutral,,neutral,,2,negative,
+2024,0001464591,1311,USD,ifrs-full,0000844551 0001119639,0001119639 0000844551,,negative,neutral,negative,negative,negative,negative,1,,0001119639:missing_or_conflicting
+2024,0001469395,4911,USD,ifrs-full,0001791863 0001611005,0001922641 0001611005,,negative,neutral,neutral,negative,neutral,neutral,1,,0001469395:missing_or_conflicting
+2024,0001477641,3674,USD,us-gaap,0001329394 0000928876,0000932787 0000928876,negative,negative,neutral,negative,negative,negative,negative,2,negative,
+2024,0001481241,4412,USD,us-gaap,0001959455 0001328919,0001328919 0001415921,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001959455:comparative_changed
+2024,0001483934,4412,USD,ifrs-full,0001604481 0001331284,,neutral,,neutral,neutral,,neutral,neutral,2,,0001604481:missing_or_conflicting
+2024,0001483994,7011,CNY,us-gaap,0001853717 0001724755,0001853717 0001724755,,neutral,neutral,neutral,neutral,neutral,neutral,0,neutral,
+2024,0001503584,4412,USD,us-gaap,0001794846 0001415921,0001794846 0001341170,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001503584:comparative_changed 0001794846:absent_changed_or_joint
+2024,0001513845,7370,USD,us-gaap,0001842731 0001794350,0001794350 0001105101,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001513845:comparative_changed
+2024,0001526125,7370,CNY,us-gaap,0001793862 0001728190,,positive,,neutral,positive,,positive,,2,,0001793862:absent_changed_or_joint
+2024,0001533232,4911,USD,ifrs-full,0001791863 0001469395,0001791863 0001922641,neutral,negative,neutral,neutral,negative,neutral,neutral,2,,0001469395:missing_or_conflicting
+2024,0001536196,2834,USD,us-gaap,0001818838 0001723464,0001818838 0001648257,,positive,neutral,neutral,positive,neutral,,0,negative,
+2024,0001552670,7372,USD,us-gaap,0001802883 0001829118,0001003935 0001990251,,negative,neutral,neutral,negative,neutral,,1,,0001552670:missing_or_conflicting
+2024,0001564180,4400,USD,us-gaap,0001944057 0001000177,0001944057 0001772253,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001944057:absent_changed_or_joint
+2024,0001567529,2834,USD,ifrs-full,0001801198 0001782999,0000901832 0001801198,,neutral,neutral,negative,neutral,negative,negative,1,,0001567529:missing_or_conflicting 0001801198:missing_or_conflicting 0001782999:missing_or_conflicting
+2024,0001576789,7370,USD,us-gaap,0001794350 0001842731,0001842731 0001920294,neutral,neutral,neutral,neutral,neutral,neutral,,2,neutral,
+2024,0001577437,4412,USD,us-gaap,0001430725 0001318885,0001430725 0001369241,,negative,neutral,positive,negative,positive,,1,negative,
+2024,0001597835,7372,CNY,us-gaap,0001770088 0001872090,0001872090 0001610601,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,,0001872090:basis
+2024,0001598110,7372,USD,us-gaap,0001845338 0001835963,0001835963 0001742341,,positive,neutral,neutral,positive,neutral,,1,,0001598110:absent_changed_or_joint
+2024,0001604481,4412,USD,ifrs-full,0001483934 0001331284,,neutral,,neutral,neutral,,neutral,neutral,2,,0001604481:missing_or_conflicting
+2024,0001610601,7372,CNY,us-gaap,0001795589 0001597835,0001872090 0001597835,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,neutral,
+2024,0001611005,4911,USD,ifrs-full,0001922641 0001469395,0001469395 0001922641,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,,0001469395:missing_or_conflicting
+2024,0001612042,2834,EUR,ifrs-full,0001421876 0001438569,0001438569 0001421876,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,,0001438569:missing_or_conflicting
+2024,0001648257,2834,USD,us-gaap,0001962738 0001723464,0001962738 0001818838,neutral,positive,neutral,neutral,positive,neutral,,2,neutral,
+2024,0001691221,7372,USD,us-gaap,0001815566 0001742518,0001845338 0000885740,,negative,neutral,negative,negative,negative,,1,neutral,
+2024,0001705402,7371,USD,us-gaap,0001119083 0001754323,0001338940 0001119083,,negative,neutral,neutral,negative,neutral,,1,,0001705402:absent_changed_or_joint
+2024,0001713930,1000,USD,ifrs-full,0001322422 0001013131,0000917851 0001322422,negative,neutral,neutral,negative,neutral,negative,negative,2,,0001013131:missing_or_conflicting
+2024,0001716338,7370,CNY,us-gaap,0001737339 0001733298,,negative,,neutral,negative,,negative,,2,,0001716338:missing_or_conflicting 0001733298:absent_changed_or_joint
+2024,0001720250,3714,USD,us-gaap,0001835654 0000749098,0001835654 0000749098,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,negative,
+2024,0001723464,2834,USD,us-gaap,0001962738 0001648257,,,,neutral,positive,,positive,,1,positive,
+2024,0001724755,7011,CNY,us-gaap,0001853717 0001483994,0001483994 0001853717,negative,negative,neutral,negative,negative,negative,negative,2,negative,
+2024,0001728190,7370,CNY,us-gaap,0001762417 0001793862,0001783407 0001737339,,neutral,neutral,positive,neutral,positive,,1,,0001793862:absent_changed_or_joint
+2024,0001733298,7370,CNY,us-gaap,0001954694 0001783407,0001793862 0001762417,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001733298:absent_changed_or_joint 0001783407:missing_or_conflicting
+2024,0001734107,7374,USD,us-gaap,0001734262 0001738699,0001738699 0001734262,,positive,neutral,positive,positive,positive,positive,1,neutral,
+2024,0001734262,7374,USD,us-gaap,0001738699 0001734107,0001738699 0001734107,,positive,neutral,positive,positive,positive,positive,1,negative,
+2024,0001737339,7370,CNY,us-gaap,0001733298 0001954694,0001762417 0001733298,,positive,neutral,positive,positive,positive,,0,,0001733298:absent_changed_or_joint
+2024,0001737806,7389,CNY,us-gaap,0001781193 0001743340,,positive,,neutral,positive,,positive,,2,,0001743340:missing_or_conflicting
+2024,0001738699,7374,USD,us-gaap,0001734262 0001734107,0001734262 0001734107,negative,negative,neutral,negative,negative,negative,negative,2,neutral,
+2024,0001742341,7372,USD,us-gaap,0001899005 0001990251,0001015922 0001835963,,negative,neutral,neutral,negative,neutral,,1,positive,
+2024,0001742518,7372,USD,us-gaap,0001990251 0001815566,0001899005 0001829118,,neutral,neutral,negative,neutral,negative,,1,negative,
+2024,0001743340,7389,CNY,us-gaap,0001781193 0001737806,,negative,,neutral,negative,,negative,,2,,0001743340:missing_or_conflicting
+2024,0001754323,7371,USD,us-gaap,0001119083 0001705402,0001119083 0001338940,,negative,neutral,negative,negative,negative,,1,,0001705402:absent_changed_or_joint
+2024,0001756770,2833,USD,us-gaap,0001832928 0001847462,0001847462 0001832928,,positive,neutral,positive,positive,positive,positive,0,,0001756770:comparative_changed 0001847462:absent_changed_or_joint
+2024,0001762301,7389,USD,us-gaap,0001851112 0001010134,0001833835 0001851112,neutral,neutral,neutral,neutral,neutral,neutral,,2,positive,
+2024,0001762417,7370,CNY,us-gaap,0001728190 0001783407,0001733298 0001793862,negative,neutral,neutral,negative,neutral,negative,negative,2,,0001783407:missing_or_conflicting
+2024,0001768259,8200,CNY,us-gaap,0001814423 0001967631,0001420529 0001821468,neutral,positive,neutral,neutral,positive,neutral,,2,neutral,
+2024,0001770088,7372,CNY,us-gaap,0001597835 0001872090,0001610601 0001795589,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001872090:basis
+2024,0001772253,4400,USD,us-gaap,0001000177 0001944057,0001944057 0001564180,positive,neutral,neutral,positive,neutral,positive,,2,,0001944057:absent_changed_or_joint
+2024,0001781193,7389,CNY,us-gaap,0001743340 0001737806,,,,neutral,neutral,,neutral,,0,,0001743340:missing_or_conflicting
+2024,0001782999,2834,USD,ifrs-full,0001567529 0001801198,0001801198 0001567529,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001782999:missing_or_conflicting 0001567529:missing_or_conflicting 0001801198:missing_or_conflicting
+2024,0001783407,7370,CNY,us-gaap,0001954694 0001733298,0001728190 0001737339,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001783407:missing_or_conflicting 0001733298:absent_changed_or_joint
+2024,0001791863,4911,USD,ifrs-full,0001533232 0001469395,0001533232 0001922641,,neutral,neutral,negative,neutral,negative,negative,1,,0001469395:missing_or_conflicting
+2024,0001793663,7372,USD,ifrs-full,0000876779 0001899830,0001847806 0001899830,neutral,positive,neutral,neutral,positive,neutral,neutral,2,,0001793663:basis 0000876779:absent_changed_or_joint
+2024,0001793862,7370,CNY,us-gaap,0001526125 0001728190,0001733298 0001762417,,negative,neutral,negative,negative,negative,,1,,0001793862:absent_changed_or_joint
+2024,0001794350,7370,USD,us-gaap,0001842731 0001513845,0001105101 0001513845,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001513845:comparative_changed
+2024,0001794846,4412,USD,us-gaap,0001503584 0001415921,0001503584 0001341170,,neutral,neutral,positive,neutral,positive,,1,,0001794846:absent_changed_or_joint 0001503584:comparative_changed
+2024,0001795589,7372,CNY,us-gaap,0001610601 0001597835,0001770088 0001610601,,neutral,neutral,positive,neutral,positive,positive,0,neutral,
+2024,0001801198,2834,USD,ifrs-full,0001567529 0000901832,0001567529 0000901832,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,,0001801198:missing_or_conflicting 0001567529:missing_or_conflicting
+2024,0001802883,7372,USD,us-gaap,0001829118 0001854587,,,,neutral,neutral,,neutral,,1,negative,
+2024,0001811216,7389,USD,us-gaap,0001983550 0001094366,0001983550 0001094366,,neutral,neutral,neutral,neutral,neutral,,1,positive,
+2024,0001814067,8200,CNY,us-gaap,0001976908 0001821468,0001768259 0001420529,,negative,neutral,negative,negative,negative,negative,1,negative,
+2024,0001814423,8200,CNY,us-gaap,0001967631 0001420529,0001976908 0001967631,neutral,negative,neutral,neutral,negative,neutral,,2,neutral,
+2024,0001815566,7372,USD,us-gaap,0001742518 0001990251,,,,neutral,positive,,positive,,1,positive,
+2024,0001818838,2834,USD,us-gaap,0001536196 0001723464,0001536196 0001648257,negative,negative,neutral,negative,negative,negative,,2,positive,
+2024,0001821468,8200,CNY,us-gaap,0001420529 0001967631,0001420529 0001967631,,negative,neutral,negative,negative,negative,negative,1,negative,
+2024,0001829118,7372,USD,us-gaap,0001854587 0000885740,0001899005 0001742518,,neutral,neutral,positive,neutral,positive,,1,,0000885740:absent_changed_or_joint
+2024,0001832928,2833,USD,us-gaap,0001847462 0001756770,0001847462 0001756770,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,,0001847462:absent_changed_or_joint 0001756770:comparative_changed
+2024,0001833835,7389,USD,us-gaap,0001010134 0001762301,0001762301 0001851112,,neutral,neutral,negative,neutral,negative,,1,,0001833835:missing_or_conflicting
+2024,0001835654,3714,USD,us-gaap,0001720250 0000749098,0001720250 0000749098,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,neutral,
+2024,0001835963,7372,USD,us-gaap,0001845338 0001598110,0001598110 0001742341,negative,positive,neutral,negative,positive,negative,,2,,0001598110:absent_changed_or_joint
+2024,0001842731,7370,USD,us-gaap,0001794350 0001513845,0001576789 0001920294,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0001513845:comparative_changed
+2024,0001843588,3711,USD,us-gaap,0001957413 0001932737,0001962746 0001932737,negative,negative,neutral,negative,negative,negative,,2,,0001957413:missing_or_conflicting
+2024,0001845338,7372,USD,us-gaap,0001598110 0001835963,0001854587 0001990251,,positive,neutral,neutral,positive,neutral,,1,,0001598110:absent_changed_or_joint
+2024,0001846715,4911,USD,ifrs-full,0001922641 0001611005,0001611005 0001469395,negative,negative,neutral,negative,negative,negative,negative,2,negative,
+2024,0001846832,7389,USD,ifrs-full,0001855612 0001974044,,neutral,,neutral,positive,,neutral,positive,2,,0001974044:missing_or_conflicting
+2024,0001847462,2833,USD,us-gaap,0001832928 0001848731,0001756770 0001832928,,neutral,neutral,negative,neutral,negative,negative,1,,0001847462:absent_changed_or_joint
+2024,0001847806,7372,USD,ifrs-full,0001899830 0001793663,0001793663 0000876779,negative,negative,neutral,negative,negative,negative,negative,2,,0001847806:comparative_changed 0001793663:basis
+2024,0001848731,2833,USD,us-gaap,0001847462 0001832928,0001885680 0001832928,positive,positive,neutral,positive,positive,positive,positive,2,,0001847462:absent_changed_or_joint
+2024,0001848739,7371,USD,ifrs-full,0001868995 0001045986,0001868995 0001045986,,negative,neutral,negative,neutral,neutral,negative,1,,0001045986:missing_or_conflicting
+2024,0001851112,7389,USD,us-gaap,0001094366 0001762301,0001010134 0001094366,neutral,neutral,neutral,neutral,neutral,neutral,,2,negative,
+2024,0001853717,7011,CNY,us-gaap,0001483994 0001724755,0001483994 0001724755,positive,positive,neutral,positive,positive,positive,positive,2,neutral,
+2024,0001854587,7372,USD,us-gaap,0001829118 0000885740,0001845338 0001990251,,neutral,neutral,neutral,neutral,neutral,,1,,0000885740:absent_changed_or_joint
+2024,0001855612,7389,USD,ifrs-full,0001846832 0001974044,,neutral,,neutral,positive,,neutral,positive,2,,0001974044:missing_or_conflicting
+2024,0001863006,3674,USD,us-gaap,0001291855 0001951222,0001291855 0001951222,,neutral,neutral,neutral,neutral,neutral,,0,neutral,
+2024,0001868995,7371,USD,ifrs-full,0001848739 0001045986,0001045986 0001848739,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001045986:missing_or_conflicting
+2024,0001872090,7372,CNY,us-gaap,0001770088 0001597835,0001610601 0001597835,,neutral,neutral,neutral,neutral,neutral,neutral,1,,0001872090:basis
+2024,0001875609,7389,USD,ifrs-full,0001974044 0001846832,,negative,,neutral,negative,,negative,negative,2,,0001875609:missing_or_conflicting 0001974044:missing_or_conflicting
+2024,0001885680,2833,USD,us-gaap,0001848731 0001847462,0001848731 0001832928,,neutral,neutral,positive,neutral,positive,,1,,0001847462:absent_changed_or_joint
+2024,0001887673,3576,USD,us-gaap,0001005516 0000916793,0000916793 0001365767,neutral,neutral,neutral,neutral,neutral,neutral,,2,neutral,
+2024,0001899005,7372,USD,us-gaap,0001742341 0001990251,0001829118 0001742518,neutral,neutral,neutral,neutral,neutral,neutral,,2,neutral,
+2024,0001899830,7372,USD,ifrs-full,0001793663 0001847806,0001793663 0001847806,,positive,neutral,positive,positive,positive,positive,1,,0001793663:basis 0001847806:comparative_changed
+2024,0001914805,5172,USD,us-gaap,0002009714 0002025218,0002025218 0002009714,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0002009714:absent_changed_or_joint
+2024,0001920294,7370,USD,us-gaap,0001105101 0001513845,0001513845 0001794350,,negative,neutral,negative,negative,negative,,1,,0001920294:missing_or_conflicting 0001513845:comparative_changed
+2024,0001922641,4911,USD,ifrs-full,0001611005 0001469395,0001469395 0001533232,neutral,positive,neutral,neutral,neutral,neutral,neutral,2,,0001469395:missing_or_conflicting
+2024,0001932737,3711,USD,us-gaap,0001957413 0001843588,0001843588 0001962746,,neutral,neutral,neutral,neutral,neutral,,0,,0001957413:missing_or_conflicting
+2024,0001941500,3990,USD,us-gaap,0001958399 0001980210,0001958399 0001980210,,negative,neutral,negative,negative,negative,,1,,0001958399:missing_or_conflicting
+2024,0001944057,4400,USD,us-gaap,0001000177 0001772253,0001772253 0001564180,,neutral,neutral,neutral,neutral,neutral,,1,,0001944057:absent_changed_or_joint
+2024,0001951067,4412,USD,us-gaap,0002029471 0001481241,0001166663 0001318885,neutral,neutral,neutral,neutral,neutral,neutral,,2,neutral,
+2024,0001951222,3674,USD,us-gaap,0001291855 0001863006,0001329394 0001291855,negative,negative,neutral,negative,negative,negative,,2,neutral,
+2024,0001954694,7370,CNY,us-gaap,0001733298 0001783407,0001329099 0001783407,neutral,negative,neutral,neutral,negative,neutral,,2,,0001733298:absent_changed_or_joint 0001783407:missing_or_conflicting
+2024,0001957413,3711,USD,us-gaap,0001932737 0001843588,0001962746 0001843588,positive,neutral,neutral,positive,neutral,positive,,2,,0001957413:missing_or_conflicting
+2024,0001958217,1000,USD,ifrs-full,0001286973 0001013131,0001713930 0000917851,negative,negative,neutral,negative,negative,negative,negative,2,,0001013131:missing_or_conflicting
+2024,0001958399,3990,USD,us-gaap,0001941500 0001980210,0001980210 0001941500,positive,positive,neutral,positive,positive,positive,,2,,0001958399:missing_or_conflicting
+2024,0001959455,4412,USD,us-gaap,0001328919 0001448397,,neutral,,neutral,neutral,,neutral,,2,,0001959455:comparative_changed
+2024,0001962738,2834,USD,us-gaap,0001723464 0001648257,0001648257 0001818838,,positive,neutral,negative,positive,negative,,1,negative,
+2024,0001962746,3711,USD,us-gaap,0001932737 0001957413,0001843588 0001957413,positive,positive,neutral,positive,positive,positive,positive,2,,0001957413:missing_or_conflicting
+2024,0001967631,8200,CNY,us-gaap,0001420529 0001821468,0001976908 0001814423,neutral,neutral,neutral,neutral,neutral,neutral,neutral,2,positive,
+2024,0001974044,7389,USD,ifrs-full,0001875609 0001846832,,,,neutral,neutral,,positive,neutral,1,,0001974044:missing_or_conflicting 0001875609:missing_or_conflicting
+2024,0001976908,8200,CNY,us-gaap,0001814067 0001821468,0001967631 0001814423,positive,positive,neutral,positive,positive,positive,positive,2,positive,
+2024,0001980210,3990,USD,us-gaap,0001941500 0001958399,0001958399 0001941500,,neutral,neutral,neutral,neutral,neutral,,1,,0001958399:missing_or_conflicting
+2024,0001983550,7389,USD,us-gaap,0001811216 0001094366,0001094366 0001811216,,neutral,neutral,neutral,neutral,neutral,,1,negative,
+2024,0001990251,7372,USD,us-gaap,0001742518 0001742341,0001003935 0001854587,,neutral,neutral,neutral,neutral,neutral,,1,neutral,
+2024,0002009714,5172,USD,us-gaap,0001914805 0002025218,0002025218 0001914805,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0002009714:absent_changed_or_joint
+2024,0002016337,5172,USD,us-gaap,0002025218 0001914805,,negative,,neutral,negative,,negative,,2,negative,
+2024,0002025218,5172,USD,us-gaap,0001914805 0002009714,0001914805 0002009714,neutral,neutral,neutral,neutral,neutral,neutral,,2,,0002009714:absent_changed_or_joint
+2024,0002029471,4412,USD,us-gaap,0001951067 0001481241,0000911971 0001341170,,negative,neutral,negative,negative,negative,,1,neutral,

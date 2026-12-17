@@ -1,0 +1,39 @@
+company,period,field,units,value,source
+Ham-Let,2018,sales,USD_000,182423,H
+Ham-Let,2019,sales,USD_000,187804,H
+Ham-Let,2018,raw,USD_000,19859,H
+Ham-Let,2019,raw,USD_000,21587,H
+Ham-Let,2018,wip,USD_000,12989,H
+Ham-Let,2019,wip,USD_000,13462,H
+Ham-Let,2018,finished,USD_000,40030,H
+Ham-Let,2019,finished,USD_000,46159,H
+Ham-Let,2018,total_stock,USD_000,72878,H
+Ham-Let,2019,total_stock,USD_000,81208,H
+Ham-Let,2018,finished_days,days,119,H
+Ham-Let,2019,finished_days,days,124,H
+Ham-Let,2018,gross_profit,USD_000,59730,H
+Ham-Let,2019,gross_profit,USD_000,51634,H
+Ham-Let,2018,op_profit,USD_000,17872,H
+Ham-Let,2019,op_profit,USD_000,7767,H
+Ham-Let,2018,finance_expense,USD_000,3770,H
+Ham-Let,2019,finance_expense,USD_000,6595,H
+Ham-Let,2018,op_cash,USD_000,3338,H
+Ham-Let,2019,op_cash,USD_000,14713,H
+Ham-Let,2019,receivables_sold_outstanding_approx,USD_000,6500,H
+Gilat,2014,op_profit,USD_000,5037,G
+Gilat,2015,op_profit,USD_000,-43701,G
+Gilat,2015,restructuring,USD_000,1508,G
+Gilat,2015,peru_expected,USD_m,393,G
+Gilat,2015,project_term_approx,years,11,G
+Ormat Technologies,2016,electricity_gp,pct,40.0,O
+Ormat Technologies,2017,electricity_gp,pct,41.9,O
+Ormat Technologies,2016,product_gp,pct,42.5,O
+Ormat Technologies,2017,product_gp,pct,32.2,O
+Ormat Technologies,2016,group_gp,pct,40.9,O
+Ormat Technologies,2017,group_gp,pct,38.7,O
+Ormat Technologies,27/02/2017,product_backlog_including_ytd,USD_m,251,O
+Ormat Technologies,26/02/2018,product_backlog_including_ytd,USD_m,243,O
+ISCAR group,05/07/2006,stake,pct,80,I
+ISCAR group,05/07/2006,cost,USD_bn,4,I
+Ham-Let,2019,op_cash_no_ifrs16,USD_000,11125,H
+Ham-Let,2019,op_profit_no_ifrs16,USD_000,7388,H

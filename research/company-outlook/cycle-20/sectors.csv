@@ -1,0 +1,27 @@
+key,en,he,block,source
+BR01,Electricity,חשמל,I,Energia Elétrica
+BR02,Transport and logistics,תחבורה ולוגיסטיקה,I,Serviços Transporte e Logística
+BR03,Construction and supplies,בנייה וחומרי בניין,M,"Construção Civil, Mat. Constr. e Decoração"
+BR04,Textiles and clothing,טקסטיל והלבשה,C,Têxtil e Vestuário
+BR05,Equipment and vehicles,ציוד וכלי רכב,M,"Máquinas, Equipamentos, Veículos e Peças"
+BR06,Steel and metals,פלדה ומתכות,M,Metalurgia e Siderurgia
+BR07,Wholesale and retail,מסחר סיטונאי וקמעוני,C,Comércio (Atacado e Varejo)
+BR08,Water and gas utilities,שירותי מים וגז,I,"Saneamento, Serv. Água e Gás"
+BR09,Food,מזון,C,Alimentos
+BR10,Agriculture,חקלאות,M,"Agricultura (Açúcar, Álcool e Cana)"
+BR11,Telecommunications,תקשורת,I,Telecomunicações
+BR12,Hospitality and tourism,אירוח ותיירות,C,Hospedagem e Turismo
+BR13,Oil and gas,נפט וגז,M,Petróleo e Gás
+BR14,Pulp and paper,תאית ונייר,M,Papel e Celulose
+BR15,Petrochemicals and rubber,פטרוכימיה וגומי,M,Petroquímicos e Borracha
+BR16,Computing and communications,מחשוב ותקשורת,C,Comunicação e Informática
+BR17,Mining,כרייה,M,Extração Mineral
+BR18,Drugs and hygiene,תרופות והיגיינה,C,Farmacêutico e Higiene
+BR19,Healthcare,שירותי בריאות,C,Serviços médicos
+BR20,Publishing,הוצאה לאור,C,Gráficas e Editoras
+BR21,Leisure and toys,פנאי וצעצועים,C,Brinquedos e Lazer
+BR22,Education,חינוך,C,Educação
+BR23,Beverages and tobacco,משקאות וטבק,C,Bebidas e Fumo
+BR24,Packaging,אריזות,M,Embalagens
+BR25,Fishing,דיג,M,Pesca
+BR26,Forestry,יערנות,M,Reflorestamento

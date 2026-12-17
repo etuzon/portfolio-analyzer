@@ -1,0 +1,12 @@
+Signed amounts 7fb0960f389ee694f7d8183cdb44526023be59779d7a3f3809d1dc81f7e39bf1
+en first sales number and pixels inside region [ '-21.3%', 245.1875, -8.171875, 'visible' ]
+he first sales number and pixels inside region [ '-21.3%', -3.53125, 240.109375, 'visible' ]
+Checks in 2 languages × 5 views × 8 widths. Incomplete signs: 8
+{"lang":"en","tab":"files","width":320,"visible":["-21.3%",245.1875,-8.171875,"visible"]}
+{"lang":"he","tab":"files","width":320,"count":9,"example":["-21.3%",-5,40,"נתונים מול התקופה המקבילה"]}
+{"lang":"he","tab":"files","width":320,"visible":["-21.3%",-3.53125,240.109375,"visible"]}
+{"lang":"he","tab":"files","width":360,"count":4,"example":["-29,000,000",-13,62,"דולר ארה״ב"]}
+{"lang":"he","tab":"files","width":412,"count":3,"example":["-251.689%",-48,20,"נתונים מול התקופה המקבילה"]}
+{"lang":"he","tab":"growth","width":768,"count":1,"example":["-0.274",-23,19,"צמיחת מכירות (%)"]}
+{"lang":"he","tab":"money","width":360,"count":12,"example":["-1.4%",-18,18,"תשואה לאחר עלויות"]}
+{"lang":"he","tab":"money","width":375,"count":12,"example":["-1.4%",-4,32,"תשואה לאחר עלויות"]}

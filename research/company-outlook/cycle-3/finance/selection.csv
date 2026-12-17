@@ -1,0 +1,5 @@
+cells,n,directional_cells,mixed_cells,changes,changes_in_mixed_cells,v6,cash,expected_hits,cash_minus_expected_pp,phase
+year × direction,545,18,17,95,95,254,263,251.106325,2.182326,early
+year × direction × SIC,545,224,37,95,38,254,263,257.433333,1.021407,early
+year × direction,414,8,8,63,63,197,211,195.105229,3.839317,final
+year × direction × SIC,414,188,26,63,28,197,211,203.666667,1.771337,final

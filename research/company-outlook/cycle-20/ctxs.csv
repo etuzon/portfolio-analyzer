@@ -1,0 +1,7 @@
+date,ticker,source,open,close,volume,adj_close,dividends,stock_splits,url,sha256
+2020-12-14,CTXS,tiingo,130.58,128.43,1955831.0,126.66204929093769,0.0,1.0,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395
+2021-03-11,CTXS,tiingo,132.78,135.21,1325475.0,133.713623319048,0.37,1.0,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395
+2021-06-10,CTXS,tiingo,117.99,118.65,849331.0,117.70279896038082,0.37,1.0,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395
+2021-09-09,CTXS,tiingo,106.49,108.3,1784460.0,107.80247082195181,0.37,1.0,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395
+2021-12-06,CTXS,tiingo,78.57,80.17,1994497.0,80.17,0.37,1.0,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395
+2021-12-31,CTXS,tiingo,95.42,94.59,437299.0,94.59,0.0,1.0,https://github.com/Johnbrick123/sp500-data/releases/download/snapshot-2026-12/prices.parquet,d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395

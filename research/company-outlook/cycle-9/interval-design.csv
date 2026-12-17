@@ -1,0 +1,7 @@
+horizon,panel,candidate,reference,calls,linked,disagreements,linked_disagreements,max_gain_pp,exhaustive,patterns,all_wins_issuer_lower_pp,all_wins_linked_lower_pp,interval_passes,min_wins_among_tested,max_losses_among_tested,single_tie_passes,single_loss_passes
+q1,original,both,v6,29,7,6,4,20.689655172413794,1,729,6.896551724137931,6.666666666666667,19,4,0,6,0
+q1,original,both,third,29,7,15,6,51.724137931034484,0,31,34.48275862068966,30.76923076923077,31,14,1,15,15
+q2,original,third,nine,29,7,10,5,34.48275862068966,1,59049,17.24137931034483,16.666666666666664,1198,4,1,10,10
+q1,screened,both,v6,31,9,6,4,19.35483870967742,1,729,6.451612903225806,6.451612903225806,19,4,0,6,0
+q1,screened,both,third,31,9,12,7,38.70967741935484,0,25,22.58064516129032,20.0,25,11,1,12,12
+q2,screened,third,nine,31,9,4,4,12.903225806451612,1,81,3.225806451612903,3.4482758620689653,1,4,0,0,0

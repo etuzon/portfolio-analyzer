@@ -1,0 +1,50 @@
+{
+  "archive": "80a1ef369e7864e1a648ac35aad860e521d08141b32fc3ffcf7733f6caf9280f",
+  "decision": {
+    "annual_peer_direction": {
+      "alternative": "Prior-year persistence is the strongest simple annual comparator. Margin and cash confirmation are historical challengers. Nine-month information is more useful for years already underway, not interchangeable with following-year evidence.",
+      "incumbent": "Production v6, unchanged, for its original frozen-peer annual revenue-growth and net-margin direction target.",
+      "matched_difference": "Margin confirmation beat v6 179–171 on 337, correcting 15 and spoiling seven. On 414, persistence scored 218 with 17 opposite errors, cash confirmation 211 with 20, and v6 197 with 31. For 723 unfinished years, nine months scored 600, v7 601 and growth-only 612. For 500 following full years, Q3 beat v7 275–255.",
+      "recommendation": "Wait for independent annual results. No challenger qualifies for adoption; preserve v6 and its native target.",
+      "uncertainty": "Margin confirmation gained 2.37 points, below the three-point hurdle (issuer interval −0.31 to +5.22). Sales scope and common ownership weaken cash-confirmation evidence. Growth-only's 1.66-point advantage over nine months was uncertain (−0.33 to +4.02). Different horizons cannot be pooled."
+    },
+    "early_warning": {
+      "alternative": "Earlier Reminders maximizes detection, while Combined limits workload. Neither guidance substitution nor the liquidity overlay qualifies as a replacement.",
+      "incumbent": "Cycle 19 Combined is the foundation; Cycle 21 Pressure Reminder is the preferred experimental investigation list when serious-event coverage takes priority.",
+      "matched_difference": "On 665 grades, Combined detected 204/262 declines, including 48/53 serious, with 312 false alarms. Pressure detected 215, including 51 serious, with 332 false alarms: +11 detections, +3 serious, +20 false alarms and 9 fewer correct decisions. Earlier detected 230, including 51 serious, with 363 false alarms. Total reviews including ungraded cases were 584, 618 and 670 respectively.",
+      "recommendation": "Reject replacement. Retain Combined and experimental Pressure. Require fewer false alarms against both, preserved serious identities, total detection and lead, and independent robustness. No warning suppression or recovery certification.",
+      "uncertainty": "Pressure versus Combined accuracy difference −1.35 points (95% interval −4.49 to +1.50). Pressure precision was 39.31% against 39.40% prevalence. Repeated issuers, 84 ungraded classifications and uncertain actionable lead limit inference. Guidance exchanged detection identities; both liquidity assessments were unknown and both fallbacks missed serious events."
+    },
+    "earnings": {
+      "alternative": "Shared annual/Q3 movement was the closest tested magnitude alternative on the 332-row panel. Fixed overhead and the prior-margin Q3-growth variant tied for most directional hits among the tested forecast rules. Cycle 30 prior gross sensitivity was inferior for size.",
+      "incumbent": "No change for annual operating-profit magnitude, measured in points of prior positive sales. It provides no useful directional signal.",
+      "matched_difference": "On 332 pairs, prior gross sensitivity versus flat raised mean absolute error from 20.28 to 23.97 and median absolute error from 4.02 to 5.92; 122 wins and 210 losses. Signed bias improved from −12.41 to −8.88. Direction was 178 versus zero hits because no outcome was flat. Fixed overhead achieved 184 hits and MAE 23.16; shared movement achieved 93 and 21.97. Even 184 trails the 204 positive outcomes. Separately, shared movement reduced sales MAE by 0.27 on 682 but increased operating-profit MAE by 0.96 on 650 and net-profit MAE by 3.22 on 663.",
+      "recommendation": "Reject prior gross sensitivity for magnitude. Retain no change; wait for independent evidence on direction. Neither reduced bias nor directional hits rescue the size failure.",
+      "uncertainty": "Cycle 30 paired 95% intervals: MAE disadvantage +1.75 to +6.35; median disadvantage +0.09 to +4.51. All five origins and 264 omissions favored flat. Coverage was 332/781; favorable missing outcomes alone cannot reverse the result, but missing inputs remain unresolved. Fresh QA reproduced the exposed calculations, not independent predictive validation. Gross margin does not identify incremental contribution. The separate sales interval includes zero."
+    },
+    "following_Q1": {
+      "alternative": "v7 is the closest tested challenger; nine months and quarterly additions to annual v6 are weaker on common support.",
+      "incumbent": "Standalone Q3 is the strongest historical research benchmark for following-Q1 peer-relative direction.",
+      "matched_difference": "On 744 of 850 attempts, Q3 beat v7 458–442, with 66 gains and 50 losses, reducing opposite errors from 35 to 29. Nine months scored 410, quarterly additions 346 and annual v6 304.",
+      "recommendation": "Wait for the original separate Q1 panels and first eligible originals from 1 April through 30 June 2027 under unchanged safeguards. No adoption.",
+      "uncertainty": "Q3's 2.15-point advantage over v7 has a paired interval of −3.77 to +8.62. Only 76 groups can avoid issuer reuse. Historical direction results establish neither independent accuracy nor magnitude improvement."
+    },
+    "next_campaign": "reject",
+    "quality": {
+      "alternative": "Annual alone for fewer false alarms and the stronger separate cash-proxy accuracy. Pricing power and incremental returns remain untested as classifiers.",
+      "incumbent": "Annual plus nine-month operating signs for identifying potential two-year operating failures.",
+      "matched_difference": "On 506 operating grades, adding nine months increased detections from 56 to 83 of 148, false alarms from 27 to 49 and correct decisions from 387 to 392. On 435 separate cash grades it gained 22 detections but added 30 false alarms, reducing correct decisions from 327 to 319.",
+      "recommendation": "Wait. Retain the operating screen and annual-alone control. Neither establishes sustainable owner cash per original share; maintenance, working capital, financing priority, reinvestment and dilution remain unresolved.",
+      "uncertainty": "Operating accuracy gained 0.99 points (95% interval −5.04 to +6.53); 12 ungraded disagreements could reverse it. The 77.47% historical accuracy has a 73.63% Wilson lower bound. Cycle 29's 498 labels are a subset, not new evidence. Its audit established neither constant-mix pricing economics nor comparable positive incremental capital and yielded zero challenger pairs."
+    },
+    "rationale": "The available historical evidence has reached its practical limit. Both campaign slots are spent; eight consecutive cycles without qualifying progress exceed the limit of three. Rejections 23–27 stand despite bounded corrections. Passes 28–30 establish discovery findings only. Fresh independent recalculation resolves the principal numerical verification gap but cannot establish prior sequencing, independent custody, first-original completeness or unexposed performance. Repeated testing on overlapping observations adds no independent evidence. No replacement qualifies. Preserve production v6, the review_stop pause, all original verdicts, protected evidence and 2,111 pending calls. Prospective credit remains zero.",
+    "reopen_when": "Only with separate explicit authorization and a materially different economic question supported by adequate cutoff-public inputs and a distinct unexposed matched panel, with independently verified freezing of membership, methods, comparators and predictions before outcomes. Preserve original panel separation, custody, sequence and supplemental safeguards. Prospective qualification still requires at least 30 distinct eligible observations, at least 75% exact native direction accuracy and an unrounded two-sided 95% Wilson lower endpoint of at least 75%; 27/30 fails. No resumption is authorized."
+  },
+  "effort": "high",
+  "finished": "2026-12-17T15:44:51+00:00",
+  "model": "gpt-6.3-astra",
+  "review_sha256": "b1fbfb27d513be0dc0e51e0b2b4a0b387e8edda15841b05a798fda0ca3842b77",
+  "started": "2026-12-17T15:44:15+00:00",
+  "tokens": 40248,
+  "web": 0
+}

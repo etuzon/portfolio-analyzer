@@ -1,0 +1,68 @@
+method,english,hebrew,new_22
+absorption,19 · Receivables cash use,19 · ספיגת מזומן ביתרות לקוחות,0
+always,Always warn,התרעה תמיד,0
+annual,Previous year,שנה קודמת,0
+arload,19 · Receivables burden,19 · יתרת לקוחות ביחס למכירות,0
+base,19 · Combined,19 · משולב,0
+breadth,21 · Unanimous peers,21 · תמימות דעים בענף,0
+central,20 · Quarterly median,20 · חציון רבעוני,0
+collected,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*,1
+consensus,21 · Shared change,21 · שינוי משותף,0
+creditgap,19 · Debt less cash and lines,19 · חוב בניכוי מזומן ומסגרות,0
+cross,21 · Cash veto,21 · ביטול לפי תזרים,0
+debtgap,19 · Debt less cash,19 · חוב בניכוי מזומן,0
+demand,20 · Falling peer sales,20 · ירידה במכירות המתחרות,0
+durable,20 · Two improving quarters,20 · שני רבעוני שיפור,0
+early,17 · Trailing warning,17 · התרעה על השנה החולפת,0
+earned,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*,1
+exchange,21 · Combined changes,21 · שינויים משולבים,0
+fcf_both,"Cash after equipment, two years",תזרים לאחר ציוד בשנתיים,0
+fcf_check,21 · Annual and 9M cash,21 · תזרים שנתי ותשעה חודשים,0
+fcf_last,Annual cash after equipment,תזרים שנתי לאחר ציוד,0
+fcf_persistent,Cash persistence,התמדה בתזרים,0
+flat,No change,ללא שינוי,0
+follow_alarm,22 · Red or Q1 escalation*,22 · אדום או החמרה ברבעון הראשון*,1
+gp_down,22 · Gross profit falls*,22 · ירידה ברווח הגולמי*,1
+gross,19 · Gross margin,19 · שיעור רווח גולמי,0
+history_mean,22 · Mean of three changes*,22 · ממוצע שלושה שינויים*,1
+industry,20 · Industry logistic,20 · רגרסיה לוגיסטית ענפית,0
+isolated,20 · Own signals only,20 · נתוני החברה בלבד,0
+joint,21 · Quality and growth veto,21 · ביטול לפי איכות וצמיחה,0
+logit,20 · Pooled logistic,20 · רגרסיה לוגיסטית כללית,0
+market,20 · Q3 or peers,20 · רבעון שלישי או מתחרות,0
+median,20 · Three-quarter median,20 · חציון שלושה רבעונים,0
+memory,20 · Earlier reminders,20 · תזכורת מרבעונים קודמים,0
+never,Never warn,ללא התרעות,0
+nine,Nine months,תשעה חודשים,0
+no_q2,22 · Exclude Q2 reminder*,22 · ללא תזכורת מרבעון שני*,1
+op_both,Two earlier years,שתי שנים קודמות,0
+op_check,21 · Annual and nine months,21 · שנתי ותשעה חודשים,0
+op_last,Latest annual sign,סימן התוצאה השנתית האחרונה,0
+op_persistent,20 · Persistence,20 · התמדה,0
+overhead,19 · Selling and administration,19 · שיווק והנהלה,0
+peer,Industry median,חציון ענפי,0
+pressure,21 · Pressure reminder,21 · תזכורת ללחץ,0
+pressure_release,22 · Pressure less Q1 recoveries*,22 · לחץ לאחר הסרת התאוששות ברבעון הראשון*,1
+prior,19 · Annual or Q3,19 · שנתי או רבעון שלישי,0
+priority,22 · Initial red proxy*,22 · אומדן אדום ראשוני*,1
+product,22 · Product median*,22 · חציון לפי מוצר*,1
+product_rule,22 · Product peers*,22 · חברות לפי מוצר*,1
+product_signal,22 · Product median*,22 · חציון לפי מוצר*,1
+q3,Q3 alone,רבעון שלישי בלבד,0
+receipts_down,22 · Receipts fall*,22 · ירידה בתקבולים*,1
+red,21 · Initial red,21 · אדום ראשוני,0
+release,21 · Q1 recovery,21 · התאוששות ברבעון הראשון,0
+remaining,19 · Remaining obligations,19 · יתרת מחויבויות ביצוע,0
+repeat,20 · Two declines in three,20 · שתי הרעות בשלושה רבעונים,0
+rescue,20 · Thin margin reminder,20 · תזכורת על רווחיות נמוכה,0
+safe,20 · Three improving quarters,20 · שלושה רבעוני שיפור,0
+sector,Industry median,חציון ענפי,0
+shared,21 · Shared movement,21 · תנועה משותפת,0
+split,21 · Diverging peers,21 · פער בין מתחרות,0
+staged,21 · Red or Q1 escalation,21 · אדום או החמרה ברבעון הראשון,0
+stream,18 · Contract recognition,18 · הכרה בהכנסה מחוזים,0
+tree,20 · Decision tree,20 · עץ החלטה,0
+unavailable,Unavailable,לא זמין,0
+v6,Production v6 · negative,ייצור v6 · שלילי,0
+v7,Experimental v7 · negative,ניסוי v7 · שלילי,0
+wrate,19 · Write-off rate,19 · שיעור מחיקות,0

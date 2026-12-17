@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Company Outlook · 3</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f7f5;--text:#152e3d;--muted:#476070;--teal:#006c64;--line:#d8e0df;--pale:#e7f3ef}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,"Noto Sans Hebrew",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;margin:auto;padding:18px 24px 24px}
+header,.brand,.row,.lead{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;padding-bottom:12px;border-bottom:1px solid #b9c8c7}
+.brand{font-weight:700}
+.logo{width:28px;display:flex;align-items:flex-end;gap:3px;height:26px}
+.logo i{flex:1;height:40%;background:var(--teal)}
+.logo i:nth-child(2){height:100%}.logo i:last-child{height:72%}
+.row{color:var(--muted);font-size:14px}
+button,select{font:inherit;color:var(--text);background:white;border:1px solid #a9bcbd;border-radius:8px;min-height:42px;padding:7px 12px;max-width:100%;cursor:pointer}
+button{font-weight:bold;font-size:15px}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #1f719f;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+h1{font:700 clamp(28px,3.2vw,40px)/1.19 Georgia,"Noto Serif Hebrew",serif;letter-spacing:-.025em}
+:lang(he) h1{letter-spacing:normal}
+.lead{margin:20px 0 8px;flex-wrap:wrap}
+#decision{color:var(--teal);background:#d6ece4;padding:5px 12px;font-size:15px;font-weight:700;border-radius:6px}
+#intro{font-size:17px;max-width:80ch}
+.controls{display:grid;grid-template-columns:minmax(185px,1.2fr) minmax(240px,1.8fr) minmax(220px,2fr);gap:16px;align-items:end;margin:20px 0}
+label{min-width:0;display:grid;gap:4px;color:var(--muted);font-size:14px;font-weight:700}
+select{width:100%;font-size:16px}
+#scope,.note,footer,#basis{color:var(--muted);font-size:14px;line-height:1.43}
+#scope{padding-block:2px}
+#scope strong{color:var(--text)}
+.split{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+.panel{min-width:0;border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:white}
+h2{font-size:20px;line-height:1.3;margin-bottom:4px}
+#bars{display:grid;gap:14px;margin-top:16px}
+.bar .row{align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.bar .name{color:var(--text);font-size:15px;font-weight:600}
+.bar .value{display:flex;align-items:baseline;gap:12px}
+.bar b{color:var(--text);font-size:17px}
+.bar[data-model=cash] b,.bar[data-model=cash] .name{color:var(--teal)}
+.track{height:9px;background:#ebefef;overflow:hidden;border-radius:2px}
+.track i{display:block;height:100%;background:#385a78}
+[data-model=cash] .track i{background:var(--teal)}
+[data-model=neutral] .track i{background:#80939f}
+[data-model=persistence] .track i{background:#253a4a}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.interval{background:#113745;color:#f9ffff;border-color:#113745}
+.interval .note{color:#d2e4ea}
+#gain{font:bold 35px/1.2 Arial,sans-serif;color:#8ee9d1}
+.estimate{margin-block:10px 6px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#ci{font-size:15px}
+.ruler{position:relative;margin:22px 14px 36px;border-block-start:1px solid #88a4ac;direction:ltr;height:1px}
+.ruler span{position:absolute;top:10px;transform:translateX(-50%);font-size:13px;color:#d2e4ea}
+.ruler i,.ruler em,.ruler b{position:absolute;display:block}
+.ruler i{height:30px;top:-15px;border-left:1px dashed white;left:25%}
+.ruler em{height:5px;top:-3px;border-radius:4px;background:#8ee9d1}
+.ruler b{width:15px;height:15px;top:-8px;border:3px solid #8ee9d1;background:#113745;border-radius:50%;transform:translateX(-50%)}
+#difference{margin-top:10px;font-weight:600}
+.trade{margin-top:16px}
+.impact{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:14px 0 12px}
+.impact p{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.32}
+.impact p+p{border-inline-start:1px solid var(--line);padding-inline-start:18px}
+.impact b{font-size:28px;color:var(--teal)}
+.impact p:nth-child(2) b{color:#9c401d}
+.impact p:last-child b{color:var(--text)}
+details{border-block-start:1px solid var(--line);margin-top:16px;padding-top:12px}
+summary{font-weight:700;color:var(--teal);cursor:pointer;width:fit-content;padding-block:4px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;margin:10px 0}
+th,td{text-align:center;border-block-end:1px solid var(--line);padding:10px 5px}
+thead th{font-size:14px;color:var(--muted)}
+th:first-child{width:21%}
+tbody th{text-align:start}
+footer{padding:14px 2px}
+bdi{white-space:nowrap}
+@media(max-width:880px){
+.controls{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:10px}
+#scope{grid-column:1/-1}
+.split{grid-template-columns:1.2fr 1fr}
+.panel{padding:16px}
+.impact{gap:10px}.impact p+p{padding-inline-start:10px}
+}
+@media(max-width:720px){
+main{padding:12px 14px}
+.brand{gap:8px;font-size:15px}
+.logo{width:20px;height:20px}
+header .row{gap:8px}
+.lead{margin-top:14px;gap:8px}
+#intro{font-size:16px}
+.controls{margin:14px 0}
+.split{grid-template-columns:1fr;gap:12px}
+.trade{margin-top:12px}
+.impact{grid-template-columns:1fr}
+.impact p+p{border:none;padding:0}
+.impact b{min-width:36px;font-size:23px}
+table,tbody,tr,td,th{display:block}
+tr{padding:8px 0;border-bottom:1px solid var(--line)}
+td,th{border:none;text-align:start;padding:3px 0}
+th:first-child{width:auto}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+td{display:flex;justify-content:space-between;gap:10px}
+td:before{content:attr(data-label);color:var(--muted)}
+}
+@media(max-width:545px){
+header .row time{display:none}
+.controls{grid-template-columns:minmax(0,1fr)}
+#bars{gap:12px}
+.bar .row{gap:6px}
+.bar .value{gap:7px;font-size:13px}
+.bar b,.bar .name{font-size:15px}
+}
+@media(max-width:370px){
+.brand{font-size:14px;gap:6px}.logo{width:17px}
+header{gap:6px}button{padding-inline:9px}
+.bar .name{font-size:14px;line-height:1.25}
+.panel{padding:13px}
+.bar .row{flex-wrap:wrap}
+}
+@media print{body{background:white}button{display:none}.panel{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></div>
+<div class="row"><time dir="ltr">12/12/2026</time><button type="button" id="language">עברית</button></div>
+</header>
+<div class="lead"><h1 id="headline"></h1><span id="decision"></span></div>
+<p id="intro"></p>
+<div class="controls">
+<label><span id="periodLabel"></span><select id="phase"><option value="final"></option><option value="early"></option></select></label>
+<label><span id="sampleLabel"></span><select id="sample">
+<option value="as_frozen"></option><option value="omit_affected_groups" selected></option><option value="also_omit_conflicting_sales"></option>
+</select></label>
+<p id="scope" role="status"></p>
+</div>
+<div class="split">
+<section class="panel" aria-labelledby="accuracy">
+<h2 id="accuracy"></h2><div id="basis"></div>
+<div id="bars"></div>
+<div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+</section>
+<section class="panel interval" aria-labelledby="delta">
+<h2 id="delta"></h2>
+<div class="estimate"><bdi dir="ltr" id="gain"></bdi><span id="units"></span></div>
+<p id="ci"></p>
+<div class="ruler" aria-hidden="true"><i></i><em></em><b></b><span style="left:0%">−3</span><span style="left:25%">0</span><span style="left:50%">+3</span><span style="left:75%">+6</span><span style="left:100%">+9</span></div>
+<p class="note" id="confidence"></p>
+<p id="difference"></p>
+</section>
+</div>
+<section class="panel trade" aria-labelledby="changes">
+<h2 id="changes"></h2>
+<div class="impact"><p><b id="corrected"></b><span id="saved"></span></p><p><b id="spoiled"></b><span id="lost"></span></p><p><b id="avoided"></b><span id="still"></span></p></div>
+<p id="method" class="note"></p>
+<details><summary id="details"></summary>
+<table aria-labelledby="details"><thead></thead><tbody></tbody></table>
+<p id="definitions" class="note"></p>
+</details>
+</section>
+<footer><bdi dir="ltr">12/12/2026</bdi> · <span id="source"></span></footer>
+<noscript>Enable JavaScript to compare the samples. יש להפעיל JavaScript כדי להשוות בין המדגמים.</noscript>
+</main>
+<script type="application/json" id="data">{"early":{"as_frozen":{"v6":{"n":545,"hits":254,"accuracy":0.46605504587155966,"positive_actual":154,"positive_fn":85,"negative_actual":146,"negative_fn":83,"neutral_actual":245,"neutral_fn":123,"reversals":36,"balanced_accuracy":0.45917266034682863,"macro_f1":0.46064990485892626},"cash":{"n":545,"hits":263,"accuracy":0.48256880733944957,"positive_actual":154,"positive_fn":104,"negative_actual":146,"negative_fn":100,"neutral_actual":245,"neutral_fn":78,"reversals":22,"balanced_accuracy":0.440458823629078,"macro_f1":0.44539638787462393,"changed":95,"corrected":45,"spoiled":36,"cik_clusters":290,"cik_gain_low":-0.017367224178403754,"gain":0.01651376146788991,"cik_gain_high":0.051150994829701986},"neutral":{"n":545,"hits":245,"accuracy":0.44954128440366975,"positive_actual":154,"positive_fn":154,"negative_actual":146,"negative_fn":146,"neutral_actual":245,"neutral_fn":0,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.20675105485232068},"persistence":{"n":545,"hits":282,"accuracy":0.5174311926605505,"positive_actual":154,"positive_fn":82,"negative_actual":146,"negative_fn":78,"neutral_actual":245,"neutral_fn":103,"reversals":31,"balanced_accuracy":0.5042925763082319,"macro_f1":0.5086025951256102}},"omit_affected_groups":{"v6":{"n":533,"hits":249,"accuracy":0.46716697936210133,"positive_actual":150,"positive_fn":83,"negative_actual":143,"negative_fn":82,"neutral_actual":240,"neutral_fn":119,"reversals":36,"balanced_accuracy":0.4591355866355866,"macro_f1":0.46076484647913213},"cash":{"n":533,"hits":261,"accuracy":0.4896810506566604,"positive_actual":150,"positive_fn":100,"negative_actual":143,"negative_fn":98,"neutral_actual":240,"neutral_fn":74,"reversals":22,"balanced_accuracy":0.44656177156177157,"macro_f1":0.4516772948340852,"changed":92,"corrected":45,"spoiled":33,"cik_clusters":285,"cik_gain_low":-0.011820626080276547,"gain":0.022514071294559068,"cik_gain_high":0.05745114426628696},"neutral":{"n":533,"hits":240,"accuracy":0.450281425891182,"positive_actual":150,"positive_fn":150,"negative_actual":143,"negative_fn":143,"neutral_actual":240,"neutral_fn":0,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.20698576972833116},"persistence":{"n":533,"hits":275,"accuracy":0.5159474671669794,"positive_actual":150,"positive_fn":81,"negative_actual":143,"negative_fn":78,"neutral_actual":240,"neutral_fn":99,"reversals":31,"balanced_accuracy":0.5006818181818181,"macro_f1":0.5053708561633464}},"also_omit_conflicting_sales":{"v6":{"n":426,"hits":186,"accuracy":0.43661971830985913,"positive_actual":125,"positive_fn":74,"negative_actual":116,"negative_fn":69,"neutral_actual":185,"neutral_fn":97,"reversals":31,"balanced_accuracy":0.42961602982292635,"macro_f1":0.43213607940880666},"cash":{"n":426,"hits":198,"accuracy":0.4647887323943662,"positive_actual":125,"positive_fn":86,"negative_actual":116,"negative_fn":81,"neutral_actual":185,"neutral_fn":61,"reversals":21,"balanced_accuracy":0.42799813606710163,"macro_f1":0.43009586396314087,"changed":70,"corrected":36,"spoiled":24,"cik_clusters":231,"cik_gain_low":-0.010101010101010102,"gain":0.02816901408450706,"cik_gain_high":0.06779661016949153},"neutral":{"n":426,"hits":185,"accuracy":0.43427230046948356,"positive_actual":125,"positive_fn":125,"negative_actual":116,"negative_fn":116,"neutral_actual":185,"neutral_fn":0,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.20185488270594654},"persistence":{"n":426,"hits":212,"accuracy":0.49765258215962443,"positive_actual":125,"positive_fn":68,"negative_actual":116,"negative_fn":64,"neutral_actual":185,"neutral_fn":82,"reversals":26,"balanced_accuracy":0.4870108729419074,"macro_f1":0.4914539851733348}}},"final":{"as_frozen":{"v6":{"n":414,"hits":197,"accuracy":0.4758454106280193,"positive_actual":116,"positive_fn":51,"negative_actual":106,"negative_fn":54,"neutral_actual":192,"neutral_fn":112,"reversals":31,"balanced_accuracy":0.48919251066290753,"macro_f1":0.4768034031251074},"cash":{"n":414,"hits":211,"accuracy":0.5096618357487923,"positive_actual":116,"positive_fn":61,"negative_actual":106,"negative_fn":63,"neutral_actual":192,"neutral_fn":79,"reversals":20,"balanced_accuracy":0.4894466583532133,"macro_f1":0.49495011406221506,"changed":63,"corrected":33,"spoiled":19,"cik_clusters":215,"cik_gain_low":0.002257209240843552,"gain":0.033816425120772986,"cik_gain_high":0.06771054025423726},"neutral":{"n":414,"hits":192,"accuracy":0.463768115942029,"positive_actual":116,"positive_fn":116,"negative_actual":106,"negative_fn":106,"neutral_actual":192,"neutral_fn":0,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21122112211221122},"persistence":{"n":414,"hits":218,"accuracy":0.5265700483091788,"positive_actual":116,"positive_fn":65,"negative_actual":106,"negative_fn":56,"neutral_actual":192,"neutral_fn":75,"reversals":17,"balanced_accuracy":0.5069094285404467,"macro_f1":0.5135779694153673}},"omit_affected_groups":{"v6":{"n":408,"hits":193,"accuracy":0.4730392156862745,"positive_actual":112,"positive_fn":50,"negative_actual":106,"negative_fn":54,"neutral_actual":190,"neutral_fn":111,"reversals":31,"balanced_accuracy":0.48664231333049607,"macro_f1":0.4740864082296265},"cash":{"n":408,"hits":206,"accuracy":0.5049019607843137,"positive_actual":112,"positive_fn":60,"negative_actual":106,"negative_fn":63,"neutral_actual":190,"neutral_fn":79,"reversals":20,"balanced_accuracy":0.4847188726533315,"macro_f1":0.4900236627436329,"changed":62,"corrected":32,"spoiled":19,"cik_clusters":214,"cik_gain_low":-0.0024335372835265494,"gain":0.031862745098039214,"cik_gain_high":0.06511627906976744},"neutral":{"n":408,"hits":190,"accuracy":0.46568627450980393,"positive_actual":112,"positive_fn":112,"negative_actual":106,"negative_fn":106,"neutral_actual":190,"neutral_fn":0,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21181716833890749},"persistence":{"n":408,"hits":215,"accuracy":0.5269607843137255,"positive_actual":112,"positive_fn":63,"negative_actual":106,"negative_fn":56,"neutral_actual":190,"neutral_fn":74,"reversals":17,"balanced_accuracy":0.5065748096656736,"macro_f1":0.5131899468273863}},"also_omit_conflicting_sales":{"v6":{"n":342,"hits":165,"accuracy":0.4824561403508772,"positive_actual":92,"positive_fn":38,"negative_actual":88,"negative_fn":44,"neutral_actual":162,"neutral_fn":95,"reversals":23,"balanced_accuracy":0.5001789228842369,"macro_f1":0.48441867714469106},"cash":{"n":342,"hits":176,"accuracy":0.5146198830409356,"positive_actual":92,"positive_fn":46,"negative_actual":88,"negative_fn":50,"neutral_actual":162,"neutral_fn":70,"reversals":14,"balanced_accuracy":0.4999064721286943,"macro_f1":0.5038439345775764,"changed":48,"corrected":25,"spoiled":14,"cik_clusters":175,"cik_gain_low":-0.0028735632183908046,"gain":0.03216374269005845,"cik_gain_high":0.06666666666666667},"neutral":{"n":342,"hits":162,"accuracy":0.47368421052631576,"positive_actual":92,"positive_fn":92,"negative_actual":88,"negative_fn":88,"neutral_actual":162,"neutral_fn":0,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.2142857142857143},"persistence":{"n":342,"hits":184,"accuracy":0.5380116959064327,"positive_actual":92,"positive_fn":51,"negative_actual":88,"negative_fn":46,"neutral_actual":162,"neutral_fn":61,"reversals":15,"balanced_accuracy":0.5154605637697425,"macro_f1":0.5216338692238751}}}}</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId('data').textContent);
+const phase = byId('phase'), sample = byId('sample');
+const fixed = value => (value * 100).toFixed(2);
+const signed = value => (value >= 0 ? '+' : '−') + fixed(Math.abs(value));
+const number = value => '<bdi dir="ltr">' + value + '</bdi>';
+const pos = value => (value * 100 + 3) / 12 * 100;
+let hebrew = false;
+function render(){
+  const t = (en, he) => hebrew ? he : en;
+  const put = (id, en, he) => {byId(id).innerHTML = t(en,he)};
+  const group = data[phase.value][sample.value];
+  const {cash, v6, persistence} = group;
+  const {n, changed, corrected, spoiled, gain, cik_gain_low:lo, cik_gain_high:hi} = cash;
+  const original = data[phase.value].as_frozen.v6.n;
+  const missing = original - n;
+  const gap = persistence.hits - cash.hits;
+  document.documentElement.lang = t('en','he');
+  document.documentElement.dir = t('ltr','rtl');
+  byId('language').lang = t('he','en');
+  put('language','עברית','English');
+  put('title','Company Outlook · Cycle 3','תחזית לחברה · סבב 3');
+  document.title = byId('title').textContent;
+  put('headline','Repeating last year’s direction was more accurate','חזרה על הכיוון של השנה הקודמת הייתה מדויקת יותר');
+  put('decision','Keep v6','להשאיר את '+number('v6'));
+  put('intro','Checking free cash flow improved accuracy over v6. To replace v6, the rule also had to beat a forecast that repeated each company’s prior direction against its peers.',
+  'בדיקת התזרים החופשי שיפרה את הדיוק לעומת '+number('v6')+'. כדי להצדיק החלפה, הכלל היה צריך לגבור גם על תחזית שחוזרת על הכיוון של החברה ביחס למתחרות בשנה הקודמת.');
+  put('periodLabel','Forecast years','שנות התחזית');
+  put('sampleLabel','Sales evidence','נתוני המכירות');
+  phase.options[0].text = t('Final · 2022–2025','סופי · ⁦2022–2025⁩');
+  phase.options[1].text = t('Early · 2012–2020','מוקדם · ⁦2012–2020⁩');
+  sample.options[0].text = t('Original sample','המדגם המקורי');
+  sample.options[1].text = t('Exclude investment income','ללא הכנסות מהשקעות');
+  sample.options[2].text = t('Exclude sales conflicts too','גם ללא נתוני מכירות סותרים');
+  const filters = [
+    t('All original grades, including known sales errors.','כל ההשוואות המקוריות, כולל טעויות ידועות בנתוני המכירות.'),
+    t('The review excluded '+missing+' groups where investment income stood in for sales.','הוסרו '+missing+' קבוצות שבהן הכנסות מהשקעות סווגו כמכירות.'),
+    t('The review excluded '+missing+' groups for misclassified or conflicting sales.','הוסרו '+missing+' קבוצות עקב סיווג שגוי או נתוני מכירות סותרים.')
+  ];
+  byId('scope').innerHTML = '<strong>'+n+t(' of ',' מתוך ')+original+t(' comparisons.',' השוואות.')+'</strong> '+filters[sample.selectedIndex];
+  put('accuracy','Forecast accuracy','דיוק התחזיות');
+  put('basis','Correct forecasts out of all comparisons','תחזיות נכונות מתוך כלל ההשוואות');
+  const names = {persistence:t('Repeat prior year','חזרה על השנה הקודמת'),cash:t('Cash confirmation','אישור לפי תזרים'),v6:number('v6'),neutral:t('Always neutral','תמיד ניטרלי')};
+  byId('bars').innerHTML = Object.entries(names).map(([key,name])=>{
+    const m = group[key];
+    return '<div class="bar" data-model="'+key+'"><div class="row"><span class="name">'+name+'</span><span class="value">'+number(m.hits+' / '+n)+'<b>'+number(fixed(m.accuracy)+'%')+'</b></span></div><div class="track" aria-hidden="true"><i style="width:'+m.accuracy*100+'%"></i></div></div>';
+  }).join('');
+  put('delta','Cash confirmation vs v6','אישור לפי תזרים לעומת '+number('v6'));
+  byId('gain').textContent = signed(gain);
+  put('units','percentage points','נקודות אחוז');
+  put('ci','95% interval from '+number(signed(lo))+' to '+number(signed(hi)), 'רווח סמך של 95% בין '+number(signed(lo))+' לבין '+number(signed(hi)));
+  const line = document.querySelector('.ruler em');
+  line.style.left = pos(lo)+'%';
+  line.style.width = (pos(hi)-pos(lo))+'%';
+  document.querySelector('.ruler b').style.left = pos(gain)+'%';
+  put('confidence','We resampled '+cash.cik_clusters+' companies. '+(lo<=0?'The interval includes zero. Accuracy could be lower than v6.':'The interval lies entirely above zero.'),
+  'בדגימה חוזרת של '+cash.cik_clusters+' חברות, רווח הסמך '+(lo<=0?'כולל את האפס. ייתכן שהדיוק ירד.':'נמצא כולו מעל לאפס.'));
+  put('difference','Cash confirmation got '+(cash.hits-v6.hits)+' more right than v6 and '+gap+' fewer than repeating the prior year.',
+  'לפי התזרים התקבלו '+(cash.hits-v6.hits)+' תחזיות נכונות יותר מאשר לפי '+number('v6')+', ו־'+gap+' פחות מחזרה על השנה הקודמת.');
+  put('changes',changed+' forecasts changed to neutral',changed+' תחזיות הפכו לניטרליות');
+  byId('corrected').textContent = corrected;
+  byId('spoiled').textContent = spoiled;
+  byId('avoided').textContent = changed-corrected-spoiled;
+  put('saved','newly correct neutral forecasts','תוצאות ניטרליות שזוהו כעת');
+  put('lost','correct directions lost','תחזיות כיוון נכונות שהוחמצו');
+  put('still','reversals reduced to neutral misses','תחזיות הפוכות שנמנעו אך נותרו שגויות');
+  put('method','The cash rule keeps a positive or negative v6 call only when free cash flow as a share of sales is on the same side of the peer median. Otherwise it predicts neutral.',
+  'הכלל משאיר את התחזית החיובית או השלילית של '+number('v6')+' רק כאשר שיעור התזרים החופשי מהמכירות נמצא באותו צד של חציון המתחרות. אחרת התחזית ניטרלית.');
+  put('details','Missed outcomes and reversals by method','החמצות ותחזיות הפוכות לפי שיטה');
+  const heads = [t('Method','שיטה'),t('Missed positives','חיוביות שהוחמצו'),t('Missed neutrals','ניטרליות שהוחמצו'),t('Missed negatives','שליליות שהוחמצו'),t('Reversals','כיוון הפוך'),t('Balanced accuracy','דיוק מאוזן'),t('Macro F1','ממוצע מדדי F1')];
+  document.querySelector('thead').innerHTML = '<tr>'+heads.map(label=>'<th scope="col">'+label+'</th>').join('')+'</tr>';
+  document.querySelector('tbody').innerHTML = Object.entries(names).map(([key,name])=>{
+    const r = group[key];
+    const cells = ['positive','neutral','negative'].map(d=>r[d+'_fn']+' / '+r[d+'_actual']);
+    cells.push(r.reversals, fixed(r.balanced_accuracy)+'%',fixed(r.macro_f1)+'%');
+    return '<tr><th scope="row">'+name+'</th>'+cells.map((v,i)=>'<td data-label="'+heads[i+1]+'">'+number(v)+'</td>').join('')+'</tr>';
+  }).join('');
+  put('definitions','Misses are counted within each actual class. A reversal is a positive forecast for a negative result or vice versa. Balanced accuracy averages recall across the three classes. Macro F1 averages each class’s F1 score.',
+  'בכל קטגוריה מוצגות ההחמצות מתוך כלל התוצאות בפועל. כיוון הפוך הוא תחזית חיובית כשהתוצאה שלילית, או להפך. הדיוק המאוזן הוא ממוצע שיעורי הזיהוי בשלוש הקטגוריות. מדד '+number('F1')+' מחושב לכל קטגוריה בנפרד ואז נלקח הממוצע.');
+  put('source','Historical SEC filings. Direction compares next year’s sales growth and net margin with peers. These results do not validate future forecasts or predict stock returns.',
+  'דוחות עבר שהוגשו לרשות ניירות הערך האמריקאית. הכיוון משווה את צמיחת המכירות ושיעור הרווח הנקי בשנה הבאה למתחרות. אין בכך הוכחה לדיוק בעתיד או ליכולת לחזות תשואות של מניות.');
+}
+byId('language').onclick = () => {hebrew = !hebrew; render()};
+phase.onchange = sample.onchange = render;
+render();
+</script>
+</body>
+</html>

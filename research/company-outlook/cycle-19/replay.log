@@ -1,0 +1,53 @@
+PASS sha256sum --quiet --check roster.sha256
+PASS sha256sum --quiet --check protocol.sha256
+PASS sha256sum --quiet --check freeze.sha256
+PASS sha256sum --quiet --check design.sha256
+PASS sha256sum --quiet --check freeze.sha256
+PASS sha256sum --quiet --check design.sha256
+PASS sha256sum --quiet --check frozen.sha256
+PASS sha256sum --quiet --check observations.sha256
+PASS -B baseline.py
+PASS -B extend.py
+PASS -B issue.py
+PASS -B inspect_notes.py
+PASS -B attach.py
+PASS -B score.py
+PASS -B market.py
+PASS -B chronology.py
+PASS -B severe_timing.py
+PASS -B cases.py
+PASS -B factors.py
+PASS -B sensitivities.py
+PASS -B memory_check.py
+PASS -B special.py
+PASS -B stations.py
+PASS -B decomposition.py
+PASS -B predict.py
+PASS -B check.py
+PASS -B audit.py
+PASS -B economics.py
+PASS -B forecast.py replay.csv
+PASS -B grade.py
+PASS -B robustness.py
+PASS sha256sum --quiet --check roster.sha256
+PASS sha256sum --quiet --check protocol.sha256
+PASS sha256sum --quiet --check freeze.sha256
+PASS sha256sum --quiet --check design.sha256
+PASS sha256sum --quiet --check freeze.sha256
+PASS sha256sum --quiet --check design.sha256
+PASS sha256sum --quiet --check frozen.sha256
+PASS sha256sum --quiet --check observations.sha256
+PASS -B report/build.py
+PASS -B database.py
+PASS -B reference.py
+PASS -B us.py
+PASS -B rates.py
+PASS -B financial.py
+PASS -B investment.py
+PASS -B supplemental.py
+PASS -B embed.py
+PASS -B db_audit.py
+Matched 110 artifacts including HTML and SQLite
+Local replay passed
+SQLite tables 108 records 55748 values 1699613 views checked 4
+Delivery checks passed. Links, factor tables, all case counts, earlier summaries, freeze and worktree guards match.

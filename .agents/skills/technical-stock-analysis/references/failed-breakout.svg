@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="678" viewBox="0 0 1080 678" role="img" aria-labelledby="title desc">
+<title id="title">Apple, a breakout followed by a price decline</title>
+<desc id="desc">Daily candles for 19 October through 10 November 2015. The 20-session high of 121.22 dollars was breached intraday on 2 November and on a closing basis on 3 November. From the next open to the fifth close the stock fell 5.17 percent, excluding dividends and costs.</desc>
+<rect width="1080" height="678" fill="#fafbfe"/>
+<g font-family="Lato, DejaVu Sans, sans-serif">
+<text x="44" y="47" fill="#152B44" font-size="34" font-weight="800" text-anchor="start">A breakout can trigger and still lose ground</text>
+<text x="44" y="81" fill="#445E75" font-size="18" font-weight="400" text-anchor="start">AAPL   /   Nasdaq   /   Daily prices in USD   /   19/10/2015 – 10/11/2015</text>
+<rect x="737" y="105" width="280" height="355" fill="#f9eee9" stroke="none" stroke-width="2"/>
+<path d="M66 447L1017 447" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="452" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">110</text>
+<path d="M66 407L1017 407" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="412" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">112</text>
+<path d="M66 367L1017 367" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="372" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">114</text>
+<path d="M66 327L1017 327" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="332" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">116</text>
+<path d="M66 287L1017 287" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="292" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">118</text>
+<path d="M66 247L1017 247" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="252" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">120</text>
+<path d="M66 207L1017 207" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="212" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">122</text>
+<path d="M66 167L1017 167" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="172" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">124</text>
+<path d="M66 127L1017 127" stroke="#d6dfe7" stroke-width="1" />
+<text x="54" y="132" fill="#445E75" font-size="14" font-weight="400" text-anchor="end">126</text>
+<text x="877" y="129" fill="#B73F31" font-size="16" font-weight="700" text-anchor="middle">5 sessions after confirmation</text>
+<path d="M598 222.6L1017 222.6" stroke="#5E459D" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="85" y="184" fill="#5E459D" font-size="18" font-weight="700" text-anchor="start">Frozen 20-session high   $121.22</text>
+<path d="M355 179L598 222.6" stroke="#5E459D" stroke-width="1.5" />
+<g><title>19/10/2015 O 110.80 H 111.75 L 110.11 C 111.73</title>
+<path d="M94 444.8L94 412.0" stroke="#00766D" stroke-width="2" />
+<rect x="83" y="412.4" width="22" height="18.6" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<text x="94" y="485" fill="#445E75" font-size="15" font-weight="400" text-anchor="middle">19/10/2015</text>
+<g><title>20/10/2015 O 111.34 H 114.17 L 110.82 C 113.77</title>
+<path d="M150 430.6L150 363.6" stroke="#00766D" stroke-width="2" />
+<rect x="139" y="371.6" width="22" height="48.6" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<g><title>21/10/2015 O 114.00 H 115.58 L 113.70 C 113.76</title>
+<path d="M206 373.0L206 335.4" stroke="#B73F31" stroke-width="2" />
+<rect x="195" y="367.0" width="22" height="4.8" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<g><title>22/10/2015 O 114.33 H 115.50 L 114.10 C 115.50</title>
+<path d="M262 365.0L262 337.0" stroke="#00766D" stroke-width="2" />
+<rect x="251" y="337.0" width="22" height="23.4" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<g><title>23/10/2015 O 116.70 H 119.23 L 116.33 C 119.08</title>
+<path d="M318 320.4L318 262.4" stroke="#00766D" stroke-width="2" />
+<rect x="307" y="265.4" width="22" height="47.6" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<text x="318" y="485" fill="#445E75" font-size="15" font-weight="400" text-anchor="middle">23/10/2015</text>
+<g><title>26/10/2015 O 118.08 H 118.13 L 114.92 C 115.28</title>
+<path d="M374 348.6L374 284.4" stroke="#B73F31" stroke-width="2" />
+<rect x="363" y="285.4" width="22" height="56.0" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<g><title>27/10/2015 O 115.40 H 116.54 L 113.99 C 114.55</title>
+<path d="M430 367.2L430 316.2" stroke="#B73F31" stroke-width="2" />
+<rect x="419" y="339.0" width="22" height="17.0" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<g><title>28/10/2015 O 116.93 H 119.30 L 116.06 C 119.27</title>
+<path d="M486 325.8L486 261.0" stroke="#00766D" stroke-width="2" />
+<rect x="475" y="261.6" width="22" height="46.8" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<g><title>29/10/2015 O 118.70 H 120.69 L 118.27 C 120.53</title>
+<path d="M542 281.6L542 233.2" stroke="#00766D" stroke-width="2" />
+<rect x="531" y="236.4" width="22" height="36.6" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<g><title>30/10/2015 O 120.99 H 121.22 L 119.45 C 119.50</title>
+<path d="M598 258.0L598 222.6" stroke="#B73F31" stroke-width="2" />
+<rect x="587" y="227.2" width="22" height="29.8" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<text x="598" y="485" fill="#445E75" font-size="15" font-weight="400" text-anchor="middle">30/10/2015</text>
+<g><title>02/11/2015 O 120.80 H 121.36 L 119.61 C 121.18</title>
+<path d="M654 254.8L654 219.8" stroke="#00766D" stroke-width="2" />
+<rect x="643" y="223.4" width="22" height="7.6" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<g><title>03/11/2015 O 120.79 H 123.49 L 120.70 C 122.57</title>
+<path d="M710 233.0L710 177.2" stroke="#00766D" stroke-width="2" />
+<rect x="699" y="195.6" width="22" height="35.6" fill="white" stroke="#00766D" stroke-width="2"/>
+</g>
+<g><title>04/11/2015 O 123.13 H 123.82 L 121.62 C 122.00</title>
+<path d="M766 214.6L766 170.6" stroke="#B73F31" stroke-width="2" />
+<rect x="755" y="184.4" width="22" height="22.6" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<text x="766" y="485" fill="#445E75" font-size="15" font-weight="400" text-anchor="middle">04/11/2015</text>
+<g><title>05/11/2015 O 121.85 H 122.69 L 120.18 C 120.92</title>
+<path d="M822 243.4L822 193.2" stroke="#B73F31" stroke-width="2" />
+<rect x="811" y="210.0" width="22" height="18.6" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<g><title>06/11/2015 O 121.11 H 121.81 L 120.62 C 121.06</title>
+<path d="M878 234.6L878 210.8" stroke="#B73F31" stroke-width="2" />
+<rect x="867" y="224.8" width="22" height="1.5" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<g><title>09/11/2015 O 120.96 H 121.81 L 120.05 C 120.57</title>
+<path d="M934 246.0L934 210.8" stroke="#B73F31" stroke-width="2" />
+<rect x="923" y="227.8" width="22" height="7.8" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<g><title>10/11/2015 O 116.90 H 118.07 L 116.06 C 116.77</title>
+<path d="M990 325.8L990 285.6" stroke="#B73F31" stroke-width="2" />
+<rect x="979" y="309.0" width="22" height="2.6" fill="#B73F31" stroke="#B73F31" stroke-width="2"/>
+</g>
+<text x="990" y="485" fill="#445E75" font-size="15" font-weight="400" text-anchor="middle">10/11/2015</text>
+<path d="M654 259.8L654 292" stroke="#152B44" stroke-width="1.4" />
+<circle cx="654" cy="306" r="14" fill="#152B44"/>
+<text x="654" y="311" fill="white" font-size="15" font-weight="800" text-anchor="middle">1</text>
+<path d="M710 238.0L710 270" stroke="#152B44" stroke-width="1.4" />
+<circle cx="710" cy="284" r="14" fill="#152B44"/>
+<text x="710" y="289" fill="white" font-size="15" font-weight="800" text-anchor="middle">2</text>
+<path d="M990 330.8L990 361" stroke="#152B44" stroke-width="1.4" />
+<circle cx="990" cy="375" r="14" fill="#152B44"/>
+<text x="990" y="380" fill="white" font-size="15" font-weight="800" text-anchor="middle">3</text>
+<text x="44" y="536" fill="#152B44" font-size="20" font-weight="800" text-anchor="start">1    Intraday breach</text>
+<text x="44" y="566" fill="#445E75" font-size="17" font-weight="400" text-anchor="start">02/11/2015   ·   High $121.36</text>
+<text x="44" y="590" fill="#445E75" font-size="17" font-weight="400" text-anchor="start">Close $121.18 stayed below.</text>
+<text x="380" y="536" fill="#152B44" font-size="20" font-weight="800" text-anchor="start">2    Alert confirmed</text>
+<text x="380" y="566" fill="#445E75" font-size="17" font-weight="400" text-anchor="start">03/11/2015   ·   Close $122.57</text>
+<text x="380" y="590" fill="#445E75" font-size="17" font-weight="400" text-anchor="start">Next session opened at $123.13.</text>
+<text x="727" y="536" fill="#152B44" font-size="20" font-weight="800" text-anchor="start">3    Price fell 5.17%</text>
+<text x="727" y="566" fill="#445E75" font-size="17" font-weight="400" text-anchor="start">10/11/2015   ·   Close $116.77</text>
+<text x="727" y="590" fill="#445E75" font-size="17" font-weight="400" text-anchor="start">Measured from the next open.</text>
+<path d="M44 612L1036 612" stroke="#ccd8e2" stroke-width="1" />
+<text x="44" y="646" fill="#445E75" font-size="15" font-weight="400" text-anchor="start">Hollow = up day, filled = down day. Trading sessions equally spaced. Plotly AAPL data, excluding dividends and costs.</text>
+</g></svg>

@@ -1,0 +1,42 @@
+case,ids,measure,value,unit
+ZIM,ZIM2023F ZIM2023Y,FY23 residual outside three named sales drivers,-136.0,USDm
+ZIM,ZIM2023F ZIM2023Y,FY23 group sales delta,-7399.4,USDm
+ZIM,ZIM2023F ZIM2023Y,FY23 OP adding back impairment only,-447.6,USDm
+ZIM,ZIM2023F ZIM2023Y,2022 operating cash less principal repaid and paid interest,4439.7,USDm
+ZIM,ZIM2023F ZIM2023Y,2022 also less acquisitions and capitalized expenditures,4094.2,USDm
+ZIM,ZIM2023F ZIM2023Y,2023 operating cash less principal repaid and paid interest,-1073.8,USDm
+ZIM,ZIM2023F ZIM2023Y,2023 also less acquisitions and capitalized expenditures,-1189.5,USDm
+ZIM,ZIM2022Q,Q3 2022 lease liabilities,4444.7,USDm
+ZIM,ZQ1 ZQ2,Q2 2022 sequential realized freight,-6.548857,%
+ZIM,ZIM2023F,2023 change from rates at 2022 quantity,-6885.06,USDm
+ZIM,ZIM2023F,2023 change from quantity at 2023 rates,-119.097,USDm
+ICL,ICL2022Q,Q3 2022 potash segment less internal and other in nine months,2142.0,USDm
+ICL,ICL2023F,FY23 external potash revenue delta,-1017.0,USDm
+ICL,ICL2023F,FY23 CIF delta,-42.375367,%
+ICL,ICL2023F,FY23 reported potash sales volume delta,4.089798,%
+ICL,ICL2023F ICL2024Y,2023 OCF on recast classification,1710.0,USDm
+ICL,ICL2023F ICL2024Y,2024 OCF on earlier classification,1363.0,USDm
+ICL,ICL2024F,FY24 OCF change with consistent comparative,-14.152047,%
+ICL,ICL2023F ICL2024F,FY24 OCF change with invalid splice,-7.962382,%
+ICL,ICL2025Y,FY25 adjusted operating profit,873.0,USDm
+ICL,ICL2025Y,FY24 adjusted operating profit,873.0,USDm
+ICL,ICL2025Y,FY25 margin change with prior-year water provision alone added back,-2.101855,pp
+ICL,ICL2025Y,FY25 adjusted margin change,-0.556623,pp
+Tefron,T06,Q3 2006 margin change,2.827826,pp
+Tefron,T06Y,Q4 2006 growth,8.713233,%
+Tefron,T07Q1,Q1 2007 margin change,-4.934365,pp
+Tefron,T07Q1 T07Q3,Q2 2007 sales derived from year to date,40.623,USDm
+Tefron,T07Q1 T06Y,Q2 2007 sales needed at May guidance approximation,43.76152,USDm
+Tefron,T07F,FY07 sales change,-15.677498,%
+Tefron,T07Y T07F,Nike and Victoria decline relative to total sales decline,92.573754,%
+Tefron,T07F,FY07 margin change,-12.655373,pp
+Tefron,T07F,FY07 OP change,-24.131,USDm
+Tefron,T07F,Q4 2007 OP after adding obsolete inventory back,-2.056,USDm
+Tefron,T06 T07Q3,2006-11-07 to reported Q3 loss,373.0,days
+Tefron,T06Y T07Q3,2007-02-20 to reported Q3 loss,268.0,days
+Tefron,T07Q1 T07Q3,2007-05-07 to reported Q3 loss,192.0,days
+Tefron,T07 T07Q3,2007-07-05 to reported Q3 loss,133.0,days
+Tefron,T09Y,Rights plus private placement gross proceeds,4.0,USDm
+Lipman,LC,FY05 reported sales growth,30.3433,%
+Partner,PARTY,FY12 cellular service revenue change,-15.442561,%
+Partner,PARTY,FY12 cellular operating profit change,-42.346542,%

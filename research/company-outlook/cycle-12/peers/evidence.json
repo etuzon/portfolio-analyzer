@@ -1,0 +1,6544 @@
+{
+ "LGI": {
+  "retrieved_utc": "2026-12-13T19:33:48.025334+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1580670/000158067026000088/lgih-20260930.htm",
+  "sha256": "6885e2d1cf7802de6b8fcc467f32f1f3541dfffe408078c949c1d612f1676e35",
+  "accession": "0001580670-26-000088",
+  "filed": "2026-11-03",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 444464000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 403501000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 24556000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3936449000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1776023000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 189811000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "HomeBuildingMember"
+    ],
+    "usd": 437507000.0
+   },
+   "InventoryRealEstate": {
+    "tag": "InventoryRealEstate",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3487271000.0
+   },
+   "NotesPayable": {
+    "tag": "NotesPayable",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1544466000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4100000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 355280000.0
+   }
+  }
+ },
+ "SDH": {
+  "retrieved_utc": "2026-12-13T19:33:48.635553+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1982518/000162828026070123/sdhc-20260930.htm",
+  "sha256": "03cc2e3740b754854ccd9be0d8a27d1ec12262cd5bac76bea0ec68f3714d73aa",
+  "accession": "0001628280-26-070123",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 262509000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-11",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 262041000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 577000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 633844000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 197113000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8724000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-200",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "SoutheastMember",
+     "ReportableGeographicalComponentsMember"
+    ],
+    "usd": 163178000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5922000.0
+   },
+   "InventoryRealEstate": {
+    "tag": "InventoryRealEstate",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 386530000.0
+   },
+   "NotesPayable": {
+    "tag": "NotesPayable",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 101420000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 81307000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 355424000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3075000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 219791000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 66000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3031000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2454000.0
+   }
+  }
+ },
+ "CCS": {
+  "retrieved_utc": "2026-12-13T19:33:50.076549+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1576940/000157694026000071/ccs-20260930x10q.htm",
+  "sha256": "46c09e4a4ba2ce37098516696d6cffd06ac7c5029575d4bdd9a944fb99a43d84",
+  "accession": "0001576940-26-000071",
+  "filed": "2026-10-29",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "Duration_7_1_2026_To_9_30_2026",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 864467000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "Duration_7_1_2025_To_9_30_2025",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 980284000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "Duration_7_1_2026_To_9_30_2026",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 12617000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4790025000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2229027000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 75232000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "Duration_7_1_2026_To_9_30_2026_srt_ProductOrServiceAxis_us-gaap_HomeBuildingMember",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "HomeBuildingMember"
+    ],
+    "usd": 843316000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 86086000.0
+   },
+   "NotesPayable": {
+    "tag": "NotesPayable",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1165321000.0
+   },
+   "LineOfCredit": {
+    "tag": "LineOfCredit",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 456000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2560998000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11180000.0
+   },
+   "DebtAndCapitalLeaseObligations": {
+    "tag": "DebtAndCapitalLeaseObligations",
+    "context": "As_Of_9_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1812587000.0
+   }
+  }
+ },
+ "Jones": {
+  "retrieved_utc": "2026-12-13T19:33:49.219307+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1083522/000149315226050915/form10-q.htm",
+  "sha256": "35463fa2355efe79c9530906b49e4005bfc330a525aeb744d9d36f980090c843",
+  "accession": "0001493152-26-050915",
+  "filed": "2026-11-10",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 13705000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "From2025-07-012025-09-30",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 4500000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 471000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 19742000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 15760000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 107000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "From2026-07-012026-09-30_country_US",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "US"
+    ],
+    "usd": 11678000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4363000.0
+   },
+   "LineOfCredit": {
+    "tag": "LineOfCredit",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3456000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3982000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue.other": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4400000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8985000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 400000.0
+   }
+  }
+ },
+ "Buda": {
+  "retrieved_utc": "2026-12-13T19:33:49.388653+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/2079720/000149315226051515/form10-q.htm",
+  "sha256": "af0bbb50f601758f78636367fbe7d1eaed9d9dbfc51c7f95d90c1b7ca219d85b",
+  "accession": "0001493152-26-051515",
+  "filed": "2026-11-13",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5207000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "From2025-07-012025-09-30",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 3167000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 866000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 24999000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2108000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1730000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "From2026-07-012026-09-30_custom_PrivateLabelOtherMember",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PrivateLabelOtherMember"
+    ],
+    "usd": 3341000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 19277000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 666000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 652000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 22891000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3083000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 996000.0
+   }
+  }
+ },
+ "WVVI": {
+  "retrieved_utc": "2026-12-13T19:33:50.266062+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/838875/000119983526000395/wvvi-10q.htm",
+  "sha256": "be4a2ecce949b65d25ef87270c3b4950c332bafbf557ce6e106a30023d0d9510",
+  "accession": "0001199835-26-000395",
+  "filed": "2026-11-12",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8901461.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "From2025-07-012025-09-30",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 8353200.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -1050820.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 103696237.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 38289550.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 47620675.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "From2026-07-012026-09-30_custom_DirectSalesMember",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "DirectSalesMember"
+    ],
+    "usd": 4692721.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 609194.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 10230254.0
+   },
+   "LineOfCredit": {
+    "tag": "LineOfCredit",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 636350.0
+   },
+   "NotesPayableCurrent": {
+    "tag": "NotesPayableCurrent",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 794951.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3146307.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11143272.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 65406687.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "AsOf2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 14434173.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3580662.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "From2026-07-012026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -1109816.0
+   }
+  }
+ },
+ "Equator": {
+  "retrieved_utc": "2026-12-13T19:33:50.292767+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1414953/000157587226000761/mojo005_10q.htm",
+  "sha256": "e5b40ca27e0a6e4e0b60bfdcfde0db3d043b9895edb6f696b2732ea74017e344",
+  "accession": "0001575872-26-000761",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "P07_01_2026To09_30_2026",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1510658.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "P07_01_2025To09_30_2025",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1184589.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "P07_01_2026To09_30_2026",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 123058.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "PAsOn09_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2211484.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "PAsOn09_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 226174.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "PAsOn09_30_2026",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1985310.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "P07_01_2026To09_30_2026",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 759321.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "P07_01_2026To09_30_2026",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 243847.0
+   }
+  }
+ },
+ "MXL": {
+  "retrieved_utc": "2026-12-13T19:34:10.486165+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000061/mxl-20260930.htm",
+  "sha256": "78bda2dc7e5a3d6ea215603d033a6b8c052c9183ebcbbf8f06e1efc583749328",
+  "accession": "0001288469-26-000061",
+  "filed": "2026-10-22",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 218057000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 126459000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28902000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 916429000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 383420000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 41276000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-300",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "InfrastructureMember"
+    ],
+    "usd": 124907000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 81085000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 18095000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 164062000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 533009000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 165000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 164062000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 89987000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 30227000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2692000.0
+   }
+  }
+ },
+ "AAOI": {
+  "retrieved_utc": "2026-12-13T19:34:10.955673+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926035282/aaoi20260930_10q.htm",
+  "sha256": "2f896dcbc1b080f060d3cf87037da3ce47dbbcf62414bad5d6d71a0c4e159c67",
+  "accession": "0001437749-26-035282",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "d_2026-07-01_2026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 269875000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "d_2025-07-01_2025-09-30",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 118630000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "d_2026-07-01_2026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6300000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3135626000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 894278000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1043993000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "d_2026-07-01_2026-09-30_ProductOrServiceAxis-DataCenterMember",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "DataCenterMember"
+    ],
+    "usd": 155609000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 605413000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 70509000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2241348000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 96576000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 59990000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 36586000.0
+   },
+   "ConvertibleNotesPayable": {
+    "tag": "ConvertibleNotesPayable",
+    "context": "i_2026-09-30",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 128836000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "d_2026-07-01_2026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 193720000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "d_2026-07-01_2026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -1442000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "d_2026-07-01_2026-09-30",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1221000.0
+   }
+  }
+ },
+ "Shoals": {
+  "retrieved_utc": "2026-12-13T19:34:11.037635+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1831651/000183165126000123/shls-20260930.htm",
+  "sha256": "f16182554ef86338b098057986ef12480384ee9e99a19d4b3a76abd14656101d",
+  "accession": "0001831651-26-000123",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-8",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 195308000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-9",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 135804000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-8",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 17870000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 978696000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 340574000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 62686000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-167",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "SystemSolutionsMember"
+    ],
+    "usd": 150399000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7674000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 42881000.0
+   },
+   "LongTermLineOfCredit": {
+    "tag": "LongTermLineOfCredit",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 163750000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 638122000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-8",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 132912000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-8",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28966000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-8",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3894000.0
+   }
+  }
+ },
+ "Astera": {
+  "retrieved_utc": "2026-12-13T19:34:11.274534+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629726000045/alab-20260930.htm",
+  "sha256": "493442d1d1decb8a27398707b8291d79af86a61a8f04cf897c59d40c49c40ec0",
+  "accession": "0001736297-26-000045",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 584899000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 230575000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 182944000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2300333000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 300865000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 170713000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-56",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "SG"
+    ],
+    "usd": 310237000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 209396000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1999468000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 37066000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 162147000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 179056000.0
+   }
+  }
+ },
+ "Choice": {
+  "retrieved_utc": "2026-12-13T19:34:33.836947+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1046311/000104631126000033/chh-20260930.htm",
+  "sha256": "00e7613663741b43d4a06746be5916b0fdd8848a1c2342993cc44ec143168aa5",
+  "accession": "0001046311-26-000033",
+  "filed": "2026-11-02",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 458328000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "c-24",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 447340000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 57912000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3138934000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3007176000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 645102000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "c-3",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "FranchiseAndManagementFeesMember"
+    ],
+    "usd": 203667000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 170594000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 72528000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2177105000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 131758000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-26",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2177105000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 106479000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 25575000.0
+   }
+  }
+ },
+ "Xenia": {
+  "retrieved_utc": "2026-12-13T19:34:34.367285+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1616000/000162828026069588/xhr-20260930.htm",
+  "sha256": "51623461ce0dee42166934cd98f8bd0f7c594f14e7cebde8409e9b8c0053f013",
+  "accession": "0001628280-26-069588",
+  "filed": "2026-11-03",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 263835000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-18",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 236417000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -2701000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2736872000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1585207000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "OccupancyMember"
+    ],
+    "usd": 149685000.0
+   },
+   "RealEstateInvestmentPropertyNet": {
+    "tag": "RealEstateInvestmentPropertyNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2400614000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 161404000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1358966000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1094879000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 56786000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1368732000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11633000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 191288000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 16271000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 20341000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -2887000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -186000.0
+   }
+  }
+ },
+ "Park": {
+  "retrieved_utc": "2026-12-13T19:34:34.755826+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1617406/000161740626000050/pk-20260930.htm",
+  "sha256": "cdad7dacacb21b656b84f71b5a5d95de0633650cc6ae7655e4143ea0c2ec695d",
+  "accession": "0001617406-26-000050",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 602000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-24",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 610000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -18000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7695000000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4729000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6893000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-7",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "OccupancyMember"
+    ],
+    "usd": 367000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 295000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 154000000.0
+   },
+   "DebtAndCapitalLeaseObligations": {
+    "tag": "DebtAndCapitalLeaseObligations",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3923000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3024000000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -58000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3955000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 38000000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 55000000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -15000000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-23",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3000000.0
+   }
+  }
+ },
+ "Travel": {
+  "retrieved_utc": "2026-12-13T19:34:35.197824+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1361658/000136165826000064/wyn-20260930.htm",
+  "sha256": "d6949015146344ca6ef554b9ee882ad69d2b7fc691f3e5f1381c32eb3d9b3625",
+  "accession": "0001361658-26-000064",
+  "filed": "2026-10-27",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "c-19",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1101000000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "c-20",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1044000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-19",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 108000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7301000000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8308000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 607000000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "c-3",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "VacationOwnershipInterestSalesMember"
+    ],
+    "usd": 545000000.0
+   },
+   "DebtAndCapitalLeaseObligations": {
+    "tag": "DebtAndCapitalLeaseObligations",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4041000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -1007000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 306000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6066000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 84000000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-19",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 22000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-19",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 195000000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-19",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 108000000.0
+   }
+  }
+ },
+ "SPS": {
+  "retrieved_utc": "2026-12-13T19:34:39.301544+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1092699/000109269926000075/spsc-20260930.htm",
+  "sha256": "2c55676f94d8e7b596f6951147fe29a8266703592c128edc68b881f126bfe821",
+  "accession": "0001092699-26-000075",
+  "filed": "2026-10-29",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 197647000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 189904000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 30683000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1132598000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 199696000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 43943000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-78",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "RecurringRevenuesMember"
+    ],
+    "usd": 188980000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 153818000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5656000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 932902000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 57101000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 39929000.0
+   }
+  }
+ },
+ "Vertex": {
+  "retrieved_utc": "2026-12-13T19:34:39.958801+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1806837/000110465926123357/verx-20260930x10q.htm",
+  "sha256": "cfdcf3eda3f8115f0c5e5d0751722469548e1966148bbe083d6e64b745ba3340",
+  "accession": "0001104659-26-123357",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "Duration_7_1_2026_To_9_30_2026_0Fn3ATV8ika0Y3skRN6erg",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 213275000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "Duration_7_1_2025_To_9_30_2025_SjV_CgpnE0W_Y79DgWvsnA",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 192112000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "Duration_7_1_2026_To_9_30_2026_0Fn3ATV8ika0Y3skRN6erg",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -46633000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1168030000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 987868000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 217727000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "Duration_7_1_2026_To_9_30_2026_srt_ProductOrServiceAxis_us-gaap_LicenseAndServiceMember_GoCkcUDd-kWgXMsdGasafA",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "LicenseAndServiceMember"
+    ],
+    "usd": 181677000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 217797000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7830000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 339170000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 180162000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 345000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "As_Of_9_30_2026_84bBSCAfQEuq0E0ZQzyaQA",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 339170000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "Duration_7_1_2026_To_9_30_2026_0Fn3ATV8ika0Y3skRN6erg",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 73066000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "Duration_7_1_2026_To_9_30_2026_0Fn3ATV8ika0Y3skRN6erg",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 314000.0
+   }
+  }
+ },
+ "Bandwidth": {
+  "retrieved_utc": "2026-12-13T19:34:40.141197+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1514416/000151441626000082/band-20260930.htm",
+  "sha256": "d970010f34459668ec62a9aea04e39b16a45d8a33b9bad0ec76cb520e0b20627",
+  "accession": "0001514416-26-000082",
+  "filed": "2026-10-29",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 234017000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-11",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 191895000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5247000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1094409000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 712409000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 160518000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-240",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "US"
+    ],
+    "usd": 207167000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 171315000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 151003000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 310584000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 382000000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 149217000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1795000.0
+   }
+  }
+ },
+ "Appian": {
+  "retrieved_utc": "2026-12-13T19:34:40.325990+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1441683/000144168326000061/appn-20260930.htm",
+  "sha256": "a96b4bbe89b77fe258525b01db6079577b951f7c685e1f3eb0605d8927195f81",
+  "accession": "0001441683-26-000061",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 234632000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-19",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 187004000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 12341000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 600904000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 698778000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 35271000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "SubscriptionsSoftwareAndSupportMember"
+    ],
+    "usd": 187754000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 47326000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 29628000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2894000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 196591000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -97874000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 199485000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 63478000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 21303000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3304000.0
+   }
+  }
+ },
+ "Workiva": {
+  "retrieved_utc": "2026-12-13T19:34:45.239127+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1445305/000144530526000085/wk-20260930.htm",
+  "sha256": "be7f6144890312a2ba6ab793b7fad030ef58346efff83dc1529f32d5cc94eab1",
+  "accession": "0001445305-26-000085",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 262963000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-19",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 224166000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 19107000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1385824000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1431751000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 19090000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "LicenseAndServiceMember"
+    ],
+    "usd": 246183000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 333770000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8059000.0
+   },
+   "ConvertibleDebtNoncurrent": {
+    "tag": "ConvertibleDebtNoncurrent",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 697897000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -45927000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 49698000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 17837000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3057000.0
+   }
+  }
+ },
+ "Rapid7": {
+  "retrieved_utc": "2026-12-13T19:34:45.359015+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1560327/000156032726000050/rp-20260930.htm",
+  "sha256": "78e24dc39464ba45cd52f4198d03c3b07485249579054e17bd5393a0ac5ff765",
+  "accession": "0001560327-26-000050",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 212404000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 217960000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3511000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1736069000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1515322000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 26637000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "ProductMember"
+    ],
+    "usd": 206086000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 335714000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 39031000.0
+   },
+   "ConvertibleDebtCurrent": {
+    "tag": "ConvertibleDebtCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 598849000.0
+   },
+   "ConvertibleDebtNoncurrent": {
+    "tag": "ConvertibleDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 296389000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 220747000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 64553000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8950000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2574000.0
+   }
+  }
+ },
+ "Clear": {
+  "retrieved_utc": "2026-12-13T19:34:45.672576+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1856314/000185631426000055/you-20260930.htm",
+  "sha256": "7b367b1dfb84c15d801f6c89f2359af66158c04312d8e5f2e9a0250c7ad38722",
+  "accession": "0001856314-26-000055",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-16",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 292850000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-17",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 229193000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-16",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 53171000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1262482000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1132000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 62362000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 35353000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 96058000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 120202000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-6",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 10280000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-16",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 82926000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-16",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 75342000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-16",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 22171000.0
+   }
+  }
+ },
+ "Fresh": {
+  "retrieved_utc": "2026-12-13T19:34:46.006288+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1544522/000154452226000172/frsh-20260930.htm",
+  "sha256": "29f1c44cb9e091aefc9c36697bff69608b5fa235c4b3c39b0e6fead8a549f8be",
+  "accession": "0001544522-26-000172",
+  "filed": "2026-11-03",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 245428000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-11",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 215118000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 18296000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1497673000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 583272000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 47750000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-192",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "SubscriptionServicesSoftwareLicensesAndMaintenanceMember"
+    ],
+    "usd": 242710000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 466650000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 29767000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 914401000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 35993000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28223000.0
+   }
+  }
+ },
+ "Twilio": {
+  "retrieved_utc": "2026-12-13T19:34:46.389611+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1447669/000144766926000110/twlo-20260930.htm",
+  "sha256": "892a842f58e5c9b84622ad45bc3d0c52df28adc5badd10a45242008a5b25b879",
+  "accession": "0001447669-26-000110",
+  "filed": "2026-10-30",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1559536000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1300402000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 161157000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11106939000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1936346000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 183870000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-136",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "US"
+    ],
+    "usd": 997341000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1061531000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 25740000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 993606000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 9170593000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 799006000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 148630000.0
+   }
+  }
+ },
+ "Roblox": {
+  "retrieved_utc": "2026-12-13T19:34:46.926380+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1315098/000162828026068253/rblx-20260930.htm",
+  "sha256": "b088efb789717012535698f0cac92fcf326ce3596c707fa5b6215e83ba3f8a46",
+  "accession": "0001628280-26-068253",
+  "filed": "2026-10-29",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1572000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-11",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1360000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -227000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 10045000000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 10072000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 891000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-69",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "GeographicConcentrationRiskMember",
+     "SalesRevenueNetMember",
+     "UnitedStatesAndCanadaMember"
+    ],
+    "usd": 895000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1093000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 764000000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1009000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -1000000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -26000000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 318000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -283000000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11000000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -230000000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -3000000.0
+   }
+  }
+ },
+ "CoreWeave": {
+  "retrieved_utc": "2026-12-13T19:34:47.265083+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm",
+  "sha256": "5615dd41c36071fad81e9a038f90114ec038b2a4ea64bd19dadabcf29fb2a8c0",
+  "accession": "0001769628-26-000465",
+  "filed": "2026-11-12",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3661000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1365000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -709000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 91481000000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 87456000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 56778000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-472",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "US"
+    ],
+    "usd": 3437000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4122000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 18922000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4025000000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 47505000000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1183000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 207000000.0
+   }
+  }
+ },
+ "Palantir": {
+  "retrieved_utc": "2026-12-13T19:34:47.614165+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm",
+  "sha256": "69fe520bab49c6536c35c5e75172c8a5959de9cc015ce5ce702c2006e6e52b54",
+  "accession": "0001321655-26-000048",
+  "filed": "2026-11-03",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2313411000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1181092000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1128012000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 13412976000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2067876000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 65000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-182",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "GovernmentOperatingSegmentMember",
+     "OperatingSegmentsMember"
+    ],
+    "usd": 1145540000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3619414000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 244938000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11227981000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 117119000.0
+   },
+   "CostOfRevenue": {
+    "tag": "CostOfRevenue",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 383286000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1084845000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1134441000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6429000.0
+   }
+  }
+ },
+ "Biodesix": {
+  "retrieved_utc": "2026-12-13T19:34:57.742549+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1439725/000119312526449763/bdsx-20260930.htm",
+  "sha256": "d587dfdf5b0a78757395b45d371a75c860b4b251dcdeec598ab99668b052d6fc",
+  "accession": "0001193125-26-449763",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "C_af25ca5c-2396-4964-98f9-53c416fbead2",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 24041000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "C_fd0d1cb2-373f-46ad-91d7-f1528b365f57",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 21768000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "C_af25ca5c-2396-4964-98f9-53c416fbead2",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -8032000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 93944000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 85269000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 23616000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "C_5aedf18e-4332-436d-b545-d2ee3a5a8a15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "DiagnosticTestsMember"
+    ],
+    "usd": 23055000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28409000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4334000.0
+   },
+   "LongTermNotesPayable": {
+    "tag": "LongTermNotesPayable",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 47146000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8675000.0
+   },
+   "NotesPayable": {
+    "tag": "NotesPayable",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 47146000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "C_017f085f-49d2-4531-a7a6-f9cf7648cfb9",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 50000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "C_af25ca5c-2396-4964-98f9-53c416fbead2",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -6112000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "C_af25ca5c-2396-4964-98f9-53c416fbead2",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2002000.0
+   }
+  }
+ },
+ "Exagen": {
+  "retrieved_utc": "2026-12-13T19:34:57.897434+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1274737/000127473726000065/exdx-20260930.htm",
+  "sha256": "1919ea02a95f45a09635b12ec3f9b5bba1a3823e6e059a244dff0159b5673ad6",
+  "accession": "0001274737-26-000065",
+  "filed": "2026-11-10",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 18417000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 17244000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -6336000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 55353000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 41578000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6058000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-84",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "CommercialMember"
+    ],
+    "usd": 9734000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28092000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3356000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 453000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 22359000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 13775000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue.other": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28100000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 22812000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7581000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -4408000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1201000.0
+   }
+  }
+ },
+ "Grail": {
+  "retrieved_utc": "2026-12-13T19:34:58.620706+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1699031/000162828026071041/gral-20260930.htm",
+  "sha256": "893453cebf6a8945c6d8b975390a4c1fe77d165a39735d237e5d401d2396cc44",
+  "accession": "0001628280-26-071041",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 37535000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 36194000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -103568000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2730562000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 277043000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 42691000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "ScreeningRevenueMember"
+    ],
+    "usd": 37269000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 28976000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 84073000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2453519000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue.other": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 29000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -144619000.0
+   }
+  }
+ },
+ "Caris": {
+  "retrieved_utc": "2026-12-13T19:34:58.886896+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/2019410/000201941026000069/cai-20260930.htm",
+  "sha256": "7357eb9a2872dc949946674493b211482ef15ed2531a704a9f02c4f6cb8b683f",
+  "accession": "0002019410-26-000069",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 275358000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-16",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 216833000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 15250000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1255623000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 616142000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 102295000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-7",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "MolecularProfilingServicesMember"
+    ],
+    "usd": 262707000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 89000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 393178000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 639481000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-5",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 393002000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 19316000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 9249000.0
+   }
+  }
+ },
+ "Billion": {
+  "retrieved_utc": "2026-12-13T19:34:59.120071+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/2070849/000207084926000082/blln-20260930.htm",
+  "sha256": "694c3bf5c23293294c40b87ca21dbed8a68d2343d21a52e8e477ba6ee99d43db",
+  "accession": "0002070849-26-000082",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 122981000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-11",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 83523000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 17391000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 760490000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 193944000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 26784000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-57",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PrenatalMember"
+    ],
+    "usd": 104289000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 561512000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 46300000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 88982000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 566546000.0
+   },
+   "LongTermDebt.other": {
+    "tag": "LongTermDebt",
+    "context": "c-4",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 89000000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 35836000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11023000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6000.0
+   }
+  }
+ },
+ "Guardant": {
+  "retrieved_utc": "2026-12-13T19:34:59.450406+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1576280/000157628026000044/gh-20260930.htm",
+  "sha256": "eb8eb9b3360aa540144fe32ca1bab5a1cf8301fe8c3723d9e9899e5c82f811bd",
+  "accession": "0001576280-26-000044",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 360975000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 265196000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -124362000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1885642000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2161544000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 151474000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-70",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "OncologyMember"
+    ],
+    "usd": 231264000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1026848000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 141245000.0
+   },
+   "ConvertibleDebtNoncurrent": {
+    "tag": "ConvertibleDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1502413000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -275902000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1502413000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 124822000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -132765000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1345000.0
+   }
+  }
+ },
+ "Southwest": {
+  "retrieved_utc": "2026-12-13T18:51:27.643104+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/92380/000009238026000107/luv-20260930.htm",
+  "sha256": "c50357731e1e62c555c09e9536697dd7aedcb41a04255bbcf32d46460055cc45",
+  "accession": "0000092380-26-000107",
+  "filed": "2026-10-22",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8422000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-18",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 6949000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 270000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 30539000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 20988000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PassengerMember"
+    ],
+    "usd": 7754000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3624000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 994000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": {
+    "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2153000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligations": {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3734000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7329000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 379000000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-17",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 70000000.0
+   }
+  }
+ },
+ "Frontier": {
+  "retrieved_utc": "2026-12-13T18:51:29.659583+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1670076/000167007626000103/fron-20260930.htm",
+  "sha256": "0ed26cd7d70d52d67727c8836ec72aea2e6de6ec498c29c7510ae935ddaca878",
+  "accession": "0001670076-26-000103",
+  "filed": "2026-10-28",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1355000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 886000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -104000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7032000000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6995000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 459000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PassengerMember"
+    ],
+    "usd": 1327000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 976000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4529000000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 160000000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 322000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 37000000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 486000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 486000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -108000000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 12000000.0
+   }
+  }
+ },
+ "Delta": {
+  "retrieved_utc": "2026-12-13T18:51:29.891593+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/27904/000002790426000038/dal-20260930.htm",
+  "sha256": "50b4117aea177bf3d6de8f3ac5955ba3e3f98f229210d09ffee52198b49ff39b",
+  "accession": "0000027904-26-000038",
+  "filed": "2026-10-09",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-3",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 20186000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-21",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 16673000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-3",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 756000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 86048000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 42206000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-9",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PassengerMember"
+    ],
+    "usd": 15534000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3787000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6120000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": {
+    "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3324000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligations": {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 9527000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 22513000000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 12096000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 12105000000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2981000000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 9124000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-3",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1454000000.0
+   }
+  }
+ },
+ "NVR": {
+  "retrieved_utc": "2026-12-13T18:56:14.880664+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/906163/000090616326000104/nvr-20260930.htm",
+  "sha256": "342ea38863e2c9654c77871ca05b165ad88d31e67e8c7218f031f5c403524e66",
+  "accession": "0000906163-26-000104",
+  "filed": "2026-11-04",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2402430000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "c-19",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 2609505000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-18",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 248605000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-8",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5565950000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-8",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2130957000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "c-10",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "HomeBuildingSegmentMember"
+    ],
+    "usd": 2349284000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-8",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3434993000.0
+   }
+  }
+ },
+ "MI": {
+  "retrieved_utc": "2026-12-13T18:56:15.163447+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/799292/000079929226000033/mho-20260930.htm",
+  "sha256": "22c57be7b2a4472555a7cc0aa830a4c5c382713f73bc122e9f4d698c1897866a",
+  "accession": "0000799292-26-000033",
+  "filed": "2026-10-23",
+  "values": {
+   "sales": {
+    "tag": "Revenues",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1076069000.0
+   },
+   "prior_sales": {
+    "tag": "Revenues",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 1131791000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 66553000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4860165000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1607598000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 34884000.0
+   },
+   "mix": {
+    "tag": "Revenues",
+    "context": "c-138",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "ConstructionMember"
+    ],
+    "usd": 1031362000.0
+   },
+   "InventoryRealEstate": {
+    "tag": "InventoryRealEstate",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3600648000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 49793000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3252567000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 66553000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 851592000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 83298000.0
+   }
+  }
+ },
+ "Pulte": {
+  "retrieved_utc": "2026-12-13T18:56:15.497410+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/822416/000082241626000043/phm-20260930.htm",
+  "sha256": "829cd2886a019e85624714cd0f7a5cf1e62271d405c14ccaaa2de8770d36f32a",
+  "accession": "0000822416-26-000043",
+  "filed": "2026-10-22",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3973846000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-22",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 4404799000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 475727000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 18484906000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5388945000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "HomeBuildingSegmentMember",
+     "OperatingSegmentsMember"
+    ],
+    "usd": 3866820000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1369902000.0
+   },
+   "NotesPayable": {
+    "tag": "NotesPayable",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1808896000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 13095961000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 107800000.0
+   },
+   "CostOfGoodsAndServicesSold": {
+    "tag": "CostOfGoodsAndServicesSold",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2906902000.0
+   }
+  }
+ },
+ "JetBlue": {
+  "retrieved_utc": "2026-12-13T18:56:39.303322+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1158463/000115846326000097/jblu-20260930.htm",
+  "sha256": "644e12e71c164b9f9eebc8e3071a3160f2f83277ca4b400ed81702f39e39b2c0",
+  "accession": "0001158463-26-000097",
+  "filed": "2026-10-26",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-12",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2812000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 2322000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-12",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -257000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 15966000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 11207000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-4",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PassengerMember"
+    ],
+    "usd": 2600000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1258000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 894000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": {
+    "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 482000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligations": {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 7911000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1337000000.0
+   },
+   "DebtAndCapitalLeaseObligations": {
+    "tag": "DebtAndCapitalLeaseObligations",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8450000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-2",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 8393000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-12",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -144000000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-12",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 149000000.0
+   }
+  }
+ },
+ "Global": {
+  "retrieved_utc": "2026-12-13T18:56:39.690100+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1846084/000119312526449445/jetmf-20260930.htm",
+  "sha256": "e4f09624a1d003b776ef42c26b5ff89702625a2a84813dba43cc2eeda2ba6e0a",
+  "accession": "0001193125-26-449445",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "C_c1336dcc-d437-47de-9996-435db358f18f",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 71768000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "C_7cb37930-470f-4fe1-aaeb-d54ddb62e19f",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 58022000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "C_c1336dcc-d437-47de-9996-435db358f18f",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 238000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 220825000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 247348000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 37437000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "C_3420ede4-ebd0-467e-9c5d-c10ce9f148f8",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "ACMIMember"
+    ],
+    "usd": 55154000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 13344000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 83271000.0
+   },
+   "NotesPayableCurrent": {
+    "tag": "NotesPayableCurrent",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2594000.0
+   },
+   "LongTermNotesPayable": {
+    "tag": "LongTermNotesPayable",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 39130000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -26598000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 75000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "C_1d3d4296-6fd4-4ac9-b987-73c6189848db",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 41724000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "C_c1336dcc-d437-47de-9996-435db358f18f",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4043000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "C_c1336dcc-d437-47de-9996-435db358f18f",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3817000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "C_c1336dcc-d437-47de-9996-435db358f18f",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 226000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "C_c1336dcc-d437-47de-9996-435db358f18f",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -12000.0
+   }
+  }
+ },
+ "Alaska": {
+  "retrieved_utc": "2026-12-13T18:56:39.941697+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/766421/000076642126000049/alk-20260930.htm",
+  "sha256": "6d707f3a8ec137d3484d51153d93b318c5fa63c5f91230bfe65228aeab202cdd",
+  "accession": "0000766421-26-000049",
+  "filed": "2026-11-06",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4308000000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-22",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 3766000000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -147000000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 21029000000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 12280000000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-115",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "PassengerRevenueMember"
+    ],
+    "usd": 3885000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 835000000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1325000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": {
+    "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 890000000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligations": {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5269000000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 3530000000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5976000000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 763000000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 5213000000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 6047000000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 82000000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-21",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 97000000.0
+   }
+  }
+ },
+ "Natera": {
+  "retrieved_utc": "2026-12-13T18:56:59.633360+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1604821/000162828026071145/ntra-20260930.htm",
+  "sha256": "cfa6f7970e905dcab6aec652e7f363610ce0a32b676825c9bc57953556aad6fd",
+  "accession": "0001628280-26-071145",
+  "filed": "2026-11-05",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 793981000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-14",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 592183000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -59912000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2748415000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 878857000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 353954000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-109",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "InsuranceCarriersMember"
+    ],
+    "usd": 733201000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 129445000.0
+   },
+   "ShortTermBorrowings": {
+    "tag": "ShortTermBorrowings",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 80295000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1869558000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": -68322000.0
+   },
+   "InterestExpenseNonoperating": {
+    "tag": "InterestExpenseNonoperating",
+    "context": "c-13",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 903000.0
+   }
+  }
+ },
+ "RadNet": {
+  "retrieved_utc": "2026-12-13T18:56:59.946418+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/790526/000162828026072345/rdnt-20260930.htm",
+  "sha256": "d165011edcda3a76a73e88a63fc87f934e88fc1de68d214671a7ecb3a10e4ff0",
+  "accession": "0001628280-26-072345",
+  "filed": "2026-11-09",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 638257000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-16",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 522869000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4153000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 4280398000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2843519000.0
+   },
+   "ppe": {
+    "tag": "PropertyPlantAndEquipmentNet",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 904274000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-277",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "ImagingCentersMember"
+    ],
+    "usd": 617042000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 750607000.0
+   },
+   "OperatingLeaseRightOfUseAsset": {
+    "tag": "OperatingLeaseRightOfUseAsset",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 755606000.0
+   },
+   "NotesPayableCurrent": {
+    "tag": "NotesPayableCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 31796000.0
+   },
+   "LongTermNotesPayable": {
+    "tag": "LongTermNotesPayable",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1293505000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1121296000.0
+   },
+   "MinorityInterest": {
+    "tag": "MinorityInterest",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 315583000.0
+   },
+   "LongTermDebt": {
+    "tag": "LongTermDebt",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1325301000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 31796000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1293505000.0
+   },
+   "LongTermDebtAndCapitalLeaseObligations": {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1330569000.0
+   },
+   "DebtInstrumentCarryingAmount": {
+    "tag": "DebtInstrumentCarryingAmount",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1336254000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 30261000.0
+   },
+   "ProfitLoss": {
+    "tag": "ProfitLoss",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 19151000.0
+   },
+   "NetIncomeLossAttributableToNoncontrollingInterest": {
+    "tag": "NetIncomeLossAttributableToNoncontrollingInterest",
+    "context": "c-15",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 14998000.0
+   }
+  }
+ },
+ "Fortrea": {
+  "retrieved_utc": "2026-12-13T18:56:59.973684+00:00",
+  "url": "https://www.sec.gov/Archives/edgar/data/1965040/000162828026068248/ftre-20260930.htm",
+  "sha256": "d5c9e8d5445b40eddb660e3987130b828c63f1edb3227b37b763d510a1ec4755",
+  "accession": "0001628280-26-068248",
+  "filed": "2026-10-29",
+  "values": {
+   "sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 691500000.0
+   },
+   "prior_sales": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-6",
+    "dates": [
+     "2025-07-01",
+     "2025-09-30"
+    ],
+    "dims": [],
+    "usd": 701300000.0
+   },
+   "net_income": {
+    "tag": "NetIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 600000.0
+   },
+   "assets": {
+    "tag": "Assets",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2738200000.0
+   },
+   "liabilities": {
+    "tag": "Liabilities",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 2205900000.0
+   },
+   "mix": {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "context": "c-83",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [
+     "NorthAmericaMember"
+    ],
+    "usd": 326000000.0
+   },
+   "CashAndCashEquivalentsAtCarryingValue": {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 220600000.0
+   },
+   "LongTermDebtCurrent": {
+    "tag": "LongTermDebtCurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 23400000.0
+   },
+   "LongTermDebtNoncurrent": {
+    "tag": "LongTermDebtNoncurrent",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 1031900000.0
+   },
+   "StockholdersEquity": {
+    "tag": "StockholdersEquity",
+    "context": "c-3",
+    "dates": [
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 532300000.0
+   },
+   "OperatingIncomeLoss": {
+    "tag": "OperatingIncomeLoss",
+    "context": "c-5",
+    "dates": [
+     "2026-07-01",
+     "2026-09-30"
+    ],
+    "dims": [],
+    "usd": 15000000.0
+   }
+  }
+ }
+}

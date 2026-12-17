@@ -1,0 +1,5 @@
+All matched cells 140454 of 5202 comparisons and 240 model chart rows
+File flags Counter({('US', 'false'): 332, ('US', 'disagree'): 298, ('US', 'repeated'): 215, ('US', 'apparent'): 210, ('CN', 'false'): 74, ('CN', 'disagree'): 39, ('CN', 'apparent'): 24, ('US', 'switch'): 16, ('CN', 'switch'): 9, ('US', 'miss'): 2}) company investment comparisons checked in both languages Counter({'US': 585, 'CN': 100})
+Local article links available 10
+8fbaf9b2a9f646406f3a269828a00f7da3a16fcca65286b245ccd97ec517921c report/data.js
+b1d70e5bebdf48838a2239670b674fd3078a05f39a2203fad7c4d6d02f9e1b97 report/standalone.html

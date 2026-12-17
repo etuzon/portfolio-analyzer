@@ -1,0 +1,318 @@
+cutoff,issuer,cik,year_end,filed,anchor_accession,cohorts,raw_gaps,other_tags
+30/06/2016,AAL,6201,31/12/2015,24/02/2016,0001193125-16-474605,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,AAL,6201,31/12/2016,22/02/2017,0001193125-17-051216,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2018,AAL,6201,31/12/2017,21/02/2018,0000006201-18-000009,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2016,ABBV,1551152,31/12/2015,19/02/2016,0001047469-16-010239,6,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,ABBV,1551152,31/12/2016,17/02/2017,0001551152-17-000004,6,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,ABBV,1551152,31/12/2017,16/02/2018,0001551152-18-000014,6,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,ABBV,1551152,31/12/2018,27/02/2019,0001551152-19-000008,6,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,ADBE,796343,27/11/2015,19/01/2016,0000796343-16-000224,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,ADBE,796343,02/12/2016,20/01/2017,0000796343-17-000031,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2018,ADBE,796343,01/12/2017,22/01/2018,0000796343-18-000015,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2019,ADBE,796343,30/11/2018,25/01/2019,0000796343-19-000019,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2020,ADBE,796343,29/11/2019,21/01/2020,0000796343-20-000013,3,debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2016,ADI,6281,31/10/2015,24/11/2015,0000006281-15-000044,1,debt,
+30/06/2017,ADI,6281,29/10/2016,22/11/2016,0000006281-16-000097,1,debt,
+30/06/2018,ADI,6281,28/10/2017,22/11/2017,0000006281-17-000144,1,debt,
+30/06/2019,ADI,6281,03/11/2018,27/11/2018,0000006281-18-000126,2,debt,
+30/06/2020,ADI,6281,02/11/2019,26/11/2019,0000006281-19-000144,2,debt,
+30/06/2021,ADI,6281,31/10/2020,24/11/2020,0000006281-20-000156,2,debt,
+30/06/2022,ADI,6281,30/10/2021,03/12/2021,0000006281-21-000294,2,debt,
+30/06/2023,ADI,6281,29/10/2022,22/11/2022,0000006281-22-000250,2,debt,
+30/06/2016,ADSK,769397,31/01/2016,23/03/2016,0000769397-16-000067,4,capex,PaymentsForCapitalImprovements
+30/06/2017,ADSK,769397,31/01/2017,21/03/2017,0000769397-17-000014,5,capex,PaymentsForCapitalImprovements
+30/06/2018,ADSK,769397,31/01/2018,22/03/2018,0000769397-18-000011,5,capex,PaymentsForCapitalImprovements
+30/06/2019,ADSK,769397,31/01/2019,25/03/2019,0000769397-19-000016,5,capex,PaymentsForCapitalImprovements
+30/06/2020,ADSK,769397,31/01/2020,19/03/2020,0000769397-20-000013,4,capex,PaymentsForCapitalImprovements
+30/06/2016,ALK,766421,31/12/2015,11/02/2016,0000766421-16-000065,1,revenue,PaymentsForFlightEquipment PaymentsToAcquireOtherProductiveAssets PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2017,ALK,766421,31/12/2016,28/02/2017,0000766421-17-000016,1,revenue,PaymentsForFlightEquipment PaymentsToAcquireOtherProductiveAssets PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2018,ALK,766421,31/12/2017,15/02/2018,0000766421-18-000015,1,revenue,PaymentsForFlightEquipment PaymentsToAcquireOtherProductiveAssets PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2025,ALK,766421,31/12/2024,14/02/2025,0000766421-25-000009,6,capex,PaymentsForFlightEquipment PaymentsToAcquireOtherProductiveAssets PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2016,AMD,2488,26/12/2015,18/02/2016,0000002488-16-000111,6,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,AMD,2488,31/12/2022,27/02/2023,0000002488-23-000047,9,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2024,AMD,2488,30/12/2023,31/01/2024,0000002488-24-000012,7,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2022,APA,1841666,31/12/2021,22/02/2022,0001784031-22-000009,1,capex debt revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2023,APA,1841666,31/12/2022,23/02/2023,0001784031-23-000007,1,capex debt revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2024,APA,1841666,31/12/2023,22/02/2024,0001784031-24-000003,1,capex debt revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2025,APA,1841666,31/12/2024,28/02/2025,0002040266-25-000007,1,capex debt revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2023,AVGO,1730168,30/10/2022,16/12/2022,0001730168-22-000118,2,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2024,AVGO,1730168,29/10/2023,14/12/2023,0001730168-23-000096,2,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2025,AVGO,1730168,03/11/2024,20/12/2024,0001730168-24-000139,2,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2016,BAX,10456,31/12/2015,26/02/2016,0001193125-16-479471,4,debt,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,BAX,10456,31/12/2016,23/02/2017,0001564590-17-002240,4,debt,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,BAX,10456,31/12/2017,23/02/2018,0001564590-18-002954,4,debt,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,BAX,10456,31/12/2018,21/02/2019,0001564590-19-003727,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2020,BAX,10456,31/12/2019,17/03/2020,0001628280-20-003693,4,debt,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities NetCashProvidedByUsedInOperatingActivitiesContinuingOperations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2016,BDX,10795,30/09/2015,25/11/2015,0001628280-15-008984,4,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,BDX,10795,30/09/2016,23/11/2016,0001628280-16-021658,4,debt,
+30/06/2018,BDX,10795,30/09/2017,22/11/2017,0000010795-17-000021,4,debt,
+30/06/2019,BDX,10795,30/09/2018,21/11/2018,0000010795-18-000036,4,debt,
+30/06/2020,BDX,10795,30/09/2019,27/11/2019,0000010795-19-000044,4,debt,
+30/06/2021,BDX,10795,30/09/2020,25/11/2020,0000010795-20-000055,4,debt,
+30/06/2022,BDX,10795,30/09/2021,24/11/2021,0000010795-21-000091,4,debt,
+30/06/2023,BDX,10795,30/09/2022,22/11/2022,0001628280-22-030686,4,debt ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2024,BDX,10795,30/09/2023,21/11/2023,0000010795-23-000098,4,debt ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2025,BDX,10795,30/09/2024,27/11/2024,0000010795-24-000084,4,debt ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,BMY,14272,31/12/2015,12/02/2016,0000014272-16-000288,6,debt,
+30/06/2018,BMY,14272,31/12/2017,13/02/2018,0000014272-18-000055,6,debt,
+30/06/2019,BSX,885725,31/12/2018,19/02/2019,0000885725-19-000011,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2020,BSX,885725,31/12/2019,25/02/2020,0000885725-20-000012,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2021,BSX,885725,31/12/2020,23/02/2021,0000885725-21-000008,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2022,BSX,885725,31/12/2021,23/02/2022,0000885725-22-000006,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2023,BSX,885725,31/12/2022,23/02/2023,0000885725-23-000008,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2024,BSX,885725,31/12/2023,20/02/2024,0000885725-24-000017,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2025,BSX,885725,31/12/2024,18/02/2025,0000885725-25-000011,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2016,CDNS,813672,02/01/2016,18/02/2016,0000813672-16-000040,6,debt,
+30/06/2017,CDNS,813672,31/12/2016,10/02/2017,0000813672-17-000006,6,debt,
+30/06/2018,CDNS,813672,30/12/2017,20/02/2018,0000813672-18-000008,6,debt,
+30/06/2019,CDNS,813672,29/12/2018,27/02/2019,0000813672-19-000008,6,debt,
+30/06/2020,CDNS,813672,28/12/2019,24/02/2020,0000813672-20-000007,6,debt,
+30/06/2021,CDNS,813672,02/01/2021,14/05/2021,0000813672-21-000021,6,debt,
+30/06/2022,CDNS,813672,01/01/2022,22/02/2022,0000813672-22-000012,6,debt,
+30/06/2023,CDNS,813672,31/12/2022,13/02/2023,0000813672-23-000011,6,debt,
+30/06/2024,CDNS,813672,31/12/2023,14/02/2024,0000813672-24-000034,6,debt,
+30/06/2025,CDNS,813672,31/12/2024,21/02/2025,0000813672-25-000024,6,debt,
+30/06/2016,CMG,1058090,31/12/2015,05/02/2016,0001058090-16-000058,1,debt ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,CMG,1058090,31/12/2016,07/02/2017,0001058090-17-000009,1,debt ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,CMG,1058090,31/12/2017,08/02/2018,0001058090-18-000018,1,debt ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,CMG,1058090,31/12/2018,08/02/2019,0001058090-19-000007,5,debt,
+30/06/2016,CRM,1108524,31/01/2016,07/03/2016,0001108524-16-000053,4,debt,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2017,CRM,1108524,31/01/2017,06/03/2017,0001108524-17-000006,3,debt,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2016,CSX,277948,25/12/2015,10/02/2016,0000277948-16-000046,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,CSX,277948,30/12/2016,14/02/2017,0000277948-17-000009,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2018,CSX,277948,31/12/2017,07/02/2018,0000277948-18-000009,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2019,CSX,277948,31/12/2018,06/02/2019,0000277948-19-000011,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2020,CSX,277948,31/12/2019,12/02/2020,0000277948-20-000008,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2021,CSX,277948,31/12/2020,10/02/2021,0000277948-21-000014,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2022,CSX,277948,31/12/2021,16/02/2022,0000277948-22-000009,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,CSX,277948,31/12/2022,15/02/2023,0000277948-23-000006,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2024,CSX,277948,31/12/2023,14/02/2024,0000277948-24-000010,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2025,CSX,277948,31/12/2024,27/02/2025,0000277948-25-000008,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,CVX,93410,31/12/2022,23/02/2023,0000093410-23-000009,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2024,CVX,93410,31/12/2023,26/02/2024,0000093410-24-000013,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2025,CVX,93410,31/12/2024,21/02/2025,0000093410-25-000009,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2016,DG,29534,29/01/2016,22/03/2016,0001047469-16-011420,1,debt ocf revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,DG,29534,03/02/2017,24/03/2017,0001558370-17-002116,1,debt ocf revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,DG,29534,02/02/2018,23/03/2018,0001558370-18-002366,1,debt revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2019,DG,29534,01/02/2019,22/03/2019,0001558370-19-002383,5,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2020,DG,29534,31/01/2020,19/03/2020,0001558370-20-002915,5,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,DG,29534,03/02/2023,24/03/2023,0001558370-23-004574,2,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2024,DG,29534,02/02/2024,25/03/2024,0001558370-24-003813,5,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2025,DG,29534,31/01/2025,21/03/2025,0001558370-25-003413,5,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2016,DLTR,935703,30/01/2016,28/03/2016,0000935703-16-000127,1,revenue,
+30/06/2017,DLTR,935703,28/01/2017,28/03/2017,0000935703-17-000011,1,revenue,
+30/06/2018,DLTR,935703,03/02/2018,26/03/2018,0000935703-18-000016,1,revenue,
+30/06/2022,DLTR,935703,29/01/2022,15/03/2022,0000935703-22-000020,5,debt,
+30/06/2023,DLTR,935703,28/01/2023,10/03/2023,0000935703-23-000016,5,debt,
+30/06/2025,DLTR,935703,01/02/2025,26/03/2025,0000935703-25-000015,5,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,DVN,1090012,31/12/2015,17/02/2016,0001193125-16-466687,3,debt ocf,DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,DVN,1090012,31/12/2016,15/02/2017,0001564590-17-001607,3,debt ocf,DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,DVN,1090012,31/12/2017,21/02/2018,0001564590-18-002582,3,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2019,DVN,1090012,31/12/2018,20/02/2019,0001564590-19-003382,5,debt ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2020,DVN,1090012,31/12/2019,19/02/2020,0001564590-20-005182,5,debt ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2021,DVN,1090012,31/12/2020,17/02/2021,0001564590-21-006239,5,debt ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2022,DVN,1090012,31/12/2021,16/02/2022,0001564590-22-005321,6,debt ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2023,DVN,1090012,31/12/2022,15/02/2023,0000950170-23-002852,6,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,EOG,821189,31/12/2015,25/02/2016,0000821189-16-000054,3,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2017,EOG,821189,31/12/2016,27/02/2017,0000821189-17-000017,3,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2018,EOG,821189,31/12/2017,27/02/2018,0000821189-18-000012,3,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2019,EOG,821189,31/12/2018,26/02/2019,0000821189-19-000009,5,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2020,EOG,821189,31/12/2019,27/02/2020,0000821189-20-000010,5,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2021,EOG,821189,31/12/2020,25/02/2021,0000821189-21-000017,5,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2022,EOG,821189,31/12/2021,24/02/2022,0000821189-22-000017,6,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2023,EOG,821189,31/12/2022,23/02/2023,0000821189-23-000015,6,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2024,EOG,821189,31/12/2023,22/02/2024,0000821189-24-000011,6,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2025,EOG,821189,31/12/2024,27/02/2025,0000821189-25-000011,6,capex,PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2016,EQT,33213,31/12/2015,11/02/2016,0000033213-16-000018,1,revenue,
+30/06/2017,EQT,33213,31/12/2016,09/02/2017,0000033213-17-000003,1,revenue,
+30/06/2018,EQT,33213,31/12/2017,15/02/2018,0000033213-18-000003,1,revenue,
+30/06/2016,FANG,1539838,31/12/2015,19/02/2016,0001539838-16-000129,1,capex ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2017,FANG,1539838,31/12/2016,15/02/2017,0001539838-17-000009,1,capex ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2018,FANG,1539838,31/12/2017,15/02/2018,0001539838-18-000014,1,capex ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2019,FANG,1539838,31/12/2018,25/02/2019,0001539838-19-000008,1,capex ocf revenue,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2020,FANG,1539838,31/12/2019,27/02/2020,0001539838-20-000021,4,capex,PaymentsToAcquireOtherProductiveAssets
+30/06/2021,FANG,1539838,31/12/2020,25/02/2021,0001539838-21-000015,4,capex,
+30/06/2022,FANG,1539838,31/12/2021,24/02/2022,0001539838-22-000008,1,capex,
+30/06/2023,FANG,1539838,31/12/2022,23/02/2023,0001539838-23-000022,1,capex,
+30/06/2024,FANG,1539838,31/12/2023,22/02/2024,0001539838-24-000019,1,capex,
+30/06/2025,FANG,1539838,31/12/2024,26/02/2025,0001539838-25-000021,1,capex,DebtLongtermAndShorttermCombinedAmount
+30/06/2016,INTC,50863,26/12/2015,12/02/2016,0000050863-16-000105,3,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,INTC,50863,31/12/2016,17/02/2017,0000050863-17-000012,8,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,INTC,50863,30/12/2017,16/02/2018,0000050863-18-000007,3,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,INTC,50863,29/12/2018,01/02/2019,0000050863-19-000007,4,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,INTU,896878,31/07/2015,01/09/2015,0000896878-15-000116,1,debt,
+30/06/2016,JBLU,1158463,31/12/2015,17/02/2016,0001158463-16-000102,1,revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,JBLU,1158463,31/12/2016,17/02/2017,0001158463-17-000016,1,revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2018,JBLU,1158463,31/12/2017,16/02/2018,0001158463-18-000018,1,revenue,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2022,JBLU,1158463,31/12/2021,22/02/2022,0001158463-22-000017,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,JBLU,1158463,31/12/2022,27/02/2023,0001158463-23-000002,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2024,JBLU,1158463,31/12/2023,12/02/2024,0001158463-24-000006,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2025,JBLU,1158463,31/12/2024,14/02/2025,0001158463-25-000005,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2016,JNJ,200406,03/01/2016,24/02/2016,0000200406-16-000071,1,debt revenue,
+30/06/2017,JNJ,200406,01/01/2017,27/02/2017,0000200406-17-000006,1,debt revenue,
+30/06/2018,JNJ,200406,31/12/2017,21/02/2018,0000200406-18-000005,1,revenue,
+30/06/2020,JNJ,200406,29/12/2019,18/02/2020,0000200406-20-000010,1,debt,
+30/06/2021,JNJ,200406,03/01/2021,22/02/2021,0000200406-21-000008,1,debt,
+30/06/2016,KO,21344,31/12/2015,25/02/2016,0000021344-16-000050,1,revenue,
+30/06/2017,KO,21344,31/12/2016,24/02/2017,0000021344-17-000009,1,revenue,
+30/06/2018,KO,21344,31/12/2017,23/02/2018,0000021344-18-000008,1,revenue,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations
+30/06/2025,KO,21344,31/12/2024,20/02/2025,0000021344-25-000011,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2016,LLY,59478,31/12/2015,19/02/2016,0000059478-16-000321,6,capex debt,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2017,LLY,59478,31/12/2016,21/02/2017,0000059478-17-000098,6,capex,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2018,LLY,59478,31/12/2017,20/02/2018,0000059478-18-000089,4,capex debt,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2019,LLY,59478,31/12/2018,19/02/2019,0000059478-19-000082,6,capex debt,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2020,LLY,59478,31/12/2019,19/02/2020,0000059478-20-000057,6,capex debt,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2021,LLY,59478,31/12/2020,17/02/2021,0000059478-21-000083,6,capex,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2022,LLY,59478,31/12/2021,23/02/2022,0000059478-22-000068,6,capex,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2023,LLY,59478,31/12/2022,22/02/2023,0000059478-23-000082,6,capex,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2024,LLY,59478,31/12/2023,21/02/2024,0000059478-24-000065,4,capex,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2025,LLY,59478,31/12/2024,19/02/2025,0000059478-25-000067,6,capex,DebtLongtermAndShorttermCombinedAmount PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2016,LUV,92380,31/12/2015,03/02/2016,0000092380-16-000175,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,LUV,92380,31/12/2016,07/02/2017,0000092380-17-000029,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2018,LUV,92380,31/12/2017,07/02/2018,0000092380-18-000031,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2019,LUV,92380,31/12/2018,05/02/2019,0000092380-19-000022,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2020,LUV,92380,31/12/2019,04/02/2020,0000092380-20-000024,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2021,LUV,92380,31/12/2020,08/02/2021,0000092380-21-000033,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2022,LUV,92380,31/12/2021,07/02/2022,0000092380-22-000007,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2016,MCHP,827054,31/03/2016,24/05/2016,0000827054-16-000344,1,debt ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2017,MCHP,827054,31/03/2017,30/05/2017,0000827054-17-000098,1,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2018,MCHP,827054,31/03/2018,18/05/2018,0001628280-18-006982,1,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherPropertyPlantAndEquipment
+30/06/2019,MCHP,827054,31/03/2019,30/05/2019,0000827054-19-000143,1,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherPropertyPlantAndEquipment RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2016,MPC,1510295,31/12/2015,26/02/2016,0001510295-16-000078,4,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2017,MPC,1510295,31/12/2016,24/02/2017,0001510295-17-000017,1,debt revenue,LongTermDebtAndCapitalLeaseObligations
+30/06/2018,MPC,1510295,31/12/2017,28/02/2018,0001510295-18-000024,1,debt revenue,LongTermDebtAndCapitalLeaseObligations
+30/06/2019,MPC,1510295,31/12/2018,28/02/2019,0001510295-19-000014,1,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2020,MPC,1510295,31/12/2019,28/02/2020,0001510295-20-000006,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2021,MPC,1510295,31/12/2020,26/02/2021,0001510295-21-000027,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2022,MPC,1510295,31/12/2021,24/02/2022,0001510295-22-000011,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2023,MPC,1510295,31/12/2022,23/02/2023,0001510295-23-000012,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2024,MPC,1510295,31/12/2023,28/02/2024,0001510295-24-000015,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2025,MPC,1510295,31/12/2024,27/02/2025,0001510295-25-000012,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,MRK,310158,31/12/2015,26/02/2016,0000310158-16-000063,1,revenue,
+30/06/2017,MRK,310158,31/12/2016,28/02/2017,0000310158-17-000010,1,revenue,
+30/06/2018,MRK,310158,31/12/2017,27/02/2018,0000310158-18-000005,1,revenue,
+30/06/2019,MRK,310158,31/12/2018,27/02/2019,0000310158-19-000014,4,debt,
+30/06/2022,MRK,310158,31/12/2021,25/02/2022,0000310158-22-000003,4,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2023,MRK,310158,31/12/2022,24/02/2023,0001628280-23-005061,4,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2024,MRK,310158,31/12/2023,26/02/2024,0001628280-24-006850,1,ocf,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,MSFT,789019,30/06/2015,31/07/2015,0001193125-15-272806,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,MSFT,789019,30/06/2016,28/07/2016,0001193125-16-662209,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,MSFT,789019,30/06/2017,02/08/2017,0001564590-17-014900,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,NOW,1373715,31/12/2015,25/02/2016,0001373715-16-000324,6,debt,
+30/06/2017,NOW,1373715,31/12/2016,28/02/2017,0001373715-17-000026,6,debt,
+30/06/2018,NOW,1373715,31/12/2017,28/02/2018,0001373715-18-000058,6,debt,
+30/06/2019,NOW,1373715,31/12/2018,27/02/2019,0001373715-19-000070,6,debt,
+30/06/2020,NOW,1373715,31/12/2019,20/02/2020,0001373715-20-000072,6,debt,
+30/06/2021,NOW,1373715,31/12/2020,12/02/2021,0001373715-21-000061,6,debt,
+30/06/2022,NOW,1373715,31/12/2021,03/02/2022,0001373715-22-000024,6,debt,
+30/06/2023,NOW,1373715,31/12/2022,31/01/2023,0001373715-23-000035,6,debt,
+30/06/2024,NOW,1373715,31/12/2023,25/01/2024,0001373715-24-000030,6,debt,
+30/06/2025,NOW,1373715,31/12/2024,30/01/2025,0001373715-25-000010,6,debt,
+30/06/2016,NSC,702165,31/12/2015,08/02/2016,0000702165-16-000162,3,ocf,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,NSC,702165,31/12/2016,06/02/2017,0000702165-17-000018,3,ocf,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,NSC,702165,31/12/2017,05/02/2018,0000702165-18-000011,3,ocf,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,NSC,702165,31/12/2018,08/02/2019,0000702165-19-000012,3,debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2020,NSC,702165,31/12/2019,06/02/2020,0000702165-20-000011,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2021,NSC,702165,31/12/2020,04/02/2021,0000702165-21-000006,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2022,NSC,702165,31/12/2021,04/02/2022,0000702165-22-000007,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,NSC,702165,31/12/2022,03/02/2023,0000702165-23-000010,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2024,NSC,702165,31/12/2023,05/02/2024,0000702165-24-000005,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2025,NSC,702165,31/12/2024,10/02/2025,0000702165-25-000008,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent PaymentsToAcquireOtherProductiveAssets
+30/06/2016,NVDA,1045810,31/01/2016,17/03/2016,0001045810-16-000205,2,capex,
+30/06/2017,NVDA,1045810,29/01/2017,01/03/2017,0001045810-17-000027,2,capex,
+30/06/2018,NVDA,1045810,28/01/2018,28/02/2018,0001045810-18-000010,2,capex,
+30/06/2019,NVDA,1045810,27/01/2019,21/02/2019,0001045810-19-000023,2,capex,
+30/06/2020,NVDA,1045810,26/01/2020,20/02/2020,0001045810-20-000010,2,capex,
+30/06/2021,NVDA,1045810,31/01/2021,26/02/2021,0001045810-21-000010,2,capex,
+30/06/2022,NVDA,1045810,30/01/2022,18/03/2022,0001045810-22-000036,2,capex,
+30/06/2023,NVDA,1045810,29/01/2023,24/02/2023,0001045810-23-000017,2,capex,
+30/06/2016,NXPI,1413447,31/12/2015,26/02/2016,0001193125-16-481954,8,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,NXPI,1413447,31/12/2016,03/03/2017,0001193125-17-068664,7,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,NXPI,1413447,31/12/2017,11/04/2018,0001193125-18-114230,8,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,NXPI,1413447,31/12/2018,01/03/2019,0001564590-19-005657,7,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,ORCL,1341439,31/05/2017,27/06/2017,0001193125-17-214833,1,debt ocf,DebtLongtermAndShorttermCombinedAmount NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,ORCL,1341439,31/05/2018,22/06/2018,0001193125-18-201034,1,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2019,ORCL,1341439,31/05/2019,21/06/2019,0001564590-19-023119,1,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2021,ORCL,1341439,31/05/2021,21/06/2021,0001564590-21-033616,1,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2023,ORCL,1341439,31/05/2023,20/06/2023,0000950170-23-028914,1,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2025,ORCL,1341439,31/05/2025,18/06/2025,0000950170-25-087926,1,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2017,OXY,797468,31/12/2016,23/02/2017,0000797468-17-000003,1,debt,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,PFE,78003,31/12/2015,29/02/2016,0000078003-16-000077,1,revenue,
+30/06/2017,PFE,78003,31/12/2016,23/02/2017,0000078003-17-000014,1,revenue,
+30/06/2018,PFE,78003,31/12/2017,22/02/2018,0000078003-18-000027,1,revenue,
+30/06/2016,PSX,1534701,31/12/2015,19/02/2016,0001534701-16-000119,4,capex debt,LongTermDebtAndCapitalLeaseObligations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,PSX,1534701,31/12/2016,17/02/2017,0001534701-17-000051,2,capex debt,CashProvidedByUsedInOperatingActivitiesDiscontinuedOperations LongTermDebtAndCapitalLeaseObligations NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,PSX,1534701,31/12/2017,23/02/2018,0001534701-18-000065,2,capex debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2019,PSX,1534701,31/12/2018,22/02/2019,0001534701-19-000063,2,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2020,PSX,1534701,31/12/2019,21/02/2020,0001534701-20-000070,4,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2021,PSX,1534701,31/12/2020,24/02/2021,0001534701-21-000074,4,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2022,PSX,1534701,31/12/2021,18/02/2022,0001534701-22-000078,4,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2023,PSX,1534701,31/12/2022,22/02/2023,0001534701-23-000053,4,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2024,PSX,1534701,31/12/2023,21/02/2024,0001534701-24-000078,4,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2025,PSX,1534701,31/12/2024,21/02/2025,0001534701-25-000074,4,capex debt,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations
+30/06/2016,RRGB,1171759,27/12/2015,19/02/2016,0001171759-16-000014,5,capex debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2017,RRGB,1171759,25/12/2016,21/02/2017,0001171759-17-000012,2,capex debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2018,RRGB,1171759,31/12/2017,27/02/2018,0001171759-18-000007,3,capex debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2019,RRGB,1171759,30/12/2018,27/02/2019,0001171759-19-000012,5,capex debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2020,RRGB,1171759,29/12/2019,25/02/2020,0001171759-20-000008,1,capex,
+30/06/2021,RRGB,1171759,27/12/2020,03/03/2021,0001171759-21-000020,2,capex,DebtLongtermAndShorttermCombinedAmount
+30/06/2022,RRGB,1171759,26/12/2021,10/03/2022,0001171759-22-000010,2,capex,DebtLongtermAndShorttermCombinedAmount
+30/06/2016,SNPS,883241,31/10/2015,14/12/2015,0000883241-15-000014,3,debt ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2017,SNPS,883241,31/10/2016,12/12/2016,0000883241-16-000027,3,debt ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2018,SNPS,883241,31/10/2017,14/12/2017,0000883241-17-000014,3,debt ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2019,SNPS,883241,31/10/2018,17/12/2018,0000883241-18-000012,3,debt ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations PaymentsToAcquireOtherProductiveAssets
+30/06/2020,SNPS,883241,31/10/2019,20/12/2019,0000883241-19-000019,3,debt,PaymentsToAcquireOtherProductiveAssets
+30/06/2021,SNPS,883241,31/10/2020,15/12/2020,0000883241-20-000015,3,debt,PaymentsToAcquireOtherProductiveAssets
+30/06/2022,SNPS,883241,31/10/2021,13/12/2021,0000883241-21-000022,3,debt,PaymentsToAcquireOtherProductiveAssets
+30/06/2023,SNPS,883241,31/10/2022,12/12/2022,0000883241-22-000017,3,debt,PaymentsToAcquireOtherProductiveAssets
+30/06/2024,SNPS,883241,31/10/2023,12/12/2023,0000883241-23-000019,3,debt,PaymentsToAcquireOtherProductiveAssets
+30/06/2025,SNPS,883241,31/10/2024,19/12/2024,0000883241-24-000024,3,debt,PaymentsToAcquireOtherProductiveAssets
+30/06/2016,SYK,310764,31/12/2015,11/02/2016,0000310764-16-000226,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2017,SYK,310764,31/12/2016,09/02/2017,0000310764-17-000034,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2018,SYK,310764,31/12/2017,08/02/2018,0000310764-18-000031,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2019,SYK,310764,31/12/2018,07/02/2019,0000310764-19-000014,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2020,SYK,310764,31/12/2019,06/02/2020,0000310764-20-000014,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2021,SYK,310764,31/12/2020,11/02/2021,0000310764-21-000027,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2022,SYK,310764,31/12/2021,11/02/2022,0000310764-22-000028,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2023,SYK,310764,31/12/2022,10/02/2023,0000310764-23-000017,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2024,SYK,310764,31/12/2023,14/02/2024,0000310764-24-000024,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2025,SYK,310764,31/12/2024,12/02/2025,0000310764-25-000023,4,debt,DebtLongtermAndShorttermCombinedAmount
+30/06/2016,TXN,97476,31/12/2015,24/02/2016,0001564590-16-013126,4,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,TXN,97476,31/12/2016,23/02/2017,0001564590-17-002142,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,TXN,97476,31/12/2017,22/02/2018,0001564590-18-002832,4,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,TXRH,1289460,29/12/2015,26/02/2016,0001558370-16-003617,5,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,TXRH,1289460,27/12/2016,24/02/2017,0001558370-17-001021,4,debt ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,TXRH,1289460,26/12/2017,23/02/2018,0001558370-18-001026,1,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2019,TXRH,1289460,25/12/2018,22/02/2019,0001558370-19-000899,1,debt,LongTermDebtAndCapitalLeaseObligations
+30/06/2020,TXRH,1289460,31/12/2019,28/02/2020,0001558370-20-001734,5,debt,
+30/06/2022,TXRH,1289460,28/12/2021,25/02/2022,0001558370-22-002141,5,debt,
+30/06/2023,TXRH,1289460,27/12/2022,24/02/2023,0001558370-23-001979,5,debt,
+30/06/2024,TXRH,1289460,26/12/2023,23/02/2024,0001558370-24-001595,1,debt,
+30/06/2025,TXRH,1289460,31/12/2024,28/02/2025,0001558370-25-001904,5,debt,
+30/06/2016,UAL,100517,31/12/2015,18/02/2016,0001193125-16-468479,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,UAL,100517,31/12/2016,23/02/2017,0001193125-17-054129,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,UAL,100517,31/12/2017,22/02/2018,0001193125-18-054235,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,UAL,100517,31/12/2018,28/02/2019,0000100517-19-000009,1,ocf,NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,UNP,100885,31/12/2015,05/02/2016,0000100885-16-000260,3,ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2017,UNP,100885,31/12/2016,03/02/2017,0000100885-17-000056,3,ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2018,UNP,100885,31/12/2017,09/02/2018,0000100885-18-000048,3,ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2019,UNP,100885,31/12/2018,08/02/2019,0000100885-19-000060,3,ocf,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent NetCashProvidedByUsedInOperatingActivitiesContinuingOperations
+30/06/2016,VLO,1035002,31/12/2015,25/02/2016,0001035002-16-000069,1,revenue,LongTermDebtAndCapitalLeaseObligations PaymentsForCapitalImprovements
+30/06/2017,VLO,1035002,31/12/2016,23/02/2017,0001035002-17-000009,1,revenue,LongTermDebtAndCapitalLeaseObligations PaymentsForCapitalImprovements
+30/06/2018,VLO,1035002,31/12/2017,28/02/2018,0001035002-18-000010,1,revenue,LongTermDebtAndCapitalLeaseObligations PaymentsForCapitalImprovements
+30/06/2019,VLO,1035002,31/12/2018,28/02/2019,0001035002-19-000008,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations PaymentsForCapitalImprovements RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2020,VLO,1035002,31/12/2019,26/02/2020,0001035002-20-000007,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2021,VLO,1035002,31/12/2020,23/02/2021,0001035002-21-000051,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2022,VLO,1035002,31/12/2021,22/02/2022,0001035002-22-000007,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2023,VLO,1035002,31/12/2022,23/02/2023,0001035002-23-000027,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2024,VLO,1035002,31/12/2023,22/02/2024,0001035002-24-000007,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2025,VLO,1035002,31/12/2024,26/02/2025,0001035002-25-000005,1,revenue,DebtLongtermAndShorttermCombinedAmount LongTermDebtAndCapitalLeaseObligations RevenueFromContractWithCustomerIncludingAssessedTax
+30/06/2017,YUM,1041061,31/12/2016,22/02/2017,0001041061-17-000016,1,capex debt ocf revenue,LongTermDebtAndCapitalLeaseObligations
+30/06/2018,YUM,1041061,31/12/2017,22/02/2018,0001041061-18-000013,1,capex debt ocf revenue,LongTermDebtAndCapitalLeaseObligations
+30/06/2019,YUM,1041061,31/12/2018,21/02/2019,0001041061-19-000010,4,capex debt ocf,LongTermDebtAndCapitalLeaseObligations
+30/06/2020,YUM,1041061,31/12/2019,20/02/2020,0001041061-20-000015,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2021,YUM,1041061,31/12/2020,22/02/2021,0001041061-21-000012,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2022,YUM,1041061,31/12/2021,23/02/2022,0001041061-22-000009,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2023,YUM,1041061,31/12/2022,27/02/2023,0001041061-23-000009,3,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent
+30/06/2024,YUM,1041061,31/12/2023,20/02/2024,0001041061-24-000011,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities
+30/06/2025,YUM,1041061,31/12/2024,19/02/2025,0001041061-25-000013,4,debt,LongTermDebtAndCapitalLeaseObligations LongTermDebtAndCapitalLeaseObligationsCurrent LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities

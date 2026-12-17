@@ -1,0 +1,152 @@
+cycle,document,title,lines,links,sha256
+1,../README.md,Company outlook / תחזית לחברה,92,8,550cd20cfed033462aacc5579c3cf70a7c07873a543981f7a13289f1080f5ec0
+2,../cycle-2/README.md,Company Outlook • cycle 2,79,4,41be697e62db676dc42e14219e2c7a72bb535d28d24abee5fd6ca5c1ba8685e1
+2,../cycle-2/qa-review.md,Independent QA review · 12/12/2026,34,0,24637e954e234dfcc1c7658276ea6469e3a9c769e3ed4e65f71243cff3771098
+2,../cycle-2/finance-review.md,Independent financial review • 12/12/2026,63,10,4b7dff966a17a865b5ca4be0592850b3fe1940209d997ec0c0ef20832874bdad
+2,../cycle-2/filing-audit.md,Why the first panel covered only 7%,63,24,ddd50e1f60cc4345abae35375f2f57da544b4fa2d752139f3babb2bf15aff2ef
+2,../cycle-2/interest.md,Supplement dated 12/12/2026,5,0,0b36e73221cca994bcb2ec6cfe7a750750ede53ba4977b19281e1204f0ddd82b
+2,../cycle-2/protocol.md,F-011 cycle 2 • protocol fixed on 12/12/2026,27,2,ee7edd760c071d0bda498f3ff04a283ad3817475c7623a97adc54f54bcfa09e4
+2,../cycle-2/reproduction.md,Reproduce the second review,54,1,6271efceb74aacca52890cee3951379128fa92a7dc660ce3e8a2e01d11f81684
+2,../cycle-2/events/README.md,Guidance and disclosure pilot,60,14,f18ddd22648e825dfc8b9b2663183a65683a7dc0b1ffdd9af75edea15085b9f6
+3,../cycle-3/README.md,Company Outlook · Cycle 3,86,5,0ff11f1ba082910341d1784351e95210b60e069ee9aa7676900ae9a6be55c35e
+3,../cycle-3/protocol.md,F-011 cycle 3 · Decision rules fixed on 12/12/2026,29,4,d1354745b67e9d025f669cc54356b44287b920f3a464d8e707f16a2df96df49b
+3,../cycle-3/reproduction.md,Reproduce F-011 cycle 3,68,0,1365ebd75706a780c76f25e3ac2e93ad71ec64971480388745532b28996addb8
+3,../cycle-3/finance/README.md,Independent financial review,90,9,0d05c3c7ad2e74ca82c5c969145a1646f000ecf77bfb82cfa7ff79f6b779f2c3
+3,../cycle-3/finance/diagnostic.md,Finance check fixed before cycle 3 outcomes,9,0,58a0ae582b8cb101d488a59c8f5e9a96a1098c8e11c0520b70764388cc05e219
+3,../cycle-3/finance/filing-audit.md,Five annual filings behind the pending forecasts,59,10,32d0415733ebcdba1bf775f06dc11ef22704f51b260e255599a0bcb7b49b762b
+3,../cycle-3/qa/README.md,Independent QA review,65,5,497241cdcecdbfa4d7ed78486ed2e33114c3b864333343b5207d643ae5d8ffdd
+3,../cycle-3/events/README.md,"Guidance, announcements and news",54,15,50c03732ddcd70b74c3d66aeca0591996f01826acd1029eb3ae5d5ad5e73dd74
+3,../cycle-3/events/supplement.md,Supplementary evidence • 12/12/2026,5,0,ef261132c187eb0d6fa84751284377bf06a31891f23935408ebc19a792d26d90
+4,../cycle-4/README.md,Company Outlook · Cycle 4,89,4,291c7315cbe95204328f1301b8ac6ac7eb86aa63e47e34e22790a8fe0befc493
+4,../cycle-4/protocol.md,Which peers should inform a Company Outlook forecast?,30,4,00dc744a110f2eb24a193107edde88856fb62fa1a24f079dd92871a29c5b5cda
+4,../cycle-4/reproduction.md,Reproducing the fourth Company Outlook study,67,0,2a15353fcd3209f16789e71dd00b2a5d264f98677c68006fbf33eb2f77d55725
+4,../cycle-4/finance/README.md,Independent financial review,61,7,094780bfe4b9d3bd8c17710155a594058f8c8dce286ca5666cf18eacda1c7c6f
+4,../cycle-4/finance/diagnostic.md,Financial tests within cycle 4,11,2,262d514df9f3ea22bce56548344a816bf66ce6a2e4588dbe149642d7054fdfa6
+4,../cycle-4/finance/filings.md,What the ten flagged filings show,48,11,bdbf869aed7d8c3102acf13d710ff6688900d286cc2f0e4e543406d115e93d33
+4,../cycle-4/finance/economic.md,Three accounting checks after grading,41,7,4ff2daf87acf8703d4970243b28e8aa1ccc1c7cc52dc5b98587bfd998423fd2b
+4,../cycle-4/qa/README.md,Independent QA review,67,11,66ef22b2bfed1ea44c4fe65a92eb917a90b00c9885e518a4f286b46c7c41e7bc
+4,../cycle-4/events/README.md,Quarterly revenue guidance · Cycle 4,57,12,6593ab92973351a2f10fb86ff27ec82372c2beca7f379810831e93c0851bde86
+5,../cycle-5/README.md,Company Outlook · Cycle 5,109,5,8a1b2460a828b5c1f6f3875225ee1ca4c0432c804306d055c2fb49ac7281c3f4
+5,../cycle-5/protocol.md,Does free cash flow help predict when a trend will last?,37,4,9ead56660a39be9f2f54385db1c618203a59036056cc12116a309bcab8269755
+5,../cycle-5/reproduction.md,Reproducing the fifth Company Outlook study,83,0,4560b264b88d67c1740e12297365ea991cbc9063dbbb730c7bd78f54e5d0b938
+5,../cycle-5/finance/README.md,Does requiring cash support improve the annual forecast?,83,0,afc346c7006d6c6880b24c4690600406d1137dd847ed46585c03f5bf7d8da613
+5,../cycle-5/finance/diagnostic.md,Financial questions set before grading,30,4,bd4eec056dae69ead971ed492ef0fb66d02bc200c024adf61c96b2ca568472a9
+5,../cycle-5/finance/filings.md,What the original annual filings reveal,51,22,c31234b7519f319d2a28364946e6bace67c51a8a8e6d6d0edf76de56da69e597
+5,../cycle-5/finance/capital.md,How one peer’s software spending changed two calls,32,5,33c0ec7160b5adc645f5353093c3ff09e5016a166388899ae2363deb781d1e27
+5,../cycle-5/finance/guidance.md,When did the sales adjustment leave the published range?,17,6,aa190798a388ba253bc947c03fb4f4d8662cbb3dd0899e42abee123c9468c0b5
+5,../cycle-5/finance/dependence.md,Shared peers and uncertainty,9,0,7f0e42a55a47bcab96ba3869c6ffdc21fbec9909a00165534c8f2314e7023259
+5,../cycle-5/qa/README.md,Independent QA review,84,11,ee7f114c0410f4101d62deef6ef617e04322de960ba8275a42d6cadcd517d922
+5,../cycle-5/events/README.md,Quarterly sales guidance in the semiconductor cycle,72,21,a0386c308bb96c38cc5e692eb0bf4768f7341d6cb74f5423674d1953b60ddcd2
+6,../cycle-6/README.md,Company Outlook · Cycle 6,94,5,57909ca8223c52f35bbf63992c7ac02bfb9ef63a78ce3f5b1697711144715285
+6,../cycle-6/protocol.md,Does a change in net margin help us decide when to repeat last year’s direction?,34,4,abd1a6987646a99d7f2d5f05a4168a6ce35ab30aadc7db625601e4e04f21a614
+6,../cycle-6/reproduction.md,Reproducing the sixth Company Outlook study,83,1,88f5750b2e1b6da1f68e68b79c1d30366a00b729df54d01407509824dc9e8a49
+6,../cycle-6/finance/README.md,Financial review of cycle 6,62,14,ffdc183b22c8788d265d8e7f1b59d10c2eeb1c122323931ca555d6e105daa9fb
+6,../cycle-6/finance/diagnostic.md,Can a change in profitability flag a weakening trend?,21,4,33885b14788cd2c50b745d3ab2045410c551e0452a73079843574c64007a6a0c
+6,../cycle-6/finance/filings.md,How much of the debt gap can a different disclosure resolve?,48,12,6c50f274744b27e4d485ef739b52f6f54165637df9dab00d767d5ff2b94f7ef7
+6,../cycle-6/qa/README.md,Independent review of Company Outlook cycle 6,62,9,5bd1155ffe895f5c399aa4062e7420ed76d741d04385ad2c1a382c4adcc19be8
+6,../cycle-6/events/README.md,"Quarterly sales at Amazon, eBay and Meta",70,15,33434feebb49cda810edad021bf0b0a3f8adf8151b1620e9e4e28693aa4784e2
+6,../cycle-6/interim/README.md,Does a strong first quarter carry into September?,53,0,997d2cf8b65ca147194f3b4e97ee2f9e3e2abae2c5a7100e4ccc1a0196bb58a6
+7,../cycle-7/README.md,Does nine months of results tell us what happens next?,109,0,f229e7d22a321b2dd8f97518dafe166b7957b09c78a22793f0fc9a72b8cdf788
+7,../cycle-7/protocol.md,Does nine months of evidence predict business that is still ahead?,28,5,645e48f3391fc8980f70d2166f79f6f88071a636aa16574529832da3b0703660
+7,../cycle-7/reproduction.md,Reproducing the seventh Company Outlook study,74,1,42c4556df5798100063dd2d2ef382248962745c02e7f882780d6becc2ca0907c
+7,../cycle-7/finance/README.md,What the financial evidence supports,86,4,e0a884523ebee16b53ceea0a135177ed4edfb2673bd56d87b5340baef31bfa64
+7,../cycle-7/finance/diagnostic.md,How much of the year is already in the forecast?,29,4,b0209d4beb7fc1031c1dd87b53806ae2f163fa548d64d42de9ad7264a4527ee2
+7,../cycle-7/finance/identity.md,What happened between the annual reports and the forecasts?,50,19,46f524015f5a00edd88ec250a34fe1a1f4d7bdcacb7cf1ca02e760ab9ac45561
+7,../cycle-7/finance/definitions.md,What a reported dollar means,44,9,cd99983b0380ac96eff79ac620737fbc2571077f4a328c48510de90d57240472
+7,../cycle-7/qa/README.md,Independent review · 12/12/2026,35,4,6506382f21f9ba87edf44ac27ad73be5b44ea2887e5ff0cc7587f5deb64038aa
+7,../cycle-7/events/README.md,Chip sales during an inventory downturn,82,19,ab9700ee1e846a4dd038e53be440cb009393db071ae79230d03e29933c33b7d9
+7,../cycle-7/events/scope.md,Public data available before the guidance comparison,9,1,57824af7c947da4d76e3625ceb36bd3b13aa525eba71d15678b906b673cce2f9
+8,../cycle-8/README.md,What the latest quarter added to Company Outlook,97,1,5f0cdaf1426f26f99e4f68b4dcec82f804a48cb52e58beceeec31ff2f8b57dab
+8,../cycle-8/protocol.md,Can two quarterly measures improve the annual score?,49,4,987c424d2020ed0229127b0d6b93807337ca420348492ed712bd8392804bccde
+8,../cycle-8/reproduction.md,Reproduce cycle 8,56,0,d8814ee5907f0f63a43686f6e92bea022d5f1cbe45ded590fad55c87ab212850
+8,../cycle-8/finance/README.md,Why did adding both measures help less than repeating Q3?,71,16,a947d2b8007dafd317ef6761b30f1fa2ab9ab74e44b6e8cb74b830e5b8d9c63e
+8,../cycle-8/qa/README.md,Independent review of cycle 8,45,1,f356a3d039b384040b0aa47e0f1e0cc02388b012da2f9928c8a6a913af9e4c65
+9,../cycle-9/README.md,Company Outlook · First prospective check,69,5,745f76b4f2b28543e0b4e7c228d9e538612c2ff9db63b53f3585a2773d4eb376
+9,../cycle-9/scope.md,Scope of the 13/12/2026 check,37,1,78fd37a148306ac620c6b36263cf4fc13f81408368675aee7b2b9ac3d6b80516
+9,../cycle-9/reproduction.md,Reproduce the check and inspect later filings,80,1,b733bec904da698e2d7bd856248fb469adde725859393a2b8bd265506317d086
+9,../cycle-9/finance/README.md,Independent financial review · 13/12/2026,87,19,8a738a2a61f18047612258d3f48415039a4c66b86b61320ccd724929a716be3d
+9,../cycle-9/qa/README.md,Independent QA • 13/12/2026,44,6,47e0421783e3f2378caeafe10e02c4034ed87ea9c4b89e4b156919cb129ca5f6
+10,../cycle-10/README.md,Company Outlook · Cycle 10,109,6,412100001e5c79d3a76a0fdcbae1c63fb9fec8013ba63c9b89af34ad9e6b3c5a
+10,../cycle-10/protocol.md,Cycle 10 · Can a change in growth beat simply repeating the quarter?,35,5,fba5e7e729f09ae64c9e989393bcfa7c201232292b8c34cad753090dbf453111
+10,../cycle-10/reproduction.md,Replay Cycle 10 and check later filings,99,1,6f20334799d28b7150c4eb572c59acd7c65abed0ef246d2509274878054b527a
+10,../cycle-10/finance/README.md,Independent financial review of the quarterly experiments,77,4,59f9339ace0cc5b23b8d75b3d47bba22171a3a3fafab3ed07675f983ce541752
+10,../cycle-10/finance/guidance.md,Do we need the company's own error history?,42,5,8ee6a9d551cb7a828c4641a9f0d74738c56910fee8a6dc9e9d817e86a29eb067
+10,../cycle-10/finance/statements.md,What the original statements change,83,27,56018b4753ef47e59416e8a382fa64ae6c6e4a02c3ed46beaac50492f37e027e
+10,../cycle-10/qa/README.md,Independent QA for Cycle 10,58,1,17fe58ae59b9eafe57470af73dada46fefa90c4af1b16c061a79b29c8332e3bb
+11,../cycle-11/README.md,Company Outlook · Cycle 11,59,5,95e5fb68e3318e227edf8f742cb858b9985dc083e1c049a6ee7e9a6746f65597
+11,../cycle-11/protocol.md,Cycle 11 research decisions · 13/12/2026,15,0,c2b3f52018fd7c7335a30ab912bb383ed25aeebfdafec15f10a2c4d26bf29567
+11,../cycle-11/methods.md,What predicts relative growth and profitability?,163,17,83351bc8df2a5454075e7fa2e40dc3c60dd3d59762857e92a6c46c1ffd3ee9ed
+11,../cycle-11/history.md,What was already known before Cycle 11,25,0,70c7fc1fd849b6b48036360558cbd13cb41da44be679a1648462318527ad0461
+11,../cycle-11/reproduction.md,Verification and reproduction,85,0,0f8d6101160d0b1fe4ddd2be718f8a813c9fc2d659137940fbf29852b87dfc36
+11,../cycle-11/finance/README.md,Accounting evidence and independent finance review,85,34,51f7ad38f61ad3ec3ab188c18643c516c4dad5f6caed0b30f23c1dad317d437c
+11,../cycle-11/finance/foreign.md,Independent audit of the isolated historical experiments,64,20,25310b88a2dbb4db6b9525a95f127f57448bcde28d292d2ead22c653f8f97da0
+11,../cycle-11/finance/supplement.md,Extra independent checks · 13/12/2026,7,0,0a3f515dcfdfc6718e156f54cf01a3074b5097fbeca582436d85ec0fd898b8a6
+11,../cycle-11/finance/peers.md,"Economic fit, stability and independent replication",68,28,7ca1e2108d1697cc7d292c6c3a1a7d8462ecd954f06037e23d16dc974edc50ac
+11,../cycle-11/qa/README.md,Independent QA · Company Outlook · Cycle 11,37,0,5f1d3576df0b331a20c73842d2fe26a6d8440f4dcaf4c34f0d565249b466dd30
+11,../cycle-11/qa/oracle.md,Independent test plan · 13/12/2026,5,0,0ae933e593afed7d76bcd642336afb7720603f30b325c9090924463b1288c835
+12,../cycle-12/README.md,Company Outlook · Cycle 12,65,0,fd8547d3da877b236f8b777f58cf6e1c5caa47c9b61c2d53b66aa3eb2bbf4ef5
+12,../cycle-12/methods.md,"Evidence, economics and forecast tests",148,15,030397a6cd462c24bc6ee2ee8b9111ffee828cc10e4a8668ee273db7c66a5bd5
+12,../cycle-12/history.md,"Prior evidence, decisions and original obligations",34,1,5ed55b521357bcab98cc3acf60b2837f2a7a42727200e90c0b6934d9e7aab237
+12,../cycle-12/reproduction.md,Reproduce Cycle 12 locally,52,0,89ef54990f09eaed4d1d4cc4addf70bbb791f7060f64d905b76421b1e3068421
+12,../cycle-12/finance/README.md,Financial evidence and independent review • 13/12/2026,90,20,3e5ab1cd009fca20da79d94a0d5b95c48606a18cca946c398f0ed950308ff2fc
+12,../cycle-12/qa/README.md,Independent QA · Company Outlook Cycle 12,42,3,6711add90570ef6b475265a1dc94f5f05a76d37ea3713d804c112eb28efade37
+12,../cycle-12/qa/oracle.md,Independent test plan · 13/12/2026,14,0,fa23d5b1a190c03b6b59633d6b8ffeedc29bf3f046cb4bd16ea4e804b48a4eb5
+12,../cycle-12/peers/README.md,Peer comparison at the third-quarter 2026 origin,61,17,9447191d41a23721e006bdbf9bdc5187d8c5cd5dd21cfd9e156bdd5e655817fe
+12,../cycle-12/diagnostics/README.md,Retired calculations and failed checks,10,0,20c2bc4a1640d32adbaa77b84a61011edb272b1ea8640fb6d6d824a5cd811462
+13,../cycle-13/README.md,Company Outlook · Cycle 13,41,0,e0d77791916bb4b168e1a22fca150f4d5a3edeff1935a8543c1825dfe289e98f
+13,../cycle-13/protocol.md,Cycle 13 • Can separate operating questions carry a useful forecast?,30,0,57cc4fb5967fce6aff2abc7e3eb05f88547af7b6a26021d31ef28501932eaec1
+13,../cycle-13/methods.md,How much does the last quarter really tell us?,96,17,155a9d79764941fe508fe00546abc92bb8dd2a753e7430ebd206d41c40c1d147
+13,../cycle-13/data.md,Cycle 13 file guide,9,0,21f7b457e794698ffe2283ed5a52545f48548a68dcada1da8e58238f493ddb32
+13,../cycle-13/reproduction.md,Reproduction and custody · 13/12/2026,47,0,1548f84df78da97640e13e28a5786986ab5c32cef4839e1c05f009cbeec9fe98
+13,../cycle-13/finance/README.md,What the financial statements support,236,18,8d25d313eaad7d467f5a35d617957033e429bd27ffa70885c9067d2bd37a6001
+13,../cycle-13/finance/dispositions.md,Interpreting the reviewed claims,61,0,e03fdf149bf9fb810ffa76d292c555cecbc7ae69a48666245f6347e3c8273670
+13,../cycle-13/qa/README.md,Independent QA · Company Outlook Cycle 13,40,8,4c491d2c9f49e405c6ea21c6caa5fe54af06ee58c10d81297bdadfbc5df47ca2
+13,../cycle-13/peers/README.md,Where the original industry and size matches hold up,147,10,bcc0700071b4b599e62cc0781ff0fbe7a76316dc237c1ced16f6712ee4a282cc
+13,../cycle-13/peers/challenge.md,Independent challenge,9,0,fc4ca8808d35b8c67a224cf72e143a45c96851cbc0608b200da978695f8cdd44
+14,../cycle-14/README.md,Company Outlook Research · Cycle 14,38,0,f52202d95422e1eee71a29e738660acdd60605bd906c9deda6686ae4d9ae95ec
+14,../cycle-14/protocol.md,"Cycle 14 • locked questions, 14/12/2026",25,0,e458d76dca3c6c2062c6f09cb299b9960c34e4627182776bb8bb69f39d2411e0
+14,../cycle-14/quality.md,Is a good company an improving company?,5,0,417bf38130b924ba82be07c12d7efe2a3f0535d5e6348f7d79946c7820c48114
+14,../cycle-14/reproduction.md,Reproducing Cycle 14,55,0,574d21e87ceebac5ef7ff78c10df581bf303fb675029ea66ff63baee3c5e11f3
+14,../cycle-14/finance/README.md,Financial review · what management could actually change,47,14,b42f3e288eafb9b01f2907f067470519291afb5f9709a82812de5257c2540cbe
+14,../cycle-14/finance/statements.md,What the tagged figures conceal,33,19,c064e65a66801ad712e2f5fb4446eda37b48438f44e63d6706551a49e834a490
+14,../cycle-14/finance/commercial.md,Can a sales bridge forecast another year's growth?,50,10,ba61eaf9290c12aecf8bd9b145da4b180de7a0fa9c83592daafb31523788dec4
+14,../cycle-14/qa/README.md,Independent QA • Company Outlook Research Cycle 14,58,10,637d460ff2508285ba7b000cc14a6d2b562fea23962611a543b805c98efd8b2e
+14,../cycle-14/qa/oracle.md,Independent QA plan • 14/12/2026,22,0,9a6da8ce0f74d9dbab8bb2b4ef87f815d6b0a984db7639ae0d1a1b7633f72a1c
+14,../cycle-14/qa/reuse.md,How much of the full-year Q3 comparison survives one attempt per issuer?,7,0,f4e3701d177467fae873e29a58f32f9353fec9b276161e4dbc72992e03ccfb92
+15,../cycle-15/README.md,Company Outlook • Cycle 15,31,0,86b877cfeb206909a7a780aacacc9578a1b64d2d1ca91248b78fc3df98147909
+15,../cycle-15/protocol.md,Cycle 15 feasibility design • 15/12/2026,20,0,95b07f0182b48909c71a57e22bd109da73e966821fb24ac382b2665d3a504786
+15,../cycle-15/methods.md,How much evidence would change the decision?,70,3,bf7bae9f56b525cc9e4f5c3408ab1abfa6093a6db50d09cd43f1be6b4f3a2f41
+15,../cycle-15/israel.md,What can a minority investor verify in Israel?,62,25,425ed1b4c5b99b94384209465ee338d80fef11b23e25881f72475acd4e65aef7
+15,../cycle-15/reproduction.md,Replaying Cycle 15,25,0,75aa3995ff9fcf9e679055fec1e28dc886527bb87292a1562ea72b8bd1b5b923
+15,../cycle-15/finance/README.md,Financial feasibility review,72,11,b476ab48f1eb011303405c389aa711f2b19fd090b74dfba34c9c93d01d0f6947
+15,../cycle-15/finance/extension.md,Review all 32 remaining-obligation hits,3,0,3ba2380a556f03be09164ea994e2d37b3e8344df23ef5ede35390722f29cac0d
+15,../cycle-15/finance/inventories.md,Can we tell whether September stock already has a buyer?,70,22,c1f14527892619c339b1e220b731410fe2d0750691f5910f0cf41e1b4ea8f907
+15,../cycle-15/finance/recheck.md,Investor examples and design stress,25,15,e9247d6688429a9edae7f441fedb3474740b6f49c8e5158189086b817183048f
+15,../cycle-15/qa/README.md,Independent review of Cycle 15,61,18,940f74b1138f61cd3d8a1ef0bc394ae07bbb4d228e9222c4179ba32b4fd0cb01
+15,../cycle-15/qa/direct.md,Direct chat check · 15/12/2026,23,0,7ae6c01b3f1cad3d64736308020f791b3dbdc95b943947ce33e8d6ddff5da1ea
+15,../cycle-15/qa/scope.md,Additional user request · 15/12/2026,3,0,1dda9c04eb19c21a34922354b749d76d27e67cf18402fbff30ba58fefbc36d48
+15,../cycle-15/qa/routing.md,Additional discovery link · 15/12/2026,3,0,7ba92997ef51dfc7a19bac96eb9e1ac9089560ed771f579209c398f32655198b
+16,../cycle-16/README.md,Company Outlook • Cycle 16,58,0,99b0ac27848cdfbdad7a3ce50932c29f9318b063050eaaa17b45132322e25b87
+16,../cycle-16/protocol.md,Cycle 16 • experimental v7 • 15/12/2026,52,0,0651e693f2ed7bcf8519f0e977f64babc2ba320f352126462930cbcb6ed53c07
+16,../cycle-16/failures.md,What was knowable when the forecast failed?,66,14,60b9e6b20a586a02332f4e92f88f992153da0affc059c8e1cd7f9b302fbf7ee7
+16,../cycle-16/history.md,What the first 15 cycles tell us,25,0,be3e0e17308e01d2c067cb7658e77398b953e59bf0145c2d5006fd7b361daed6
+16,../cycle-16/investing.md,What to check before trusting a forecast,75,16,b99ade787e8d204ca1b26c8e641e6502232c6771e89927e2e316b7ace07546e2
+16,../cycle-16/diagnostics.md,Additional falsification tests • 15/12/2026,8,0,5c5b2ecc1db547595f5877f1865e849d8b3ed1254526673362a06e2920173c57
+16,../cycle-16/reproduction.md,Reproduce the local study,59,1,f82669d204e70e8929f6cd52739e6795dae76ca4f1d2c1e069cfe4786c3e5601
+16,../cycle-16/finance/README.md,What investors could know at the time,69,34,42558a1c83a6d6d997368f78a08faf4c2253c7addcd50f7ce5f332bc8951a392
+16,../cycle-16/finance/review.md,Independent financial assessment of experimental v7,39,12,1637c62103884f687428f61da3b77a7152d45139a12657571cb8b57c6b1627a0
+16,../cycle-16/qa/README.md,Independent QA · 15/12/2026,48,1,f86d6c34e442e3652a12a723b4a73dadbb10db886dbbffad3b7b68438f8d4347
+17,../cycle-17/README.md,Company Outlook · Cycle 17,141,8,b50e98f246c3175e036b8524df8137f5ecc3dba450effeda0cf16c7feeaf3f07
+17,../cycle-17/protocol.md,Cycle 17 · decision rules before extraction,39,0,61bbc7f478674de6bd711f84a03c91820057e6f267db75f8ca535457329025ed
+17,../cycle-17/history.md,Why Cycle 17 changed the question,41,0,c378ff049e6715038d25a27f0f90f7f4e7fcdfd672dde57e821e48b174b9db91
+17,../cycle-17/diagnostics.md,Exploratory challenges after the main result,7,0,bc1b9fac5cfdbcfdbd6eba0b7c775466724d20db73ccfa3880bf194060229dd7
+17,../cycle-17/forensics.md,What a reader of the original filings could have known,68,41,9c00a3b6049954ae843b0a0e94c6ea134db59d48b5e5f5506533ca874c39ee2c
+17,../cycle-17/business.md,Two additional questions for B and C,6,0,61b69449f47c7e4d592fc024a147afd77717f61b1597c8a12cf377ea1f27c68f
+17,../cycle-17/request.md,Continue Company Outlook research from Cycle 16 and begin Cycle 17.,156,0,55dc8c9fc61029ddf24f722d3aaa8f6a3420dd25f71b5c7a2762c06eb093d122
+17,../cycle-17/transfer.md,Test on the other historical issuers in the same industry,3,0,d96982477931a8ba31783b967a17a1261dd21afeb7bcbaed4aca96e4c6c38eb9
+17,../cycle-17/guidance_design.md,Guidance and volume check · additional retrospective hypothesis,3,0,00756133a29dc7626692ac462fe165c47797d12a002be06720646cfb743f7f98
+17,../cycle-17/reproduction.md,Evidence and reproduction,62,2,7bea62d6414349271e2d4d02fcf009a640bc45b07eab114efa7f995791c0e5bd
+17,../cycle-17/finance/review.md,What an investor could have seen before the decline,220,54,08498955b2980f850eb0b072193c582f456fff738d32c04bfae44d00c3f36c71
+17,../cycle-17/finance/extremes.md,Operating margins above 100% · financial source check,26,20,429c364aa93baa6335b1b1b147d7a3f15b1a02ff4a461373b17610b147975925
+17,../cycle-17/qa/README.md,Independent review · 15/12/2026,73,33,fb6b3fc88d6ee127722efba91a90489346f9dc12ce9119b32488f9660aeaa417
+17,../cycle-17/qa/severity.md,"On 15/12/2026, the study coordinator specified a severe miss as an unwarned decline exceeding 0.5 percentage points with a change from strictly positive to strictly negative operating profit. Adopt this definition before any issuer retrieval.",1,0,f55f2530bb419adcbcf7299964fe76be965383a320a8362443013ffa3cb08640

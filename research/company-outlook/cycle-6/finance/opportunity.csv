@@ -1,0 +1,9 @@
+cycle,phase,calls,positive_to_neutral,negative_to_neutral,changed_vs_repetition,changed_vs_v6,requiring_v6_agreement,directly_opposed_by_v6
+2,early,898,66,73,139,265,138,1
+2,final,414,26,24,50,104,51,0
+3,early,723,54,50,104,197,112,2
+3,final,492,29,31,60,151,54,0
+4,early,355,24,25,49,89,48,0
+4,final,449,33,25,58,122,53,2
+5,early,444,32,37,69,104,66,1
+5,final,389,28,25,53,126,46,0

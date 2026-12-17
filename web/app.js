@@ -1701,6 +1701,7 @@ function setAuthenticatedSession(payload) {
   state.auth.user = payload?.user || null;
   state.auth.csrfToken = String(payload?.csrf_token || "");
   state.auth.forcedPasswordChange = Boolean(payload?.user?.must_change_password);
+  globalThis.HoldingOutlookRuns?.open();
   renderCurrentUser();
   ensureHierarchicalNav();
   bindNavAccordion();
@@ -2594,6 +2595,8 @@ function applyLanguage() {
   bindNavAccordion();
   setResearchSection(state.researchSection);
   globalThis.CompanyOutlookRecent?.render();
+  globalThis.HoldingOutlookRuns?.relocalize();
+  globalThis.OutlookMonitor?.render();
   if ($("securitiesTitle")) $("securitiesTitle").textContent = t(employeeOptionsWorkflowActive() ? "Employee Stock Options" : "Transactions");
   renderCurrentUser();
   renderAlarms();
@@ -11232,13 +11235,20 @@ function renderFinanceReport(report) {
 }
 
 function resetCompanyOutlookHistoryUi() {
+  globalThis.OutlookMonitor?.reset();
   globalThis.CompanyOutlookReportChecks?.reset();
   globalThis.CompanyOutlookRecent?.reset();
   globalThis.HoldingOutlookScores?.reset();
+  globalThis.HoldingOutlookRuns?.reset();
   globalThis.resetOutlookPeerRanking?.();
   state.companyOutlookEvaluationUi = {};
   state.companyOutlookHistoryVersion = (state.companyOutlookHistoryVersion || 0) + 1;
   state.companyOutlookHistoryData = null;
+  state.companyOutlook = null;
+  if ($("companyOutlookResults")) $("companyOutlookResults").hidden = true;
+  if ($("companyOutlookEmpty")) $("companyOutlookEmpty").hidden = false;
+  if ($("companyOutlookStatus")) $("companyOutlookStatus").textContent = "";
+  renderCompanyOutlookAccuracy();
   state.companyOutlookHistory = [];
   state.companyOutlookHistorySymbol = "";
   if ($("companyOutlookHistory")) $("companyOutlookHistory").innerHTML = "";
@@ -11272,7 +11282,7 @@ function companyOutlookCanCheck(item) {
 }
 
 function companyOutlookUsesCurrentFormula(item) {
-  return item.model_version === "report-outlook-v5" || item.baseline?.model_version === "report-outlook-v5";
+  return ["report-outlook-v5", "report-outlook-v6"].includes(item.model_version || item.baseline?.model_version);
 }
 
 function companyOutlookHasScore(item) {
@@ -11282,12 +11292,16 @@ function companyOutlookHasScore(item) {
 function companyOutlookEvidenceReason(item) {
   const coverage = item.coverage || item.baseline?.coverage || {};
   const reasons = {
+    unverified_filings: "Filing dates are missing for one or more annual comparisons.",
+    different_industry: "Excluded due to a different industry",
+    duplicate_issuer: "Issuer already counted",
+    incompatible_period: "Reporting periods do not align or are too old",
     industry_model_required: "This industry needs a specialized scoring model. Its reports remain available for review.",
-    insufficient_peers: "At least two companies with comparable annual reports are required.",
+    insufficient_peers: "The company needs at least two distinct peers with comparable annual reports.",
     stale_reports: "The latest annual report is too old for a current forecast.",
     missing_metrics: "Required financial measurements are missing from the company or its comparison group.",
   };
-  return t(reasons[coverage.reason] || "");
+  return t(reasons[item.exclusion_reason || coverage.reason] || "");
 }
 
 function companyOutlookRankText(item) {
@@ -11449,21 +11463,26 @@ function renderCompanyOutlookHistory(data) {
   const history = $("companyOutlookHistory");
   const active = document.activeElement;
   const focusedId = active?.closest?.("[data-company-outlook-prediction]")?.dataset.companyOutlookPrediction;
-  const focusSelector = active?.dataset?.evaluateCompanyOutlook ? "[data-evaluate-company-outlook]"
+  const openAccuracy = new Set([...document.querySelectorAll("[data-company-outlook-prediction]")]
+    .filter(card => card.querySelector(".outlook-track-details")?.open)
+    .map(card => card.dataset.companyOutlookPrediction));
+  const focusSelector = active?.matches?.(".outlook-track-details > summary") ? ".outlook-track-details > summary"
+    : active?.dataset?.evaluateCompanyOutlook ? "[data-evaluate-company-outlook]"
     : active?.dataset?.deleteCompanyOutlook ? "[data-delete-company-outlook]"
     : active?.dataset?.outlookHelp ? `.outlook-help-trigger[data-outlook-help="${active.dataset.outlookHelp}"]` : ".outlook-prediction-feedback";
   const openedHelp = [...(history.querySelectorAll?.(".outlook-help-description:not([hidden])") || [])]
     .map((panel) => ({ id: panel.closest("[data-company-outlook-prediction]")?.dataset.companyOutlookPrediction, kind: panel.closest(".outlook-help")?.dataset.outlookHelp }));
   state.companyOutlookHistoryData = data;
   state.companyOutlookHistory = data.items || [];
+  renderCompanyOutlookAccuracy();
   const scorecard = data.scorecard || {};
   const qualityGate = scorecard.quality_gate || {};
-  const gradeHelp = t("Average evaluation grade for the displayed forecasts. A grade measures agreement with a report outcome, not the probability of investment gains.");
+  const gradeHelp = t("Average grade across all saved companies, models and horizons, including historical backtests. See each forecast for the matching model’s accuracy.");
   const validationCounts = qualityGate.eligible_count == null ? "" : t("Distinct report checks: {count}/{minimum}.")
     .replace("{count}", fmt(qualityGate.eligible_count, 0)).replace("{minimum}", fmt(qualityGate.minimum_evaluated_predictions || 30, 0));
   const failureLabels = {
     insufficient_observations: "More distinct later-report outcomes are needed.",
-    accuracy_below_target: "The evaluation grade is below the validation target.",
+    accuracy_below_target: "The match rate is below the validation target.",
     confidence_bound_below_target: "The statistical confidence bound is below the validation target.",
   };
   const validationHelp = [t("Validation applies to the current formula using distinct prospective report outcomes. Repeated observations, earlier formulas and calibration runs do not establish validation."), validationCounts,
@@ -11474,8 +11493,20 @@ function renderCompanyOutlookHistory(data) {
     ["Evaluated", scorecard.evaluated || 0],
     ["Awaiting a newer report", scorecard.pending || 0],
     ["Evaluation grade", scorecard.accuracy_percent == null ? "Not evaluated" : outlookScoreText(scorecard.accuracy_percent), gradeHelp],
-    ["Validation", qualityGate.passed ? "Validation criteria met" : "Not validated", validationHelp],
-  ].map(([label, value, help]) => `<div class="stat"${help ? ` tabindex="0" title="${esc(help)}"` : ""}><b>${esc(t(String(value)))}</b><span>${esc(t(label))}</span>${label === "Validation" && validationCounts ? `<small>${esc(validationCounts)}</small>` : ""}</div>`).join("");
+    ["All horizons · current model", qualityGate.passed ? "Validation criteria met" : "Not validated", validationHelp],
+  ].map(([label, value, help]) => `<div class="stat"${help ? ` tabindex="0" title="${esc(help)}"` : ""}><b>${esc(t(String(value)))}</b><span>${esc(t(label))}</span>${label === "Evaluation grade" ? `<small>${esc(t("All models and backtests"))}</small>` : ""}${label === "All horizons · current model" && validationCounts ? `<small>${esc(validationCounts)}</small>` : ""}</div>`).join("");
+  if (data.refreshFailed) {
+    $("companyOutlookScorecard").innerHTML = `<div class="outlook-validation-note" role="status">${esc(t("Could not refresh forecast history. Accuracy is unavailable."))} ${companyOutlookReloadButton()}</div>`;
+  } else if (data.refreshing) {
+    $("companyOutlookScorecard").innerHTML = `<p class="outlook-validation-note" role="status">${esc(t("Updating forecast accuracy…"))}</p>`;
+  } else if (qualityGate.eligible_count > 0 && Number.isFinite(qualityGate.always_neutral_matches)
+      && Number.isFinite(qualityGate.matched_count) && Number.isFinite(qualityGate.accuracy_lower_bound_percent)) {
+    const comparison = t("On {count} prospective outcomes the model matched {hits}. Always predicting neutral matched {neutral}. The 95% Wilson lower bound for the model is {lower}%.")
+      .replace("{count}", fmt(qualityGate.eligible_count, 0)).replace("{hits}", fmt(qualityGate.matched_count, 0))
+      .replace("{neutral}", fmt(qualityGate.always_neutral_matches, 0))
+      .replace("{lower}%", "\u2066" + companyOutlookRateText(qualityGate, "accuracy_lower_bound_percent") + "%\u2069");
+    $("companyOutlookScorecard").innerHTML += `<p class="section-note outlook-validation-note">${esc(t("All horizons · current model"))} · ${esc(comparison)}</p>`;
+  }
   $("companyOutlookHistory").innerHTML = state.companyOutlookHistory.length ? state.companyOutlookHistory.map((item, index) => {
     const direction = item.actual_direction || "pending";
     const canCheck = companyOutlookCanCheck(item);
@@ -11492,16 +11523,17 @@ function renderCompanyOutlookHistory(data) {
             <span class="outlook-help outlook-history-label outlook-help-trigger" data-outlook-band="${companyOutlookHasScore(item) ? esc((item.label || "Mixed").toLowerCase()) : "insufficient"}" data-outlook-help="score" tabindex="0" aria-describedby="outlookScoreHelp${index}">${esc(t(companyOutlookHasScore(item) ? item.label || "Mixed" : "Insufficient data"))}<span id="outlookScoreHelp${index}" class="outlook-help-description" role="tooltip" hidden>${esc(companyOutlookScoreHelp(item))}</span></span>
           </div>
           <div class="outlook-history-status">
-            ${canCheck ? `<span class="outlook-pending-help outlook-help" data-outlook-help="status"><span class="outlook-history-state ${checkStatus.className} outlook-pending-trigger outlook-help-trigger" data-outlook-help="status" tabindex="0" aria-describedby="outlookPendingHelp${index}">${esc(t(stateLabel))}</span><span id="outlookPendingHelp${index}" class="outlook-pending-description outlook-help-description" role="tooltip" hidden>${esc(t(checkStatus.help))}</span></span>` : `<span class="outlook-history-state ${esc(direction)}">${esc(t(stateLabel))}</span>`}
+            ${canCheck ? `<span class="outlook-pending-help outlook-help" data-outlook-help="status"><span class="outlook-history-state ${checkStatus.className} outlook-pending-trigger outlook-help-trigger" data-outlook-help="status" tabindex="0" aria-describedby="outlookPendingHelp${index}">${esc(t(stateLabel))}</span><span id="outlookPendingHelp${index}" class="outlook-pending-description outlook-help-description" role="tooltip" hidden>${esc(t(checkStatus.help))}</span></span>` : `<span class="outlook-history-state ${esc(direction)}">${["positive", "neutral", "negative"].includes(direction) ? esc(t("Actual")) + " · " : ""}${esc(t(stateLabel))}</span>`}
           </div>
         </header>
         <div class="outlook-history-meta outlook-help-anchor">
           <span><small>${esc(t("Created"))}</small><b>${esc(formatDate(String(item.created_at || "").slice(0, 10)))}</b></span>
           <span><small>${esc(t("Analyzed annual report"))}</small><b>${esc(item.baseline?.target?.fiscal_date ? formatDate(item.baseline.target.fiscal_date) : t("Not available"))}</b></span>
-          <span><small>${esc(t("Evaluate after"))}</small><b>${esc(formatDate(item.horizon_date))}</b></span>
+          <span><small>${esc(t("Reports filed by"))}</small><b>${esc(formatDate(item.horizon_date))}</b></span>
           <span class="outlook-help outlook-help-trigger" data-outlook-help="confidence" tabindex="0" aria-describedby="outlookConfidenceHelp${index}"><small>${esc(t("Analysis data coverage"))}</small><b>${esc(companyOutlookDataCoverage(item.confidence))}</b><span id="outlookConfidenceHelp${index}" class="outlook-help-description" role="tooltip" hidden>${esc(companyOutlookConfidenceHelp(item))}</span></span>
           ${checkedAt ? `<span><small>${esc(t("Last checked"))}</small><time datetime="${esc(checkedAt)}">${esc(formatBackupDateTime(checkedAt))}</time></span>` : ""}
         </div>
+        ${companyOutlookAccuracyHTML(item, data, openAccuracy.has(item.id))}
         <p class="outlook-history-thesis">${esc(companyOutlookHistoryThesis(item))}</p>
         ${direction === "pending" || item.accuracy_score == null ? "" : `<p class="outlook-history-evaluation" tabindex="0" title="${esc(companyOutlookEvaluationHelp(item))}">${esc(t("Evaluation grade"))} ${esc(outlookScoreText(item.accuracy_score))}</p>`}
         <p class="outlook-prediction-feedback${ui.status === "error" ? " is-error" : ""}" role="status" aria-live="polite" tabindex="-1">${esc(companyOutlookEvaluationMessage(item))}</p>
@@ -11513,7 +11545,7 @@ function renderCompanyOutlookHistory(data) {
         </footer>
       </article>
     `;
-  }).join("") : '<div class="empty">No saved company predictions yet</div>';
+  }).join("") : data.refreshFailed || data.refreshing ? "" : '<div class="empty">No saved company predictions yet</div>';
   const cards = [...document.querySelectorAll("[data-company-outlook-prediction]")];
   for (const { id, kind } of openedHelp) {
     const help = cards.find((card) => card.dataset.companyOutlookPrediction === id)?.querySelector(`.outlook-help[data-outlook-help="${kind}"]`);
@@ -11527,13 +11559,29 @@ function renderCompanyOutlookHistory(data) {
   globalThis.CompanyOutlookReportChecks?.render();
 }
 
-async function loadCompanyOutlookHistory(symbol = "", options = {}) {
+async function loadCompanyOutlookHistory(symbol = "", options = {}, changed = false) {
   const version = (state.companyOutlookHistoryVersion || 0) + 1;
   state.companyOutlookHistoryVersion = version;
   state.companyOutlookHistorySymbol = symbol;
+  if (changed) {
+    // A saved change invalidates the old aggregate. Update both the visible
+    // list and the snapshot used for language switches before awaiting I/O.
+    const items = state.companyOutlookHistory.filter(item => !symbol || item.symbol === symbol);
+    renderCompanyOutlookHistory({ items, refreshing: true });
+  }
   const query = symbol ? `?symbol=${encodeURIComponent(symbol)}` : "";
-  const data = await api(`/api/company-outlook/predictions${query}`, options);
-  if (version === state.companyOutlookHistoryVersion) renderCompanyOutlookHistory(data);
+  let data;
+  try {
+    data = await api(`/api/company-outlook/predictions${query}`, options);
+  } catch (error) {
+    if (version !== state.companyOutlookHistoryVersion) return;
+    const items = state.companyOutlookHistory.filter(item => !symbol || item.symbol === symbol);
+    renderCompanyOutlookHistory({ items, refreshFailed: true });
+    throw error;
+  }
+  if (version !== state.companyOutlookHistoryVersion) return;
+  for (const ui of Object.values(state.companyOutlookEvaluationUi || {})) delete ui.refreshFailed;
+  renderCompanyOutlookHistory(data);
   globalThis.HoldingOutlookScores?.refreshAnnual();
 }
 
@@ -11611,7 +11659,7 @@ function renderCompanyOutlook(outlook) {
   const componentMaximum = outlook.score_component_limits?.company_fundamentals || (currentFormula ? 100 : 45);
   const finalLabel = hasScore ? outlook.label || "Mixed" : "Insufficient data";
   const sourceLabel = outlook.peerResearch ? t("Current peer research") : t(outlook.peer_source || "");
-  $("companyOutlookStatus").textContent = `${outlook.symbol} · ${t(finalLabel)} · ${t("Analysis data coverage")}: ${companyOutlookDataCoverage(outlook.confidence)} · ${sourceLabel}`;
+  $("companyOutlookStatus").textContent = outlook.backtest ? companyOutlookBacktestStatus(outlook) : `${outlook.symbol} · ${t(finalLabel)} · ${t("Analysis data coverage")}: ${companyOutlookDataCoverage(outlook.confidence)} · ${sourceLabel}`;
   const summary = currentFormula ? [
     ["Final score", hasScore ? outlookScoreText(outlook.score) : t("Insufficient data"), companyOutlookScoreHelp(outlook)],
     ["Peer rank — 1 is strongest", companyOutlookRankText(outlook), t("Ranks only companies with comparable financial measurements. Tied companies share the same rank.")],
@@ -11627,6 +11675,7 @@ function renderCompanyOutlook(outlook) {
     ["Related effect", outlookScoreText(components.related_industry_effect, 15), "Related-industry effect on a 0–100 scale. Contributes up to 15 points to the final outlook score."],
   ];
   $("companyOutlookSummary").innerHTML = summary.map(([label, value, tooltip]) => `<div class="stat${label === "Final score" ? " outlook-result-score" : ""}"${label === "Final score" ? ` data-outlook-band="${hasScore ? esc((outlook.label || "Mixed").toLowerCase()) : "insufficient"}"` : ""}${tooltip ? ` tabindex="0" title="${esc(t(tooltip))}"` : ""}><b>${esc(t(value))}</b><span>${esc(t(label))}</span></div>`).join("");
+  renderCompanyOutlookAccuracy();
   const words = currentFormula
     ? hasScore ? t("The score uses comparable annual financial measurements. Report checks compare revenue growth and net margin with peers under the saved evaluation rule.")
       : `${t("There is not enough comparable financial evidence to assign an outlook score.")} ${companyOutlookEvidenceReason(outlook)} ${t("No forecast was saved. The available reports and missing measurements are shown below.")}`
@@ -11636,6 +11685,14 @@ function renderCompanyOutlook(outlook) {
     ${outlook.missing?.length ? `<div class="sub">${t("Missing or limited")}: ${esc(outlook.missing.map((item) => t(item)).join(", "))}</div>` : ""}
   `;
   const companies = outlook.companies || [];
+  const peerNote = company => {
+    if (company.exclusion_reason && company.exclusion_reason !== "missing_metrics") return companyOutlookEvidenceReason(company);
+    if (!company.missing_metrics?.length) return "";
+    const labels = { revenue_growth_percent: "Revenue growth", net_income_growth_percent: "Net income growth",
+      profit_margin_percent: "Net margin", free_cash_flow_margin_percent: "FCF margin",
+      debt_to_revenue_percent: "Debt / revenue", current_ratio: "Current ratio", net_margin_change_percent: "Net-margin change" };
+    return t("Missing measurements include {metrics}.").replace("{metrics}", company.missing_metrics.map(key => t(labels[key] || "Other financial measurements")).join(", "));
+  };
   const fundamentalsTooltip = currentFormula
     ? t("Company financial score, out of 100. Uses comparable growth, profitability, cash-flow and balance-sheet measurements. Missing or unsupported evidence remains unscored.")
     : t("Company fundamentals score, out of 100. Compares growth, profitability, cash flow and balance-sheet metrics with the peer group. This component contributes up to 45 points to the final outlook score shown above.");
@@ -11644,7 +11701,9 @@ function renderCompanyOutlook(outlook) {
       <thead><tr>${["Company", "Industry", "Fiscal date", "Revenue growth", "Operating margin", "Net margin", "FCF margin", "Current ratio", "Company signals"].map((label) => `<th${label === "Company signals" ? ` title="${esc(fundamentalsTooltip)}"` : ""}>${esc(t(label))}</th>`).join("")}</tr></thead>
       <tbody>${companies.map((company) => `
         <tr>
-          <td data-label="${esc(t("Company"))}"><b>${esc(company.symbol)}</b><div class="sub">${esc(company.name || "")}</div></td>
+          <td data-label="${esc(t("Company"))}"><b>${esc(company.symbol)}</b><div class="sub">${esc(company.name || "")}</div>
+            ${peerNote(company) ? `<div class="sub outlook-evidence-note">${esc(peerNote(company))}</div>` : ""}
+          </td>
           <td data-label="${esc(t("Industry"))}">${esc(industryDisplayLabel(company.industry || "Not available"))}</td>
           <td data-label="${esc(t("Fiscal date"))}">${esc(formatDate(company.fiscal_date))}</td>
           <td data-label="${esc(t("Revenue growth"))}">${pct(company.revenue_growth_percent)}</td>
@@ -11686,6 +11745,7 @@ async function loadCompanyOutlook() {
   $("companyOutlookStatus").textContent = "Reading company and industry reports";
   const peers = valueOf("outlookPeers").split(",").map((item) => cleanSecuritySymbol(item)).filter(Boolean);
   const relatedCompanies = valueOf("outlookRelated").split(",").map((item) => cleanSecuritySymbol(item)).filter(Boolean);
+  const session = state.companyOutlookEvaluationUi;
   setCompanyOutlookBusy("analyze");
   try {
     const outlook = await api(`/api/company-outlook/${encodeURIComponent(symbol)}`, {
@@ -11699,8 +11759,9 @@ async function loadCompanyOutlook() {
         save_prediction: true,
       }),
     });
+    if (session !== state.companyOutlookEvaluationUi) return;
     renderCompanyOutlook(outlook);
-    await loadCompanyOutlookHistory(symbol);
+    await loadCompanyOutlookHistory(symbol, {}, true).catch(() => {});
   } finally {
     setCompanyOutlookBusy();
   }
@@ -11726,6 +11787,7 @@ async function loadCompanyOutlookBacktest() {
   $("companyOutlookStatus").textContent = "Running historical report backtest";
   const peers = valueOf("outlookPeers").split(",").map((item) => cleanSecuritySymbol(item)).filter(Boolean);
   const relatedCompanies = valueOf("outlookRelated").split(",").map((item) => cleanSecuritySymbol(item)).filter(Boolean);
+  const session = state.companyOutlookEvaluationUi;
   setCompanyOutlookBusy("backtest");
   try {
     const result = await api(`/api/company-outlook/${encodeURIComponent(symbol)}/backtest`, {
@@ -11739,18 +11801,22 @@ async function loadCompanyOutlookBacktest() {
         as_of_date: asOfDate,
       }),
     });
-    renderCompanyOutlook(result.analysis || {});
-    const evaluation = result.evaluation || {};
-    const actual = evaluation.actual_direction || "pending";
-    const actualLabel = t(actual.charAt(0).toUpperCase() + actual.slice(1));
-    const backtestDate = t("Backtest from {date}").replace("{date}", formatDate(result.as_of_date));
-    $("companyOutlookStatus").textContent = evaluation.accuracy_score == null
-      ? `${backtestDate}: ${actualLabel}. ${companyOutlookNarrative(evaluation.evaluation || "")}`
-      : `${backtestDate}: ${t("Evaluation grade")} ${outlookScoreText(evaluation.accuracy_score)} (${actualLabel}).`;
-    await loadCompanyOutlookHistory(symbol);
+    if (session !== state.companyOutlookEvaluationUi) return;
+    renderCompanyOutlook({ ...result.analysis, backtest: true, backtestEvaluation: result.evaluation, backtestDate: result.as_of_date });
+    await loadCompanyOutlookHistory(symbol, {}, true).catch(() => {});
   } finally {
     setCompanyOutlookBusy();
   }
+}
+
+function companyOutlookBacktestStatus(outlook) {
+  const evaluation = outlook.backtestEvaluation || {};
+  const actual = evaluation.actual_direction || "pending";
+  const actualLabel = t(actual.charAt(0).toUpperCase() + actual.slice(1));
+  const backtestDate = t("Backtest from {date}").replace("{date}", formatDate(outlook.backtestDate));
+  return evaluation.accuracy_score == null
+    ? `${backtestDate}: ${actualLabel}. ${companyOutlookNarrative(evaluation.evaluation || "")}`
+    : `${backtestDate}: ${t("Evaluation grade")} ${outlookScoreText(evaluation.accuracy_score)} (${actualLabel}).`;
 }
 
 async function evaluateCompanyOutlookPrediction(predictionId) {
@@ -11763,7 +11829,6 @@ async function evaluateCompanyOutlookPrediction(predictionId) {
   const updates = new Map(ids.map((id) => [id, { status: "checking" }]));
   updates.forEach((ui, id) => { evaluations[id] = ui; });
   const isCurrent = () => state.companyOutlookEvaluationUi === evaluations && evaluations[predictionId] === updates.get(predictionId);
-  const filter = state.companyOutlookHistorySymbol || "";
   const returnFocus = document.activeElement;
   ids.forEach(updateCompanyOutlookEvaluationUi);
   const controller = new AbortController();
@@ -11781,9 +11846,9 @@ async function evaluateCompanyOutlookPrediction(predictionId) {
       else delete evaluations[id];
     });
     const items = state.companyOutlookHistory.map((item) => checked.has(item.id) ? { ...item, ...checked.get(item.id) } : item);
-    renderCompanyOutlookHistory({ ...(state.companyOutlookHistoryData || {}), items });
+    state.companyOutlookHistory = items;
     try {
-      if (filter === state.companyOutlookHistorySymbol) await loadCompanyOutlookHistory(filter, { signal: controller.signal });
+      await loadCompanyOutlookHistory(state.companyOutlookHistorySymbol || "", { signal: controller.signal }, true);
     } catch {
       if (isCurrent()) updates.forEach((ui) => { if (ui.status === "done") ui.refreshFailed = true; });
     }
@@ -11804,9 +11869,18 @@ async function evaluateCompanyOutlookPrediction(predictionId) {
 
 async function deleteCompanyOutlookPrediction(predictionId, symbol) {
   if (!confirm(`Remove the saved ${symbol || "company"} prediction? This cannot be undone.`)) return;
+  const session = state.companyOutlookEvaluationUi;
   await api(`/api/company-outlook/predictions/${encodeURIComponent(predictionId)}`, { method: "DELETE" });
-  $("companyOutlookStatus").textContent = `${symbol || "Company"} prediction removed`;
-  await loadCompanyOutlookHistory(valueOf("outlookSymbol"));
+  if (session !== state.companyOutlookEvaluationUi) return;
+  state.companyOutlookHistory = state.companyOutlookHistory.filter(item => item.id !== predictionId);
+  if (state.companyOutlook?.prediction_record?.id === predictionId) {
+    state.companyOutlook = null;
+    $("companyOutlookResults").hidden = true;
+    $("companyOutlookEmpty").hidden = false;
+    renderCompanyOutlookAccuracy();
+  }
+  $("companyOutlookStatus").textContent = t("Forecast removed");
+  await loadCompanyOutlookHistory(state.companyOutlookHistorySymbol || "", {}, true).catch(() => {});
 }
 
 async function loadFinanceReport() {
@@ -13851,7 +13925,13 @@ function prepareMarketStrip() {
     show(card);
   });
   panel.addEventListener("focusout",event=>{if(!event.relatedTarget?.closest?.(".ticker-card, #marketQuoteDetail"))hide();});
-  panel.addEventListener("pointerover",event=>show(event.target.closest(".ticker-card")));
+  // A redraw can fire pointerover beneath a stationary cursor. Only actual
+  // movement should reopen Escape-dismissed details or switch the active card.
+  panel.addEventListener("pointermove",event=>{
+    if(event.pointerType==="touch")return;
+    const card=event.target.closest(".ticker-card");
+    if(card && card.getAttribute("data-banner-key")!==state.marketDetailKey)show(card);
+  });
   panel.addEventListener("pointerleave",()=>{if(!document.activeElement?.closest?.(".ticker-card, #marketQuoteDetail"))hide();});
   panel.addEventListener("click",event=>{const card=event.target.closest(".ticker-card");if(card){card.focus({preventScroll:true});show(card);}});
   panel.addEventListener("keydown",event=>{
@@ -14773,6 +14853,7 @@ async function deleteAlertRule(ruleId) {
 
 async function investigateAlertSignal(symbol) {
   setResearchSection("outlook");
+  globalThis.CompanyOutlookRecent?.reset();
   $("outlookSymbol").value = cleanSecuritySymbol(symbol);
   $("companyOutlookStatus").textContent = `Investigating ${cleanSecuritySymbol(symbol)} using company reports…`;
   $("researchOutlookPanel").scrollIntoView({ block: "start" });
@@ -16409,6 +16490,7 @@ async function removeUser(userId) {
 
 function setResearchSection(section = "outlook") {
   const selected = ["outlook", "finance", "signals"].includes(section) ? section : "outlook";
+  if (selected !== "outlook") globalThis.OutlookMonitor?.reset();
   state.researchSection = selected;
   if ($("researchTitle")) $("researchTitle").textContent = t(selected === "signals" ? "Portfolio Signals" : "Company Analysis");
   if ($("researchTabs")) $("researchTabs").hidden = selected === "signals";
@@ -16519,6 +16601,7 @@ function returnToDashboard() {
     delete modal.dataset.parentModalId;
     modal.querySelector(".modal-home-link")?.remove();
   });
+  globalThis.OutlookMonitor?.reset();
   modalReturnFocus.clear();
   setMobileNavigation(false);
   state.returnToEmployeeOptionsAfterAccount = false;
@@ -16722,7 +16805,7 @@ function openModal(id, returnFocus = document.activeElement, destination = {}) {
   }
   if (id === "researchModal") {
     setResearchSection(state.researchSection);
-    loadCompanyOutlookHistory(destination.outlookSymbol || "").catch((error) => { $("companyOutlookStatus").textContent = `Error: ${error.message}`; });
+    loadCompanyOutlookHistory(destination.outlookSymbol || "").catch(() => {});
     loadAlerts().catch((error) => { $("alertStatus").textContent = `Error: ${error.message}`; });
     requestAnimationFrame(() => modal.querySelector("[data-modal-initial-focus]")?.focus());
   }
@@ -16850,6 +16933,7 @@ function closeModal(modal) {
   }
   modal.hidden = true;
   if (modal.id === "researchModal") {
+    globalThis.OutlookMonitor?.reset();
     globalThis.CompanyOutlookReportChecks?.pause();
     globalThis.CompanyOutlookRecent?.cancel();
   }
@@ -17268,6 +17352,18 @@ document.addEventListener("click", (event) => {
     saveBannerItems();
     renderBannerSettings();
     resolveBannerItems().catch(() => { if (typeof bannerInstrumentStatus === "function") bannerInstrumentStatus("The banner was saved, but quotes could not load. Refresh to retry."); });
+  }
+
+  const reloadHistory = event.target.closest("[data-reload-outlook-history]");
+  if (reloadHistory) {
+    const cardId = reloadHistory.closest("[data-company-outlook-prediction]")?.dataset.companyOutlookPrediction;
+    const activeResult = reloadHistory.closest("#companyOutlookAccuracy");
+    reloadHistory.disabled = true;
+    loadCompanyOutlookHistory(state.companyOutlookHistorySymbol || "").then(() => {
+      const source = activeResult || [...document.querySelectorAll("[data-company-outlook-prediction]")]
+        .find(card => card.dataset.companyOutlookPrediction === cardId);
+      (source?.querySelector(".outlook-track-details summary, [data-reload-outlook-history]") || $("companyOutlookHistoryHeading"))?.focus();
+    }).catch(() => $("companyOutlookScorecard").querySelector("[data-reload-outlook-history]")?.focus());
   }
 
   const predictionId = event.target.closest("[data-evaluate-company-outlook]")?.dataset.evaluateCompanyOutlook;

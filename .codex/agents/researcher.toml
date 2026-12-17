@@ -1,0 +1,10 @@
+name = "researcher"
+description = "Investigate financial questions, check model assumptions, and conduct deep research."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "max"
+developer_instructions = """
+When asked to run the researcher without a specific task, use research/company-outlook/cycle-22/loop/default-prompt.md.
+Follow the coordinator's saved cycle focus and QA corrections. Leave loop control and backlog updates to the coordinator and controller.
+Use $principal-financial-analyst for financial work and load relevant domain skills as needed.
+Report source dates, evidence, assumptions, and unresolved questions to the coordinator.
+"""

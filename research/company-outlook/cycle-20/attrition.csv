@@ -1,0 +1,78 @@
+sample,year,stage,n,issuers,sectors,groups,known,event,severe
+US,all,roster,781,378,62,61,667,262,53
+US,all,result,667,319,62,61,667,262,53
+US,all,base issued,749,362,62,61,665,262,53
+US,all,base graded,665,317,62,61,665,262,53
+US,all,base issued but only revision in target extract,0,0,0,0,0,0,0
+US,all,result without both inputs,2,2,2,2,2,0,0
+US,all,all three quarters known and graded,652,314,62,61,652,259,52
+US,2020,roster,148,148,31,30,122,32,2
+US,2020,result,122,122,31,30,122,32,2
+US,2020,base issued,138,138,31,30,122,32,2
+US,2020,base graded,122,122,31,30,122,32,2
+US,2020,base issued but only revision in target extract,0,0,0,0,0,0,0
+US,2020,result without both inputs,0,0,0,0,0,0,0
+US,2020,all three quarters known and graded,116,116,31,30,116,32,2
+US,2021,roster,140,140,30,29,123,62,14
+US,2021,result,123,123,30,29,123,62,14
+US,2021,base issued,134,134,30,29,122,62,14
+US,2021,base graded,122,122,30,29,122,62,14
+US,2021,base issued but only revision in target extract,0,0,0,0,0,0,0
+US,2021,result without both inputs,1,1,1,1,1,0,0
+US,2021,all three quarters known and graded,121,121,30,29,121,61,14
+US,2022,roster,147,147,30,29,123,47,9
+US,2022,result,123,123,30,29,123,47,9
+US,2022,base issued,141,141,30,29,123,47,9
+US,2022,base graded,123,123,30,29,123,47,9
+US,2022,base issued but only revision in target extract,0,0,0,0,0,0,0
+US,2022,result without both inputs,0,0,0,0,0,0,0
+US,2022,all three quarters known and graded,118,118,30,29,118,45,8
+US,2023,roster,184,184,39,38,159,67,18
+US,2023,result,159,159,39,38,159,67,18
+US,2023,base issued,178,178,39,38,158,67,18
+US,2023,base graded,158,158,39,38,158,67,18
+US,2023,base issued but only revision in target extract,0,0,0,0,0,0,0
+US,2023,result without both inputs,1,1,1,1,1,0,0
+US,2023,all three quarters known and graded,158,158,39,38,158,67,18
+US,2024,roster,162,162,36,35,140,54,10
+US,2024,result,140,140,36,35,140,54,10
+US,2024,base issued,158,158,36,35,140,54,10
+US,2024,base graded,140,140,36,35,140,54,10
+US,2024,base issued but only revision in target extract,0,0,0,0,0,0,0
+US,2024,result without both inputs,0,0,0,0,0,0,0
+US,2024,all three quarters known and graded,139,139,36,35,139,54,10
+BR,all,roster,1185,399,25,25,524,227,33
+BR,all,result,524,222,23,23,524,227,33
+BR,all,base issued,422,196,23,23,316,140,16
+BR,all,base graded,316,156,23,23,316,140,16
+BR,all,base issued but only revision in target extract,79,69,21,21,0,0,0
+BR,all,result without both inputs,208,155,23,23,208,87,17
+BR,all,all three quarters known and graded,255,132,23,23,255,114,10
+BR,2017,roster,307,307,24,24,128,47,7
+BR,2017,result,128,128,22,22,128,47,7
+BR,2017,base issued,106,106,22,22,75,31,4
+BR,2017,base graded,75,75,21,21,75,31,4
+BR,2017,base issued but only revision in target extract,21,21,15,15,0,0,0
+BR,2017,result without both inputs,53,53,18,18,53,16,3
+BR,2017,all three quarters known and graded,58,58,17,17,58,24,1
+BR,2018,roster,301,301,23,23,127,59,5
+BR,2018,result,127,127,22,22,127,59,5
+BR,2018,base issued,113,113,20,20,86,40,3
+BR,2018,base graded,86,86,19,19,86,40,3
+BR,2018,base issued but only revision in target extract,20,20,10,10,0,0,0
+BR,2018,result without both inputs,41,41,19,19,41,19,2
+BR,2018,all three quarters known and graded,70,70,19,19,70,34,3
+BR,2019,roster,276,276,25,25,128,66,13
+BR,2019,result,128,128,22,22,128,66,13
+BR,2019,base issued,97,97,21,21,76,39,6
+BR,2019,base graded,76,76,19,19,76,39,6
+BR,2019,base issued but only revision in target extract,19,19,13,13,0,0,0
+BR,2019,result without both inputs,52,52,20,20,52,27,7
+BR,2019,all three quarters known and graded,62,62,17,17,62,33,4
+BR,2020,roster,301,301,25,25,141,55,8
+BR,2020,result,141,141,22,22,141,55,8
+BR,2020,base issued,106,106,23,23,79,30,3
+BR,2020,base graded,79,79,20,20,79,30,3
+BR,2020,base issued but only revision in target extract,19,19,12,12,0,0,0
+BR,2020,result without both inputs,62,62,19,19,62,25,5
+BR,2020,all three quarters known and graded,65,65,18,18,65,23,2

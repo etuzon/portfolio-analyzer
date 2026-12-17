@@ -1,0 +1,1577 @@
+axis,level,sample,method,n,delta,gained,lost,added,removed,severe_gained,severe_lost,method_en,method_he
+year,2020,US,product_rule,543,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2020,US,earned,543,-0.3683241252302026,0,4,0,2,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2021,US,product_rule,543,-0.1841620626151013,0,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2021,US,earned,543,-0.1841620626151013,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2022,US,product_rule,542,0.36900369003690037,1,1,0,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2022,US,earned,542,-0.18450184501845018,0,4,0,3,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2023,US,product_rule,507,0.0,1,0,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2023,US,earned,507,-0.19723865877712032,0,4,0,3,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2024,US,product_rule,525,-0.19047619047619047,1,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2024,US,earned,525,0.19047619047619047,0,3,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1040,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1040,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1221,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1221,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1311,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1311,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1389,US,product_rule,651,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1389,US,earned,651,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1400,US,product_rule,643,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1400,US,earned,643,-0.15552099533437014,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1600,US,product_rule,658,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1600,US,earned,658,-0.1519756838905775,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,1623,US,product_rule,650,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,1623,US,earned,650,-0.3076923076923077,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2080,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2080,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2621,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2621,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2800,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2800,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2810,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2810,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2821,US,product_rule,656,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2821,US,earned,656,-0.1524390243902439,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2834,US,product_rule,633,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2834,US,earned,633,-0.1579778830963665,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2860,US,product_rule,650,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2860,US,earned,650,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,2890,US,product_rule,657,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,2890,US,earned,657,-0.15220700152207,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3089,US,product_rule,657,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3089,US,earned,657,-0.15220700152207,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3312,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3312,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3531,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3531,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3630,US,product_rule,658,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3630,US,earned,658,-0.1519756838905775,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3663,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3663,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3674,US,product_rule,644,0.3105590062111801,1,0,1,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3674,US,earned,644,-0.15527950310559005,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3714,US,product_rule,636,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3714,US,earned,636,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3823,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3823,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3826,US,product_rule,655,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3826,US,earned,655,-0.15267175572519084,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3841,US,product_rule,643,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3841,US,earned,643,-0.15552099533437014,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3842,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3842,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3861,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3861,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,3949,US,product_rule,653,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,3949,US,earned,653,-0.30627871362940273,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4213,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4213,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4610,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4610,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4700,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4700,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4832,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4832,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4833,US,product_rule,639,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4833,US,earned,639,-0.1564945226917058,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4841,US,product_rule,647,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4841,US,earned,647,-0.1545595054095827,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4911,US,product_rule,647,0.1545595054095827,1,1,1,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4911,US,earned,647,-0.1545595054095827,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4922,US,product_rule,646,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4922,US,earned,646,-0.15479876160990713,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4931,US,product_rule,658,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4931,US,earned,658,-0.1519756838905775,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4941,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4941,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,4953,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,4953,US,earned,659,0.0,0,4,0,4,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,5084,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,5084,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,5122,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,5122,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,5500,US,product_rule,655,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,5500,US,earned,655,-0.15267175572519084,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,5812,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,5812,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,5961,US,product_rule,655,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,5961,US,earned,655,-0.15267175572519084,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7011,US,product_rule,650,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7011,US,earned,650,-0.15384615384615385,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7320,US,product_rule,652,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7320,US,earned,652,-0.15337423312883436,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7363,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7363,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7370,US,product_rule,654,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7370,US,earned,654,-0.1529051987767584,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7371,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7371,US,earned,662,0.0,0,4,0,4,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7372,US,product_rule,608,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7372,US,earned,608,-0.32894736842105265,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7373,US,product_rule,657,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7373,US,earned,657,-0.15220700152207,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7374,US,product_rule,635,-0.31496062992125984,0,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7374,US,earned,635,-0.15748031496062992,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7389,US,product_rule,618,-0.16181229773462782,1,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7389,US,earned,618,-0.32362459546925565,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,7990,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,7990,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8000,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8000,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8062,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8062,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8071,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8071,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8082,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8082,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8200,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8200,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8711,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8711,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8731,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8731,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,8742,US,product_rule,631,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,8742,US,earned,631,-0.15847860538827258,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000007332,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000007332,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000007431,US,product_rule,657,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000007431,US,earned,657,-0.15220700152207,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000031235,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000031235,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000033185,US,product_rule,652,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000033185,US,earned,652,-0.15337423312883436,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000033488,US,product_rule,653,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000033488,US,earned,653,-0.30627871362940273,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000049754,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000049754,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000051253,US,product_rule,650,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000051253,US,earned,650,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000051434,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000051434,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000060714,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000060714,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000061986,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000061986,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000066570,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000066570,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000066756,US,product_rule,658,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000066756,US,earned,658,-0.1519756838905775,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000074303,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000074303,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000080035,US,product_rule,650,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000080035,US,earned,650,-0.3076923076923077,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000082020,US,product_rule,643,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000082020,US,earned,643,-0.15552099533437014,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000091142,US,product_rule,654,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000091142,US,earned,654,-0.1529051987767584,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000102752,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000102752,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000104889,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000104889,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000105770,US,product_rule,643,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000105770,US,earned,643,-0.15552099533437014,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000275880,US,product_rule,657,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000275880,US,earned,657,-0.15220700152207,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000315213,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000315213,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000352915,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000352915,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000701374,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000701374,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000744825,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000744825,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000788965,US,product_rule,647,0.1545595054095827,1,1,1,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000788965,US,earned,647,-0.1545595054095827,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000793074,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000793074,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000838875,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000838875,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000843006,US,product_rule,631,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000843006,US,earned,631,-0.15847860538827258,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000849145,US,product_rule,618,-0.16181229773462782,1,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000849145,US,earned,618,-0.32362459546925565,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000861459,US,product_rule,658,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000861459,US,earned,658,-0.1519756838905775,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000863110,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000863110,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000885978,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000885978,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000891482,US,product_rule,650,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000891482,US,earned,650,-0.15384615384615385,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000899751,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000899751,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000909494,US,product_rule,635,-0.31496062992125984,0,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000909494,US,earned,635,-0.15748031496062992,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0000915913,US,product_rule,656,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0000915913,US,earned,656,-0.1524390243902439,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001014739,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001014739,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001020710,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001020710,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001021561,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001021561,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001022321,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001022321,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001023128,US,product_rule,655,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001023128,US,earned,655,-0.15267175572519084,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001037646,US,product_rule,655,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001037646,US,earned,655,-0.15267175572519084,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001038277,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001038277,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001058623,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001058623,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001061069,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001061069,US,earned,659,0.0,0,4,0,4,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001061219,US,product_rule,646,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001061219,US,earned,646,-0.15479876160990713,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001069394,US,product_rule,657,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001069394,US,earned,657,-0.15220700152207,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001085869,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001085869,US,earned,662,0.0,0,4,0,4,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001109116,US,product_rule,639,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001109116,US,earned,639,-0.1564945226917058,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001110805,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001110805,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001120970,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001120970,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001121142,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001121142,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001130713,US,product_rule,655,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001130713,US,earned,655,-0.15267175572519084,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001239819,US,product_rule,659,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001239819,US,earned,659,-0.15174506828528073,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001324424,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001324424,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001428439,US,product_rule,626,0.3194888178913738,1,0,1,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001428439,US,earned,626,-0.1597444089456869,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001437925,US,product_rule,608,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001437925,US,earned,608,-0.32894736842105265,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001521332,US,product_rule,636,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001521332,US,earned,636,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001583107,US,product_rule,633,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001583107,US,earned,633,-0.1579778830963665,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001595974,US,product_rule,654,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001595974,US,earned,654,-0.1529051987767584,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,0001694028,US,product_rule,651,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,0001694028,US,earned,651,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000007332,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000007332,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000007431,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000007431,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000029002,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000029002,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000031235,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000031235,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000033185,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000033185,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000033488,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000033488,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000039899,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000039899,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000043196,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000043196,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000049754,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000049754,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000051253,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000051253,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000051434,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000051434,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000060714,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000060714,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000060977,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000060977,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000061986,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000061986,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000064040,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000064040,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000066570,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000066570,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000066756,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000066756,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000067716,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000067716,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000069488,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000069488,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000074303,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000074303,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000076063,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000076063,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000080035,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000080035,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000082020,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000082020,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000091142,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000091142,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000093389,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000093389,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000095552,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000095552,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000096271,US,product_rule,660,0.15151515151515152,1,1,1,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000096271,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000099250,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000099250,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000100790,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000100790,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000102752,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000102752,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000104889,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000104889,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000104918,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000104918,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000105770,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000105770,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000106640,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000106640,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000107833,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000107833,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000110019,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000110019,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000275053,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000275053,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000275880,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000275880,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000310142,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000310142,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000315213,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000315213,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000352915,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000352915,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000353020,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000353020,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000700923,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000700923,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000701374,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000701374,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000718877,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000718877,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000744825,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000744825,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000755001,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000755001,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000763744,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000763744,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000784199,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000784199,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000789570,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000789570,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000789933,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000789933,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000792987,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000792987,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000793074,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000793074,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000797542,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000797542,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000813828,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000813828,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000816761,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000816761,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000821483,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000821483,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000822370,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000822370,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000827871,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000827871,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000832428,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000832428,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000837465,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000837465,US,earned,661,-0.30257186081694404,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000838875,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000838875,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000843006,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000843006,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000849145,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000849145,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000856982,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000856982,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000860730,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000860730,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000860731,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000860731,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000861459,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000861459,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000863110,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000863110,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000866829,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000866829,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000874238,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000874238,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000877890,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000877890,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000884144,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000884144,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000884219,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000884219,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000884650,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000884650,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000885568,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000885568,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000885978,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000885978,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000887936,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000887936,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000890564,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000890564,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000891482,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000891482,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000894405,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000894405,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000895126,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000895126,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000896841,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000896841,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000899751,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000899751,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000899866,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000899866,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000908255,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000908255,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000909494,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000909494,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000911147,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000911147,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000912752,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000912752,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000913277,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000913277,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000915913,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000915913,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000916076,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000916076,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000917520,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000917520,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000921738,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000921738,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000928340,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000928340,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000935036,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000935036,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000935494,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000935494,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000937098,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000937098,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000944809,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000944809,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000946454,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000946454,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0000946563,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0000946563,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001000229,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001000229,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001000623,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001000623,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001005757,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001005757,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001013462,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001013462,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001014739,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001014739,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001020710,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001020710,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001021561,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001021561,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001022079,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001022079,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001022321,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001022321,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001022671,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001022671,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001023024,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001023024,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001023128,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001023128,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001024725,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001024725,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001026655,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001026655,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001031308,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001031308,US,earned,662,-0.3021148036253776,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001037646,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001037646,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001037676,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001037676,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001038277,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001038277,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001043337,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001043337,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001043509,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001043509,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001046102,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001046102,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001048286,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001048286,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001049502,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001049502,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001057352,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001057352,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001058623,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001058623,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001059556,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001059556,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001061069,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001061069,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001061219,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001061219,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001062231,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001062231,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001065059,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001065059,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001069394,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001069394,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001070412,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001070412,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001081745,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001081745,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001082923,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001082923,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001083446,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001083446,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001085869,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001085869,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001086600,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001086600,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001091667,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001091667,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001099160,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001099160,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001099590,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001099590,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001108109,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001108109,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001109116,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001109116,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001109354,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001109354,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001110611,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001110611,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001110805,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001110805,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001111928,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001111928,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001120970,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001120970,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001121142,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001121142,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001122976,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001122976,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001123360,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001123360,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001124796,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001124796,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001124804,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001124804,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001130713,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001130713,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001136294,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001136294,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001136893,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001136893,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001141103,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001141103,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001142417,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001142417,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001142750,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001142750,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001145197,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001145197,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001156174,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001156174,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001161154,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001161154,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001163302,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001163302,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001164727,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001164727,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001169445,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001169445,US,earned,664,0.0,0,4,0,4,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001175454,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001175454,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001177702,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001177702,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001180262,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001180262,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001201792,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001201792,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001227654,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001227654,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001232524,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001232524,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001236275,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001236275,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001237746,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001237746,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001239819,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001239819,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001254699,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001254699,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001257640,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001257640,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001262823,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001262823,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001274494,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001274494,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001276187,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001276187,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001280058,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001280058,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001282637,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001282637,US,earned,661,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001283140,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001283140,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001286139,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001286139,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001286613,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001286613,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001287213,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001287213,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001287808,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001287808,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001290900,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001290900,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001293282,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001293282,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001296435,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001296435,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001297989,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001297989,US,earned,660,-0.30303030303030304,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001318220,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001318220,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001318568,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001318568,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001319229,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001319229,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001320760,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001320760,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001323885,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001323885,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001324424,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001324424,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001333835,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001333835,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001337013,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001337013,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001337619,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001337619,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001338065,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001338065,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001355096,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001355096,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001357615,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001357615,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001360214,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001360214,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001360565,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001360565,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001361538,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001361538,US,earned,660,-0.30303030303030304,0,5,0,3,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001362004,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001362004,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001367644,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001367644,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001370637,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001370637,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001371489,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001371489,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001372020,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001372020,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001378453,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001378453,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001381531,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001381531,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001389050,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001389050,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001393883,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001393883,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001396009,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001396009,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001396814,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001396814,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001398659,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001398659,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001399520,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001399520,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001401667,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001401667,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001402057,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001402057,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001402436,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001402436,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001402829,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001402829,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001408198,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001408198,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001411207,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001411207,US,earned,660,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001419951,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001419951,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001425450,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001425450,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001428439,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001428439,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001433195,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001433195,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001434728,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001434728,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001436126,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001436126,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001437107,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001437107,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001437226,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001437226,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001439095,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001439095,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001439404,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001439404,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001442145,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001442145,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001442236,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001442236,US,earned,663,0.0,0,4,0,4,0,1,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001446847,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001446847,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001447362,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001447362,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001454938,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001454938,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001463101,US,product_rule,661,0.30257186081694404,1,0,1,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001463101,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001463208,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001463208,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001466593,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001466593,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001468328,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001468328,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001471727,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001471727,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001474167,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001474167,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001477294,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001477294,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001478242,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001478242,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001479681,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001479681,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001492426,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001492426,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001493137,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001493137,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001494259,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001494259,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001496963,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001496963,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001500435,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001500435,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001512673,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001512673,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001514416,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001514416,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001514705,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001514705,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001514991,US,product_rule,660,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001514991,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001515156,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001515156,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001519061,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001519061,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001521332,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001521332,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001522727,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001522727,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001529628,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001529628,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001531978,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001531978,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001532286,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001532286,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001543151,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001543151,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001552033,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001552033,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001555280,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001555280,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001559865,US,product_rule,660,-0.30303030303030304,0,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001559865,US,earned,660,-0.15151515151515152,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001560385,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001560385,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001562151,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001562151,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001564902,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001564902,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001570585,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001570585,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001583107,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001583107,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001590714,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001590714,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001590895,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001590895,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001590955,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001590955,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001591763,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001591763,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001593034,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001593034,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001595974,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001595974,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001603145,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001603145,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001604738,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001604738,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001606498,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001606498,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001606745,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001606745,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001609711,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001609711,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001609804,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001609804,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001610950,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001610950,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001611983,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001611983,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001613859,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001613859,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001615063,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001615063,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001616543,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001616543,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001616707,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001616707,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001622879,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001622879,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001627014,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001627014,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001635282,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001635282,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001635650,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001635650,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001637880,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001637880,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001640265,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001640265,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001642453,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001642453,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001644440,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001644440,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001645113,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001645113,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001652044,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001652044,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001653247,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001653247,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001655020,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001655020,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001661181,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001661181,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001666700,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001666700,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001669779,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001669779,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001671013,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001671013,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001672013,US,product_rule,661,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001672013,US,earned,661,-0.15128593040847202,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001680247,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001680247,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001683606,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001683606,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001688476,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001688476,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001692063,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001692063,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001692787,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001692787,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001693256,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001693256,US,earned,664,0.0,0,4,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001694028,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001694028,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001699039,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001699039,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001707925,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001707925,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001708035,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001708035,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001710583,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001710583,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001720592,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001720592,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001721741,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001721741,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001722482,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001722482,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001723128,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001723128,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001725134,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001725134,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001725255,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001725255,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001735707,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001735707,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001738177,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001738177,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001739104,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001739104,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001739942,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001739942,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001742924,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001742924,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001747079,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001747079,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001751008,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001751008,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001758021,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001758021,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001759824,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001759824,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001766400,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001766400,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001776661,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001776661,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001784254,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001784254,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001793229,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001793229,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001794515,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001794515,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001794669,US,product_rule,664,-0.15060240963855423,1,1,2,1,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001794669,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001800227,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001800227,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001802665,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001802665,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001803696,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001803696,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001806837,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001806837,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001808665,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001808665,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001809519,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001809519,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001818201,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001818201,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001820144,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001820144,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001823239,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001823239,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001827090,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001827090,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001828016,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001828016,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001828377,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001828377,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001828723,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001828723,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001828791,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001828791,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001829864,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001829864,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001831651,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001831651,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001834488,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001834488,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001839998,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001839998,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001842022,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001842022,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001842718,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001842718,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001847590,US,product_rule,663,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001847590,US,earned,663,-0.15082956259426847,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001857853,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001857853,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001860543,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001860543,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001865107,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001865107,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001865187,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001865187,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001866550,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001866550,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001866633,US,product_rule,662,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001866633,US,earned,662,-0.1510574018126888,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001881487,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001881487,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001886894,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001886894,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001891856,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001891856,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001892322,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001892322,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001915657,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001915657,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001955520,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001955520,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001958086,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001958086,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001965040,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001965040,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001968915,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001968915,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001977303,US,product_rule,665,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001977303,US,earned,665,-0.15037593984962405,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,0001984060,US,product_rule,664,0.0,1,1,2,2,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,0001984060,US,earned,664,-0.15060240963855423,0,5,0,4,0,2,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2015,CN,product_rule,75,-2.6666666666666665,0,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2015,CN,earned,75,2.6666666666666665,0,0,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2015,CN,collected,75,1.3333333333333333,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+year,2019,CN,product_rule,66,1.5151515151515151,1,0,0,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+year,2019,CN,earned,66,-1.5151515151515151,0,1,0,0,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+year,2019,CN,collected,66,1.5151515151515151,0,0,0,1,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,01,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,01,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,01,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,06,CN,product_rule,131,-0.7633587786259542,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,06,CN,earned,131,0.7633587786259542,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,06,CN,collected,131,1.5267175572519085,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,07,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,07,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,07,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,08,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,08,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,08,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,09,CN,product_rule,134,-0.746268656716418,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,09,CN,earned,134,0.746268656716418,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,09,CN,collected,134,1.492537313432836,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,15,CN,product_rule,129,0.0,0,0,0,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,15,CN,earned,129,0.7751937984496124,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,15,CN,collected,129,0.7751937984496124,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,26,CN,product_rule,124,-0.8064516129032258,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,26,CN,earned,124,0.8064516129032258,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,26,CN,collected,124,1.6129032258064515,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,27,CN,product_rule,125,-0.8,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,27,CN,earned,125,0.8,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,27,CN,collected,125,1.6,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,28,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,28,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,28,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,29,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,29,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,29,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,30,CN,product_rule,132,-0.7575757575757576,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,30,CN,earned,132,0.7575757575757576,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,30,CN,collected,132,1.5151515151515151,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,31,CN,product_rule,132,-0.7575757575757576,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,31,CN,earned,132,0.7575757575757576,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,31,CN,collected,132,1.5151515151515151,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,32,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,32,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,32,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,34,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,34,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,34,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,35,CN,product_rule,138,-0.7246376811594203,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,35,CN,earned,138,0.7246376811594203,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,35,CN,collected,138,1.4492753623188406,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,36,CN,product_rule,133,-0.7518796992481203,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,36,CN,earned,133,0.0,0,1,0,1,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,36,CN,collected,133,0.7518796992481203,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,37,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,37,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,37,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,38,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,38,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,38,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,39,CN,product_rule,132,-0.7575757575757576,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,39,CN,earned,132,0.7575757575757576,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,39,CN,collected,132,1.5151515151515151,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,44,CN,product_rule,133,-0.7518796992481203,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,44,CN,earned,133,0.0,0,1,0,1,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,44,CN,collected,133,1.5037593984962405,0,0,0,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,48,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,48,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,48,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,50,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,50,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,50,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,51,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,51,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,51,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,52,CN,product_rule,127,-0.7874015748031497,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,52,CN,earned,127,0.7874015748031497,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,52,CN,collected,127,1.5748031496062993,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,61,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,61,CN,earned,139,1.4388489208633093,0,0,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,61,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+sector,65,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+sector,65,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+sector,65,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,01,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,01,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,01,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,06,CN,product_rule,131,-0.7633587786259542,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,06,CN,earned,131,0.7633587786259542,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,06,CN,collected,131,1.5267175572519085,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,07,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,07,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,07,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,08,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,08,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,08,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,09,CN,product_rule,134,-0.746268656716418,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,09,CN,earned,134,0.746268656716418,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,09,CN,collected,134,1.492537313432836,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,15,CN,product_rule,129,0.0,0,0,0,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,15,CN,earned,129,0.7751937984496124,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,15,CN,collected,129,0.7751937984496124,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,26,CN,product_rule,124,-0.8064516129032258,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,26,CN,earned,124,0.8064516129032258,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,26,CN,collected,124,1.6129032258064515,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,27,CN,product_rule,125,-0.8,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,27,CN,earned,125,0.8,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,27,CN,collected,125,1.6,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,28,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,28,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,28,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,29,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,29,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,29,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,30,CN,product_rule,132,-0.7575757575757576,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,30,CN,earned,132,0.7575757575757576,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,30,CN,collected,132,1.5151515151515151,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,31,CN,product_rule,132,-0.7575757575757576,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,31,CN,earned,132,0.7575757575757576,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,31,CN,collected,132,1.5151515151515151,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,32,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,32,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,32,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,34,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,34,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,34,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,35,CN,product_rule,138,-0.7246376811594203,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,35,CN,earned,138,0.7246376811594203,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,35,CN,collected,138,1.4492753623188406,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,36,CN,product_rule,133,-0.7518796992481203,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,36,CN,earned,133,0.0,0,1,0,1,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,36,CN,collected,133,0.7518796992481203,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,37,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,37,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,37,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,38,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,38,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,38,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,39,CN,product_rule,132,-0.7575757575757576,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,39,CN,earned,132,0.7575757575757576,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,39,CN,collected,132,1.5151515151515151,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,44,CN,product_rule,133,-0.7518796992481203,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,44,CN,earned,133,0.0,0,1,0,1,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,44,CN,collected,133,1.5037593984962405,0,0,0,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,48,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,48,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,48,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,50,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,50,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,50,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,51,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,51,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,51,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,52,CN,product_rule,127,-0.7874015748031497,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,52,CN,earned,127,0.7874015748031497,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,52,CN,collected,127,1.5748031496062993,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,601968,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,601968,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,601968,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,61,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,61,CN,earned,139,1.4388489208633093,0,0,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,61,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+group,65,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+group,65,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+group,65,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600006,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600006,CN,earned,139,0.0,0,1,0,1,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600006,CN,collected,139,0.7194244604316546,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600010,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600010,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600010,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600022,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600022,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600022,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600066,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600066,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600066,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600090,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600090,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600090,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600117,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600117,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600117,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600121,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600121,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600121,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600132,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600132,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600132,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600152,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600152,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600152,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600157,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600157,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600157,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600183,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600183,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600183,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600188,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600188,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600188,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600199,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600199,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600199,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600213,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600213,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600213,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600218,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600218,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600218,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600219,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600219,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600219,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600222,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600222,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600222,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600237,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600237,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600237,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600256,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600256,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600256,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600258,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600258,CN,earned,139,1.4388489208633093,0,0,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600258,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600267,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600267,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600267,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600273,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600273,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600273,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600276,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600276,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600276,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600277,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600277,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600277,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600280,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600280,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600280,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600282,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600282,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600282,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600285,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600285,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600285,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600288,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600288,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600288,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600297,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600297,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600297,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600306,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600306,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600306,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600307,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600307,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600307,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600309,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600309,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600309,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600319,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600319,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600319,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600329,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600329,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600329,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600335,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600335,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600335,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600343,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600343,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600343,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600360,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600360,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600360,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600378,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600378,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600378,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600387,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600387,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600387,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600403,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600403,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600403,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600405,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600405,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600405,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600409,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600409,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600409,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600418,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600418,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600418,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600420,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600420,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600420,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600422,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600422,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600422,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600449,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600449,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600449,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600470,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600470,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600470,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600477,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600477,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600477,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600479,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600479,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600479,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600482,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600482,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600482,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600486,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600486,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600486,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600488,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600488,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600488,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600489,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600489,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600489,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600497,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600497,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600497,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600507,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600507,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600507,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600508,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600508,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600508,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600509,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600509,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600509,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600521,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600521,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600521,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600522,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600522,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600522,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600532,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600532,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600532,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600547,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600547,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600547,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600556,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600556,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600556,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600557,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600557,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600557,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600559,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600559,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600559,CN,collected,139,0.7194244604316546,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600562,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600562,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600562,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600563,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600563,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600563,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600566,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600566,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600566,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600573,CN,product_rule,139,-1.4388489208633093,0,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600573,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600573,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600578,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600578,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600578,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600581,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600581,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600581,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600585,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600585,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600585,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600586,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600586,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600586,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600600,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600600,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600600,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600609,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600609,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600609,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600616,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600616,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600616,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600644,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600644,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600644,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600655,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600655,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600655,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600660,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600660,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600660,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600686,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600686,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600686,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600691,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600691,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600691,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600702,CN,product_rule,140,0.0,1,0,1,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600702,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600702,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600711,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600711,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600711,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600712,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600712,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600712,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600714,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600714,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600714,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600722,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600722,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600722,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600727,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600727,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600727,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600728,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600728,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600728,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600729,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600729,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600729,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600741,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600741,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600741,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600744,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600744,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600744,CN,collected,140,2.142857142857143,0,0,0,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600750,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600750,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600750,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600758,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600758,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600758,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600785,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600785,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600785,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600789,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600789,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600789,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600795,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600795,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600795,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600802,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600802,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600802,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600808,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600808,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600808,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600809,CN,product_rule,139,0.0,1,0,1,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600809,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600809,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600812,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600812,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600812,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600828,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600828,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600828,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600846,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600846,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600846,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600869,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600869,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600869,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600876,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600876,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600876,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600879,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600879,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600879,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600882,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600882,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600882,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600886,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600886,CN,earned,140,0.0,0,1,0,1,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600886,CN,collected,140,0.7142857142857143,0,0,1,2,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600889,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600889,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600889,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600893,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600893,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600893,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600971,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600971,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600971,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,600990,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,600990,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,600990,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601001,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601001,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601001,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601003,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601003,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601003,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601005,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601005,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601005,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601101,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601101,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601101,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601117,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601117,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601117,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601118,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601118,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601118,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601168,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601168,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601168,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601208,CN,product_rule,139,-0.7194244604316546,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601208,CN,earned,139,0.7194244604316546,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601208,CN,collected,139,1.4388489208633093,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601225,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601225,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601225,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601231,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601231,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601231,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601607,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601607,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601607,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601633,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601633,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601633,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601666,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601666,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601666,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601717,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601717,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601717,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601857,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601857,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601857,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601899,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601899,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601899,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601933,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601933,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601933,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601958,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601958,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601958,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601966,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601966,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601966,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601968,CN,product_rule,141,-0.7092198581560284,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601968,CN,earned,141,0.7092198581560284,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601968,CN,collected,141,1.4184397163120568,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601969,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601969,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601969,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*
+id,601991,CN,product_rule,140,-0.7142857142857143,1,0,2,0,0,0,22 · Product peers*,22 · חברות לפי מוצר*
+id,601991,CN,earned,140,0.7142857142857143,0,1,0,2,0,0,22 · Gross profit reminder*,22 · תזכורת לפי רווח גולמי*
+id,601991,CN,collected,140,1.4285714285714286,0,0,1,3,0,0,22 · Cash receipts reminder*,22 · תזכורת לפי תקבולים*

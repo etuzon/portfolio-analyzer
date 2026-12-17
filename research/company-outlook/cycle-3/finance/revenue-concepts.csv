@@ -1,0 +1,6 @@
+phase,part,members,flagged,multiple_sales_amounts,Revenues,RevenueFromContractWithCustomerExcludingAssessedTax,SalesRevenueNet,GrossInvestmentIncomeOperating,InvestmentIncomeNet,combined
+early,baseline,747,6,34,584,281,617,0,12,0
+early,actual,572,6,34,443,285,404,0,12,0
+final,baseline,506,6,33,269,731,0,0,12,0
+final,actual,431,4,24,212,642,0,0,8,0
+forward,baseline,95,0,10,68,122,0,0,0,0

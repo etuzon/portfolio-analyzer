@@ -16,7 +16,6 @@ from pathlib import Path
 import pytest
 
 from app.local_portfolio import LocalPortfolioStore
-from test_shared_cash_risk_qa import app_functions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,6 +101,8 @@ def test_manual_and_daily_snapshot_provenance_and_forward_filled_flags(tmp_path)
 
 
 def test_native_groups_gaps_and_fx_invariance_from_raw_numbers():
+    from test_shared_cash_risk_qa import app_functions
+
     script = "const assert=require('node:assert/strict');\n"
     script += "const state={baseCurrency:'ILS',fxRates:{'USD/ILS':4}};const t=x=>x;\n"
     script += app_functions("sum", "addCurrencyAmount", "reportAmount", "historyCurrencyOptions", "historyCurrencySelection",
@@ -136,6 +137,8 @@ assert.equal(historyPointAmount(a.points[0],'value','EUR','native:EUR'),null);
 
 
 def test_native_cash_keeps_signed_zero_and_rejects_unknown_or_mixed_units():
+    from test_shared_cash_risk_qa import app_functions
+
     script = "const assert=require('node:assert/strict');const state={localTransactions:[]};\n"
     script += app_functions("sum", "transactionCashImpact", "accountCashBalance", "accountNativeCashBalance")
     script += r'''

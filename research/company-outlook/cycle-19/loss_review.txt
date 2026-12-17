@@ -1,0 +1,33 @@
+0 1035 Vessel utilization in Brazil and day rates both affected intervention work. Check rate per available ship-day.
+1 671,723 Selling and marketing rose $14.76m while sales grew. Personnel cost pressure. A prior sale gain below operations does not explain operating margin.
+2 562 Asset risk in Europe. $278m goodwill and $106m other intangible impairments alone fall well short of the total decline. Rebuild held-for-sale perimeter.
+3 1038 Adventure acquisition risk. $92.31m goodwill and trademark charges exceeded the loss. Quantified future exposure unavailable.
+4 228,586 Vaccine programme concentrated government sales. Domestic revenue subsequently fell 68.8%. Stress expiry and redeployment.
+6 317 Canadian customer accounted for 12% of 2021 revenue and roughly 15% of gross margin. Lost in early 2022. The later 2023 bankruptcy is a separate endpoint.
+8 2315,2427 Acquisition economics. Acquired development expense of $444.15m plus a discontinued programme impairment. Keep deal timing separate.
+9 1140 Cyber incident already disclosed. About $23m in contingency liabilities. Reconcile costs, insurance and cash dates before attributing the loss.
+10 1971 Manufacturing services revenue fell $226.5m. Test whether customers owe for idle capacity.
+11 3012 Depop and Elo7 goodwill charges $897.9m and $147.1m. Revalue the acquisition, separate ordinary platform economics.
+14 1526 North America Interactive impairment despite higher group revenue. Segment forecasts were a key valuation assumption.
+15 671,676 Radio ad sales $25.79m vs $30.01m. With about a fifth of expense variable, lower ad sales threaten the fixed base. No verified station-level elasticity.
+19 771 Q3 revenue was already down 33.2%. Later order value fell 16% and order count 4%. Check both before relying on brand growth.
+21 1411 Q3 gross dollars edged lower. Later gross profit fell $12.2m. Further changes needed to explain all of the operating swing.
+24 1974 Q3 dependence on pandemic programmes was high. Later only $60.8m COVID-related CleanCap sales for the full year against $126.5m in one earlier quarter.
+28 113 Annual input from published archive. Issuer release 12/02/2025 attributes Q4 Energy Storage fall to pricing and volume. Q4 alone cannot explain the whole year.
+30 974 Sales rose but expenses increased 23.7%. Incremental restricted stock expense $805,955. Test total owner dilution.
+32 889 Staffing service sales fell 33.5%. Separate placements, agency rates and pay spreads.
+33 813 Nurse and allied sales already down 31% in Q3, again 31% next FY. Much stronger volume and fee clue than charge-offs.
+34 1331 QVC included $1,480m impairment compared with $326m. Same exposure in Qurate. Do not count as an independent replication.
+35 2774 EVERFI disposition and impairment despite growth. A peer warning gives no precise estimate of the exit price.
+36 879 Sales down $112.1m but cost of revenue fell only $64.1m. Unrecovered overhead and material burden. Rebuild OEM schedules.
+37 1563 QxH tradenames hit by $578m. Shared QVC economics with another row. Prior impairment signals valuation risk.
+40 2103,2123,2137 Gross dollars recovered but higher SG&A, royalties and research consumed much of the gain. Cost bridge incomplete. New funding was a separate event.
+41 1246 Goodwill and intangible charges $233.2m and $42m. Removing both still leaves a loss of about $19.8m.
+42 2323 Three interim goodwill charges $516.4m, $553.7m and $355.8m. Discounted enterprise value shock, distinct from customer payments.
+43 3003 Instruments and ENT charge $139.1m only partially explains the loss. Track product demand and integration independently.
+45 1359 Very thin profit base. Selling and marketing grew $196m but its share of sales fell. Cannot blame marketing intensity alone.
+46 628 Lower production left more unabsorbed fixed cost. Test unit spread, output cuts and inventory together.
+47 1151 $727m goodwill charge was only part of the loss. Rebuild volume and commodity margins separately.
+49 1239 Distribution goodwill charge of $785m after earlier Ritter marks. Exposure to a different unit was not identified by the earlier charge.
+51 1644 Food cost rose $5.1m on just $4.16m more revenue. Enough to swamp the initial cushion but not to explain the full loss.
+52 3277 Cost of sales before depletion, depreciation and accretion rose $59.3m on $39.35m more sales. More than this gap drove the result.

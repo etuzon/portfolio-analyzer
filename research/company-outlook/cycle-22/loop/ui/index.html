@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="loop-token" content="__LOOP_TOKEN__">
+  <meta name="referrer" content="no-referrer">
+  <title>Research loop · Company Outlook</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip"></a>
+  <header>
+    <div class="wrap row">
+      <div class="cluster">
+        <svg aria-hidden="true" viewBox="0 0 40 40" width="34" height="34" fill="none" stroke-width="3" stroke-linejoin="round">
+          <path stroke="#fbf6e9" d="M1 11 16 23 27 14 38 4"/>
+          <path stroke="#8bebcc" d="M1 23 16 35 27 26 38 34"/>
+          <circle cx="27" cy="14" r="3" fill="#8bebcc"/>
+        </svg>
+        <strong data-text="brand"></strong>
+      </div>
+      <div class="cluster">
+        <button id="helpOpen" data-text="help" aria-haspopup="dialog"></button>
+        <button id="language" lang="he" dir="rtl">עברית</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript><p>Enable JavaScript to open the research controls.</p><p lang="he" dir="rtl">כדי לנהל את המחקר יש להפעיל JavaScript בדפדפן.</p></noscript>
+    <div class="row title">
+      <h1 data-text="title"></h1>
+      <div id="connection" class="cluster" role="status">
+        <span id="online" class="dot"></span><span id="connectionText"></span>
+        <button id="retry" hidden data-text="retry"></button>
+      </div>
+    </div>
+    <div id="notice" role="alert" hidden></div>
+    <div id="console" hidden>
+      <section class="card control" aria-labelledby="cycle">
+        <div class="row">
+          <div class="cluster" role="status" aria-atomic="true">
+            <h2 id="cycle"></h2>
+            <span class="badge" id="status"></span>
+          </div>
+          <button id="action" class="primary" aria-describedby="explain" disabled>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path id="symbol" d="M3 1 15 8 3 15Z"/>
+            </svg>
+            <span id="actionText"></span>
+          </button>
+        </div>
+        <p id="explain"></p>
+        <p id="reason" role="status" hidden></p>
+        <ol id="flow">
+          <li data-step="preparing" data-text="preparing"></li>
+          <li data-step="research" data-text="research"></li>
+          <li data-step="qa" data-text="qa"></li>
+          <li data-step="director" id="directorStep" data-text="director"></li>
+          <li data-step="saving" data-text="saving"></li>
+        </ol>
+        <span class="sr" id="stage" role="status"></span>
+      </section>
+      <div class="columns">
+        <div class="stack">
+          <section class="card">
+            <div class="row">
+              <h2><label for="prompt" id="promptTitle"></label></h2>
+              <button id="copy" class="small" data-text="copy"></button>
+            </div>
+            <textarea id="prompt" dir="auto" maxlength="16000" rows="10" aria-describedby="promptNote" readonly></textarea>
+            <div class="row">
+              <small id="promptNote"></small>
+              <button class="small" id="resetPrompt" data-text="resetPrompt" hidden></button>
+            </div>
+            <div id="copyResult" class="feedback" role="status"></div>
+          </section>
+          <section class="card">
+            <h2><label for="steering" data-text="steering"></label></h2>
+            <p class="note" data-text="steerNote" id="steerNote"></p>
+            <textarea id="steering" dir="auto" maxlength="4000" rows="3" aria-describedby="steerNote steerStatus"></textarea>
+            <div class="row">
+              <span id="steerStatus" role="status" class="feedback"></span>
+              <div class="cluster">
+                <button id="discard" data-text="discard" hidden></button>
+                <button id="steer" disabled></button>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="card">
+            <div class="row">
+              <h2 data-text="session"></h2>
+              <button id="settingsOpen" class="small" data-text="settings" aria-haspopup="dialog"></button>
+            </div>
+            <div id="feedback" role="status" class="feedback"></div>
+            <dl class="metrics">
+              <div><dt data-text="model"></dt><dd><bdi id="modelName"></bdi></dd></div>
+              <div><dt data-text="mode"></dt><dd id="mode"></dd></div>
+              <div><dt data-text="cycles"></dt><dd><bdi dir="ltr" id="cycles"></bdi></dd></div>
+              <div><dt data-text="minutes"></dt><dd><bdi dir="ltr" id="minutes"></bdi></dd></div>
+              <div><dt data-text="tokens"></dt><dd><bdi id="tokens"></bdi></dd></div>
+              <div><dt data-text="stagnant"></dt><dd><bdi dir="ltr" id="stagnant"></bdi></dd></div>
+            </dl>
+            <p class="note" data-text="limitsNote"></p>
+          </section>
+          <section class="card">
+            <h2 data-text="leaders"></h2>
+            <dl class="leaders">
+              <div><dt data-text="A"></dt><dd id="bestA" dir="auto"></dd></div>
+              <div><dt data-text="B"></dt><dd id="bestB" dir="auto"></dd></div>
+              <div><dt data-text="C"></dt><dd id="bestC" dir="auto"></dd></div>
+            </dl>
+            <p class="note" data-text="protected"></p>
+          </section>
+        </div>
+      </div>
+      <section class="card history">
+        <div class="cluster">
+          <h2 data-text="history"></h2><span class="badge" id="count"></span>
+        </div>
+        <p class="note" id="empty" data-text="empty"></p>
+        <div id="results"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form id="options" novalidate>
+      <div class="row">
+        <h2 id="settingsTitle" data-text="settings"></h2>
+        <button type="button" class="small" data-close data-text="close"></button>
+      </div>
+      <fieldset id="fields">
+        <div class="fieldrow">
+          <label><span data-text="model"></span><select id="model" dir="ltr"></select></label>
+          <label><span data-text="effort"></span><select id="effort"></select></label>
+        </div>
+        <label class="cluster"><input type="checkbox" id="auto_continue"><span data-text="auto"></span></label>
+        <div class="fieldrow">
+          <label><span data-text="max_cycles"></span><input type="number" id="max_cycles" min="1" max="1000" required></label>
+          <label><span data-text="stagnation_limit"></span><input type="number" id="stagnation_limit" min="1" max="100" required></label>
+          <label><span data-text="max_minutes"></span><input type="number" id="max_minutes" min="0" max="100800" required></label>
+          <label><span data-text="max_tokens"></span><input type="number" id="max_tokens" min="0" max="1000000000" required></label>
+        </div>
+      </fieldset>
+      <p class="note" data-text="directorSetting"></p>
+      <p class="note" data-text="budgetNote"></p>
+      <p class="note" id="lock" role="status"></p>
+      <div id="formError" role="alert"></div>
+      <div class="cluster end">
+        <button type="button" id="reset" data-text="reload"></button>
+        <button type="submit" id="save" class="primary" data-text="save"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="row">
+      <h2 id="helpTitle" data-text="help"></h2>
+      <button class="small" data-close data-text="close"></button>
+    </div>
+    <h3 data-text="start"></h3>
+    <p data-text="howStart"></p>
+    <p data-text="howDefault"></p>
+    <code dir="ltr">python3 research/company-outlook/cycle-22/loop/run.py</code>
+    <p data-text="howRun"></p>
+    <h3 data-text="stop"></h3>
+    <p data-text="howStop"></p>
+    <p data-text="howCampaign"></p>
+    <h3 data-text="steering"></h3>
+    <p data-text="howSteer"></p>
+    <h3 data-text="settings"></h3>
+    <p data-text="howSettings"></p>
+    <h3 data-text="director"></h3>
+    <p data-text="howDirector"></p>
+    <p data-text="howDirections"></p>
+    <p data-text="howDirectorLimits"></p>
+    <p data-text="howRedirect"></p>
+    <code dir="ltr">python3 research/company-outlook/cycle-22/loop/run.py redirect --prompt-file PATH</code>
+    <h3 data-text="history"></h3>
+    <p data-text="howHistory"></p>
+    <p data-text="howCompare"></p>
+    <p data-text="howBacklog"></p>
+    <h3 data-text="recovery"></h3>
+    <p data-text="howRecover"></p>
+    <p data-text="checkpoint"></p>
+    <p data-text="howStopRetry"></p>
+    <p data-text="protected"></p>
+  </dialog>
+</body>
+</html>

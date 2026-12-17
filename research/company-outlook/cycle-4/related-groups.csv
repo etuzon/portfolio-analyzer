@@ -1,0 +1,45 @@
+phase,year,cik,name,in_ref,in_alternative,in_pool,v6,margin_peers,actual
+early,2018,0000069733,NATHANS FAMOUS INC,1,1,1,negative,negative,neutral
+early,2018,0000807882,JACK IN THE BOX INC /NEW/,1,1,1,negative,negative,negative
+early,2018,0001592379,"PAPA MURPHY'S HOLDINGS, INC.",0,0,1,negative,negative,negative
+early,2018,0001618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,1,1,1,positive,neutral,positive
+early,2018,0001618756,RESTAURANT BRANDS INTERNATIONAL INC.,1,1,1,positive,neutral,positive
+early,2018,0001636222,WINGSTOP INC.,0,1,1,positive,positive,neutral
+early,2019,0000069733,NATHANS FAMOUS INC,0,1,1,neutral,neutral,neutral
+early,2019,0000807882,JACK IN THE BOX INC /NEW/,0,0,1,neutral,negative,positive
+early,2019,0000809248,"CARROLS RESTAURANT GROUP, INC.",0,0,1,neutral,neutral,neutral
+early,2019,0000901491,PAPA JOHNS INTERNATIONAL INC,0,0,1,negative,negative,negative
+early,2019,0000935419,"RCI HOSPITALITY HOLDINGS, INC.",0,0,1,positive,positive,positive
+early,2019,0001013488,BJS RESTAURANTS INC,0,0,1,neutral,positive,negative
+early,2019,0001324272,"RUTHS HOSPITALITY GROUP, INC.",0,0,1,positive,neutral,neutral
+early,2019,0001525769,"DAVE & BUSTER'S ENTERTAINMENT, INC.",0,0,1,neutral,neutral,positive
+early,2019,0001617227,"J. ALEXANDER'S HOLDINGS, INC.",0,0,1,negative,neutral,negative
+early,2019,0001618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,1,1,1,neutral,neutral,neutral
+early,2019,0001618756,RESTAURANT BRANDS INTERNATIONAL INC.,1,1,1,neutral,neutral,neutral
+early,2019,0001636222,WINGSTOP INC.,0,0,1,neutral,neutral,neutral
+final,2021,0000049754,"DINE BRANDS GLOBAL, INC.",0,0,1,neutral,neutral,neutral
+final,2021,0000069733,"NATHANS FAMOUS, INC.",0,1,1,positive,neutral,positive
+final,2021,0000901491,PAPA JOHNS INTERNATIONAL INC,0,0,1,positive,positive,neutral
+final,2021,0000935419,"RCI HOSPITALITY HOLDINGS, INC.",0,0,1,neutral,neutral,positive
+final,2021,0001013488,BJS RESTAURANTS INC,0,0,1,positive,neutral,neutral
+final,2021,0001275158,NOODLES & CO,0,0,1,neutral,neutral,negative
+final,2021,0001324272,"RUTHS HOSPITALITY GROUP, INC.",0,0,1,neutral,neutral,positive
+final,2021,0001525769,"DAVE & BUSTER'S ENTERTAINMENT, INC.",0,0,1,negative,negative,neutral
+final,2021,0001546417,"BLOOMIN' BRANDS, INC.",1,0,1,negative,neutral,neutral
+final,2021,0001618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,1,1,1,neutral,neutral,neutral
+final,2021,0001618756,RESTAURANT BRANDS INTERNATIONAL INC.,1,1,1,neutral,neutral,neutral
+final,2021,0001636222,WINGSTOP INC.,0,1,1,positive,positive,neutral
+final,2023,0001525769,"DAVE & BUSTER'S ENTERTAINMENT, INC.",1,0,1,neutral,positive,neutral
+final,2023,0001618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,1,1,1,neutral,neutral,neutral
+final,2023,0001618756,RESTAURANT BRANDS INTERNATIONAL INC.,1,1,1,neutral,neutral,neutral
+final,2024,0000069733,"NATHANS FAMOUS, INC.",0,1,1,neutral,neutral,positive
+final,2024,0000935419,"RCI HOSPITALITY HOLDINGS, INC.",1,1,1,negative,negative,negative
+final,2024,0001013488,BJS RESTAURANTS INC,0,0,1,neutral,neutral,neutral
+final,2024,0001525769,"DAVE & BUSTER'S ENTERTAINMENT, INC.",1,0,1,negative,negative,negative
+final,2024,0001618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,1,1,1,positive,neutral,positive
+final,2024,0001618756,RESTAURANT BRANDS INTERNATIONAL INC.,1,1,1,positive,neutral,positive
+final,2024,0001636222,WINGSTOP INC.,0,1,1,positive,positive,positive
+final,2025,0001525769,"DAVE & BUSTER'S ENTERTAINMENT, INC.",0,0,1,negative,negative,negative
+final,2025,0001546417,"BLOOMIN' BRANDS, INC.",1,0,1,negative,negative,negative
+final,2025,0001618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,1,1,1,positive,negative,positive
+final,2025,0001618756,RESTAURANT BRANDS INTERNATIONAL INC.,1,1,1,positive,negative,positive

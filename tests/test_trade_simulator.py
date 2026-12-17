@@ -6,6 +6,9 @@ from datetime import date, datetime, timezone
 import pytest
 from starlette.requests import Request
 
+from isolated_runtime import require_pytest_runtime
+require_pytest_runtime()
+
 from app import main
 from app.local_portfolio import LocalPortfolioStore
 from app.trade_planner import planner_security

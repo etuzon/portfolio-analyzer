@@ -1,0 +1,12 @@
+symbol,issued,end,filed,accession,status,channel,days_to_end,days_to_result,source
+MCHP,2022-02-03,2022-03-31,2022-03-08,0000827054-22-000059,other,Five-year expected growth since FY2021,23,62,https://www.sec.gov/Archives/edgar/data/827054/000082705422000059/mchp-20220308.htm
+ON,2022-08-01,2022-09-30,2022-08-11,0001193125-22-218388,other,Silicon carbide plant expansion presentation notice,50,81,https://www.sec.gov/Archives/edgar/data/1097864/000119312522218388/d382489d8k.htm
+ON,2023-05-01,2023-06-30,2023-05-16,0001193125-23-146159,other,Analyst day presentation notice,45,76,https://www.sec.gov/Archives/edgar/data/1097864/000119312523146159/d498213d8k.htm
+ON,2023-07-31,2023-09-29,2023-08-23,0001193125-23-218538,other,Appointment to the board,37,68,https://www.sec.gov/Archives/edgar/data/1097864/000119312523218538/d546325d8k.htm
+ON,2024-10-28,2024-12-31,2024-12-10,0001193125-24-273895,other,Purchase agreement for silicon carbide technology,21,62,https://www.sec.gov/Archives/edgar/data/1097864/000119312524273895/d904673d8k.htm
+ON,2025-08-04,2025-10-03,2025-09-23,0001140361-25-035762,other,Agreement to acquire Vcore power technology,10,41,https://www.sec.gov/Archives/edgar/data/1097864/000114036125035762/ef20055921_8k.htm
+TXN,2023-01-24,2023-03-31,2023-02-16,0001193125-23-041080,other,Election to board,43,68,https://www.sec.gov/Archives/edgar/data/97476/000119312523041080/d457016d8k.htm
+TXN,2024-01-23,2024-03-31,2024-02-20,0001193125-24-040151,other,Election to board,40,63,https://www.sec.gov/Archives/edgar/data/97476/000119312524040151/d778571d8k.htm
+TXN,2025-07-22,2025-09-30,2025-10-16,0000950103-25-013275,other,Chair succession,-16,5,https://www.sec.gov/Archives/edgar/data/97476/000095010325013275/dp235861_8k.htm
+MCHP,2023-11-02,2023-12-31,2024-01-08,0000827054-24-000010,preliminary,Estimated sequential decline of about 22 percent after the close,-8,24,https://www.sec.gov/Archives/edgar/data/827054/000082705424000010/mchp-20240108.htm
+MCHP,2025-11-06,2025-12-31,2026-01-05,0000827054-26-000002,preliminary,Preliminary results after the close,-5,31,https://www.sec.gov/Archives/edgar/data/827054/000082705426000002/mchp-20260105.htm

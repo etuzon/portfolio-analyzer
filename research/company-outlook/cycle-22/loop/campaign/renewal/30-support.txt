@@ -1,0 +1,9 @@
+US 2020–24, attempts 781, matched 332 excluded {'missing leverage input': 396, 'unknown outcome': 34, 'missing benchmark': 19}
+id 163 max repeats 5 
+year 5 max repeats 87 {'2020': 51, '2021': 63, '2022': 66, '2023': 87, '2024': 65}
+group 47 max repeats 41 
+sector 49 max repeats 41 
+Flat mean and median absolute errors 20.283528119637186 4.024701350597162
+No measured capacity utilization or fixed/variable split in ledger. Gross sensitivity only.
+
+Supplemental diagnostics frozen before scoring. Retain all original gates and sensitivity.py as written. Add Cycle 22 arithmetic mean of Q1/Q2/Q3 profit-change forecasts on the same rows. For each core control, paired candidate minus control percentile intervals for MAE, median absolute error, signed bias and exact direction accuracy in percentage points. Same 10,000 independent group and origin resamples combined multiplicatively, seed 301217, as prepared. Omit each issuer as well as each sector, linked group and year in turn for MAE. Show within-year results. Illustrations remain first and last eligible by year then CIK. Independently examine fixed-cost absorption and capacity information in those filings only. No data mining or new targets. No direction from a flat call except an exactly unchanged outcome. No restoration of missing controls. Effects conditional on usable gross profit, limited origin count and exposed labels.

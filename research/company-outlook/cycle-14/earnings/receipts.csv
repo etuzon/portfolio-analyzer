@@ -1,0 +1,10 @@
+id,kind,url,received,sha256
+KO,submissions,https://data.sec.gov/submissions/CIK0000021344-submissions-001.json,2026-12-14T19:53:04.605166+00:00,282f7a2b9a0c4f81e2daf913abf33de38bb33319bcd33383990d25a88fa693c1
+KO,submissions,https://data.sec.gov/submissions/CIK0000021344.json,2026-12-14T19:52:44.126200+00:00,6e9b46118b4862059518f0e4d340b042e120a6e7b876ed7064ad080093c712a4
+KO,companyfacts,https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json,2026-12-13T18:47:36.781574+00:00,87a4173fcd3d662d18d19e0e885095aa5e3812b74c54d1ee55808ff1540a8081
+PEP,submissions,https://data.sec.gov/submissions/CIK0000077476-submissions-001.json,2026-12-14T19:53:14.344174+00:00,0f72ededf8106022401a9f51abf5345f4b5c324eb50b2327336088e253120320
+PEP,submissions,https://data.sec.gov/submissions/CIK0000077476.json,2026-12-14T19:53:13.745452+00:00,c992ed383c6f64c7a057decbd3566d72e9d5bdea1a62370eedbd1d4cc2d59412
+PEP,companyfacts,https://data.sec.gov/api/xbrl/companyfacts/CIK0000077476.json,2026-12-13T18:47:40.649343+00:00,a764921d09591614e55f734fd3e5f3532319c68fab9d691c61c17fc03b8a396b
+KDP,submissions,https://data.sec.gov/submissions/CIK0001418135-submissions-001.json,2026-12-14T19:53:16.799717+00:00,a56b751620fce7d21b3e0ef9444e0c6412987fdcb9a0098ea99b114ad31f9519
+KDP,submissions,https://data.sec.gov/submissions/CIK0001418135.json,2026-12-14T19:53:15.376988+00:00,785422805d26cf7afa786f56000798747f1e72b4da4458a2ea35dd65182b8542
+KDP,companyfacts,https://data.sec.gov/api/xbrl/companyfacts/CIK0001418135.json,2026-12-13T18:47:56.935816+00:00,8508d47fed5d73c411d926c851c29d677244a5d13f3f51b2ea12da02e13a6e30

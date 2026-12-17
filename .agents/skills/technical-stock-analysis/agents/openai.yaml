@@ -1,0 +1,4 @@
+interface:
+  display_name: "Technical Stock Analysis"
+  short_description: "Read equity charts and estimate alert probabilities"
+  default_prompt: "Use $technical-stock-analysis to read this stock chart, estimate breakout odds, and explain the evidence and downside."

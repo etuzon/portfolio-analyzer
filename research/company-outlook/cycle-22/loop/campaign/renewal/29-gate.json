@@ -1,0 +1,22 @@
+{
+  "cycle": 29,
+  "decision": {
+    "acceptance": "Audit exact pre-cutoff raw amounts, calculations, locators and contrary evidence for both issuers. Separate volume, mix, freight, inflation, FX, acquisitions, scope and temporary relief; reconcile working capital and maintenance expense versus maintenance and expansion capex. Nonpositive supported spread or return contradicts joint preservation; alternative explanations defeat unsupported pricing attribution. Missingness is not disproof. Predictive qualification requires strictly more correct decisions than both screens, no lost failure, no added false alarm and robustness across companies, sectors and years. Preserve all independent validation safeguards.",
+    "action": "audit",
+    "comparisons": "Freeze op_last and op_check against op_failure: nonpositive operating income flags risk; either nonpositive future annual result constitutes failure, requiring both originals. Hypothetical challenger flags either nonpositive measure, requiring both supported. Identical eligible issuer-origin observations only. This cycle: models=[], comparisons=[], zero predictive pairs. No accuracy estimates or scoring.",
+    "evidence": "Cycles 1–28 and the final review establish no qualifying replacement. Preserve all QA verdicts, six-cycle historical stagnation, incumbents, production v6 and zero prospective credit. Fresh authorization permits Cycle 29 despite the prior pause. The replacement protocol supersedes the saturated two-issuer design. Documentary feasibility is supported; predictive testing is not.",
+    "headroom": "Supplied aggregate controls only: 611 attempts, 581 dual classifications, 498 stored two-year labels across 256 issuers, 55 sectors, 53 groups and four origins. op_last: 379 correct, 119 errors; op_check: 384 correct, 114 errors. Both have headroom, unlike the retired design. No challenger inputs or raw future-result pairs establish test eligibility.",
+    "hypothesis": "At 12/12/Y, realized pricing preserves comparable operating returns after incremental capital requirements. Freeze nine-month constant-mix spread = Σ prior volume × (change in net realized unit price − change in unit operating cost). Incremental pre-tax operating return = comparable nine-month operating-income change / strictly positive change in beginning operating capital, without annualization. Capital is net operating PP&E + inventories + trade receivables − trade payables at the preceding two December ends.",
+    "membership": "Freeze the full exposed US 2020–23 opportunity set excluding both former issuers at every origin. Documentary audit only: earliest-origin SIC 2621 first and last CIK, International Paper 0000051434 (2020-02-19 annual; 2020-10-30 Q3) and Domtar 0001381531 (2020-02-25 annual; 2020-11-06 Q3). Use exactly the four supplied originals, both issuers, no substitutions or representativeness claim.",
+    "missing": "30 attempts lack dual screens; 83 dual-screen observations lack stored grades. Zero ledger rows contain both raw future amounts. Constant-mix pricing and costs, maintenance/expansion allocations and opening capital bridges are absent. Verify document availability separately. Unsupported timing, inconsistent scope, incomplete bridges or nonpositive capital denominators remain unknown. No imputation, fallback grades, new outcomes or causal inference without an identified no-price counterfactual.",
+    "redirect_or_stop": "Archive Cycle 29 and pause for independent QA and Director review. Documentary findings cannot establish predictive improvement or sustainable owner cash. Only if cleared, redirect the final authorized attempt to Cycle 30 operating leverage and earnings sensitivity on the prepared 332 exposed rows across five origins. Otherwise stop. No expansion, retired-line reopening or prospective action."
+  },
+  "effort": "high",
+  "finished": "2026-12-17T14:55:52+00:00",
+  "model": "gpt-6.3-astra",
+  "previous": "5f20d327744714121f5ae25bc3f0ab57792a18f708b5e1c9725d9874e53ca207",
+  "protocol_sha256": "0b264e4910a7ab7696822994df8c3c748efce3bc2665865bdfb1e7fa0659cd41",
+  "started": "2026-12-17T14:55:24+00:00",
+  "tokens": 15538,
+  "web": 0
+}

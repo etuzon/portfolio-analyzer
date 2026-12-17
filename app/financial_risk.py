@@ -17,6 +17,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from .credit_ratings import _url
 from .optimization_data import _history as saved_price_history
+from .providers import SEC_FUNDAMENTALS_PARSER_VERSION
 from .security_enrichment import security_key
 from .stress_risk_inputs import EVIDENCE_PREFIX as STRESS_EVIDENCE_PREFIX, StressRiskInputs
 from .var_fx import load_fx_histories
@@ -457,7 +458,7 @@ class FinancialRiskInputs:
             profile = {}
         source = data.get("source_url") or profile.get("profile_source") or ""
         match = re.search(r"https://data\.sec\.gov/submissions/CIK(\d+)\.json", str(source))
-        if match and data.get("fundamentals_parser_version") == "sec-periods-v2":
+        if match and data.get("fundamentals_parser_version") in ("sec-periods-v2", SEC_FUNDAMENTALS_PARSER_VERSION):
             source = "https://data.sec.gov/api/xbrl/companyfacts/CIK" + match.group(1) + ".json"
         if source:
             try:

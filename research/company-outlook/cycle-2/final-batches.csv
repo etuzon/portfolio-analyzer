@@ -1,0 +1,246 @@
+batch,phase,sic,attempts,forecasts,graded,ungraded,pending,v6_accuracy,v6_predicted_actual,coverage_hits
+2023-1000-1,final,1000,4,3,3,0,0,0.6666666666666666,negative/negative=1 neutral/neutral=1 neutral/positive=1,Medium/False=1 Medium/True=2
+2023-1040-1,final,1040,3,0,0,0,0,,,
+2023-1221-1,final,1221,6,5,5,0,0,0.4,negative/negative=1 negative/positive=1 neutral/negative=1 positive/negative=1 positive/positive=1,Medium/False=3 Medium/True=2
+2023-1311-1,final,1311,10,2,2,0,0,0.0,positive/neutral=2,Medium/False=2
+2023-1311-2,final,1311,10,1,1,0,0,0.0,negative/neutral=1,Medium/False=1
+2023-1311-3,final,1311,4,1,1,0,0,0.0,negative/neutral=1,Medium/False=1
+2023-1381-1,final,1381,3,0,0,0,0,,,
+2023-1389-1,final,1389,10,0,0,0,0,,,
+2023-1389-2,final,1389,3,0,0,0,0,,,
+2023-1400-1,final,1400,10,6,0,6,0,,,
+2023-1400-2,final,1400,1,0,0,0,0,,,
+2023-1531-1,final,1531,10,0,0,0,0,,,
+2023-1531-2,final,1531,2,0,0,0,0,,,
+2023-2621-1,final,2621,4,0,0,0,0,,,
+2023-2711-1,final,2711,2,0,0,0,0,,,
+2023-2800-1,final,2800,8,0,0,0,0,,,
+2023-2810-1,final,2810,6,3,3,0,0,0.0,negative/neutral=1 negative/positive=1 positive/neutral=1,Medium/False=3
+2023-2821-1,final,2821,9,5,5,0,0,0.6,negative/negative=1 neutral/negative=1 neutral/neutral=1 neutral/positive=1 positive/positive=1,Medium/False=2 Medium/True=3
+2023-2834-1,final,2834,10,0,0,0,0,,,
+2023-2834-2,final,2834,10,0,0,0,0,,,
+2023-2834-3,final,2834,4,0,0,0,0,,,
+2023-2836-1,final,2836,10,0,0,0,0,,,
+2023-2836-2,final,2836,10,0,0,0,0,,,
+2023-2836-3,final,2836,4,0,0,0,0,,,
+2023-2860-1,final,2860,10,5,5,0,0,0.8,negative/negative=2 neutral/negative=1 positive/positive=2,Medium/False=1 Medium/True=4
+2023-2860-2,final,2860,4,1,0,1,0,,,
+2023-2911-1,final,2911,7,0,0,0,0,,,
+2023-3533-1,final,3533,10,0,0,0,0,,,
+2023-3559-1,final,3559,7,0,0,0,0,,,
+2023-3577-1,final,3577,3,0,0,0,0,,,
+2023-3663-1,final,3663,8,3,0,3,0,,,
+2023-3674-1,final,3674,10,4,4,0,0,0.75,negative/negative=2 positive/negative=1 positive/positive=1,Medium/False=1 Medium/True=3
+2023-3674-2,final,3674,10,2,2,0,0,0.5,negative/positive=1 positive/positive=1,Medium/False=1 Medium/True=1
+2023-3674-3,final,3674,1,1,1,0,0,0.0,positive/neutral=1,Medium/False=1
+2023-3714-1,final,3714,10,6,6,0,0,0.3333333333333333,negative/neutral=1 neutral/negative=1 neutral/neutral=1 positive/negative=1 positive/neutral=1 positive/positive=1,Medium/False=4 Medium/True=2
+2023-3714-2,final,3714,10,5,5,0,0,0.4,negative/neutral=1 neutral/neutral=2 neutral/positive=2,Medium/False=3 Medium/True=2
+2023-3826-1,final,3826,10,2,2,0,0,0.5,neutral/neutral=1 neutral/positive=1,Medium/False=1 Medium/True=1
+2023-3826-2,final,3826,4,1,1,0,0,0.0,neutral/negative=1,Medium/False=1
+2023-3841-1,final,3841,10,3,3,0,0,0.6666666666666666,neutral/negative=1 neutral/neutral=2,Medium/False=1 Medium/True=2
+2023-3841-2,final,3841,10,1,1,0,0,0.0,negative/positive=1,Medium/False=1
+2023-3841-3,final,3841,4,0,0,0,0,,,
+2023-3842-1,final,3842,6,3,3,0,0,0.3333333333333333,negative/positive=1 positive/negative=1 positive/positive=1,Medium/False=2 Medium/True=1
+2023-3845-1,final,3845,8,3,3,0,0,0.3333333333333333,negative/positive=1 neutral/negative=1 neutral/neutral=1,Medium/False=2 Medium/True=1
+2023-4213-1,final,4213,10,5,5,0,0,0.0,negative/neutral=2 neutral/positive=1 positive/negative=1 positive/neutral=1,Medium/False=5
+2023-4213-2,final,4213,3,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2023-4610-1,final,4610,9,3,0,3,0,,,
+2023-4813-1,final,4813,7,0,0,0,0,,,
+2023-4841-1,final,4841,10,5,5,0,0,0.6,negative/neutral=1 neutral/neutral=2 positive/neutral=1 positive/positive=1,Medium/False=2 Medium/True=3
+2023-4841-2,final,4841,3,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2023-4899-1,final,4899,6,0,0,0,0,,,
+2023-4911-1,final,4911,10,7,7,0,0,0.2857142857142857,negative/negative=1 negative/neutral=2 neutral/negative=1 neutral/positive=1 positive/neutral=1 positive/positive=1,Medium/False=5 Medium/True=2
+2023-4922-1,final,4922,10,5,1,4,0,1.0,neutral/neutral=1,Medium/True=1
+2023-4922-2,final,4922,4,3,3,0,0,0.3333333333333333,neutral/neutral=1 neutral/positive=1 positive/negative=1,Medium/False=2 Medium/True=1
+2023-4931-1,final,4931,10,6,0,6,0,,,
+2023-4941-1,final,4941,5,0,0,0,0,,,
+2023-5500-1,final,5500,10,2,2,0,0,0.5,neutral/positive=1 positive/positive=1,Medium/False=1 Medium/True=1
+2023-5500-2,final,5500,5,2,2,0,0,0.5,negative/negative=1 neutral/negative=1,Medium/False=1 Medium/True=1
+2023-5812-1,final,5812,10,2,2,0,0,1.0,negative/negative=1 neutral/neutral=1,Medium/True=2
+2023-5812-2,final,5812,10,1,1,0,0,1.0,positive/positive=1,Medium/True=1
+2023-5961-1,final,5961,10,4,4,0,0,0.5,negative/negative=1 negative/neutral=1 positive/neutral=1 positive/positive=1,Medium/False=2 Medium/True=2
+2023-5961-2,final,5961,3,0,0,0,0,,,
+2023-7011-1,final,7011,10,5,5,0,0,0.4,negative/negative=1 negative/neutral=1 neutral/positive=1 positive/neutral=1 positive/positive=1,Medium/False=3 Medium/True=2
+2023-7011-2,final,7011,10,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2023-7011-3,final,7011,1,0,0,0,0,,,
+2023-7359-1,final,7359,6,0,0,0,0,,,
+2023-7363-1,final,7363,10,2,2,0,0,0.0,negative/neutral=1 negative/positive=1,Medium/False=2
+2023-7363-2,final,7363,3,2,2,0,0,0.0,positive/negative=1 positive/neutral=1,Medium/False=2
+2023-7371-1,final,7371,10,0,0,0,0,,,
+2023-7371-2,final,7371,1,0,0,0,0,,,
+2023-7372-1,final,7372,10,3,3,0,0,0.6666666666666666,neutral/neutral=1 positive/neutral=1 positive/positive=1,Medium/False=1 Medium/True=2
+2023-7372-2,final,7372,10,0,0,0,0,,,
+2023-7372-3,final,7372,4,1,1,0,0,1.0,negative/negative=1,Medium/True=1
+2023-7373-1,final,7373,10,0,0,0,0,,,
+2023-7373-2,final,7373,1,0,0,0,0,,,
+2023-7374-1,final,7374,10,3,3,0,0,0.3333333333333333,negative/neutral=1 neutral/negative=1 positive/positive=1,Medium/False=2 Medium/True=1
+2023-7374-2,final,7374,10,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2023-7374-3,final,7374,2,0,0,0,0,,,
+2023-7389-1,final,7389,10,7,7,0,0,0.42857142857142855,negative/negative=1 negative/neutral=1 neutral/negative=1 neutral/neutral=2 neutral/positive=2,Medium/False=4 Medium/True=3
+2023-7389-2,final,7389,10,3,3,0,0,0.6666666666666666,negative/negative=1 negative/neutral=1 neutral/neutral=1,Medium/False=1 Medium/True=2
+2023-7389-3,final,7389,4,0,0,0,0,,,
+2023-8200-1,final,8200,10,0,0,0,0,,,
+2023-8731-1,final,8731,6,3,0,3,0,,,
+2023-8742-1,final,8742,10,5,5,0,0,0.6,neutral/negative=1 neutral/neutral=3 positive/neutral=1,Medium/False=2 Medium/True=3
+2023-8742-2,final,8742,1,1,1,0,0,0.0,positive/neutral=1,Medium/False=1
+2024-1000-1,final,1000,5,3,3,0,0,0.6666666666666666,negative/negative=1 neutral/positive=1 positive/positive=1,Medium/False=1 Medium/True=2
+2024-1040-1,final,1040,2,0,0,0,0,,,
+2024-1221-1,final,1221,6,5,0,5,0,,,
+2024-1311-1,final,1311,10,4,0,4,0,,,
+2024-1311-2,final,1311,10,1,0,1,0,,,
+2024-1311-3,final,1311,4,1,0,1,0,,,
+2024-1381-1,final,1381,4,0,0,0,0,,,
+2024-1389-1,final,1389,10,2,2,0,0,0.5,negative/negative=1 neutral/positive=1,Medium/False=1 Medium/True=1
+2024-1389-2,final,1389,7,6,6,0,0,0.8333333333333334,negative/negative=1 neutral/negative=1 neutral/neutral=2 positive/positive=2,Medium/False=1 Medium/True=5
+2024-1400-1,final,1400,10,5,5,0,0,0.4,negative/neutral=1 neutral/negative=1 neutral/neutral=1 positive/neutral=1 positive/positive=1,Medium/False=3 Medium/True=2
+2024-1531-1,final,1531,10,0,0,0,0,,,
+2024-1531-2,final,1531,3,0,0,0,0,,,
+2024-2621-1,final,2621,4,0,0,0,0,,,
+2024-2711-1,final,2711,2,0,0,0,0,,,
+2024-2800-1,final,2800,7,0,0,0,0,,,
+2024-2810-1,final,2810,4,3,3,0,0,0.0,neutral/negative=1 neutral/positive=1 positive/neutral=1,Medium/False=3
+2024-2821-1,final,2821,9,3,3,0,0,0.3333333333333333,negative/positive=1 neutral/negative=1 positive/positive=1,Medium/False=2 Medium/True=1
+2024-2834-1,final,2834,10,0,0,0,0,,,
+2024-2834-2,final,2834,10,3,0,3,0,,,
+2024-2834-3,final,2834,4,0,0,0,0,,,
+2024-2836-1,final,2836,10,0,0,0,0,,,
+2024-2836-2,final,2836,10,0,0,0,0,,,
+2024-2836-3,final,2836,4,0,0,0,0,,,
+2024-2860-1,final,2860,10,3,3,0,0,1.0,negative/negative=1 neutral/neutral=1 positive/positive=1,Medium/True=3
+2024-2860-2,final,2860,2,0,0,0,0,,,
+2024-2911-1,final,2911,8,0,0,0,0,,,
+2024-3533-1,final,3533,10,0,0,0,0,,,
+2024-3559-1,final,3559,7,0,0,0,0,,,
+2024-3577-1,final,3577,4,0,0,0,0,,,
+2024-3663-1,final,3663,4,0,0,0,0,,,
+2024-3674-1,final,3674,10,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2024-3674-2,final,3674,10,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2024-3674-3,final,3674,4,1,1,0,0,0.0,neutral/positive=1,Medium/False=1
+2024-3714-1,final,3714,10,6,6,0,0,0.5,negative/negative=1 negative/neutral=2 neutral/neutral=1 positive/neutral=1 positive/positive=1,Medium/False=3 Medium/True=3
+2024-3714-2,final,3714,10,3,3,0,0,0.6666666666666666,negative/negative=1 neutral/negative=1 positive/positive=1,Medium/False=1 Medium/True=2
+2024-3826-1,final,3826,10,4,4,0,0,0.0,negative/neutral=1 neutral/negative=1 neutral/positive=1 positive/neutral=1,Medium/False=4
+2024-3826-2,final,3826,2,0,0,0,0,,,
+2024-3841-1,final,3841,10,3,3,0,0,0.6666666666666666,negative/negative=1 positive/neutral=1 positive/positive=1,Medium/False=1 Medium/True=2
+2024-3841-2,final,3841,10,1,1,0,0,0.0,negative/neutral=1,Medium/False=1
+2024-3841-3,final,3841,4,0,0,0,0,,,
+2024-3842-1,final,3842,7,3,3,0,0,1.0,negative/negative=1 neutral/neutral=1 positive/positive=1,Medium/True=3
+2024-3845-1,final,3845,8,0,0,0,0,,,
+2024-4213-1,final,4213,10,5,5,0,0,0.4,neutral/negative=2 neutral/neutral=1 neutral/positive=1 positive/positive=1,Medium/False=3 Medium/True=2
+2024-4213-2,final,4213,1,1,1,0,0,0.0,negative/neutral=1,Medium/False=1
+2024-4610-1,final,4610,7,3,3,0,0,0.6666666666666666,negative/negative=1 neutral/neutral=1 positive/neutral=1,Medium/False=1 Medium/True=2
+2024-4813-1,final,4813,7,3,0,3,0,,,
+2024-4841-1,final,4841,10,4,4,0,0,0.5,negative/negative=1 neutral/negative=1 neutral/positive=1 positive/positive=1,Medium/False=2 Medium/True=2
+2024-4841-2,final,4841,1,0,0,0,0,,,
+2024-4899-1,final,4899,5,0,0,0,0,,,
+2024-4911-1,final,4911,10,7,5,2,0,1.0,neutral/neutral=5,Medium/True=5
+2024-4911-2,final,4911,1,1,0,1,0,,,
+2024-4922-1,final,4922,10,6,0,6,0,,,
+2024-4922-2,final,4922,3,1,0,1,0,,,
+2024-4931-1,final,4931,9,3,3,0,0,0.3333333333333333,negative/negative=1 negative/positive=1 positive/neutral=1,Medium/False=2 Medium/True=1
+2024-4941-1,final,4941,5,0,0,0,0,,,
+2024-5500-1,final,5500,10,3,3,0,0,0.0,neutral/positive=1 positive/neutral=2,Medium/False=3
+2024-5500-2,final,5500,3,1,1,0,0,1.0,negative/negative=1,Medium/True=1
+2024-5812-1,final,5812,10,3,3,0,0,0.6666666666666666,negative/neutral=1 neutral/neutral=2,Medium/False=1 Medium/True=2
+2024-5812-2,final,5812,8,2,2,0,0,0.0,positive/negative=1 positive/neutral=1,Medium/False=2
+2024-5961-1,final,5961,10,0,0,0,0,,,
+2024-5961-2,final,5961,3,0,0,0,0,,,
+2024-7011-1,final,7011,10,3,3,0,0,0.6666666666666666,negative/negative=1 neutral/neutral=1 positive/neutral=1,Medium/False=1 Medium/True=2
+2024-7011-2,final,7011,10,1,1,0,0,0.0,neutral/positive=1,Medium/False=1
+2024-7011-3,final,7011,1,0,0,0,0,,,
+2024-7359-1,final,7359,6,0,0,0,0,,,
+2024-7363-1,final,7363,10,2,2,0,0,0.5,neutral/positive=1 positive/positive=1,Medium/False=1 Medium/True=1
+2024-7363-2,final,7363,3,2,2,0,0,0.0,neutral/negative=2,Medium/False=2
+2024-7371-1,final,7371,10,0,0,0,0,,,
+2024-7372-1,final,7372,10,1,1,0,0,1.0,positive/positive=1,Medium/True=1
+2024-7372-2,final,7372,10,2,2,0,0,0.5,negative/negative=1 negative/neutral=1,Medium/False=1 Medium/True=1
+2024-7372-3,final,7372,4,1,1,0,0,0.0,positive/neutral=1,Medium/False=1
+2024-7373-1,final,7373,10,0,0,0,0,,,
+2024-7373-2,final,7373,1,0,0,0,0,,,
+2024-7374-1,final,7374,10,3,1,2,0,0.0,neutral/positive=1,Medium/False=1
+2024-7374-2,final,7374,8,3,0,3,0,,,
+2024-7389-1,final,7389,10,6,6,0,0,1.0,negative/negative=1 neutral/neutral=5,Medium/True=6
+2024-7389-2,final,7389,10,1,1,0,0,1.0,positive/positive=1,Medium/True=1
+2024-7389-3,final,7389,4,2,1,1,0,1.0,neutral/neutral=1,Medium/True=1
+2024-8200-1,final,8200,10,0,0,0,0,,,
+2024-8731-1,final,8731,5,0,0,0,0,,,
+2024-8742-1,final,8742,9,5,5,0,0,1.0,negative/negative=1 neutral/neutral=4,Medium/True=5
+2025-1000-1,final,1000,5,3,3,0,0,0.6666666666666666,negative/negative=1 positive/neutral=1 positive/positive=1,Medium/False=1 Medium/True=2
+2025-1040-1,final,1040,2,0,0,0,0,,,
+2025-1221-1,final,1221,5,3,0,3,0,,,
+2025-1311-1,final,1311,10,2,2,0,0,0.0,negative/positive=2,Medium/False=2
+2025-1311-2,final,1311,10,1,1,0,0,0.0,positive/negative=1,Medium/False=1
+2025-1311-3,final,1311,4,1,1,0,0,0.0,positive/negative=1,Medium/False=1
+2025-1381-1,final,1381,3,0,0,0,0,,,
+2025-1389-1,final,1389,10,2,2,0,0,1.0,neutral/neutral=1 positive/positive=1,Medium/True=2
+2025-1389-2,final,1389,6,4,0,4,0,,,
+2025-1400-1,final,1400,9,6,6,0,0,1.0,negative/negative=1 neutral/neutral=3 positive/positive=2,Medium/True=6
+2025-1531-1,final,1531,10,0,0,0,0,,,
+2025-1531-2,final,1531,1,0,0,0,0,,,
+2025-2621-1,final,2621,3,0,0,0,0,,,
+2025-2711-1,final,2711,2,0,0,0,0,,,
+2025-2800-1,final,2800,8,3,3,0,0,0.6666666666666666,negative/positive=1 neutral/neutral=2,Medium/False=1 Medium/True=2
+2025-2810-1,final,2810,4,0,0,0,0,,,
+2025-2821-1,final,2821,9,3,3,0,0,1.0,negative/negative=1 positive/positive=2,Medium/True=3
+2025-2834-1,final,2834,10,0,0,0,0,,,
+2025-2834-2,final,2834,10,0,0,0,0,,,
+2025-2834-3,final,2834,4,0,0,0,0,,,
+2025-2836-1,final,2836,10,0,0,0,0,,,
+2025-2836-2,final,2836,10,0,0,0,0,,,
+2025-2836-3,final,2836,4,0,0,0,0,,,
+2025-2860-1,final,2860,10,3,3,0,0,0.3333333333333333,neutral/negative=1 neutral/neutral=1 neutral/positive=1,Medium/False=2 Medium/True=1
+2025-2911-1,final,2911,7,3,3,0,0,0.3333333333333333,negative/neutral=1 neutral/neutral=1 positive/neutral=1,Medium/False=2 Medium/True=1
+2025-3533-1,final,3533,10,4,4,0,0,0.25,negative/negative=1 negative/positive=1 neutral/positive=1 positive/negative=1,Medium/False=3 Medium/True=1
+2025-3559-1,final,3559,5,0,0,0,0,,,
+2025-3577-1,final,3577,3,0,0,0,0,,,
+2025-3663-1,final,3663,4,0,0,0,0,,,
+2025-3674-1,final,3674,10,1,1,0,0,0.0,neutral/negative=1,Medium/False=1
+2025-3674-2,final,3674,10,2,2,0,0,0.0,negative/neutral=1 positive/neutral=1,Medium/False=2
+2025-3714-1,final,3714,10,5,5,0,0,0.2,negative/neutral=1 neutral/negative=1 neutral/neutral=1 neutral/positive=1 positive/neutral=1,Medium/False=4 Medium/True=1
+2025-3714-2,final,3714,10,4,4,0,0,0.5,negative/negative=1 negative/neutral=1 neutral/neutral=1 positive/neutral=1,Medium/False=2 Medium/True=2
+2025-3714-3,final,3714,1,1,1,0,0,1.0,negative/negative=1,Medium/True=1
+2025-3826-1,final,3826,10,2,2,0,0,0.0,negative/neutral=1 neutral/positive=1,Medium/False=2
+2025-3826-2,final,3826,3,1,1,0,0,0.0,neutral/negative=1,Medium/False=1
+2025-3841-1,final,3841,10,3,3,0,0,1.0,negative/negative=1 neutral/neutral=1 positive/positive=1,Medium/True=3
+2025-3841-2,final,3841,10,1,1,0,0,0.0,positive/neutral=1,Medium/False=1
+2025-3841-3,final,3841,4,0,0,0,0,,,
+2025-3842-1,final,3842,7,0,0,0,0,,,
+2025-3845-1,final,3845,9,0,0,0,0,,,
+2025-4213-1,final,4213,10,5,5,0,0,0.6,negative/negative=1 negative/neutral=1 neutral/neutral=1 positive/negative=1 positive/positive=1,Medium/False=2 Medium/True=3
+2025-4213-2,final,4213,1,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2025-4610-1,final,4610,6,3,3,0,0,1.0,negative/negative=1 neutral/neutral=1 positive/positive=1,Medium/True=3
+2025-4813-1,final,4813,5,0,0,0,0,,,
+2025-4841-1,final,4841,10,4,0,4,0,,,
+2025-4841-2,final,4841,1,1,0,1,0,,,
+2025-4899-1,final,4899,7,0,0,0,0,,,
+2025-4911-1,final,4911,10,6,6,0,0,0.3333333333333333,negative/neutral=1 neutral/negative=1 neutral/neutral=2 neutral/positive=1 positive/neutral=1,Medium/False=4 Medium/True=2
+2025-4911-2,final,4911,2,1,1,0,0,0.0,positive/negative=1,Medium/False=1
+2025-4922-1,final,4922,10,8,8,0,0,0.5,negative/neutral=2 neutral/negative=1 neutral/neutral=4 neutral/positive=1,Medium/False=4 Medium/True=4
+2025-4922-2,final,4922,1,0,0,0,0,,,
+2025-4931-1,final,4931,9,3,0,3,0,,,
+2025-4941-1,final,4941,5,0,0,0,0,,,
+2025-5500-1,final,5500,10,3,3,0,0,0.6666666666666666,neutral/negative=1 neutral/neutral=2,Medium/False=1 Medium/True=2
+2025-5500-2,final,5500,1,1,1,0,0,0.0,neutral/positive=1,Medium/False=1
+2025-5812-1,final,5812,10,3,0,3,0,,,
+2025-5812-2,final,5812,6,0,0,0,0,,,
+2025-5961-1,final,5961,10,2,2,0,0,0.5,neutral/negative=1 positive/positive=1,Medium/False=1 Medium/True=1
+2025-5961-2,final,5961,3,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2025-7011-1,final,7011,10,3,3,0,0,0.6666666666666666,neutral/negative=1 neutral/neutral=2,Medium/False=1 Medium/True=2
+2025-7011-2,final,7011,10,1,1,0,0,1.0,neutral/neutral=1,Medium/True=1
+2025-7011-3,final,7011,1,0,0,0,0,,,
+2025-7359-1,final,7359,5,0,0,0,0,,,
+2025-7363-1,final,7363,10,2,2,0,0,0.5,positive/neutral=1 positive/positive=1,Medium/False=1 Medium/True=1
+2025-7363-2,final,7363,3,1,1,0,0,1.0,negative/negative=1,Medium/True=1
+2025-7371-1,final,7371,8,0,0,0,0,,,
+2025-7372-1,final,7372,10,0,0,0,0,,,
+2025-7372-2,final,7372,10,0,0,0,0,,,
+2025-7372-3,final,7372,4,0,0,0,0,,,
+2025-7373-1,final,7373,10,0,0,0,0,,,
+2025-7373-2,final,7373,2,0,0,0,0,,,
+2025-7374-1,final,7374,10,4,4,0,0,0.25,negative/negative=1 neutral/negative=1 neutral/positive=1 positive/neutral=1,Medium/False=3 Medium/True=1
+2025-7374-2,final,7374,5,2,2,0,0,0.5,neutral/negative=1 positive/positive=1,Medium/False=1 Medium/True=1
+2025-7389-1,final,7389,10,8,8,0,0,0.375,negative/neutral=2 neutral/negative=1 neutral/neutral=3 neutral/positive=2,Medium/False=5 Medium/True=3
+2025-7389-2,final,7389,10,1,1,0,0,1.0,positive/positive=1,Medium/True=1
+2025-7389-3,final,7389,4,1,1,0,0,0.0,positive/neutral=1,Medium/False=1
+2025-8200-1,final,8200,10,0,0,0,0,,,
+2025-8731-1,final,8731,5,0,0,0,0,,,
+2025-8742-1,final,8742,9,4,4,0,0,0.75,neutral/negative=1 neutral/neutral=2 positive/positive=1,Medium/False=1 Medium/True=3

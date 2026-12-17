@@ -1,0 +1,569 @@
+basis,target,signal,reference,rule,n,groups,origins,issued,tp,fn,fp,tn,correct,accuracy,balanced,precision,recall,wilson_lower,severe_misses,gained,lost,added,removed,severe_gained,severe_lost,extra_reviews_per_net_catch,breakeven_error_ratio,unknown_differences,keys
+direct,event,write,annual,write,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09 BXB09
+direct,event,write,annual,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,write,annual,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,write,annual,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09 BXB09
+direct,event,write,always,write,2,2,1,9,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,1,0,0,0,1,,,1,HIL09 BXB09
+direct,event,write,always,always,2,2,1,9,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,write,never,write,2,2,1,9,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,0,1,0,0,0,,,6,HIL09 BXB09
+direct,event,write,never,never,2,2,1,9,0,1,0,1,1,50.0,50.0,,0.0,9.453120573423073,1,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,trade_only,annual,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09
+direct,event,trade_only,annual,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0,0,0,0,0,0,0,,,0,HIL09
+direct,event,trade_only,annual,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0,0,0,0,0,0,0,,,0,HIL09
+direct,event,trade_only,annual,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09
+direct,event,trade_only,always,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09
+direct,event,trade_only,always,always,1,1,1,6,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0,0,0,0,0,0,0,,,0,HIL09
+direct,event,trade_only,never,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,1,0,0,0,0,0,0,,,5,HIL09
+direct,event,trade_only,never,never,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,1,0,0,0,0,0,0,,,0,HIL09
+direct,event,write_stable,annual,write_stable,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09 BXB09
+direct,event,write_stable,annual,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,write_stable,annual,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,write_stable,annual,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,1,0,0,0,1,,,0,HIL09 BXB09
+direct,event,write_stable,always,write_stable,2,2,1,7,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,1,0,0,0,1,,,1,HIL09 BXB09
+direct,event,write_stable,always,always,2,2,1,7,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,write_stable,never,write_stable,2,2,1,7,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1,0,0,1,0,0,0,,,4,HIL09 BXB09
+direct,event,write_stable,never,never,2,2,1,7,0,1,0,1,1,50.0,50.0,,0.0,9.453120573423073,1,0,0,0,0,0,0,,,0,HIL09 BXB09
+direct,event,asset,annual,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,1,0,0,0,,,0,MAH08 MAH09
+direct,event,asset,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,1,0,0,0,,,0,MAH08 MAH09
+direct,event,asset,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset,always,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,3,MAH08 MAH09
+direct,event,asset,always,always,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset,never,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,2,0,0,0,,,7,MAH08 MAH09
+direct,event,asset,never,never,2,1,2,12,0,0,0,2,2,100.0,,,,34.23802275066531,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset_stable,annual,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,1,0,0,0,,,0,MAH08 MAH09
+direct,event,asset_stable,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset_stable,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,1,0,0,0,,,0,MAH08 MAH09
+direct,event,asset_stable,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset_stable,always,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,2,MAH08 MAH09
+direct,event,asset_stable,always,always,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,asset_stable,never,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,2,0,0,0,,,7,MAH08 MAH09
+direct,event,asset_stable,never,never,2,1,2,11,0,0,0,2,2,100.0,,,,34.23802275066531,0,0,0,0,0,0,0,,,0,MAH08 MAH09
+direct,event,overdue,annual,overdue,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,1,1,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,annual,annual,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,0,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,annual,union,4,2,2,4,0,0,3,1,1,25.0,,0.0,,4.558726080970057,0,0,0,1,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,annual,agree,4,2,2,4,0,0,1,3,3,75.0,,0.0,,30.064184258240193,0,0,0,0,1,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,always,overdue,4,2,2,14,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,0,2,0,0,,,3,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,always,always,4,2,2,14,0,0,4,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,never,overdue,4,2,2,14,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,2,0,0,0,,,7,MAH08 MAH09 BXB08 BXB09
+direct,event,overdue,never,never,4,2,2,14,0,0,0,4,4,100.0,,,,51.01091635454027,0,0,0,0,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,annual,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,1,1,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,annual,annual,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,0,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,annual,union,4,2,2,4,0,0,3,1,1,25.0,,0.0,,4.558726080970057,0,0,0,1,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,annual,agree,4,2,2,4,0,0,1,3,3,75.0,,0.0,,30.064184258240193,0,0,0,0,1,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,always,age_trade_only,4,2,2,12,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,0,2,0,0,,,2,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,always,always,4,2,2,12,0,0,4,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,never,age_trade_only,4,2,2,12,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,2,0,0,0,,,6,MAH08 MAH09 BXB08 BXB09
+direct,event,age_trade_only,never,never,4,2,2,12,0,0,0,4,4,100.0,,,,51.01091635454027,0,0,0,0,0,0,0,,,0,MAH08 MAH09 BXB08 BXB09
+direct,event,warranty,annual,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,1,0,0,,,0,BLY09 ALS09
+direct,event,warranty,annual,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+direct,event,warranty,annual,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+direct,event,warranty,annual,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,1,0,0,,,0,BLY09 ALS09
+direct,event,warranty,always,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,1,0,0,,,0,BLY09 ALS09
+direct,event,warranty,always,always,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+direct,event,warranty,never,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,1,0,0,0,,,0,BLY09 ALS09
+direct,event,warranty,never,never,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+direct,turn,write,annual,write,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,turn,write,annual,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,write,annual,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,write,annual,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,turn,write,always,write,2,2,1,9,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,1,HIL09 BXB09
+direct,turn,write,always,always,2,2,1,9,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,write,never,write,2,2,1,9,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,0,1,0,,,,,6,HIL09 BXB09
+direct,turn,write,never,never,2,2,1,9,0,1,0,1,1,50.0,50.0,,0.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,trade_only,annual,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,turn,trade_only,annual,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,turn,trade_only,annual,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,turn,trade_only,annual,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,turn,trade_only,always,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,turn,trade_only,always,always,1,1,1,6,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,turn,trade_only,never,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,5,HIL09
+direct,turn,trade_only,never,never,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,0,HIL09
+direct,turn,write_stable,annual,write_stable,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,turn,write_stable,annual,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,write_stable,annual,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,write_stable,annual,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,turn,write_stable,always,write_stable,2,2,1,7,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,1,HIL09 BXB09
+direct,turn,write_stable,always,always,2,2,1,7,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,write_stable,never,write_stable,2,2,1,7,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,0,1,0,,,,,4,HIL09 BXB09
+direct,turn,write_stable,never,never,2,2,1,7,0,1,0,1,1,50.0,50.0,,0.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,turn,asset,annual,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,turn,asset,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,turn,asset,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset,always,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,3,MAH08 MAH09
+direct,turn,asset,always,always,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset,never,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,2,0,,,,,7,MAH08 MAH09
+direct,turn,asset,never,never,2,1,2,12,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset_stable,annual,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,turn,asset_stable,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset_stable,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,turn,asset_stable,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset_stable,always,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,2,MAH08 MAH09
+direct,turn,asset_stable,always,always,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,asset_stable,never,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,2,0,,,,,7,MAH08 MAH09
+direct,turn,asset_stable,never,never,2,1,2,11,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,turn,overdue,annual,overdue,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,annual,annual,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,annual,union,4,2,2,4,0,0,3,1,1,25.0,,0.0,,4.558726080970057,,0,0,1,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,annual,agree,4,2,2,4,0,0,1,3,3,75.0,,0.0,,30.064184258240193,,0,0,0,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,always,overdue,4,2,2,14,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,2,,,,,3,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,always,always,4,2,2,14,0,0,4,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,never,overdue,4,2,2,14,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,2,0,,,,,7,MAH08 MAH09 BXB08 BXB09
+direct,turn,overdue,never,never,4,2,2,14,0,0,0,4,4,100.0,,,,51.01091635454027,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,annual,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,annual,annual,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,annual,union,4,2,2,4,0,0,3,1,1,25.0,,0.0,,4.558726080970057,,0,0,1,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,annual,agree,4,2,2,4,0,0,1,3,3,75.0,,0.0,,30.064184258240193,,0,0,0,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,always,age_trade_only,4,2,2,12,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,2,,,,,2,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,always,always,4,2,2,12,0,0,4,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,never,age_trade_only,4,2,2,12,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,2,0,,,,,6,MAH08 MAH09 BXB08 BXB09
+direct,turn,age_trade_only,never,never,4,2,2,12,0,0,0,4,4,100.0,,,,51.01091635454027,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,turn,warranty,annual,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+direct,turn,warranty,annual,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,turn,warranty,annual,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,turn,warranty,annual,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+direct,turn,warranty,always,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+direct,turn,warranty,always,always,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,turn,warranty,never,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,0,,,,,0,BLY09 ALS09
+direct,turn,warranty,never,never,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,lower_op,write,annual,write,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write,annual,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write,annual,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write,annual,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write,always,write,2,2,1,9,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,1,HIL09 BXB09
+direct,lower_op,write,always,always,2,2,1,9,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write,never,write,2,2,1,9,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,0,1,0,,,,,6,HIL09 BXB09
+direct,lower_op,write,never,never,2,2,1,9,0,1,0,1,1,50.0,50.0,,0.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,trade_only,annual,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,lower_op,trade_only,annual,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,lower_op,trade_only,annual,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,lower_op,trade_only,annual,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,lower_op,trade_only,always,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,lower_op,trade_only,always,always,1,1,1,6,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,lower_op,trade_only,never,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,5,HIL09
+direct,lower_op,trade_only,never,never,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,0,HIL09
+direct,lower_op,write_stable,annual,write_stable,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write_stable,annual,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write_stable,annual,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write_stable,annual,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write_stable,always,write_stable,2,2,1,7,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,1,0,0,,,,,1,HIL09 BXB09
+direct,lower_op,write_stable,always,always,2,2,1,7,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,write_stable,never,write_stable,2,2,1,7,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,,0,0,1,0,,,,,4,HIL09 BXB09
+direct,lower_op,write_stable,never,never,2,2,1,7,0,1,0,1,1,50.0,50.0,,0.0,9.453120573423073,,0,0,0,0,,,,,0,HIL09 BXB09
+direct,lower_op,asset,annual,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset,always,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,3,MAH08 MAH09
+direct,lower_op,asset,always,always,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset,never,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,2,0,,,,,7,MAH08 MAH09
+direct,lower_op,asset,never,never,2,1,2,12,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset_stable,annual,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset_stable,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset_stable,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset_stable,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset_stable,always,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,2,MAH08 MAH09
+direct,lower_op,asset_stable,always,always,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,asset_stable,never,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,2,0,,,,,7,MAH08 MAH09
+direct,lower_op,asset_stable,never,never,2,1,2,11,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,lower_op,overdue,annual,overdue,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,annual,annual,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,annual,union,4,2,2,4,0,0,3,1,1,25.0,,0.0,,4.558726080970057,,0,0,1,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,annual,agree,4,2,2,4,0,0,1,3,3,75.0,,0.0,,30.064184258240193,,0,0,0,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,always,overdue,4,2,2,14,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,2,,,,,3,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,always,always,4,2,2,14,0,0,4,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,never,overdue,4,2,2,14,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,2,0,,,,,7,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,overdue,never,never,4,2,2,14,0,0,0,4,4,100.0,,,,51.01091635454027,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,annual,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,annual,annual,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,annual,union,4,2,2,4,0,0,3,1,1,25.0,,0.0,,4.558726080970057,,0,0,1,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,annual,agree,4,2,2,4,0,0,1,3,3,75.0,,0.0,,30.064184258240193,,0,0,0,1,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,always,age_trade_only,4,2,2,12,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,2,,,,,2,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,always,always,4,2,2,12,0,0,4,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,never,age_trade_only,4,2,2,12,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,2,0,,,,,6,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,age_trade_only,never,never,4,2,2,12,0,0,0,4,4,100.0,,,,51.01091635454027,,0,0,0,0,,,,,0,MAH08 MAH09 BXB08 BXB09
+direct,lower_op,warranty,annual,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,annual,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,annual,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,annual,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,always,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,always,always,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,never,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,0,,,,,0,BLY09 ALS09
+direct,lower_op,warranty,never,never,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,BLY09 ALS09
+direct,cfo5,write,annual,write,1,1,1,2,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,write,annual,annual,1,1,1,2,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write,annual,union,1,1,1,2,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write,annual,agree,1,1,1,2,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,write,always,write,1,1,1,9,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,1,HIL09
+direct,cfo5,write,always,always,1,1,1,9,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write,never,write,1,1,1,9,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,7,HIL09
+direct,cfo5,write,never,never,1,1,1,9,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,annual,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,annual,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,annual,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,annual,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,always,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,always,always,1,1,1,6,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,trade_only,never,trade_only,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,5,HIL09
+direct,cfo5,trade_only,never,never,1,1,1,6,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write_stable,annual,write_stable,1,1,1,2,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,write_stable,annual,annual,1,1,1,2,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write_stable,annual,union,1,1,1,2,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write_stable,annual,agree,1,1,1,2,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,0,HIL09
+direct,cfo5,write_stable,always,write_stable,1,1,1,7,0,1,0,0,0,0.0,,,0.0,0.0,,0,1,0,0,,,,,1,HIL09
+direct,cfo5,write_stable,always,always,1,1,1,7,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,write_stable,never,write_stable,1,1,1,7,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,5,HIL09
+direct,cfo5,write_stable,never,never,1,1,1,7,0,1,0,0,0,0.0,,,0.0,0.0,,0,0,0,0,,,,,0,HIL09
+direct,cfo5,asset,annual,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset,always,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,3,MAH08 MAH09
+direct,cfo5,asset,always,always,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset,never,asset,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,2,0,,,,,7,MAH08 MAH09
+direct,cfo5,asset,never,never,2,1,2,12,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset_stable,annual,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset_stable,annual,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset_stable,annual,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset_stable,annual,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset_stable,always,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,2,MAH08 MAH09
+direct,cfo5,asset_stable,always,always,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,asset_stable,never,asset_stable,2,1,2,11,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,2,0,,,,,7,MAH08 MAH09
+direct,cfo5,asset_stable,never,never,2,1,2,11,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,overdue,annual,overdue,2,1,2,4,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,1,,,,,0,MAH08 MAH09
+direct,cfo5,overdue,annual,annual,2,1,2,4,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,overdue,annual,union,2,1,2,4,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,cfo5,overdue,annual,agree,2,1,2,4,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,1,,,,,0,MAH08 MAH09
+direct,cfo5,overdue,always,overdue,2,1,2,14,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,4,MAH08 MAH09
+direct,cfo5,overdue,always,always,2,1,2,14,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,overdue,never,overdue,2,1,2,14,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,0,,,,,8,MAH08 MAH09
+direct,cfo5,overdue,never,never,2,1,2,14,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,age_trade_only,annual,age_trade_only,2,1,2,4,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,1,,,,,0,MAH08 MAH09
+direct,cfo5,age_trade_only,annual,annual,2,1,2,4,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,age_trade_only,annual,union,2,1,2,4,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,1,0,,,,,0,MAH08 MAH09
+direct,cfo5,age_trade_only,annual,agree,2,1,2,4,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,1,,,,,0,MAH08 MAH09
+direct,cfo5,age_trade_only,always,age_trade_only,2,1,2,12,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,3,MAH08 MAH09
+direct,cfo5,age_trade_only,always,always,2,1,2,12,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,age_trade_only,never,age_trade_only,2,1,2,12,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,0,,,,,7,MAH08 MAH09
+direct,cfo5,age_trade_only,never,never,2,1,2,12,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,MAH08 MAH09
+direct,cfo5,warranty,annual,warranty,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,1,,,,,0,BLY09
+direct,cfo5,warranty,annual,annual,1,1,1,2,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09
+direct,cfo5,warranty,annual,union,1,1,1,2,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09
+direct,cfo5,warranty,annual,agree,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,1,,,,,0,BLY09
+direct,cfo5,warranty,always,warranty,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,1,,,,,0,BLY09
+direct,cfo5,warranty,always,always,1,1,1,2,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09
+direct,cfo5,warranty,never,warranty,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,0,,,,,1,BLY09
+direct,cfo5,warranty,never,never,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,0,,,,,0,BLY09
+wider,event,write,annual,write,9,6,2,9,3,2,4,0,3,33.333333333333336,30.0,42.857142857142854,60.0,12.05838183869109,1,1,1,1,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,annual,annual,9,6,2,9,3,2,3,1,4,44.44444444444444,42.5,50.0,60.0,18.877852109766458,0,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,annual,union,9,6,2,9,4,1,4,0,4,44.44444444444444,40.0,50.0,80.0,18.877852109766458,0,1,0,1,0,0,0,2.0,1.0,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,annual,agree,9,6,2,9,2,3,3,1,3,33.333333333333336,32.5,40.0,40.0,12.05838183869109,1,0,1,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,sector,write,3,2,2,3,1,1,1,0,1,33.333333333333336,25.0,50.0,50.0,6.149194472039621,0,1,1,0,0,0,0,,,0,MND09 NWH08 NWH09
+wider,event,write,sector,sector,3,2,2,3,1,1,1,0,1,33.333333333333336,25.0,50.0,50.0,6.149194472039621,0,0,0,0,0,0,0,,,0,MND09 NWH08 NWH09
+wider,event,write,always,write,9,6,2,9,3,2,4,0,3,33.333333333333336,30.0,42.857142857142854,60.0,12.05838183869109,1,0,2,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,always,always,9,6,2,9,5,0,4,0,5,55.55555555555556,50.0,55.55555555555556,100.0,26.665129349549307,0,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,never,write,9,6,2,9,3,2,4,0,3,33.333333333333336,30.0,42.857142857142854,60.0,12.05838183869109,1,3,0,4,0,1,0,2.3333333333333335,1.3333333333333333,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,write,never,never,9,6,2,9,0,5,0,4,4,44.44444444444444,50.0,,0.0,18.877852109766458,2,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,event,trade_only,annual,trade_only,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,1,0,1,1,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,annual,annual,6,4,2,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,annual,union,6,4,2,6,3,0,3,0,3,50.0,50.0,50.0,100.0,18.76163064826505,0,0,0,1,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,annual,agree,6,4,2,6,2,1,2,1,3,50.0,50.0,50.0,66.66666666666667,18.76163064826505,1,0,1,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,sector,trade_only,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,MND09
+wider,event,trade_only,sector,sector,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,MND09
+wider,event,trade_only,always,trade_only,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,1,0,1,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,always,always,6,4,2,6,3,0,3,0,3,50.0,50.0,50.0,100.0,18.76163064826505,0,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,never,trade_only,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,1,2,0,3,0,1,0,2.5,1.5,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,trade_only,never,never,6,4,2,6,0,3,0,3,3,50.0,50.0,,0.0,18.76163064826505,2,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,event,write_stable,annual,write_stable,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,1,1,1,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,annual,annual,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,0,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,annual,union,7,5,2,7,3,1,3,0,3,42.857142857142854,37.5,50.0,75.0,15.821985525146975,0,1,0,0,0,0,0,1.0,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,annual,agree,7,5,2,7,1,3,3,0,1,14.285714285714286,12.5,25.0,25.0,2.5679624344743557,1,0,1,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,sector,write_stable,3,2,2,3,1,1,1,0,1,33.333333333333336,25.0,50.0,50.0,6.149194472039621,0,1,1,0,0,0,0,,,0,MND09 NWH08 NWH09
+wider,event,write_stable,sector,sector,3,2,2,3,1,1,1,0,1,33.333333333333336,25.0,50.0,50.0,6.149194472039621,0,0,0,0,0,0,0,,,0,MND09 NWH08 NWH09
+wider,event,write_stable,always,write_stable,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,1,0,2,0,0,0,1,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,always,always,7,5,2,7,4,0,3,0,4,57.142857142857146,50.0,57.142857142857146,100.0,25.045836452765716,0,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,never,write_stable,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,1,2,0,3,0,1,0,2.5,1.5,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,write_stable,never,never,7,5,2,7,0,4,0,3,3,42.857142857142854,50.0,,0.0,15.821985525146975,2,0,0,0,0,0,0,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,event,asset,annual,asset,12,6,2,12,4,1,5,2,6,50.0,54.285714285714285,44.44444444444444,80.0,25.37815976337061,0,3,0,2,1,0,0,1.3333333333333333,0.3333333333333333,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,annual,annual,12,6,2,12,1,4,4,3,4,33.333333333333336,31.428571428571427,20.0,20.0,13.812009109121314,0,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,annual,union,12,6,2,12,4,1,6,1,5,41.666666666666664,47.142857142857146,40.0,80.0,19.326031365875664,0,3,0,2,0,0,0,1.6666666666666667,0.6666666666666666,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,annual,agree,12,6,2,12,1,4,3,4,5,41.666666666666664,38.57142857142857,25.0,20.0,19.326031365875664,0,0,0,0,1,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,sector,asset,8,4,2,8,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,0,1,1,2,0,0,0,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,event,asset,sector,sector,8,4,2,8,1,1,3,3,4,50.0,50.0,25.0,50.0,21.52160622138776,0,0,0,0,0,0,0,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,event,asset,always,asset,12,6,2,12,4,1,5,2,6,50.0,54.285714285714285,44.44444444444444,80.0,25.37815976337061,0,0,1,0,2,0,0,,2.0,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,always,always,12,6,2,12,5,0,7,0,5,41.666666666666664,50.0,41.666666666666664,100.0,19.326031365875664,0,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,never,asset,12,6,2,12,4,1,5,2,6,50.0,54.285714285714285,44.44444444444444,80.0,25.37815976337061,0,4,0,5,0,1,0,2.25,1.25,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset,never,never,12,6,2,12,0,5,0,7,7,58.333333333333336,50.0,,0.0,31.95113125495498,1,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,annual,asset_stable,11,6,2,11,4,1,5,1,5,45.45454545454545,48.333333333333336,44.44444444444444,80.0,21.271271622459764,0,3,0,2,0,0,0,1.6666666666666667,0.6666666666666666,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,annual,annual,11,6,2,11,1,4,3,3,4,36.36363636363637,35.0,25.0,20.0,15.166471095367571,0,0,0,0,0,0,0,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,annual,union,11,6,2,11,4,1,5,1,5,45.45454545454545,48.333333333333336,44.44444444444444,80.0,21.271271622459764,0,3,0,2,0,0,0,1.6666666666666667,0.6666666666666666,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,annual,agree,11,6,2,11,1,4,3,3,4,36.36363636363637,35.0,25.0,20.0,15.166471095367571,0,0,0,0,0,0,0,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,sector,asset_stable,8,4,2,8,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,0,1,1,2,0,0,0,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,event,asset_stable,sector,sector,8,4,2,8,1,1,3,3,4,50.0,50.0,25.0,50.0,21.52160622138776,0,0,0,0,0,0,0,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,event,asset_stable,always,asset_stable,11,6,2,11,4,1,5,1,5,45.45454545454545,48.333333333333336,44.44444444444444,80.0,21.271271622459764,0,0,1,0,1,0,0,,1.0,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,always,always,11,6,2,11,5,0,6,0,5,45.45454545454545,50.0,45.45454545454545,100.0,21.271271622459764,0,0,0,0,0,0,0,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,never,asset_stable,11,6,2,11,4,1,5,1,5,45.45454545454545,48.333333333333336,44.44444444444444,80.0,21.271271622459764,0,4,0,5,0,1,0,2.25,1.25,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,asset_stable,never,never,11,6,2,11,0,5,0,6,6,54.54545454545455,50.0,,0.0,28.0091537409322,1,0,0,0,0,0,0,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,event,overdue,annual,overdue,14,7,2,14,5,1,4,4,9,64.28571428571429,66.66666666666666,55.55555555555556,83.33333333333333,38.764423103907404,0,3,0,2,2,0,0,1.0,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,annual,annual,14,7,2,14,2,4,4,4,6,42.857142857142854,41.66666666666667,33.333333333333336,33.333333333333336,21.38079890447412,0,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,annual,union,14,7,2,14,5,1,6,2,7,50.0,54.166666666666664,45.45454545454545,83.33333333333333,26.79920245241364,0,3,0,2,0,0,0,1.6666666666666667,0.6666666666666666,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,annual,agree,14,7,2,14,2,4,2,6,8,57.142857142857146,54.16666666666667,50.0,33.333333333333336,32.59064457965075,0,0,0,0,2,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,sector,overdue,6,3,2,6,1,1,2,2,3,50.0,50.0,33.333333333333336,50.0,18.76163064826505,0,1,1,1,1,0,0,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,event,overdue,sector,sector,6,3,2,6,1,1,2,2,3,50.0,50.0,33.333333333333336,50.0,18.76163064826505,0,0,0,0,0,0,0,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,event,overdue,always,overdue,14,7,2,14,5,1,4,4,9,64.28571428571429,66.66666666666666,55.55555555555556,83.33333333333333,38.764423103907404,0,0,1,0,4,0,0,,4.0,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,always,always,14,7,2,14,6,0,8,0,6,42.857142857142854,50.0,42.857142857142854,100.0,21.38079890447412,0,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,never,overdue,14,7,2,14,5,1,4,4,9,64.28571428571429,66.66666666666666,55.55555555555556,83.33333333333333,38.764423103907404,0,5,0,4,0,1,0,1.8,0.8,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,overdue,never,never,14,7,2,14,0,6,0,8,8,57.142857142857146,50.0,,0.0,32.59064457965075,1,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,annual,age_trade_only,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,0,2,0,2,2,0,0,1.0,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,annual,annual,12,6,2,12,2,2,4,4,6,50.0,50.0,33.333333333333336,50.0,25.37815976337061,0,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,annual,union,12,6,2,12,4,0,6,2,6,50.0,62.5,40.0,100.0,25.37815976337061,0,2,0,2,0,0,0,2.0,1.0,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,annual,agree,12,6,2,12,2,2,2,6,8,66.66666666666667,62.5,50.0,50.0,39.06220888727995,0,0,0,0,2,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,sector,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,1,1,0,0,,,0,MAH08 MAH09 MND08 MND09
+wider,event,age_trade_only,sector,sector,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,0,0,0,0,0,0,0,,,0,MAH08 MAH09 MND08 MND09
+wider,event,age_trade_only,always,age_trade_only,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,0,0,0,0,4,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,always,always,12,6,2,12,4,0,8,0,4,33.333333333333336,50.0,33.333333333333336,100.0,13.812009109121314,0,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,never,age_trade_only,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,0,4,0,4,0,1,0,2.0,1.0,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,age_trade_only,never,never,12,6,2,12,0,4,0,8,8,66.66666666666667,50.0,,0.0,39.06220888727995,1,0,0,0,0,0,0,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,event,warranty,annual,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,1,0,0,,,0,BLY09 ALS09
+wider,event,warranty,annual,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+wider,event,warranty,annual,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+wider,event,warranty,annual,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,1,0,0,,,0,BLY09 ALS09
+wider,event,warranty,always,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,0,1,0,0,,,0,BLY09 ALS09
+wider,event,warranty,always,always,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+wider,event,warranty,never,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0,0,0,1,0,0,0,,,0,BLY09 ALS09
+wider,event,warranty,never,never,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0,0,0,0,0,0,0,,,0,BLY09 ALS09
+wider,turn,write,annual,write,8,6,2,9,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,,0,1,2,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,annual,annual,8,6,2,9,2,0,3,3,5,62.5,75.0,40.0,100.0,30.57423946026273,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,annual,union,8,6,2,9,2,0,5,1,3,37.5,58.333333333333336,28.571428571428573,100.0,13.684428582359736,,0,0,2,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,annual,agree,8,6,2,9,1,1,3,3,4,50.0,50.0,25.0,50.0,21.52160622138776,,0,1,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,sector,write,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,1,1,,,,,0,MND09 NWH08 NWH09
+wider,turn,write,sector,sector,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,0,0,,,,,0,MND09 NWH08 NWH09
+wider,turn,write,always,write,8,6,2,9,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,,0,1,0,1,,,,1.0,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,always,always,8,6,2,9,2,0,6,0,2,25.0,50.0,25.0,100.0,7.147921275210902,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,never,write,8,6,2,9,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,,1,0,5,0,,,6.0,5.0,1,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,write,never,never,8,6,2,9,0,2,0,6,6,75.0,50.0,,0.0,40.927543031016896,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,turn,trade_only,annual,trade_only,5,4,2,6,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,,0,1,1,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,annual,annual,5,4,2,6,2,0,2,1,3,60.0,66.66666666666667,50.0,100.0,23.072428127601288,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,annual,union,5,4,2,6,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,,0,0,1,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,annual,agree,5,4,2,6,1,1,2,1,2,40.0,41.66666666666667,33.333333333333336,50.0,11.762077423264786,,0,1,0,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,sector,trade_only,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MND09
+wider,turn,trade_only,sector,sector,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MND09
+wider,turn,trade_only,always,trade_only,5,4,2,6,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,,0,1,0,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,always,always,5,4,2,6,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,never,trade_only,5,4,2,6,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,,1,0,3,0,,,4.0,3.0,1,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,trade_only,never,never,5,4,2,6,0,2,0,3,3,60.0,50.0,,0.0,23.072428127601288,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 BKN08 BKN09
+wider,turn,write_stable,annual,write_stable,6,5,2,7,1,1,3,1,2,33.333333333333336,37.5,25.0,50.0,9.677141110578043,,0,1,1,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,annual,annual,6,5,2,7,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,annual,union,6,5,2,7,2,0,3,1,3,50.0,62.5,40.0,100.0,18.76163064826505,,0,0,1,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,annual,agree,6,5,2,7,1,1,2,2,3,50.0,50.0,33.333333333333336,50.0,18.76163064826505,,0,1,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,sector,write_stable,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,1,1,,,,,0,MND09 NWH08 NWH09
+wider,turn,write_stable,sector,sector,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,0,0,,,,,0,MND09 NWH08 NWH09
+wider,turn,write_stable,always,write_stable,6,5,2,7,1,1,3,1,2,33.333333333333336,37.5,25.0,50.0,9.677141110578043,,0,1,0,1,,,,1.0,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,always,always,6,5,2,7,2,0,4,0,2,33.333333333333336,50.0,33.333333333333336,100.0,9.677141110578043,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,never,write_stable,6,5,2,7,1,1,3,1,2,33.333333333333336,37.5,25.0,50.0,9.677141110578043,,1,0,3,0,,,4.0,3.0,1,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,write_stable,never,never,6,5,2,7,0,2,0,4,4,66.66666666666667,50.0,,0.0,29.999331513839202,,0,0,0,0,,,,,0,HIL09 AAX08 MND09 NWH08 NWH09 BXB09
+wider,turn,asset,annual,asset,11,6,2,12,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,5,0,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,annual,annual,11,6,2,12,1,0,3,7,8,72.72727272727273,85.0,25.0,100.0,43.43546988238709,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,annual,union,11,6,2,12,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,5,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,annual,agree,11,6,2,12,1,0,3,7,8,72.72727272727273,85.0,25.0,100.0,43.43546988238709,,0,0,0,0,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,sector,asset,8,4,2,8,0,0,6,2,2,25.0,,0.0,,7.147921275210902,,0,0,3,1,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,turn,asset,sector,sector,8,4,2,8,0,0,4,4,4,50.0,,0.0,,21.52160622138776,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,turn,asset,always,asset,11,6,2,12,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,0,2,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,always,always,11,6,2,12,1,0,10,0,1,9.090909090909092,50.0,9.090909090909092,100.0,1.6232172885884841,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,never,asset,11,6,2,12,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,1,0,8,0,,,9.0,8.0,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset,never,never,11,6,2,12,0,1,0,10,10,90.9090909090909,50.0,,0.0,62.26415635484044,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,annual,asset_stable,11,6,2,11,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,5,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,annual,annual,11,6,2,11,1,0,3,7,8,72.72727272727273,85.0,25.0,100.0,43.43546988238709,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,annual,union,11,6,2,11,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,5,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,annual,agree,11,6,2,11,1,0,3,7,8,72.72727272727273,85.0,25.0,100.0,43.43546988238709,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,sector,asset_stable,8,4,2,8,0,0,6,2,2,25.0,,0.0,,7.147921275210902,,0,0,3,1,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,turn,asset_stable,sector,sector,8,4,2,8,0,0,4,4,4,50.0,,0.0,,21.52160622138776,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,turn,asset_stable,always,asset_stable,11,6,2,11,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,0,2,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,always,always,11,6,2,11,1,0,10,0,1,9.090909090909092,50.0,9.090909090909092,100.0,1.6232172885884841,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,never,asset_stable,11,6,2,11,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,1,0,8,0,,,9.0,8.0,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,asset_stable,never,never,11,6,2,11,0,1,0,10,10,90.9090909090909,50.0,,0.0,62.26415635484044,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,turn,overdue,annual,overdue,13,7,2,14,1,0,8,4,5,38.46153846153846,66.66666666666667,11.11111111111111,100.0,17.709707797762572,,0,0,5,1,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,annual,annual,13,7,2,14,1,0,4,8,9,69.23076923076923,83.33333333333334,20.0,100.0,42.36934318054904,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,annual,union,13,7,2,14,1,0,9,3,4,30.76923076923077,62.5,10.0,100.0,12.680703655710515,,0,0,5,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,annual,agree,13,7,2,14,1,0,3,9,10,76.92307692307692,87.5,25.0,100.0,49.74362405327249,,0,0,0,1,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,sector,overdue,6,3,2,6,0,0,3,3,3,50.0,,0.0,,18.76163064826505,,0,0,2,2,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,turn,overdue,sector,sector,6,3,2,6,0,0,3,3,3,50.0,,0.0,,18.76163064826505,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,turn,overdue,always,overdue,13,7,2,14,1,0,8,4,5,38.46153846153846,66.66666666666667,11.11111111111111,100.0,17.709707797762572,,0,0,0,4,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,always,always,13,7,2,14,1,0,12,0,1,7.6923076923076925,50.0,7.6923076923076925,100.0,1.3710421242556585,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,never,overdue,13,7,2,14,1,0,8,4,5,38.46153846153846,66.66666666666667,11.11111111111111,100.0,17.709707797762572,,1,0,8,0,,,9.0,8.0,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,overdue,never,never,13,7,2,14,0,1,0,12,12,92.3076923076923,50.0,,0.0,66.68604907890041,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,annual,age_trade_only,11,6,2,12,1,0,7,3,4,36.36363636363637,65.0,12.5,100.0,15.166471095367571,,0,0,4,1,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,annual,annual,11,6,2,12,1,0,4,6,7,63.63636363636363,80.0,20.0,100.0,35.38011745078489,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,annual,union,11,6,2,12,1,0,8,2,3,27.272727272727273,60.0,11.11111111111111,100.0,9.74605929002489,,0,0,4,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,annual,agree,11,6,2,12,1,0,3,7,8,72.72727272727273,85.0,25.0,100.0,43.43546988238709,,0,0,0,1,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,sector,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 MND08 MND09
+wider,turn,age_trade_only,sector,sector,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09
+wider,turn,age_trade_only,always,age_trade_only,11,6,2,12,1,0,7,3,4,36.36363636363637,65.0,12.5,100.0,15.166471095367571,,0,0,0,3,,,,,1,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,always,always,11,6,2,12,1,0,10,0,1,9.090909090909092,50.0,9.090909090909092,100.0,1.6232172885884841,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,never,age_trade_only,11,6,2,12,1,0,7,3,4,36.36363636363637,65.0,12.5,100.0,15.166471095367571,,1,0,7,0,,,8.0,7.0,0,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,age_trade_only,never,never,11,6,2,12,0,1,0,10,10,90.9090909090909,50.0,,0.0,62.26415635484044,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,turn,warranty,annual,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+wider,turn,warranty,annual,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,turn,warranty,annual,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,turn,warranty,annual,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+wider,turn,warranty,always,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+wider,turn,warranty,always,always,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,turn,warranty,never,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,0,,,,,0,BLY09 ALS09
+wider,turn,warranty,never,never,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,lower_op,write,annual,write,9,6,2,9,3,1,4,1,4,44.44444444444444,47.5,42.857142857142854,75.0,18.877852109766458,,2,1,0,0,,,1.0,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,annual,annual,9,6,2,9,2,2,4,1,3,33.333333333333336,35.0,33.333333333333336,50.0,12.05838183869109,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,annual,union,9,6,2,9,4,0,4,1,5,55.55555555555556,60.0,50.0,100.0,26.665129349549307,,2,0,0,0,,,1.0,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,annual,agree,9,6,2,9,1,3,4,1,2,22.22222222222222,22.5,20.0,25.0,6.3225107117846715,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,sector,write,3,2,2,3,1,0,1,1,2,66.66666666666667,75.0,50.0,100.0,20.765960080204767,,1,0,0,1,,,0.0,,0,MND09 NWH08 NWH09
+wider,lower_op,write,sector,sector,3,2,2,3,0,1,2,0,0,0.0,0.0,0.0,0.0,4.868360917120224e-15,,0,0,0,0,,,,,0,MND09 NWH08 NWH09
+wider,lower_op,write,always,write,9,6,2,9,3,1,4,1,4,44.44444444444444,47.5,42.857142857142854,75.0,18.877852109766458,,0,1,0,1,,,,1.0,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,always,always,9,6,2,9,4,0,5,0,4,44.44444444444444,50.0,44.44444444444444,100.0,18.877852109766458,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,never,write,9,6,2,9,3,1,4,1,4,44.44444444444444,47.5,42.857142857142854,75.0,18.877852109766458,,3,0,4,0,,,2.3333333333333335,1.3333333333333333,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,write,never,never,9,6,2,9,0,4,0,5,5,55.55555555555556,50.0,,0.0,26.665129349549307,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09 BXB09
+wider,lower_op,trade_only,annual,trade_only,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,,1,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,annual,annual,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,annual,union,6,4,2,6,3,0,3,0,3,50.0,50.0,50.0,100.0,18.76163064826505,,1,0,0,0,,,1.0,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,annual,agree,6,4,2,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,sector,trade_only,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MND09
+wider,lower_op,trade_only,sector,sector,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MND09
+wider,lower_op,trade_only,always,trade_only,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,always,always,6,4,2,6,3,0,3,0,3,50.0,50.0,50.0,100.0,18.76163064826505,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,never,trade_only,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,,2,0,3,0,,,2.5,1.5,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,trade_only,never,never,6,4,2,6,0,3,0,3,3,50.0,50.0,,0.0,18.76163064826505,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,lower_op,write_stable,annual,write_stable,7,5,2,7,2,1,3,1,3,42.857142857142854,45.833333333333336,40.0,66.66666666666667,15.821985525146975,,1,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,annual,annual,7,5,2,7,2,1,3,1,3,42.857142857142854,45.833333333333336,40.0,66.66666666666667,15.821985525146975,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,annual,union,7,5,2,7,3,0,3,1,4,57.142857142857146,62.5,50.0,100.0,25.045836452765716,,1,0,0,0,,,1.0,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,annual,agree,7,5,2,7,1,2,3,1,2,28.571428571428573,29.166666666666668,25.0,33.333333333333336,8.22189240040568,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,sector,write_stable,3,2,2,3,1,0,1,1,2,66.66666666666667,75.0,50.0,100.0,20.765960080204767,,1,0,0,1,,,0.0,,0,MND09 NWH08 NWH09
+wider,lower_op,write_stable,sector,sector,3,2,2,3,0,1,2,0,0,0.0,0.0,0.0,0.0,4.868360917120224e-15,,0,0,0,0,,,,,0,MND09 NWH08 NWH09
+wider,lower_op,write_stable,always,write_stable,7,5,2,7,2,1,3,1,3,42.857142857142854,45.833333333333336,40.0,66.66666666666667,15.821985525146975,,0,1,0,1,,,,1.0,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,always,always,7,5,2,7,3,0,4,0,3,42.857142857142854,50.0,42.857142857142854,100.0,15.821985525146975,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,never,write_stable,7,5,2,7,2,1,3,1,3,42.857142857142854,45.833333333333336,40.0,66.66666666666667,15.821985525146975,,2,0,3,0,,,2.5,1.5,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,write_stable,never,never,7,5,2,7,0,3,0,4,4,57.142857142857146,50.0,,0.0,25.045836452765716,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BXB09
+wider,lower_op,asset,annual,asset,12,6,2,12,5,0,4,3,8,66.66666666666667,71.42857142857143,55.55555555555556,100.0,39.06220888727995,,4,0,1,1,,,1.0,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,annual,annual,12,6,2,12,1,4,4,3,4,33.333333333333336,31.428571428571427,20.0,20.0,13.812009109121314,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,annual,union,12,6,2,12,5,0,5,2,7,58.333333333333336,64.28571428571429,50.0,100.0,31.95113125495498,,4,0,1,0,,,1.25,0.25,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,annual,agree,12,6,2,12,1,4,3,4,5,41.666666666666664,38.57142857142857,25.0,20.0,19.326031365875664,,0,0,0,1,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,sector,asset,8,4,2,8,2,0,4,2,4,50.0,66.66666666666667,33.333333333333336,100.0,21.52160622138776,,2,0,1,1,,,1.0,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,lower_op,asset,sector,sector,8,4,2,8,0,2,4,2,2,25.0,16.666666666666668,0.0,0.0,7.147921275210902,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,lower_op,asset,always,asset,12,6,2,12,5,0,4,3,8,66.66666666666667,71.42857142857143,55.55555555555556,100.0,39.06220888727995,,0,0,0,3,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,always,always,12,6,2,12,5,0,7,0,5,41.666666666666664,50.0,41.666666666666664,100.0,19.326031365875664,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,never,asset,12,6,2,12,5,0,4,3,8,66.66666666666667,71.42857142857143,55.55555555555556,100.0,39.06220888727995,,5,0,4,0,,,1.8,0.8,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset,never,never,12,6,2,12,0,5,0,7,7,58.333333333333336,50.0,,0.0,31.95113125495498,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,annual,asset_stable,11,6,2,11,5,0,4,2,7,63.63636363636363,66.66666666666667,55.55555555555556,100.0,35.38011745078489,,4,0,1,0,,,1.25,0.25,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,annual,annual,11,6,2,11,1,4,3,3,4,36.36363636363637,35.0,25.0,20.0,15.166471095367571,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,annual,union,11,6,2,11,5,0,4,2,7,63.63636363636363,66.66666666666667,55.55555555555556,100.0,35.38011745078489,,4,0,1,0,,,1.25,0.25,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,annual,agree,11,6,2,11,1,4,3,3,4,36.36363636363637,35.0,25.0,20.0,15.166471095367571,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,sector,asset_stable,8,4,2,8,2,0,4,2,4,50.0,66.66666666666667,33.333333333333336,100.0,21.52160622138776,,2,0,1,1,,,1.0,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,lower_op,asset_stable,sector,sector,8,4,2,8,0,2,4,2,2,25.0,16.666666666666668,0.0,0.0,7.147921275210902,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,lower_op,asset_stable,always,asset_stable,11,6,2,11,5,0,4,2,7,63.63636363636363,66.66666666666667,55.55555555555556,100.0,35.38011745078489,,0,0,0,2,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,always,always,11,6,2,11,5,0,6,0,5,45.45454545454545,50.0,45.45454545454545,100.0,21.271271622459764,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,never,asset_stable,11,6,2,11,5,0,4,2,7,63.63636363636363,66.66666666666667,55.55555555555556,100.0,35.38011745078489,,5,0,4,0,,,1.8,0.8,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,asset_stable,never,never,11,6,2,11,0,5,0,6,6,54.54545454545455,50.0,,0.0,28.0091537409322,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,lower_op,overdue,annual,overdue,14,7,2,14,5,0,4,5,10,71.42857142857143,77.77777777777777,55.55555555555556,100.0,45.350915670106815,,4,0,1,2,,,0.75,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,annual,annual,14,7,2,14,1,4,5,4,5,35.714285714285715,32.22222222222222,16.666666666666668,20.0,16.34473175355414,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,annual,union,14,7,2,14,5,0,6,3,8,57.142857142857146,66.66666666666667,45.45454545454545,100.0,32.59064457965075,,4,0,1,0,,,1.25,0.25,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,annual,agree,14,7,2,14,1,4,3,6,7,50.0,43.333333333333336,25.0,20.0,26.79920245241364,,0,0,0,2,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,sector,overdue,6,3,2,6,1,0,2,3,4,66.66666666666667,80.0,33.333333333333336,100.0,29.999331513839202,,1,0,1,2,,,0.0,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,lower_op,overdue,sector,sector,6,3,2,6,0,1,3,2,2,33.333333333333336,20.0,0.0,0.0,9.677141110578043,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,lower_op,overdue,always,overdue,14,7,2,14,5,0,4,5,10,71.42857142857143,77.77777777777777,55.55555555555556,100.0,45.350915670106815,,0,0,0,5,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,always,always,14,7,2,14,5,0,9,0,5,35.714285714285715,50.0,35.714285714285715,100.0,16.34473175355414,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,never,overdue,14,7,2,14,5,0,4,5,10,71.42857142857143,77.77777777777777,55.55555555555556,100.0,45.350915670106815,,5,0,4,0,,,1.8,0.8,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,overdue,never,never,14,7,2,14,0,5,0,9,9,64.28571428571429,50.0,,0.0,38.764423103907404,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,annual,age_trade_only,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,,3,0,1,2,,,0.6666666666666666,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,annual,annual,12,6,2,12,1,3,5,3,4,33.333333333333336,31.25,16.666666666666668,25.0,13.812009109121314,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,annual,union,12,6,2,12,4,0,6,2,6,50.0,62.5,40.0,100.0,25.37815976337061,,3,0,1,0,,,1.3333333333333333,0.3333333333333333,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,annual,agree,12,6,2,12,1,3,3,5,6,50.0,43.75,25.0,25.0,25.37815976337061,,0,0,0,2,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,sector,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 MND08 MND09
+wider,lower_op,age_trade_only,sector,sector,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09
+wider,lower_op,age_trade_only,always,age_trade_only,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,,0,0,0,4,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,always,always,12,6,2,12,4,0,8,0,4,33.333333333333336,50.0,33.333333333333336,100.0,13.812009109121314,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,never,age_trade_only,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,,4,0,4,0,,,2.0,1.0,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,age_trade_only,never,never,12,6,2,12,0,4,0,8,8,66.66666666666667,50.0,,0.0,39.06220888727995,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 BXB08 BXB09 DOW08 DOW09
+wider,lower_op,warranty,annual,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,annual,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,annual,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,annual,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,always,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,0,1,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,always,always,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,never,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,,0,0,1,0,,,,,0,BLY09 ALS09
+wider,lower_op,warranty,never,never,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,,0,0,0,0,,,,,0,BLY09 ALS09
+wider,cfo5,write,annual,write,8,5,2,9,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,,0,1,2,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,annual,annual,8,5,2,9,2,0,3,3,5,62.5,75.0,40.0,100.0,30.57423946026273,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,annual,union,8,5,2,9,2,0,5,1,3,37.5,58.333333333333336,28.571428571428573,100.0,13.684428582359736,,0,0,2,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,annual,agree,8,5,2,9,1,1,3,3,4,50.0,50.0,25.0,50.0,21.52160622138776,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,sector,write,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,1,1,,,,,0,MND09 NWH08 NWH09
+wider,cfo5,write,sector,sector,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,0,0,,,,,0,MND09 NWH08 NWH09
+wider,cfo5,write,always,write,8,5,2,9,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,,0,1,0,1,,,,1.0,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,always,always,8,5,2,9,2,0,6,0,2,25.0,50.0,25.0,100.0,7.147921275210902,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,never,write,8,5,2,9,1,1,5,1,2,25.0,33.333333333333336,16.666666666666668,50.0,7.147921275210902,,1,0,5,0,,,6.0,5.0,1,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,write,never,never,8,5,2,9,0,2,0,6,6,75.0,50.0,,0.0,40.927543031016896,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09 BKN08 BKN09
+wider,cfo5,trade_only,annual,trade_only,6,4,2,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,,0,1,1,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,annual,annual,6,4,2,6,2,0,3,1,3,50.0,62.5,40.0,100.0,18.76163064826505,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,annual,union,6,4,2,6,2,0,4,0,2,33.333333333333336,50.0,33.333333333333336,100.0,9.677141110578043,,0,0,1,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,annual,agree,6,4,2,6,1,1,3,1,2,33.333333333333336,37.5,25.0,50.0,9.677141110578043,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,sector,trade_only,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MND09
+wider,cfo5,trade_only,sector,sector,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,MND09
+wider,cfo5,trade_only,always,trade_only,6,4,2,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,always,always,6,4,2,6,2,0,4,0,2,33.333333333333336,50.0,33.333333333333336,100.0,9.677141110578043,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,never,trade_only,6,4,2,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,,1,0,4,0,,,5.0,4.0,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,trade_only,never,never,6,4,2,6,0,2,0,4,4,66.66666666666667,50.0,,0.0,29.999331513839202,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 BKN08 BKN09
+wider,cfo5,write_stable,annual,write_stable,6,4,2,7,0,1,4,1,1,16.666666666666668,10.0,0.0,0.0,3.005336974830666,,0,1,1,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,annual,annual,6,4,2,7,1,0,3,2,3,50.0,70.0,25.0,100.0,18.76163064826505,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,annual,union,6,4,2,7,1,0,4,1,2,33.333333333333336,60.0,20.0,100.0,9.677141110578043,,0,0,1,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,annual,agree,6,4,2,7,0,1,3,2,2,33.333333333333336,20.0,0.0,0.0,9.677141110578043,,0,1,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,sector,write_stable,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,1,1,,,,,0,MND09 NWH08 NWH09
+wider,cfo5,write_stable,sector,sector,3,2,2,3,0,0,2,1,1,33.333333333333336,,0.0,,6.149194472039621,,0,0,0,0,,,,,0,MND09 NWH08 NWH09
+wider,cfo5,write_stable,always,write_stable,6,4,2,7,0,1,4,1,1,16.666666666666668,10.0,0.0,0.0,3.005336974830666,,0,1,0,1,,,,1.0,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,always,always,6,4,2,7,1,0,5,0,1,16.666666666666668,50.0,16.666666666666668,100.0,3.005336974830666,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,never,write_stable,6,4,2,7,0,1,4,1,1,16.666666666666668,10.0,0.0,0.0,3.005336974830666,,0,0,4,0,,,,,1,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,write_stable,never,never,6,4,2,7,0,1,0,5,5,83.33333333333333,50.0,,0.0,43.64971778135299,,0,0,0,0,,,,,0,HIL09 AAX08 AAX09 MND09 NWH08 NWH09
+wider,cfo5,asset,annual,asset,12,6,2,12,0,0,9,3,3,25.0,,0.0,,8.894166839405473,,0,0,5,1,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,annual,annual,12,6,2,12,0,0,5,7,7,58.333333333333336,,0.0,,31.95113125495498,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,annual,union,12,6,2,12,0,0,10,2,2,16.666666666666668,,0.0,,4.696514218385381,,0,0,5,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,annual,agree,12,6,2,12,0,0,4,8,8,66.66666666666667,,0.0,,39.06220888727995,,0,0,0,1,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,sector,asset,8,4,2,8,0,0,6,2,2,25.0,,0.0,,7.147921275210902,,0,0,3,1,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,cfo5,asset,sector,sector,8,4,2,8,0,0,4,4,4,50.0,,0.0,,21.52160622138776,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,cfo5,asset,always,asset,12,6,2,12,0,0,9,3,3,25.0,,0.0,,8.894166839405473,,0,0,0,3,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,always,always,12,6,2,12,0,0,12,0,0,0.0,,0.0,,2.1025014877572553e-15,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,never,asset,12,6,2,12,0,0,9,3,3,25.0,,0.0,,8.894166839405473,,0,0,9,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset,never,never,12,6,2,12,0,0,0,12,12,100.0,,,,75.75059933447591,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,annual,asset_stable,11,6,2,11,0,0,9,2,2,18.181818181818183,,0.0,,5.136768974608512,,0,0,5,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,annual,annual,11,6,2,11,0,0,4,7,7,63.63636363636363,,0.0,,35.38011745078489,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,annual,union,11,6,2,11,0,0,9,2,2,18.181818181818183,,0.0,,5.136768974608512,,0,0,5,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,annual,agree,11,6,2,11,0,0,4,7,7,63.63636363636363,,0.0,,35.38011745078489,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,sector,asset_stable,8,4,2,8,0,0,6,2,2,25.0,,0.0,,7.147921275210902,,0,0,3,1,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,cfo5,asset_stable,sector,sector,8,4,2,8,0,0,4,4,4,50.0,,0.0,,21.52160622138776,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09
+wider,cfo5,asset_stable,always,asset_stable,11,6,2,11,0,0,9,2,2,18.181818181818183,,0.0,,5.136768974608512,,0,0,0,2,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,always,always,11,6,2,11,0,0,11,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,never,asset_stable,11,6,2,11,0,0,9,2,2,18.181818181818183,,0.0,,5.136768974608512,,0,0,9,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,asset_stable,never,never,11,6,2,11,0,0,0,11,11,100.0,,,,74.11670330319683,,0,0,0,0,,,,,0,AAX08 MAH08 MAH09 MND08 MND09 NWH08 NWH09 UGL08 UGL09 DOW08 DOW09
+wider,cfo5,overdue,annual,overdue,12,6,2,14,1,0,7,4,5,41.666666666666664,68.18181818181819,12.5,100.0,19.326031365875664,,0,0,5,2,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,annual,annual,12,6,2,14,1,0,4,7,8,66.66666666666667,81.81818181818181,20.0,100.0,39.06220888727995,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,annual,union,12,6,2,14,1,0,9,2,3,25.0,59.09090909090909,10.0,100.0,8.894166839405473,,0,0,5,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,annual,agree,12,6,2,14,1,0,2,9,10,83.33333333333333,90.9090909090909,33.333333333333336,100.0,55.196913774702665,,0,0,0,2,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,sector,overdue,6,3,2,6,0,0,3,3,3,50.0,,0.0,,18.76163064826505,,0,0,2,2,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,cfo5,overdue,sector,sector,6,3,2,6,0,0,3,3,3,50.0,,0.0,,18.76163064826505,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09 NWH08 NWH09
+wider,cfo5,overdue,always,overdue,12,6,2,14,1,0,7,4,5,41.666666666666664,68.18181818181819,12.5,100.0,19.326031365875664,,0,0,0,4,,,,,1,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,always,always,12,6,2,14,1,0,11,0,1,8.333333333333334,50.0,8.333333333333334,100.0,1.4865094404917096,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,never,overdue,12,6,2,14,1,0,7,4,5,41.666666666666664,68.18181818181819,12.5,100.0,19.326031365875664,,1,0,7,0,,,8.0,7.0,1,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,overdue,never,never,12,6,2,14,0,1,0,11,11,91.66666666666667,50.0,,0.0,64.61200888588829,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 NWH08 NWH09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,annual,age_trade_only,10,5,2,12,1,0,6,3,4,40.0,66.66666666666667,14.285714285714286,100.0,16.81803297062362,,0,0,4,2,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,annual,annual,10,5,2,12,1,0,4,5,6,60.0,77.77777777777777,20.0,100.0,31.26737697336583,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,annual,union,10,5,2,12,1,0,8,1,2,20.0,55.55555555555556,11.11111111111111,100.0,5.6682151454375225,,0,0,4,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,annual,agree,10,5,2,12,1,0,2,7,8,80.0,88.88888888888889,33.333333333333336,100.0,49.01624715366418,,0,0,0,2,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,sector,age_trade_only,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,1,1,,,,,0,MAH08 MAH09 MND08 MND09
+wider,cfo5,age_trade_only,sector,sector,4,2,2,4,0,0,2,2,2,50.0,,0.0,,15.003898915214947,,0,0,0,0,,,,,0,MAH08 MAH09 MND08 MND09
+wider,cfo5,age_trade_only,always,age_trade_only,10,5,2,12,1,0,6,3,4,40.0,66.66666666666667,14.285714285714286,100.0,16.81803297062362,,0,0,0,3,,,,,1,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,always,always,10,5,2,12,1,0,9,0,1,10.0,50.0,10.0,100.0,1.787621309507289,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,never,age_trade_only,10,5,2,12,1,0,6,3,4,40.0,66.66666666666667,14.285714285714286,100.0,16.81803297062362,,1,0,6,0,,,7.0,6.0,1,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,age_trade_only,never,never,10,5,2,12,0,1,0,9,9,90.0,50.0,,0.0,59.584997320476155,,0,0,0,0,,,,,0,AAX08 AAX09 MAH08 MAH09 MND08 MND09 BKN08 BKN09 DOW08 DOW09
+wider,cfo5,warranty,annual,warranty,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,1,,,,,0,BLY09
+wider,cfo5,warranty,annual,annual,1,1,1,2,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09
+wider,cfo5,warranty,annual,union,1,1,1,2,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09
+wider,cfo5,warranty,annual,agree,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,1,,,,,0,BLY09
+wider,cfo5,warranty,always,warranty,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,1,,,,,0,BLY09
+wider,cfo5,warranty,always,always,1,1,1,2,0,0,1,0,0,0.0,,0.0,,0.0,,0,0,0,0,,,,,0,BLY09
+wider,cfo5,warranty,never,warranty,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,0,,,,,1,BLY09
+wider,cfo5,warranty,never,never,1,1,1,2,0,0,0,1,1,100.0,,,,20.654931437723743,,0,0,0,0,,,,,0,BLY09

@@ -1,0 +1,15 @@
+group,score,direction,metric,target,peer_median,max_points,points
+size,86.7,positive,sales,19.709484,-3.292069,12,12.0
+size,86.7,positive,earnings,-15.890570,-54.058314,10,10.0
+size,86.7,positive,margin,17.190102,2.733624,10,8.6
+size,86.7,positive,cash,15.488936,0.187193,5,5.0
+size,86.7,positive,leverage,162.288841,71.472781,2,0.0
+size,86.7,positive,liquidity,0.965313,0.336561,1,0.9
+size,86.7,positive,change,-7.275862,-7.275862,5,2.5
+margin,31.8,negative,sales,19.709484,19.709484,12,6.0
+margin,31.8,negative,earnings,-15.890570,22.481648,10,0.0
+margin,31.8,negative,margin,17.190102,17.190102,10,5.0
+margin,31.8,negative,cash,15.488936,16.881268,5,2.3
+margin,31.8,negative,leverage,162.288841,162.288841,2,1.0
+margin,31.8,negative,liquidity,0.965313,2.692377,1,0.0
+margin,31.8,negative,change,-7.275862,2.061908,5,0.0

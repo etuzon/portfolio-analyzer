@@ -1,0 +1,68 @@
+key,date_or_issuer_time,source,retrieved_utc,sha256
+m24q,27/11/2024 21:17,https://mayafiles.tase.co.il/rpdf/1629001-1630000/P1629998-00.pdf,2026-12-15T15:28:50+00:00,0f141e7a8746dcb3ba316247051c51c613bd4d67b3c0724a2909128d828c6030
+m24qd,27/11/2024 21:17,https://mayafiles.tase.co.il/RHtm/1629001-1630000/H1629998.htm,2026-12-15T15:28:50+00:00,4acb05f4fb2c9e54ca4c625ccc36558ab91ca98955860250457d47cc75e31729
+m25,19/04/2026 22:26,https://mayafiles.tase.co.il/rpdf/1735001-1736000/P1735986-00.pdf,2026-12-15T15:28:53+00:00,9529e466b5a6bf00169b493b3f05f93608ded6647e90583c33ac31016f2b36c4
+m25d,19/04/2026 22:26,https://mayafiles.tase.co.il/RHtm/1735001-1736000/H1735986.htm,2026-12-15T15:28:53+00:00,5dfa615e4ccecb162824409127a7ef04aa88d0b38be4a3597552a853574fca6a
+m26,17/08/2026,https://mayafiles.tase.co.il/rpdf/1763001-1764000/P1763795-00.pdf,2026-12-15T15:28:53+00:00,dd94ca445682fc4bb92d234046adbd0b0f5d7a3b9a66c562ab0bec43d0256ead
+m26d,17/08/2026,https://mayafiles.tase.co.il/RHtm/1763001-1764000/H1763795.htm,2026-12-15T15:28:53+00:00,f5f69d899a95533c697c43e26c57147f5751c10f64e50143a99f0e2047e299bd
+m24en,,https://brand.maytronics.com/m/76bc6d85db8a4bc7/original/Maytronics-2024-FY-Financial-Report-EN.pdf,2026-12-15T15:28:55+00:00,4737e39777410180c7dd0864d4804f387a0b7d092f6ae233a397155ed16169e1
+m,,https://api.stockanalysis.com/api/symbol/q/TLV-MTRN/history?range=5Y,2026-12-15T15:28:55+00:00,34307685a15d6a2f1184a001c7f60bf6e27265b45268fdd2ca1af20d89f5172f
+k,,https://api.stockanalysis.com/api/symbol/s/KMDA/history?range=5Y,2026-12-15T15:28:55+00:00,b2c9b6619eec9d92cd45e79b2070ff2cb394ae52fc65c31b46c50559ded57ad7
+p,,https://api.stockanalysis.com/api/symbol/s/POOL/history?range=5Y,2026-12-15T15:28:56+00:00,16ec30cd700f0e68fe9c5b7fbe54daa6c654e83e99a95287348db2aa8ca3ba72
+s,,https://api.stockanalysis.com/api/symbol/e/SPY/history?range=5Y,2026-12-15T15:28:56+00:00,822a185ef0ea84f75ee866ddd27bd7d812b1d6949c82885c18d625b7842bc45b
+m24,25/03/2025 23:33,https://mayafiles.tase.co.il/rpdf/1653001-1654000/P1653720-00.pdf,2026-12-15T15:29:11+00:00,3d875384652ee9a1625c4bee147c577bcf150844680788866b8aa7ac1129e434
+m24d,25/03/2025 23:33,https://mayafiles.tase.co.il/RHtm/1653001-1654000/H1653720.htm,2026-12-15T15:29:11+00:00,ef4081f4fefe614ac74aa646addc172daa975d81e35c5839467d9c6f9507e51c
+m26q,29/11/2026 20:02,https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785153-00.pdf,2026-12-15T15:29:12+00:00,b83ed798a5ab609ed0aaf4d8edce6a45749cc054305b0c9b5388c44ac5a9244c
+m26qd,29/11/2026 20:02,https://mayafiles.tase.co.il/RHtm/1785001-1786000/H1785153.htm,2026-12-15T15:29:12+00:00,2022a2f6098093ec6f0d620b6353536b57e18e054abe94851368c855f6efe845
+pdiv,,https://stockanalysis.com/stocks/pool/dividend/,2026-12-15T15:29:15+00:00,55e8e18a4ae8dfbbbba4bffef1288bfbee7c77f6e517f236b6b6b6a473772a2d
+sdiv,,https://stockanalysis.com/etf/spy/dividend/,2026-12-15T15:29:15+00:00,a21e488354c205ad8f5963963f8883e1e85192f67d140311a63f99f912210341
+kdiv,,https://stockanalysis.com/stocks/kmda/dividend/,2026-12-15T15:29:15+00:00,99637720384f415760ef8995fdc4d02940bcfacc1b163f4f73998b1ee437a72f
+mdiv,,https://stockanalysis.com/quote/tlv/MTRN/dividend/,2026-12-15T15:29:16+00:00,c5e0ef6d84f6141f1c129e33afd5d03cc495c710b15d394132694f2141f38457
+rivi,14/12/2020,https://www.rivulis.com/rivulis-announces-completion-of-acquisition-by-temasek/,2026-12-15T15:29:16+00:00,4df6b0d50b75843fd03bde69e9a79a904b50a2373ae5e9c10b77ffd40430523f
+inro,16/01/2019,https://www.globes.co.il/news/article.aspx?did=1001269284,2026-12-15T15:29:17+00:00,5721c729960fe5a43e0c9795975cf87c90ae8e655c8622eac953d5075f5253ab
+t,,https://api.stockanalysis.com/api/symbol/q/TLV-MORE.S9/history?range=5Y,2026-12-15T15:31:08+00:00,3e307de63aeea7f1342b48ab7dcd678e6dd764e2102d003a3973a8cbe7add140
+tinfo,,https://stockanalysis.com/quote/tlv/MORE.S9/,2026-12-15T15:31:09+00:00,b4540c7ae434fb55858f3ab25fe5d8927d1e2338d106a5361d35c9c6812c572f
+b12,,https://www.berkshirehathaway.com/letters/2012ltr.pdf,2026-12-15T15:31:10+00:00,a14b3a546e903974dc654e10213316f75bfa0a8b6e038dc673e8602bce225573
+b20,,https://www.berkshirehathaway.com/2020ar/2020ar.pdf,2026-12-15T15:31:11+00:00,721a9c4db0b260493a6e07d50267266a3739e998a8b19f88a205cd012e2e71e1
+pal,26/03/2026,https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731528-00.pdf,2026-12-15T15:34:04+00:00,a8dd1135a11116d5c836df49b3d5f80a22763913304efd194c4c5211ba10dcb1
+pald,26/03/2026,https://mayafiles.tase.co.il/RHtm/1731001-1732000/H1731528.htm,2026-12-15T15:34:04+00:00,7509e6da5109e9224e67e58b17ad96281c232bc4ded06138a4102f812202b347
+pol,16/03/2026,https://mayafiles.tase.co.il/rpdf/1727001-1728000/P1727922-00.pdf,2026-12-15T15:34:05+00:00,58d35b224f36e412ae0a0eea2c7f7c96a4a029b80fad9a344fd0238fdb1d248d
+pold,16/03/2026,https://mayafiles.tase.co.il/RHtm/1727001-1728000/H1727922.htm,2026-12-15T15:34:05+00:00,9cedea93bcf761ac368d70f6fa595d27892ebfd7332d3d5cd44e6ea9c9255fc6
+rek,30/03/2026,https://mayafiles.tase.co.il/rpdf/1732001-1733000/P1732258-00.pdf,2026-12-15T15:34:08+00:00,33519e1f21da8b2d358b1459f38b8d18a9a7860e2e56bf5279f5bbc126c7e85e
+rekd,30/03/2026,https://mayafiles.tase.co.il/RHtm/1732001-1733000/H1732258.htm,2026-12-15T15:34:08+00:00,aaa03b6bc5b8be7ac553bcf001d26beda4d33f88b38f1a7c8a118645be0b6135
+fm,,https://fimi.co.il/fimi-fund-v-investments,2026-12-15T15:34:08+00:00,255932a484907c023223e569b64c595c62ab05da4756dcb96785fa39080aa447
+fiv,,https://fimi.co.il/fimi-fund-iv-investments,2026-12-15T15:34:09+00:00,e54704e462cbfcaf7db074134aa728889124abc3360bfcf6de7e6a2994de7efe
+m21,23/03/2022 16:14,https://mayafiles.tase.co.il/rpdf/1438001-1439000/P1438481-00.pdf,2026-12-15T15:36:12+00:00,6da0a815cf2870be61bfb7a30a6bc37a340e69992d94b566dc64522e251f7737
+m21d,23/03/2022 16:14,https://mayafiles.tase.co.il/RHtm/1438001-1439000/H1438481.htm,2026-12-15T15:36:13+00:00,574df4fd7c3a7fdc278d991fb9beb59bf646857fa7a20eb2e494404e3170401b
+m26a,28/05/2026 22:25,https://mayafiles.tase.co.il/rpdf/1745001-1746000/P1745132-00.pdf,2026-12-15T15:36:37+00:00,9ab0974f4b697ff4268bd51941e879c4f3e13ba553eac6125327f9d7294b5d7d
+m26ad,28/05/2026 22:25,https://mayafiles.tase.co.il/RHtm/1745001-1746000/H1745132.htm,2026-12-15T15:36:37+00:00,584ec4486ff5380eef6d0c3d4adbbec259204519f86fbb1c2d9c9284192053e9
+p24q,24/10/2024,https://ir.poolcorp.com/pool-corporation-reports-third-quarter-results-2/,,
+p24,20/02/2025,https://ir.poolcorp.com/pool-corporation-reports-year-end-and-fourth-quarter-2024-results-provides-2025-earnings-guidance/,,
+p25r,19/02/2026,https://www.sec.gov/Archives/edgar/data/945841/000119312526058288/pool-ex99_1.htm,,
+p25,,https://www.sec.gov/Archives/edgar/data/945841/000119312526074833/pool-20251231.htm,,
+aiper,23/09/2025,https://www.prnewswire.com/news-releases/aiper-to-bring-innovative-cordless-robotic-cleaning-technology-to-the-professional-trade-market-through-strategic-partnership-with-poolcorp-302564275.html,,
+bf,14/11/2024,https://www.sec.gov/Archives/edgar/data/1067983/000095012324011775/xslForm13F_X02/36917.xml,,
+bfd,14/11/2024,https://www.sec.gov/Archives/edgar/data/1067983/000095012324011775/0000950123-24-011775-index.htm,,
+k23,,https://www.kamada.com/wp-content/uploads/2024/03/2023-20-F-final-1.pdf,,
+k24q,13/11/2024,https://www.sec.gov/Archives/edgar/data/1567529/000121390024097126/ea021949601ex99-1_kamada.htm,,
+k24,05/03/2025,https://www.kamada.com/news/kamada-reports-record-top-and-bottom-line-2024-financial-results-and-affirms-2025-guidance-representing-double-digit-profitable-growth/,,
+k25,11/03/2026,https://www.sec.gov/Archives/edgar/data/1567529/000121390026025934/ea0276358-20f_kamada.htm,,
+k25r,11/03/2026,https://www.kamada.com/news/kamada-reports-record-top-and-bottom-line-2025-financial-results-and-affirms-2026-guidance-representing-continued-double-digit-organic-profitable-growth/,,
+kf,26/03/2026,https://www.kamada.com/news/kamada-announces-fda-approval-of-its-plasma-collection-center-in-san-antonio-texas/,,
+b82,,https://www.berkshirehathaway.com/letters/1982.html,,
+b83,,https://www.berkshirehathaway.com/letters/1983.html,,
+b86,,https://www.berkshirehathaway.com/letters/1986.html,,
+b89,,https://www.berkshirehathaway.com/letters/1989.html,,
+hk,16/10/1967,https://www.sec.gov/news/digest/1967/dig101667.pdf,,
+le20,,https://www.sec.gov/Archives/edgar/data/58361/000143774920025193/R12.htm,,
+le26,11/12/2026,https://www.sec.gov/Archives/edgar/data/58361/000005836126000086/lee-20260927.htm,,
+ucta,,https://www.sec.gov/Archives/edgar/data/1275014/000095010320024352/dp143007_8k.htm,,
+uct,,https://www.sec.gov/Archives/edgar/data/1275014/000156459022008065/R9.htm,,
+deere,,https://www.sec.gov/Archives/edgar/data/315189/000110465914063631/R26.htm,,
+fimi,,https://fimi.co.il/about-fimi,,
+bsel,,https://bsel.co.il/wp-content/uploads/2018/07/BSEL-annual-report-2016.pdf,,
+pc,,https://mayafiles.tase.co.il/rpdf/1726001-1727000/P1726454-00.pdf,,
+elk,,https://www.sec.gov/Archives/edgar/data/1024672/000117891326001768/zk2634879.htm,,
+rim,,https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731188-00.pdf,,
+tad,,https://mayafiles.tase.co.il/rpdf/1441001-1442000/P1441773-00.pdf,,
+dav,25/07/2021,https://www.globes.co.il/news/article.aspx?did=1001379351,,

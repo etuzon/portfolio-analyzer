@@ -1,0 +1,7 @@
+phase,available,with_ocf,issuers
+early,other_only,6,4
+early,machine_only,17,6
+early,both,0,0
+final,other_only,25,12
+final,machine_only,19,9
+final,both,5,1

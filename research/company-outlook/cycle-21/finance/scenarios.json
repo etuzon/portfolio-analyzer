@@ -1,0 +1,80 @@
+{
+  "99": {
+    "stale_no_roll_gap": "147.160",
+    "new_nominal_room": "91.082",
+    "price_loss_3pct": "7.14492",
+    "old_line_interest_annual_if_unchanged": "13.1501370"
+  },
+  "100": {
+    "top_three_sales_pct": 68,
+    "sales_min": 55,
+    "sales_max": 85,
+    "pretax_min": 21,
+    "pretax_max": 36,
+    "later_sales_estimate": 84,
+    "later_pretax_estimate": 23,
+    "pretax_impact_per_lost_dollar_3Q": "0.2666666666666666666666666667",
+    "pretax_impact_per_lost_dollar_2H": "0.2727272727272727272727272727",
+    "gross_change": "117.1",
+    "sales_change": "45.4"
+  },
+  "133": {
+    "annual_coupon": "25.87500",
+    "half_year_coupon": "12.93750",
+    "static_cash_after_coupon": "35.204258"
+  },
+  "173": {
+    "sep_ceiling": "10.189830"
+  },
+  "174": {
+    "report_cash_change": "11.409019",
+    "AR_effect": "7.828835",
+    "AP_and_accrual_effect": "5.670317",
+    "change_ex_both": "-2.090133",
+    "sep_ceiling": "17.318790",
+    "sep_daily_billings_proxy": "0.76549375",
+    "days_if_all": "22.62433886625462324153528360",
+    "days_if_half": "45.24867773250924648307056720",
+    "all_30_gap": "5.64602250",
+    "half_30_room": "5.83638375",
+    "quarter_pure_price_stress_1pct": "-0.23571625"
+  },
+  "210": {
+    "after_software_prior": "27.112",
+    "after_software": "15.483",
+    "after_software_ex_three_prior": "28.598",
+    "after_software_ex_three": "24.247",
+    "overdue_financing_old": "0.864",
+    "overdue_financing_new": "1.523",
+    "unbilled_late_exposure_old": "0.715",
+    "unbilled_late_exposure_new": "3.104",
+    "q3_headroom_usd": "2822.220898546175685894052000"
+  },
+  "253": {
+    "cash_ex_payment": "445.9",
+    "cash_ex_payment_and_accrued_dividend": "408.6",
+    "max_nominal_price": 1950,
+    "prior_adjusted": "381.8",
+    "payer_proxy_change_pct": "0.668896321070234113712374600",
+    "active_proxy_change_pct": "-9.523809523809523809523809520",
+    "delta_single_reversal_pp": "-1.080031388338506710526798690"
+  },
+  "39": {
+    "q4_fixed_discount": "0.198",
+    "miss_low_kt": 13,
+    "miss_high_kt": 33,
+    "approx_output_nominal_pct_24": "81.66127292340884573894282632",
+    "approx_output_nominal_pct_25": "89.10463861920172599784250270",
+    "prior_volume_rate_effect": "32.944",
+    "new_rate_quantity_effect": "7.266",
+    "gas_shock_usd_per_mmbtu": "1.877836065573770491803278689",
+    "UAN_price": "28.00095",
+    "UAN_volume": "23.31146"
+  },
+  "400": {
+    "fixed_absorption_drag": 99,
+    "op_decline": "159.4",
+    "known_sales_effect": -13,
+    "other_sales": "-14.7"
+  }
+}

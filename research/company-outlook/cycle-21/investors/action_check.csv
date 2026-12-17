@@ -1,0 +1,3 @@
+source,sessions_incl_anchor,first,last,largest_factor_change,date_largest,next_largest_factor_change,date_second
+pcp,260,12/12/2024,31/12/2025,0.022961,11/06/2025,1e-06,08/05/2025
+elp,261,12/12/2024,31/12/2025,0.017025,22/04/2025,4.6e-05,27/03/2025

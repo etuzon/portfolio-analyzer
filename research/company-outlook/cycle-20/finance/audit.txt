@@ -1,0 +1,51 @@
+Attempts retained 1966 Brazilian complete comparisons {'q1': 571, 'q3': 576, 'nine': 583, 'annual': 488, 'fy': 524, 'q2': 551}
+Method / n TP FP TN FN total-severe detected-severe
+US 781
+base 665 204 312 91 58 53 48
+safe 665 186 294 109 76 53 47
+durable 665 177 275 128 85 53 44
+isolated 665 164 264 139 98 53 40
+demand 665 184 283 120 78 53 45
+repeat 652 114 202 191 145 52 28
+rescue 665 186 297 106 76 53 47
+logit 665 173 242 161 89 53 28
+tree 665 159 228 175 103 53 22
+industry 665 145 217 186 117 53 24
+q3 665 123 196 207 139 53 31
+never 667 0 0 405 262 53 0
+always 667 262 405 0 0 53 53
+op durability on complete inputs / n, correct by method 471 365 364 353
+fcf durability on complete inputs / n, correct by method 399 304 302 296
+sales complete n and MAE median, Q3, nine, annual, flat 682 33.0446 31.9096 33.1608 29.5167 19.6015
+margin complete n and MAE median, Q3, nine, annual, flat 650 41.0608 47.2732 44.2022 26.0733 24.6381
+netmargin complete n and MAE median, Q3, nine, annual, flat 663 85.0871 87.1851 88.9271 79.889 53.3964
+profit complete n and MAE median, Q3, nine, annual, flat 650 31.9271 29.551 26.5854 21.949 16.007
+net complete n and MAE median, Q3, nine, annual, flat 663 89.8699 78.9448 78.0543 104.3788 61.5781
+all withdrawals {'0': 18, '1': 18, 'unknown': 5}
+severe KRONOS WORLDWIDE INC 2024 -8.475637256756921666836607236 237 452
+stable withdrawals {'0': 16, '1': 18}
+severe KRONOS WORLDWIDE INC 2024 -8.475637256756921666836607236 237 452
+BR 1185
+base 316 116 143 33 24 16 12
+safe 316 111 132 44 29 16 11
+durable 316 101 129 47 39 16 10
+isolated 316 106 124 52 34 16 9
+demand 316 109 128 48 31 16 9
+repeat 338 63 91 99 85 14 5
+rescue 316 115 133 43 25 16 11
+logit 431 110 131 113 77 23 15
+tree 431 114 134 110 73 23 12
+industry 376 101 113 101 61 21 15
+q3 431 78 108 136 109 23 9
+never 524 0 0 297 227 33 0
+always 524 227 297 0 0 33 33
+op durability on complete inputs / n, correct by method 137 111 109 106
+sales complete n and MAE median, Q3, nine, annual, flat 255 30.1448 40.7255 35.6382 32.1917 25.1994
+margin complete n and MAE median, Q3, nine, annual, flat 255 38.7714 45.4655 42.892 45.8744 32.7605
+netmargin complete n and MAE median, Q3, nine, annual, flat 255 77.4013 88.0118 78.0562 87.5738 65.0804
+profit complete n and MAE median, Q3, nine, annual, flat 255 35.8149 47.5822 41.3776 43.7931 29.1055
+net complete n and MAE median, Q3, nine, annual, flat 255 70.1228 77.6643 72.3742 82.0639 59.8601
+all withdrawals {'0': 11, 'unknown': 3, '1': 5}
+severe CINESYSTEM S.A. 2019 -92.25420801591750226881870479 176 470
+stable withdrawals {'0': 8, '1': 5}
+severe CINESYSTEM S.A. 2019 -92.25420801591750226881870479 176 470

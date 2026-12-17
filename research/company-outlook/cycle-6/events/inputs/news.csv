@@ -1,0 +1,4 @@
+symbol,accession,target_end,source,url,publication,update,time_zone,retrieved_utc,low_m,high_m,reported_expectation_m,channel
+AMZN,0001018724-22-000021,2022-12-31,Reuters,https://www.investing.com/news/stock-market-news/amazon-forecasts-fourthquarter-sales-below-estimates-2924370,2022-10-27T16:03,2022-10-27T22:25,unknown,2026-12-12T21:03Z,140000,148000,155200,Holiday consumer budgets and enterprise demand
+META,0001326801-24-000044,2024-06-30,Reuters,https://ca.investing.com/news/economy/meta-raises-2024-expenses-forecast-to-support-ai-development-3366321?ampMode=1,2024-04-24T16:48,,unknown,2026-12-12T21:03Z,36500,39000,38290,Ad technology and higher full-year spending
+EBAY,0001552781-24-000014,2023-12-31,Reuters,https://www.investing.com/news/stock-market-news/ebay-to-slash-1000-jobs-scale-back-contracts-3281163,2024-01-23T19:22,2024-01-23T19:50,unknown,2026-12-12T21:03Z,,,,Restructuring and contract reductions

@@ -4,11 +4,13 @@ import csv
 import io
 import json
 import math
+import os
 import re
 import sqlite3
 import time
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -27,12 +29,14 @@ class ProviderError(RuntimeError):
 
 PERSISTENT_CACHE_PREFIXES = (
     "sec:companyfacts:",
+    "sec:submissions:",
     "sec:company-tickers",
+    "holding-outlook:",
     "yahoo:dividends:",
     "yahoo:chart:div:",
 )
 
-SEC_FUNDAMENTALS_PARSER_VERSION = "sec-periods-v2"
+SEC_FUNDAMENTALS_PARSER_VERSION = "sec-periods-v5"
 
 
 def stock_market_key(value: Any) -> str:
@@ -324,20 +328,23 @@ class MarketDataHub:
             provider_saved: dict[str, Any] | None = None
             errors: list[Exception] = []
             for provider_symbol in _provider_symbol_candidates(provider.name, symbol, secondary_symbol, stock_market):
-                saved = _usable_fundamentals_snapshot(provider, self.cache.get_security_snapshot(provider.name, provider_symbol, "fundamentals"))
-                provider_saved = provider_saved or saved
                 try:
                     data = provider.fundamentals(provider_symbol)
                 except Exception as exc:
                     errors.append(exc)
-                    cached_reader = getattr(provider, "cached_fundamentals", None)
-                    if provider_saved is None and callable(cached_reader):
-                        provider_saved = cached_reader(provider_symbol) or None
+                    data = None
+                if _sec_alias_conflict(self.cache, provider.name, symbol, provider_symbol):
                     continue
                 if data:
                     status[provider.name] = "ok"
                     self.cache.set_security_snapshot(provider.name, provider_symbol, "fundamentals", data)
                     return data, status
+                # The refresh may have reassigned the ticker before failing.
+                saved = _saved_snapshot(self.cache, provider.name, provider_symbol, "fundamentals")
+                provider_saved = provider_saved or _usable_fundamentals_snapshot(provider, saved)
+                cached_reader = getattr(provider, "cached_fundamentals", None)
+                if data is None and provider_saved is None and callable(cached_reader):
+                    provider_saved = cached_reader(provider_symbol) or None
             if provider_saved is not None:
                 error_suffix = f"; {errors[-1].__class__.__name__}" if errors else ""
                 status[provider.name] = f"stale (saved local history{error_suffix})"
@@ -367,20 +374,23 @@ class MarketDataHub:
             provider_saved: dict[str, Any] | None = None
             errors: list[Exception] = []
             for provider_symbol in _provider_symbol_candidates(provider.name, symbol, secondary_symbol, stock_market):
-                saved = _usable_fundamentals_snapshot(provider, self.cache.get_security_snapshot(provider.name, provider_symbol, data_type))
-                provider_saved = provider_saved or saved
                 try:
                     data = provider.fundamentals_as_of(provider_symbol, as_of)
                 except Exception as exc:
                     errors.append(exc)
-                    cached_reader = getattr(provider, "cached_fundamentals", None)
-                    if provider_saved is None and callable(cached_reader):
-                        provider_saved = cached_reader(provider_symbol, as_of) or None
+                    data = None
+                if _sec_alias_conflict(self.cache, provider.name, symbol, provider_symbol):
                     continue
                 if data:
                     status[provider.name] = "ok"
                     self.cache.set_security_snapshot(provider.name, provider_symbol, data_type, data)
                     return data, status
+                # The refresh may have reassigned the ticker before failing.
+                saved = _saved_snapshot(self.cache, provider.name, provider_symbol, data_type)
+                provider_saved = provider_saved or _usable_fundamentals_snapshot(provider, saved)
+                cached_reader = getattr(provider, "cached_fundamentals", None)
+                if data is None and provider_saved is None and callable(cached_reader):
+                    provider_saved = cached_reader(provider_symbol, as_of) or None
             if provider_saved is not None:
                 error_suffix = f"; {errors[-1].__class__.__name__}" if errors else ""
                 status[provider.name] = f"stale (saved local history{error_suffix})"
@@ -451,13 +461,12 @@ class MarketDataHub:
             errors: list[Exception] = []
             live_found = False
             for provider_symbol in _provider_symbol_candidates(provider.name, symbol, secondary_symbol, stock_market):
-                saved = self.cache.get_security_snapshot(provider.name, provider_symbol, "profile")
-                if isinstance(saved, dict):
-                    provider_saved.update({key: value for key, value in saved.items() if value not in (None, "")})
                 try:
                     data = provider.profile(provider_symbol)
                 except Exception as exc:
                     errors.append(exc)
+                    data = None
+                if _sec_alias_conflict(self.cache, provider.name, symbol, provider_symbol):
                     continue
                 if data:
                     status[provider.name] = "ok"
@@ -465,6 +474,9 @@ class MarketDataHub:
                     live_merged.update({key: value for key, value in data.items() if value not in (None, "")})
                     live_found = True
                     break
+                saved = _saved_snapshot(self.cache, provider.name, provider_symbol, "profile")
+                if isinstance(saved, dict):
+                    provider_saved.update({key: value for key, value in saved.items() if value not in (None, "")})
             if live_found:
                 continue
             if provider_saved:
@@ -637,7 +649,9 @@ class CachedMarketDataHub:
     def _snapshot(self, kind: str, symbol: str, secondary_symbol: str = "", stock_market: str = ""):
         for provider in self.hub.providers:
             for candidate in self._candidates(provider, symbol, secondary_symbol, stock_market):
-                saved = self.hub.cache.get_security_snapshot(provider.name, candidate, kind)
+                if _sec_alias_conflict(self.hub.cache, provider.name, symbol, candidate):
+                    continue
+                saved = _saved_snapshot(self.hub.cache, provider.name, candidate, kind)
                 if kind == "fundamentals":
                     saved = _usable_fundamentals_snapshot(provider, saved)
                     if saved is None and callable(getattr(provider, "cached_fundamentals", None)):
@@ -687,7 +701,9 @@ class CachedMarketDataHub:
         merged, status = {}, {}
         for provider in self.hub.providers:
             for candidate in self._candidates(provider, symbol, secondary_symbol, stock_market):
-                saved = self.hub.cache.get_security_snapshot(provider.name, candidate, "profile")
+                if _sec_alias_conflict(self.hub.cache, provider.name, symbol, candidate):
+                    continue
+                saved = _saved_snapshot(self.hub.cache, provider.name, candidate, "profile")
                 if isinstance(saved, dict):
                     merged.update({key: value for key, value in saved.items() if value not in (None, "")})
                     status[provider.name] = "cached"
@@ -919,6 +935,11 @@ class SqliteCache:
         except json.JSONDecodeError:
             return None
 
+    def sec_issuers(self) -> dict[str, str] | None:
+        with self._connect() as conn:
+            directory = conn.execute("select value from cache where key = 'sec:company-tickers'").fetchone()
+        return _sec_cached_issuers(directory[0]) if directory else None
+
     def get_listing_snapshots(self, symbol: str, providers: list[str]) -> list[tuple[str, dict]]:
         """Read saved exchange and unit evidence for this exact provider ticker."""
         placeholders = ",".join("?" for _ in providers)
@@ -933,6 +954,8 @@ class SqliteCache:
             try:
                 record = json.loads(value)
             except json.JSONDecodeError:
+                continue
+            if provider == "sec_company_facts" and not _sec_snapshot_matches(self, symbol, record):
                 continue
             if isinstance(record, dict):
                 result.append((provider, record))
@@ -1641,6 +1664,14 @@ class StooqProvider(MarketDataProvider):
         }
 
 
+def _sec_request_headers():
+    # The operator supplies a public organizational contact, never a credential.
+    agent = os.environ.get("OUTLOOK_SEC_USER_AGENT", "accounts-manager/1.0 contact@example.local")
+    if not agent.strip() or len(agent) > 256 or not agent.isascii() or not agent.isprintable():
+        raise ProviderError("Invalid SEC request identification")
+    return {"User-Agent": agent, "Accept": "application/json"}
+
+
 class SecCompanyTickerProvider(MarketDataProvider):
     name = "sec_company_tickers"
     base = "https://www.sec.gov/files/company_tickers.json"
@@ -1652,13 +1683,13 @@ class SecCompanyTickerProvider(MarketDataProvider):
         limit = int(criteria.get("limit") or 50)
         cache_key = "sec:company-tickers"
         data = self.cache.get(cache_key, require_fresh=True)
-        if not _valid_sec_tickers(data):
-            headers = {"User-Agent": "accounts-manager/1.0 contact@example.local", "Accept": "application/json"}
+        if not _sec_issuers(data):
+            headers = _sec_request_headers()
             with httpx.Client(timeout=20, follow_redirects=True, headers=headers) as client:
                 response = client.get(self.base)
                 response.raise_for_status()
                 data = response.json()
-            if not _valid_sec_tickers(data):
+            if not _sec_issuers(data):
                 raise ProviderError("SEC ticker data unavailable")
             self.cache.set(cache_key, data)
         rows = data.values() if isinstance(data, dict) else data
@@ -1691,23 +1722,23 @@ class SecCompanyFactsProvider(MarketDataProvider):
     tickers_url = "https://www.sec.gov/files/company_tickers.json"
 
     def _headers(self) -> dict[str, str]:
-        return {"User-Agent": "accounts-manager/1.0 contact@example.local", "Accept": "application/json"}
+        return _sec_request_headers()
 
     def _ticker_row(self, symbol: str) -> dict[str, Any]:
         cache_key = "sec:company-tickers"
         data = self.cache.get(cache_key, require_fresh=True)
-        if not _valid_sec_tickers(data):
+        if not _sec_issuers(data):
             with httpx.Client(timeout=20, follow_redirects=True, headers=self._headers()) as client:
                 response = client.get(self.tickers_url)
                 response.raise_for_status()
                 data = response.json()
-            if not _valid_sec_tickers(data):
+            if not _sec_issuers(data):
                 raise ProviderError("SEC ticker data unavailable")
             self.cache.set(cache_key, data)
         rows = data.values() if isinstance(data, dict) else data
-        target = symbol.upper()
+        target = symbol.strip().upper()
         for row in rows:
-            if str(row.get("ticker") or "").upper() == target:
+            if row["ticker"].strip().upper() == target:
                 cik = str(row.get("cik_str") or "").zfill(10)
                 return {**row, "cik": cik}
         return {}
@@ -1724,21 +1755,27 @@ class SecCompanyFactsProvider(MarketDataProvider):
         if not cik:
             return {}
         facts = self._company_facts(cik)
-        data = self._fundamentals_from_facts(facts, self.profile(symbol), as_of)
+        # Resolve the ticker only once so shares and statements share one issuer.
+        data = self._fundamentals_from_facts(facts, self._profile(ticker, facts), as_of)
         return data if data["income_statement"]["annualReports"] else {}
 
     def cached_fundamentals(self, symbol: str, as_of: date | None = None) -> dict[str, Any]:
         """Rebuild a requested cutoff from retained evidence after a failed refresh."""
         tickers = self.cache.get("sec:company-tickers") or {}
-        if not _valid_sec_tickers(tickers):
+        if not _sec_issuers(tickers):
             return {}
         rows = tickers.values() if isinstance(tickers, dict) else tickers
-        ticker = next((row for row in rows if str(row.get("ticker") or "").upper() == symbol.upper()), {})
-        cik = str(ticker.get("cik_str") or "").zfill(10)
-        facts = self.cache.get(f"sec:companyfacts:{cik}")
-        if not ticker or not _valid_sec_company_facts(facts):
+        ticker = next((row for row in rows if row["ticker"].strip().upper() == symbol.strip().upper()), {})
+        if not ticker:
             return {}
-        profile = self.cache.get_security_snapshot(self.name, symbol, "profile") or {"name": ticker.get("title")}
+        cik = str(ticker["cik_str"]).zfill(10)
+        facts = self.cache.get(f"sec:companyfacts:{cik}")
+        if not _valid_sec_company_facts(facts) or not _sec_issuer_matches(facts, cik):
+            return {}
+        profile = _saved_snapshot(self.cache, self.name, symbol, "profile") or {}
+        if not _sec_profile_matches(profile, cik):
+            profile = {}
+        profile = {"name": ticker.get("title"), **profile, "cik": cik}
         data = self._fundamentals_from_facts(facts, profile, as_of)
         return data if data["income_statement"]["annualReports"] else {}
 
@@ -1775,7 +1812,28 @@ class SecCompanyFactsProvider(MarketDataProvider):
         # Standalone interim balance-sheet facts must not create extra years.
         for period_end in sorted(set(revenue) | set(net_income)):
             anchor = revenue.get(period_end) or net_income[period_end]
-            reports_by_period[period_end] = {"fiscalDateEnding": period_end, "periodStart": anchor["start"]}
+            # A later filing can repeat an earlier year's results. Retain both
+            # the earliest observed disclosure and the date of the selected facts.
+            first = min(row.get("first_filed", row["filed"]) for series in (revenue, net_income)
+                        if (row := series.get(period_end)))
+            reports_by_period[period_end] = {
+                "fiscalDateEnding": period_end, "periodStart": anchor["start"], "reportedCurrency": "USD",
+                "firstFilingDate": first, "accountingStandard": "US-GAAP",
+            }
+            # Preserve the identities behind the normal latest-revision view.
+            # Monitoring must be able to reject co-dated amendments and splices.
+            pair = [series.get(period_end, {}) for series in (revenue, net_income)]
+            if any(x.get("accn") or x.get("form","").endswith("/A") for x in pair):
+                reports_by_period[period_end]["filingIdentity"] = {
+                    "accession": anchor.get("accn"), "form": anchor["form"],
+                    "revenue_verified": bool(anchor.get("accn") and not anchor.get("ambiguous", True)
+                                             and anchor["form"] in {"10-K", "20-F", "40-F"}
+                                             and anchor is pair[0]),
+                    "original": all(x.get("accn") and not x.get("ambiguous", True)
+                                    and x.get("form") in {"10-K", "20-F", "40-F"}
+                                    and x["accn"] == anchor["accn"] and x["form"] == anchor["form"]
+                                    and x["filed"] == first and x["start"] == anchor["start"] for x in pair),
+                }
         for field, rows in [
             ("totalRevenue", revenue),
             ("netIncome", net_income),
@@ -1806,38 +1864,46 @@ class SecCompanyFactsProvider(MarketDataProvider):
         ticker = self._ticker_row(symbol)
         if not ticker:
             return {}
-        profile = {"name": ticker.get("title")}
-        cik = ticker.get("cik")
-        if cik:
-            try:
-                metadata = self._company_submissions(cik)
-            except (httpx.HTTPError, ValueError):
-                metadata = {}
-            profile.update({key: value for key, value in {
-                "industry": metadata.get("sicDescription"),
-                "sic": metadata.get("sic"),
-                "exchange": next(iter(metadata.get("exchanges") or []), None),
-                "profile_source": f"https://data.sec.gov/submissions/CIK{cik}.json",
-            }.items() if value})
-            facts = self._company_facts(cik)
-            us_gaap = facts.get("facts", {}).get("dei", {})
-            shares = _sec_latest_fact(us_gaap, ["EntityCommonStockSharesOutstanding"], ["shares"])
-            if shares is not None:
-                profile["shares_outstanding"] = shares
+        return self._profile(ticker, self._company_facts(ticker["cik"]))
+
+    def _profile(self, ticker: dict[str, Any], facts: dict[str, Any]) -> dict[str, Any]:
+        cik = ticker["cik"]
+        if not _sec_issuer_matches(facts, cik):
+            raise ProviderError("SEC issuer mismatch")
+        try:
+            metadata = self._company_submissions(cik)
+        except (httpx.HTTPError, ValueError):
+            metadata = {}
+        if not _sec_issuer_matches(metadata, cik):
+            raise ProviderError("SEC issuer mismatch")
+        profile = {"name": ticker.get("title"), "cik": cik,
+                   "profile_source": f"https://data.sec.gov/submissions/CIK{cik}.json"}
+        profile.update({key: value for key, value in {
+            "industry": metadata.get("sicDescription"),
+            "sic": metadata.get("sic"),
+            "exchange": next(iter(metadata.get("exchanges") or []), None),
+        }.items() if value})
+        shares = _sec_shares(facts)
+        if shares is not None:
+            profile["shares_outstanding"] = shares
+            profile["shares_source"] = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
         return profile
 
     def _company_submissions(self, cik: str, *, max_age_seconds: int | None = None) -> dict[str, Any]:
         cache_key = f"sec:submissions:{cik}"
-        cached = (self.cache.get(cache_key) if max_age_seconds is None
-                  else self.cache.get(cache_key, max_age_seconds=max_age_seconds))
-        if isinstance(cached, dict):
+        # Keep the last response for offline identity checks even if refresh fails.
+        cached = (self.cache.get(cache_key, require_fresh=True) if max_age_seconds is None
+                  else self.cache.get(cache_key, require_fresh=True, max_age_seconds=max_age_seconds))
+        if _valid_sec_submissions(cached) and _sec_issuer_matches(cached, cik):
             return cached
         with httpx.Client(timeout=20, follow_redirects=True, headers=self._headers()) as client:
             response = client.get(f"https://data.sec.gov/submissions/CIK{cik}.json")
             response.raise_for_status()
             data = response.json()
-        if not isinstance(data, dict):
+        if not _valid_sec_submissions(data):
             raise ProviderError("SEC submissions unavailable")
+        if not _sec_issuer_matches(data, cik):
+            raise ProviderError("SEC issuer mismatch")
         self.cache.set(cache_key, data)
         return data
 
@@ -1858,6 +1924,8 @@ class SecCompanyFactsProvider(MarketDataProvider):
             # Resolve only exchange-listed tickers; private filers are not peers.
             self._ticker_row(str(criteria.get("exclude_symbol") or ""))
             tickers = self.cache.get("sec:company-tickers") or {}
+            if not _sec_issuers(tickers):
+                raise ProviderError("SEC ticker data unavailable")
             rows = [{"symbol": item["ticker"], "name": item.get("title"),
                      "industry": criteria.get("industry"), "sic": sic}
                     for item in (tickers.values() if isinstance(tickers, dict) else tickers)
@@ -1870,14 +1938,16 @@ class SecCompanyFactsProvider(MarketDataProvider):
         cache_key = f"sec:companyfacts:{cik}"
         cached = (self.cache.get(cache_key, require_fresh=True) if max_age_seconds is None
                   else self.cache.get(cache_key, require_fresh=True, max_age_seconds=max_age_seconds))
-        if _valid_sec_company_facts(cached):
+        if _valid_sec_company_facts(cached) and _sec_issuer_matches(cached, cik):
             return cached
         with httpx.Client(timeout=20, follow_redirects=True, headers=self._headers()) as client:
             response = client.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json")
             response.raise_for_status()
             data = response.json()
-        if not _valid_sec_company_facts(data):
+        if not _valid_sec_company_facts(data, require_observation=True):
             raise ProviderError("SEC company facts unavailable")
+        if not _sec_issuer_matches(data, cik):
+            raise ProviderError("SEC issuer mismatch")
         self.cache.set(cache_key, data)
         return data
 
@@ -2228,28 +2298,145 @@ def _persistent_cache_key(key: str) -> bool:
     return any(key.startswith(prefix) for prefix in PERSISTENT_CACHE_PREFIXES)
 
 
-def _valid_sec_tickers(data: Any) -> bool:
+def _sec_cik(value: Any) -> str | None:
+    text = str(value)
+    if not (1 <= len(text) <= 10 and text.isascii() and text.isdigit() and text.strip("0")):
+        return None
+    return text.zfill(10)
+
+
+def _sec_issuer_matches(data: dict[str, Any], cik: str) -> bool:
+    # Some historical documents omit CIK. Never accept a conflicting declared ID.
+    return "cik" not in data or _sec_cik(data["cik"]) == cik
+
+
+def _sec_profile_matches(profile: Any, cik: str) -> bool:
+    return (isinstance(profile, dict) and _sec_issuer_matches(profile, cik)
+            and (not profile.get("profile_source")
+                 or profile["profile_source"] == f"https://data.sec.gov/submissions/CIK{cik}.json")
+            and ("shares_source" not in profile
+                 or profile["shares_source"] == f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"))
+
+
+def _sec_shares(facts: dict[str, Any]) -> float | None:
+    return _sec_latest_fact(facts.get("facts", {}).get("dei", {}), ["EntityCommonStockSharesOutstanding"], ["shares"])
+
+
+def _saved_snapshot(cache: SqliteCache, provider: str, symbol: str, kind: str) -> Any:
+    saved = cache.get_security_snapshot(provider, symbol, kind)
+    if provider == "sec_company_facts" and not _sec_snapshot_matches(cache, symbol, saved):
+        return None
+    return saved
+
+
+def _sec_directory(cache: SqliteCache) -> dict[str, str] | None:
+    if callable(getattr(cache, "sec_issuers", None)):
+        return cache.sec_issuers()
+    directory = cache.get("sec:company-tickers")
+    return _sec_issuers(directory) if directory is not None else None
+
+
+def _sec_alias_conflict(cache: SqliteCache, provider: str, primary: str, candidate: str) -> bool:
+    # An alternate listing cannot contribute metadata or replace the primary
+    # financial statements when the directory identifies different issuers.
+    if provider != "sec_company_facts" or primary.strip().upper() == candidate:
+        return False
+    issuers = _sec_directory(cache) or {}
+    expected = issuers.get(primary.strip().upper())
+    return expected is not None and expected != issuers.get(candidate)
+
+
+def _sec_snapshot_matches(cache: SqliteCache, symbol: str, saved: Any) -> bool:
+    if not isinstance(saved, dict):
+        return False
+    profile = saved.get("profile", saved)
+    if not isinstance(profile, dict):
+        return False
+    issuers = _sec_directory(cache)
+    if issuers is not None:
+        cik = issuers.get(symbol.strip().upper())
+        if not cik:
+            return False
+    else:
+        # Standalone legacy snapshots can lack both directory and issuer.
+        cik = _sec_cik(profile.get("cik", saved.get("cik")))
+        if not cik:
+            return not any(k in item for item in (saved, profile)
+                           for k in ("cik", "profile_source", "shares_outstanding"))
+    if not _sec_profile_matches(saved, cik) or not _sec_profile_matches(profile, cik):
+        return False
+    if "cik" not in profile and any(k in profile for k in ("sic", "industry", "exchange")):
+        # Older profiles copied the requested URL even for miskeyed submissions.
+        raw = cache.get(f"sec:submissions:{cik}")
+        if raw is not None and (not isinstance(raw, dict) or not _sec_issuer_matches(raw, cik)):
+            return False
+    if "shares_outstanding" in profile and "shares_source" not in profile:
+        # Older profiles copied the requested CIK even for another issuer's shares.
+        raw = cache.get(f"sec:companyfacts:{cik}")
+        if not _valid_sec_company_facts(raw) or not _sec_issuer_matches(raw, cik):
+            return False
+        if _sec_shares(raw) != profile["shares_outstanding"]:
+            return False
+    return True
+
+
+@lru_cache(maxsize=1)
+def _sec_cached_issuers(directory: str) -> dict[str, str]:
+    # Parse the full retained directory once per revision, not once per holding.
+    try:
+        return _sec_issuers(json.loads(directory))
+    except json.JSONDecodeError:
+        return {}
+
+
+def _sec_issuers(data: Any) -> dict[str, str]:
     if not isinstance(data, (dict, list)) or not data:
-        return False
+        return {}
     rows = data.values() if isinstance(data, dict) else data
-    return all(isinstance(row, dict) and isinstance(row.get("ticker"), str) and row["ticker"].strip()
-               and str(row.get("cik_str") or "").isdigit() for row in rows)
+    issuers = {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("ticker"), str):
+            return {}
+        ticker = row["ticker"].strip().upper()
+        cik = _sec_cik(row.get("cik_str"))
+        if not ticker or not cik or issuers.setdefault(ticker, cik) != cik:
+            return {}
+    return issuers
 
 
-def _valid_sec_company_facts(data: Any) -> bool:
-    facts = data.get("facts") if isinstance(data, dict) else None
-    if not isinstance(facts, dict) or not facts or not any(facts.values()):
+def _valid_sec_submissions(data: Any) -> bool:
+    if not isinstance(data, dict) or "error" in data or "errors" in data:
         return False
+    if "filings" in data and not isinstance(data["filings"], dict):
+        return False
+    if "exchanges" in data and not isinstance(data["exchanges"], list):
+        return False
+    return any(data.get(field) for field in ("cik", "name", "sic", "sicDescription", "exchanges", "filings"))
+
+
+def _valid_sec_company_facts(data: Any, *, require_observation: bool = False) -> bool:
+    facts = data.get("facts") if isinstance(data, dict) else None
+    if not isinstance(facts, dict) or not facts or not any(facts.values()) or "error" in data or "errors" in data:
+        return False
+    observed = False
     for taxonomy in facts.values():
         if not isinstance(taxonomy, dict):
             return False
         for fact in taxonomy.values():
             units = fact.get("units") if isinstance(fact, dict) else None
-            if not isinstance(units, dict):
+            if not isinstance(units, dict) or not units:
                 return False
-            if any(not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows) for rows in units.values()):
-                return False
-    return True
+            for rows in units.values():
+                if not isinstance(rows, list):
+                    return False
+                for row in rows:
+                    if not isinstance(row, dict):
+                        return False
+                    if not observed and _float_or_none(row.get("val")) is not None:
+                        observed = True
+    # Older profile caches can legitimately report no shares. Do not let
+    # an empty HTTP 200 replace retained evidence on refresh.
+    return observed or not require_observation
 
 
 def _yahoo_raw(value: Any) -> float | None:
@@ -2266,7 +2453,8 @@ def _yahoo_value(value: Any) -> Any:
 
 def _provider_date(value: Any) -> date | None:
     try:
-        return date.fromisoformat(str(value or "")[:10])
+        day = date.fromisoformat(str(value or ""))
+        return day if day.isoformat() == value else None
     except ValueError:
         return None
 
@@ -2298,7 +2486,8 @@ def _sec_fact_rows(
                 continue
             selected.append({"val": value, "start": start.isoformat() if start else None,
                              "end": end.isoformat(), "filed": filed.isoformat(),
-                             "concept": concept, "accn": str(row.get("accn") or ""), "priority": priority})
+                             "concept": concept, "accn": str(row.get("accn") or ""), "priority": priority,
+                             "form": row["form"]})
     return selected
 
 
@@ -2306,12 +2495,24 @@ def _sec_annual_facts(
     us_gaap: dict[str, Any], concepts: list[str], as_of: date | None = None, *, instant: bool = False,
 ) -> dict[str, dict[str, Any]]:
     by_period: dict[str, dict[str, Any]] = {}
+    first_filed = {}
+    filings = {}
     for row in _sec_fact_rows(us_gaap, concepts, as_of, instant=instant):
+        # Only eligible durations get here. A competing annual start must
+        # not reset first publication. Joining financial flows still requires
+        # identical starts, ends and the selected filing.
+        key = row["end"]
+        first_filed[key] = min(first_filed.get(key, row["filed"]), row["filed"])
+        filings.setdefault((row["end"], row["filed"]), set()).add(
+            (row["accn"], row["form"], row["start"], row["val"]))
         existing = by_period.get(row["end"])
         selection = (row["filed"], -row["priority"], row["accn"])
         previous = (existing["filed"], -existing["priority"], existing["accn"]) if existing else None
         if previous is None or selection > previous:
             by_period[row["end"]] = row
+    for row in by_period.values():
+        row["first_filed"] = first_filed[row["end"]]
+        row["ambiguous"] = len(filings[row["end"], row["filed"]]) != 1
     return by_period
 
 

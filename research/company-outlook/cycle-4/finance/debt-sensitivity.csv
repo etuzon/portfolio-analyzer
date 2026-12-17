@@ -1,0 +1,5 @@
+phase,model,forecasts,both_paths,differ,affected_groups,changed_score,changed_call,grades,original_hits,alternative_hits
+early,v6,355,159,35,113,14,0,271,139,139
+early,margin_peers,355,159,35,115,16,0,271,134,134
+final,v6,449,235,53,161,19,0,347,149,149
+final,margin_peers,449,235,53,182,18,0,347,144,144

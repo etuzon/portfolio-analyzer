@@ -1,0 +1,3 @@
+Supplied historical outcome references for conditional checking only. Both exposed op_failure labels are 0. Use only if input support passes. Recheck operating income on both annual originals per issuer, since prior labels alone cannot validate statements. USD, dates of publication.
+Martin Marietta 22/02/2022 https://www.sec.gov/Archives/edgar/data/916076/000156459022005965/mlm-10k_20211231.htm and 24/02/2023 https://www.sec.gov/Archives/edgar/data/916076/000095017023004361/mlm-20221231.htm
+Vulcan 25/02/2022 https://www.sec.gov/Archives/edgar/data/1396009/000139600922000010/vmc-20211231x10k.htm and 24/02/2023 https://www.sec.gov/Archives/edgar/data/1396009/000139600923000007/vmc-20221231x10k.htm

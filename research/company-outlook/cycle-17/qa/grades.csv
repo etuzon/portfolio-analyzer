@@ -1,0 +1,13 @@
+id,issuer,scope,m23,m24,change_pp,actual,severe,q3,nine,stock,annual,trailing,always,never
+1,Cargotec,Kalmar demerger and MacGregor held for sale. Both discontinued,12.269801,13.179142,0.909340,,,0,0,0,1,0,1,0
+2,Elisa,,22.095850,22.249601,0.153751,0,0,0,0,0,0,0,1,0
+3,Fortum,,24.765311,22.844828,-1.920483,1,0,1,1,,,,1,0
+4,Huhtamaki,,9.136703,9.022611,-0.114092,0,0,1,1,0,0,1,1,0
+5,Kesko,,5.901322,4.861536,-1.039786,1,0,1,1,1,0,1,1,0
+6,Kojamo,Outside industry scope,,,,,,,,,,,,
+7,Kone,,10.957516,11.253874,0.296359,0,0,0,0,0,1,0,1,0
+8,Konecranes,,10.147997,12.098415,1.950418,0,0,1,0,0,0,0,1,0
+9,Metsä Board,,6.220712,3.213659,-3.007052,1,0,1,1,1,0,1,1,0
+10,Metso,,14.935065,14.949620,0.014555,0,0,0,0,,,,1,0
+11,Neste,,7.336648,0.121153,-7.215495,1,0,0,1,1,1,1,1,0
+12,Nokia,Submarine Networks moved to discontinued operations in Q2 2024,7.857886,10.400624,2.542738,,,1,1,1,0,1,1,0

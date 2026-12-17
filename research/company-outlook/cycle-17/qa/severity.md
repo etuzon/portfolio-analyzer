@@ -1,0 +1,1 @@
+On 15/12/2026, the study coordinator specified a severe miss as an unwarned decline exceeding 0.5 percentage points with a change from strictly positive to strictly negative operating profit. Adopt this definition before any issuer retrieval.

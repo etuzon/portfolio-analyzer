@@ -8,6 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from isolated_runtime import require_pytest_runtime
+require_pytest_runtime()
+
 from app import main
 from app.models import Ohlcv
 from app.trade_planner import planner_security

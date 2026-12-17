@@ -99,7 +99,7 @@ def test_alert_progress_and_run_history_follow_active_language():
 
 def test_company_outlook_localizes_mermaid_labels_missing_data_and_report_copy():
     source = (ROOT / "web/app.js").read_text()
-    functions = []
+    functions = [(ROOT / "web/company-outlook-accuracy.js").read_text()]
     for name in ("t", "industryDisplayLabel", "companyOutlookDiagramSource", "renderCompanyOutlook", "companyOutlookUsesCurrentFormula", "companyOutlookHasScore", "companyOutlookEvidenceReason", "companyOutlookRankText", "companyOutlookScoreHelp", "companyOutlookConfidenceHelp", "companyOutlookDataCoverage", "companyOutlookNarrative", "renderCompanyOutlookDiagramFallback", "outlookScoreText"):
         start = source.index(f"function {name}(")
         end = re.search(r"\n(?:async )?function ", source[start + 1:])

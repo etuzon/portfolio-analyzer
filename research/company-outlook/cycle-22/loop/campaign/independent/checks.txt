@@ -1,0 +1,66 @@
+A attempts, issued, matched, issuers, groups, origins 781 749 665 317 61 5
+base TP FP FN TN (204, 312, 58, 91) serious 48 reviews including unresolved 584
+pressure TP FP FN TN (215, 332, 47, 71) serious 51 reviews including unresolved 618
+memory TP FP FN TN (230, 363, 32, 40) serious 51 reviews including unresolved 670
+product_rule TP FP FN TN (215, 332, 47, 71) serious 51 reviews including unresolved 618
+earned TP FP FN TN (210, 328, 52, 75) serious 49 reviews including unresolved 608
+v6 TP FP FN TN (65, 118, 197, 285) serious 15 reviews including unresolved 230
+v7 TP FP FN TN (72, 105, 190, 298) serious 19 reviews including unresolved 209
+q3 TP FP FN TN (123, 196, 139, 207) serious 31 reviews including unresolved 363
+always TP FP FN TN (262, 403, 0, 0) serious 53 reviews including unresolved 781
+never TP FP FN TN (0, 0, 262, 403) serious 0 reviews including unresolved 0
+Ungraded changes against Combined 3
+Filing interval median days 441
+0001099160 2021 BEASLEY BROADCAST GROUP INC Pressure 0
+margin pp, days until filing -19.451144451451 470
+annual v6 v7 Q3 C18 ['1', '0', '1', '0', '?']
+0001169445 2022 COMPUTER PROGRAMS & SYSTEMS INC Pressure 1
+0001043337 2023 STONERIDGE INC Pressure 0
+margin pp, days until filing -1.3573559502579062 447
+annual v6 v7 Q3 C18 ['1', '0', '0', '0', '?']
+0001442236 2023 QUEST RESOURCE HOLDING CORP Pressure 1
+0001828016 2024 PLAYTIKA HOLDING CORP. Pressure 1
+B op attempts, paired calls, matched, unknown changes 619 589 506 12
+op_last TP FP FN TN (56, 27, 92, 331) correct, Wilson lower 387 0.725959
+op_check TP FP FN TN (83, 49, 65, 309) correct, Wilson lower 392 0.736311
+B fcf attempts, paired calls, matched, unknown changes 619 523 435 11
+fcf_last TP FP FN TN (48, 32, 76, 279) correct, Wilson lower 327 0.709041
+fcf_check TP FP FN TN (70, 62, 54, 249) correct, Wilson lower 319 0.689866
+C metric, pairs, control, mean absolute error, median absolute error, signed bias, exact sign hits
+sales 682 flat 19.6015 9.6076 -14.2729 0
+sales 682 q3 31.9096 9.607 3.4863 460
+sales 682 nine 33.1608 11.0008 2.5502 448
+sales 682 annual 29.5167 12.9382 0.7559 413
+sales 682 median 33.0446 10.9775 3.1908 445
+sales 682 shared 19.3272 7.6666 -9.508 297
+margin 650 flat 24.6381 3.2234 -16.3663 0
+margin 650 q3 47.2732 5.4518 -25.9273 315
+margin 650 nine 44.2022 5.9161 -31.0946 287
+margin 650 annual 26.0733 5.3863 -17.2524 315
+margin 650 median 41.0608 5.5102 -30.3957 288
+margin 650 shared 25.4964 3.5007 -17.2965 136
+netmargin 663 flat 53.3964 3.3408 -40.9066 0
+netmargin 663 q3 87.1851 6.1009 -60.0668 307
+netmargin 663 nine 88.9271 5.975 -68.1654 298
+netmargin 663 annual 79.889 5.6196 -66.3016 326
+netmargin 663 median 85.0871 5.6347 -67.2111 286
+netmargin 663 shared 70.614 3.7164 -57.2964 143
+profit 650 flat 16.007 4.2411 -8.0593 0
+profit 650 q3 29.551 6.1758 -4.7065 337
+profit 650 nine 26.5854 6.7513 -12.8694 304
+profit 650 annual 21.949 6.0244 -11.6924 347
+profit 650 median 31.9271 6.364 -19.8072 312
+profit 650 shared 16.9748 4.2645 -9.0875 167
+net 663 flat 61.5781 3.9613 -51.5814 0
+net 663 q3 78.9448 6.4797 -42.2736 331
+net 663 nine 78.0543 6.4178 -54.9899 311
+net 663 annual 104.3788 6.0562 -85.1437 347
+net 663 median 89.8699 6.1888 -69.8368 310
+net 663 shared 64.8013 4.6844 -49.4594 169
+23 separate timing 404 233 295
+27 original hand grades, attempts, matched, decisive 12 10 7
+base TP FP FN TN (2, 3, 3, 2)
+pressure TP FP FN TN (4, 4, 1, 1)
+W TP FP FN TN (4, 4, 1, 1)
+Changed from Pressure [('AMERICAN AXLE & MANUFACTURING HOLDINGS INC', '2024', '1', '428'), ('ALLISON TRANSMISSION HOLDINGS INC', '2024', '0', '439')]
+Wilson 27/30 and 28/30 0.7437891742081592 0.7867654163738308

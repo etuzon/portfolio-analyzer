@@ -1,0 +1,281 @@
+[
+  {
+    "name": "Polyram",
+    "en": {
+      "title": "New lines opened as unit economics weakened",
+      "clue": "In Q3 2024 operating profit grew ₪3.88m, but Bondyram alone added ₪8.31m. That business made stock against forecasts without fixed customer agreements.",
+      "outcome": "In 2025 group volume rose 1.6% while sales less variable manufacturing cost per unit fell about 11.5%. Bondyram utilization fell from 65% to 52% as capacity grew. Operating margin fell 2.87 percentage points.",
+      "decision": "Check reset dates and funded orders before crediting expansion. From the 13/11/2024 open to 31/12/2025 the share lost 18.74% including gross dividends held as cash."
+    },
+    "he": {
+      "title": "קווי הייצור נפתחו והרווח ליחידה נשחק",
+      "clue": "ברבעון השלישי של 2024 הרווח התפעולי עלה ב־3.88 מיליון ש״ח. בונדירם לבדה הוסיפה 8.31 מיליון ש״ח. היא ייצרה למלאי על סמך תחזיות וללא הסכמים קבועים עם הלקוחות.",
+      "outcome": "ב־2025 הכמות שנמכרה עלתה ב־1.6%, אך ההכנסה ליחידה בניכוי עלות הייצור המשתנה ירדה בכ־11.5%. עם הרחבת כושר הייצור ירד שיעור הניצול בבונדירם מ־65% ל־52%. שיעור הרווח התפעולי בקבוצה ירד ב־2.87 נקודות אחוז.",
+      "decision": "לפני שמייחסים ערך להרחבה יש לבדוק מועדי עדכון מחירים ומימון הזמנות. מהפתיחה ב־13/11/2024 ועד 31/12/2025 הפסידה המניה 18.74% כולל דיבידנדים ברוטו שנשמרו במזומן."
+    },
+    "sources": [
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1626001-1627000/P1626343-00.pdf#page=29",
+        "en": "Q3 segments",
+        "he": "מגזרים ברבעון השלישי"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1610001-1611000/P1610866-00.pdf",
+        "en": "Thailand plan",
+        "he": "תוכנית המפעל בתאילנד"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1727001-1728000/P1727922-00.pdf#page=49",
+        "en": "2025 results",
+        "he": "תוצאות 2025"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1727001-1728000/P1727922-00.pdf#page=24",
+        "en": "Orders and capacity",
+        "he": "הזמנות וכושר ייצור"
+      },
+      {
+        "url": "https://api.stockanalysis.com/api/symbol/q/TLV-POLP/history?range=5Y",
+        "en": "Share prices",
+        "he": "שערי המניה"
+      },
+      {
+        "url": "https://stockanalysis.com/quote/tlv/POLP/dividend/",
+        "en": "Distributions",
+        "he": "דיבידנדים"
+      }
+    ]
+  },
+  {
+    "name": "Rimoni",
+    "en": {
+      "title": "The only quarterly warning accompanied the only share gain",
+      "clue": "Of the three Israeli plastics companies, only Rimoni lost more than half a percentage point of operating margin in Q3 2024 versus a year earlier. All three improved over nine months.",
+      "outcome": "In 2025 Rimoni lost 1.42 points. Comparing both years before all other operating income reduces the decline to 0.35. Mould contracts returned to profit, while plastic injection earnings fell ₪4.14m.",
+      "decision": "Keep the reported warning and review payout cover. The share gained 17.94% from the 28/11/2024 open through 31/12/2025 with cash dividends. A buyer at FIMI’s 07/02/2022 block price lost 13.96% on the same exit basis, before costs."
+    },
+    "he": {
+      "title": "רק רימוני הציגה אזהרה רבעונית ורק המניה שלה עלתה",
+      "clue": "מבין שלוש חברות הפלסטיקה הישראליות, רק ברימוני ירד שיעור הרווח התפעולי ברבעון השלישי של 2024 ביותר מחצי נקודת אחוז לעומת אשתקד. בסיכום תשעת החודשים נרשם שיפור בשלושתן.",
+      "outcome": "ב־2025 ירד שיעור הרווח התפעולי של רימוני ב־1.42 נקודות אחוז. בניכוי כל ההכנסות התפעוליות האחרות בשתי השנים הירידה מצטמצמת ל־0.35 נקודת אחוז. ייצור התבניות חזר לרווח, אך הרווח מיציקות פלסטיק ירד ב־4.14 מיליון ש״ח.",
+      "decision": "יש לשמור את האזהרה ולבדוק אם התזרים מכסה את הדיבידנד. מהפתיחה ב־28/11/2024 ועד 31/12/2025 הניבה המניה 17.94% כולל דיבידנדים במזומן. מי שרכש במחיר שבו מכרה פימי מחוץ לבורסה ב־07/02/2022 הפסיד 13.96% עד אותו מועד, לפני עלויות."
+    },
+    "sources": [
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1629001-1630000/P1629574-00.pdf#page=27",
+        "en": "Q3 earnings",
+        "he": "רווחי הרבעון השלישי"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1583001-1584000/P1583099-00.pdf#page=7",
+        "en": "2022 share sale",
+        "he": "מכירת המניות ב־2022"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731188-00.pdf#page=105",
+        "en": "Contract profit",
+        "he": "רווח מחוזים"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731188-00.pdf#page=112",
+        "en": "Control rights and segment results",
+        "he": "זכויות שליטה ותוצאות המגזרים"
+      },
+      {
+        "url": "https://api.stockanalysis.com/api/symbol/q/TLV-RIMO/history?range=5Y",
+        "en": "Share prices",
+        "he": "שערי המניה"
+      },
+      {
+        "url": "https://stockanalysis.com/quote/tlv/RIMO/dividend/",
+        "en": "Distributions",
+        "he": "דיבידנדים"
+      }
+    ]
+  },
+  {
+    "name": "Palram",
+    "en": {
+      "title": "Cash improved while demand weakened",
+      "clue": "Q3 2024 operating margin rose 1.65 percentage points year over year. Annual selling terms with Home Depot included volume incentives. No enforceable minimum purchase was verified.",
+      "outcome": "In 2025 US retailers cut stock. Cash from operations rose ₪53.13m. Removing the inventory and customer balance movements from both years reveals a ₪109.67m decline. Gross overdue receivables fell, as did recoveries of doubtful debts.",
+      "decision": "Look for repeat orders at a positive margin. The share lost 25.31% from the 28/11/2024 open to 31/12/2025 with gross dividends in cash, even though year-end cash exceeded current liabilities."
+    },
+    "he": {
+      "title": "התזרים השתפר בזמן שהביקוש נחלש",
+      "clue": "ברבעון השלישי של 2024 עלה שיעור הרווח התפעולי ב־1.65 נקודות אחוז לעומת אשתקד. תנאי המכירה השנתיים להום דיפו כללו הנחות כמות. לא נמצאה התחייבות מחייבת לכמות מינימלית.",
+      "outcome": "ב־2025 צמצמו רשתות בארה״ב את המלאי. התזרים מפעילות שוטפת עלה ב־53.13 מיליון ש״ח. בנטרול השינויים במלאי וביתרות הלקוחות בשתי השנים נרשמה ירידה של 109.67 מיליון ש״ח. יתרות החוב בפיגור ירדו וגם גביית החובות המסופקים פחתה.",
+      "decision": "כדאי לבדוק אם לקוחות חוזרים להזמין במחיר רווחי. מהפתיחה ב־28/11/2024 ועד 31/12/2025 הפסידה המניה 25.31% כולל דיבידנדים ברוטו במזומן, אף שיתרת המזומנים בסוף השנה עלתה על ההתחייבויות השוטפות."
+    },
+    "sources": [
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1629001-1630000/P1629898-00.pdf#page=29",
+        "en": "Q3 2024",
+        "he": "רבעון שלישי 2024"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731528-00.pdf#page=11",
+        "en": "Customer dependence",
+        "he": "תלות בלקוחות"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731528-00.pdf#page=88",
+        "en": "Cash flows",
+        "he": "תזרימי מזומנים"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731528-00.pdf#page=112",
+        "en": "Bad debts and collections",
+        "he": "חובות אבודים וגבייה"
+      },
+      {
+        "url": "https://api.stockanalysis.com/api/symbol/q/TLV-PLRM/history?range=5Y",
+        "en": "Share prices",
+        "he": "שערי המניה"
+      },
+      {
+        "url": "https://stockanalysis.com/quote/tlv/PLRM/dividend/",
+        "en": "Distributions",
+        "he": "דיבידנדים"
+      }
+    ]
+  },
+  {
+    "name": "Home Depot",
+    "en": {
+      "title": "Customer sales beat guidance while earnings missed",
+      "clue": "On 25/02/2025 the retailer expected about 2.8% sales growth, a 13% operating margin and a 3% decline in diluted EPS for fiscal 2025.",
+      "outcome": "Actual sales beat the implied figure by $703m. Operating profit missed by $427m and diluted EPS by $0.23. The later November guidance implied lower profits than delivered.",
+      "decision": "Keep each guidance date. Total sales included acquisitions and a shorter fiscal year. Neither total sales nor comparable sales identify purchases from Palram or settlement of its invoices."
+    },
+    "he": {
+      "title": "המכירות של הלקוח עלו על התחזית והרווח אכזב",
+      "clue": "ב־25/02/2025 צפתה הרשת לשנת הכספים 2025 צמיחה של כ־2.8% במכירות, שיעור רווח תפעולי של כ־13% וירידה של כ־3% ברווח המדולל למניה.",
+      "outcome": "המכירות עלו על הסכום המשתמע מהתחזית בכ־703 מיליון דולר. הרווח התפעולי היה נמוך בכ־427 מיליון דולר והרווח המדולל למניה היה נמוך ב־0.23 דולר. הרווח בפועל עלה על התחזית המעודכנת מנובמבר.",
+      "decision": "יש לשמור כל גרסה של התחזית. המכירות הושפעו מרכישות של חברות ומשנת כספים קצרה יותר. גם נתוני החנויות הזהות אינם מגלים כמה רכשה הרשת מפלרם ומתי שילמה לה."
+    },
+    "sources": [
+      {
+        "url": "https://ir.homedepot.com/news-releases/2025/02-25-2025-110147741",
+        "en": "Initial outlook",
+        "he": "תחזית ראשונה"
+      },
+      {
+        "url": "https://ir.homedepot.com/news-releases/2025/11-18-2025-110057142",
+        "en": "November revision",
+        "he": "עדכון מנובמבר"
+      },
+      {
+        "url": "https://ir.homedepot.com/news-releases/2026/02-24-2026-110040985",
+        "en": "Fiscal 2025 results",
+        "he": "תוצאות שנת הכספים 2025"
+      }
+    ]
+  },
+  {
+    "name": "Covestro",
+    "en": {
+      "title": "A supplier can also share in the buyer’s profits",
+      "clue": "Covestro held 25% of Palram subsidiary Paltov. Its supply agreement addressed over 75% of specified raw material needs, subject to exceptions. Its share of all group purchases of raw and auxiliary materials was 25%.",
+      "outcome": "In 2025 the German supplier’s Performance Materials segment faced oversupply and price cuts. EBITDA fell €194m. Even reversing two adverse cost and subsidy changes leaves a €40m decline.",
+      "decision": "Match resin, region and settlement date. Supplier margin mixes other products. Check minimum input obligations and minority claims before assigning cash to Palram shareholders."
+    },
+    "he": {
+      "title": "ספק חומרי הגלם שותף גם ברווחי הלקוח",
+      "clue": "קובסטרו החזיקה ב־25% מפלטוב, חברה בת של פלרם. הסכם האספקה התייחס ליותר מ־75% מצורכי חומר גלם מסוים בכפוף לחריגים. חלקה ברכישות כלל חומרי הגלם והעזר בקבוצה עמד על 25%.",
+      "outcome": "ב־2025 התמודד מגזר חומרי הביצועים של הספקית הגרמנית עם עודף היצע והורדות מחירים. הרווח התפעולי לפני פחת והפחתות ירד ב־194 מיליון אירו. גם בנטרול שתי השפעות של עלויות וסובסידיות נותרה ירידה של 40 מיליון אירו.",
+      "decision": "יש להתאים את סוג החומר, האזור ומועד ההתחשבנות. המגזר כולל גם מוצרים אחרים. ייחוס מזומן לבעלי המניות בפלרם דורש בדיקה של התחייבויות הרכש וזכויות המיעוט."
+    },
+    "sources": [
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731528-00.pdf#page=14",
+        "en": "Purchasing shares",
+        "he": "שיעורי הרכש"
+      },
+      {
+        "url": "https://mayafiles.tase.co.il/rpdf/1731001-1732000/P1731528-00.pdf#page=41",
+        "en": "Supply agreement",
+        "he": "הסכם אספקה"
+      },
+      {
+        "url": "https://www.covestro.com/-/media/covestro/corporate/investors/annual-general-meeting/2026/en/covestro_annual_report_2025.pdf?hash=DD51C24E1AB4F53AAA28877AE21BB815&rev=42ae78aa5a574affa04e8a91b2285356#page=64",
+        "en": "Covestro annual report",
+        "he": "הדוח השנתי של קובסטרו"
+      }
+    ]
+  },
+  {
+    "name": "Oakwood Homes",
+    "en": {
+      "title": "Stable delinquency hid a growing resale problem",
+      "clue": "On 06/08/2002 Oakwood reported June delinquency of 5.5%, unchanged year over year. Repossessed units including pending cases rose 34.6%. Selling faster through wholesalers reduced expected recoveries.",
+      "outcome": "The company sought Chapter 11 protection 101 days later. Buffett acknowledged misjudging the debt. He expected a small gain on those claims as Clayton bought assets.",
+      "decision": "Separate claim rank, ownership and ability to finance the buyer. An expected recovery on discounted debt says little about the original common shareholder."
+    },
+    "he": {
+      "title": "שיעור הפיגורים נותר יציב ומלאי הבתים למימוש תפח",
+      "clue": "ב־06/08/2002 דיווחה אוקווד כי שיעור הפיגורים ביוני עמד על 5.5%, כמו שנה קודם לכן. מספר הבתים שהוחזרו או שהיו בתהליך השבה עלה ב־34.6%. מכירה מהירה לסיטונאים הורידה את התמורה הצפויה.",
+      "outcome": "כעבור 101 ימים ביקשה החברה הגנה מפני נושים. באפט הודה שטעה בהערכת החוב. הוא צפה רווח קטן על החוב בעקבות רכישת נכסים בידי קלייטון.",
+      "decision": "יש להבחין בין סדר הנשייה, הבעלות והיכולת לממן את הרוכש. צפי להחזר על חוב שנקנה בהנחה אינו מלמד מה יקבל בעל מניה רגילה."
+    },
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/73609/000095014402008144/g77616exv99w1.htm",
+        "en": "August release",
+        "he": "דיווח מאוגוסט"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/73609/000095014402012043/g79456e8vk.htm",
+        "en": "Chapter 11",
+        "he": "בקשה להגנה מפני נושים"
+      },
+      {
+        "url": "https://www.berkshirehathaway.com/letters/2003ltr.pdf#page=4",
+        "en": "Buffett’s letter",
+        "he": "מכתבו של באפט"
+      },
+      {
+        "url": "https://www.berkshirehathaway.com/2004ar/2004ar.pdf#page=13",
+        "en": "Completion",
+        "he": "השלמת הרכישה"
+      }
+    ]
+  },
+  {
+    "name": "Clayton Homes / Champion Enterprises",
+    "en": {
+      "title": "Two housing manufacturers, different access to credit",
+      "clue": "In 2009 both saw falling sales. Clayton had Berkshire financing. Champion reported $26.5m in unrestricted cash and only $0.5m in available credit against a $35m liquidity requirement.",
+      "outcome": "Champion filed for Chapter 11 on 15/11/2009, 94 days after reporting second-quarter results. Clayton remained profitable, but its pretax earnings declined through 2011 before rising from $154m to $255m in 2012.",
+      "decision": "Verify waiver expiry, usable funds and resale losses. Distinguish survival from earnings growth. Clayton’s privileged financing was unavailable to a public minority holder."
+    },
+    "he": {
+      "title": "שתי יצרניות בתים עם גישה שונה לאשראי",
+      "clue": "ב־2009 ירדו המכירות בשתי החברות. קלייטון קיבלה מימון מברקשייר. צ׳מפיון דיווחה על 26.5 מיליון דולר במזומן ללא מגבלות ועל חצי מיליון דולר בלבד באשראי זמין מול דרישת נזילות של 35 מיליון דולר.",
+      "outcome": "ב־15/11/2009 ביקשה צ׳מפיון הגנה מפני נושים, 94 ימים אחרי פרסום תוצאות הרבעון השני. קלייטון נותרה רווחית אך הרווח לפני מס ירד עד 2011. ב־2012 הוא עלה מ־154 ל־255 מיליון דולר.",
+      "decision": "כדאי לאמת מתי פוקע הוויתור של המלווים, כמה כסף זמין ומה ההפסד במימוש. הישרדות לבדה אינה צמיחה ברווח. תנאי המימון של קלייטון לא עמדו לרשות משקיע מהציבור."
+    },
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/814068/000095012309034765/k48214e10vq.htm",
+        "en": "Champion debt and conditions",
+        "he": "החוב והתנאים של צ׳מפיון"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/814068/000095012309064469/k48589e8vk.htm",
+        "en": "Court filing",
+        "he": "הדיווח על הפנייה לבית המשפט"
+      },
+      {
+        "url": "https://www.berkshirehathaway.com/qtrly/2ndqtr09.pdf#page=30",
+        "en": "Clayton in 2009",
+        "he": "קלייטון ב־2009"
+      },
+      {
+        "url": "https://www.berkshirehathaway.com/2012ar/2012ar.pdf#page=82",
+        "en": "Recovery in 2012",
+        "he": "ההתאוששות ב־2012"
+      }
+    ]
+  }
+]

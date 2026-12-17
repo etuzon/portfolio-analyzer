@@ -1,0 +1,7 @@
+symbol,url,utc,sha256
+AMAT,https://data.sec.gov/submissions/CIK0000006951.json,2026-12-12T20:28:54.582677+00:00,96dd985550055464439439b1483a3fd49e211df5487660705c312c3fa4cfc96d
+AMAT,https://data.sec.gov/api/xbrl/companyfacts/CIK0000006951.json,2026-12-12T20:28:58.077806+00:00,7113a5f5e94e1c64fc1e6ce049e0f938af9a6d324bd38b696d460c8ab678eacf
+LRCX,https://data.sec.gov/submissions/CIK0000707549.json,2026-12-12T20:28:59.885280+00:00,98940affa0f846e923ced8dda46cd2a3cebfb0115c636ceecf4cc603d5819acf
+LRCX,https://data.sec.gov/api/xbrl/companyfacts/CIK0000707549.json,2026-12-12T20:29:03.067988+00:00,46289dd93caeb9cf61ad8a0884f51999549c8179f17ad7b0ef9bdadfe9aff626
+MU,https://data.sec.gov/submissions/CIK0000723125.json,2026-12-12T20:28:50.426240+00:00,1f6f9cb8d5690ab5ccd56bd2cb9fc5d519bafd8f08c6f09c7136ab0e40ab6323
+MU,https://data.sec.gov/api/xbrl/companyfacts/CIK0000723125.json,2026-12-12T20:28:52.961405+00:00,56d14301d93e62b0bef324765be8c70ac7519413b0ba005836886532ceb2aa5f

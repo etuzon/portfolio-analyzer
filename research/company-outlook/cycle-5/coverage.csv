@@ -1,0 +1,3 @@
+phase,attempts,qualified_before_sales_screen,after_screen,sales_changes,select_first,graded_select_first,expanded,expanded_graded,pending_or_unavailable,graded,graded_issuers,industries,graded_share
+early,25515,499,444,34,21,14,444,294,150,294,193,47,0.011522633744855968
+final,18922,582,389,84,30,27,312,233,92,297,212,48,0.015696015220378397

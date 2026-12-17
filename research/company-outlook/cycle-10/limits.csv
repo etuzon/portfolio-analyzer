@@ -1,0 +1,2 @@
+clear_count,equal_coverage,three_points,reversals,beat_third,beat_nine,beat_persistence,beat_neutral,issuer,clear_issuer,linked,clear_linked,sic,year,balanced_accuracy,macro_f1,year_loss,sic_loss,all_pass
+True,True,False,False,False,True,True,True,False,False,False,False,False,False,False,False,True,False,False

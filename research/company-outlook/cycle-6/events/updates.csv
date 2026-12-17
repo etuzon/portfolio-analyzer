@@ -1,0 +1,20 @@
+symbol,issued,end,filed,days_to_end,days_to_result,accession,status,channel,replacement,source
+AMZN,2023-02-02,2023-03-31,2023-04-13,-13,14,0001104659-23-044715,other,Annual shareholder letter for 2022,False,https://www.sec.gov/Archives/edgar/data/1018724/000110465923044715/tm233697d2_8k.htm
+AMZN,2024-02-01,2024-03-31,2024-04-11,-11,19,0001104659-24-045915,other,Annual shareholder letter for 2023 and cash flow reconciliation,False,https://www.sec.gov/Archives/edgar/data/1018724/000110465924045915/tm246113d2_8k.htm
+AMZN,2025-02-06,2025-03-31,2025-04-10,-10,21,0001104659-25-033450,other,Annual shareholder letter for 2024 and cash flow reconciliation,False,https://www.sec.gov/Archives/edgar/data/1018724/000110465925033450/tm254123d2_8k.htm
+AMZN,2026-02-05,2026-03-31,2026-02-27,32,61,0001104659-26-021050,other,OpenAI agreement and cloud partnership with multi-year scope,False,https://www.sec.gov/Archives/edgar/data/1018724/000110465926021050/tm267374d1_8k.htm
+AMZN,2026-02-05,2026-03-31,2026-04-09,-9,20,0001104659-26-041034,other,Annual shareholder letter for 2025 and cash flow reconciliation,False,https://www.sec.gov/Archives/edgar/data/1018724/000110465926041034/tm263815d2_8k.htm
+AMZN,2026-02-05,2026-03-31,2026-04-14,-14,15,0001104659-26-042880,other,Proposed Globalstar transaction,False,https://www.sec.gov/Archives/edgar/data/1018724/000110465926042880/tm2611746d1_8k.htm
+EBAY,2022-11-02,2022-12-31,2023-02-07,-38,15,0001552781-23-000042,other,Staff reduction,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278123000042/e23053_ebay-8k.htm
+EBAY,2023-11-07,2023-12-31,2023-11-21,40,98,0001552781-23-000462,other,Adevinta proposal and retained ownership,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278123000462/e23468_ebay-8k.htm
+EBAY,2023-11-07,2023-12-31,2024-01-24,-24,34,0001552781-24-000014,qualitative,Restructuring and preliminary high-end language without a specific sales figure,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278124000014/e24018_ebay-8k.htm
+EBAY,2023-11-07,2023-12-31,2024-02-15,-46,12,0001552781-24-000042,other,Director appointment,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278124000042/e24043_ebay-8k.htm
+EBAY,2024-07-31,2024-09-30,2024-09-19,11,41,0001552781-24-000532,other,Director appointment and bylaw change,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278124000532/e24392_ebay-8k.htm
+EBAY,2024-07-31,2024-09-30,2024-10-01,-1,29,0001552781-24-000543,anticipated,UK selling fee removal already reflected in guidance,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278124000543/e24400_ebay-8k.htm
+EBAY,2024-10-30,2024-12-31,2024-12-16,15,72,0001552781-24-000636,other,Buyback authorization,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278124000636/e24476_ebay-8k.htm
+EBAY,2025-10-29,2025-12-31,2025-10-31,61,110,0001552781-25-000382,correction,CEO corrected the GMV horizon from year to quarter without a guidance change,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278125000382/e25398_ebay-8k.htm
+EBAY,2026-02-18,2026-03-31,2026-03-24,7,36,0001065088-26-000060,other,Director appointment,False,https://www.sec.gov/Archives/edgar/data/1065088/000106508826000060/ebay-20260319.htm
+EBAY,2026-04-29,2026-06-30,2026-05-05,56,92,0001552781-26-000302,other,Receipt of unsolicited GameStop proposal,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278126000302/e26238_ebay-8k.htm
+EBAY,2026-04-29,2026-06-30,2026-05-12,49,85,0001552781-26-000322,other,GameStop proposal financing letter,False,https://www.sec.gov/Archives/edgar/data/1065088/000155278126000322/e26249_ebay-8k.htm
+META,2022-10-26,2022-12-31,2022-11-09,52,84,0001326801-22-000116,unchanged,Q4 2022 revenue range confirmed while expenses and capital guidance changed,False,https://www.sec.gov/Archives/edgar/data/1326801/000132680122000116/meta-20221109.htm
+META,2023-02-01,2023-03-31,2023-03-14,17,43,0001326801-23-000035,other,Planned layoffs and reduction in annual expense guidance,False,https://www.sec.gov/Archives/edgar/data/1326801/000132680123000035/meta-20230314.htm

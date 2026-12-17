@@ -4,6 +4,10 @@ import json
 
 import pytest
 
+from isolated_runtime import require_pytest_runtime
+
+require_pytest_runtime()
+
 from app import main
 from app.local_portfolio import LocalPortfolioStore
 from app.outlook_scoring import OUTLOOK_MODEL_VERSION, evaluation_contract

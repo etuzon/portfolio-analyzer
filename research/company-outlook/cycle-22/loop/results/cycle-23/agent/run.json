@@ -1,0 +1,47 @@
+{
+  "calls": [
+    {
+      "effort": "max",
+      "finished_at": "2026-12-15T17:31:10+00:00",
+      "model": "gpt-6.3-astra",
+      "role": "research",
+      "sha256": "4c5580317bcfbe3150bc924e6983b5ec58f82bbc9eec62ae0b55df11e890c904",
+      "started_at": "2026-12-15T16:55:51+00:00",
+      "tokens": 21426424,
+      "web_actions": 203
+    },
+    {
+      "effort": "max",
+      "finished_at": "2026-12-15T17:51:45+00:00",
+      "model": "gpt-6.3-astra",
+      "role": "qa",
+      "sha256": "e6d077f071bf7bfca84c8d2cc1dffc88fab995a7cd81db348a65dc3ec9d53c4e",
+      "started_at": "2026-12-15T17:31:11+00:00",
+      "tokens": 10808423,
+      "web_actions": 118
+    }
+  ],
+  "context": {
+    "cycles_before_window": 0,
+    "incumbents": {
+      "A": "Cycle 21 Pressure Reminder on Cycle 19 Combined",
+      "B": "Annual + nine-month operating sign",
+      "C": "No change for earnings magnitude"
+    },
+    "latest_reviewed_experiments": {},
+    "lessons": [],
+    "scope": "discovery only"
+  },
+  "cycle": 23,
+  "failures": [],
+  "settings": {
+    "auto_continue": true,
+    "effort": "max",
+    "max_cycles": 1,
+    "max_minutes": 0,
+    "max_tokens": 0,
+    "model": "gpt-6.3-astra",
+    "stagnation_limit": 3
+  },
+  "started_at": "2026-12-15T16:55:51+00:00"
+}

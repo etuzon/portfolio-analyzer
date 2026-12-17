@@ -8,8 +8,8 @@ SOURCE = (ROOT / "web/app.js").read_text()
 
 
 def run_js(body):
-    names = ("resetCompanyOutlookHistoryUi", "companyOutlookEvaluationMessage", "companyOutlookCheckStatus", "companyOutlookCanCheck", "companyOutlookUsesCurrentFormula", "companyOutlookHasScore", "companyOutlookEvidenceReason", "companyOutlookRankText", "companyOutlookEvaluationHelp", "companyOutlookScoreHelp", "companyOutlookConfidenceHelp", "companyOutlookDataCoverage", "companyOutlookNarrative", "companyOutlookHistoryThesis", "outlookScoreText", "formatBackupDateTime", "positionCompanyOutlookHelp", "setCompanyOutlookHelpVisible", "updateCompanyOutlookEvaluationUi", "renderCompanyOutlookHistory", "loadCompanyOutlookHistory", "evaluateCompanyOutlookPrediction")
-    functions = []
+    names = ("companyOutlookBacktestStatus", "resetCompanyOutlookHistoryUi", "companyOutlookEvaluationMessage", "companyOutlookCheckStatus", "companyOutlookCanCheck", "companyOutlookUsesCurrentFormula", "companyOutlookHasScore", "companyOutlookEvidenceReason", "companyOutlookRankText", "companyOutlookEvaluationHelp", "companyOutlookScoreHelp", "companyOutlookConfidenceHelp", "companyOutlookDataCoverage", "companyOutlookNarrative", "companyOutlookHistoryThesis", "outlookScoreText", "formatBackupDateTime", "positionCompanyOutlookHelp", "setCompanyOutlookHelpVisible", "updateCompanyOutlookEvaluationUi", "renderCompanyOutlookHistory", "loadCompanyOutlookHistory", "evaluateCompanyOutlookPrediction")
+    functions = [(ROOT / "web/company-outlook-accuracy.js").read_text()]
     for name in names:
         start = re.search(rf"^(?:async )?function {name}\(", SOURCE, re.M).start()
         end = start + re.search(r"^}", SOURCE[start:], re.M).end()

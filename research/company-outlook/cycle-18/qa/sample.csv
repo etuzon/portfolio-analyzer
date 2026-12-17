@@ -1,0 +1,9 @@
+id,issuer,exchange,unit,cutoff,use,scope,sources
+A,AF Gruppen ASA,Oslo,NOK,12/12/2010,1,Group incl IFRIC adjustment,A10Q3 A09Q3 A09FY A09
+N,NCC AB,Stockholm,SEK,12/12/2010,0,Wrong year release withdrawn,Nwrong
+P,Peab AB,Stockholm,SEK,12/12/2010,1,Construction and Civil Engineering only,P10Q3 P09Q3 P09FY P09
+S,Skanska AB,Stockholm,SEK,12/12/2010,1,Construction incl development orders,S10Q3 S09Q3 S09FY S09a
+V,Veidekke ASA,Oslo,NOK,12/12/2010,1,Construction only,V10Q3 V10p V09
+F,Vestas Wind Systems A/S,Copenhagen,EUR,12/12/2008,1,Wind systems,F08Q3 F07Q3 F07FY
+G,Gamesa Corporacion Tecnologica SA,Madrid,EUR,12/12/2008,1,Incomplete group data,G08Q3h G08Q3 G08attach
+X,Nordex AG,Frankfurt,EUR,12/12/2008,1,Firm plus master contracts,X08Q3 X08p X07Q3 X07FY

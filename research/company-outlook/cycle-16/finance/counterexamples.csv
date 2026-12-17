@@ -1,0 +1,3 @@
+name,year,pred_growth,pred_margin,growth_gap,margin_gap,growth,margin,peer_growth,peer_margin,actual,isolated_item_usd_m,adjusted_margin,adjusted_margin_gap,sensitivity_only
+ETSY INC,2021,61.7486585,21.5530227,50.4273297,9.7467977,10.1754143,-27.0560393,22.3601612,16.9287559,down,1045.0220000,13.6679201,-3.2608359,down
+"FIRST SOLAR, INC.",2022,-3.8488319,3.7536739,-22.3032427,-11.6022854,26.6971301,25.0339450,-9.9407714,17.0010385,up,-659.7000000,5.1550924,-11.8459461,flat

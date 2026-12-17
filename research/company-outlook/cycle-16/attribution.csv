@@ -1,0 +1,5 @@
+h,graded,v7_wrong,target_only,peers_only,either,neither,mixed_hit,mixed_wrong_band,mixed_both_wrong,v6_wrong,v6_wrong_prior_right,v6_wrong_q3_right
+q1,744,302,122,86,23,71,209,77,40,440,111,245
+current,723,122,58,44,10,10,288,58,8,390,124,270
+future,500,245,101,62,22,60,125,52,29,305,74,152
+long,296,169,75,40,21,33,76,33,20,171,39,74

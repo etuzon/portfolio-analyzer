@@ -1,0 +1,72 @@
+[
+  {
+    "candidate": "Q4 Replacement Boundary* v1",
+    "exclusions": "Two formal classification pairs excluded because the mandatory historical US v6 directions and original peer eligibility records were not supplied. No annual outcomes missing. No invented industry median.",
+    "limitations": "Selected, contaminated same-buyer cases with common disclosed owners; no serious target, no independent test and no measured lead advantage. Conditional on known v6, both observed own-Q3 events would warn regardless of its sign. That conditional result is not an original classification.",
+    "matched": "Two attempts; two computable timing diagnostics, one exact September and one separately labelled fiscal analogue; two known annual outcomes; zero fully reconstructed Combined/candidate warning pairs.",
+    "objective": "A",
+    "population": "Hexcel and Spirit AeroSystems, 2020-12-12 origin, FY2021 versus FY2020, exposed discovery observations.",
+    "reference": "Cycle 19 Combined",
+    "result": "Two standalone timing annotations are true; both FY2020 margins subsequently fell more than 0.5 points below their trailing margins. Both FY2021 A outcomes are non-events. Actual Combined classifications remain unknown. The candidate changes zero warning decisions by construction and would append a note only if the base were known yellow/red. No count of rescued false alarms is claimed."
+  },
+  {
+    "candidate": "Q4 Replacement Boundary* v1",
+    "exclusions": "Both formal pairs excluded for missing mandatory base v6 inputs. Q1, Q2, Q3 and Q3 sales deterioration were observed in each; no fallback invented.",
+    "limitations": "The diagnostic identifies unfinished-base exposure, not whether additional annual deterioration is absent. The two observed base declines are not two successful predictions of the A event.",
+    "matched": "Two attempts; zero verified incumbent warning pairs; two observable historical pressure conditions; two annual grades available.",
+    "objective": "A",
+    "population": "Same two issuers, decision, fiscal targets and available operating observations as the Combined comparison.",
+    "reference": "Cycle 21 Pressure Reminder on Cycle 19 Combined",
+    "result": "No binary switches, no suppressed reviews and no influence on lead. The earlier-quarter reminder adds no conditional decision over the already triggered own Q3 in these two cases. TP, FP, FN, TN, balanced accuracy, precision, recall, specificity, false-positive rate, serious identities and actual warning coverage for the incumbent pairs are unknown."
+  },
+  {
+    "candidate": "Q4 Replacement Boundary* v1",
+    "exclusions": "Missing frozen annual directions, reference-specific rule details, availability flags, historical peer identities and individual predictions. Both outcomes known.",
+    "limitations": "The international last-annual proxy was not used. Prior aggregate findings cannot reconstruct the two historical decisions or establish independent evidence.",
+    "matched": "Two attempted origins per reference; zero reproducible paired original classifications.",
+    "objective": "A",
+    "population": "Same two 2020-12-12 issuer decisions and FY2021 targets.",
+    "reference": "Standalone US annual v6, v7, Cycles 17, 18, 20 and 22",
+    "result": "No classification-rate, lead or superiority comparison is supported against these references. The candidate is deliberately not a replacement classifier."
+  },
+  {
+    "candidate": "Own Q3 margin event; Q3 sales decline; documented idle-capacity stress; always warn",
+    "exclusions": "No exclusions for these controls. Spirit uses the separately identified fiscal-Q3 analogue for trailing operating income. No repeated origins.",
+    "limitations": "The perfect never-warn result is an artifact of selecting two non-events, not evidence of an improved rule. A single omitted serious switch could reverse a suppression argument. No defensible uncertainty estimate based on independent clusters exists here.",
+    "matched": "Each control: two attempts, two classifications, two matched outcomes, zero exclusions, zero missing grades, 100% coverage. One common shock cluster.",
+    "objective": "A",
+    "population": "Two exposed issuer-level decisions at 2020-12-12, two annual non-events, zero serious cases. Separate descriptive controls, not incumbent reconstructions.",
+    "reference": "Never warn and trailing operating income ≤0",
+    "result": "Own Q3, sales fall, documented idle stress and always warn each: TP/FP/FN/TN=0/2/0/0; accuracy 0%, precision 0%, specificity 0%, FPR 100%, recall and balanced accuracy unknown; two reviews. Never warn: 0/0/0/2; accuracy and specificity 100%, FPR 0%, precision, recall and balanced accuracy unknown; zero reviews. Trailing O≤0 warns only Spirit: 0/1/0/1; accuracy 50%, precision 0%, specificity 50%, FPR 50%, recall and balanced accuracy unknown; one review. Always versus never has two effective disagreements; always versus trailing sign has one. No serious identities found or lost. No qualifying event lead."
+  },
+  {
+    "candidate": "Cycle 21 Pressure Reminder",
+    "exclusions": "Original attempt population, missing grades, ungraded repeated reviews, issuer-level switches and serious identities not supplied. Coverage within the reported 665 is 100%; broader coverage unknown.",
+    "limitations": "These are arithmetic reconstructions from supplied exposed totals, not web-verified row-level results. No inference about the two suppliers' membership, paired robustness, industry concentration, missing switches or preserved lead is possible. Pressure remains the primary experimental comparator, not a demonstrated solution to false alarms.",
+    "matched": "665 reported classifications per reference. Under the stated nested design, 31 additional warning decisions; individual pair and exclusion audit unavailable.",
+    "objective": "A",
+    "population": "User-supplied Cycle 22 aggregate, 665 exposed US decisions; 262 event and 403 non-event outcomes. Historical context only, not independently reproduced in this cycle.",
+    "reference": "Cycle 19 Combined",
+    "result": "Combined TP/FP/FN/TN=204/312/58/91; accuracy 295/665=44.36%, balanced accuracy 50.22%, precision 39.53%, recall 77.86%, specificity 22.58%, FPR 77.42%, 516 reviews, serious 48/53. Pressure=215/332/47/71; accuracy 286/665=43.01%, balanced accuracy 49.84%, precision 39.31%, recall 82.06%, specificity 17.62%, FPR 82.38%, 547 reviews, serious 51/53. Aggregate difference +11 detections, +20 false alarms and +3 serious detections. Exact found/lost identities and timing unknown."
+  },
+  {
+    "candidate": "Annual + nine-month operating sign",
+    "exclusions": "Both new B grades withheld because both future years are required and the second year was not independently evaluated. Historical row-level comparisons unavailable.",
+    "limitations": "The cash diagnostics show the distinction: Hexcel's positive operating sign coexisted with working-capital dependence, while Spirit had buyer support, financing claims and continuing negative free cash flow. No normalized owner-cash classification is established.",
+    "matched": "Two observable annual and nine-month input pairs; zero complete newly evaluated two-year B grades. No FY2022 outcomes opened for this purpose.",
+    "objective": "B",
+    "population": "The two supplier origins for input diagnosis only; separate supplied historical B context of 506 grades.",
+    "reference": "Annual operating sign alone",
+    "result": "FY2019 operating income was positive at both. Nine-month 2020 operating income was positive at Hexcel and negative at Spirit, so the extra input changes only Spirit's risk screen. This does not grade B. Retain the supplied historical result 392/506 operating-sign matches and 73.63% lower bound separately; do not reinterpret it as a cash test or prospective pass."
+  },
+  {
+    "candidate": "No change for earnings magnitude",
+    "exclusions": "No original individual forecasts for sales, operating margin, net margin or signed profit changes and no comparable issuer-level guidance set. The Q4 boundary is not a C forecast.",
+    "limitations": "The observations were already exposed. No new magnitude model or net-margin forecast is proposed. Dated production and cash guidance are not interchangeable with a corporate earnings forecast.",
+    "matched": "Two observed operating changes; zero matched, previously frozen competing forecast sets.",
+    "objective": "C",
+    "population": "The same two exposed suppliers, FY2021 relative to FY2020. Diagnostic earnings bridges only.",
+    "reference": "Annual, quarterly, industry and dated guidance alternatives",
+    "result": "For orientation only, Hexcel sales change −177.7/1502.4≈−11.83%, operating change +2.97 points, signed operating-profit change +37.7/1502.4≈+2.51% of prior sales. Spirit sales change +548.2/3404.8≈+16.10%, operating change +12.26 points, signed operating-profit change +353.6/3404.8≈+10.39% of prior sales. Do not pool those quantities. Paired forecast direction accuracy, signed bias, mean and median absolute errors versus alternative methods remain unavailable."
+  }
+]

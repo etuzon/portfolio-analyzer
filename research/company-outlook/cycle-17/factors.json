@@ -1,0 +1,850 @@
+[
+  {
+    "id": "q3own",
+    "name": [
+      "Last quarter",
+      "הרבעון האחרון"
+    ],
+    "formula": [
+      "Repeat the Q3 year-over-year operating margin drop beyond 0.5 points.",
+      "ירידה של יותר מחצי נקודת אחוז בשיעור הרווח התפעולי ברבעון השלישי לעומת המקביל."
+    ],
+    "caution": [
+      "Fast response, vulnerable to shipment timing.",
+      "מגיב מהר, אך רגיש לעיתוי המשלוחים."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "nineown",
+    "name": [
+      "Nine months",
+      "תשעה חודשים"
+    ],
+    "formula": [
+      "Repeat the nine-month year-over-year operating margin warning at the same threshold.",
+      "אותו סף ירידה בשיעור הרווח התפעולי בתשעת החודשים מול התקופה המקבילה."
+    ],
+    "caution": [
+      "Most of the current year is in this comparison.",
+      "רוב השנה הנוכחית כבר כלול בהשוואה."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "annual",
+    "name": [
+      "Prior year",
+      "השנה הקודמת"
+    ],
+    "formula": [
+      "Repeat the decline beyond 0.5 points between the last two reported years in the latest annual filing.",
+      "ירידה של יותר מחצי נקודת אחוז בין שתי השנים האחרונות בדוח השנתי האחרון."
+    ],
+    "caution": [
+      "Captures a full season. Turns can come later.",
+      "כולל מחזור עונתי מלא. ייתכן שינוי לאחר הדיווח."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "v6",
+    "name": [
+      "Annual v6",
+      "המודל השנתי v6"
+    ],
+    "formula": [
+      "Warn only on a negative annual peer call.",
+      "התרעה רק בתחזית שנתית שלילית מול המתחרות."
+    ],
+    "caution": [
+      "Peer sales growth and net margin answer a different question.",
+      "צמיחת המכירות ושיעור הרווח הנקי ביחס למתחרות עונים על שאלה אחרת."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "v7",
+    "name": [
+      "Experimental v7",
+      "המודל הניסיוני v7"
+    ],
+    "formula": [
+      "Warn on the negative peer projection for this horizon, retaining its original fallback.",
+      "התרעה בתחזית שלילית מול המתחרות לטווח שנבחר, כולל החלופה המקורית כשחסר מידע."
+    ],
+    "caution": [
+      "A company can lead peers while losing margin.",
+      "גם חברה שמובילה מול המתחרות עלולה לסבול משחיקה ברווחיות."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "q3peer",
+    "name": [
+      "Q3 peer signal",
+      "הרבעון השלישי מול המתחרות"
+    ],
+    "formula": [
+      "Negative Q3 sales growth and net margin gaps beyond the peer bands.",
+      "פערים שליליים מעבר לספים בצמיחת המכירות ובשיעור הרווח הנקי ברבעון השלישי."
+    ],
+    "caution": [
+      "Costs shared by the industry can go unnoticed.",
+      "התייקרות שמשפיעה על ענף שלם עלולה לחמוק מההשוואה."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "never",
+    "name": [
+      "Never warn",
+      "ללא התרעות"
+    ],
+    "formula": [
+      "Assume no decline for every issuer.",
+      "הנחה שלא תחול ירידה באף חברה."
+    ],
+    "caution": [
+      "Can win on accuracy while missing every decline.",
+      "דיוק גבוה אפשרי גם כשכל הירידות מוחמצות."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "always",
+    "name": [
+      "Always warn",
+      "התרעה תמיד"
+    ],
+    "formula": [
+      "Assume every company deteriorates.",
+      "הנחה שתהיה הידרדרות בכל חברה."
+    ],
+    "caution": [
+      "Detects every decline at full review cost.",
+      "כל הירידות מזוהות במחיר בדיקה של כל החברות."
+    ],
+    "group": "control"
+  },
+  {
+    "id": "early",
+    "name": [
+      "Operating margin forecast",
+      "תחזית שיעור הרווח התפעולי"
+    ],
+    "formula": [
+      "Transfer the nine-month change to Q1. Add last Q4 dollars to known nine months for this year. Repeat the change across trailing twelve-month periods for next year. Halve the two-year nine-month change for year two.",
+      "לרבעון הראשון מעבירים את השינוי בתשעה חודשים. לשנה הנוכחית מוסיפים את סכומי הרבעון הרביעי הקודם. לשנה הבאה משחזרים את השינוי בין שתי תקופות רצופות של שנה עד ספטמבר. לשנה השנייה לוקחים מחצית מהשינוי בתשעה חודשים לאורך שנתיים."
+    ],
+    "caution": [
+      "Warn below −0.5 points. A temporary cost shock may reverse.",
+      "התרעה בירידה של יותר מחצי נקודת אחוז. זעזוע זמני בעלויות עשוי לחלוף."
+    ],
+    "group": "model"
+  },
+  {
+    "id": "frequency",
+    "name": [
+      "Historical majority",
+      "הרוב ההיסטורי"
+    ],
+    "formula": [
+      "Use the most frequent outcome in 2012–17 for each Q3 warning state and horizon.",
+      "התוצאה השכיחה בשנים 2012–2017 לכל מצב התרעה ברבעון השלישי ולכל טווח."
+    ],
+    "caution": [
+      "A majority decision may never warn. It gives no company probability.",
+      "הכרעת הרוב עלולה למנוע כל התרעה. אין כאן הסתברות לחברה מסוימת."
+    ],
+    "group": "model"
+  },
+  {
+    "id": "sustainable",
+    "name": [
+      "Earnings persistence",
+      "יציבות הרווח"
+    ],
+    "formula": [
+      "Q3 net margin below both previous annual margins.",
+      "שיעור הרווח הנקי ברבעון השלישי נמוך מבכל אחת משתי השנים הקודמות."
+    ],
+    "caution": [
+      "Taxes and seasonality can mimic erosion.",
+      "מיסוי ועונתיות עלולים להיראות כשחיקה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "owner",
+    "name": [
+      "Cash after investment",
+      "מזומן אחרי השקעות"
+    ],
+    "formula": [
+      "Last annual operating cash flow less cash spent on fixed assets below net income.",
+      "התזרים השנתי מפעילות שוטפת בניכוי רכישות רכוש קבוע נמוך מהרווח הנקי."
+    ],
+    "caution": [
+      "Growth spending can depress cash. Maintenance needs are unknown.",
+      "השקעה בצמיחה צורכת מזומן. צורכי התחזוקה אינם ידועים."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "pricing",
+    "name": [
+      "Q3 gross margin",
+      "שיעור הרווח הגולמי ברבעון השלישי"
+    ],
+    "formula": [
+      "Quarterly gross margin falls year over year.",
+      "שיעור הרווח הגולמי ירד מול הרבעון המקביל."
+    ],
+    "caution": [
+      "Input costs and mix can dominate actual pricing.",
+      "עלויות ותמהיל עשויים להסביר את השינוי גם ללא שינוי במחירים."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "execution",
+    "name": [
+      "Repeated compression",
+      "שחיקה חוזרת"
+    ],
+    "formula": [
+      "Operating margin fell year over year in the last FY and separately in Q3.",
+      "שיעור הרווח התפעולי ירד הן בשנה האחרונה והן ברבעון השלישי מול התקופות המקבילות."
+    ],
+    "caution": [
+      "This prior diagnostic cannot identify a management effect.",
+      "המדד מהמחקר הקודם אינו מבודד את השפעת ההנהלה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "efficiency",
+    "name": [
+      "Selling and overhead costs",
+      "הוצאות מכירה והנהלה"
+    ],
+    "formula": [
+      "Q3 selling, general and administrative expense per sales dollar rose.",
+      "הוצאות מכירה, הנהלה וכלליות ביחס למכירות עלו ברבעון השלישי."
+    ],
+    "caution": [
+      "Possible fixed-cost pressure. Variable commissions can also rise.",
+      "ייתכן עומס של עלויות קבועות. גם עמלות משתנות עשויות לעלות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "acquisition",
+    "name": [
+      "Acquisition or disposal",
+      "רכישה או מימוש"
+    ],
+    "formula": [
+      "Original 8-K item 2.01 filed this year by cutoff.",
+      "דיווח מקורי לפי סעיף 2.01 בטופס 8-K מתחילת השנה ועד מועד החיתוך."
+    ],
+    "caution": [
+      "A perimeter change can disrupt comparisons in either direction.",
+      "שינוי בהיקף הפעילות עשוי לשבש השוואות לשני הכיוונים."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "demand",
+    "name": [
+      "Quarterly sales",
+      "מכירות רבעוניות"
+    ],
+    "formula": [
+      "Q3 sales below the prior Q3.",
+      "מכירות הרבעון השלישי נמוכות מבתקופה המקבילה."
+    ],
+    "caution": [
+      "Check units, currency and acquisitions before inferring lost demand.",
+      "יש לבדוק כמויות, מטבע ורכישות לפני שמסיקים שהביקוש ירד."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "inventory",
+    "name": [
+      "Inventory to sales",
+      "מלאי ביחס למכירות"
+    ],
+    "formula": [
+      "September net inventory per Q3 sales dollar rose from last September.",
+      "המלאי נטו בספטמבר ביחס למכירות הרבעון השלישי עלה לעומת אשתקד."
+    ],
+    "caution": [
+      "Check the numerator, title, delivery and reserves. Sales alone can fall.",
+      "בדקו את המלאי עצמו, הבעלות, מועדי האספקה וההפרשות. ייתכן שרק המכירות ירדו."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "orders",
+    "name": [
+      "Current contract liabilities",
+      "התחייבויות שוטפות בגין חוזים"
+    ],
+    "formula": [
+      "September current contract liabilities relative to Q3 sales fell year over year.",
+      "ההתחייבויות השוטפות בגין חוזים ביחס למכירות הרבעון השלישי ירדו לעומת אשתקד."
+    ],
+    "caution": [
+      "Delivery or changed terms can reduce advances without cancellation.",
+      "אספקה או שינוי בתנאים עשויים להקטין מקדמות גם ללא ביטול הזמנות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "liquidity",
+    "name": [
+      "Current deficit",
+      "גירעון בהון החוזר"
+    ],
+    "formula": [
+      "Current assets below current liabilities at September end.",
+      "הנכסים השוטפים נמוכים מההתחייבויות השוטפות בסוף ספטמבר."
+    ],
+    "caution": [
+      "Rapid collections and committed credit can offset the gap.",
+      "גבייה מהירה ומסגרות אשראי מחייבות עשויות לגשר על הפער."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "leverage",
+    "name": [
+      "Current debt pressure",
+      "לחץ חלויות שוטפות"
+    ],
+    "formula": [
+      "Current portion of long-term debt exceeds September cash and equivalents.",
+      "חלויות שוטפות של חוב ארוך עולות על מזומן ושווי מזומן בספטמבר."
+    ],
+    "caution": [
+      "Excludes other obligations and refinancing facilities.",
+      "חובות אחרים ומקורות מימון מחדש אינם כלולים."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "capital",
+    "name": [
+      "Return on capital",
+      "תשואה על ההון המושקע"
+    ],
+    "formula": [
+      "Annual operating profit divided by average assets less cash and current liabilities plus current long-term debt fell.",
+      "הרווח התפעולי השנתי ביחס להון הממוצע ירד. ההון מחושב כנכסים פחות מזומן והתחייבויות שוטפות בתוספת חלויות חוב ארוך."
+    ],
+    "caution": [
+      "Before tax. Incremental returns require a matched investment and earnings bridge.",
+      "לפני מס. תשואה על השקעה נוספת דורשת התאמה לתוספת הרווח."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "peers",
+    "name": [
+      "Competitor sales",
+      "מכירות המתחרות"
+    ],
+    "formula": [
+      "Median Q3 sales growth of original peers below zero.",
+      "חציון הצמיחה במכירות המתחרות המקוריות ברבעון השלישי שלילי."
+    ],
+    "caution": [
+      "Weak demand or a common cost shock may pressure the issuer.",
+      "ביקוש חלש או זעזוע משותף בעלויות עלולים להכביד על החברה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "macro",
+    "name": [
+      "Higher US rates",
+      "עליית ריבית בארה״ב"
+    ],
+    "formula": [
+      "June Federal Reserve target ceiling above last June.",
+      "הגבול העליון של יעד הריבית האמריקאית ביוני גבוה מביוני הקודם."
+    ],
+    "caution": [
+      "Only a few rate cycles. Check currency, resets and hedges.",
+      "מספר מחזורי הריבית קטן. בדקו מטבע, מועדי עדכון וגידור."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "event",
+    "name": [
+      "Adverse filing",
+      "דיווח חריג"
+    ],
+    "formula": [
+      "Original 8-K item 1.03, 2.04 or 4.02 by cutoff this year.",
+      "דיווח מקורי בטופס 8-K לפי סעיף 1.03, 2.04 או 4.02 מתחילת השנה עד החיתוך."
+    ],
+    "caution": [
+      "Prior event screen. Read the trigger, including possible corporate actions.",
+      "מסנן מהמחקר הקודם. בדקו את הסיבה, לרבות שינוי מבני אפשרי."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "stockup",
+    "name": [
+      "Inventory growth",
+      "עלייה במלאי"
+    ],
+    "formula": [
+      "September net inventory dollars above a year ago.",
+      "סכום המלאי נטו בספטמבר עלה לעומת אשתקד."
+    ],
+    "caution": [
+      "New capacity, inflation and acquisitions also increase stock.",
+      "הרחבת כושר הייצור, אינפלציה ורכישות מגדילות גם הן את המלאי."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "raw",
+    "name": [
+      "Raw materials",
+      "חומרי גלם"
+    ],
+    "formula": [
+      "September raw materials per Q3 sales dollar rose year over year.",
+      "חומרי גלם בספטמבר ביחס למכירות הרבעון השלישי עלו לעומת אשתקד."
+    ],
+    "caution": [
+      "Safety stocks may protect supply. Check purchase commitments.",
+      "מלאי ביטחון עשוי להגן על האספקה. בדקו התחייבויות רכש."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "wip",
+    "name": [
+      "Work in process",
+      "מלאי בתהליך"
+    ],
+    "formula": [
+      "September work in process relative to Q3 sales rose year over year.",
+      "המלאי בתהליך בספטמבר ביחס למכירות הרבעון השלישי עלה לעומת אשתקד."
+    ],
+    "caution": [
+      "Could reflect a bottleneck or ramp-up. Check cycle time and yield.",
+      "ייתכן צוואר בקבוק או גידול בייצור. בדקו זמני ייצור ותפוקה תקינה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "finished",
+    "name": [
+      "Finished goods",
+      "תוצרת גמורה"
+    ],
+    "formula": [
+      "September finished goods per Q3 sales dollar rose year over year.",
+      "תוצרת גמורה בספטמבר ביחס למכירות הרבעון השלישי עלתה לעומת אשתקד."
+    ],
+    "caution": [
+      "Confirm title and cancellation rights before assuming unsold product.",
+      "בדקו בעלות וזכויות ביטול לפני שמסיקים שהסחורה לא נמכרה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "ar",
+    "name": [
+      "Receivables",
+      "יתרות לקוחות"
+    ],
+    "formula": [
+      "September net current receivables per Q3 sales dollar rose.",
+      "יתרות לקוחות שוטפות נטו בספטמבר ביחס למכירות הרבעון השלישי עלו."
+    ],
+    "caution": [
+      "Sales timing and longer terms can mimic late collection. Check aging.",
+      "עיתוי מכירות והארכת תנאים דומים לעיכוב בגבייה. בדקו גיול חובות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "reserve",
+    "name": [
+      "Doubtful debt allowance",
+      "הפרשה לחובות מסופקים"
+    ],
+    "formula": [
+      "September allowance per dollar of positive net current receivables rose.",
+      "ההפרשה ביחס ליתרת לקוחות שוטפת נטו וחיובית עלתה בספטמבר."
+    ],
+    "caution": [
+      "Changed loss estimates can move the allowance before default.",
+      "שינוי באומדן ההפסד עשוי להקדים כשל בפועל."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "working",
+    "name": [
+      "Trade working capital",
+      "הון חוזר מסחרי"
+    ],
+    "formula": [
+      "September receivables plus inventory less payables, divided by Q3 sales, rose.",
+      "לקוחות בתוספת מלאי ובניכוי ספקים בספטמבר ביחס למכירות הרבעון השלישי עלו."
+    ],
+    "caution": [
+      "A larger funding need can also finance growth.",
+      "צורך גדול במימון עשוי לשרת גם צמיחה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "prepay",
+    "name": [
+      "Contract liability amount",
+      "סכום ההתחייבויות בגין חוזים"
+    ],
+    "formula": [
+      "Current contract liabilities fell in dollars from last September.",
+      "סכום ההתחייבויות השוטפות בגין חוזים ירד מספטמבר הקודם."
+    ],
+    "caution": [
+      "A faster conversion into revenue also lowers this balance.",
+      "גם המרה מהירה יותר להכנסות מקטינה את היתרה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "rpo",
+    "name": [
+      "Remaining obligations",
+      "מחויבויות ביצוע שנותרו"
+    ],
+    "formula": [
+      "Remaining performance obligations relative to Q3 sales fell from last September.",
+      "מחויבויות ביצוע שנותרו ביחס למכירות הרבעון השלישי ירדו מספטמבר הקודם."
+    ],
+    "caution": [
+      "Duration, exclusions and cancellations differ from order backlog.",
+      "המח״מ, ההחרגות ותנאי הביטול שונים מאלה של צבר ההזמנות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "advances",
+    "name": [
+      "Customer advances",
+      "מקדמות מלקוחות"
+    ],
+    "formula": [
+      "Separately tagged current customer advances per Q3 sales dollar fell.",
+      "מקדמות שוטפות מלקוחות שדווחו בנפרד ביחס למכירות הרבעון השלישי ירדו."
+    ],
+    "caution": [
+      "Sparse disclosure. An absent tag gives no evidence of zero advances.",
+      "הדיווח חלקי. היעדר נתון אינו מעיד שאין מקדמות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "bad",
+    "name": [
+      "Credit expense",
+      "הוצאות אשראי מסופק"
+    ],
+    "formula": [
+      "Nine-month doubtful accounts provision per sales dollar rose.",
+      "ההפרשה לחובות מסופקים בתשעה חודשים ביחס למכירות עלתה."
+    ],
+    "caution": [
+      "Estimate changes and customer mix can move provisions.",
+      "אומדנים ותמהיל לקוחות עשויים לשנות את ההפרשה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "interest",
+    "name": [
+      "Interest burden",
+      "נטל הריבית"
+    ],
+    "formula": [
+      "Nine-month interest expense relative to sales rose.",
+      "הוצאות ריבית בתשעה חודשים ביחס למכירות עלו."
+    ],
+    "caution": [
+      "Interest usually falls below operating income. Inspect the funding channel.",
+      "הריבית לרוב נרשמת אחרי הרווח התפעולי. בדקו כיצד המימון משפיע על הפעילות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "sbc",
+    "name": [
+      "Share-based pay",
+      "תגמול מבוסס מניות"
+    ],
+    "formula": [
+      "Nine-month share-based compensation per sales dollar rose.",
+      "תגמול מבוסס מניות בתשעה חודשים ביחס למכירות עלה."
+    ],
+    "caution": [
+      "Vesting and grant timing differ from cash cost and dilution.",
+      "עיתוי ההבשלה וההענקה שונה מעיתוי העלות במזומן והדילול."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "cash",
+    "name": [
+      "Operating cash margin",
+      "שיעור התזרים השוטף"
+    ],
+    "formula": [
+      "Nine-month operating cash flow divided by sales declined.",
+      "תזרים מפעילות שוטפת בתשעה חודשים ביחס למכירות ירד."
+    ],
+    "caution": [
+      "Supplier payments and collections can reverse next quarter.",
+      "עיתוי תשלומים וגבייה עשוי להתהפך ברבעון הבא."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "fcf",
+    "name": [
+      "Cash after fixed investment",
+      "תזרים אחרי השקעה ברכוש קבוע"
+    ],
+    "formula": [
+      "Nine-month operating cash less cash purchases of fixed assets per sales dollar fell.",
+      "תזרים שוטף בניכוי רכישות רכוש קבוע בתשעה חודשים ביחס למכירות ירד."
+    ],
+    "caution": [
+      "Expansion and replacement spending are mixed.",
+      "הסכום כולל גם הרחבה וגם החלפה של נכסים."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "gross9",
+    "name": [
+      "Nine-month gross margin",
+      "שיעור רווח גולמי בתשעה חודשים"
+    ],
+    "formula": [
+      "Gross profit as a share of nine-month sales fell.",
+      "שיעור הרווח הגולמי בתשעה חודשים ירד."
+    ],
+    "caution": [
+      "Mix and product costs may reverse before the next year.",
+      "תמהיל המוצרים ועלותם עשויים להשתנות עד השנה הבאה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "net9",
+    "name": [
+      "Nine-month net margin",
+      "שיעור רווח נקי בתשעה חודשים"
+    ],
+    "formula": [
+      "Net income as a share of nine-month sales fell.",
+      "שיעור הרווח הנקי בתשעה חודשים ירד."
+    ],
+    "caution": [
+      "Separate financing, tax and discontinued operations.",
+      "הפרידו מימון, מס ופעילות שהופסקה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "op9",
+    "name": [
+      "Operating income",
+      "רווח תפעולי"
+    ],
+    "formula": [
+      "Nine-month operating income decreased in dollars.",
+      "סכום הרווח התפעולי בתשעה חודשים ירד."
+    ],
+    "caution": [
+      "Scale can change even with stable margins.",
+      "היקף הפעילות עשוי להשתנות גם ברווחיות יציבה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "sales9",
+    "name": [
+      "Nine-month sales",
+      "מכירות בתשעה חודשים"
+    ],
+    "formula": [
+      "Nine-month sales decreased.",
+      "המכירות בתשעה חודשים ירדו."
+    ],
+    "caution": [
+      "Check acquisitions, volumes and customer losses.",
+      "בדקו רכישות, כמויות ואובדן לקוחות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "recurring",
+    "name": [
+      "Repeated restructuring",
+      "ארגון מחדש חוזר"
+    ],
+    "formula": [
+      "Positive restructuring charges reported in both nine-month periods.",
+      "הוצאות ארגון מחדש חיוביות בשתי התקופות של תשעה חודשים."
+    ],
+    "caution": [
+      "A finite program can span years. Require both observations.",
+      "תוכנית מוגבלת עשויה להימשך שנים. נדרש דיווח בשתי התקופות."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "cover",
+    "name": [
+      "Interest coverage",
+      "כיסוי ריבית"
+    ],
+    "formula": [
+      "Nine-month operating profit below positive interest expense.",
+      "רווח תפעולי בתשעה חודשים נמוך מהוצאות ריבית חיוביות."
+    ],
+    "caution": [
+      "Check netting and capitalized interest before inferring debt stress.",
+      "בדקו קיזוזים וריבית שהוונה לפני מסקנה לגבי קושי בשירות החוב."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "accrual",
+    "name": [
+      "Cash below earnings",
+      "תזרים נמוך מהרווח"
+    ],
+    "formula": [
+      "Operating cash flow below net income over nine months.",
+      "תזרים מפעילות שוטפת נמוך מהרווח הנקי בתשעה חודשים."
+    ],
+    "caution": [
+      "Check working capital and ownership. Few warnings can inflate accuracy.",
+      "בדקו הון חוזר ובעלות. מיעוט התרעות עשוי להעלות את הדיוק."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "maturity",
+    "name": [
+      "Second-year principal",
+      "קרן לפירעון בשנה השנייה"
+    ],
+    "formula": [
+      "Year-two principal in the last annual maturity schedule exceeds September cash.",
+      "קרן החוב לשנה השנייה בלוח הסילוקין השנתי האחרון עולה על המזומן בספטמבר."
+    ],
+    "caution": [
+      "Repayments, refinancing and restrictions can change after year-end.",
+      "פירעונות, מימון מחדש ומגבלות שימוש עשויים להשתנות אחרי סוף השנה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "auditor",
+    "name": [
+      "Auditor change",
+      "החלפת רואה חשבון"
+    ],
+    "formula": [
+      "Original 8-K item 4.01 filed this year by cutoff.",
+      "דיווח מקורי לפי סעיף 4.01 בטופס 8-K מתחילת השנה עד החיתוך."
+    ],
+    "caution": [
+      "Read disagreements and audit opinions separately.",
+      "בדקו בנפרד מחלוקות ואת חוות הדעת."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "reliance",
+    "name": [
+      "Unreliable statements",
+      "אי־הסתמכות על דוחות"
+    ],
+    "formula": [
+      "Original 8-K item 4.02 by cutoff this year.",
+      "דיווח מקורי לפי סעיף 4.02 בטופס 8-K מתחילת השנה עד החיתוך."
+    ],
+    "caution": [
+      "A correction can affect a prior period or a nonoperating account.",
+      "התיקון עשוי לחול על תקופה קודמת או סעיף שאינו תפעולי."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "exitcost",
+    "name": [
+      "Exit costs",
+      "עלויות הפסקת פעילות"
+    ],
+    "formula": [
+      "Original 8-K item 2.05 by cutoff this year.",
+      "דיווח מקורי לפי סעיף 2.05 בטופס 8-K מתחילת השנה עד החיתוך."
+    ],
+    "caution": [
+      "Costs may precede savings. Check funding and timing.",
+      "הוצאות עשויות להקדים חיסכון. בדקו מימון ועיתוי."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "impairment",
+    "name": [
+      "Material impairment",
+      "ירידת ערך מהותית"
+    ],
+    "formula": [
+      "Original 8-K item 2.06 by cutoff this year.",
+      "דיווח מקורי לפי סעיף 2.06 בטופס 8-K מתחילת השנה עד החיתוך."
+    ],
+    "caution": [
+      "A write-down can reset the comparison base.",
+      "מחיקה עשויה לשנות את בסיס ההשוואה."
+    ],
+    "group": "factor"
+  },
+  {
+    "id": "peerop",
+    "name": [
+      "Peer operating margins",
+      "רווחיות תפעולית של המתחרות"
+    ],
+    "formula": [
+      "Median Q3 year-over-year change in original peers’ operating margins below zero.",
+      "חציון השינוי השנתי בשיעור הרווח התפעולי של המתחרות ברבעון השלישי שלילי."
+    ],
+    "caution": [
+      "Common demand pressure may be offset by different price and input exposures.",
+      "חשיפות שונות למחירים ולתשומות עשויות לקזז חולשה בביקוש."
+    ],
+    "group": "factor"
+  }
+]

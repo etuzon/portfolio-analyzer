@@ -1,0 +1,34 @@
+SEC filing metadata: 61 quarter indexes, 432185 submissions including excluded rows.
+630 annual and pooled screens, plus five report cells. Annual consecutive rows in 2012 structurally unknown.
+q3_repeat identifier counts raw, prior and protected: 6368 4 4
+fy_repeat identifier counts raw, prior and protected: 6118 1 1
+march_repeat identifier counts raw, prior and protected: 5092 1 1
+il_repeat identifier counts raw, prior and protected: 107 10 10
+il_march_repeat identifier counts raw, prior and protected: 78 6 6
+36 distinct annual opportunities, 30 supported, 6 explicit gaps. Added decline warnings (issuer, origin, reported, adjusted, repeat in cents): [('KDP', 2021, 150, 160, 140), ('PEP', 2013, 432, 437, 429)]
+Exposed raw Q3 inputs verified from 378 previously archived SEC Company Facts receipts across 1208 filing slots. RPO amounts present in 336.
+80 coverage rows reconstructed. 242 matched stocks, 216 with margins, 108 direction differences. With tagged remaining obligations 32 on 16 issuers, 20 direction differences. No grading.
+Exposed Q1, 97 differing labels. 37 wins, 44 losses and 16 both wrong. Nonzero differences 81 of 201.
+Cycle 14 controls, 509 annual base rows, 165 supported. Fifteen previously evaluated EPS pairs, four of five declines missed.
+Minimum integer under the stated normal approximation verified for 21 sizes and 18 decline sensitivities.
+Known-variance illustration, 500 independent pairs and +3 points. Exact positive tail 12.223%, also meeting the floor 12.223%.
+Known-variance illustration, 4254 independent pairs and +3 points. Exact positive tail 80.212%, also meeting the floor 50.118%.
+Known-variance illustration, 5318 independent pairs and +3 points. Exact positive tail 88.722%, also meeting the floor 50.037%.
+Verified 105 designs and 525,000 synthetic studies. Expected selected gain under null: 5.0373 points or 2.5 cents.
+Israel evidence: 38 source amounts, 20 results and two lease bridges. 119 days in 2018 and 124 in 2019 confirmed.
+Six first annual releases, owner adjustments, share denominators and 12 materiality sensitivities verified.
+All 32 note rows agree with both dated amounts, periods and original URLs. Seven ratio decompositions and one unresolved case preserved.
+24 original fictional fixtures and 183 additional boundary combinations: {'unknown': 133, 'eligible_fixture': 3, 'roles': 30, 'overlap': 4, 'changed_lock': 4, 'unequal': 2, 'time': 4, 'early_join': 2, 'wrong_case': 1}
+Coordinator’s regression evidence: seven receipts for 330 distinct files, 5,962 passes, one optional local AI skip.
+Chrome/157.0.8103.38 offline 41ca9ff326a137f0e893da52b0db4dbad3cc8475799bf14ba53debcd0273cb08
+Verified {'sections': 32, 'scenarios': 56, 'disclosures': 120} plus deep links, keyboard navigation, disclosures, preserved planner settings and bilingual data tables.
+Unchanged HEAD dcd745e31de33ef69f30dce3e9dd9620b49748a3 plus 684 software/test/script/skill files outside four permitted routers and 2,090 earlier research files.
+AI skill from outside the repository: Skill is valid!
+Skill links, user alias and four additive routers verified.
+Verified three skill files in archive 1f927ad8e6fafd0e76390e6186511a2602e7cefe071280e2997c5d7d1ac734ea
+Local destinations in Cycle 15 Markdown checked: 136
+Backlog edits confined to the two summaries and two Cycle 15 handoffs. 9 distinct local file links present.
+Original hashes checked across six protocol and registration lists: 46
+409 rows across 12 original files and 15 comparisons plus 1,702 across 127 cells. All 2,111 pending as recorded.
+Overlapping supplement, 181 names and 2,534 slots with 2,176 calls and 358 withholdings. Zero new periods.
+Wilson lower bound for 27 and 28 matches of 30 respectively 74.3789% and 78.6765%.

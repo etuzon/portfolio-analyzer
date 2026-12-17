@@ -1,0 +1,18 @@
+US comparable warning decisions 665
+base TP FP FN TN 204 312 58 91 serious detected 48
+pressure TP FP FN TN 215 332 47 71 serious detected 51
+0001099160 2021 BEASLEY BROADCAST GROUP INC margin change pp -19.451144 decision to filing (days) 470
+0001043337 2023 STONERIDGE INC margin change pp -1.357356 decision to filing (days) 447
+Selected serious misses, TP FP FN TN
+base 2 pairs [0, 0, 2, 0]
+pressure 2 pairs [0, 0, 2, 0]
+annual 2 pairs [2, 0, 0, 0]
+v6 2 pairs [0, 0, 2, 0]
+v7 2 pairs [1, 0, 1, 0]
+early 2 pairs [0, 0, 2, 0]
+stream 0 pairs unavailable
+memory 2 pairs [0, 0, 2, 0]
+earned 2 pairs [0, 0, 2, 0]
+product_rule 2 pairs [0, 0, 2, 0]
+q3 2 pairs [0, 0, 2, 0]
+nine 2 pairs [0, 0, 2, 0]

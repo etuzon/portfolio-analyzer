@@ -1,0 +1,10 @@
+control,selection,population,reviewed,mismatch,supported,unresolved
+maturity,alert,80,80,79,1,0
+maturity,clear,8,8,7,1,0
+maturity,absent,484,0,0,0,0
+interest,alert,65,65,25,21,19
+interest,clear,216,40,1,39,0
+interest,absent,291,0,0,0,0
+cash,alert,1,1,0,1,0
+cash,clear,565,32,0,32,0
+cash,absent,6,6,0,6,0

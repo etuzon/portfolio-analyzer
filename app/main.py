@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import gzip
 import asyncio
 import hmac
 import io
@@ -37,7 +38,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 import yaml
 
 from . import __version__
-from . import macro_calibration, macro_monitor
+from . import macro_calibration, macro_monitor, outlook_monitor, outlook_journal
 from .alerts import ALERT_JOB_ID, AlertStore, alert_rule_options, start_scheduler
 from .assistant_chats import AssistantChats, ChatError
 from .assistant_progress import AssistantProgress
@@ -76,13 +77,18 @@ from .sovereign_ratings import COUNTRIES, normalize_country, country_descriptor
 from .sovereign_rating_service import SovereignRatingService
 from .country_rating_schedules import CountryRatingResearch, CountryRatingSchedules
 from .company_outlook_report_checks import CompanyOutlookReportChecks
-from .company_outlook_recent import recent_outlook
+from .company_outlook_recent import holdings_recent_snapshot, recent_outlook, refresh_holdings_recent_input
+from .company_outlook_holdings import HoldingsOutlookRuns
 from .portfolio_ai_research import PortfolioAIResearch
 from .enrichment_preflight import ApiPreflight
 from .metrics import analyze_holding, moving_averages, screen, support_resistance, technical_signals, to_dict, volume_metrics
 from .mcp_server import create_portfolio_mcp_server
 from .models import Ohlcv
-from .outlook_scoring import OUTLOOK_MODEL_VERSION, OUTLOOK_EVALUATION_VERSION, OUTLOOK_FISCAL_ALIGNMENT_DAYS, OUTLOOK_MINIMUM_PEERS, OUTLOOK_MINIMUM_RANK_WEIGHT, OUTLOOK_METRICS, OUTLOOK_TOTAL_WEIGHT, evaluation_contract
+from .outlook_scoring import (
+    FROZEN_PEER_MODELS, OUTLOOK_MODEL_VERSION, OUTLOOK_EVALUATION_VERSION, OUTLOOK_FISCAL_ALIGNMENT_DAYS,
+    OUTLOOK_MINIMUM_PEERS, OUTLOOK_MINIMUM_RANK_WEIGHT, OUTLOOK_METRICS, OUTLOOK_TOTAL_WEIGHT,
+    evaluation_contract, issuer_cik, issuer_key, observed_direction,
+)
 from .providers import MarketDataHub, ProviderError, SecCompanyFactsProvider, stock_market_key as _stock_market_key
 from .portfolio_refresh import PRICE_ANALYSIS_FIELDS, attach_market_analysis, prefer_recorded_prices, refresh_positions, revalue_holding, security_key
 from .report_pdf import build_portfolio_report_pdf
@@ -122,6 +128,11 @@ async def application_lifespan(_app: FastAPI):
     risk_input_retrieval_schedules.configure()
     research_schedules.configure()
     company_outlook_report_checks.configure()
+    company_outlook_report_checks.recover()
+    scheduler.add_job(_review_outlook, "interval", hours=24, next_run_time=datetime.now(timezone.utc),
+                      id="company-outlook-monitor", replace_existing=True, max_instances=1, coalesce=True,
+                      misfire_grace_time=3600)
+    holdings_outlook_runs.configure()
     Thread(target=_refresh_portfolio_fx_history, name="portfolio-fx-history", daemon=True).start()
     if _mcp_session_context is None:
         _mcp_session_context = portfolio_mcp.session_manager.run()
@@ -696,12 +707,20 @@ def _percent_change(current: float | None, previous: float | None) -> float | No
 
 def _report_date(value: Any) -> str:
     text = str(value or "").strip()
-    parsed = _parse_query_date(text)
-    if parsed:
-        return parsed.isoformat()
-    if len(text) == 4 and text.isdigit():
-        return f"{text}-12-31"
-    return text[:10]
+    if not text:
+        return ""
+    if "/" in text or len(text) == 10:
+        parsed = _parse_query_date(text)
+        if parsed and ("/" in text or parsed.isoformat() == text):
+            return parsed.isoformat()
+    elif len(text) > 10 and text[10] in ("T", " "):
+        try:
+            return datetime.fromisoformat(text).date().isoformat()
+        except ValueError:
+            pass
+    # Do not silently trim invalid suffixes, or turn a malformed start
+    # into an absent (optional) period start.
+    return "invalid"
 
 
 def _report_value(row: dict[str, Any], keys: list[str]) -> float | None:
@@ -712,6 +731,19 @@ def _report_value(row: dict[str, Any], keys: list[str]) -> float | None:
     return None
 
 
+def _annual_evidence_conflict(row: dict[str, Any]) -> bool:
+    """An annual feed can contain interim amounts, even at the year end."""
+    for key, allowed in (
+        ("form", {"10-K", "20-F", "40-F"}),
+        ("period", {"FY", "ANNUAL", "YEARLY", "12M"}),
+        ("fp", {"FY"}),
+    ):
+        marker = row.get(key)
+        if marker is not None and marker != "" and str(marker).strip().upper() not in allowed:
+            return True
+    return False
+
+
 def _annual_report_rows(fundamentals: dict[str, Any], limit: int, as_of: date | None = None) -> list[dict[str, Any]]:
     income = fundamentals.get("income_statement", {})
     raw_rows = income.get("annualReports") if isinstance(income, dict) else income if isinstance(income, list) else []
@@ -719,7 +751,7 @@ def _annual_report_rows(fundamentals: dict[str, Any], limit: int, as_of: date | 
     for row in raw_rows or []:
         if not isinstance(row, dict):
             continue
-        fiscal_date = _report_date(row.get("fiscalDateEnding") or row.get("date") or row.get("calendarYear") or row.get("fillingDate"))
+        fiscal_date = _report_date(row.get("fiscalDateEnding") or row.get("date"))
         filing_date = _report_date(row.get("filingDate") or row.get("fillingDate") or row.get("acceptedDate"))
         revenue = _report_value(row, ["totalRevenue", "revenue", "Revenue", "sales"])
         net_income = _report_value(row, ["netIncome", "net_income", "NetIncomeLoss", "income"])
@@ -746,14 +778,21 @@ def _annual_report_rows(fundamentals: dict[str, Any], limit: int, as_of: date | 
         # A fiscal year end cannot establish when a report became public.
         today = datetime.now(timezone.utc).date()
         known_cutoff = min(as_of, today) if as_of else today
-        if fiscal_day > known_cutoff or (filed_day and filed_day > known_cutoff) or (as_of and not filed_day):
+        if fiscal_day > known_cutoff or (filed_day and not fiscal_day <= filed_day <= known_cutoff) or (as_of and not filed_day):
+            continue
+        first_filed = _parse_query_date(_report_date(row["firstFilingDate"])) if row.get("firstFilingDate") else filed_day
+        if filed_day and (not first_filed or not fiscal_day <= first_filed <= filed_day):
             continue
         free_cash_flow = operating_cash_flow - abs(capital_expenditures) if operating_cash_flow is not None and capital_expenditures is not None else None
         rows.append(
             {
                 "fiscal_date": fiscal_date,
                 "filing_date": filing_date if filed_day else None,
+                "first_filing_date": first_filed.isoformat() if first_filed and filed_day else None,
                 "period_start": period_start or None,
+                **({"filing_identity": row["filingIdentity"]} if "filingIdentity" in row else {}),
+                **({"accounting_standard": row["accountingStandard"]} if row.get("accountingStandard") else {}),
+                **({"original_conflict": True} if _annual_evidence_conflict(row) else {}),
                 "currency": row.get("reportedCurrency") or row.get("currency"),
                 "fiscal_year": int(fiscal_date[:4]) if fiscal_date[:4].isdigit() else None,
                 "revenue": revenue,
@@ -783,12 +822,31 @@ def _annual_report_rows(fundamentals: dict[str, Any], limit: int, as_of: date | 
     by_period: dict[str, dict[str, Any]] = {}
     for row in rows:
         old = by_period.get(row["fiscal_date"])
+        # Preserve the original v6 selection. Flag incompatible co-dated
+        # reports so that arbitrary input ordering cannot decide an outcome.
+        if old and old.get("filing_date") == row.get("filing_date") and (
+                old.get("original_conflict") or row.get("original_conflict") or
+                any(old.get(k) != row.get(k) for k in ("revenue", "net_income", "currency",
+                                                        "period_start", "filing_identity", "accounting_standard"))):
+            old["original_conflict"] = row["original_conflict"] = True
+        # The first disclosure of this fiscal end cannot move forward when
+        # a later filing revises the start of an otherwise annual period.
+        if old and row["first_filing_date"] and old["first_filing_date"]:
+            first = min(row["first_filing_date"], old["first_filing_date"])
+            old["first_filing_date"] = row["first_filing_date"] = first
         if old is None or str(row.get("filing_date") or "") > str(old.get("filing_date") or ""):
             by_period[row["fiscal_date"]] = row
     rows = sorted(by_period.values(), key=lambda item: item["fiscal_date"])
     previous: dict[str, Any] | None = None
     for row in rows:
         row["comparison_fiscal_date"] = previous.get("fiscal_date") if previous else None
+        if previous:
+            row["comparison_filing_date"] = previous.get("filing_date")
+            if previous.get("original_conflict") or (previous.get("accounting_standard") and
+                    previous["accounting_standard"] != row.get("accounting_standard")):
+                row["comparison_conflict"] = True
+            if "filing_identity" in previous:
+                row["comparison_identity"] = previous["filing_identity"]
         row["previous_revenue"] = previous.get("revenue") if previous else None
         row["previous_net_income"] = previous.get("net_income") if previous else None
         gap = (_parse_query_date(row["fiscal_date"]) - _parse_query_date(previous["fiscal_date"])).days if previous else None
@@ -926,8 +984,17 @@ def _outlook_company(symbol: str, payload: dict[str, Any], target_industry: str 
         "name": str(profile.get("name") or symbol),
         "industry": industry,
         "sector": str(profile.get("sector") or "").strip(),
+        "cik": issuer_cik(profile),
+        "sic": str(profile.get("sic") or "").strip(),
+        "currency": latest.get("currency"),
         "fiscal_date": latest.get("fiscal_date"),
         "filing_date": latest.get("filing_date"),
+        "first_filing_date": latest.get("first_filing_date"),
+        **({"accounting_standard": latest["accounting_standard"]} if latest.get("accounting_standard") else {}),
+        # Keep the issued score and the admissibility of the supporting
+        # statements separate. A clean outcome cannot repair a tainted input.
+        **{key: True for key in ("original_conflict", "comparison_conflict") if latest.get(key)},
+        "comparison_filing_date": previous.get("filing_date"),
         "revenue": latest.get("revenue"),
         "revenue_growth_percent": latest.get("revenue_growth_percent"),
         "net_income": latest.get("net_income"),
@@ -950,6 +1017,7 @@ def _outlook_company(symbol: str, payload: dict[str, Any], target_industry: str 
         if latest.get("accounts_receivable") is not None and latest.get("revenue") not in (None, 0) else None,
         "inventory_to_revenue_percent": (latest["inventory"] / latest["revenue"] * 100)
         if latest.get("inventory") is not None and latest.get("revenue") not in (None, 0) else None,
+        "capital_expenditures": latest.get("capital_expenditures"),
         "long_term_debt": latest.get("long_term_debt"),
         "debt_to_revenue_percent": latest.get("debt_to_revenue_percent"),
         "report_years": payload.get("summary", {}).get("years", 0),
@@ -1093,6 +1161,31 @@ def _outlook_industry_supported(industry: str) -> bool:
     ))
 
 
+def _eligible_annual_peers(target, peers, peer_source, analysis_day):
+    """Check issuer identity before computing medians, coverage or ranks."""
+    seen = {issuer_key(target)}
+    for peer in peers:
+        identity = issuer_key(peer)
+        if target["sic"] and peer["sic"]:
+            peer["same_industry"] = peer["sic"] == target["sic"]
+            comparable = peer["same_industry"]
+        else:
+            comparable = peer["same_industry"] or peer_source in {"provider industry screener", "explicit industry cohort"}
+        if identity in seen:
+            peer["exclusion_reason"] = "duplicate_issuer"
+        elif not comparable:
+            peer["exclusion_reason"] = "different_industry"
+        elif not _outlook_periods_align(target, peer) or not _outlook_report_is_current(peer, analysis_day):
+            peer["exclusion_reason"] = "incompatible_period"
+        elif not _outlook_industry_supported(peer["industry"]) or not _outlook_industry_supported(peer["sector"]):
+            peer["exclusion_reason"] = "industry_model_required"
+        elif any(_number_or_none(peer.get(key)) is None for key in ("revenue_growth_percent", "profit_margin_percent")):
+            peer["exclusion_reason"] = "missing_metrics"
+        else:
+            seen.add(identity)
+            yield peer
+
+
 def _outlook_peer_ranking(ranked: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
         {
@@ -1106,14 +1199,15 @@ def _outlook_peer_ranking(ranked: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None) -> dict[str, Any]:
+def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None, *,
+                            initial_report: dict[str, Any] | None = None, new_period_only: bool = False) -> dict[str, Any]:
     request = request or {}
     target_symbol = _safe_symbol(symbol)
     as_of_date = str(request.get("as_of_date") or "").strip()
     today = datetime.now(timezone.utc).date()
     analysis_day = min(_parse_query_date(as_of_date) or today, today)
     manual_industry = str(request.get("industry") or "").strip()[:80]
-    target_report = _finance_report_payload(target_symbol, 6, as_of_date)
+    target_report = initial_report if initial_report is not None else _finance_report_payload(target_symbol, 6, as_of_date)
     target = _outlook_company(target_symbol, target_report)
     industry_name = manual_industry or target["industry"] or "Unclassified industry"
     industry_source = "manual comparable cohort" if manual_industry else "company profile" if target["industry"] else "unclassified"
@@ -1132,16 +1226,7 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
         ]
         peer_source = "provider industry screener" if peer_symbols else ""
     peer_reports = [_outlook_company(peer_symbol, _finance_report_payload(peer_symbol, 4, as_of_date), target["industry"], peer_source) for peer_symbol in peer_symbols[:6]]
-    comparable_peers = [
-        peer for peer in peer_reports
-        if peer.get("same_industry") or peer_source in {"provider industry screener", "explicit industry cohort"}
-    ]
-    score_peers = [peer for peer in comparable_peers if (
-        _outlook_periods_align(target, peer)
-        and _outlook_report_is_current(peer, analysis_day)
-        and _outlook_industry_supported(peer["industry"]) and _outlook_industry_supported(peer["sector"])
-        and all(_number_or_none(peer.get(key)) is not None for key in ("revenue_growth_percent", "profit_margin_percent"))
-    )]
+    score_peers = list(_eligible_annual_peers(target, peer_reports, peer_source, analysis_day))
     median_revenue_growth = _median([peer.get("revenue_growth_percent") for peer in score_peers])
     median_income_growth = _median([peer.get("net_income_growth_percent") for peer in score_peers])
     median_margin = _median([peer.get("profit_margin_percent") for peer in score_peers])
@@ -1185,6 +1270,7 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
     company_score = company_points(target)
     complete = available_weight == OUTLOOK_TOTAL_WEIGHT
     for company in [target, *peer_reports]:
+        company["missing_metrics"] = [key for key, *_ in OUTLOOK_METRICS if _number_or_none(company.get(key)) is None]
         comparison = round(company_points(company) / OUTLOOK_TOTAL_WEIGHT * 100, 1)
         company["comparison_score"] = comparison if company in cohort and available_weight >= OUTLOOK_MINIMUM_RANK_WEIGHT else None
         company["score"] = comparison if complete and company in cohort else None
@@ -1207,16 +1293,23 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
     missing_metrics = [key for key, *_ in OUTLOOK_METRICS if key not in metric_mask]
     fresh = _outlook_report_is_current(target, analysis_day)
     supported = all(_outlook_industry_supported(value) for value in (industry_name, target["industry"], target["sector"]))
-    reason = "industry_model_required" if not supported else "insufficient_peers" if len(score_peers) < OUTLOOK_MINIMUM_PEERS else "stale_reports" if not fresh else "missing_metrics" if not complete else "complete"
+    dated = all(_parse_query_date(company["filing_date"]) and _parse_query_date(company["comparison_filing_date"])
+                for company in cohort)
+    reason = ("industry_model_required" if not supported else
+              "insufficient_peers" if len(score_peers) < OUTLOOK_MINIMUM_PEERS else
+              "stale_reports" if not fresh else "unverified_filings" if not dated else
+              "missing_metrics" if not complete else "complete")
     score_status = "scored" if reason == "complete" else "insufficient"
     coverage = {"available_weight": available_weight, "total_weight": OUTLOOK_TOTAL_WEIGHT,
         "percent": round(available_weight / OUTLOOK_TOTAL_WEIGHT * 100, 1),
         "usable_peer_count": len(score_peers), "missing_metrics": missing_metrics, "reason": reason}
-    confidence = "High" if complete and fresh and supported and target["report_years"] >= 3 and len(score_peers) >= 4 else "Medium" if supported and fresh and available_weight >= OUTLOOK_MINIMUM_RANK_WEIGHT else "Low"
+    comparable = fresh and supported and dated and len(score_peers) >= OUTLOOK_MINIMUM_PEERS
+    confidence = ("High" if comparable and complete and target["report_years"] >= 3 and len(score_peers) >= 4
+                  else "Medium" if comparable and available_weight >= OUTLOOK_MINIMUM_RANK_WEIGHT else "Low")
     final_score = round(company_score / OUTLOOK_TOTAL_WEIGHT * 100, 1) if score_status == "scored" else None
-    score_range = {"lower": round(company_score / OUTLOOK_TOTAL_WEIGHT * 100, 1), "upper": round((company_score + OUTLOOK_TOTAL_WEIGHT - available_weight) / OUTLOOK_TOTAL_WEIGHT * 100, 1)} if supported and fresh and len(score_peers) >= OUTLOOK_MINIMUM_PEERS else None
+    score_range = {"lower": round(company_score / OUTLOOK_TOTAL_WEIGHT * 100, 1), "upper": round((company_score + OUTLOOK_TOTAL_WEIGHT - available_weight) / OUTLOOK_TOTAL_WEIGHT * 100, 1)} if comparable else None
     label, direction = _score_band(final_score) if final_score is not None else ("Insufficient data", "inconclusive")
-    if not supported:
+    if not comparable:
         rank, rank_tied = None, False
         ranked = []
         for company in cohort:
@@ -1224,7 +1317,7 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
             company["comparison_score"] = None
     contract = evaluation_contract()
     contract["baseline_comparable"] = final_score is not None
-    graph, mermaid = _outlook_mermaid(target, industry, peer_reports, related, final_score)
+    graph, mermaid = _outlook_mermaid(target, industry, score_peers, related, final_score)
     thesis = (
         (f"{target_symbol} ranks {'joint ' if rank_tied else ''}{rank} of {len(ranked)} on shared financial measures. " if rank else f"{target_symbol} has insufficient comparable financial evidence. ") +
         f"Industry conditions appear {industry_health.casefold()}. "
@@ -1276,41 +1369,51 @@ def _company_outlook_payload(symbol: str, request: dict[str, Any] | None = None)
         horizon_months = int(request.get("horizon_months") or 12)
         horizon_months = max(3, min(horizon_months, 48))
         prediction_date = analysis_day
-        record = local_store.save_company_report_prediction(
-            {
-                "symbol": target_symbol,
-                "company_name": target["name"],
-                "industry": industry_name,
-                "created_at": prediction_date.isoformat() + "T00:00:00Z" if as_of_date else datetime.now(timezone.utc).isoformat(),
-                "horizon_date": (prediction_date + timedelta(days=horizon_months * 30)).isoformat(),
+        prediction = {
+            "symbol": target_symbol,
+            "company_name": target["name"],
+            "industry": industry_name,
+            "created_at": prediction_date.isoformat() + "T00:00:00Z" if as_of_date else datetime.now(timezone.utc).isoformat(),
+            "horizon_date": (prediction_date + timedelta(days=horizon_months * 30)).isoformat(),
+            "model_version": OUTLOOK_MODEL_VERSION,
+            "score": final_score,
+            "label": label,
+            "direction": direction,
+            "confidence": confidence,
+            "baseline": {
+                "target": target,
+                "peers": [{key: peer.get(key) for key in ("symbol", "cik", "sic", "currency", "accounting_standard", "fiscal_date", "filing_date",
+                    "first_filing_date", "comparison_filing_date", "original_conflict", "comparison_conflict",
+                    "revenue_growth_percent", "net_margin_percent")} for peer in score_peers],
+                "industry": industry,
+                "related_industries": related,
+                "score_components": payload["score_components"],
                 "model_version": OUTLOOK_MODEL_VERSION,
-                "score": final_score,
-                "label": label,
-                "direction": direction,
-                "confidence": confidence,
-                "baseline": {
-                    "target": target,
-                    "peers": [{"symbol": peer["symbol"], "fiscal_date": peer.get("fiscal_date"), "filing_date": peer.get("filing_date")} for peer in score_peers],
-                    "industry": industry,
-                    "related_industries": related,
-                    "score_components": payload["score_components"],
-                    "model_version": OUTLOOK_MODEL_VERSION,
-                    "score_status": score_status,
-                    "score_range": score_range,
-                    "coverage": coverage,
-                    "rank": rank,
-                    "rank_tied": bool(rank_tied),
-                    "ranked_company_count": len(ranked),
-                    "peer_ranking": payload["peer_ranking"],
-                    "evaluation_contract": contract,
-                    "validation_evidence": {"mode": "prospective" if not as_of_date and not request.get("batch") else "historical", "as_of_date": prediction_date.isoformat()},
-                    "batch": request.get("batch") if isinstance(request.get("batch"), dict) else {},
-                },
-                "thesis": thesis,
-                "mermaid": mermaid,
-            }
-        )
-        payload["prediction_record"] = {"id": record["id"], "horizon_date": record["horizon_date"], "baseline_fiscal_date": target.get("fiscal_date"), "status": record["actual_direction"]}
+                "score_status": score_status,
+                "score_range": score_range,
+                "coverage": coverage,
+                "rank": rank,
+                "rank_tied": bool(rank_tied),
+                "ranked_company_count": len(ranked),
+                "peer_ranking": payload["peer_ranking"],
+                "evaluation_contract": contract,
+                "validation_evidence": {"mode": "prospective" if not as_of_date and not request.get("batch") else "historical", "as_of_date": prediction_date.isoformat()},
+                "batch": request.get("batch") if isinstance(request.get("batch"), dict) else {},
+            },
+            "thesis": thesis,
+            "mermaid": mermaid,
+        }
+        record = (local_store.save_company_report_prediction(prediction, new_period_only=True) if new_period_only
+                  else local_store.save_company_report_prediction(prediction))
+        if record is None:
+            payload["prediction_not_saved_reason"] = "annual_period_already_saved"
+            return payload
+        payload["prediction_record"] = {
+            "id": record["id"], "horizon_date": record["horizon_date"], "horizon_months": horizon_months,
+            "baseline_fiscal_date": target.get("fiscal_date"), "status": record["actual_direction"],
+            "mode": prediction["baseline"]["validation_evidence"]["mode"],
+            "comparison_verified": contract == evaluation_contract(),
+        }
     return payload
 
 
@@ -1352,7 +1455,7 @@ def _saved_outlook_rank_summary(forecast: dict[str, Any]) -> dict[str, Any] | No
     if count is None and isinstance(coverage, dict):
         peers = _number_or_none(coverage.get("usable_peer_count"))
         count = peers + 1 if peers is not None else None
-    if rank is None and forecast.get("model_version") != OUTLOOK_MODEL_VERSION:
+    if rank is None and forecast.get("model_version") not in FROZEN_PEER_MODELS:
         legacy = re.match(r"^(.+) ranks (\d+) of (\d+) on available report growth signals\.", forecast.get("thesis") or "")
         if legacy and legacy[1] == forecast["symbol"]:
             rank, count = map(int, legacy.groups()[1:])
@@ -1448,6 +1551,7 @@ def company_outlook_recent(
     peers: Annotated[str, Query(max_length=150)] = "",
     market: Annotated[str, Query(max_length=32)] = "",
     prediction_id: Annotated[str, Query(max_length=100)] = "",
+    prefer_saved: bool = False,
 ):
     if prediction_id:
         prediction, members = _saved_outlook_cohort(prediction_id)
@@ -1456,13 +1560,13 @@ def company_outlook_recent(
     else:
         target = _safe_symbol(symbol)
         peer_symbols = [peer for peer in _symbol_list(peers, 7) if peer != target][:6]
-    listing = _stock_market_key(market)
-    # A bare US ticker can collide with a security listed on another exchange.
-    supported = listing in {"", "MANUAL", "US", "NASDAQ", "NYSE", "AMEX", "NYSEARCA", "OTC"}
-    provider = SecCompanyFactsProvider({}, hub().cache) if supported else None
+    provider = _holdings_outlook_sec_provider(market)
     response.headers["Cache-Control"] = "no-store"
-    result = recent_outlook(provider, target, peer_symbols, datetime.now(timezone.utc).date(),
-                            discover_peers=not prediction_id and not peer_symbols)
+    today = datetime.now(timezone.utc).date()
+    automatic = not prediction_id and not peer_symbols
+    saved = holdings_recent_snapshot(provider.cache, target, today) if provider and prefer_saved and automatic else None
+    result = saved if saved is not None else recent_outlook(provider, target, peer_symbols, today,
+                                                            discover_peers=automatic)
     for company in result["companies"]:
         score = company["score"]
         company["score_band"] = _score_band(score)[0] if score is not None else None
@@ -1473,8 +1577,9 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
     baseline = prediction.get("baseline") if isinstance(prediction.get("baseline"), dict) else {}
     baseline_target = baseline.get("target") if isinstance(baseline.get("target"), dict) else {}
     contract = baseline.get("evaluation_contract") if isinstance(baseline.get("evaluation_contract"), dict) else {}
-    current_method = prediction.get("model_version") == OUTLOOK_MODEL_VERSION
-    if current_method and (contract.get("version") != OUTLOOK_EVALUATION_VERSION or not contract.get("baseline_comparable")):
+    current_method = prediction.get("model_version") in FROZEN_PEER_MODELS
+    strict = prediction.get("model_version") == OUTLOOK_MODEL_VERSION
+    if (strict and contract != evaluation_contract()) or current_method and (contract.get("version") != OUTLOOK_EVALUATION_VERSION or not contract.get("baseline_comparable")):
         raise HTTPException(status_code=422, detail="This prediction has no supported, comparable evaluation contract.")
     baseline_date = str(baseline_target.get("fiscal_date") or "")
     if not baseline_date:
@@ -1483,14 +1588,22 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
     cutoff = (min(horizon_date, datetime.now(timezone.utc).date()).isoformat() if horizon_date else datetime.now(timezone.utc).date().isoformat()) if current_method else horizon_date.isoformat() if horizon_date else ""
     report_cache = report_cache if report_cache is not None else {}
 
-    def report_for(symbol: str) -> dict[str, Any]:
-        key = (symbol, cutoff)
+    monitored = outlook_journal.prospective(prediction)
+    if monitored:
+        local_store.require_outlook_registration(prediction)
+        if prediction.get("actual_direction") not in ("pending", "inconclusive"):
+            return prediction
+
+    def report_for(symbol: str, as_of=cutoff) -> dict[str, Any]:
+        key = (symbol, as_of)
         if key not in report_cache:
             try:
-                report_cache[key] = _finance_report_payload(symbol, 6, cutoff)
+                report_cache[key] = _finance_report_payload(symbol, 6, as_of)
             except Exception as exc:
                 report_cache[key] = exc
         if isinstance(report_cache[key], Exception):
+            if monitored:
+                local_store.record_outlook_observation(prediction["id"], {"type":"provider_error", "symbol":symbol})
             raise report_cache[key]
         return report_cache[key]
 
@@ -1508,13 +1621,63 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
                 fiscal_day = _parse_query_date(fiscal_date)
                 if not since_day or not fiscal_day or not 335 <= (fiscal_day - since_day).days <= 395 or not _parse_query_date(str(row.get("filing_date") or "")):
                     continue
+            if strict and not fiscal_date <= available_date <= cutoff:
+                continue
             if horizon_date and available_date > horizon_date.isoformat():
                 continue
             eligible.append(row)
         return min(eligible, key=lambda row: row["fiscal_date"]) if current_method and eligible else eligible[0] if eligible else None
 
+    def matches_baseline(saved, outcome, payload):
+        if not strict:
+            return True
+        # Never splice another issuer, a changed currency, or an intervening
+        # period into growth against the saved annual comparison.
+        if saved.get("cik") and issuer_cik(payload.get("profile") or {}) != issuer_cik(saved):
+            return False
+        if monitored and saved.get("accounting_standard") and saved["accounting_standard"] != outcome.get("accounting_standard"):
+            return False
+        if saved.get("currency") and saved["currency"] != outcome.get("currency"):
+            return False
+        return ("comparison_fiscal_date" not in outcome or outcome["comparison_fiscal_date"] == saved["fiscal_date"])
+
+    def original(saved, symbol, row, payload):
+        if not monitored or not row:
+            return row
+        first, filed = row.get("first_filing_date"), row.get("filing_date")
+        recorded = str(prediction.get("recorded_at") or "")[:10]
+        if not recorded or not filed or filed <= recorded or not matches_baseline(saved, row, payload):
+            return None
+        if first and (first != filed or (row.get("comparison_filing_date") or "") > first):
+            local_store.record_outlook_observation(prediction["id"], outlook_monitor.report_evidence(
+                "revision", symbol, row, payload))
+            if not _parse_query_date(first) or not recorded < first <= filed:
+                return None
+            # Reconstruct only from the authorized provider at the first date.
+            # A revised statement cannot stand in for an unavailable original.
+            original_payload = report_for(symbol, first)
+            candidate = newer_report(original_payload.get("reports") or [], saved["fiscal_date"])
+            if (not candidate or candidate["fiscal_date"] != row["fiscal_date"]
+                    or candidate.get("filing_date") != first or candidate.get("first_filing_date") != first
+                    or not matches_baseline(saved, candidate, original_payload)):
+                return None
+            row, payload, filed = candidate, original_payload, candidate["filing_date"]
+        sec = "sec_company_facts" in (payload.get("provider_status") or {})
+        if not outlook_journal.original_evidence(row, require_identity=sec):
+            local_store.record_outlook_observation(prediction["id"], outlook_monitor.report_evidence(
+                "revision", symbol, row, payload))
+            return None
+        if baseline.get("score_status") == "scored" and (
+                not first or row.get("comparison_fiscal_date") != saved["fiscal_date"]):
+            return None
+        kind = "outcome" if saved is baseline_target else "peer"
+        observation = outlook_monitor.report_evidence(kind, symbol, row, payload)
+        if not local_store.record_outlook_observation(prediction["id"], observation):
+            return None
+        return row
+
     reports = report.get("reports") or []
-    actual = newer_report(reports, baseline_date)
+    actual = original(baseline_target, prediction["symbol"], newer_report(reports, baseline_date), report)
     if not actual:
         if current_method and any(str(row.get("fiscal_date") or "") > baseline_date for row in reports):
             return local_store.evaluate_company_report_prediction(prediction["id"],
@@ -1527,6 +1690,10 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
             raise HTTPException(status_code=503, detail="Could not verify whether a newer annual report is available. Try again.")
         return local_store.evaluate_company_report_prediction(prediction["id"], {}, "pending", None, "No newer annual report is available yet.")
 
+    if not matches_baseline(baseline_target, actual, report):
+        return local_store.evaluate_company_report_prediction(prediction["id"],
+            {"retryable": True, "evaluation_contract_version": OUTLOOK_EVALUATION_VERSION}, "inconclusive", None,
+            "The newer annual report is available, but comparable revenue growth, net margin or peer reports are incomplete. Check again when the missing data is available.")
     if found_report:
         found_report(prediction, actual)
     peer_rows = baseline.get("peers") if isinstance(baseline.get("peers"), list) else []
@@ -1541,8 +1708,14 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
                 continue
             raise
         row = newer_report(peer_report.get("reports") or [], str(peer.get("fiscal_date") or ""))
-        if row and _number_or_none(row.get("revenue_growth_percent")) is not None and _number_or_none(row.get("net_margin_percent")) is not None and (not current_method or _outlook_periods_align(actual, row, int(contract.get("fiscal_alignment_days", OUTLOOK_FISCAL_ALIGNMENT_DAYS)))):
-            peer_actuals.append({"symbol": peer["symbol"], **row})
+        row = original(peer, peer["symbol"], row, peer_report)
+        if (not row or not matches_baseline(peer, row, peer_report)
+                or _number_or_none(row.get("revenue_growth_percent")) is None
+                or _number_or_none(row.get("net_margin_percent")) is None):
+            continue
+        if current_method and not _outlook_periods_align(actual, row, int(contract.get("fiscal_alignment_days", OUTLOOK_FISCAL_ALIGNMENT_DAYS))):
+            continue
+        peer_actuals.append({**row, "symbol": peer["symbol"], "cik": issuer_cik(peer_report.get("profile") or {})})
 
     revenue_growth = actual.get("revenue_growth_percent")
     margin_change = None
@@ -1560,23 +1733,40 @@ def _evaluate_prediction(prediction: dict[str, Any], report_cache: dict | None =
     if current_method:
         actual["evaluation_contract_version"] = OUTLOOK_EVALUATION_VERSION
         full_cohort_available = len(peer_actuals) == len(peer_rows) and len({str(row.get("symbol")) for row in peer_rows if isinstance(row, dict)}) == len(peer_rows)
+        if strict:
+            actual["cik"] = issuer_cik(report.get("profile") or {})
+            actual["peers"] = [{key: row.get(key) for key in (
+                "symbol", "cik", "currency", "accounting_standard", "fiscal_date", "comparison_fiscal_date", "filing_date", "first_filing_date",
+                "filing_identity", "comparison_identity", "comparison_filing_date", "revenue_growth_percent", "net_margin_percent")} for row in peer_actuals]
+            issuers = {issuer_key(actual, prediction["symbol"]), *(issuer_key(peer) for peer in peer_actuals)}
+            full_cohort_available = full_cohort_available and len(issuers) == len(peer_rows) + 1
         if not full_cohort_available or len(peer_actuals) < int(contract.get("minimum_peers", OUTLOOK_MINIMUM_PEERS)) or _number_or_none(revenue_growth) is None or _number_or_none(actual.get("net_margin_percent")) is None:
             actual["retryable"] = True
             return local_store.evaluate_company_report_prediction(prediction["id"], actual, "inconclusive", None,
                 "The newer annual report is available, but comparable revenue growth, net margin or peer reports are incomplete. Check again when the missing data is available.")
-        revenue_relative = revenue_growth - peer_median_revenue_growth
-        margin_relative = actual["net_margin_percent"] - peer_median_margin
-        revenue_tolerance = float(contract["revenue_tolerance_pp"])
-        margin_tolerance = float(contract["margin_tolerance_pp"])
-        if revenue_relative > revenue_tolerance and margin_relative > margin_tolerance:
-            direction = "positive"
-            evaluation = "Next-annual revenue growth and net margin both exceeded peer medians beyond the saved tolerances."
-        elif revenue_relative < -revenue_tolerance and margin_relative < -margin_tolerance:
-            direction = "negative"
-            evaluation = "Next-annual revenue growth and net margin both fell below peer medians beyond the saved tolerances."
+        if strict:
+            direction = observed_direction(actual, peer_actuals, contract)
+            if direction is None:
+                actual["retryable"] = True
+                return local_store.evaluate_company_report_prediction(prediction["id"], actual, "inconclusive", None,
+                    "The newer annual report is available, but comparable revenue growth, net margin or peer reports are incomplete. Check again when the missing data is available.")
         else:
-            direction = "neutral"
-            evaluation = "Next-annual revenue growth and net margin were mixed or within the saved peer tolerances."
+            # Preserve the original strict float comparisons of saved v5 forecasts.
+            revenue_relative = revenue_growth - peer_median_revenue_growth
+            margin_relative = actual["net_margin_percent"] - peer_median_margin
+            revenue_tolerance = float(contract["revenue_tolerance_pp"])
+            margin_tolerance = float(contract["margin_tolerance_pp"])
+            if revenue_relative > revenue_tolerance and margin_relative > margin_tolerance:
+                direction = "positive"
+            elif revenue_relative < -revenue_tolerance and margin_relative < -margin_tolerance:
+                direction = "negative"
+            else:
+                direction = "neutral"
+        evaluation = {
+            "positive": "Next-annual revenue growth and net margin both exceeded peer medians beyond the saved tolerances.",
+            "negative": "Next-annual revenue growth and net margin both fell below peer medians beyond the saved tolerances.",
+            "neutral": "Next-annual revenue growth and net margin were mixed or within the saved peer tolerances.",
+        }[direction]
         actual["retryable"] = False
         return local_store.evaluate_company_report_prediction(prediction["id"], actual, direction,
             100 if prediction["direction"] == direction else 0, evaluation)
@@ -2359,6 +2549,7 @@ def restore_full_backup(payload: bytes) -> dict[str, Any]:
         risk_input_retrieval_schedules.configure()
         research_schedules.configure()
         company_outlook_report_checks.configure()
+        holdings_outlook_runs.configure()
         return {
             "status": "restored",
             "restored_from": inspection,
@@ -4165,6 +4356,116 @@ def _company_outlook_schedule_owner_can_write(owner_id):
         and user["role"] in {"Admin", "Operator"} for user in auth_store.list_users())
 
 
+_HOLDING_OUTLOOK_US_MARKETS = {"", "MANUAL", "US", "NASDAQ", "NYSE", "AMEX", "NYSEARCA", "OTC"}
+_HOLDING_OUTLOOK_NON_EQUITY = {"BOND", "ETF", "MUTUALFUND", "FUND", "MONEY_MARKET_FUND", "BOND_FUND",
+                               "OPTION", "FUTURE", "DERIVATIVE", "STOCK_OPTION", "EMPLOYEE_STOCK_OPTION"}
+
+
+def _holdings_outlook_sec_provider(market):
+    # A bare US ticker can collide with a security listed on another exchange.
+    return SecCompanyFactsProvider({}, hub().cache) if _stock_market_key(market) in _HOLDING_OUTLOOK_US_MARKETS else None
+
+
+def _holdings_outlook_candidates():
+    listings = {}
+    for analysis in local_store.holdings():
+        holding = analysis.holding
+        if (not holding.quantity or holding.asset_class.upper() not in {"STOCK", "EQUITY", "RSU"}
+                or holding.asset_sub_class.upper() in _HOLDING_OUTLOOK_NON_EQUITY):
+            continue
+        try:
+            symbol = _safe_symbol(holding.symbol.strip().upper().removeprefix("GF_"))
+        except HTTPException:
+            continue
+        market = _stock_market_key(holding.stock_market or analysis.exchange)
+        listings[symbol, market] = {"symbol": symbol, "market": market}
+    return list(listings.values())
+
+
+def _holdings_outlook_annual_symbol(candidate):
+    symbol, market = candidate["symbol"], candidate["market"]
+    if market == "TASE":
+        return symbol if symbol.endswith(".TA") else f"{symbol}.TA"
+    if market in _HOLDING_OUTLOOK_US_MARKETS or re.search(r"\.[A-Z]+$", symbol):
+        return symbol
+    return ""
+
+
+def _holdings_annual_forecast(candidate):
+    ticker = _holdings_outlook_annual_symbol(candidate)
+    if not ticker:
+        return "unavailable", "annual_listing_unavailable"
+    report = _finance_report_payload(ticker, 6)
+    latest = report.get("latest") or {}
+    period = _parse_query_date(latest.get("fiscal_date"))
+    if not period:
+        return "unavailable", "annual_reports_unavailable"
+    if local_store.has_company_report_forecast_for_period(ticker, period.isoformat()):
+        return "reused", ""
+    filed = _parse_query_date(latest.get("filing_date"))
+    if not filed or not period <= filed <= datetime.now(timezone.utc).date():
+        return "unavailable", "annual_filing_date_unavailable"
+    result = _company_outlook_payload(ticker, initial_report=report, new_period_only=True)
+    if result.get("prediction_record"):
+        return "scored", ""
+    if result.get("prediction_not_saved_reason") == "annual_period_already_saved":
+        return "reused", ""
+    return "unavailable", "annual_comparison_unavailable"
+
+
+def _holdings_report_outlook(candidate):
+    try:
+        annual_status, annual_reason = _holdings_annual_forecast(candidate)
+    except Exception:
+        logger.warning("Holdings annual outlook could not be refreshed for %s", candidate["symbol"])
+        annual_status, annual_reason = "failed", "annual_analysis_failed"
+    try:
+        provider = _holdings_outlook_sec_provider(candidate["market"])
+        quarterly = (refresh_holdings_recent_input(provider, candidate["symbol"], datetime.now(timezone.utc).date(), reports=True)
+                     if provider else {"status": "unavailable", "reason": "quarterly_listing_unavailable"})
+    except Exception:
+        logger.warning("Holdings quarterly report could not be refreshed for %s", candidate["symbol"])
+        quarterly = {"status": "failed", "reason": "quarterly_analysis_failed"}
+    status = annual_status if quarterly["status"] == "scored" or annual_status == "failed" else quarterly["status"]
+    return {"status": status, "reason": annual_reason or quarterly["reason"],
+            "annual_status": annual_status, "quarter_status": quarterly["status"],
+            "annual_reason": annual_reason, "quarter_reason": quarterly["reason"]}
+
+
+def _holdings_news_outlook(candidate):
+    provider = _holdings_outlook_sec_provider(candidate["market"])
+    if provider is None:
+        return {"status": "unavailable", "reason": "news_listing_unavailable"}
+    return refresh_holdings_recent_input(provider, candidate["symbol"], datetime.now(timezone.utc).date(), reports=False)
+
+
+@app.get("/api/company-outlook/holdings/recent-scores")
+def holding_outlook_recent_scores():
+    today = datetime.now(timezone.utc).date()
+    cache = hub().cache
+    scores = []
+    for candidate in _holdings_outlook_candidates():
+        if candidate["market"] not in _HOLDING_OUTLOOK_US_MARKETS:
+            continue
+        saved = holdings_recent_snapshot(cache, candidate["symbol"], today)
+        if saved is None:
+            continue
+        score = saved["companies"][0]["score"]
+        flags = saved["companies"][0].get("risk_items")
+        scores.append({**candidate, "score": score, "date": saved["as_of"],
+                       **({"risk_items": flags} if flags else {}),
+                       "label": _score_band(score)[0] if score is not None else None})
+    return scores
+
+
+holdings_outlook_runs = HoldingsOutlookRuns(
+    lambda: local_store, lambda: scheduler, _company_outlook_schedule_owner_can_write,
+    _holdings_outlook_candidates, _holdings_report_outlook, _holdings_news_outlook,
+    timezone_name=str(config.alerts.get("timezone") or "UTC"),
+)
+app.include_router(holdings_outlook_runs.router())
+
+
 company_outlook_report_checks = CompanyOutlookReportChecks(
     lambda: local_store, lambda: scheduler, _company_outlook_schedule_owner_can_write,
     lambda *args, **kwargs: _evaluate_prediction(*args, **kwargs),
@@ -4173,9 +4474,26 @@ company_outlook_report_checks = CompanyOutlookReportChecks(
 app.include_router(company_outlook_report_checks.router())
 
 
+def _review_outlook():
+    outlook_monitor.periodic(local_store)
+
+
+@app.get("/api/company-outlook/monitor")
+def company_outlook_monitor(request: Request):
+    headers = {"Cache-Control": "private, no-store", "Vary": "Accept-Encoding"}
+    try:
+        data = outlook_monitor.response_body(local_store)
+    except (ValueError, OSError, TypeError, KeyError):
+        return JSONResponse({"detail": "monitor_unavailable"}, status_code=503, headers=headers)
+    if "gzip" in request.headers.get("accept-encoding", "").split(", "):
+        data = gzip.compress(data, compresslevel=1)
+        headers["Content-Encoding"] = "gzip"
+    return Response(data, media_type="application/json", headers=headers)
+
+
 @app.get("/api/company-outlook/predictions")
 def company_outlook_predictions(symbol: str = ""):
-    return {"items": local_store.list_company_report_predictions(symbol), "scorecard": local_store.company_report_scorecard()}
+    return local_store.company_report_history(symbol)
 
 
 @app.delete("/api/company-outlook/predictions/{prediction_id}")
@@ -7008,6 +7326,7 @@ def import_local_data(payload: dict[str, Any]):
         result = local_store.import_data(payload or {})
         restore_backup_settings_from_preferences()
         company_outlook_report_checks.configure()
+        holdings_outlook_runs.configure()
         local_store.capture_daily_snapshots()
         clear_portfolio_cache()
         return result

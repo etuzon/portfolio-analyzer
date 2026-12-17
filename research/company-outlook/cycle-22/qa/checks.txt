@@ -1,0 +1,66 @@
+Tue Dec 15 16:10:13 UTC 2026
+Python 3.14.4
+Metadata inspected Counter({'roster': 9752, 'targets': 1867, 'inputs': 1590}) rejected versions or dates Counter({'targets': 71, 'inputs': 64, 'roster': 42})
+Reconstructed 182 distinct issuers 132
+First originals 1272 absent [('601968', 2014, 'fy'), ('601968', 2015, 'q1')]
+Independent reading Counter({'match': 10312}) Conflicts 0
+Checking scope
+Checking outcomes
+Cross-checked fields Counter({'US': 74003, 'CN': 16470}) conflicts 0 Counter()
+Cross-checked fields Counter({'US': 74003, 'CN': 16470}) conflicts 0 Counter()
+Independent reading Counter({'match': 6726}) Conflicts 0
+US declines/serious Counter({(0, 0): 405, (1, 0): 209, (None, None): 114, (1, 1): 53}) initial Counter({'fp': 332, 'tp': 215, 'ungraded': 84, 'tn': 71, 'fn': 45, 'unclassified': 32, 'severe_miss': 2})
+US quality Counter({0: 359, None: 274, 1: 148}) Q1 Counter({0: 409, 1: 317, None: 55})
+CN declines/serious Counter({(0, 0): 93, (1, 0): 53, (None, None): 25, (1, 1): 11}) initial Counter({'fp': 74, 'tp': 50, 'unclassified': 31, 'tn': 11, 'ungraded': 10, 'fn': 6})
+CN quality Counter({0: 116, 1: 36, None: 30}) Q1 Counter({1: 89, 0: 83, None: 10})
+Grading matches Counter({'US': 36602, 'CN': 8788}) issues 0 Counter()
+Checking statistics_check
+Cross-checked fields Counter({'US': 74003, 'CN': 16470}) conflicts 0 Counter()
+pairs 5202
+quality 170
+summary 102
+omit 1576
+checks 45
+quality_checks 10
+Continuous matched tests 232
+CN Pressure {'attempts': 182, 'issued': 151, 'paired': 151, 'unresolved': 10, 'n': 141, 'issuers': 109, 'groups': 25, 'years': 2, 'correct': 61, 'tp': 50, 'tn': 11, 'fp': 74, 'fn': 6, 'accuracy': 43.262411347517734, 'wilson': 35.37063260261027, 'recall': 89.28571428571429, 'precision': 40.32258064516129, 'fpr': 87.05882352941177, 'specificity': 12.941176470588236, 'balanced': 51.11344537815127, 'gained': 4, 'lost': 0, 'added': 5, 'removed': 0, 'unknown_switches': 0, 'ref_tp': 46, 'ref_fp': 69, 'ref_correct': 62, 'delta': -0.7092198581560284, 'worst': -0.6622516556291391, 'best': -0.6622516556291391, 'reviews': 124, 'all_reviews': 133, 'n_events': 56, 'n_neg': 85, 'issuance': 82.96703296703296, 'coverage': 77.47252747252747, 'severe': 9, 'hit_severe': 9, 'miss_severe': 0, 'severe_recall': 100.0, 'severe_gained': 0, 'severe_lost': 0, 'ref_hit_severe': 9, 'first_n': 33, 'unknown_severe_at_risk': 0, 'timed_complete': 0, 'lead': 493.0, 'first_days': 139}
+CN product_rule {'n': 141, 'gained': 1, 'lost': 0, 'added': 2, 'removed': 0, 'severe_gained': 0, 'severe_lost': 0}
+CN earned {'n': 141, 'gained': 0, 'lost': 1, 'added': 0, 'removed': 2, 'severe_gained': 0, 'severe_lost': 0}
+CN collected {'n': 141, 'gained': 0, 'lost': 0, 'added': 1, 'removed': 3, 'severe_gained': 0, 'severe_lost': 0}
+US Pressure {'attempts': 781, 'issued': 749, 'paired': 749, 'unresolved': 84, 'n': 665, 'issuers': 317, 'groups': 61, 'years': 5, 'correct': 286, 'tp': 215, 'tn': 71, 'fp': 332, 'fn': 47, 'accuracy': 43.00751879699248, 'wilson': 39.29542471807507, 'recall': 82.06106870229007, 'precision': 39.30530164533821, 'fpr': 82.38213399503722, 'specificity': 17.617866004962778, 'balanced': 49.839467353626425, 'gained': 11, 'lost': 0, 'added': 20, 'removed': 0, 'unknown_switches': 3, 'ref_tp': 204, 'ref_fp': 312, 'ref_correct': 295, 'delta': -1.3533834586466165, 'worst': -1.6021361815754338, 'best': -0.8010680907877169, 'reviews': 547, 'all_reviews': 618, 'n_events': 262, 'n_neg': 403, 'issuance': 95.90268886043533, 'coverage': 85.1472471190781, 'severe': 53, 'hit_severe': 51, 'miss_severe': 2, 'severe_recall': 96.22641509433963, 'severe_gained': 3, 'severe_lost': 0, 'ref_hit_severe': 48, 'first_n': 204, 'unknown_severe_at_risk': 0, 'timed_complete': 125, 'lead': 441, 'first_days': 148.0}
+US product_rule {'n': 665, 'gained': 1, 'lost': 1, 'added': 2, 'removed': 2, 'severe_gained': 0, 'severe_lost': 0}
+US earned {'n': 665, 'gained': 0, 'lost': 5, 'added': 0, 'removed': 4, 'severe_gained': 0, 'severe_lost': 2}
+Checking economics
+Local receipts and locked files preserved. The outcome comparator was added after first reading.
+Issuer investigations 963 Counter({'operating': 915, 'boundary': 824}) additional publication layouts 5
+US context and additional evidence 345 120 old disagreements 298 extra switch leads 2 Counter({'fcf': 587, 'fcf_ex_three': 121})
+Deep primary source links by decision availability Counter({'0': 38, '1': 17})
+Trailing bridge Counter({'all': 495, 'false': 240, 'base': 90, 'target': 36, 'both': 33})
+Consecutive non-event observations, first classification unavailable at next cutoff Counter({('1', '0'): 128, ('0', '0'): 33, ('1', '1'): 13})
+Profit and collection changes, full and grouped records verified Counter({('US', 'gross'): 372, ('CN', 'cash'): 166, ('CN', 'gross'): 159})
+Mechanical expense sensitivities, impairment, positive, clear 13 11 8 3
+Guidance 8 Kronos annual sales and profit in USD millions {'2024': [Decimal('1887.1'), Decimal('122.9')], '2025': [Decimal('1859.4'), Decimal('-36.5')]} licenses 13 market-period shock calculations 104
+TSS funding assumptions, settlement and interest quarters 32
+Checking capital
+Decision paths Counter({'original': 576, 'missing': 196, 'merger': 5, 'added': 4})
+Matched pricing rows 504
+Follow-up scenarios 45
+Independent passive comparisons 95
+Hindsight decisions 318
+Three issuer cases, twelve operating comparisons and twelve shareholder or index paths at both fee levels verified.
+Checking distributions
+600409 2015 eligible bars 0 1372 2015 年 0 0.80 0 148,030,838.96 412,607,215.36 35.88 | 
+600319 2015 eligible bars 0 None None | 
+600556 2015 eligible bars 0 None None | 
+600489 2015 eligible bars 0 1385 2015 年 0 0 0 0 86,378,212.64 0 | 2016-05-24 other
+600488 2015 eligible bars 0 1319 2015 年 0.00 0.25 24,021,374.00 78,723,912.40 30.51 | 
+600869 2015 eligible bars 0 1413 2015 年 10 42,227.69 | 
+600714 2015 eligible bars 0 1050 2015 年 -36,258,051.62 100.00 | 
+601101 2015 eligible bars 0 1010 2015 年 0.232 27,839,959.91 57,600,434.28 48.33 | 
+Counter({(1, 1): 125, (0, 1): 49, (0, 0): 8})
+Checking shanghai
+Shanghai attempts, raw sessions, screened company paths 182 46003 Counter({2019: 75, 2015: 49})
+510300 [-6.506189605942286, -7.245580287624805] [34.46576359420396, 33.39431791095491]
+Matched investment screens 185
+First exchange open after following Q1 release and 5 methods 100
+Independent numeric and source checks passed.

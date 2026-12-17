@@ -40,7 +40,14 @@ def save_forecast(store, symbol="ACME", **overrides):
 def evaluate(store, clock, record, *, correct=True, grade=None, actual_overrides=None, advance=True):
     if advance:
         clock["now"] = "2026-03-01T12:00:00Z"
-    actual = {"fiscal_date": "2025-12-31", "filing_date": "2026-02-20", "evaluation_contract_version": OUTLOOK_EVALUATION_VERSION}
+    actual = {"fiscal_date": "2025-12-31", "filing_date": "2026-02-20", "first_filing_date": "2026-02-20",
+              "revenue_growth_percent": 12 if correct else 8, "net_margin_percent": 12 if correct else 8,
+              "comparison_fiscal_date": record["baseline"]["target"]["fiscal_date"],
+              "evaluation_contract_version": OUTLOOK_EVALUATION_VERSION,
+              "peers": [{"symbol": peer["symbol"], "fiscal_date": "2025-12-31", "first_filing_date": "2026-02-14",
+                         "filing_date": "2026-02-14", "comparison_fiscal_date": peer["fiscal_date"],
+                         "revenue_growth_percent": 10, "net_margin_percent": 10}
+                        for peer in record["baseline"]["peers"]]}
     actual.update(actual_overrides or {})
     return store.evaluate_company_report_prediction(
         record["id"], actual, record["direction"] if correct else "negative",
@@ -339,3 +346,32 @@ def test_invalid_legacy_grade_is_not_in_the_historic_average(store_and_clock):
     assert scorecard["accuracy_percent"] == 50
     assert scorecard["invalid_grade_records"] == 1
     json.dumps(scorecard, allow_nan=False)
+
+
+@pytest.mark.parametrize("changes", [
+    {"first_filing_date": "2025-05-31"}, {"filing_date": "2026-04-01"},
+    {"symbol": "P2"}, {"comparison_fiscal_date": "2024-11-30"}, {"first_filing_date": None},
+    {"revenue_growth_percent": None}, {"net_margin_percent": 20},
+])
+def test_each_peer_outcome_is_frozen_and_observed(store_and_clock, changes):
+    store, clock = store_and_clock
+    record = save_forecast(store)
+    peers = [dict(symbol=symbol, fiscal_date="2025-12-31", first_filing_date="2026-02-01",
+                  filing_date="2026-02-14", comparison_fiscal_date="2024-12-31",
+                  revenue_growth_percent=10, net_margin_percent=10) for symbol in ("P1", "P2")]
+    peers[0].update(changes)
+    evaluate(store, clock, record, actual_overrides={"peers": peers})
+    gate = store.company_report_scorecard()["quality_gate"]
+    assert gate["excluded_counts"] == {"unverified_outcome_cohort": 1}
+
+
+def test_two_listings_of_one_issuer_count_once(store_and_clock):
+    store, clock = store_and_clock
+    saved = baseline()
+    saved["target"]["cik"] = "0001652044"
+    records = [save_forecast(store, ticker, baseline=saved) for ticker in ("GOOG", "GOOGL")]
+    for record in records:
+        evaluate(store, clock, record, actual_overrides={"cik": "1652044"})
+    gate = store.company_report_scorecard()["quality_gate"]
+    assert gate["eligible_count"] == 1
+    assert gate["excluded_counts"] == {"duplicate_economic_outcome": 1}

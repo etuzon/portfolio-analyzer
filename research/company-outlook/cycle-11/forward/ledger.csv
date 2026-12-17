@@ -1,0 +1,12 @@
+panel,calls,distinct_ciks,deadline,source,sha256
+annual-original,95,95,06/03/2028,cycle-2/forward-predictions.csv,96e493d5b24853cfb8be703f1702cb5dd8949278585bb2c1f7315c9278f066d3
+annual-screened,50,50,06/03/2028,cycle-3/prospective-predictions.csv,6dbcabf88a685cb46586ed24a57c0db0ce082f17bda71350a7f2d6e25beeb150
+guidance-software,3,3,30/04/2027,cycle-4/events/forward/forecasts.csv,53f1986936df6d6366f315bd426a5bc21fb01572815be51308d00c91b7e069a8
+guidance-holiday,3,3,30/04/2027,cycle-6/events/forward/forecasts.csv,4e8014c2bf2adb9e1adaa70ca5a14119472f8b28846ce42490322e4f152b4788
+q1-original,29,31,30/06/2027,cycle-8/q1-original.csv,6831e012ea19263fe80ba3e918451e7b54c0c6c671328913e4162d0072575a7b
+q1-screened,31,31,30/06/2027,cycle-8/q1-screened.csv,5962eaf7f84aa30e9f857933d37fcee1744023f8d0a2529571e0ec492f2d4e07
+q2-original,29,31,30/09/2027,cycle-7/q2-original.csv,7dd17991a8c0cdb6482c72b3458f5227fec316f8c231d6d5760465761374fc22
+q2-screened,31,31,30/09/2027,cycle-7/q2-screened.csv,3e2916706fa3e529244dde44667205349ef1374a5503ae519d198964efcbf41b
+forward,11,33,30/06/2027,cycle-10/forward.csv,daa8630cf71a5a72c49f1a60d7acff670c1fc5e7b559fbaf2a5ce7c1305bb59d
+forwardMix,4,12,30/06/2027,cycle-10/forwardMix.csv,015e4af46dc9dd4bd975f161f91c23350e10bbe4746d8bdbeecb8d21b3331256
+forwardExt,62,186,30/06/2027,cycle-10/forwardExt.csv,14328a8a08e14a7491ba376a170cfef6ca3915285a1270d5161744529f2306c6

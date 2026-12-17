@@ -7,15 +7,24 @@ from xml.etree.ElementTree import ParseError
 
 import httpx
 
-from .providers import ProviderError, _float_or_none, _provider_date
+from .providers import ProviderError, _float_or_none, _provider_date, _sec_directory
 
 
-MODEL_VERSION = "recent-disclosures-v1"
+MODEL_VERSION = "recent-disclosures-v2"
 NEWS_DAYS = 30
 QUARTER_MAX_AGE_DAYS = 150
 PEER_ALIGNMENT_DAYS = 45
 MINIMUM_PEERS = 2
 NEWS_PENALTIES = {"1.03": 15, "2.04": 10, "4.02": 5}
+# Current Form 8-K, sections 1–9. A new or damaged item needs review before
+# treating a filing as clean. https://www.sec.gov/files/form8-k.pdf
+FORM_8K_ITEMS = frozenset({
+    "1.01", "1.02", "1.03", "1.04", "1.05",
+    "2.01", "2.02", "2.03", "2.04", "2.05", "2.06",
+    "3.01", "3.02", "3.03", "4.01", "4.02",
+    "5.01", "5.02", "5.03", "5.04", "5.05", "5.06", "5.07", "5.08",
+    "6.01", "6.02", "6.03", "6.04", "6.05", "6.06", "7.01", "8.01", "9.01",
+})
 QUARTER_FORMS = {"10-Q", "10-Q/A"}
 NEWS_FORMS = {"8-K", "8-K/A", "6-K", "6-K/A"}
 REVENUE_CONCEPTS = (
@@ -26,25 +35,62 @@ BANK_SIC = {"6021", "6022", "6029"}
 SEC_ERRORS = (httpx.HTTPError, ProviderError, ValueError)
 
 
+def _sec_date(value):
+    return _provider_date(value) if isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) else None
+
+
 def _filings(submissions, cik, as_of):
-    recent = (submissions.get("filings") or {}).get("recent") or {}
-    keys = ("accessionNumber", "form", "filingDate", "reportDate", "items")
-    if not all(isinstance(recent.get(key), list) for key in keys):
-        return None
+    """Keep usable filings even when the disclosure window cannot be verified."""
+    container = submissions.get("filings")
+    recent = container.get("recent") if isinstance(container, dict) else None
+    keys = ("accessionNumber", "form", "filingDate", "reportDate")
+    if not isinstance(recent, dict) or not all(isinstance(recent.get(k), list) for k in keys):
+        return [], False
     if len({len(recent[key]) for key in keys}) != 1:
-        return None
-    filings = []
-    for accession, form, file_date, report_date, items in zip(*(recent[key] for key in keys)):
-        filed = _provider_date(file_date)
-        if not filed or filed > as_of or not re.fullmatch(r"\d{10}-\d{2}-\d{6}", str(accession)):
+        return [], False
+    items = recent.get("items")
+    complete = isinstance(items, list) and len(items) == len(recent["form"])
+    if not complete:
+        items = [None] * len(recent["form"])
+    start = as_of - timedelta(days=NEWS_DAYS - 1)
+    filings = {}
+    conflicts = set()
+    for accession, form, file_date, report_date, raw_items in zip(*(recent[key] for key in keys), items):
+        filed = _sec_date(file_date)
+        if filed and filed > as_of:
             continue
+        if not isinstance(form, str) or not form.strip():
+            if not filed or filed >= start:
+                complete = False
+            continue
+        form = form.strip().upper()
+        in_scope = not filed or filed >= start
+        if in_scope and form not in NEWS_FORMS and re.match(r"^(?:FORM\s*)?[68][^A-Z0-9]*K", form):
+            complete = False
+            continue
+        relevant = form in NEWS_FORMS and in_scope
+        if not filed or not isinstance(accession, str) or not re.fullmatch(r"[0-9]{10}-[0-9]{2}-[0-9]{6}", accession):
+            if relevant:
+                complete = False
+            continue
+        codes = [code.strip() for code in raw_items.split(",")] if isinstance(raw_items, str) else []
+        # Partial matches could silently turn a damaged adverse disclosure into
+        # a clean 8-K. Never infer 8-K items from a foreign issuer's 6-K.
+        valid = bool(codes) and FORM_8K_ITEMS.issuperset(codes)
+        if relevant and form in {"8-K", "8-K/A"} and not valid:
+            complete = False
         digits = accession.replace("-", "")
-        filings.append({
-            "accession": accession, "form": form, "filed": filed, "period_end": _provider_date(report_date),
-            "items": sorted(set(re.findall(r"\b\d\.\d{2}\b", str(items)))),
+        row = {
+            "accession": accession, "form": form, "filed": filed, "period_end": _sec_date(report_date),
+            "items": sorted(set(codes)) if valid and form in {"8-K", "8-K/A"} else [],
             "source_url": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{digits}/{accession}-index.htm",
-        })
-    return filings
+        }
+        old = filings.setdefault(accession, row)
+        if old != row:
+            conflicts.add(accession)
+            if relevant or (old["form"] in NEWS_FORMS and old["filed"] >= start):
+                complete = False
+    return [row for key, row in filings.items() if key not in conflicts], complete
 
 
 def _quarter_values(facts, filing, concepts):
@@ -123,34 +169,52 @@ def comparative_quarter(facts, filings, sic, as_of):
     return None
 
 
-def disclosure_news(filings, submissions, as_of):
+def disclosure_news(filings, submissions, as_of, *, complete):
     start = as_of - timedelta(days=NEWS_DAYS - 1)
-    in_window = [row for row in filings if row["form"] in NEWS_FORMS and start <= row["filed"] <= as_of]
-    older_pages = (submissions.get("filings") or {}).get("files")
-    complete = isinstance(older_pages, list) and all(
-        (end := _provider_date(page.get("filingTo"))) is not None and end < start for page in older_pages
+    container = submissions.get("filings")
+    older_pages = container.get("files") if isinstance(container, dict) else None
+    complete = complete and isinstance(older_pages, list) and all(
+        isinstance(page, dict) and (end := _sec_date(page.get("filingTo"))) is not None and end < start
+        for page in older_pages
     )
-    # A 6-K feed can provide useful announcements but does not carry comparable 8-K items.
-    foreign = any(row["form"] in {"20-F", "40-F", "6-K"} for row in filings) and not any(
+    # Foreign-issuer disclosures remain evidence, without comparable 8-K items.
+    foreign = any(row["form"] in {"20-F", "40-F", "6-K", "6-K/A"} for row in filings) and not any(
         row["form"] in QUARTER_FORMS for row in filings
     )
-    missing_items = any(row["form"] in {"8-K", "8-K/A"} and not row["items"] for row in in_window)
-    eligible = complete and not foreign and not missing_items
-    news = [
-        {"filed": row["filed"].isoformat(), "form": row["form"], "items": row["items"],
-         "source_url": row["source_url"], "affects_rank": eligible and row["form"] == "8-K"
-         and bool(NEWS_PENALTIES.keys() & set(row["items"]))}
-        for row in sorted(in_window, key=lambda item: (item["filed"], item["accession"]), reverse=True)
-    ]
-    penalty = max((NEWS_PENALTIES.get(item, 0) for row in news if row["affects_rank"] for item in row["items"]), default=0)
-    return news, ("available" if eligible else "unsupported" if foreign else "unavailable"), -penalty if eligible else None
+    eligible = complete and not foreign
+    in_window = [row for row in filings if row["form"] in NEWS_FORMS and start <= row["filed"] <= as_of]
+    news = []
+    winner = None
+    penalty = 0
+    for row in sorted(in_window, key=lambda item: (item["filed"], item["accession"]), reverse=True):
+        report_date = row["period_end"]
+        item = {
+            **{key: row[key] for key in ("accession", "form", "items", "source_url")},
+            "filed": row["filed"].isoformat(),
+            "report_date": report_date.isoformat() if report_date and report_date <= row["filed"] else None,
+            "affects_rank": False, "applied_item": None,
+        }
+        news.append(item)
+        if eligible and item["form"] == "8-K":
+            for code in item["items"]:
+                if NEWS_PENALTIES.get(code, 0) > penalty:
+                    penalty = NEWS_PENALTIES[code]
+                    winner = item, code
+    if winner:
+        item, code = winner
+        item.update(affects_rank=True, applied_item=code)
+    return news, ("unsupported" if foreign else "available" if eligible else "unavailable"), -penalty if eligible else None
 
 
-def company_evidence(provider, symbol, as_of):
-    row = {
+def _empty_evidence(symbol):
+    return {
         "symbol": symbol, "name": symbol, "status": "unavailable", "quarter": None, "news": [],
         "news_status": "unavailable", "news_adjustment": None, "score": None, "rank": None,
     }
+
+
+def company_evidence(provider, symbol, as_of, *, read_quarter=True, read_news=True):
+    row = _empty_evidence(symbol)
     if provider is None:
         return {**row, "status": "unsupported", "news_status": "unsupported"}
     try:
@@ -159,15 +223,21 @@ def company_evidence(provider, symbol, as_of):
         return row
     if not ticker:
         return {**row, "status": "unsupported", "news_status": "unsupported"}
-    cik = ticker.get("cik")
-    if not cik or str(submissions.get("cik") or "").lstrip("0") != cik.lstrip("0"):
+    cik = str(ticker.get("cik") or "")
+    if not re.fullmatch(r"[0-9]{1,10}", cik) or not int(cik) or not isinstance(submissions, dict):
         return row
+    cik = cik.zfill(10)
+    if str(submissions.get("cik") or "").lstrip("0") != cik.lstrip("0"):
+        return row
+    sic = str(submissions.get("sic") or "")
     row.update(name=submissions.get("name") or ticker.get("title") or symbol, cik=cik,
-               sic=str(submissions.get("sic") or ""))
-    filings = _filings(submissions, cik, as_of)
-    if filings is None:
+               sic=sic if re.fullmatch(r"[0-9]{4}", sic) and int(sic) else "")
+    filings, complete = _filings(submissions, cik, as_of)
+    if read_news:
+        row["news"], row["news_status"], row["news_adjustment"] = disclosure_news(
+            filings, submissions, as_of, complete=complete)
+    if not read_quarter:
         return row
-    row["news"], row["news_status"], row["news_adjustment"] = disclosure_news(filings, submissions, as_of)
     if any(item["form"] in QUARTER_FORMS for item in filings):
         try:
             facts = provider.recent_company_facts(cik)
@@ -182,18 +252,19 @@ def company_evidence(provider, symbol, as_of):
     return row
 
 
-def recent_outlook(provider, symbol, peer_symbols, as_of, *, discover_peers):
-    target = company_evidence(provider, symbol, as_of)
+def recent_outlook(provider, symbol, peer_symbols, as_of, *, discover_peers, load_evidence=company_evidence):
+    target = load_evidence(provider, symbol, as_of)
     if discover_peers and target.get("sic"):
         try:
             candidates = provider.market_screener({"sic": target["sic"], "exclude_symbol": symbol, "limit": 6})
             peer_symbols = [row["symbol"].upper() for row in candidates if row["symbol"].upper() != symbol]
         except SEC_ERRORS + (KeyError, ParseError):
             peer_symbols = []
-    companies = [target, *(company_evidence(provider, peer, as_of)
+    companies = [target, *(load_evidence(provider, peer, as_of)
                            for peer in list(dict.fromkeys(peer_symbols))[:6] if peer != symbol)]
     count = rank_companies(companies)
     for row in companies:
+        row["risk_items"] = sorted({code for item in row["news"] for code in item["items"] if code in NEWS_PENALTIES})
         row.pop("cik", None)
         row.pop("sic", None)
     return {
@@ -201,6 +272,93 @@ def recent_outlook(provider, symbol, peer_symbols, as_of, *, discover_peers):
         "model_version": MODEL_VERSION, "ranked_count": count,
         "rank_status": "ranked" if count else "insufficient_comparison", "companies": companies,
     }
+
+
+HOLDINGS_EVIDENCE_PREFIX = "holding-outlook:"
+
+
+def _holding_input_key(kind, symbol):
+    return f"{HOLDINGS_EVIDENCE_PREFIX}{kind}:{symbol}"
+
+
+def _holding_evidence(cache, symbol, as_of, news):
+    quarter = cache.get(_holding_input_key("quarter", symbol)) or {}
+    row = _empty_evidence(symbol)
+    identity = news if news.get("cik") else quarter
+    for field in ("cik", "sic", "name"):
+        if identity.get(field):
+            row[field] = identity[field]
+    if row.get("cik") and quarter.get("cik") == row["cik"] and quarter.get("sic") == row.get("sic"):
+        for quarterly in (quarter.get("quarter") or {}, quarter.get("previous") or {}):
+            end = _provider_date(quarterly.get("period_end"))
+            filed = _provider_date(quarterly.get("filed"))
+            if end and filed and end <= filed <= as_of and 0 <= (as_of - end).days <= QUARTER_MAX_AGE_DAYS:
+                row.update(quarter=quarterly, status="available")
+                break
+    for field in ("news", "news_status", "news_adjustment"):
+        if field in news:
+            row[field] = news[field]
+    return row
+
+
+def holdings_recent_snapshot(cache, symbol, today):
+    snapshot = cache.get(_holding_input_key("news", symbol)) or {}
+    if snapshot.get("model_version") != MODEL_VERSION:
+        return None
+    companies = snapshot.get("companies")
+    as_of = _provider_date(snapshot.get("as_of"))
+    if not isinstance(companies, dict) or symbol not in companies or not as_of or not 0 <= (today - as_of).days < NEWS_DAYS:
+        return None
+    issuers = _sec_directory(cache)
+
+    def load_saved(_, ticker, cutoff):
+        row = _holding_evidence(cache, ticker, cutoff, companies[ticker])
+        if issuers is not None and (not issuers.get(ticker) or issuers[ticker] != row.get("cik")):
+            return _empty_evidence(ticker)
+        return row
+
+    return recent_outlook(None, symbol, list(companies), as_of, discover_peers=False, load_evidence=load_saved)
+
+
+def refresh_holdings_recent_input(provider, symbol, as_of, *, reports):
+    # Financial and disclosure inputs are written independently. The score is
+    # read from the pair, so one schedule cannot overwrite the other's data.
+    cache = provider.cache
+    fetched = {}
+
+    def refresh(source, ticker, cutoff):
+        row = company_evidence(source, ticker, cutoff, read_quarter=reports, read_news=not reports)
+        fetched[ticker] = row.copy()
+        if reports and row["quarter"]:
+            key = _holding_input_key("quarter", ticker)
+            snapshot = {
+                **{field: row.get(field) for field in ("cik", "sic", "name", "quarter")}, "as_of": cutoff.isoformat(),
+            }
+            old = cache.get(key) or {}
+            if old.get("cik") == row["cik"]:
+                previous = old.get("quarter")
+                snapshot["previous"] = previous if previous != row["quarter"] else old.get("previous")
+            cache.set(key, snapshot)
+        return row
+
+    # Discover the same industry cohort used by an on-demand analysis.
+    recent_outlook(provider, symbol, [], as_of, discover_peers=True, load_evidence=refresh)
+    target = fetched[symbol]
+    if reports:
+        return {"status": "scored" if target["quarter"] else "unavailable",
+                "reason": "" if target["quarter"] else "quarterly_reports_unavailable"}
+    fields = ("cik", "sic", "name", "news", "news_status", "news_adjustment")
+    cache.set(_holding_input_key("news", symbol), {
+        "as_of": as_of.isoformat(), "model_version": MODEL_VERSION,
+        "companies": {ticker: {field: row.get(field) for field in fields} for ticker, row in fetched.items()},
+    })
+    if target["news_status"] != "available":
+        return {"status": "unavailable", "reason": "news_unavailable"}
+    result = holdings_recent_snapshot(cache, symbol, as_of)
+    if result and result["ranked_count"]:
+        target_score = result["companies"][0]["score"]
+        return {"status": "scored", "reason": "", "score": target_score, "date": result["as_of"]}
+    return {"status": "unavailable", "reason": "quarterly_comparison_unavailable"}
 
 
 def rank_companies(companies):

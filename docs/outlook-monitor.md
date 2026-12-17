@@ -1,0 +1,84 @@
+# Company Outlook validation and research
+
+See the [production readiness review](outlook-readiness/README.md), [operational runbook](outlook-readiness/runbook.md) and [current screenshots](outlook-readiness/ux.md).
+
+Open **Market Research → Company Analysis → Company outlook → Validation and research**. The five tabs share one read-only snapshot. Select a study and model, choose a year on the chart and open a company row to see the decision, available reports, alternatives, outcome and exclusion reason. The company, industry, sector, horizon and result filters change only the drill-down. **Refresh** reads the snapshot again. It cannot collect filings, change a prediction or launch research.
+
+## What runs locally
+
+| Component | Responsibility |
+| --- | --- |
+| [Application](../app/main.py) and [report checks](../app/company_outlook_report_checks.py) | Existing authorized individual and batch checks use the configured providers. Admins and Operators can use the existing schedule. On restart, interrupted batches resume only after authorization is verified. Recheck authority between forecasts. Completed forecasts are skipped. |
+| [Journal](../app/outlook_journal.py) and [store](../app/local_portfolio.py) | Record decisions and checks in the application's existing transactional store. Keep model, timestamps, inputs, period, peers, thesis and contract. Reject updates and deletes in the journal. The first eligible registration controls retries across cards and horizons. Removing a card leaves its audit trail and any grade intact. |
+| [Monitor](../app/outlook_monitor.py) | Serve the authenticated, browser-uncached GET at `/api/company-outlook/monitor`. Reuse live and shadow statistics for an unchanged transaction revision, expiring at future event times. Always recheck the release archive. Serve a digest-checked historical snapshot. Record one review per UTC day at startup and at 24-hour intervals while running. Show up to 90 recent reviews. |
+| [Research calendar](../app/outlook_custody.py) | Display public counts and deadlines. Verify independent post-close releases only through the [custody protocol](outlook-custody.md). No access to sealed registrations or protected outcomes. |
+| [History builder](../scripts/build-outlook-history.py) | Read only the hash-pinned, previously exposed CSVs from Cycles 16 and 22. Reconstruct the exposed Cycle 30 comparison. Package nine historical panels and 36 matched contrasts. The [bilingual history](../app/outlook_research_history.py) covers Cycles 1–30, QA verdicts when documented and the Director's decisions. |
+
+The daily job is deterministic. It uses the Director's reviewed assessment and current counts, intervals, deltas and trends. It runs without an AI connection. A decline in the latest observed origin year triggers investigation. A numeric gate pass, a signed release or a shadow advantage of at least three percentage points on 30 or more pairs triggers evidence review. All of these signals require human interpretation. A changing case mix can explain a decline. A promising point estimate can disappear with one issuer removed. No trigger establishes replication, launches research, changes v6 or promotes a candidate.
+
+### Evidence and recovery
+
+The server fixes the recording time. Inputs must be known by that date. Prospective v6 compares the next annual periods 335–395 days after their respective baselines. Require the original cohort, fiscal ends within 120 days of the target, comparable periods, issuer and currency where known, and first publication strictly after recording and by evaluation and the saved cutoff. An earlier publication on the recording day cannot be resolved safely from dates alone.
+
+Explicit nonannual form, period or fiscal-period markers on a generic annual feed withhold credit on targets, peers and prior-year comparisons even if a start date is missing. The SEC parser records US-GAAP taxonomy, accession, form and conflicts. A different annual start cannot move first publication of the same fiscal end forward. A conflicting same-day report, incompatible disclosed basis or amended-only statement withholds the grade. Check the published original separately for any undisclosed changes in control or accounting. If a later report or revised comparative is detected, the evaluator requests the original cutoff again. It withholds uncertain first publications, including amendment-only evidence. Store available revisions separately. There is no continuous search for amendments after a terminal evaluation. An absent provider result never becomes a zero. Repeated observations are deduplicated. An interruption between evidence capture and grading permits a retry. The first terminal grade survives simultaneous checks, restarts, deletion and conflicting restorations.
+
+Existing rows are captured as found on first initialization. The journal cannot reconstruct evidence lost before installation. Import-only registrations receive no independent credit. The audit stays local to the installation. A portable card export is insufficient for audit continuity. Retain protected backups of the whole application store under normal administrative controls. Local database triggers cannot defend against a privileged administrator. No AI agent needs database access.
+
+## Financial interpretation
+
+| Question | Outcome and controls | Historical result |
+| --- | --- | --- |
+| A · Early warning | Operating margin is 100 × operating income / positive sales. A decline must exceed 0.5 percentage points from fiscal Y to Y+1. A serious case also crosses from positive to negative operating profit. Compare Combined with Pressure Reminder. | Pressure found 215/262 declines, including 51/53 serious cases. Combined found 204 and 48. The extra 11 detections cost 20 more false alarms. Pressure precision was 215/547. |
+| B · Quality | Nonpositive operating income in either of two future full years. Both reports are required. Compare annual operating profitability with annual plus nine months. | Adding nine months raised correct calls from 387 to 392 of 506 and false alarms from 27 to 49. This tests an operating failure proxy. Sustainable cash per share needs separate evidence. |
+| C · Magnitude | Revenue growth is 100 × (new sales / previous sales − 1). Profit change is 100 × (new profit − previous profit) / positive previous sales. Compare no change, shared movement, prior year, Q3, nine months and applicable profit sensitivities. | Sales, net profit and operating profit have 682, 663 and 332 matched cases respectively. Cycle 30’s gross-margin sensitivity won 122 and lost 210 against unchanged operating profit. Mean absolute error rose from 20.28 to 23.97 points. |
+| D · Annual relative direction | Compare company growth and net margin with their respective frozen peer medians. Both gaps must exceed +1 and +0.5 percentage points for positive, or fall below −1 and −0.5 for negative. All other complete outcomes are neutral. v6 treats differences within 1e−10 points of a boundary as equal. | Keep the year underway, next full year and second full year separate. On 723 years underway v7 got 601 right against 600 for nine months. On 500 next full years it got 255 against 275 for Q3. |
+| E · Quarterly relative direction | Compare first-quarter growth and net margin against the original peer set. Use the original historical calls, including recorded v7 fallbacks. | On 744 cases Q3 got 458 right, v7 442, nine months 410 and v6 304. Annual v6 here is a historical transfer comparison. |
+
+Historical comparisons include exposed reconstructions. No result from these studies contributes to prospective validation. Cycle 16 retains its original classifications, including the partial-sales issue for Transcontinental Gas Pipe Line documented in later research. Cross-cycle definitions and cohorts can differ. The neutral reference is a fixed rule. Freezing prior-year persistence at new v6 issuance requires the necessary inputs. A shadow pair receives no additional independent trial. No missing historical challenger is invented on a saved card.
+
+### Statistics
+
+For n eligible outcomes and k exact hits, accuracy is k/n. Opposite errors reverse positive and negative. An incorrect neutral call counts as a miss. For each class against the rest, precision is TP/(TP+FP), recall is TP/(TP+FN), specificity is TN/(TN+FP) and F1 is 2TP/(2TP+FP+FN). Balanced accuracy averages class recall. Missing denominators remain unavailable. Serious detection is serious hits / serious outcomes. Warning lead is median days from decision to annual filing among true positives. For Pressure the median is 441 days. Interim lead is 148 days on the 204 of 215 detections with interim evidence. Only 122 of those 204 have a complete three-quarter grid. Their median is 149 days. Earlier unobserved information can shorten actionable lead.
+
+Use error = forecast − actual. Report mean and median absolute error and mean signed error separately from sign agreement. A zero forecast matches only a zero move. Coverage is eligible / attempted. The exclusion fraction includes every ungraded attempt. Compare only on common support. Directional deltas are candidate minus reference accuracy in percentage points. Size deltas are candidate minus reference mean absolute error, so negative is better. Wins and losses count strictly better or worse matched results. Missing-outcome bounds vary only cases where the two predictions disagree.
+
+For p = k/n and z = 1.959963984540054, the two-sided Wilson endpoints are
+
+```text
+[p + z²/(2n) ± z√(p(1−p)/n + z²/(4n²))] / [1 + z²/n]
+```
+
+Only eligible annual v6 observations enter its native gate. Require at least 30 distinct observations, at least 75% exact accuracy and at least 75% on the unrounded lower endpoint. At 27/30 the lower endpoint is 74.38%, so the gate fails. At 28/30 the arithmetic passes. Wilson assumes independent Bernoulli observations. It cannot prove independence, a model advantage, a company probability or an investment return.
+
+[Paired diagnostics](../app/outlook_statistics.py) use 5,000 draws with seed 1102, resampling whole issuers, sectors, industries, linked groups and years, plus crossed group and year weights. Discard empty draws. Show 2.5th and 97.5th percentiles and leave-one-cluster-out ranges. A missing axis or single cluster cannot support that interval. Common issuer and peer links are proxies for dependence. They cannot prove disjoint ownership. The exploratory two-sided tail compares absolute centered deviations with the observed absolute difference, using a plus-one correction. Take the largest tail across all six axes and apply step-down Holm within each displayed family, retaining missing tests in the family size. Constant differences or missing axes yield no adjusted result. The archival Director intervals retain their original methods, which can differ from these descriptive sensitivities.
+
+## Independent custody and research decisions
+
+The [original order](../research/company-outlook/cycle-12/history.md) retains 409 earlier calls and 1,702 Cycle 12 calls. The 181 overlapping supplemental issuers add zero independent trials. FY2026 is a prerequisite for the supplemental FY2027 comparison. Preserve the inclusive 01/01/2027–30/06/2027 FY2026 collection window and the 01/04/2027–30/06/2027 Q1 window where specified. Individual panels retain their own announcement, publication and receipt requirements. The earliest six guidance calls have a 31/03/2027 announcement deadline and 30/04/2027 confirmation deadline. No interim results are exposed.
+
+Independent teams retain selection, acquisition, financial reconciliation and grading. Existing offline readers and [Cycle 10](../research/company-outlook/cycle-10/protocol.md), [Cycle 12](../research/company-outlook/cycle-12/forward/protocol.md) and [Cycle 13](../research/company-outlook/cycle-13/protocol.md) rules govern. Among the requirements are 30 clean matched pairs per relevant horizon, identical issuance, a three-point gain and required positive paired lower bounds, superiority to simple controls, no additional severe reversals, at most a one-point loss in balanced accuracy or macro F1, and the five-point maximum cell loss in qualifying industry and origin cells. Preserve both cell types, multiple origins, ownership review and independent replication. Preserve 5,000 draws with the prescribed seeds 1102 and 1313 respectively, the full primary family and the separate two supplemental hypotheses under Holm at 5%. Missing checks fail. An aggregate release cannot demonstrate these conditions.
+
+No signing authorities or release directory are configured by this change. A valid signed envelope permits only a descriptive post-close tally. The application cannot attest to the external signers' independence or the completeness of original evidence. The journal and released totals remain separate.
+
+Keep v6 and the research pause after Cycle 30. The last two authorized attempts are exhausted and stagnation remains eight. Documentary discoveries and economic explanations can improve investigation. Historical gains must survive matched controls. Independent prospective gains additionally require the original prospective locks, custody and replication. Reconsider a campaign only with a materially new question, cutoff-valid evidence, independently verified unexposed support and separate authorization.
+
+## Failure review and verification
+
+Inspect a missed direction against its peer gaps, dated filings and competing predictions. The historical package includes 466 dated Q3 warning notes and nine selected before-and-after investigations. Recurring patterns count only comparable readings and documented themes. Price, volume, mix, input costs, operating leverage, working capital, capital spending, refinancing, customer concentration, industry conditions, exceptional accounting, guidance and competitive effects require specific financial or documentary support. Unavailable causes stay unknown. A later explanation cannot change the original prediction.
+
+Run `./.venv/bin/python -m pytest` with the repository’s isolated test configuration. The monitor, custody and browser tests use synthetic live data and exposed historical comparisons. The [earlier screenshot gallery](outlook-monitor/README.md) uses the authenticated test endpoint response in Chromium. It illustrates a fresh local validation history. It makes no claim about real saved cards, upcoming filings or live release authority.
+
+## Earlier local verification record · 17/12/2026
+
+This section records the pre-audit state. The [new review and independent verdicts](outlook-readiness/README.md) supersede those results for release decisions.
+
+The full suite ran in seven isolated groups. After correcting the new focus assertion and rerunning its entire group, 6,016 tests passed. One unrelated live risk-chat check requires explicit opt-in and was skipped. Subsequent financial review added six cases and tightened shared evidence checks. The final run of the affected application, filing, validation, history, provider, scheduler and UI suites passed 435 tests. The full suite was not repeated after that final change. Test counts below overlap.
+
+| Independent review | Result |
+| --- | --- |
+| QA | 54 independent fixture checks and 209 targeted repository tests passed on the final revision. Four keyboard journeys covered English and Hebrew at 360 and 1,440 pixels. |
+| Financial methods | 18 saved-evidence cases and 14 synthetic SEC provider paths passed. Both views preserve the first registration, exclude unsupported revisions and retain the original grade. An unscored import cannot join unrelated peer groups. |
+| Numerical reconstruction | Reconstructed 2,263 peer outcomes and gaps, 665 warning decisions, 506 two-year operating outcomes, 466 decision-date links and 36 matched contrasts. Of the 215 Pressure detections, 125 had complete interim grids. Of the 204 with interim markers, 122 had complete grids. |
+| Historical integrity | The controller comparison before and after implementation was byte-identical. The packaged exposed history has SHA-256 `4118a8a1b3486a449c7f4ceeabb2562d7c2fcb5922d1586b6f57c6eb4c5a05f4`. Verification used published counts and protocol metadata for sealed records. No protected record was opened or hashed. |
+
+QA found and rechecked defects involving revised sales denominators, co-dated filings, restored identifiers, duplicate issuers, focus handling, future evaluation times and imported peer links. The final reviews reported no open defects in the tested local scope. Live provider availability, receipt timing, independent signers and future predictive performance await real-world verification. None of the evaluated methods issued frozen probabilities suitable for numerical probability calibration.

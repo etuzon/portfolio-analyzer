@@ -1,0 +1,937 @@
+basis,split,value,action,signal,rule,n,groups,origins,issued,tp,fn,fp,tn,correct,accuracy,balanced,precision,recall,wilson_lower,severe_misses
+direct,group,BXB,omit,write,write,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,BXB,omit,write,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,BXB,omit,write,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,BXB,omit,write,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,BXB,only,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,only,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,only,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,only,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,only,write,write,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,HIL,only,write,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,HIL,only,write,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,HIL,only,write,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,input_end,2009,omit,write,write,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,write,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,write,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,write,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,only,write,write,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1
+direct,input_end,2009,only,write,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+direct,input_end,2009,only,write,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+direct,input_end,2009,only,write,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1
+direct,industry,Building Products,omit,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,omit,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,omit,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,omit,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,only,write,write,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Building Products,only,write,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Building Products,only,write,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Building Products,only,write,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Diversified Commercial & Professional Services,omit,write,write,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Diversified Commercial & Professional Services,omit,write,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Diversified Commercial & Professional Services,omit,write,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Diversified Commercial & Professional Services,omit,write,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Diversified Commercial & Professional Services,only,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,only,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,only,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,only,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,trade_only,trade_only,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,HIL,omit,trade_only,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,HIL,omit,trade_only,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,HIL,omit,trade_only,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,HIL,only,trade_only,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,HIL,only,trade_only,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,HIL,only,trade_only,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,HIL,only,trade_only,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,input_end,2009,omit,trade_only,trade_only,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,trade_only,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,trade_only,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,trade_only,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,only,trade_only,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,input_end,2009,only,trade_only,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,input_end,2009,only,trade_only,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,input_end,2009,only,trade_only,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Building Products,omit,trade_only,trade_only,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Building Products,omit,trade_only,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Building Products,omit,trade_only,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Building Products,omit,trade_only,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Building Products,only,trade_only,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Building Products,only,trade_only,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Building Products,only,trade_only,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Building Products,only,trade_only,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,BXB,omit,write_stable,write_stable,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,BXB,omit,write_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,BXB,omit,write_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,BXB,omit,write_stable,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,BXB,only,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,only,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,only,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,only,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,omit,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,HIL,only,write_stable,write_stable,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,group,HIL,only,write_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,HIL,only,write_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,group,HIL,only,write_stable,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,input_end,2009,omit,write_stable,write_stable,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,write_stable,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,write_stable,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,write_stable,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,only,write_stable,write_stable,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1
+direct,input_end,2009,only,write_stable,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+direct,input_end,2009,only,write_stable,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+direct,input_end,2009,only,write_stable,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1
+direct,industry,Building Products,omit,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,omit,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,omit,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,omit,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Building Products,only,write_stable,write_stable,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Building Products,only,write_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Building Products,only,write_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Building Products,only,write_stable,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Diversified Commercial & Professional Services,omit,write_stable,write_stable,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Diversified Commercial & Professional Services,omit,write_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Diversified Commercial & Professional Services,omit,write_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+direct,industry,Diversified Commercial & Professional Services,omit,write_stable,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+direct,industry,Diversified Commercial & Professional Services,only,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,only,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,only,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,only,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,omit,asset,asset,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,omit,asset,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,omit,asset,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,omit,asset,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,only,asset,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,only,asset,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,asset,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,only,asset,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,omit,asset,asset,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,asset,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,asset,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,asset,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,only,asset,asset,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,only,asset,annual,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2008,only,asset,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,only,asset,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,omit,asset,asset,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,omit,asset,annual,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,omit,asset,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,omit,asset,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,only,asset,asset,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,asset,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,asset,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,asset,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,omit,asset,asset,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,omit,asset,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,omit,asset,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,omit,asset,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,only,asset,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,asset,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,asset,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,asset,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,asset_stable,asset_stable,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,omit,asset_stable,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,omit,asset_stable,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,omit,asset_stable,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,group,LEI_MAH,only,asset_stable,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,only,asset_stable,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,asset_stable,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,only,asset_stable,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,omit,asset_stable,asset_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,asset_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,asset_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,asset_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,only,asset_stable,asset_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,only,asset_stable,annual,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2008,only,asset_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,only,asset_stable,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,omit,asset_stable,asset_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,omit,asset_stable,annual,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,omit,asset_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,omit,asset_stable,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,only,asset_stable,asset_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,asset_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,asset_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,asset_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,omit,asset_stable,asset_stable,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,omit,asset_stable,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,omit,asset_stable,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,omit,asset_stable,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,industry,Construction & Engineering,only,asset_stable,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,asset_stable,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,asset_stable,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,asset_stable,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,omit,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,omit,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,omit,overdue,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,omit,overdue,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,group,BXB,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,only,overdue,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,only,overdue,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,overdue,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,overdue,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,overdue,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,only,overdue,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2008,omit,overdue,overdue,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,omit,overdue,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,overdue,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,overdue,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,only,overdue,overdue,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,only,overdue,annual,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2008,only,overdue,union,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,only,overdue,agree,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2009,omit,overdue,overdue,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,omit,overdue,annual,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2009,omit,overdue,union,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,omit,overdue,agree,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2009,only,overdue,overdue,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,only,overdue,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,overdue,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,overdue,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,overdue,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,overdue,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,overdue,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,overdue,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,industry,Diversified Commercial & Professional Services,omit,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,omit,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,omit,overdue,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,omit,overdue,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,industry,Diversified Commercial & Professional Services,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,only,overdue,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,only,overdue,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,omit,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,omit,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,omit,age_trade_only,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,BXB,omit,age_trade_only,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,group,BXB,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,only,age_trade_only,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,BXB,only,age_trade_only,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,age_trade_only,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,omit,age_trade_only,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,LEI_MAH,only,age_trade_only,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,group,LEI_MAH,only,age_trade_only,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2008,omit,age_trade_only,age_trade_only,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,omit,age_trade_only,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,age_trade_only,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2008,omit,age_trade_only,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,only,age_trade_only,age_trade_only,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,only,age_trade_only,annual,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2008,only,age_trade_only,union,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2008,only,age_trade_only,agree,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2009,omit,age_trade_only,age_trade_only,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,omit,age_trade_only,annual,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2009,omit,age_trade_only,union,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,omit,age_trade_only,agree,2,2,1,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,input_end,2009,only,age_trade_only,age_trade_only,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,only,age_trade_only,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,age_trade_only,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,age_trade_only,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,age_trade_only,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,age_trade_only,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,only,age_trade_only,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,age_trade_only,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,industry,Diversified Commercial & Professional Services,omit,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,omit,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,omit,age_trade_only,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,industry,Diversified Commercial & Professional Services,omit,age_trade_only,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+direct,industry,Diversified Commercial & Professional Services,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,only,age_trade_only,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Diversified Commercial & Professional Services,only,age_trade_only,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,group,ALS,omit,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,group,ALS,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,ALS,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,ALS,omit,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,group,ALS,only,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,ALS,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,ALS,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,ALS,only,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,omit,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,omit,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,only,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,group,BLY,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,group,BLY,only,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,input_end,2009,omit,warranty,warranty,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,warranty,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,warranty,union,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,omit,warranty,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+direct,input_end,2009,only,warranty,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,input_end,2009,only,warranty,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,warranty,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+direct,input_end,2009,only,warranty,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+direct,industry,Construction & Engineering,omit,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,omit,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,industry,Construction & Engineering,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Construction & Engineering,only,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,industry,Trading Companies & Distributors,omit,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,industry,Trading Companies & Distributors,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Trading Companies & Distributors,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Trading Companies & Distributors,omit,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+direct,industry,Trading Companies & Distributors,only,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Trading Companies & Distributors,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Trading Companies & Distributors,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+direct,industry,Trading Companies & Distributors,only,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,AAX,omit,write,write,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,1
+wider,group,AAX,omit,write,annual,7,5,2,7,2,2,2,1,3,42.857142857142854,41.66666666666667,50.0,50.0,15.821985525146975,0
+wider,group,AAX,omit,write,union,7,5,2,7,3,1,3,0,3,42.857142857142854,37.5,50.0,75.0,15.821985525146975,0
+wider,group,AAX,omit,write,agree,7,5,2,7,1,3,2,1,2,28.571428571428573,29.166666666666668,33.333333333333336,25.0,8.22189240040568,1
+wider,group,AAX,only,write,write,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,write,annual,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,write,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,write,agree,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,omit,write,write,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,1
+wider,group,BKN,omit,write,annual,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,0
+wider,group,BKN,omit,write,union,7,5,2,7,3,1,3,0,3,42.857142857142854,37.5,50.0,75.0,15.821985525146975,0
+wider,group,BKN,omit,write,agree,7,5,2,7,1,3,3,0,1,14.285714285714286,12.5,25.0,25.0,2.5679624344743557,1
+wider,group,BKN,only,write,write,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,write,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BKN,only,write,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,write,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BXB,omit,write,write,8,5,2,8,3,2,3,0,3,37.5,30.0,50.0,60.0,13.684428582359736,1
+wider,group,BXB,omit,write,annual,8,5,2,8,3,2,2,1,4,50.0,46.66666666666667,60.0,60.0,21.52160622138776,0
+wider,group,BXB,omit,write,union,8,5,2,8,4,1,3,0,4,50.0,40.0,57.142857142857146,80.0,21.52160622138776,0
+wider,group,BXB,omit,write,agree,8,5,2,8,2,3,2,1,3,37.5,36.66666666666667,50.0,40.0,13.684428582359736,1
+wider,group,BXB,only,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BXB,only,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BXB,only,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BXB,only,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,HIL,omit,write,write,8,5,2,8,3,1,4,0,3,37.5,37.5,42.857142857142854,75.0,13.684428582359736,0
+wider,group,HIL,omit,write,annual,8,5,2,8,2,2,3,1,3,37.5,37.5,40.0,50.0,13.684428582359736,0
+wider,group,HIL,omit,write,union,8,5,2,8,3,1,4,0,3,37.5,37.5,42.857142857142854,75.0,13.684428582359736,0
+wider,group,HIL,omit,write,agree,8,5,2,8,2,2,3,1,3,37.5,37.5,40.0,50.0,13.684428582359736,0
+wider,group,HIL,only,write,write,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,group,HIL,only,write,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,HIL,only,write,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,HIL,only,write,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,group,MND,omit,write,write,8,5,2,8,3,2,3,0,3,37.5,30.0,50.0,60.0,13.684428582359736,1
+wider,group,MND,omit,write,annual,8,5,2,8,3,2,2,1,4,50.0,46.66666666666667,60.0,60.0,21.52160622138776,0
+wider,group,MND,omit,write,union,8,5,2,8,4,1,3,0,4,50.0,40.0,57.142857142857146,80.0,21.52160622138776,0
+wider,group,MND,omit,write,agree,8,5,2,8,2,3,2,1,3,37.5,36.66666666666667,50.0,40.0,13.684428582359736,1
+wider,group,MND,only,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,NWH,omit,write,write,7,5,2,7,2,1,4,0,2,28.571428571428573,33.333333333333336,33.333333333333336,66.66666666666667,8.22189240040568,1
+wider,group,NWH,omit,write,annual,7,5,2,7,3,0,3,1,4,57.142857142857146,62.5,50.0,100.0,25.045836452765716,0
+wider,group,NWH,omit,write,union,7,5,2,7,3,0,4,0,3,42.857142857142854,50.0,42.857142857142854,100.0,15.821985525146975,0
+wider,group,NWH,omit,write,agree,7,5,2,7,2,1,3,1,3,42.857142857142854,45.833333333333336,40.0,66.66666666666667,15.821985525146975,1
+wider,group,NWH,only,write,write,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,write,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,NWH,only,write,union,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,write,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,input_end,2008,omit,write,write,6,6,1,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,1
+wider,input_end,2008,omit,write,annual,6,6,1,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,input_end,2008,omit,write,union,6,6,1,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,input_end,2008,omit,write,agree,6,6,1,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,1
+wider,input_end,2008,only,write,write,3,3,1,3,2,0,1,0,2,66.66666666666667,50.0,66.66666666666667,100.0,20.765960080204767,0
+wider,input_end,2008,only,write,annual,3,3,1,3,1,1,0,1,2,66.66666666666667,75.0,100.0,50.0,20.765960080204767,0
+wider,input_end,2008,only,write,union,3,3,1,3,2,0,1,0,2,66.66666666666667,50.0,66.66666666666667,100.0,20.765960080204767,0
+wider,input_end,2008,only,write,agree,3,3,1,3,1,1,0,1,2,66.66666666666667,75.0,100.0,50.0,20.765960080204767,0
+wider,input_end,2009,omit,write,write,3,3,1,3,2,0,1,0,2,66.66666666666667,50.0,66.66666666666667,100.0,20.765960080204767,0
+wider,input_end,2009,omit,write,annual,3,3,1,3,1,1,0,1,2,66.66666666666667,75.0,100.0,50.0,20.765960080204767,0
+wider,input_end,2009,omit,write,union,3,3,1,3,2,0,1,0,2,66.66666666666667,50.0,66.66666666666667,100.0,20.765960080204767,0
+wider,input_end,2009,omit,write,agree,3,3,1,3,1,1,0,1,2,66.66666666666667,75.0,100.0,50.0,20.765960080204767,0
+wider,input_end,2009,only,write,write,6,6,1,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,1
+wider,input_end,2009,only,write,annual,6,6,1,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,input_end,2009,only,write,union,6,6,1,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,input_end,2009,only,write,agree,6,6,1,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,1
+wider,industry,Building Products,omit,write,write,8,5,2,8,3,1,4,0,3,37.5,37.5,42.857142857142854,75.0,13.684428582359736,0
+wider,industry,Building Products,omit,write,annual,8,5,2,8,2,2,3,1,3,37.5,37.5,40.0,50.0,13.684428582359736,0
+wider,industry,Building Products,omit,write,union,8,5,2,8,3,1,4,0,3,37.5,37.5,42.857142857142854,75.0,13.684428582359736,0
+wider,industry,Building Products,omit,write,agree,8,5,2,8,2,2,3,1,3,37.5,37.5,40.0,50.0,13.684428582359736,0
+wider,industry,Building Products,only,write,write,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,industry,Building Products,only,write,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,industry,Building Products,only,write,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,industry,Building Products,only,write,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,industry,Construction & Engineering,omit,write,write,4,3,2,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,industry,Construction & Engineering,omit,write,annual,4,3,2,4,2,0,1,1,3,75.0,75.0,66.66666666666667,100.0,30.064184258240193,0
+wider,industry,Construction & Engineering,omit,write,union,4,3,2,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,industry,Construction & Engineering,omit,write,agree,4,3,2,4,1,1,1,1,2,50.0,50.0,50.0,50.0,15.003898915214947,1
+wider,industry,Construction & Engineering,only,write,write,5,3,2,5,2,1,2,0,2,40.0,33.333333333333336,50.0,66.66666666666667,11.762077423264786,0
+wider,industry,Construction & Engineering,only,write,annual,5,3,2,5,1,2,2,0,1,20.0,16.666666666666668,33.333333333333336,33.333333333333336,3.622410863243013,0
+wider,industry,Construction & Engineering,only,write,union,5,3,2,5,2,1,2,0,2,40.0,33.333333333333336,50.0,66.66666666666667,11.762077423264786,0
+wider,industry,Construction & Engineering,only,write,agree,5,3,2,5,1,2,2,0,1,20.0,16.666666666666668,33.333333333333336,33.333333333333336,3.622410863243013,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,write,write,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,1
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,write,annual,7,5,2,7,2,2,3,0,2,28.571428571428573,25.0,40.0,50.0,8.22189240040568,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,write,union,7,5,2,7,3,1,3,0,3,42.857142857142854,37.5,50.0,75.0,15.821985525146975,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,write,agree,7,5,2,7,1,3,3,0,1,14.285714285714286,12.5,25.0,25.0,2.5679624344743557,1
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,write,write,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,write,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,write,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,write,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,omit,write,write,8,5,2,8,3,2,3,0,3,37.5,30.0,50.0,60.0,13.684428582359736,1
+wider,industry,Diversified Commercial & Professional Services,omit,write,annual,8,5,2,8,3,2,2,1,4,50.0,46.66666666666667,60.0,60.0,21.52160622138776,0
+wider,industry,Diversified Commercial & Professional Services,omit,write,union,8,5,2,8,4,1,3,0,4,50.0,40.0,57.142857142857146,80.0,21.52160622138776,0
+wider,industry,Diversified Commercial & Professional Services,omit,write,agree,8,5,2,8,2,3,2,1,3,37.5,36.66666666666667,50.0,40.0,13.684428582359736,1
+wider,industry,Diversified Commercial & Professional Services,only,write,write,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,write,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,write,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,write,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,AAX,omit,trade_only,trade_only,4,3,2,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,group,AAX,omit,trade_only,annual,4,3,2,4,2,0,1,1,3,75.0,75.0,66.66666666666667,100.0,30.064184258240193,0
+wider,group,AAX,omit,trade_only,union,4,3,2,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,group,AAX,omit,trade_only,agree,4,3,2,4,1,1,1,1,2,50.0,50.0,50.0,50.0,15.003898915214947,1
+wider,group,AAX,only,trade_only,trade_only,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,trade_only,annual,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,trade_only,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,trade_only,agree,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,omit,trade_only,trade_only,4,3,2,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,group,BKN,omit,trade_only,annual,4,3,2,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,group,BKN,omit,trade_only,union,4,3,2,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,group,BKN,omit,trade_only,agree,4,3,2,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,group,BKN,only,trade_only,trade_only,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,trade_only,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BKN,only,trade_only,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,trade_only,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,HIL,omit,trade_only,trade_only,5,3,2,5,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,0
+wider,group,HIL,omit,trade_only,annual,5,3,2,5,2,0,2,1,3,60.0,66.66666666666667,50.0,100.0,23.072428127601288,0
+wider,group,HIL,omit,trade_only,union,5,3,2,5,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,0
+wider,group,HIL,omit,trade_only,agree,5,3,2,5,2,0,2,1,3,60.0,66.66666666666667,50.0,100.0,23.072428127601288,0
+wider,group,HIL,only,trade_only,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,group,HIL,only,trade_only,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,HIL,only,trade_only,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,HIL,only,trade_only,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,group,MND,omit,trade_only,trade_only,5,3,2,5,2,1,2,0,2,40.0,33.333333333333336,50.0,66.66666666666667,11.762077423264786,1
+wider,group,MND,omit,trade_only,annual,5,3,2,5,3,0,1,1,4,80.0,75.0,75.0,100.0,37.55346297625253,0
+wider,group,MND,omit,trade_only,union,5,3,2,5,3,0,2,0,3,60.0,50.0,60.0,100.0,23.072428127601288,0
+wider,group,MND,omit,trade_only,agree,5,3,2,5,2,1,1,1,3,60.0,58.333333333333336,66.66666666666667,66.66666666666667,23.072428127601288,1
+wider,group,MND,only,trade_only,trade_only,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,trade_only,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,trade_only,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,trade_only,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,input_end,2008,omit,trade_only,trade_only,4,4,1,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,input_end,2008,omit,trade_only,annual,4,4,1,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,input_end,2008,omit,trade_only,union,4,4,1,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,input_end,2008,omit,trade_only,agree,4,4,1,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,input_end,2008,only,trade_only,trade_only,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,input_end,2008,only,trade_only,annual,2,2,1,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,input_end,2008,only,trade_only,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,input_end,2008,only,trade_only,agree,2,2,1,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,input_end,2009,omit,trade_only,trade_only,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,input_end,2009,omit,trade_only,annual,2,2,1,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,input_end,2009,omit,trade_only,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,input_end,2009,omit,trade_only,agree,2,2,1,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,input_end,2009,only,trade_only,trade_only,4,4,1,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,input_end,2009,only,trade_only,annual,4,4,1,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,input_end,2009,only,trade_only,union,4,4,1,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,input_end,2009,only,trade_only,agree,4,4,1,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,industry,Building Products,omit,trade_only,trade_only,5,3,2,5,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,0
+wider,industry,Building Products,omit,trade_only,annual,5,3,2,5,2,0,2,1,3,60.0,66.66666666666667,50.0,100.0,23.072428127601288,0
+wider,industry,Building Products,omit,trade_only,union,5,3,2,5,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,0
+wider,industry,Building Products,omit,trade_only,agree,5,3,2,5,2,0,2,1,3,60.0,66.66666666666667,50.0,100.0,23.072428127601288,0
+wider,industry,Building Products,only,trade_only,trade_only,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,industry,Building Products,only,trade_only,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,industry,Building Products,only,trade_only,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,industry,Building Products,only,trade_only,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,industry,Construction & Engineering,omit,trade_only,trade_only,3,2,2,3,1,1,1,0,1,33.333333333333336,25.0,50.0,50.0,6.149194472039621,1
+wider,industry,Construction & Engineering,omit,trade_only,annual,3,2,2,3,2,0,0,1,3,100.0,100.0,100.0,100.0,43.85029682449545,0
+wider,industry,Construction & Engineering,omit,trade_only,union,3,2,2,3,2,0,1,0,2,66.66666666666667,50.0,66.66666666666667,100.0,20.765960080204767,0
+wider,industry,Construction & Engineering,omit,trade_only,agree,3,2,2,3,1,1,0,1,2,66.66666666666667,75.0,100.0,50.0,20.765960080204767,1
+wider,industry,Construction & Engineering,only,trade_only,trade_only,3,2,2,3,1,0,2,0,1,33.333333333333336,50.0,33.333333333333336,100.0,6.149194472039621,0
+wider,industry,Construction & Engineering,only,trade_only,annual,3,2,2,3,1,0,2,0,1,33.333333333333336,50.0,33.333333333333336,100.0,6.149194472039621,0
+wider,industry,Construction & Engineering,only,trade_only,union,3,2,2,3,1,0,2,0,1,33.333333333333336,50.0,33.333333333333336,100.0,6.149194472039621,0
+wider,industry,Construction & Engineering,only,trade_only,agree,3,2,2,3,1,0,2,0,1,33.333333333333336,50.0,33.333333333333336,100.0,6.149194472039621,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,trade_only,trade_only,4,3,2,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,trade_only,annual,4,3,2,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,trade_only,union,4,3,2,4,2,0,2,0,2,50.0,50.0,50.0,100.0,15.003898915214947,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,trade_only,agree,4,3,2,4,1,1,2,0,1,25.0,25.0,33.333333333333336,50.0,4.558726080970057,1
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,trade_only,trade_only,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,trade_only,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,trade_only,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,trade_only,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,AAX,omit,write_stable,write_stable,5,4,2,5,1,2,2,0,1,20.0,16.666666666666668,33.333333333333336,33.333333333333336,3.622410863243013,1
+wider,group,AAX,omit,write_stable,annual,5,4,2,5,1,2,2,0,1,20.0,16.666666666666668,33.333333333333336,33.333333333333336,3.622410863243013,0
+wider,group,AAX,omit,write_stable,union,5,4,2,5,2,1,2,0,2,40.0,33.333333333333336,50.0,66.66666666666667,11.762077423264786,0
+wider,group,AAX,omit,write_stable,agree,5,4,2,5,0,3,2,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,group,AAX,only,write_stable,write_stable,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,write_stable,annual,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,write_stable,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,write_stable,agree,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BXB,omit,write_stable,write_stable,6,4,2,6,2,2,2,0,2,33.333333333333336,25.0,50.0,50.0,9.677141110578043,1
+wider,group,BXB,omit,write_stable,annual,6,4,2,6,2,2,2,0,2,33.333333333333336,25.0,50.0,50.0,9.677141110578043,0
+wider,group,BXB,omit,write_stable,union,6,4,2,6,3,1,2,0,3,50.0,37.5,60.0,75.0,18.76163064826505,0
+wider,group,BXB,omit,write_stable,agree,6,4,2,6,1,3,2,0,1,16.666666666666668,12.5,33.333333333333336,25.0,3.005336974830666,1
+wider,group,BXB,only,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BXB,only,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BXB,only,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BXB,only,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,HIL,omit,write_stable,write_stable,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,group,HIL,omit,write_stable,annual,6,4,2,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,0
+wider,group,HIL,omit,write_stable,union,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,group,HIL,omit,write_stable,agree,6,4,2,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,0
+wider,group,HIL,only,write_stable,write_stable,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,group,HIL,only,write_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,HIL,only,write_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,HIL,only,write_stable,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,group,MND,omit,write_stable,write_stable,6,4,2,6,2,2,2,0,2,33.333333333333336,25.0,50.0,50.0,9.677141110578043,1
+wider,group,MND,omit,write_stable,annual,6,4,2,6,2,2,2,0,2,33.333333333333336,25.0,50.0,50.0,9.677141110578043,0
+wider,group,MND,omit,write_stable,union,6,4,2,6,3,1,2,0,3,50.0,37.5,60.0,75.0,18.76163064826505,0
+wider,group,MND,omit,write_stable,agree,6,4,2,6,1,3,2,0,1,16.666666666666668,12.5,33.333333333333336,25.0,3.005336974830666,1
+wider,group,MND,only,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,MND,only,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,NWH,omit,write_stable,write_stable,5,4,2,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,1
+wider,group,NWH,omit,write_stable,annual,5,4,2,5,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,0
+wider,group,NWH,omit,write_stable,union,5,4,2,5,2,0,3,0,2,40.0,50.0,40.0,100.0,11.762077423264786,0
+wider,group,NWH,omit,write_stable,agree,5,4,2,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,1
+wider,group,NWH,only,write_stable,write_stable,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,write_stable,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,NWH,only,write_stable,union,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,write_stable,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,input_end,2008,omit,write_stable,write_stable,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,input_end,2008,omit,write_stable,annual,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2008,omit,write_stable,union,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2008,omit,write_stable,agree,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,input_end,2008,only,write_stable,write_stable,2,2,1,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,input_end,2008,only,write_stable,annual,2,2,1,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,input_end,2008,only,write_stable,union,2,2,1,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,input_end,2008,only,write_stable,agree,2,2,1,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,input_end,2009,omit,write_stable,write_stable,2,2,1,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,input_end,2009,omit,write_stable,annual,2,2,1,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,input_end,2009,omit,write_stable,union,2,2,1,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,input_end,2009,omit,write_stable,agree,2,2,1,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,input_end,2009,only,write_stable,write_stable,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,input_end,2009,only,write_stable,annual,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2009,only,write_stable,union,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2009,only,write_stable,agree,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,industry,Building Products,omit,write_stable,write_stable,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,industry,Building Products,omit,write_stable,annual,6,4,2,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,0
+wider,industry,Building Products,omit,write_stable,union,6,4,2,6,2,1,3,0,2,33.333333333333336,33.333333333333336,40.0,66.66666666666667,9.677141110578043,0
+wider,industry,Building Products,omit,write_stable,agree,6,4,2,6,1,2,3,0,1,16.666666666666668,16.666666666666668,25.0,33.333333333333336,3.005336974830666,0
+wider,industry,Building Products,only,write_stable,write_stable,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,industry,Building Products,only,write_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,industry,Building Products,only,write_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,industry,Building Products,only,write_stable,agree,1,1,1,1,0,1,0,0,0,0.0,,,0.0,0.0,1
+wider,industry,Construction & Engineering,omit,write_stable,write_stable,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,industry,Construction & Engineering,omit,write_stable,annual,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Engineering,omit,write_stable,union,2,2,1,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Engineering,omit,write_stable,agree,2,2,1,2,0,1,1,0,0,0.0,0.0,0.0,0.0,0.0,1
+wider,industry,Construction & Engineering,only,write_stable,write_stable,5,3,2,5,2,1,2,0,2,40.0,33.333333333333336,50.0,66.66666666666667,11.762077423264786,0
+wider,industry,Construction & Engineering,only,write_stable,annual,5,3,2,5,1,2,2,0,1,20.0,16.666666666666668,33.333333333333336,33.333333333333336,3.622410863243013,0
+wider,industry,Construction & Engineering,only,write_stable,union,5,3,2,5,2,1,2,0,2,40.0,33.333333333333336,50.0,66.66666666666667,11.762077423264786,0
+wider,industry,Construction & Engineering,only,write_stable,agree,5,3,2,5,1,2,2,0,1,20.0,16.666666666666668,33.333333333333336,33.333333333333336,3.622410863243013,0
+wider,industry,Diversified Commercial & Professional Services,omit,write_stable,write_stable,6,4,2,6,2,2,2,0,2,33.333333333333336,25.0,50.0,50.0,9.677141110578043,1
+wider,industry,Diversified Commercial & Professional Services,omit,write_stable,annual,6,4,2,6,2,2,2,0,2,33.333333333333336,25.0,50.0,50.0,9.677141110578043,0
+wider,industry,Diversified Commercial & Professional Services,omit,write_stable,union,6,4,2,6,3,1,2,0,3,50.0,37.5,60.0,75.0,18.76163064826505,0
+wider,industry,Diversified Commercial & Professional Services,omit,write_stable,agree,6,4,2,6,1,3,2,0,1,16.666666666666668,12.5,33.333333333333336,25.0,3.005336974830666,1
+wider,industry,Diversified Commercial & Professional Services,only,write_stable,write_stable,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,write_stable,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,write_stable,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,write_stable,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,AAX,omit,asset,asset,10,5,2,10,3,1,5,1,4,40.0,45.833333333333336,37.5,75.0,16.81803297062362,0
+wider,group,AAX,omit,asset,annual,10,5,2,10,0,4,3,3,3,30.0,25.0,0.0,0.0,10.7791267406301,0
+wider,group,AAX,omit,asset,union,10,5,2,10,3,1,5,1,4,40.0,45.833333333333336,37.5,75.0,16.81803297062362,0
+wider,group,AAX,omit,asset,agree,10,5,2,10,0,4,3,3,3,30.0,25.0,0.0,0.0,10.7791267406301,0
+wider,group,AAX,only,asset,asset,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,AAX,only,asset,annual,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,asset,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,asset,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,DOW,omit,asset,asset,10,5,2,10,2,1,5,2,4,40.0,47.61904761904762,28.571428571428573,66.66666666666667,16.81803297062362,0
+wider,group,DOW,omit,asset,annual,10,5,2,10,1,2,4,3,4,40.0,38.095238095238095,20.0,33.333333333333336,16.81803297062362,0
+wider,group,DOW,omit,asset,union,10,5,2,10,2,1,6,1,3,30.0,40.47619047619048,25.0,66.66666666666667,10.7791267406301,0
+wider,group,DOW,omit,asset,agree,10,5,2,10,1,2,3,4,5,50.0,45.23809523809524,25.0,33.333333333333336,23.6593090512564,0
+wider,group,DOW,only,asset,asset,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,asset,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,DOW,only,asset,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,asset,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,LEI_MAH,omit,asset,asset,10,5,2,10,4,1,3,2,6,60.0,60.0,57.142857142857146,80.0,31.26737697336583,0
+wider,group,LEI_MAH,omit,asset,annual,10,5,2,10,1,4,3,2,3,30.0,30.0,25.0,20.0,10.7791267406301,0
+wider,group,LEI_MAH,omit,asset,union,10,5,2,10,4,1,4,1,5,50.0,50.0,50.0,80.0,23.6593090512564,0
+wider,group,LEI_MAH,omit,asset,agree,10,5,2,10,1,4,2,3,4,40.0,40.0,33.333333333333336,20.0,16.81803297062362,0
+wider,group,LEI_MAH,only,asset,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,LEI_MAH,only,asset,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,LEI_MAH,only,asset,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,LEI_MAH,only,asset,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,omit,asset,asset,10,5,2,10,4,1,4,1,5,50.0,50.0,50.0,80.0,23.6593090512564,0
+wider,group,MND,omit,asset,annual,10,5,2,10,1,4,3,2,3,30.0,30.0,25.0,20.0,10.7791267406301,0
+wider,group,MND,omit,asset,union,10,5,2,10,4,1,5,0,4,40.0,40.0,44.44444444444444,80.0,16.81803297062362,0
+wider,group,MND,omit,asset,agree,10,5,2,10,1,4,2,3,4,40.0,40.0,33.333333333333336,20.0,16.81803297062362,0
+wider,group,MND,only,asset,asset,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,asset,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,asset,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,asset,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,NWH,omit,asset,asset,10,5,2,10,3,0,5,2,5,50.0,64.28571428571429,37.5,100.0,23.6593090512564,0
+wider,group,NWH,omit,asset,annual,10,5,2,10,1,2,4,3,4,40.0,38.095238095238095,20.0,33.333333333333336,16.81803297062362,0
+wider,group,NWH,omit,asset,union,10,5,2,10,3,0,6,1,4,40.0,57.142857142857146,33.333333333333336,100.0,16.81803297062362,0
+wider,group,NWH,omit,asset,agree,10,5,2,10,1,2,3,4,5,50.0,45.23809523809524,25.0,33.333333333333336,23.6593090512564,0
+wider,group,NWH,only,asset,asset,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,asset,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,NWH,only,asset,union,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,asset,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,UGL,omit,asset,asset,10,5,2,10,4,1,3,2,6,60.0,60.0,57.142857142857146,80.0,31.26737697336583,0
+wider,group,UGL,omit,asset,annual,10,5,2,10,1,4,3,2,3,30.0,30.0,25.0,20.0,10.7791267406301,0
+wider,group,UGL,omit,asset,union,10,5,2,10,4,1,4,1,5,50.0,50.0,50.0,80.0,23.6593090512564,0
+wider,group,UGL,omit,asset,agree,10,5,2,10,1,4,2,3,4,40.0,40.0,33.333333333333336,20.0,16.81803297062362,0
+wider,group,UGL,only,asset,asset,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,UGL,only,asset,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,UGL,only,asset,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,UGL,only,asset,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,input_end,2008,omit,asset,asset,6,6,1,6,1,1,3,1,2,33.333333333333336,37.5,25.0,50.0,9.677141110578043,0
+wider,input_end,2008,omit,asset,annual,6,6,1,6,0,2,4,0,0,0.0,0.0,0.0,0.0,3.3843245544775395e-15,0
+wider,input_end,2008,omit,asset,union,6,6,1,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,0
+wider,input_end,2008,omit,asset,agree,6,6,1,6,0,2,3,1,1,16.666666666666668,12.5,0.0,0.0,3.005336974830666,0
+wider,input_end,2008,only,asset,asset,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2008,only,asset,annual,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2008,only,asset,union,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2008,only,asset,agree,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2009,omit,asset,asset,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2009,omit,asset,annual,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2009,omit,asset,union,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2009,omit,asset,agree,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2009,only,asset,asset,6,6,1,6,1,1,3,1,2,33.333333333333336,37.5,25.0,50.0,9.677141110578043,0
+wider,input_end,2009,only,asset,annual,6,6,1,6,0,2,4,0,0,0.0,0.0,0.0,0.0,3.3843245544775395e-15,0
+wider,input_end,2009,only,asset,union,6,6,1,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,0
+wider,input_end,2009,only,asset,agree,6,6,1,6,0,2,3,1,1,16.666666666666668,12.5,0.0,0.0,3.005336974830666,0
+wider,industry,Construction & Engineering,omit,asset,asset,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Engineering,omit,asset,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,industry,Construction & Engineering,omit,asset,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Engineering,omit,asset,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,industry,Construction & Engineering,only,asset,asset,10,5,2,10,2,1,5,2,4,40.0,47.61904761904762,28.571428571428573,66.66666666666667,16.81803297062362,0
+wider,industry,Construction & Engineering,only,asset,annual,10,5,2,10,1,2,4,3,4,40.0,38.095238095238095,20.0,33.333333333333336,16.81803297062362,0
+wider,industry,Construction & Engineering,only,asset,union,10,5,2,10,2,1,6,1,3,30.0,40.47619047619048,25.0,66.66666666666667,10.7791267406301,0
+wider,industry,Construction & Engineering,only,asset,agree,10,5,2,10,1,2,3,4,5,50.0,45.23809523809524,25.0,33.333333333333336,23.6593090512564,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset,asset,10,5,2,10,2,1,5,2,4,40.0,47.61904761904762,28.571428571428573,66.66666666666667,16.81803297062362,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset,annual,10,5,2,10,1,2,4,3,4,40.0,38.095238095238095,20.0,33.333333333333336,16.81803297062362,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset,union,10,5,2,10,2,1,6,1,3,30.0,40.47619047619048,25.0,66.66666666666667,10.7791267406301,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset,agree,10,5,2,10,1,2,3,4,5,50.0,45.23809523809524,25.0,33.333333333333336,23.6593090512564,0
+wider,industry,Diversified Commercial & Professional Services,only,asset,asset,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,only,asset,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,asset,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,only,asset,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,AAX,omit,asset_stable,asset_stable,10,5,2,10,3,1,5,1,4,40.0,45.833333333333336,37.5,75.0,16.81803297062362,0
+wider,group,AAX,omit,asset_stable,annual,10,5,2,10,0,4,3,3,3,30.0,25.0,0.0,0.0,10.7791267406301,0
+wider,group,AAX,omit,asset_stable,union,10,5,2,10,3,1,5,1,4,40.0,45.833333333333336,37.5,75.0,16.81803297062362,0
+wider,group,AAX,omit,asset_stable,agree,10,5,2,10,0,4,3,3,3,30.0,25.0,0.0,0.0,10.7791267406301,0
+wider,group,AAX,only,asset_stable,asset_stable,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,AAX,only,asset_stable,annual,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,AAX,only,asset_stable,union,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,AAX,only,asset_stable,agree,1,1,1,1,1,0,0,0,1,100.0,,100.0,100.0,20.654931437723743,0
+wider,group,DOW,omit,asset_stable,asset_stable,9,5,2,9,2,1,5,1,3,33.333333333333336,41.66666666666667,28.571428571428573,66.66666666666667,12.05838183869109,0
+wider,group,DOW,omit,asset_stable,annual,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,group,DOW,omit,asset_stable,union,9,5,2,9,2,1,5,1,3,33.333333333333336,41.66666666666667,28.571428571428573,66.66666666666667,12.05838183869109,0
+wider,group,DOW,omit,asset_stable,agree,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,group,DOW,only,asset_stable,asset_stable,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,asset_stable,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,DOW,only,asset_stable,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,asset_stable,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,LEI_MAH,omit,asset_stable,asset_stable,9,5,2,9,4,1,3,1,5,55.55555555555556,52.5,57.142857142857146,80.0,26.665129349549307,0
+wider,group,LEI_MAH,omit,asset_stable,annual,9,5,2,9,1,4,2,2,3,33.333333333333336,35.0,33.333333333333336,20.0,12.05838183869109,0
+wider,group,LEI_MAH,omit,asset_stable,union,9,5,2,9,4,1,3,1,5,55.55555555555556,52.5,57.142857142857146,80.0,26.665129349549307,0
+wider,group,LEI_MAH,omit,asset_stable,agree,9,5,2,9,1,4,2,2,3,33.333333333333336,35.0,33.333333333333336,20.0,12.05838183869109,0
+wider,group,LEI_MAH,only,asset_stable,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,LEI_MAH,only,asset_stable,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,LEI_MAH,only,asset_stable,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,LEI_MAH,only,asset_stable,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,omit,asset_stable,asset_stable,9,5,2,9,4,1,4,0,4,44.44444444444444,40.0,50.0,80.0,18.877852109766458,0
+wider,group,MND,omit,asset_stable,annual,9,5,2,9,1,4,2,2,3,33.333333333333336,35.0,33.333333333333336,20.0,12.05838183869109,0
+wider,group,MND,omit,asset_stable,union,9,5,2,9,4,1,4,0,4,44.44444444444444,40.0,50.0,80.0,18.877852109766458,0
+wider,group,MND,omit,asset_stable,agree,9,5,2,9,1,4,2,2,3,33.333333333333336,35.0,33.333333333333336,20.0,12.05838183869109,0
+wider,group,MND,only,asset_stable,asset_stable,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,asset_stable,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,asset_stable,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,asset_stable,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,NWH,omit,asset_stable,asset_stable,9,5,2,9,3,0,5,1,4,44.44444444444444,58.333333333333336,37.5,100.0,18.877852109766458,0
+wider,group,NWH,omit,asset_stable,annual,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,group,NWH,omit,asset_stable,union,9,5,2,9,3,0,5,1,4,44.44444444444444,58.333333333333336,37.5,100.0,18.877852109766458,0
+wider,group,NWH,omit,asset_stable,agree,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,group,NWH,only,asset_stable,asset_stable,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,asset_stable,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,NWH,only,asset_stable,union,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,asset_stable,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,UGL,omit,asset_stable,asset_stable,9,5,2,9,4,1,3,1,5,55.55555555555556,52.5,57.142857142857146,80.0,26.665129349549307,0
+wider,group,UGL,omit,asset_stable,annual,9,5,2,9,1,4,2,2,3,33.333333333333336,35.0,33.333333333333336,20.0,12.05838183869109,0
+wider,group,UGL,omit,asset_stable,union,9,5,2,9,4,1,3,1,5,55.55555555555556,52.5,57.142857142857146,80.0,26.665129349549307,0
+wider,group,UGL,omit,asset_stable,agree,9,5,2,9,1,4,2,2,3,33.333333333333336,35.0,33.333333333333336,20.0,12.05838183869109,0
+wider,group,UGL,only,asset_stable,asset_stable,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,UGL,only,asset_stable,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,UGL,only,asset_stable,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,UGL,only,asset_stable,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,input_end,2008,omit,asset_stable,asset_stable,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2008,omit,asset_stable,annual,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,0
+wider,input_end,2008,omit,asset_stable,union,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2008,omit,asset_stable,agree,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,0
+wider,input_end,2008,only,asset_stable,asset_stable,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2008,only,asset_stable,annual,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2008,only,asset_stable,union,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2008,only,asset_stable,agree,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2009,omit,asset_stable,asset_stable,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2009,omit,asset_stable,annual,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2009,omit,asset_stable,union,6,6,1,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,input_end,2009,omit,asset_stable,agree,6,6,1,6,1,2,0,3,4,66.66666666666667,66.66666666666667,100.0,33.333333333333336,29.999331513839202,0
+wider,input_end,2009,only,asset_stable,asset_stable,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2009,only,asset_stable,annual,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,0
+wider,input_end,2009,only,asset_stable,union,5,5,1,5,1,1,3,0,1,20.0,25.0,25.0,50.0,3.622410863243013,0
+wider,input_end,2009,only,asset_stable,agree,5,5,1,5,0,2,3,0,0,0.0,0.0,0.0,0.0,0.0,0
+wider,industry,Construction & Engineering,omit,asset_stable,asset_stable,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Engineering,omit,asset_stable,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,industry,Construction & Engineering,omit,asset_stable,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Engineering,omit,asset_stable,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,industry,Construction & Engineering,only,asset_stable,asset_stable,9,5,2,9,2,1,5,1,3,33.333333333333336,41.66666666666667,28.571428571428573,66.66666666666667,12.05838183869109,0
+wider,industry,Construction & Engineering,only,asset_stable,annual,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,industry,Construction & Engineering,only,asset_stable,union,9,5,2,9,2,1,5,1,3,33.333333333333336,41.66666666666667,28.571428571428573,66.66666666666667,12.05838183869109,0
+wider,industry,Construction & Engineering,only,asset_stable,agree,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset_stable,asset_stable,9,5,2,9,2,1,5,1,3,33.333333333333336,41.66666666666667,28.571428571428573,66.66666666666667,12.05838183869109,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset_stable,annual,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset_stable,union,9,5,2,9,2,1,5,1,3,33.333333333333336,41.66666666666667,28.571428571428573,66.66666666666667,12.05838183869109,0
+wider,industry,Diversified Commercial & Professional Services,omit,asset_stable,agree,9,5,2,9,1,2,3,3,4,44.44444444444444,41.66666666666667,25.0,33.333333333333336,18.877852109766458,0
+wider,industry,Diversified Commercial & Professional Services,only,asset_stable,asset_stable,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,only,asset_stable,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,industry,Diversified Commercial & Professional Services,only,asset_stable,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,only,asset_stable,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,AAX,omit,overdue,overdue,12,6,2,12,4,1,4,3,7,58.333333333333336,61.42857142857143,50.0,80.0,31.95113125495498,0
+wider,group,AAX,omit,overdue,annual,12,6,2,12,1,4,3,4,5,41.666666666666664,38.57142857142857,25.0,20.0,19.326031365875664,0
+wider,group,AAX,omit,overdue,union,12,6,2,12,4,1,5,2,6,50.0,54.285714285714285,44.44444444444444,80.0,25.37815976337061,0
+wider,group,AAX,omit,overdue,agree,12,6,2,12,1,4,2,5,6,50.0,45.714285714285715,33.333333333333336,20.0,25.37815976337061,0
+wider,group,AAX,only,overdue,overdue,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,AAX,only,overdue,annual,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,overdue,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,overdue,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BKN,omit,overdue,overdue,12,6,2,12,4,1,3,4,8,66.66666666666667,68.57142857142857,57.142857142857146,80.0,39.06220888727995,0
+wider,group,BKN,omit,overdue,annual,12,6,2,12,1,4,4,3,4,33.333333333333336,31.428571428571427,20.0,20.0,13.812009109121314,0
+wider,group,BKN,omit,overdue,union,12,6,2,12,4,1,5,2,6,50.0,54.285714285714285,44.44444444444444,80.0,25.37815976337061,0
+wider,group,BKN,omit,overdue,agree,12,6,2,12,1,4,2,5,6,50.0,45.714285714285715,33.333333333333336,20.0,25.37815976337061,0
+wider,group,BKN,only,overdue,overdue,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,overdue,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BKN,only,overdue,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,overdue,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BXB,omit,overdue,overdue,12,6,2,12,5,1,3,3,8,66.66666666666667,66.66666666666666,62.5,83.33333333333333,39.06220888727995,0
+wider,group,BXB,omit,overdue,annual,12,6,2,12,2,4,3,3,5,41.666666666666664,41.66666666666667,40.0,33.333333333333336,19.326031365875664,0
+wider,group,BXB,omit,overdue,union,12,6,2,12,5,1,5,1,6,50.0,50.0,50.0,83.33333333333333,25.37815976337061,0
+wider,group,BXB,omit,overdue,agree,12,6,2,12,2,4,1,5,7,58.333333333333336,58.33333333333333,66.66666666666667,33.333333333333336,31.95113125495498,0
+wider,group,BXB,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,BXB,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,BXB,only,overdue,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,BXB,only,overdue,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,DOW,omit,overdue,overdue,12,6,2,12,3,1,4,4,7,58.333333333333336,62.5,42.857142857142854,75.0,31.95113125495498,0
+wider,group,DOW,omit,overdue,annual,12,6,2,12,2,2,4,4,6,50.0,50.0,33.333333333333336,50.0,25.37815976337061,0
+wider,group,DOW,omit,overdue,union,12,6,2,12,3,1,6,2,5,41.666666666666664,50.0,33.333333333333336,75.0,19.326031365875664,0
+wider,group,DOW,omit,overdue,agree,12,6,2,12,2,2,2,6,8,66.66666666666667,62.5,50.0,50.0,39.06220888727995,0
+wider,group,DOW,only,overdue,overdue,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,overdue,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,DOW,only,overdue,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,overdue,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,LEI_MAH,omit,overdue,overdue,12,6,2,12,5,1,3,3,8,66.66666666666667,66.66666666666666,62.5,83.33333333333333,39.06220888727995,0
+wider,group,LEI_MAH,omit,overdue,annual,12,6,2,12,2,4,3,3,5,41.666666666666664,41.66666666666667,40.0,33.333333333333336,19.326031365875664,0
+wider,group,LEI_MAH,omit,overdue,union,12,6,2,12,5,1,4,2,7,58.333333333333336,58.33333333333333,55.55555555555556,83.33333333333333,31.95113125495498,0
+wider,group,LEI_MAH,omit,overdue,agree,12,6,2,12,2,4,2,4,6,50.0,50.0,50.0,33.333333333333336,25.37815976337061,0
+wider,group,LEI_MAH,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,LEI_MAH,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,LEI_MAH,only,overdue,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,LEI_MAH,only,overdue,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+wider,group,MND,omit,overdue,overdue,12,6,2,12,5,1,3,3,8,66.66666666666667,66.66666666666666,62.5,83.33333333333333,39.06220888727995,0
+wider,group,MND,omit,overdue,annual,12,6,2,12,2,4,3,3,5,41.666666666666664,41.66666666666667,40.0,33.333333333333336,19.326031365875664,0
+wider,group,MND,omit,overdue,union,12,6,2,12,5,1,5,1,6,50.0,50.0,50.0,83.33333333333333,25.37815976337061,0
+wider,group,MND,omit,overdue,agree,12,6,2,12,2,4,1,5,7,58.333333333333336,58.33333333333333,66.66666666666667,33.333333333333336,31.95113125495498,0
+wider,group,MND,only,overdue,overdue,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,overdue,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,overdue,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,overdue,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,NWH,omit,overdue,overdue,12,6,2,12,4,0,4,4,8,66.66666666666667,75.0,50.0,100.0,39.06220888727995,0
+wider,group,NWH,omit,overdue,annual,12,6,2,12,2,2,4,4,6,50.0,50.0,33.333333333333336,50.0,25.37815976337061,0
+wider,group,NWH,omit,overdue,union,12,6,2,12,4,0,6,2,6,50.0,62.5,40.0,100.0,25.37815976337061,0
+wider,group,NWH,omit,overdue,agree,12,6,2,12,2,2,2,6,8,66.66666666666667,62.5,50.0,50.0,39.06220888727995,0
+wider,group,NWH,only,overdue,overdue,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,overdue,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,NWH,only,overdue,union,2,1,2,2,1,1,0,0,1,50.0,,100.0,50.0,9.453120573423073,0
+wider,group,NWH,only,overdue,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,input_end,2008,omit,overdue,overdue,7,7,1,7,2,1,2,2,4,57.142857142857146,58.333333333333336,50.0,66.66666666666667,25.045836452765716,0
+wider,input_end,2008,omit,overdue,annual,7,7,1,7,1,2,4,0,1,14.285714285714286,16.666666666666668,20.0,33.333333333333336,2.5679624344743557,0
+wider,input_end,2008,omit,overdue,union,7,7,1,7,2,1,4,0,2,28.571428571428573,33.333333333333336,33.333333333333336,66.66666666666667,8.22189240040568,0
+wider,input_end,2008,omit,overdue,agree,7,7,1,7,1,2,2,2,3,42.857142857142854,41.66666666666667,33.333333333333336,33.333333333333336,15.821985525146975,0
+wider,input_end,2008,only,overdue,overdue,7,7,1,7,3,0,2,2,5,71.42857142857143,75.0,60.0,100.0,35.89344518326193,0
+wider,input_end,2008,only,overdue,annual,7,7,1,7,1,2,0,4,5,71.42857142857143,66.66666666666667,100.0,33.333333333333336,35.89344518326193,0
+wider,input_end,2008,only,overdue,union,7,7,1,7,3,0,2,2,5,71.42857142857143,75.0,60.0,100.0,35.89344518326193,0
+wider,input_end,2008,only,overdue,agree,7,7,1,7,1,2,0,4,5,71.42857142857143,66.66666666666667,100.0,33.333333333333336,35.89344518326193,0
+wider,input_end,2009,omit,overdue,overdue,7,7,1,7,3,0,2,2,5,71.42857142857143,75.0,60.0,100.0,35.89344518326193,0
+wider,input_end,2009,omit,overdue,annual,7,7,1,7,1,2,0,4,5,71.42857142857143,66.66666666666667,100.0,33.333333333333336,35.89344518326193,0
+wider,input_end,2009,omit,overdue,union,7,7,1,7,3,0,2,2,5,71.42857142857143,75.0,60.0,100.0,35.89344518326193,0
+wider,input_end,2009,omit,overdue,agree,7,7,1,7,1,2,0,4,5,71.42857142857143,66.66666666666667,100.0,33.333333333333336,35.89344518326193,0
+wider,input_end,2009,only,overdue,overdue,7,7,1,7,2,1,2,2,4,57.142857142857146,58.333333333333336,50.0,66.66666666666667,25.045836452765716,0
+wider,input_end,2009,only,overdue,annual,7,7,1,7,1,2,4,0,1,14.285714285714286,16.666666666666668,20.0,33.333333333333336,2.5679624344743557,0
+wider,input_end,2009,only,overdue,union,7,7,1,7,2,1,4,0,2,28.571428571428573,33.333333333333336,33.333333333333336,66.66666666666667,8.22189240040568,0
+wider,input_end,2009,only,overdue,agree,7,7,1,7,1,2,2,2,3,42.857142857142854,41.66666666666667,33.333333333333336,33.333333333333336,15.821985525146975,0
+wider,industry,Construction & Engineering,omit,overdue,overdue,6,3,2,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,industry,Construction & Engineering,omit,overdue,annual,6,3,2,6,1,2,1,2,3,50.0,50.0,50.0,33.333333333333336,18.76163064826505,0
+wider,industry,Construction & Engineering,omit,overdue,union,6,3,2,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,industry,Construction & Engineering,omit,overdue,agree,6,3,2,6,1,2,1,2,3,50.0,50.0,50.0,33.333333333333336,18.76163064826505,0
+wider,industry,Construction & Engineering,only,overdue,overdue,8,4,2,8,2,1,2,3,5,62.5,63.333333333333336,50.0,66.66666666666667,30.57423946026273,0
+wider,industry,Construction & Engineering,only,overdue,annual,8,4,2,8,1,2,3,2,3,37.5,36.66666666666667,25.0,33.333333333333336,13.684428582359736,0
+wider,industry,Construction & Engineering,only,overdue,union,8,4,2,8,2,1,4,1,3,37.5,43.333333333333336,33.333333333333336,66.66666666666667,13.684428582359736,0
+wider,industry,Construction & Engineering,only,overdue,agree,8,4,2,8,1,2,1,4,5,62.5,56.66666666666667,50.0,33.333333333333336,30.57423946026273,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,overdue,overdue,12,6,2,12,4,1,3,4,8,66.66666666666667,68.57142857142857,57.142857142857146,80.0,39.06220888727995,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,overdue,annual,12,6,2,12,1,4,4,3,4,33.333333333333336,31.428571428571427,20.0,20.0,13.812009109121314,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,overdue,union,12,6,2,12,4,1,5,2,6,50.0,54.285714285714285,44.44444444444444,80.0,25.37815976337061,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,overdue,agree,12,6,2,12,1,4,2,5,6,50.0,45.714285714285715,33.333333333333336,20.0,25.37815976337061,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,overdue,overdue,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,overdue,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,overdue,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,overdue,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,omit,overdue,overdue,10,5,2,10,3,1,3,3,6,60.0,62.5,50.0,75.0,31.26737697336583,0
+wider,industry,Diversified Commercial & Professional Services,omit,overdue,annual,10,5,2,10,2,2,3,3,5,50.0,50.0,40.0,50.0,23.6593090512564,0
+wider,industry,Diversified Commercial & Professional Services,omit,overdue,union,10,5,2,10,3,1,5,1,4,40.0,45.833333333333336,37.5,75.0,16.81803297062362,0
+wider,industry,Diversified Commercial & Professional Services,omit,overdue,agree,10,5,2,10,2,2,1,5,7,70.0,66.66666666666666,66.66666666666667,50.0,39.67781474611453,0
+wider,industry,Diversified Commercial & Professional Services,only,overdue,overdue,4,2,2,4,2,0,1,1,3,75.0,75.0,66.66666666666667,100.0,30.064184258240193,0
+wider,industry,Diversified Commercial & Professional Services,only,overdue,annual,4,2,2,4,0,2,1,1,1,25.0,25.0,0.0,0.0,4.558726080970057,0
+wider,industry,Diversified Commercial & Professional Services,only,overdue,union,4,2,2,4,2,0,1,1,3,75.0,75.0,66.66666666666667,100.0,30.064184258240193,0
+wider,industry,Diversified Commercial & Professional Services,only,overdue,agree,4,2,2,4,0,2,1,1,1,25.0,25.0,0.0,0.0,4.558726080970057,0
+wider,group,AAX,omit,age_trade_only,age_trade_only,10,5,2,10,3,0,4,3,6,60.0,71.42857142857143,42.857142857142854,100.0,31.26737697336583,0
+wider,group,AAX,omit,age_trade_only,annual,10,5,2,10,1,2,3,4,5,50.0,45.23809523809524,25.0,33.333333333333336,23.6593090512564,0
+wider,group,AAX,omit,age_trade_only,union,10,5,2,10,3,0,5,2,5,50.0,64.28571428571429,37.5,100.0,23.6593090512564,0
+wider,group,AAX,omit,age_trade_only,agree,10,5,2,10,1,2,2,5,6,60.0,52.38095238095238,33.333333333333336,33.333333333333336,31.26737697336583,0
+wider,group,AAX,only,age_trade_only,age_trade_only,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,AAX,only,age_trade_only,annual,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,age_trade_only,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,AAX,only,age_trade_only,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BKN,omit,age_trade_only,age_trade_only,10,5,2,10,3,0,3,4,7,70.0,78.57142857142857,50.0,100.0,39.67781474611453,0
+wider,group,BKN,omit,age_trade_only,annual,10,5,2,10,1,2,4,3,4,40.0,38.095238095238095,20.0,33.333333333333336,16.81803297062362,0
+wider,group,BKN,omit,age_trade_only,union,10,5,2,10,3,0,5,2,5,50.0,64.28571428571429,37.5,100.0,23.6593090512564,0
+wider,group,BKN,omit,age_trade_only,agree,10,5,2,10,1,2,2,5,6,60.0,52.38095238095238,33.333333333333336,33.333333333333336,31.26737697336583,0
+wider,group,BKN,only,age_trade_only,age_trade_only,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,age_trade_only,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BKN,only,age_trade_only,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,group,BKN,only,age_trade_only,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,group,BXB,omit,age_trade_only,age_trade_only,10,5,2,10,4,0,3,3,7,70.0,75.0,57.142857142857146,100.0,39.67781474611453,0
+wider,group,BXB,omit,age_trade_only,annual,10,5,2,10,2,2,3,3,5,50.0,50.0,40.0,50.0,23.6593090512564,0
+wider,group,BXB,omit,age_trade_only,union,10,5,2,10,4,0,5,1,5,50.0,58.333333333333336,44.44444444444444,100.0,23.6593090512564,0
+wider,group,BXB,omit,age_trade_only,agree,10,5,2,10,2,2,1,5,7,70.0,66.66666666666666,66.66666666666667,50.0,39.67781474611453,0
+wider,group,BXB,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,BXB,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,BXB,only,age_trade_only,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,BXB,only,age_trade_only,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,DOW,omit,age_trade_only,age_trade_only,10,5,2,10,2,0,4,4,6,60.0,75.0,33.333333333333336,100.0,31.26737697336583,0
+wider,group,DOW,omit,age_trade_only,annual,10,5,2,10,2,0,4,4,6,60.0,75.0,33.333333333333336,100.0,31.26737697336583,0
+wider,group,DOW,omit,age_trade_only,union,10,5,2,10,2,0,6,2,4,40.0,62.5,25.0,100.0,16.81803297062362,0
+wider,group,DOW,omit,age_trade_only,agree,10,5,2,10,2,0,2,6,8,80.0,87.5,50.0,100.0,49.01624715366418,0
+wider,group,DOW,only,age_trade_only,age_trade_only,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,age_trade_only,annual,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,DOW,only,age_trade_only,union,2,1,2,2,2,0,0,0,2,100.0,,100.0,100.0,34.23802275066531,0
+wider,group,DOW,only,age_trade_only,agree,2,1,2,2,0,2,0,0,0,0.0,,,0.0,0.0,0
+wider,group,LEI_MAH,omit,age_trade_only,age_trade_only,10,5,2,10,4,0,3,3,7,70.0,75.0,57.142857142857146,100.0,39.67781474611453,0
+wider,group,LEI_MAH,omit,age_trade_only,annual,10,5,2,10,2,2,3,3,5,50.0,50.0,40.0,50.0,23.6593090512564,0
+wider,group,LEI_MAH,omit,age_trade_only,union,10,5,2,10,4,0,4,2,6,60.0,66.66666666666667,50.0,100.0,31.26737697336583,0
+wider,group,LEI_MAH,omit,age_trade_only,agree,10,5,2,10,2,2,2,4,6,60.0,58.333333333333336,50.0,50.0,31.26737697336583,0
+wider,group,LEI_MAH,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,LEI_MAH,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,LEI_MAH,only,age_trade_only,union,2,1,2,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,group,LEI_MAH,only,age_trade_only,agree,2,1,2,2,0,0,0,2,2,100.0,,,,34.23802275066531,0
+wider,group,MND,omit,age_trade_only,age_trade_only,10,5,2,10,4,0,3,3,7,70.0,75.0,57.142857142857146,100.0,39.67781474611453,0
+wider,group,MND,omit,age_trade_only,annual,10,5,2,10,2,2,3,3,5,50.0,50.0,40.0,50.0,23.6593090512564,0
+wider,group,MND,omit,age_trade_only,union,10,5,2,10,4,0,5,1,5,50.0,58.333333333333336,44.44444444444444,100.0,23.6593090512564,0
+wider,group,MND,omit,age_trade_only,agree,10,5,2,10,2,2,1,5,7,70.0,66.66666666666666,66.66666666666667,50.0,39.67781474611453,0
+wider,group,MND,only,age_trade_only,age_trade_only,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,age_trade_only,annual,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,age_trade_only,union,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,group,MND,only,age_trade_only,agree,2,1,2,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,input_end,2008,omit,age_trade_only,age_trade_only,6,6,1,6,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,0
+wider,input_end,2008,omit,age_trade_only,annual,6,6,1,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,0
+wider,input_end,2008,omit,age_trade_only,union,6,6,1,6,2,0,4,0,2,33.333333333333336,50.0,33.333333333333336,100.0,9.677141110578043,0
+wider,input_end,2008,omit,age_trade_only,agree,6,6,1,6,1,1,2,2,3,50.0,50.0,33.333333333333336,50.0,18.76163064826505,0
+wider,input_end,2008,only,age_trade_only,age_trade_only,6,6,1,6,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,0
+wider,input_end,2008,only,age_trade_only,annual,6,6,1,6,1,1,0,4,5,83.33333333333333,75.0,100.0,50.0,43.64971778135299,0
+wider,input_end,2008,only,age_trade_only,union,6,6,1,6,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,0
+wider,input_end,2008,only,age_trade_only,agree,6,6,1,6,1,1,0,4,5,83.33333333333333,75.0,100.0,50.0,43.64971778135299,0
+wider,input_end,2009,omit,age_trade_only,age_trade_only,6,6,1,6,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,0
+wider,input_end,2009,omit,age_trade_only,annual,6,6,1,6,1,1,0,4,5,83.33333333333333,75.0,100.0,50.0,43.64971778135299,0
+wider,input_end,2009,omit,age_trade_only,union,6,6,1,6,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,0
+wider,input_end,2009,omit,age_trade_only,agree,6,6,1,6,1,1,0,4,5,83.33333333333333,75.0,100.0,50.0,43.64971778135299,0
+wider,input_end,2009,only,age_trade_only,age_trade_only,6,6,1,6,2,0,2,2,4,66.66666666666667,75.0,50.0,100.0,29.999331513839202,0
+wider,input_end,2009,only,age_trade_only,annual,6,6,1,6,1,1,4,0,1,16.666666666666668,25.0,20.0,50.0,3.005336974830666,0
+wider,input_end,2009,only,age_trade_only,union,6,6,1,6,2,0,4,0,2,33.333333333333336,50.0,33.333333333333336,100.0,9.677141110578043,0
+wider,input_end,2009,only,age_trade_only,agree,6,6,1,6,1,1,2,2,3,50.0,50.0,33.333333333333336,50.0,18.76163064826505,0
+wider,industry,Construction & Engineering,omit,age_trade_only,age_trade_only,6,3,2,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,industry,Construction & Engineering,omit,age_trade_only,annual,6,3,2,6,1,2,1,2,3,50.0,50.0,50.0,33.333333333333336,18.76163064826505,0
+wider,industry,Construction & Engineering,omit,age_trade_only,union,6,3,2,6,3,0,2,1,4,66.66666666666667,66.66666666666667,60.0,100.0,29.999331513839202,0
+wider,industry,Construction & Engineering,omit,age_trade_only,agree,6,3,2,6,1,2,1,2,3,50.0,50.0,50.0,33.333333333333336,18.76163064826505,0
+wider,industry,Construction & Engineering,only,age_trade_only,age_trade_only,6,3,2,6,1,0,2,3,4,66.66666666666667,80.0,33.333333333333336,100.0,29.999331513839202,0
+wider,industry,Construction & Engineering,only,age_trade_only,annual,6,3,2,6,1,0,3,2,3,50.0,70.0,25.0,100.0,18.76163064826505,0
+wider,industry,Construction & Engineering,only,age_trade_only,union,6,3,2,6,1,0,4,1,2,33.333333333333336,60.0,20.0,100.0,9.677141110578043,0
+wider,industry,Construction & Engineering,only,age_trade_only,agree,6,3,2,6,1,0,1,4,5,83.33333333333333,90.0,50.0,100.0,43.64971778135299,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,age_trade_only,age_trade_only,10,5,2,10,3,0,3,4,7,70.0,78.57142857142857,50.0,100.0,39.67781474611453,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,age_trade_only,annual,10,5,2,10,1,2,4,3,4,40.0,38.095238095238095,20.0,33.333333333333336,16.81803297062362,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,age_trade_only,union,10,5,2,10,3,0,5,2,5,50.0,64.28571428571429,37.5,100.0,23.6593090512564,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,omit,age_trade_only,agree,10,5,2,10,1,2,2,5,6,60.0,52.38095238095238,33.333333333333336,33.333333333333336,31.26737697336583,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,age_trade_only,age_trade_only,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,age_trade_only,annual,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,age_trade_only,union,2,1,2,2,1,0,1,0,1,50.0,50.0,50.0,100.0,9.453120573423073,0
+wider,industry,Construction & Farm Machinery & Heavy Trucks,only,age_trade_only,agree,2,1,2,2,1,0,0,1,2,100.0,100.0,100.0,100.0,34.23802275066531,0
+wider,industry,Diversified Commercial & Professional Services,omit,age_trade_only,age_trade_only,8,4,2,8,2,0,3,3,5,62.5,75.0,40.0,100.0,30.57423946026273,0
+wider,industry,Diversified Commercial & Professional Services,omit,age_trade_only,annual,8,4,2,8,2,0,3,3,5,62.5,75.0,40.0,100.0,30.57423946026273,0
+wider,industry,Diversified Commercial & Professional Services,omit,age_trade_only,union,8,4,2,8,2,0,5,1,3,37.5,58.333333333333336,28.571428571428573,100.0,13.684428582359736,0
+wider,industry,Diversified Commercial & Professional Services,omit,age_trade_only,agree,8,4,2,8,2,0,1,5,7,87.5,91.66666666666666,66.66666666666667,100.0,52.911181778714656,0
+wider,industry,Diversified Commercial & Professional Services,only,age_trade_only,age_trade_only,4,2,2,4,2,0,1,1,3,75.0,75.0,66.66666666666667,100.0,30.064184258240193,0
+wider,industry,Diversified Commercial & Professional Services,only,age_trade_only,annual,4,2,2,4,0,2,1,1,1,25.0,25.0,0.0,0.0,4.558726080970057,0
+wider,industry,Diversified Commercial & Professional Services,only,age_trade_only,union,4,2,2,4,2,0,1,1,3,75.0,75.0,66.66666666666667,100.0,30.064184258240193,0
+wider,industry,Diversified Commercial & Professional Services,only,age_trade_only,agree,4,2,2,4,0,2,1,1,1,25.0,25.0,0.0,0.0,4.558726080970057,0
+wider,group,ALS,omit,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,group,ALS,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,ALS,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,ALS,omit,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,group,ALS,only,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,ALS,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,ALS,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,ALS,only,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,omit,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,omit,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,only,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,group,BLY,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,group,BLY,only,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,input_end,2009,omit,warranty,warranty,0,0,0,0,0,0,0,0,0,,,,,,0
+wider,input_end,2009,omit,warranty,annual,0,0,0,0,0,0,0,0,0,,,,,,0
+wider,input_end,2009,omit,warranty,union,0,0,0,0,0,0,0,0,0,,,,,,0
+wider,input_end,2009,omit,warranty,agree,0,0,0,0,0,0,0,0,0,,,,,,0
+wider,input_end,2009,only,warranty,warranty,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,input_end,2009,only,warranty,annual,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,input_end,2009,only,warranty,union,2,2,1,2,0,0,2,0,0,0.0,,0.0,,0.0,0
+wider,input_end,2009,only,warranty,agree,2,2,1,2,0,0,1,1,1,50.0,,0.0,,9.453120573423073,0
+wider,industry,Construction & Engineering,omit,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Construction & Engineering,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Construction & Engineering,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Construction & Engineering,omit,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Construction & Engineering,only,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,industry,Construction & Engineering,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Construction & Engineering,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Construction & Engineering,only,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,industry,Trading Companies & Distributors,omit,warranty,warranty,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,industry,Trading Companies & Distributors,omit,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Trading Companies & Distributors,omit,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Trading Companies & Distributors,omit,warranty,agree,1,1,1,1,0,0,0,1,1,100.0,,,,20.654931437723743,0
+wider,industry,Trading Companies & Distributors,only,warranty,warranty,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Trading Companies & Distributors,only,warranty,annual,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Trading Companies & Distributors,only,warranty,union,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0
+wider,industry,Trading Companies & Distributors,only,warranty,agree,1,1,1,1,0,0,1,0,0,0.0,,0.0,,0.0,0

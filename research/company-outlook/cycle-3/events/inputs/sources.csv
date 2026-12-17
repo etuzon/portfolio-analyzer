@@ -1,0 +1,14 @@
+symbol,url,utc,sha256
+ACN,https://data.sec.gov/submissions/CIK0001467373.json,2026-12-12T18:44:18.492688+00:00,2ddb2acd6363f6730848296c171b13e7c07aeba303aaaffab8ad5f3d27c79f9a
+ACN,https://data.sec.gov/submissions/CIK0001467373-submissions-001.json,2026-12-12T18:44:19.670958+00:00,c742b18df49c1cde9c1e1b4def62087fc7e7d675207f38df51c20742af04e2fa
+ACN,https://data.sec.gov/api/xbrl/companyfacts/CIK0001467373.json,2026-12-12T18:44:21.409673+00:00,83258e85f0e5ef6d55fe62cb43365d5bb764c3eb0786f05c13c57becd99d5fd8
+ABNB,https://data.sec.gov/submissions/CIK0001559720.json,2026-12-12T18:44:22.483673+00:00,a4dc539fdf07ed9c3054b408566ba01facc84a0dbf1d5f8cd8eae912267959aa
+ABNB,https://data.sec.gov/submissions/CIK0001559720-submissions-001.json,2026-12-12T18:44:23.537114+00:00,abd4964e014f1d001eacd8c9233b4a653461d178e6887a782fbe0872888221e9
+ABNB,https://data.sec.gov/api/xbrl/companyfacts/CIK0001559720.json,2026-12-12T18:44:24.917773+00:00,84c3ff1f4d1c2a59b9ec83e7712f507ba202df8dab48dabd673a7856a5795b28
+JBL,https://data.sec.gov/submissions/CIK0000898293.json,2026-12-12T18:44:26.183564+00:00,4a08b8a55b4c777168df462c1324518bcedb1c49b115ec2bc96671de09839589
+JBL,https://data.sec.gov/api/xbrl/companyfacts/CIK0000898293.json,2026-12-12T18:44:27.668458+00:00,1f22f88fd212bb32b1c3099e00c5d41c95a3b180db96bd5a44cb96bc9d26d037
+LULU,https://data.sec.gov/submissions/CIK0001397187.json,2026-12-12T18:44:28.857457+00:00,8614db1900c0c606ac6401af80b638966ddfddc09cba14e7f4039c44e1392df7
+LULU,https://data.sec.gov/api/xbrl/companyfacts/CIK0001397187.json,2026-12-12T18:44:30.278366+00:00,ac080d87eaaee3f3cd93fb41c4609dfeb444511018fe64755b21ed20bf96138f
+CRM,https://data.sec.gov/submissions/CIK0001108524.json,2026-12-12T18:44:31.341785+00:00,eab0a362e79ad4c4d826013c85153b041d43706069f2a519b593412e0a117e2e
+CRM,https://data.sec.gov/submissions/CIK0001108524-submissions-001.json,2026-12-12T18:44:32.684996+00:00,8187c4bf40bdaef4dc6696c6b5313433f84e58b78cca14055a50fadb30f0c8e7
+CRM,https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json,2026-12-12T18:44:34.007796+00:00,b3dcfe9190ea38765fe8752e5cf2a9727b1ee31e9586595521f09dde5fcc29e4

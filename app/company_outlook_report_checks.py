@@ -164,6 +164,8 @@ class CompanyOutlookReportChecks:
                 run = None
             elif self._run is None and run.get("status") == "running":
                 run = {**run, "status": "failed", "failure_reason": "interrupted"}
+            if run:
+                run.pop("owner_id", None)
             return {"schedule": schedule, "run": run, "company_report_alerts": self.alerts()}
 
     @contextmanager
@@ -181,12 +183,13 @@ class CompanyOutlookReportChecks:
     def _active(self):
         return self._run is not None and self._run["status"] == "running"
 
-    def _start(self, trigger, alert_owner=""):
+    def _start(self, trigger, alert_owner="", *, owner=""):
         if self._company_check:
             raise HTTPException(409, "report_check_busy")
         if self._active():
             return
         run = _new_run(trigger)
+        run["owner_id"] = owner
         self._store_getter().set_preference(RUN_KEY, deepcopy(run))
         self._run = run
         try:
@@ -196,9 +199,28 @@ class CompanyOutlookReportChecks:
             self._finish(run, "failed", "worker_start_failed")
             raise
 
-    def start(self):
+    def recover(self):
+        """Replay only an interrupted scan with a still-authorized owner.
+
+        Terminal evaluations commit atomically and are skipped by _can_check.
+        A disabled or transferred schedule cannot resume another user's work.
+        """
         with self._lock:
-            self._start("manual")
+            previous = self._store_getter().get_preference(RUN_KEY, {})
+            if not isinstance(previous, dict) or previous.get("status") != "running" or self._active():
+                return
+            owner = previous.get("owner_id")
+            if not owner or not self._owner_authorized(owner):
+                return
+            if previous.get("trigger") == "scheduled":
+                if self._settings().get("owner_id") == owner:
+                    self.run_scheduled()
+            elif previous.get("trigger") == "manual":
+                self._start("manual", owner=owner)
+
+    def start(self, owner=""):
+        with self._lock:
+            self._start("manual", owner=owner)
             return self.status()
 
     def run_scheduled(self):
@@ -212,7 +234,7 @@ class CompanyOutlookReportChecks:
                 self._run = _new_run("scheduled")
                 self._finish(self._run, "failed", "owner_not_authorized")
                 return
-            self._start("scheduled", owner if settings["alerts_enabled"] is True else "")
+            self._start("scheduled", owner if settings["alerts_enabled"] is True else "", owner=owner)
 
     def _notify(self, owner, prediction, report, known):
         fiscal = _date(report.get("fiscal_date"))
@@ -273,6 +295,17 @@ class CompanyOutlookReportChecks:
                         run["alerts"] += 1
 
             for item in pending:
+                # A long scan or replay must not retain revoked authority.
+                owner = run.get("owner_id")
+                if owner and not self._owner_authorized(owner):
+                    reason = "owner_not_authorized" if run["trigger"] == "scheduled" else "check_failed"
+                    self._finish(run, "failed", reason)
+                    return
+                if run["trigger"] == "scheduled":
+                    current = self._settings()
+                    if current["enabled"] is not True or current["owner_id"] != owner:
+                        self._finish(run, "skipped")
+                        return
                 try:
                     result = self._evaluate(item, report_cache, found_report=found_report if alert_owner else None)
                     outcome = ("evaluated" if result.get("accuracy_score") is not None else
@@ -302,8 +335,7 @@ class CompanyOutlookReportChecks:
 
         @router.post(ENDPOINT, status_code=202)
         def start(request: Request):
-            _writer(request)
-            return self.start()
+            return self.start(_writer(request)["id"])
 
         @router.put(f"{ENDPOINT}/schedule")
         def schedule(request: Request, payload: dict):

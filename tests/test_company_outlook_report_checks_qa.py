@@ -6,6 +6,10 @@ import time
 
 from fastapi.testclient import TestClient
 
+from isolated_runtime import require_pytest_runtime
+
+require_pytest_runtime()
+
 from app import local_portfolio, main
 from app.outlook_scoring import OUTLOOK_MODEL_VERSION, evaluation_contract
 from test_portfolio_ai_research_integration import login

@@ -1,0 +1,128 @@
+evidence
+f011-cycle11 prior.sha256 1273
+f011-cycle11 app.sha256 674
+cycle-11 controls.sha256 2
+cycle-11 protocol.sha256 2
+blind design.sha256 6
+blind method.sha256 8
+blind forecasts.sha256 4
+blind 2018.sha256 3
+blind 2021.sha256 3
+blind 2024.sha256 3
+quarter design.sha256 8
+quarter method.sha256 5
+quarter forecasts.sha256 4
+quarter 2011.sha256 2
+quarter 2019.sha256 2
+quarter 2026.sha256 2
+forward design.sha256 9
+forward membership.sha256 21
+forward registration.sha256 4
+finance plan.sha256 1
+finance supplement.sha256 1
+independent controls 3528
+metadata archives 61
+blind 2018 inputs 399 calls 100 complete 58
+blind 2021 inputs 573 calls 158 complete 84
+blind 2024 inputs 607 calls 171 complete 68
+quarter 2011 inputs 100 calls 34 complete 8
+quarter 2019 inputs 3 calls 0 complete 0
+quarter 2026 inputs 50 calls 13 complete 12
+isolation
+restricted root directory, no external network interface
+blind base-2018.json.gz 399
+blind base-2021.json.gz 573
+blind base-2024.json.gz 607
+quarter base-2011.json.gz 100
+quarter base-2019.json.gz 3
+quarter base-2026.json.gz 50
+exposure
+969 435 0 []
+domestic
+US original outcomes 3360 numeric scores 1695 variant cells 75614 Q1 three-peer deletion Counter({(True, True): 299, (False, True): 299, (False, False): 283, (True, False): 277})
+traced company periods 2389
+register
+pending 348 380 distinct IDs 2026-12-12T02:14:22.000Z
+added Counter({'Q1_US': 27, 'Q2_US': 26, 'Q1_mixed': 5, 'Q2_mixed': 3}) members 212
+source timing and disjointness 969 vs 1498
+filings
+original statements 1177
+finance/members all Q3 inputs and earnings 231
+forward/members all Q3 inputs and earnings 212
+comparatives 924 Counter({'equal': 878, 'changed': 38, 'unresolved': 8}) Counter({'equal': 882, 'changed': 34, 'unresolved': 8})
+flagged 22 attribution 46 overlap 13 Counter({'reconciled': 67, 'unresolved': 1})
+results
+annual normalized issued 841 grades 715 hits 325 wins/losses 9 12 components 61 power 
+annual strict issued 164 grades 135 hits 65 wins/losses 3 4 components 21 power 450
+annual combined issued 672 grades 574 hits 242 wins/losses 28 47 components 47 power 1138
+annual peer issued 683 grades 581 hits 248 wins/losses 25 41 components 47 power 989
+q1 normalized issued 850 grades 744 hits 456 wins/losses 2 4 components 58 power 
+q1 strict issued 78 grades 75 hits 48 wins/losses 0 0 components 11 power 
+q1 combined issued 683 grades 619 hits 356 wins/losses 30 55 components 47 power 1196
+q1 peer issued 683 grades 619 hits 356 wins/losses 28 53 components 47 power 1139
+f2018 normalized issued 100 grades 58 hits 30 wins/losses 0 0 components 17 power 
+f2018 strict issued 54 grades 32 hits 16 wins/losses 0 0 components 10 power 
+f2018 peer issued 96 grades 55 hits 31 wins/losses 7 5 components 15 power 1901
+f2018 combined issued 96 grades 55 hits 31 wins/losses 7 5 components 15 power 1901
+f2021 normalized issued 158 grades 84 hits 44 wins/losses 0 0 components 20 power 
+f2021 strict issued 73 grades 43 hits 21 wins/losses 0 0 components 13 power 
+f2021 peer issued 145 grades 77 hits 27 wins/losses 3 15 components 15 power 2037
+f2021 combined issued 145 grades 77 hits 27 wins/losses 3 15 components 15 power 2037
+f2024 normalized issued 171 grades 68 hits 33 wins/losses 0 1 components 19 power 
+f2024 strict issued 78 grades 25 hits 14 wins/losses 0 0 components 9 power 
+f2024 peer issued 145 grades 59 hits 26 wins/losses 5 10 components 14 power 2215
+f2024 combined issued 145 grades 59 hits 26 wins/losses 5 10 components 14 power 2215
+q2011 normalized issued 34 grades 8 hits 6 wins/losses 1 0 components 2 power 1088
+q2011 strict issued 0 grades 0 hits 0 wins/losses 0 0 components 0 power 
+q2011 peer issued 30 grades 5 hits 3 wins/losses 0 0 components 2 power 
+q2011 combined issued 30 grades 5 hits 3 wins/losses 0 0 components 2 power 
+q2026 normalized issued 13 grades 12 hits 10 wins/losses 0 0 components 3 power 
+q2026 strict issued 0 grades 0 hits 0 wins/losses 0 0 components 0 power 
+q2026 peer issued 13 grades 12 hits 7 wins/losses 0 3 components 3 power 2178
+q2026 combined issued 13 grades 12 hits 7 wins/losses 0 3 components 3 power 2178
+verified 119 summary rows 4935 subgroups 31 bands 144 stratified calibration rows
+robustness
+alternate parser annual 654 294 309 -0.022935779816513763
+alternate parser q1 681 403 420 -0.024963289280469897
+verified [('calibration', 48), ('common', 16), ('crossed', 20), ('power', 225), ('structural-calls', 1777)]
+cases
+Topgolf 0000837465-26-000017
+error documents 102
+Tuya unsigned group profit tag 0001104659-22-052200
+peer alternatives 847
+disjoint
+Sample, rows, sets, issuers, connected components, maximum disjoint count
+annual 723 240 365 61 78
+annual-including-proposed 581 291 306 47 55
+q1 744 244 359 58 76
+q1-including-proposed 619 299 310 47 56
+f2018 58 29 64 17 19
+f2018-including-proposed 55 34 74 15 17
+f2021 84 42 90 20 26
+f2021-including-proposed 77 55 97 15 19
+f2024 68 36 80 19 25
+f2024-including-proposed 59 43 85 14 18
+q2011 8 4 9 2 3
+q2011-including-proposed 5 3 10 2 2
+q2026 12 6 12 3 3
+q2026-including-proposed 12 8 13 3 3
+foreign-across-years 210 97 165 29 46
+standalone-across-years 20 10 21 5 6
+pending-annual 145 54 145 32 35
+pending-q1 169 130 389 125 125
+pending-q2 89 50 149 45 45
+pending-guidance 6 6 6 6 6
+pending-all 409 198 592 174 178
+possible-index-triples 1209 805 170 32 50
+Verified all 22 rows with no re-use of issuer identifiers
+reader
+HTML SHA-256 da6824bdffa6ca956427b1eb4d6fdd88f44bafaa92d4769f10ab9b6594d0dea1
+Common cases, annual then Q1 [['261 / 574', '259 / 574', '245 / 574', '242 / 574'], ['381 / 619', '378 / 619', '356 / 619', '356 / 619']]
+Issuer reuse limits, foreign then quarterly ['46 / 210', '6 / 20']
+Q1 agreement, observed then earlier 54.7% 61.6% 64.5% 41.7% 55.9% 54.1%
+he 1360 all 7 sections, 8 same-case counts, 2 issuer limits, 119 chart rows, 6 agreement rates and selected details
+he 901 all 7 sections, 8 same-case counts, 2 issuer limits, 119 chart rows, 6 agreement rates and selected details
+he 360 all 7 sections, 8 same-case counts, 2 issuer limits, 119 chart rows, 6 agreement rates and selected details
+en 1360 all 7 sections, 8 same-case counts, 2 issuer limits, 119 chart rows, 6 agreement rates and selected details
+en 901 all 7 sections, 8 same-case counts, 2 issuer limits, 119 chart rows, 6 agreement rates and selected details
+en 360 all 7 sections, 8 same-case counts, 2 issuer limits, 119 chart rows, 6 agreement rates and selected details

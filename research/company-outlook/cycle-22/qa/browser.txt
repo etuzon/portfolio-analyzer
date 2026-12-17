@@ -1,0 +1,7 @@
+Chrome 157.0.8103.38 axe 4.14.1
+Passed standalone.html en 1366 sections 18 tables 21 figures 4 control sequence true
+Passed index.html he 375 sections 18 tables 21 figures 4 control sequence true
+Passed index.html he 1366 sections 18 tables 21 figures 4 control sequence true
+Passed standalone.html he 320 sections 18 tables 21 figures 4 control sequence true
+Passed index.html en 320 sections 18 tables 21 figures 4 control sequence true
+Passed standalone.html en 375 sections 18 tables 21 figures 4 control sequence true

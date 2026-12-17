@@ -1,0 +1,535 @@
+cik,name,sic,accession,reason,gaps
+0001047340,FRESH DEL MONTE PRODUCE INC,0100,0001047340-26-000015,different_fiscal_end,debt_to_revenue_percent
+0001584549,"VILLAGE FARMS INTERNATIONAL, INC.",0100,0001193125-26-104189,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001795139,GREEN THUMB INDUSTRIES INC.,0100,0001193125-26-071672,too_few_complete,
+0001848416,VERANO HOLDINGS CORP.,0100,0001628280-26-017011,missing_metrics,net_income_growth_percent
+0001687187,"RAMACO RESOURCES, INC.",1220,0001104659-26-020479,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001691303,"WARRIOR MET COAL, INC.",1220,0001193125-26-048914,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001710366,"CORE NATURAL RESOURCES, INC.",1220,0001710366-26-000007,too_few_complete,
+0000023194,COMSTOCK RESOURCES INC,1311,0001193125-26-059001,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000821483,"PAR PACIFIC HOLDINGS, INC.",1311,0000821483-26-000005,missing_metrics,net_income_growth_percent
+0000874499,GULFPORT ENERGY CORP,1311,0001628280-26-011487,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0000893538,SM ENERGY CO,1311,0000893538-26-000032,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001172358,"DORCHESTER MINERALS, L.P.",1311,0001437749-26-005376,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001349436,SANDRIDGE ENERGY INC,1311,0001628280-26-015318,missing_metrics,debt_to_revenue_percent
+0001384195,"RING ENERGY, INC.",1311,0001384195-26-000050,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001486159,CHORD ENERGY CORP,1311,0001486159-26-000005,missing_metrics,free_cash_flow_margin_percent
+0001520006,MATADOR RESOURCES CO,1311,0001520006-26-000002,conflicting_sales,
+0001533924,AMPLIFY ENERGY CORP.,1311,0001104659-26-025299,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001789832,HESS MIDSTREAM LP,1311,0001193125-26-071592,too_few_complete,
+0001928446,"GRANITE RIDGE RESOURCES, INC.",1311,0001928446-26-000007,missing_metrics,free_cash_flow_margin_percent
+0001980088,MACH NATURAL RESOURCES LP,1311,0001628280-26-017249,missing_metrics,free_cash_flow_margin_percent
+0001984060,ATLAS ENERGY SOLUTIONS INC.,1311,0001193125-26-067145,too_few_complete,
+0000923796,GEO GROUP INC,1520,0001193125-26-071747,too_few_complete,
+0001580905,"INSTALLED BUILDING PRODUCTS, INC.",1520,0001580905-26-000004,too_few_complete,
+0000861459,GRANITE CONSTRUCTION INC,1600,0000861459-26-000004,forecast,
+0000874238,"STERLING INFRASTRUCTURE, INC.",1600,0000874238-26-000024,forecast,
+0001124198,FLUOR CORP,1600,0001124198-26-000007,missing_metrics,debt_to_revenue_percent
+0001357615,"KBR, INC.",1600,0001357615-26-000051,different_fiscal_end,free_cash_flow_margin_percent
+0001372020,GREAT LAKES DREDGE & DOCK CORP,1600,0001193125-26-064007,forecast,
+0001402829,ORION GROUP HOLDINGS INC,1600,0001402829-26-000011,missing_metrics,net_income_growth_percent
+0000015615,MASTEC INC,1623,0000015615-26-000020,missing_metrics,debt_to_revenue_percent
+0000080035,PREFORMED LINE PRODUCTS CO,1623,0000080035-26-000007,forecast,
+0000700923,MYR GROUP INC.,1623,0000700923-26-000007,forecast,
+0001361538,PRIMORIS SERVICES CORP,1623,0001104659-26-018677,forecast,
+0001606163,"LIMBACH HOLDINGS, INC.",1700,0001628280-26-013285,missing_metrics,debt_to_revenue_percent
+0001633931,TOPBUILD CORP,1700,0001104659-26-020481,too_few_complete,
+0000105634,"EMCOR GROUP, INC.",1731,0000105634-26-000025,missing_metrics,debt_to_revenue_percent
+0001035983,COMFORT SYSTEMS USA INC,1731,0001104659-26-017530,too_few_complete,
+0001050915,"QUANTA SERVICES, INC.",1731,0001050915-26-000006,missing_metrics,debt_to_revenue_percent
+0001128928,FLOWERS FOODS INC,2000,0001193125-26-071441,different_fiscal_end,
+0001278027,"B&G FOODS, INC.",2000,0001104659-26-022961,different_fiscal_end,net_income_growth_percent
+0001579733,"VITAL FARMS, INC.",2000,0001193125-26-073423,different_fiscal_end,debt_to_revenue_percent
+0001655210,"BEYOND MEAT, INC.",2000,0001655210-26-000022,missing_metrics,net_income_growth_percent
+0001046257,INGREDION INC,2040,0001628280-26-008603,missing_metrics,debt_to_revenue_percent
+0001611647,"FRESHPET, INC.",2040,0001611647-26-000006,missing_metrics,debt_to_revenue_percent
+0000351834,SUNOPTA INC.,2080,0001062993-26-001270,different_fiscal_end,net_income_growth_percent
+0001482981,"VITA COCO COMPANY, INC.",2080,0001482981-26-000022,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001806347,WESTROCK COFFEE CO,2080,0001104659-26-025932,missing_metrics,net_income_growth_percent
+0001891101,BRC INC.,2080,0001891101-26-000022,missing_metrics,net_income_growth_percent
+0002042694,PRIMO BRANDS CORP,2080,0001628280-26-012779,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0000095574,"SUPERIOR GROUP OF COMPANIES, INC.",2300,0001437749-26-006653,too_few_complete,
+0001050797,COLUMBIA SPORTSWEAR CO,2300,0001050797-26-000028,missing_metrics,debt_to_revenue_percent
+0001060822,CARTERS INC,2300,0001060822-26-000016,different_fiscal_end,debt_to_revenue_percent
+0001846576,"FIGS, INC.",2300,0001628280-26-012333,missing_metrics,debt_to_revenue_percent
+0001760965,"KONTOOR BRANDS, INC.",2320,0001760965-26-000014,different_fiscal_end,
+0000060519,LOUISIANA-PACIFIC CORP,2400,0000060519-26-000012,too_few_complete,
+0001069878,TREX CO INC,2400,0001193125-26-068732,missing_metrics,debt_to_revenue_percent
+0001315257,KOPPERS HOLDINGS INC.,2400,0001315257-26-000012,too_few_complete,
+0001436208,LEGACY HOUSING CORP,2451,0001104659-26-027133,conflicting_sales,debt_to_revenue_percent
+0000058492,LEGGETT & PLATT INC,2510,0000058492-26-000107,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000827187,SLEEP NUMBER CORP,2510,0000827187-26-000014,different_fiscal_end,net_income_growth_percent debt_to_revenue_percent
+0001206264,SOMNIGROUP INTERNATIONAL INC.,2510,0001206264-26-000015,too_few_complete,
+0000075677,PACKAGING CORP OF AMERICA,2650,0001193125-26-074129,too_few_complete,
+0000091767,SONOCO PRODUCTS CO,2650,0000091767-26-000008,missing_metrics,debt_to_revenue_percent
+0001408075,GRAPHIC PACKAGING HOLDING CO,2650,0001408075-26-000009,conflicting_sales,free_cash_flow_margin_percent
+0000896264,USANA HEALTH SCIENCES INC,2833,0000896264-26-000021,different_fiscal_end,debt_to_revenue_percent
+0001754195,TRULIEVE CANNABIS CORP.,2833,0001754195-26-000019,missing_metrics,net_income_growth_percent
+0001819253,BIOTE CORP.,2833,0001193125-26-106099,too_few_complete,
+0000818033,"HERON THERAPEUTICS, INC. /DE/",2834,0001193125-26-073515,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000872589,"REGENERON PHARMACEUTICALS, INC.",2834,0000872589-26-000008,missing_metrics,debt_to_revenue_percent
+0000874015,IONIS PHARMACEUTICALS INC,2834,0000874015-26-000115,missing_metrics,net_income_growth_percent
+0000875320,VERTEX PHARMACEUTICALS INC / MA,2834,0000875320-26-000056,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001001316,"TG THERAPEUTICS, INC.",2834,0001437749-26-006133,missing_metrics,debt_to_revenue_percent
+0001034842,RIGEL PHARMACEUTICALS INC,2834,0001034842-26-000015,missing_metrics,free_cash_flow_margin_percent
+0001048477,BIOMARIN PHARMACEUTICAL INC,2834,0001048477-26-000004,missing_metrics,debt_to_revenue_percent
+0001080014,"INNOVIVA, INC.",2834,0001193125-26-071776,missing_metrics,debt_to_revenue_percent
+0001082554,UNITED THERAPEUTICS CORP,2834,0001082554-26-000006,missing_metrics,debt_to_revenue_percent
+0001104506,INSMED INC,2834,0001104506-26-000009,missing_metrics,net_income_growth_percent
+0001267565,"COLLEGIUM PHARMACEUTICAL, INC",2834,0001628280-26-011992,missing_metrics,debt_to_revenue_percent
+0001326732,XENCOR INC,2834,0001326732-26-000015,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001347178,VANDA PHARMACEUTICALS INC.,2834,0001628280-26-007460,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001393434,"OCULAR THERAPEUTIX, INC",2834,0001104659-26-010664,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001434868,"ESPERION THERAPEUTICS, INC.",2834,0001628280-26-016522,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001437402,"ARDELYX, INC.",2834,0001437402-26-000013,missing_metrics,net_income_growth_percent
+0001438533,"TRAVERE THERAPEUTICS, INC.",2834,0001438533-26-000014,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent debt_to_revenue_percent
+0001439222,"AGIOS PHARMACEUTICALS, INC.",2834,0001439222-26-000025,missing_metrics,debt_to_revenue_percent
+0001446847,IRONWOOD PHARMACEUTICALS INC,2834,0001104659-26-020489,missing_metrics,debt_to_revenue_percent
+0001492422,"APELLIS PHARMACEUTICALS, INC.",2834,0001193125-26-065179,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001570562,"EVOLUS, INC.",2834,0001628280-26-014001,missing_metrics,net_income_growth_percent
+0001590750,"VIRIDIAN THERAPEUTICS, INC.DE",2834,0001590750-26-000007,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001599901,"AVIDITY BIOSCIENCES, INC.",2834,0001599901-26-000031,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001607678,"VIKING THERAPEUTICS, INC.",2834,0001193125-26-046876,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001609809,"SERES THERAPEUTICS, INC.",2834,0001193125-26-103276,unsupported_sales,revenue_growth_percent debt_to_revenue_percent net_margin_change_percent
+0001625297,"INDIVIOR PHARMACEUTICALS, INC.",2834,0001628280-26-012237,too_few_complete,
+0001636282,"SPYRE THERAPEUTICS, INC.",2834,0001636282-26-000020,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001658247,"CRINETICS PHARMACEUTICALS, INC.",2834,0001658247-26-000012,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001676725,"IDEAYA BIOSCIENCES, INC.",2834,0001193125-26-054533,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001689375,"ENTRADA THERAPEUTICS, INC.",2834,0001689375-26-000011,missing_metrics,debt_to_revenue_percent
+0001689548,"PRAXIS PRECISION MEDICINES, INC.",2834,0001689548-26-000029,unsupported_sales,net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001739104,ELANCO ANIMAL HEALTH INC,2834,0001739104-26-000012,too_few_complete,
+0001743881,"BRIDGEBIO PHARMA, INC.",2834,0001743881-26-000009,missing_metrics,net_income_growth_percent
+0001759425,"MIRUM PHARMACEUTICALS, INC.",2834,0001759425-26-000013,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001817713,"JANUX THERAPEUTICS, INC.",2834,0001193125-26-076918,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001831828,"VERA THERAPEUTICS, INC.",2834,0001193125-26-077442,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001861560,"NUVALENT, INC.",2834,0001193125-26-073317,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001888886,STRUCTURE THERAPEUTICS INC.,2834,0001104659-26-020562,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000744218,"CELLDEX THERAPEUTICS, INC.",2835,0001104659-26-019652,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000874716,IDEXX LABORATORIES INC /DE,2835,0000874716-26-000038,too_few_complete,
+0000899923,MYRIAD GENETICS INC,2835,0000899923-26-000018,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001521036,"LANTHEUS HOLDINGS, INC.",2835,0001193125-26-073498,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001652130,"INTELLIA THERAPEUTICS, INC.",2835,0001193125-26-076550,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001906324,QUIDELORTHO CORP,2835,0001906324-26-000008,different_fiscal_end,net_income_growth_percent
+0001368514,"ADMA BIOLOGICS, INC.",2836,0001140361-26-006815,too_few_complete,
+0001425205,"IOVANCE BIOTHERAPEUTICS, INC.",2836,0001104659-26-018899,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001706431,"VIR BIOTECHNOLOGY, INC.",2836,0001628280-26-010749,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000822663,INTERPARFUMS INC,2844,0001753926-26-000464,unsupported_sales,
+0001868726,"OLAPLEX HOLDINGS, INC.",2844,0001868726-26-000009,too_few_complete,
+0001944048,KENVUE INC.,2844,0001944048-26-000030,different_fiscal_end,debt_to_revenue_percent
+0000005981,AMERICAN VANGUARD CORP,2870,0001193125-26-108593,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent debt_to_revenue_percent
+0001285785,MOSAIC CO,2870,0001285785-26-000017,missing_metrics,debt_to_revenue_percent
+0001324404,"CF INDUSTRIES HOLDINGS, INC.",2870,0001324404-26-000007,too_few_complete,
+0001425292,"CVR PARTNERS, LP",2870,0001425292-26-000011,missing_metrics,debt_to_revenue_percent
+0000928054,FLOTEK INDUSTRIES INC/CN/,2890,0000928054-26-000020,missing_metrics,free_cash_flow_margin_percent
+0001515156,"ARQ, INC.",2890,0001515156-26-000021,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001590714,ELEMENT SOLUTIONS INC,2890,0001590714-26-000018,missing_metrics,free_cash_flow_margin_percent
+0001609804,ORION S.A.,2890,0001628280-26-008601,too_few_complete,
+0000007431,ARMSTRONG WORLD INDUSTRIES INC,3089,0001193125-26-065183,forecast,
+0000069488,MYERS INDUSTRIES INC,3089,0001193125-26-092521,forecast,
+0000814453,NEWELL BRANDS INC.,3089,0000814453-26-000008,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000896622,"APTARGROUP, INC.",3089,0000896622-26-000007,missing_metrics,debt_to_revenue_percent
+0001026655,CORE MOLDING TECHNOLOGIES INC,3089,0001026655-26-000009,forecast,
+0001101302,ENTEGRIS INC,3089,0001101302-26-000012,forecast,
+0001758021,KARAT PACKAGING INC.,3089,0001758021-26-000010,missing_metrics,debt_to_revenue_percent
+0001833197,"LATHAM GROUP, INC.",3089,0001833197-26-000017,missing_metrics,net_income_growth_percent
+0000110471,WOLVERINE WORLD WIDE INC /DE/,3140,0001628280-26-012614,different_fiscal_end,
+0000895456,"ROCKY BRANDS, INC.",3140,0001437749-26-007634,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000913241,"STEVEN MADDEN, LTD.",3140,0001628280-26-012995,conflicting_sales,debt_to_revenue_percent
+0000912562,"GIBRALTAR INDUSTRIES, INC.",3310,0000912562-26-000025,too_few_complete,
+0000073309,NUCOR CORP,3312,0001193125-26-071575,missing_metrics,debt_to_revenue_percent
+0000899751,TITAN INTERNATIONAL INC,3312,0000899751-26-000007,missing_metrics,net_income_growth_percent
+0001022671,STEEL DYNAMICS INC,3312,0001104659-26-021395,too_few_complete,
+0001514705,"SUNCOKE ENERGY, INC.",3312,0001514705-26-000010,too_few_complete,
+0001598428,METALLUS INC.,3312,0001193125-26-061042,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0000004281,HOWMET AEROSPACE INC.,3350,0000004281-26-000012,too_few_complete,
+0000089439,MUELLER INDUSTRIES INC,3350,0000089439-26-000008,different_fiscal_end,debt_to_revenue_percent
+0000811596,KAISER ALUMINUM CORP,3350,0001193125-26-059575,missing_metrics,debt_to_revenue_percent
+0000850429,TREDEGAR CORP,3350,0001628280-26-016665,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000009389,BALL CORP,3411,0001104659-26-017410,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000849869,SILGAN HOLDINGS INC,3411,0001628280-26-012202,too_few_complete,
+0001219601,"CROWN HOLDINGS, INC.",3411,0001628280-26-012904,too_few_complete,
+0000002098,ACME UNITED CORP,3420,0001193125-26-102079,missing_metrics,debt_to_revenue_percent
+0000031107,EASTERN CO,3420,0001654954-26-001850,different_fiscal_end,net_income_growth_percent profit_margin_percent net_margin_change_percent
+0000091440,SNAP-ON INC,3420,0000091440-26-000045,different_fiscal_end,free_cash_flow_margin_percent
+0000093556,"STANLEY BLACK & DECKER, INC.",3420,0000093556-26-000009,different_fiscal_end,
+0000874396,"LIFETIME BRANDS, INC",3420,0000874396-26-000008,missing_metrics,net_income_growth_percent
+0000920371,"SIMPSON MANUFACTURING CO., INC.",3420,0001628280-26-012920,too_few_complete,
+0001822492,HILLMAN SOLUTIONS CORP.,3420,0001822492-26-000019,different_fiscal_end,
+0000102729,VALMONT INDUSTRIES INC,3440,0000102729-26-000007,different_fiscal_end,
+0001443669,PROTO LABS INC,3440,0001443669-26-000010,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001739445,"ARCOSA, INC.",3440,0001739445-26-000029,missing_metrics,debt_to_revenue_percent
+0000076282,PARK OHIO HOLDINGS CORP,3460,0000076282-26-000007,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0000842633,TRIMAS CORP,3460,0000842633-26-000012,too_few_complete,
+0001104657,MATERION CORP,3460,0001104657-26-000011,missing_metrics,free_cash_flow_margin_percent
+0001766368,"MAYVILLE ENGINEERING COMPANY, INC.",3460,0001104659-26-023496,missing_metrics,debt_to_revenue_percent
+0000080172,NATIONAL PRESTO INDUSTRIES INC,3480,0001437749-26-008214,missing_metrics,debt_to_revenue_percent
+0000095029,STURM RUGER & CO INC,3480,0001174947-26-000243,missing_metrics,debt_to_revenue_percent
+0001069183,"AXON ENTERPRISE, INC.",3480,0001628280-26-011360,too_few_complete,
+0000025445,"CRANE NXT, CO.",3490,0000025445-26-000009,too_few_complete,
+0000795403,WATTS WATER TECHNOLOGIES INC,3490,0001104659-26-018541,missing_metrics,debt_to_revenue_percent
+0001024795,"HELIOS TECHNOLOGIES, INC.",3490,0001193125-26-087747,different_fiscal_end,
+0001944013,CRANE CO,3490,0001944013-26-000095,missing_metrics,free_cash_flow_margin_percent
+0000014930,BRUNSWICK CORP,3510,0000014930-26-000027,too_few_complete,
+0000026172,CUMMINS INC,3510,0000026172-26-000009,missing_metrics,debt_to_revenue_percent
+0001137091,"POWER SOLUTIONS INTERNATIONAL, INC.",3510,0001628280-26-013207,missing_metrics,free_cash_flow_margin_percent
+0001486957,"BWX TECHNOLOGIES, INC.",3510,0001486957-26-000007,too_few_complete,
+0000880266,AGCO CORP /DE,3523,0000880266-26-000010,missing_metrics,net_income_growth_percent
+0000897077,ALAMO GROUP INC,3523,0000897077-26-000016,missing_metrics,debt_to_revenue_percent
+0000018230,CATERPILLAR INC,3531,0000018230-26-000008,missing_metrics,debt_to_revenue_percent
+0000061986,MANITOWOC CO INC,3531,0001193125-26-057356,forecast,
+0000792987,ASTEC INDUSTRIES INC,3531,0000792987-26-000011,forecast,
+0001287213,"DOUGLAS DYNAMICS, INC",3531,0001437749-26-005316,forecast,
+0000877212,ZEBRA TECHNOLOGIES CORP,3560,0001628280-26-007668,too_few_complete,
+0001439288,ZURN ELKAY WATER SOLUTIONS CORP,3560,0001628280-26-006372,missing_metrics,free_cash_flow_margin_percent
+0001699150,INGERSOLL RAND INC.,3560,0001628280-26-008617,missing_metrics,debt_to_revenue_percent
+0001718512,GATES INDUSTRIAL CORP PLC,3560,0001628280-26-007719,too_few_complete,
+0000030625,FLOWSERVE CORP,3561,0000030625-26-000003,conflicting_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000042682,GORMAN RUPP CO,3561,0001193125-26-084820,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000042888,GRACO INC,3561,0000042888-26-000081,different_fiscal_end,debt_to_revenue_percent
+0000216228,ITT INC.,3561,0000216228-26-000012,missing_metrics,free_cash_flow_margin_percent
+0000832101,IDEX CORP /DE/,3561,0000832101-26-000003,too_few_complete,
+0001524472,XYLEM INC.,3561,0001524472-26-000012,too_few_complete,
+0000082811,REGAL REXNORD CORP,3569,0000082811-26-000054,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001877322,ESAB CORP,3569,0001877322-26-000007,too_few_complete,
+0000051143,INTERNATIONAL BUSINESS MACHINES CORP,3570,0000051143-26-000010,missing_metrics,debt_to_revenue_percent
+0000926326,"OMNICELL, INC.",3571,0000926326-26-000006,missing_metrics,debt_to_revenue_percent
+0001580808,"A10 NETWORKS, INC.",3576,0001580808-26-000014,too_few_complete,
+0001596532,"ARISTA NETWORKS, INC.",3576,0001596532-26-000013,missing_metrics,debt_to_revenue_percent
+0000028823,"DIEBOLD NIXDORF, INC",3578,0000028823-26-000008,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0000070866,NCR VOYIX CORP,3578,0000070866-26-000006,too_few_complete,
+0000708821,PAR TECHNOLOGY CORP,3578,0000708821-26-000027,missing_metrics,net_income_growth_percent
+0001974138,NCR ATLEOS CORP,3578,0001628280-26-012576,too_few_complete,
+0000097134,TENNANT CO,3580,0000097134-26-000008,too_few_complete,
+0000769520,MIDDLEBY CORP,3580,0000769520-26-000011,different_fiscal_end,
+0001834622,"HAYWARD HOLDINGS, INC.",3580,0001834622-26-000008,too_few_complete,
+0000824142,"AAON, INC.",3585,0000824142-26-000005,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001069202,LENNOX INTERNATIONAL INC,3585,0001069202-26-000028,missing_metrics,debt_to_revenue_percent
+0001783180,CARRIER GLOBAL CORP,3585,0001783180-26-000008,too_few_complete,
+0000931148,GRAFTECH INTERNATIONAL LTD,3620,0000931148-26-000017,missing_metrics,net_income_growth_percent
+0001093691,PLUG POWER INC,3620,0001104659-26-022286,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001664703,BLOOM ENERGY CORP,3620,0001628280-26-006516,conflicting_sales,net_income_growth_percent
+0000038725,FRANKLIN ELECTRIC CO INC,3621,0000038725-26-000009,missing_metrics,debt_to_revenue_percent
+0001474735,GENERAC HOLDINGS INC.,3621,0001437749-26-004568,too_few_complete,
+0000091142,SMITH A O CORP,3630,0000091142-26-000008,too_few_complete,
+0000106640,WHIRLPOOL CORP /DE/,3630,0000106640-26-000009,missing_metrics,net_income_growth_percent
+0001857853,"TRAEGER, INC.",3630,0001628280-26-015450,missing_metrics,net_income_growth_percent
+0001957132,"SHARKNINJA, INC.",3630,0001957132-26-000015,too_few_complete,
+0000101984,UNIVERSAL ELECTRONICS INC,3651,0000101984-26-000039,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001587523,KNOWLES CORP,3651,0001587523-26-000005,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001736946,"ARLO TECHNOLOGIES, INC.",3651,0001736946-26-000031,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000926282,"ADTRAN HOLDINGS, INC.",3661,0001193125-26-073878,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001122904,"NETGEAR, INC.",3661,0001193125-26-051346,missing_metrics,debt_to_revenue_percent
+0001022652,INSEEGO CORP.,3669,0001022652-26-000005,missing_metrics,debt_to_revenue_percent
+0001493761,TURTLE BEACH CORP,3669,0001193125-26-104436,too_few_complete,
+0000048898,HUBBELL INC,3670,0001628280-26-007500,missing_metrics,debt_to_revenue_percent
+0000103730,VISHAY INTERTECHNOLOGY INC,3670,0000103730-26-000019,missing_metrics,net_income_growth_percent
+0001005284,UNIVERSAL DISPLAY CORP PA,3670,0001193125-26-059371,missing_metrics,debt_to_revenue_percent
+0001487952,"VISHAY PRECISION GROUP, INC.",3670,0001437749-26-005982,too_few_complete,
+0000026058,CTS CORP,3672,0001193125-26-067039,missing_metrics,debt_to_revenue_percent
+0000863436,BENCHMARK ELECTRONICS INC,3672,0001193125-26-064849,conflicting_sales,
+0001116942,TTM TECHNOLOGIES INC,3672,0001193125-26-051976,different_fiscal_end,
+0001643303,NANO DIMENSION LTD.,3672,0001193125-26-134641,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent debt_to_revenue_percent
+0000751978,VICOR CORP,3679,0001193125-26-085102,conflicting_sales,debt_to_revenue_percent
+0000927003,ADVANCED ENERGY INDUSTRIES INC,3679,0001104659-26-014731,forecast,
+0001114995,IMPINJ INC,3679,0001193125-26-042813,forecast,
+0001674101,VERTIV HOLDINGS CO,3679,0001674101-26-000008,forecast,
+0000875657,ULTRALIFE CORP,3690,0001437749-26-009385,too_few_complete,
+0001076930,NOVANTA INC,3690,0001193125-26-064230,too_few_complete,
+0001429764,BLINK CHARGING CO.,3690,0001493152-26-014238,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001469367,SUNRUN INC.,3690,0001628280-26-012289,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001760689,"MICROVAST HOLDINGS, INC.",3690,0001628280-26-018264,missing_metrics,net_income_growth_percent
+0001811414,QUANTUMSCAPE CORP,3690,0001193125-26-071556,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001828318,ENOVIX CORP,3690,0001828318-26-000006,different_fiscal_end,net_income_growth_percent
+0000037996,FORD MOTOR CO,3711,0000037996-26-000015,missing_metrics,debt_to_revenue_percent
+0000075362,PACCAR INC,3711,0001193125-26-057025,missing_metrics,debt_to_revenue_percent current_ratio
+0000277509,FEDERAL SIGNAL CORP /DE/,3711,0001628280-26-011576,missing_metrics,debt_to_revenue_percent
+0000775158,OSHKOSH CORP,3711,0001193125-26-054061,missing_metrics,debt_to_revenue_percent
+0001318605,"TESLA, INC.",3711,0001628280-26-003952,too_few_complete,
+0001467858,GENERAL MOTORS CO,3711,0001467858-26-000013,conflicting_sales,debt_to_revenue_percent
+0001811210,"LUCID GROUP, INC.",3711,0001628280-26-011053,missing_metrics,net_income_growth_percent
+0001874178,"RIVIAN AUTOMOTIVE, INC. / DE",3711,0001874178-26-000008,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001819848,"JOBY AVIATION, INC.",3721,0001819848-26-000160,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001823652,"EVE HOLDING, INC.",3721,0001554855-26-000300,unsupported_sales,net_income_growth_percent
+0001824502,ARCHER AVIATION INC.,3721,0001824502-26-000019,unsupported_sales,revenue_growth_percent net_income_growth_percent net_margin_change_percent
+0000008063,ASTRONICS CORP,3728,0000008063-26-000021,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000030305,DUCOMMUN INC /DE/,3728,0001628280-26-011952,too_few_complete,
+0002000178,LOAR HOLDINGS INC.,3728,0002000178-26-000003,missing_metrics,free_cash_flow_margin_percent
+0000099780,TRINITY INDUSTRIES INC,3743,0000099780-26-000014,missing_metrics,debt_to_revenue_percent current_ratio
+0000943452,WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORP,3743,0001628280-26-008067,too_few_complete,
+0001320854,"FREIGHTCAR AMERICA, INC.",3743,0001193125-26-098668,conflicting_sales,net_income_growth_percent
+0000793952,"HARLEY-DAVIDSON, INC.",3751,0000793952-26-000011,conflicting_sales,
+0001424929,FOX FACTORY HOLDING CORP,3751,0001424929-26-000012,different_fiscal_end,
+0001898795,"LIVEWIRE GROUP, INC.",3751,0001898795-26-000028,missing_metrics,net_income_growth_percent
+0000313616,DANAHER CORP /DE/,3823,0000313616-26-000062,forecast,
+0000851205,COGNEX CORP,3823,0000851205-26-000012,missing_metrics,debt_to_revenue_percent
+0000882835,ROPER TECHNOLOGIES INC,3823,0000882835-26-000009,missing_metrics,free_cash_flow_margin_percent
+0001037868,AMETEK INC/,3823,0001037868-26-000016,forecast,
+0001049502,MKS INC,3823,0001193125-26-066820,forecast,
+0001659166,FORTIVE CORP,3823,0001659166-26-000007,forecast,
+0000021535,COHU INC,3825,0001437749-26-004339,different_fiscal_end,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000046129,ALLIENT INC,3825,0001104659-26-024123,missing_metrics,debt_to_revenue_percent
+0000097210,"TERADYNE, INC",3825,0001193125-26-059002,missing_metrics,debt_to_revenue_percent
+0000780571,"ITRON, INC.",3825,0000780571-26-000033,too_few_complete,
+0001036262,INTEST CORP,3825,0001036262-26-000012,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001967680,VERALTO CORP,3825,0001967680-26-000011,too_few_complete,
+0000097745,THERMO FISHER SCIENTIFIC INC.,3829,0000097745-26-000018,too_few_complete,
+0000704532,ONTO INNOVATION INC.,3829,0001193125-26-066937,different_fiscal_end,debt_to_revenue_percent
+0000728385,BIRCHTECH CORP.,3829,0001477932-26-001835,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000864749,TRIMBLE INC.,3829,0000864749-26-000015,different_fiscal_end,
+0001809987,"MIRION TECHNOLOGIES, INC.",3829,0001628280-26-009869,missing_metrics,net_income_growth_percent
+0000914156,UFP TECHNOLOGIES INC,3841,0001628280-26-012816,missing_metrics,free_cash_flow_margin_percent
+0001116463,ORASURE TECHNOLOGIES INC,3841,0001116463-26-000016,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001237831,GLOBUS MEDICAL INC,3841,0001628280-26-011209,missing_metrics,debt_to_revenue_percent
+0001376339,"MIMEDX GROUP, INC.",3841,0001376339-26-000011,missing_metrics,free_cash_flow_margin_percent
+0001459839,"SI-BONE, INC.",3841,0001459839-26-000036,missing_metrics,net_income_growth_percent
+0001665988,BIOVENTUS INC.,3841,0001665988-26-000011,missing_metrics,net_income_growth_percent
+0000718937,STAAR SURGICAL CO,3851,0000718937-26-000004,different_fiscal_end,net_income_growth_percent debt_to_revenue_percent
+0001111485,"RXSIGHT, INC.",3851,0001193125-26-071775,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001504776,WARBY PARKER INC.,3851,0001504776-26-000006,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001710155,"NATIONAL VISION HOLDINGS, INC.",3851,0001628280-26-014379,different_fiscal_end,net_income_growth_percent
+0000046080,"HASBRO, INC.",3944,0000046080-26-000011,different_fiscal_end,
+0001009829,JAKKS PACIFIC INC,3944,0001185185-26-000723,missing_metrics,debt_to_revenue_percent
+0001704711,"FUNKO, INC.",3944,0001704711-26-000020,missing_metrics,net_income_growth_percent
+0000033488,ESCALADE INC,3949,0001437749-26-006094,too_few_complete,
+0000837465,CALLAWAY GOLF CO,3949,0000837465-26-000010,missing_metrics,net_income_growth_percent
+0000913277,CLARUS CORP,3949,0001104659-26-024159,missing_metrics,net_income_growth_percent
+0001670592,"YETI HOLDINGS, INC.",3949,0001670592-26-000013,different_fiscal_end,
+0001672013,ACUSHNET HOLDINGS CORP.,3949,0001672013-26-000057,too_few_complete,
+0000003453,"MATSON, INC.",4400,0001104659-26-020944,forecast,
+0000056047,KIRBY CORP,4400,0001193125-26-054016,forecast,
+0000098222,TIDEWATER INC,4400,0001437749-26-006391,forecast,
+0000884887,ROYAL CARIBBEAN CRUISES LTD,4400,0000884887-26-000007,missing_metrics,debt_to_revenue_percent
+0001513761,NORWEGIAN CRUISE LINE HOLDINGS LTD.,4400,0001104659-26-022067,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001679049,"INTERNATIONAL SEAWAYS, INC.",4400,0001104659-26-020113,missing_metrics,free_cash_flow_margin_percent
+0001326200,GENCO SHIPPING & TRADING LTD,4412,0001104659-26-017117,missing_metrics,debt_to_revenue_percent
+0001606909,PANGAEA LOGISTICS SOLUTIONS LTD.,4412,0001606909-26-000010,missing_metrics,free_cash_flow_margin_percent
+0001690334,SEACOR MARINE HOLDINGS INC.,4412,0001193125-26-072102,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000793733,SKYWEST INC,4512,0001104659-26-016358,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001362468,ALLEGIANT TRAVEL CO,4512,0001362468-26-000008,conflicting_sales,net_income_growth_percent
+0001498710,"SPIRIT AVIATION HOLDINGS, INC.",4512,0001628280-26-018265,inconsistent_annual_end,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent current_ratio net_margin_change_percent
+0001670076,"FRONTIER GROUP HOLDINGS, INC.",4512,0001670076-26-000020,too_few_complete,
+0001743907,"SUN COUNTRY AIRLINES HOLDINGS, INC.",4512,0001743907-26-000032,too_few_complete,
+0000040211,GATX CORP,4700,0000040211-26-000018,missing_metrics,free_cash_flow_margin_percent current_ratio
+0001075531,BOOKING HOLDINGS INC.,4700,0001075531-26-000009,too_few_complete,
+0001166003,"XPO, INC.",4700,0001166003-26-000016,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001324424,"EXPEDIA GROUP, INC.",4700,0001324424-26-000008,too_few_complete,
+0001512499,"LINDBLAD EXPEDITIONS HOLDINGS, INC.",4700,0001437749-26-005873,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001682745,VERRA MOBILITY CORP,4700,0001193125-26-067293,conflicting_sales,
+0001820872,"GLOBAL BUSINESS TRAVEL GROUP, INC.",4700,0001628280-26-015817,missing_metrics,net_income_growth_percent
+0001852244,"GXO LOGISTICS, INC.",4700,0001852244-26-000007,missing_metrics,debt_to_revenue_percent
+0001929561,"RXO, INC.",4700,0001929561-26-000013,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000908937,SIRIUS XM HOLDINGS INC.,4832,0000908937-26-000006,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001400891,"IHEARTMEDIA, INC.",4832,0001628280-26-013221,missing_metrics,net_income_growth_percent
+0001499832,"TOWNSQUARE MEDIA, INC.",4832,0001499832-26-000020,missing_metrics,net_income_growth_percent
+0000043196,"GRAY MEDIA, INC",4833,0001437749-26-005803,too_few_complete,
+0001109116,ENTRAVISION COMMUNICATIONS CORP,4833,0001193125-26-093993,missing_metrics,net_income_growth_percent
+0001142417,"NEXSTAR MEDIA GROUP, INC.",4833,0001193125-26-078361,too_few_complete,
+0001560385,LIBERTY MEDIA CORP,4833,0001104659-26-020653,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0002041610,PARAMOUNT SKYDANCE CORP,4833,0002041610-26-000011,inconsistent_annual_end,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent current_ratio net_margin_change_percent
+0000019745,CHESAPEAKE UTILITIES CORP,4923,0001628280-26-011753,too_few_complete,
+0001039684,ONEOK INC /NEW/,4923,0001039684-26-000006,too_few_complete,
+0001612720,NEXTDECADE CORP,4923,0001612720-26-000009,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001981599,"CENTURI HOLDINGS, INC.",4923,0001981599-26-000020,different_fiscal_end,net_income_growth_percent
+0000003570,CHENIERE ENERGY INC,4924,0000003570-26-000005,conflicting_sales,
+0001383650,"CHENIERE ENERGY PARTNERS, L.P.",4924,0001383650-26-000005,too_few_complete,
+0001587732,"ONE GAS, INC.",4924,0001587732-26-000009,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001749723,NEW FORTRESS ENERGY INC.,4924,0001749723-26-000032,conflicting_sales,net_income_growth_percent
+0001888447,"EXCELERATE ENERGY, INC.",4924,0001193125-26-078407,missing_metrics,free_cash_flow_margin_percent
+0001368265,CLEAN ENERGY FUELS CORP.,4932,0001104659-26-019215,missing_metrics,net_income_growth_percent
+0001826600,"MONTAUK RENEWABLES, INC.",4932,0001193125-26-102364,too_few_complete,
+0001842279,OPAL FUELS INC.,4932,0001628280-26-017908,conflicting_sales,
+0000823768,WASTE MANAGEMENT INC,4953,0001104659-26-012049,missing_metrics,debt_to_revenue_percent
+0000911177,CASELLA WASTE SYSTEMS INC,4953,0000911177-26-000008,missing_metrics,debt_to_revenue_percent
+0001060391,"REPUBLIC SERVICES, INC.",4953,0001060391-26-000094,conflicting_sales,
+0000945983,"CLIMB GLOBAL SOLUTIONS, INC.",5045,0001437749-26-006072,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001897762,INGRAM MICRO HOLDING CORP,5045,0001628280-26-013588,different_fiscal_end,
+0000352825,FOSTER L B CO,5051,0000352825-26-000016,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0000861884,"RELIANCE, INC.",5051,0001104659-26-020651,too_few_complete,
+0001481582,RYERSON HOLDING CORP,5051,0001193125-26-062397,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000703604,"DISTRIBUTION SOLUTIONS GROUP, INC.",5080,0000703604-26-000008,missing_metrics,net_income_growth_percent
+0000925528,HUDSON TECHNOLOGIES INC /NY,5080,0001104659-26-028445,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001754170,AERSALE CORP,5080,0001104659-26-025574,too_few_complete,
+0001021561,"NU SKIN ENTERPRISES, INC.",5122,0001140361-26-005130,missing_metrics,net_income_growth_percent
+0000088121,SEABOARD CORP /DE/,5150,0000088121-26-000012,missing_metrics,debt_to_revenue_percent
+0000821026,"ANDERSONS, INC.",5150,0000821026-26-000010,conflicting_sales,
+0000105418,WEIS MARKETS INC,5411,0000105418-26-000024,different_fiscal_end,debt_to_revenue_percent
+0001575515,"SPROUTS FARMERS MARKET, INC.",5411,0001575515-26-000008,different_fiscal_end,debt_to_revenue_percent
+0001771515,GROCERY OUTLET HOLDING CORP.,5411,0001771515-26-000015,different_fiscal_end,
+0000898173,O REILLY AUTOMOTIVE INC,5531,0000898173-26-000009,missing_metrics,debt_to_revenue_percent
+0001158449,ADVANCE AUTO PARTS INC,5531,0001193125-26-051305,different_fiscal_end,net_income_growth_percent
+0000216085,HAVERTY FURNITURE COMPANIES INC,5712,0001628280-26-012199,missing_metrics,debt_to_revenue_percent
+0001875444,"ARHAUS, INC.",5712,0001875444-26-000010,missing_metrics,debt_to_revenue_percent
+0001620533,SHAKE SHACK INC.,5810,0001620533-26-000018,too_few_complete,
+0001704720,"CANNAE HOLDINGS, INC.",5810,0001704720-26-000045,missing_metrics,net_income_growth_percent
+0001866581,DUTCH BROS INC.,5810,0001866581-26-000006,too_few_complete,
+0000840489,"FIRSTCASH HOLDINGS, INC.",5900,0000840489-26-000032,conflicting_sales,
+0000908315,WINMARK CORP,5900,0000908315-26-000007,different_fiscal_end,debt_to_revenue_percent
+0001573221,"THEREALREAL, INC.",5900,0001573221-26-000010,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001803914,"PLAYBOY, INC.",5900,0001628280-26-018238,missing_metrics,net_income_growth_percent
+0001883313,"SAVERS VALUE VILLAGE, INC.",5900,0001883313-26-000014,different_fiscal_end,
+0001590584,CIVEO CORP,7000,0001590584-26-000021,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001674168,HILTON GRAND VACATIONS INC.,7000,0001674168-26-000017,conflicting_sales,current_ratio
+0001712189,TARGET HOSPITALITY CORP.,7000,0001104659-26-026351,conflicting_sales,free_cash_flow_margin_percent debt_to_revenue_percent
+0000089089,SERVICE CORP INTERNATIONAL,7200,0001628280-26-007695,too_few_complete,
+0000105319,"WW INTERNATIONAL, INC.",7200,0001193125-26-107176,inconsistent_annual_end,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent current_ratio net_margin_change_percent
+0001016281,CARRIAGE SERVICES INC,7200,0001016281-26-000021,too_few_complete,
+0001345016,YELP INC,7200,0001345016-26-000019,missing_metrics,debt_to_revenue_percent
+0001856236,"EUROPEAN WAX CENTER, INC.",7200,0001193125-26-091643,different_fiscal_end,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent current_ratio net_margin_change_percent
+0001334978,"CLEAR CHANNEL OUTDOOR HOLDINGS, INC.",7310,0001334978-26-000010,missing_metrics,net_income_growth_percent
+0001377630,"NATIONAL CINEMEDIA, INC.",7310,0001193125-26-076788,different_fiscal_end,net_income_growth_percent debt_to_revenue_percent
+0001538379,"IBOTTA, INC.",7310,0001628280-26-011838,too_few_complete,
+0001556739,"THRYV HOLDINGS, INC.",7310,0001556739-26-000013,missing_metrics,net_income_growth_percent
+0001705110,ANGI INC.,7310,0001705110-26-000011,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0000029989,OMNICOM GROUP INC.,7311,0000029989-26-000006,too_few_complete,
+0000876883,STAGWELL INC,7311,0000876883-26-000010,too_few_complete,
+0001490281,"GROUPON, INC.",7311,0001628280-26-016429,missing_metrics,net_income_growth_percent
+0000033185,EQUIFAX INC,7320,0000033185-26-000010,forecast,
+0000064040,S&P GLOBAL INC.,7320,0000064040-26-000013,forecast,
+0001059556,MOODYS CORP /DE/,7320,0001628280-26-009136,forecast,
+0001552033,TRANSUNION,7320,0001552033-26-000012,forecast,
+0000084839,ROLLINS INC,7340,0000084839-26-000008,forecast,
+0001727263,"FRONTDOOR, INC.",7340,0001193125-26-076548,forecast,
+0001796209,API GROUP CORP,7340,0001628280-26-011620,forecast,
+0001364479,HERC HOLDINGS INC,7350,0001364479-26-000050,conflicting_sales,debt_to_revenue_percent
+0001590364,FTAI AVIATION LTD.,7350,0001628280-26-012940,too_few_complete,
+0001647088,WILLSCOT HOLDINGS CORP,7350,0001647088-26-000011,missing_metrics,debt_to_revenue_percent
+0000891103,"MATCH GROUP, INC.",7370,0000891103-26-000025,forecast,
+0001095565,HEALTHSTREAM INC,7370,0001437749-26-005916,missing_metrics,debt_to_revenue_percent
+0001326801,"META PLATFORMS, INC.",7370,0001628280-26-003942,forecast,
+0001422930,"PUBMATIC, INC.",7370,0001422930-26-000010,missing_metrics,debt_to_revenue_percent
+0001454938,TEADS HOLDING CO.,7370,0001454938-26-000015,missing_metrics,net_income_growth_percent
+0001475115,"EVENTBRITE, INC.",7370,0001475115-26-000005,missing_metrics,net_income_growth_percent
+0001506293,"PINTEREST, INC.",7370,0001506293-26-000021,missing_metrics,debt_to_revenue_percent
+0001526520,"TRIPADVISOR, INC.",7370,0001193125-26-051281,forecast,
+0001564408,SNAP INC,7370,0001564408-26-000013,missing_metrics,net_income_growth_percent
+0001582961,"DIGITALOCEAN HOLDINGS, INC.",7370,0001582961-26-000019,forecast,
+0001595974,"MAGNITE, INC.",7370,0001595974-26-000007,forecast,
+0001597033,SABRE CORP,7370,0001628280-26-008800,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001617553,"ZIPRECRUITER, INC.",7370,0001617553-26-000016,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001635327,FLUTTER ENTERTAINMENT PLC,7370,0001635327-26-000005,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001636422,"HEALTH CATALYST, INC.",7370,0001636422-26-000035,missing_metrics,net_income_growth_percent
+0001640428,"EVERQUOTE, INC.",7370,0001193125-26-066957,missing_metrics,debt_to_revenue_percent
+0001652044,ALPHABET INC.,7370,0001652044-26-000018,forecast,
+0001666071,"CARDLYTICS, INC.",7370,0001666071-26-000010,conflicting_sales,net_income_growth_percent
+0001671933,"TRADE DESK, INC.",7370,0001671933-26-000014,missing_metrics,debt_to_revenue_percent
+0001717115,"TEMPUS AI, INC.",7370,0001193125-26-066961,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001751008,APPLOVIN CORP,7370,0001751008-26-000010,missing_metrics,free_cash_flow_margin_percent
+0001800227,IAC INC.,7370,0001628280-26-009997,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001810019,"RACKSPACE TECHNOLOGY, INC.",7370,0001810019-26-000015,missing_metrics,net_income_growth_percent
+0001819928,"DOUBLEVERIFY HOLDINGS, INC.",7370,0001104659-26-020499,missing_metrics,debt_to_revenue_percent
+0001820144,GRINDR INC.,7370,0001820144-26-000007,missing_metrics,net_income_growth_percent
+0001828791,VIANT TECHNOLOGY INC.,7370,0001828791-26-000019,missing_metrics,debt_to_revenue_percent
+0001830043,BUMBLE INC.,7370,0001830043-26-000027,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001840502,TABOOLA.COM LTD.,7370,0001840502-26-000004,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001846069,"NEXTDOOR HOLDINGS, INC.",7370,0001846069-26-000023,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001849635,TRUMP MEDIA & TECHNOLOGY GROUP CORP.,7370,0001140361-26-007174,missing_metrics,net_income_growth_percent
+0001855747,"BLEND LABS, INC.",7370,0001855747-26-000016,missing_metrics,net_income_growth_percent
+0001107843,"QUALYS, INC.",7372,0001107843-26-000008,missing_metrics,debt_to_revenue_percent
+0001110611,ON24 INC.,7372,0001628280-26-017337,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001280058,BLACKBAUD INC,7372,0001280058-26-000006,missing_metrics,net_income_growth_percent
+0001315098,ROBLOX CORP,7372,0001315098-26-000024,missing_metrics,net_income_growth_percent
+0001432133,KALTURA INC,7372,0001628280-26-018182,missing_metrics,net_income_growth_percent
+0001476840,"EXPENSIFY, INC.",7372,0001476840-26-000009,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001517375,"SPROUT SOCIAL, INC.",7372,0001517375-26-000015,missing_metrics,net_income_growth_percent
+0001544522,FRESHWORKS INC.,7372,0001544522-26-000036,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001609151,"WEAVE COMMUNICATIONS, INC.",7372,0001609151-26-000016,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001651562,"COURSERA, INC.",7372,0001651562-26-000015,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001743725,"GRID DYNAMICS HOLDINGS, INC.",7372,0001743725-26-000007,missing_metrics,debt_to_revenue_percent
+0001777921,"AVEPOINT, INC.",7372,0001437749-26-005907,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001779474,"WM TECHNOLOGY, INC.",7372,0001779474-26-000013,missing_metrics,debt_to_revenue_percent
+0001806837,"VERTEX, INC.",7372,0001104659-26-019165,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent
+0001818201,CCC INTELLIGENT SOLUTIONS HOLDINGS INC.,7372,0001193125-26-067448,too_few_complete,
+0001834488,"N-ABLE, INC.",7372,0001834488-26-000007,too_few_complete,
+0001835830,"KLAVIYO, INC.",7372,0001835830-26-000007,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001840856,"SOUNDHOUND AI, INC.",7372,0001840856-26-000006,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001853145,EVERCOMMERCE INC.,7372,0001853145-26-000010,missing_metrics,net_income_growth_percent
+0001856314,"CLEAR SECURE, INC.",7372,0001856314-26-000006,missing_metrics,debt_to_revenue_percent
+0001889956,"ONESTREAM, INC.",7372,0001193125-26-076771,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0000937098,"TRINET GROUP, INC.",7389,0000937098-26-000010,missing_metrics,debt_to_revenue_percent
+0000944148,"CBIZ, INC.",7389,0000944148-26-000038,forecast,
+0001136893,"FIDELITY NATIONAL INFORMATION SERVICES, INC.",7389,0001136893-26-000013,missing_metrics,free_cash_flow_margin_percent
+0001141391,MASTERCARD INC,7389,0001141391-26-000013,forecast,
+0001370637,ETSY INC,7389,0001370637-26-000019,forecast,
+0001393883,"DHI GROUP, INC.",7389,0001393883-26-000041,missing_metrics,debt_to_revenue_percent
+0001579091,MAPLEBEAR INC.,7389,0001579091-26-000018,missing_metrics,debt_to_revenue_percent
+0001580560,FLYWIRE CORP,7389,0001193125-26-067540,missing_metrics,debt_to_revenue_percent
+0001662991,SEZZLE INC.,7389,0001662991-26-000016,conflicting_sales,debt_to_revenue_percent
+0001677703,CONDUENT INC,7389,0001677703-26-000024,missing_metrics,debt_to_revenue_percent
+0001759509,"LYFT, INC.",7389,0001628280-26-006960,conflicting_sales,free_cash_flow_margin_percent
+0001782170,"REMITLY GLOBAL, INC.",7389,0001628280-26-009038,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001793229,CLARITEV CORP,7389,0001793229-26-000017,missing_metrics,net_income_growth_percent
+0001809104,"ALIGHT, INC. / DELAWARE",7389,0001628280-26-011108,missing_metrics,net_income_growth_percent
+0001823466,"FISCALNOTE HOLDINGS, INC.",7389,0001193125-26-120769,forecast,
+0001841156,"PAYMENTUS HOLDINGS, INC.",7389,0001193125-26-064510,missing_metrics,debt_to_revenue_percent
+0001898496,"GETTY IMAGES HOLDINGS, INC.",7389,0001628280-26-018160,forecast,
+0001804745,DRIVEN BRANDS HOLDINGS INC.,7500,0001804745-26-000048,different_fiscal_end,net_income_growth_percent
+0001821159,EVGO INC.,7500,0001104659-26-024827,missing_metrics,net_income_growth_percent
+0001853513,"MISTER CAR WASH, INC.",7500,0001193125-26-078965,too_few_complete,
+0000085961,RYDER SYSTEM INC,7510,0000085961-26-000007,missing_metrics,debt_to_revenue_percent
+0000723612,"AVIS BUDGET GROUP, INC.",7510,0000723612-26-000012,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent debt_to_revenue_percent
+0001335258,"LIVE NATION ENTERTAINMENT, INC.",7900,0001335258-26-000009,missing_metrics,debt_to_revenue_percent
+0001698991,"ACCEL ENTERTAINMENT, INC.",7900,0001698991-26-000018,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001795250,SPHERE ENTERTAINMENT CO.,7900,0001628280-26-007760,conflicting_sales,revenue_growth_percent net_income_growth_percent free_cash_flow_margin_percent net_margin_change_percent
+0001958140,"ATLANTA BRAVES HOLDINGS, INC.",7900,0001104659-26-020650,missing_metrics,net_income_growth_percent
+0001973266,"TKO GROUP HOLDINGS, INC.",7900,0001193125-26-071651,missing_metrics,free_cash_flow_margin_percent
+0001999001,SIX FLAGS ENTERTAINMENT CORPORATION/NEW,7900,0001999001-26-000048,missing_metrics,net_income_growth_percent
+0001071255,"GOLDEN ENTERTAINMENT, INC.",7990,0001071255-26-000015,missing_metrics,debt_to_revenue_percent
+0001564902,UNITED PARKS & RESORTS INC.,7990,0001193125-26-088288,too_few_complete,
+0001793659,"RUSH STREET INTERACTIVE, INC.",7990,0001793659-26-000009,missing_metrics,debt_to_revenue_percent
+0001802156,"XPONENTIAL FITNESS, INC.",7990,0001802156-26-000016,conflicting_sales,net_income_growth_percent
+0001856031,VIVID SEATS INC.,7990,0001193125-26-103023,too_few_complete,
+0001883685,DRAFTKINGS INC.,7990,0001883685-26-000013,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0002009684,SEAPORT ENTERTAINMENT GROUP INC.,7990,0001104659-26-023561,missing_metrics,net_income_growth_percent free_cash_flow_margin_percent current_ratio
+0000885978,U S PHYSICAL THERAPY INC /NV,8000,0001140361-26-007170,forecast,
+0001759655,"PRIVIA HEALTH GROUP, INC.",8000,0001759655-26-000010,unsupported_sales,revenue_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001766400,"PENNANT GROUP, INC.",8000,0001766400-26-000014,forecast,
+0001779128,"STRATA CRITICAL MEDICAL, INC.",8000,0001628280-26-013628,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001803901,"TALKSPACE, INC.",8000,0001193125-26-105146,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001818331,GENEDX HOLDINGS CORP.,8000,0001818331-26-000015,missing_metrics,net_income_growth_percent
+0001822359,DOCGO INC.,8000,0001628280-26-018214,forecast,
+0001845257,"LIFESTANCE HEALTH GROUP, INC.",8000,0001193125-26-071462,missing_metrics,net_income_growth_percent
+0000948320,"LIFEMD, INC.",8011,0001493152-26-009549,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001477449,"TELADOC HEALTH, INC.",8011,0001477449-26-000012,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001773751,"HIMS & HERS HEALTH, INC.",8011,0001773751-26-000022,missing_metrics,debt_to_revenue_percent
+0001799191,"ONCOLOGY INSTITUTE, INC.",8011,0001799191-26-000007,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001870940,"AIRSCULPT TECHNOLOGIES, INC.",8011,0001870940-26-000011,missing_metrics,net_income_growth_percent
+0000731012,HEALTHCARE SERVICES GROUP INC,8050,0000731012-26-000009,missing_metrics,debt_to_revenue_percent
+0001043000,"SONIDA SENIOR LIVING, INC.",8050,0001043000-26-000009,missing_metrics,net_income_growth_percent
+0001332349,BROOKDALE SENIOR LIVING INC.,8050,0001332349-26-000032,missing_metrics,net_income_growth_percent
+0001047335,NATIONAL HEALTHCARE CORP,8051,0001437749-26-005910,too_few_complete,
+0001125376,"ENSIGN GROUP, INC",8051,0001125376-26-000007,conflicting_sales,free_cash_flow_margin_percent
+0002001184,"PACS GROUP, INC.",8051,0002001184-26-000005,conflicting_sales,free_cash_flow_margin_percent
+0000785161,ENCOMPASS HEALTH CORP,8060,0000785161-26-000081,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0000893949,"PEDIATRIX MEDICAL GROUP, INC.",8060,0001193125-26-058074,unsupported_sales,net_income_growth_percent free_cash_flow_margin_percent debt_to_revenue_percent
+0001320414,SELECT MEDICAL HOLDINGS CORP,8060,0001320414-26-000007,missing_metrics,debt_to_revenue_percent
+0000070318,TENET HEALTHCARE CORP,8062,0000070318-26-000012,missing_metrics,debt_to_revenue_percent
+0000352915,UNIVERSAL HEALTH SERVICES INC,8062,0001193125-26-071676,too_few_complete,
+0000860730,"HCA HEALTHCARE, INC.",8062,0001193125-26-044769,too_few_complete,
+0001108109,COMMUNITY HEALTH SYSTEMS INC,8062,0001193125-26-059509,missing_metrics,net_income_growth_percent
+0001638833,"SURGERY PARTNERS, INC.",8062,0001638833-26-000008,unsupported_sales,revenue_growth_percent net_income_growth_percent profit_margin_percent free_cash_flow_margin_percent debt_to_revenue_percent net_margin_change_percent
+0001756655,"ARDENT HEALTH, INC.",8062,0001628280-26-018174,missing_metrics,free_cash_flow_margin_percent
+0000790526,"RADNET, INC.",8071,0001628280-26-013337,missing_metrics,free_cash_flow_margin_percent
+0000920148,LABCORP HOLDINGS INC.,8071,0000920148-26-000111,forecast,
+0001022079,QUEST DIAGNOSTICS INC,8071,0001022079-26-000015,forecast,
+0001217234,"CAREDX, INC.",8071,0001217234-26-000018,missing_metrics,free_cash_flow_margin_percent debt_to_revenue_percent
+0001384101,"VERACYTE, INC.",8071,0001384101-26-000010,missing_metrics,debt_to_revenue_percent
+0001447362,CASTLE BIOSCIENCES INC,8071,0001628280-26-012272,forecast,
+0001576280,"GUARDANT HEALTH, INC.",8071,0001576280-26-000013,missing_metrics,net_income_growth_percent
+0001604821,"NATERA, INC.",8071,0001104659-26-020881,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001674930,"FULGENT GENETICS, INC.",8071,0001193125-26-079169,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001965040,FORTREA HOLDINGS INC.,8071,0001628280-26-012244,missing_metrics,net_income_growth_percent
+0000019584,CHEMED CORP,8082,0001562762-26-000020,missing_metrics,debt_to_revenue_percent
+0001014739,"OPTION CARE HEALTH, INC.",8082,0001014739-26-000008,forecast,
+0001468328,ADDUS HOMECARE CORP,8082,0001437749-26-005352,forecast,
+0001725255,ADAPTHEALTH CORP.,8082,0001628280-26-011213,forecast,
+0001803737,"ENHABIT, INC.",8082,0001803737-26-000018,missing_metrics,net_income_growth_percent debt_to_revenue_percent
+0001832332,"AVEANNA HEALTHCARE HOLDINGS, INC.",8082,0001193125-26-115851,different_fiscal_end,net_income_growth_percent free_cash_flow_margin_percent
+0001865782,"BRIGHTSPRING HEALTH SERVICES, INC.",8082,0001193125-26-079454,missing_metrics,net_income_growth_percent
+0000927066,DAVITA INC.,8090,0000927066-26-000012,missing_metrics,debt_to_revenue_percent
+0001551306,"PROGYNY, INC.",8090,0001551306-26-000020,missing_metrics,debt_to_revenue_percent
+0001729149,"VIEMED HEALTHCARE, INC.",8090,0001729149-26-000009,too_few_complete,
+0001822479,SOTERA HEALTH CO,8090,0001822479-26-000015,too_few_complete,
+0001831097,"AGILON HEALTH, INC.",8090,0001628280-26-011655,missing_metrics,net_income_growth_percent
+0000102752,VSE CORP,8711,0000102752-26-000015,too_few_complete,
+0001370450,"WILLDAN GROUP, INC.",8711,0001104659-26-020767,different_fiscal_end,
+0001436126,"MISTRAS GROUP, INC.",8711,0001628280-26-016765,too_few_complete,

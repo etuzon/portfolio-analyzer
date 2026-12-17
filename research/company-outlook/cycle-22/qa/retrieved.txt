@@ -1,0 +1,7 @@
+2026-12-15T15:50:08,792066479+00:00
+2bce0948247750f5f8fe061da31b3373572b45be62b6ced9e87fde18a9aa512a  targets_index.csv
+8fa211350a1b4495f634b698def7e6c1c02c73aa158cd8c9e4778246536c3276  targets_pdf.csv
+206e3f064607dffdbb61df2ea6f23578ef8b7c88191b5b11f3de7dec69c87800  targets_sources.csv
+547 targets_pdf.csv
+Counter({('2020', 'fy', True): 92, ('2021', 'fy', True): 92, ('2020', 'q1', True): 92, ('2016', 'fy', True): 90, ('2017', 'fy', True): 90, ('2016', 'q1', True): 90})
+range receipts 2026-12-15T15:43:55.899708+00:00 2026-12-15T15:50:02.540730+00:00

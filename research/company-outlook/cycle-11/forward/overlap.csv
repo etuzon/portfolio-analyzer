@@ -1,0 +1,5 @@
+panel,calls,original_members,alternate_members,industries,new_vs_prior_q1,new_vs_annual,median_ratio,maximum_ratio,previous_exposure,targets_with_exposure,alternate_exposure,capital_changed_peers,nine_available,persistence_available,neutral_available,accel_available,normalized_available,normalized_strict_available,abstain_available,peer_count_available,capital_available,combined_available,nine_changed,persistence_changed,neutral_changed,accel_changed,normalized_changed,normalized_strict_changed,abstain_changed,peer_count_changed,capital_changed,combined_changed
+Q1_US,27,81,14,15,,1311 2834 2836 3674 7372 7373 8200,1.2102195020953213,7.425320638283175,76,26,11,6,27,27,27,27,27,0,22,14,9,9,5,14,13,2,0,0,0,3,3,3
+Q1_mixed,5,15,1,5,1381,1311 1381 2834 2836 3845,1.6940462517900945,3.8055640816856022,13,5,1,0,5,5,5,5,5,0,3,1,0,0,2,2,2,1,0,0,0,0,0,0
+Q2_US,26,78,14,15,,1311 1531 2080 2834 2836 3674 3845 7372,1.3248257034745388,8.981027161360114,71,25,11,3,26,26,26,26,26,0,20,14,7,7,6,13,16,2,1,0,0,5,1,1
+Q2_mixed,3,9,0,3,,0100 2836 3842,5.157246466860056,5.221917149327615,8,2,0,0,3,3,3,3,3,0,2,0,0,0,1,2,0,0,0,0,0,0,0,0

@@ -1,0 +1,7 @@
+# How much of the full-year Q3 comparison survives one attempt per issuer?
+
+Post-result adversarial check for dependence. All underlying history is already exposed. This challenge cannot add unseen evidence, qualify a model, establish ownership independence or replace an earlier grade.
+
+Before counting this subset, take the 781 recorded full-year attempts in increasing order of the 12 December origin, then increasing target CIK. Admit a group only when no member, including a peer, has appeared in an already admitted group. Reserve all members immediately, even if a future grade turns out to be missing. Selection uses the origin, target and peer IDs only. A rejected group does not reserve more names. Do not optimize the choice of target, issuer count or grade availability. Preserve unresolved outcomes. Calendar shocks, selective original coverage and common control remain.
+
+Repeat Q3, nine months, the prior annual class, v6 and always neutral as originally recorded. On matched support assess hits, opposite errors, balanced accuracy, raw class counts, wins/losses and missing-disagreement bounds as before. Include the separate strict corroboration result with exactly the same admitted groups. Compare the number retained with the maximum after conditioning on availability. This is a sensitivity to ordering and reuse. Persistence of an advantage on this one ordering would still need independently locked future data.

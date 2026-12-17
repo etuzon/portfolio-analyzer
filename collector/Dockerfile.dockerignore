@@ -1,0 +1,6 @@
+**
+!collector/
+!collector/*.py
+!docs/
+!docs/outlook-acceptance/
+!docs/outlook-acceptance/calendar.json

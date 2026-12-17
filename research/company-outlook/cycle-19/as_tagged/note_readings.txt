@@ -1,0 +1,46 @@
+662 2.5 3 M net Recoveries offset the reported charge-offs.
+597 1 1 M separate Collection alternatives exhausted or bankruptcy. Large rounding range.
+656 2 1 M separate Aggregate dollars rounded to one million.
+694 1 2 M separate Aggregate dollars rounded to one million.
+535 287 176 K separate Debits against credit allowance.
+540 21 287 K separate Debits against credit allowance.
+444 209 21 K separate Debits against credit allowance.
+515 23 171 K separate Additions and charge-offs.
+503/510 1129 414 K separate Provision 883 vs 480. Translation is separate.
+411/418 1051 1129 K separate Provision 504 vs 883.
+437/444 808 1051 K separate Provision 1213 vs 504. Review receivable sale.
+461 650 100 K separate Provision 906 vs 373.
+519 19707 8869 K separate Bad debt expense 15608 vs 13552.
+509 15464 19707 K separate Provision and charge-offs shown separately.
+509 9917 15464 K separate Provision includes other items.
+495 11527 9917 K separate Provision 21347 vs 13101 includes direct write-offs.
+493 30946 11527 K separate Not all provision relates to billed receivables.
+619 1364 517 K separate Current expense 141 vs zero.
+664 449 66 K mixed Other includes currency and acquisitions.
+595 1797402 2054342 U ambiguous Losses on receivables, no clean charge-off line.
+376 72 91 K separate Net recoveries affect the expense row.
+369 59 72 K separate Net recoveries affect the expense row.
+374 79 59 K separate Separate provision 211 vs negative 154.
+375 724 79 K separate Net provision negative 209 vs positive 211.
+422 2948 1773 K separate Against existing allowance.
+523 92406 58284 K gross Recoveries shown as 8242 vs 5329.
+543 115856 92406 K gross Recoveries shown as 8272 vs 8242.
+587 175 121 K separate Trade receivables scope only.
+566 6075 5615 K net Charge-offs net of recoveries.
+632/637 0 109 K separate FX and reserve changes separated by division.
+760 100 55 K separate Amount charged against allowance.
+710 114 100 K separate Prior two interim periods before full-year column.
+732 472 114 K separate Prior two interim periods before full-year column.
+593 12866 11886 K gross Recoveries 3912 vs 3574.
+585 17049 12866 K gross Recoveries 4711 vs 3912.
+926/941 182 372 K separate Deductions defined in footnote 1.
+483 5.1 2.6 M net Recovered accounts netted.
+591 773 527 K gross Recoveries 11 vs 87. Note provision 19276 vs negative 2227.
+521 0.9 1.2 M separate Allowance roll-forward.
+649 268 335 K separate Receivables written off.
+639 341 472 K separate Receivables written off.
+661 492 341 K separate Lower expense of 444 vs 814.
+1034/1035 0.3 0.7 M mixed 2020 amount is nine-month expense. Prior amount is a write-off.
+1538 55942 53692 K gross Recoveries 1896 vs 1883.
+768 4211 5589 K mixed Net, includes sales reserves. 3029 vs 5302 is a charge, not recovery.
+641/642 0.7 0 M rounded Prior write-offs and current recoveries described as insignificant, exact zeros unavailable.

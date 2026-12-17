@@ -1,0 +1,21 @@
+code,release,usd_thousands,comparative,low_millions,high_millions,product_thousands,product_comparative,product_low_m,product_high_m,backlog_m,backlog_date,backlog_ytd,condition
+g15,17/02/2016,197543,235133,290,310,,,,,,,,prehistory
+g16,14/02/2017,279551,197543,280,300,,,,,,,,objectives
+g17,13/02/2018,282756,279551,285,305,,,,,,,,objectives
+g18,12/02/2019,266391,282756,275,295,,,,,,,,objectives
+g19,19/02/2020,263492,266391,,,,,,,,,,no numeric guidance in the release during pending merger
+g20,16/02/2021,165885,263492,,,,,,,,,,no numeric guidance in the release
+g21,15/02/2022,218818,165885,245,265,,,,,,,,subsequent recast of 2021
+g22,14/02/2023,239840,214970,260,280,,,,,,,,recast comparative
+g23,26/02/2024,266090,239840,305,325,,,,,,,,DataPath already acquired
+g24,12/02/2025,305448,266090,,,,,,,,,,last outcome
+o15,23/02/2016,594644,559524,620,640,218724,177223,210,220,,,,prehistory
+o16,28/02/2017,662591,594644,680,700,226299,218724,220,230,251.0,,,backlog timing clarified in later annual
+o17,01/03/2018,692812,662591,688,712,224483,226299,180,190,243.0,26/02/2018,yes,guide excludes US Geothermal
+o18,26/02/2019,719267,692812,720,742,201743,224483,180,190,216.8,26/02/2019,,guide excludes idle Puna
+o19,25/02/2020,746044,719267,720,740,191009,201743,140,150,141.9,25/02/2020,,Puna restart uncertainty
+o20,24/02/2021,705342,746044,640,675,148125,191009,50,70,33,24/02/2021,,assumes Puna recovery
+o21,23/02/2022,663084,705342,725,750,46920,148125,50,60,,,,no product backlog amount found in this release
+o22,22/02/2023,734159,663084,823,858,71414,46920,120,135,148.1,22/02/2023,,backlog timing clarified in annual
+o23,21/02/2024,829424,734159,860,910,133763,71414,115,135,152,21/02/2024,,asset purchases completed
+o24,26/02/2025,879654,829424,,,139661,133763,,,,,,last outcome

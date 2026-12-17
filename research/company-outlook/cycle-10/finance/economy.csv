@@ -1,0 +1,7 @@
+sector,regime,years,total,outside_or_unknown,graded,net,missing_disagreements,worst_hits,best_hits
+manufacturing,falling,2020 2023 2024,389,61,276,4,13,-9,17
+manufacturing,flat_or_rising,2021 2022 2025,422,64,323,-10,13,-23,3
+mining,falling,2020 2024,30,5,16,0,2,-2,2
+mining,flat_or_rising,2021 2022 2023 2025,65,14,45,2,2,0,4
+utilities,falling,2020,2,0,1,0,0,0,0
+utilities,flat_or_rising,2021 2022 2023 2024 2025,9,0,8,-1,0,-1,-1

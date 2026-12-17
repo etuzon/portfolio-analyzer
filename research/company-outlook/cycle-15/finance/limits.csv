@@ -1,0 +1,9 @@
+group,id,attempted,supported,touched,max_abs_cents,changed_direction,added_down,removed_down,down_possible,max_mean_cents
+main,all,15,15,15,234,2,1,0,1,15.6000
+main,KO,5,5,5,24,1,0,0,0,4.8000
+main,PEP,5,5,5,122,0,0,0,0,24.4000
+main,KDP,5,5,5,88,1,1,0,1,17.6000
+stress,all,21,15,11,164,1,1,0,3,10.9333
+stress,KO,7,4,4,59,0,0,0,0,14.7500
+stress,PEP,7,7,7,105,1,1,0,2,15.0000
+stress,KDP,7,4,0,0,0,0,0,1,0.0000

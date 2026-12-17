@@ -5,6 +5,7 @@
   let annual = null;
   let annualRequest = null;
   let recentRequest = null;
+  let snapshotRequest = null;
   let observer = null;
 
   const buttons = () => $("rows")?.querySelectorAll("[data-holding-outlook]") || [];
@@ -45,7 +46,10 @@
       button.querySelector("bdi").textContent = value;
       if (band) button.dataset.outlookBand = band.toLowerCase();
       else delete button.dataset.outlookBand;
-      const explanation = `${label} · \u2068${description}\u2069${date}`;
+      const flagged = Boolean(source?.risk_items?.length);
+      button.toggleAttribute("data-outlook-risk", flagged);
+      const warning = flagged ? " · " + t("Review these disclosures") + " " + source.risk_items.join(", ") : "";
+      const explanation = `${label} · \u2068${description}\u2069${date}${warning}`;
       button.dataset.explanation = explanation;
       button.setAttribute("aria-label", explanation);
     }
@@ -69,23 +73,31 @@
     }
   }
 
-  function recordRecent(ticker, market, data) {
-    const target = data.companies.find(company => company.symbol === ticker);
-    recent.set(key(ticker, market), { score: target?.score, label: target?.score_band, date: data.as_of,
-      expires: Date.now() + 30 * 60_000 });
-    paint();
+  function storeRecent(identity, result, started) {
+    const existing = recent.get(identity);
+    if (existing?.date && (existing.date > result.date || (existing.date === result.date && existing.started > started))) return;
+    recent.set(identity, { ...result, started, expires: Date.now() + 30 * 60_000 });
   }
 
-  function fetchRecent(ticker, market) {
+  function fetchRecent(ticker, market, { preferSaved = false, refresh = false } = {}) {
     const entryKey = key(ticker, market);
     const pending = inFlight.get(entryKey);
+    if (pending?.preferSaved && refresh) {
+      return pending.promise.catch(() => {}).then(() => fetchRecent(ticker, market));
+    }
     if (pending) return pending.promise;
     const controller = new AbortController();
+    const started = performance.now();
     const query = new URLSearchParams({ symbol: ticker, market });
-    const request = { controller };
+    if (preferSaved) query.set("prefer_saved", "true");
+    const request = { controller, preferSaved };
     request.promise = api(`/api/company-outlook/recent?${query}`, { signal: controller.signal })
       .then(data => {
-        if (inFlight.get(entryKey) === request) recordRecent(ticker, market, data);
+        if (inFlight.get(entryKey) === request) {
+          const target = data.companies.find(company => company.symbol === ticker);
+          storeRecent(entryKey, { score: target?.score, label: target?.score_band, date: data.as_of, risk_items: target?.risk_items }, started);
+          paint();
+        }
         return data;
       }).finally(() => {
         if (inFlight.get(entryKey) === request) inFlight.delete(entryKey);
@@ -103,10 +115,12 @@
     const request = {};
     recentRequest = request;
     try {
-      await fetchRecent(ticker, market);
+      await fetchRecent(ticker, market, { preferSaved: true });
     } catch {
       if (recentRequest === request) {
-        recent.set(buttonKey(button), { score: null, expires: Date.now() + 60_000 });
+        const identity = buttonKey(button);
+        const existing = recent.get(identity) || { score: null };
+        recent.set(identity, { ...existing, expires: Math.max(existing.expires ?? 0, Date.now() + 60_000) });
         paint();
       }
     } finally {
@@ -145,12 +159,33 @@
     visible.clear();
     recent.clear();
     annualRequest?.abort();
+    snapshotRequest?.abort();
     for (const request of inFlight.values()) request.controller.abort();
     inFlight.clear();
-    annualRequest = recentRequest = annual = null;
+    annualRequest = recentRequest = snapshotRequest = annual = null;
+  }
+
+  async function refreshRecent() {
+    if (!currentUser()) return;
+    snapshotRequest?.abort();
+    const request = new AbortController();
+    const started = performance.now();
+    snapshotRequest = request;
+    try {
+      const results = await api("/api/company-outlook/holdings/recent-scores", { signal: request.signal });
+      if (snapshotRequest !== request) return;
+      for (const { symbol: ticker, market, score, date, label, risk_items } of results) {
+        storeRecent(key(ticker, market), { score, date, label, risk_items }, started);
+      }
+      paint();
+    } catch {
+      // Keep the last available dashboard values when the saved read fails.
+    } finally {
+      if (snapshotRequest === request) snapshotRequest = null;
+    }
   }
 
   document.addEventListener("visibilitychange", loadVisible);
-  globalThis.HoldingOutlookScores = { sync, reset, refreshAnnual, showsRecent, fetchRecent, annualSymbol };
+  globalThis.HoldingOutlookScores = { sync, reset, refreshAnnual, refreshRecent, showsRecent, fetchRecent, annualSymbol };
   sync();
 })();

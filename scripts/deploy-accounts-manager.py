@@ -52,13 +52,66 @@ def wizard_overlays() -> list[Path]:
     raise RuntimeError("Invalid Linux wizard deployment settings")
 
 
-def validate_container(info: dict, identity: str) -> None:
+def outlook_overlay():
+    """Explicit operator opt-in only. Do not infer approval from an existing container."""
+    host = os.getenv("ACCOUNTS_OUTLOOK_HANDOFF")
+    pin = os.getenv("ACCOUNTS_OUTLOOK_PIN")
+    contact = os.getenv("ACCOUNTS_OUTLOOK_CONTACT")
+    if all(v is None for v in (host, pin, contact)):
+        return {}
+    # Script entry point runs from scripts/, while the verifier uses the package.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts import outlook_preflight as checks
+    settings = {}
+    result = {"environment": settings}
+    if contact is not None:
+        checks.public_contact(contact)
+        settings["OUTLOOK_SEC_USER_AGENT"] = contact
+    if host is not None or pin is not None:
+        if not host or not pin:
+            raise ValueError("Incomplete public delivery settings")
+        root = Path(host)
+        checks.handoff(root, pin)
+        socket_dir = os.getenv("PORTFOLIO_CODEX_DIR")
+        if socket_dir:
+            checks.separate(root, ROOT / socket_dir)
+        settings.update(OUTLOOK_RELEASE_DIR=checks.MOUNT, OUTLOOK_TRUST_SHA256=pin)
+        result["volumes"] = [
+            {"type": "bind", "source": str(root / name), "target": checks.MOUNT + "/" + name,
+             "read_only": name != "archive", "bind": {"create_host_path": False}}
+            for name in ("trust.json", "inbox", "archive")
+        ]
+    return result
+
+
+def validate_container(info: dict, identity: str, overlay=None) -> None:
     if info.get("project") != identity or info.get("service") != identity:
         raise RuntimeError("Container name is owned by a different deployment")
     directory = info.get("working_dir")
     # A repo directory may have been renamed, but its data must identify this app.
     expected = {"/app/data", "/app/config.yaml", "/app/certs", "/run/portfolio-codex"}
     mounts = info.get("mounts") or []
+    planned = overlay or {}
+    existing = {k: v for row in info.get("env", []) for k, sep, v in [row.partition("=")]
+                if sep and k in {"OUTLOOK_RELEASE_DIR", "OUTLOOK_TRUST_SHA256", "OUTLOOK_SEC_USER_AGENT"}}
+    if any(planned.get("environment", {}).get(k) != v for k, v in existing.items()):
+        raise RuntimeError("Outlook settings changed or omitted. Reconcile with oversight before handover.")
+    targets = {v["target"]: v for v in planned.get("volumes", [])}
+    present = [m for m in mounts if m.get("Destination") in targets]
+    if targets:
+        from scripts.outlook_preflight import separate
+        delivery = Path(next(iter(targets.values()))["source"]).parent
+        for mount in mounts:
+            if mount.get("Destination") not in targets:
+                separate(delivery, Path(mount.get("Source", "")))
+    if present or {"OUTLOOK_RELEASE_DIR", "OUTLOOK_TRUST_SHA256"} & existing.keys():
+        if (identity != NAME or len(present) != 3 or len(targets) != 3
+                or not {"OUTLOOK_RELEASE_DIR", "OUTLOOK_TRUST_SHA256"} <= existing.keys()
+                or any(m.get("Source") != targets[m["Destination"]]["source"]
+                       or m.get("RW") is not (not targets[m["Destination"]]["read_only"]) for m in present)):
+            raise RuntimeError("Outlook delivery mount mismatch")
+        expected.update(targets)
     if identity == NAME and wizard_overlays():
         expected.add(IMPORT_SECRET)
         if not any(mount.get("Destination") == IMPORT_SECRET and not mount.get("RW", True)
@@ -101,10 +154,11 @@ def compose_literal(value: str) -> str:
 
 
 def deploy(paths: list[str]) -> dict:
+    overlay = outlook_overlay()
     legacy, current = inspect_container(LEGACY), inspect_container(NAME)
     for info, identity in [(legacy, LEGACY), (current, NAME)]:
         if info:
-            validate_container(info, identity)
+            validate_container(info, identity, overlay)
     if legacy and current and legacy.get("running") and current.get("running"):
         raise RuntimeError("Both deployment names are running; refusing automatic migration")
     if legacy and current:
@@ -117,11 +171,17 @@ def deploy(paths: list[str]) -> dict:
     if source:
         override["services"][NAME]["volumes"] = [
             {"type": "bind", "source": compose_literal(mount["Source"]), "target": mount["Destination"], "read_only": not mount.get("RW", True)}
-            for mount in source["mounts"] if mount["Destination"] != IMPORT_SECRET]
+            for mount in source["mounts"] if mount["Destination"] != IMPORT_SECRET
+            and mount["Destination"] not in {v["target"] for v in overlay.get("volumes", [])}]
     if migrating:
         # One-time name migration preserves the old runtime settings. The file
         # stays private and is removed after deployment/rollback, never tracked.
         override["services"][NAME]["environment"] = {key: compose_literal(value) for entry in legacy.get("env", []) if "=" in entry for key,value in [entry.split("=",1)]}
+    if overlay:
+        service = override["services"][NAME]
+        service.setdefault("environment", {}).update({k: compose_literal(v) for k, v in overlay["environment"].items()})
+        for mount in overlay.get("volumes", []):
+            service.setdefault("volumes", []).append({**mount, "source": compose_literal(mount["source"])})
     environment = {**os.environ, "COMPOSE_PROJECT_NAME": NAME}
     base = ROOT / "docker-compose.yml"
     files = [base, *wizard_overlays()]
@@ -166,9 +226,10 @@ def main() -> int:
     signal.signal(signal.SIGTERM, interrupted)
     try:
         if sys.argv[1:] == ["--check"]:
+            overlay = outlook_overlay()
             legacy,current=inspect_container(LEGACY),inspect_container(NAME)
             for info,identity in [(legacy,LEGACY),(current,NAME)]:
-                if info:validate_container(info,identity)
+                if info:validate_container(info,identity,overlay)
             if legacy and current and legacy.get("running") and current.get("running"):
                 raise RuntimeError("Both deployment names are running")
             print("Deployment metadata verified; target: accounts-manager; legacy handover: " + ("needed" if legacy else "not needed"))

@@ -1,0 +1,12 @@
+issuer,quarter,source,lower,upper,contra,actual_exclusion,comment
+CAMT,Q2,C1,77000,80000,0,,as reported
+CAMT,Q3,C2,81000,83000,0,,as reported
+CAMT,Q4,C3i,81990,81990,0,,similar to Q3 imputed point only
+NVMI,Q1,N0,122000,132000,0,,as reported
+NVMI,Q2,N1,133000,141000,0,,as reported
+NVMI,Q3,N2,137000,147000,0,,as reported
+NVMI,Q4,N3,142000,152000,0,,as reported
+KRNT,Q1,K0i,87000,91000,0,8000,add rounded reported warrant offset to actual
+KRNT,Q2,K1i,85000,95000,0,4500,add rounded reported warrant offset to actual
+KRNT,Q3,K2i,66000,70000,0,5600,add rounded reported warrant offset to actual
+KRNT,Q4,K3i,66000,70000,5600,,impute latest quarter warrant for projection only

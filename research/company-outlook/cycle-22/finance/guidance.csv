@@ -1,0 +1,9 @@
+source,outcome,measure,year,units,low,high,actual,actual_less_midpoint,actual_less_nearest_bound_if_outside,actual_less_later_prior_year
+34_release 34_q3,34_outcome,US Canada Class 8,2023,k units,295,315,297,-8,0,
+34_release 34_q3,34_outcome,US Canada Class 8,2024,k units,260,300,268.1,-11.9,0.0,-28.9
+34_release 34_q3,34_outcome,Europe >16t,2023,k units,310,330,343.3,23.3,13.3,
+34_release 34_q3,34_outcome,Europe >16t,2024,k units,260,300,316.1,36.1,16.1,-27.2
+34_release 34_q3,34_outcome,Capital investment,2023,USD m,650,675,698.3,35.8,23.3,
+34_release 34_q3,34_outcome,Capital investment,2024,USD m,675,725,795.8,95.8,70.8,97.5
+34_release 34_q3,34_outcome,R&D,2023,USD m,410,420,410.9,-4.1,0.0,
+34_release 34_q3,34_outcome,R&D,2024,USD m,470,520,452.9,-42.1,-17.1,42.0

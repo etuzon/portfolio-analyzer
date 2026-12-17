@@ -1,0 +1,7 @@
+# Additional checks on the fixed timing proposal
+
+15/12/2026 · This supplement follows the exposed 404-row replay. Its purpose is to quantify uncertainty, identify why the proposed timing annotation misses events, and describe what a buyer would have experienced inside the flagged set. The 404 outcomes, aggregate diagnostics, price coverage, and the three serious cases have already been seen. Do not fit anything, change an alert, claim prospective coverage or use returns to select a rule.
+
+For each of the four fixed timing methods, compute the proportion correct, a descriptive Wilson interval and paired point difference against the nine-month continuation benchmark. Reuse the Cycle 22 linked-group by decision-year resampling convention on identical rows for each draw (5,000 draws, seed 2212). Also report the range when leaving out one group or one origin. Identify how often the realized Q4 margin component is negative among missed comparison-year declines.
+
+Within both branches of the fixed Q4 annotation and the nine-month reference, summarize original-priced stock, cash and SPY comparisons under the existing convention at both cost levels. Show restored prices only as an extension. Keep missing rows and the mean missing performance required to tie SPY. The exercise is conditional on later reporting comparability and uses overlapping windows. No return is a tradable strategy result. This adds no new warning or order.

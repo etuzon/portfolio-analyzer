@@ -1,0 +1,19 @@
+name,case,metric,sales_usd_m,value_usd_m,percent_of_sales
+IBM,including_finance_leases,debt,62753,54943,87.554380
+IBM,plant_only,fcf,62753,12397,19.755231
+IBM,plant_and_software,fcf,62753,11760,18.740140
+HP,current_plus_noncurrent,debt,53559,9621,17.963368
+HP,face,debt,53559,9748,18.200489
+HPE,current_plus_noncurrent,debt,30127,17473,57.997809
+HPE,face,debt,30127,17660,58.618515
+Cummins,including_finance_leases,debt,34102,5444,15.963873
+PayPal,includes_paidy,debt,31797,11070,34.814605
+Baker Hughes,unresolved_current_component,debt,27829,,
+Tenet,face,debt,20665,13267,64.200339
+Tenet,carrying,debt,20665,13173,63.745463
+Novelis,capital_expenditures,fcf,17149,-738,-4.303458
+BorgWarner,continuing_only,fcf,14086,711,5.047565
+BorgWarner,include_discontinued_ocf,fcf,14086,681,4.834588
+Knight-Swift,held_for_sale_only_rejected,fcf,7410.078,798.625,10.777552
+Knight-Swift,purchases,fcf,7410.078,-20.087,-0.271077
+Knight-Swift,issuer_after_disposals,fcf,7410.078,233.836,3.155648

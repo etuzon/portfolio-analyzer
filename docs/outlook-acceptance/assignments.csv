@@ -1,0 +1,8 @@
+role,principal_ref,employer_control_ref,alternate_ref,conflict_review,allowed_store,denial_test_ref,valid_from_utc,valid_until_utc,public_key_fingerprint,challenge_ref,witness_refs,revocation_ref
+oversight,,,,,,,,,,,,
+selection,,,,,,,,,,,,
+custody,,,,,,,,,,,,
+accounting,,,,,,,,,,,,
+grading,,,,,,,,,,,,
+publisher,,,,,,,,,,,,
+operator,,,,,,,,,,,,

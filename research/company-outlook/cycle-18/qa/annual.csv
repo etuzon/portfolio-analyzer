@@ -1,0 +1,9 @@
+id,original,first_sales,first_ebit,release,prior_sales,prior_ebit,sales,ebit,qualifies,reason
+A,A10FY,5828,366,A11FY,5828,366,7356,389,1,Acquisitions retained
+N,,,,,,,,,0,Withdrawn before lock
+P,P10FY,38045,1503,P11FY,38045,1503,43539,1505,1,Use statutory statement
+S,S10FY,122224,5458,S11FY,122224,5458,118734,8413,1,Segment policy changed only. Divestment gain included
+V,V10FY,15744.9,422.2,V11FY,15744.9,422.2,17727.3,400.3,1,IFRS after adjustment
+F,F08FY,6035,668,F09ann,6035,668,6636,856,1,First result. Subsequent policy change excluded
+G,G08FY,3646.175,204.864,G09FY,3820.444,230.005,3187.085,173.355,0,IFRS 5 reclassification
+X,X08FY,1135.689,62.957,X09FY,1135.689,62.957,1182.780,39.954,1,Sales per group statement

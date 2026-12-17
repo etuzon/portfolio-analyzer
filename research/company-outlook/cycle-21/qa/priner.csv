@@ -1,0 +1,2 @@
+doc,url,filename,sha256_xml,sha256_packet,utc,id,filed,sales,prev_sales,op,prev_op,actual,severe,delta
+134752,https://www.rad.cvm.gov.br/ENETCONSULTA/frmDownloadDocumento.aspx?CodigoInstituicao=1&NumeroSequencialDocumento=134752,024236DFP31-12-2023v1.xml,2500a1cf18c135bbb54e0db97dceffdba597628583cc84566d9d6360274720e6,ea9eb3fa1a3fb2b8b56a7c153ec852f0a8cab9e990edb87cb32b5739dc35842c,2026-12-15T14:36:06Z,18.593.815/0001-97,2024-03-14,1046411,813494,87399,104458,1,0,-4.488397048172275

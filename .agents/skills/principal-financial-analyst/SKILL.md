@@ -45,11 +45,13 @@ for the analyst, not a requirement to launch one agent per topic.
 | Portfolio allocation, performance, diversification, suitability | [investment-portfolio-analysis](../investment-portfolio-analysis/SKILL.md) |
 | Investment cost basis, realized gains/losses, withholding, credits and after-tax scenarios | [investment-tax-analysis](../investment-tax-analysis/SKILL.md) |
 | Reports, peer comparisons, industry and supply-chain evidence | [company-report-industry-outlook](../company-report-industry-outlook/SKILL.md) |
+| Israeli business fundamentals, Buffett's owner earnings, Davidi or FIMI operating improvements and control | [buffett-davidi-analysis](../buffett-davidi-analysis/SKILL.md) |
 | Economic cycles, inflation, policy, rates, currencies | [macro-economic-analysis](../macro-economic-analysis/SKILL.md) |
 | Pricing power, competition, demand, unit economics | [business-economics-and-competition](../business-economics-and-competition/SKILL.md) |
 | Disclosures, earnings, guidance, company and market news | [market-announcements-and-earnings](../market-announcements-and-earnings/SKILL.md) |
 | Forecast statements, intrinsic value, market-implied assumptions | [equity-valuation-and-financial-modeling](../equity-valuation-and-financial-modeling/SKILL.md) |
 | Source lineage, fiscal periods, currencies, corporate actions | [financial-data-quality](../financial-data-quality/SKILL.md) |
+| Equity charts, breakout alerts, technical probabilities and forward price moves | [technical-stock-analysis](../technical-stock-analysis/SKILL.md) |
 | Backtests, event studies, forecast accuracy, statistical claims | [quantitative-research-and-model-validation](../quantitative-research-and-model-validation/SKILL.md) |
 | Bonds, rate sensitivity, credit and refinancing | [fixed-income-and-credit-analysis](../fixed-income-and-credit-analysis/SKILL.md) |
 | Funds, ETFs, costs, overlap and tracking | [fund-and-etf-analysis](../fund-and-etf-analysis/SKILL.md) |
@@ -86,6 +88,15 @@ See [agent-workflow.md](references/agent-workflow.md) for team relationships.
 - Separate reported facts, management guidance, consensus estimates, analyst
   assumptions, calculations, and forecasts. An unavailable estimate stays
   unavailable. Identify delayed/stale quotes; do not imply live monitoring.
+- When asked about deterioration, define what the investor wants to catch.
+  Show the company's own operating trend and cash or financing pressure even
+  when it leads peers. Report peer rank separately. Give the dates and
+  number of months still unknown in an annual estimate. For examples usable
+  directly in chat, see [earnings and early warnings](../buffett-davidi-analysis/references/early-warnings.md).
+- For an early warning, keep operating margin, cash stress and default
+  as separate outcomes. Test quality and growth independently. Trace the
+  first public clue through intervening announcements to a specific
+  decision and an opposing case. Use the [standalone field guide](../buffett-davidi-analysis/references/deterioration.md).
 - Use information available at the stated cutoff. Never leak later filings,
   macro revisions, or realized prices into historical decisions.
 - Distinguish business quality, valuation, expected return, and portfolio fit.
@@ -134,3 +145,29 @@ Use the user's language, plain explanations, and `dd/mm/yyyy` display dates.
 Do not force a score, diagram, valuation, or prediction when the question does
 not call for it. Clearly label executed checks, inspected evidence, and untested
 live behavior.
+
+## From disclosure to decision
+
+For an operating warning, isolate the dated change in rights, capacity, remaining cost or usable cash. Show the contribution still at risk, the earliest feasible response, a healthy counterexample and the next observation that could refute the diagnosis. Evaluate owner cash and price per existing share separately. A correct accounting direction cannot establish a return.
+
+See [contract evidence, numerical checks and counterexamples](../buffett-davidi-analysis/references/contract-evidence.md).
+
+## Collections and remaining exposure
+
+Ask whether the supposed loss is still unprovided, attributable to the identified payer and earlier than an ordinary warning. Require a competing price, utilization or financing explanation. See [worked examples and counterexamples](../buffett-davidi-analysis/references/collections.md).
+
+## Testing a recovery
+
+Separate temporary relief, a funded operating recovery and a durable benefit to existing owners. Demand a same-season counterexample, an explicit residual shortfall and the first fact that would overturn each explanation.
+
+See [recovery tests and counterexamples](../buffett-davidi-analysis/references/recovery.md).
+
+## What would close an investigation?
+
+Keep the first warning and the later review as separate dated decisions. Identify the original economic impairment, the evidence required to reverse it and the issuer or creditor entitled to the resulting cash. A profit sign reversal can leave the original margin deterioration intact. In four US cases a selected charge reversal restored profit, but only one also cleared the margin test.
+
+See [worked cases on warning reviews, funding and ownership](../buffett-davidi-analysis/references/triage.md).
+
+## Challenge a recovery before changing a warning
+
+Name the activity, the payer, the contract reset and the funding date. Reconcile deterioration already embedded in the eventual comparison year separately from the forecast year. Require evidence that the original shareholder retains the benefit. [Cycle 22 evidence and limitations](../business-economics-and-competition/references/cycle-22-economic-diagnosis.md).

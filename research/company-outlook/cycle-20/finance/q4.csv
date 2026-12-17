@@ -1,0 +1,4 @@
+issuer,initial_low,initial_high,actual_on_basis,in_range,estimated_reported,reported,error
+CAMT,81990,81990,82175,,81990.0,82175,-185.0
+NVMI,142000,152000,151238,1,147000.0,151238,-4238.0
+KRNT,66000,70000,67598,1,62400.0,63298,-898.0

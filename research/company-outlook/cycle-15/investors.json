@@ -1,0 +1,135 @@
+[
+  {
+    "owner": "Davidi",
+    "en": {
+      "title": "Ham-Let • When does holding stock pay?",
+      "finding": "Davidi saw an advantage in automation and a need to expand sales. Ham-Let later described about ten months for most raw-material suppliers and only days to deliver many customer orders. Management deliberately stocked some products for faster delivery.",
+      "test": "From 2018 to 2019, finished goods grew 15.31% against sales growth of 2.95%. Reported days of finished stock rose from 119 to 124. Check service levels, customer reorders, consignment and markdowns by product.",
+      "limit": "Operating margin fell from 9.80% to 4.14%. The Korean acquisition changed the mix. Planned inventory and pressure on profitability can coexist."
+    },
+    "he": {
+      "title": "המ־לט • מתי כדאי להחזיק מלאי?",
+      "finding": "דוידי זיהה יתרון באוטומציה וצורך בהרחבת המכירות. בדוח מאוחר יותר המ־לט תיארה זמני אספקה של כעשרה חודשים אצל רוב ספקי חומרי הגלם, בעוד שלקוחות רבים קיבלו סחורה בתוך ימים. ההנהלה הגדילה חלק מהמלאי כדי לזרז אספקה.",
+      "test": "בין 2018 ל־2019 גדל מלאי התוצרת הגמורה ב־15.31% והמכירות ב־2.95%. מספר ימי המלאי המדווחים לתוצרת גמורה עלה מ־119 ל־124. כדאי לבדוק אספקה בזמן, הזמנות חוזרות, מלאי במשגור ומחיקות לפי מוצר.",
+      "limit": "שיעור הרווח התפעולי ירד מ־9.80% ל־4.14%. הרכישה בקוריאה שינתה את התמהיל. ייתכנו בו־זמנית גידול מכוון במלאי ולחץ על הרווחיות."
+    },
+    "sources": [
+      {"url":"https://www.globes.co.il/news/article.aspx?did=1000807946","en":"Davidi in Globes, 20/12/2012","he":"דוידי בגלובס, 20/12/2012"},
+      {"url":"https://mayafiles.tase.co.il/rpdf/1286001-1287000/P1286622-00.pdf","en":"Ham-Let 2019, §§28, 37.2.2 and note 7","he":"המ־לט 2019, סעיפים 28, 37.2.2 וביאור 7"}
+    ]
+  },
+  {
+    "owner": "Davidi",
+    "en": {
+      "title": "Ham-Let • Where did the extra cash come from?",
+      "finding": "In March 2019 Davidi described six acquisitions and investment in technology at Ham-Let. Annual operating cash flow rose from $3.338m in 2018 to $14.713m in 2019. Without the IFRS 16 lease change the company put 2019 cash flow from operations at $11.125m. Selling receivables also helped.",
+      "test": "Compare like-for-like output, pricing, financing costs and cash collections before crediting technology. Finance expense rose from $3.770m to $6.595m.",
+      "limit": "About $6.5m of receivables were removed from the year-end balance sheet under factoring. That balance alone cannot tell us how much to subtract from a full year's cash flow."
+    },
+    "he": {
+      "title": "המ־לט • מה מקור הגידול במזומן?",
+      "finding": "במרץ 2019 סיפר דוידי על שש רכישות ועל השקעה בטכנולוגיה בהמ־לט. התזרים מפעילות שוטפת גדל מ־3.338 מיליון דולר ב־2018 ל־14.713 מיליון ב־2019. לפי החברה, ללא השפעת תקן החכירות היה התזרים ב־2019 מגיע ל־11.125 מיליון דולר. גם מכירת חובות לקוחות תרמה לשיפור.",
+      "test": "לפני שמייחסים את השיפור לטכנולוגיה, בודקים תפוקה, מחירים, הוצאות מימון וגבייה בפעילות מקבילה. הוצאות המימון עלו מ־3.770 ל־6.595 מיליון דולר.",
+      "limit": "כ־6.5 מיליון דולר נגרעו מיתרת הלקוחות בסוף השנה בעקבות מכירת החובות. היתרה לבדה אינה מספיקה לחישוב ההתאמה לתזרים השנתי."
+    },
+    "sources": [
+      {"url":"https://www.calcalist.co.il/local/articles/0,7340,L-3759055,00.html","en":"Davidi in Calcalist, 26/03/2019","he":"דוידי בכלכליסט, 26/03/2019"},
+      {"url":"https://mayafiles.tase.co.il/rpdf/1286001-1287000/P1286622-00.pdf","en":"2019 directors’ report and note 6","he":"דוח הדירקטוריון לשנת 2019 וביאור 6"}
+    ]
+  },
+  {
+    "owner": "Davidi",
+    "en": {
+      "title": "Gilat • Which part of an award will turn into cash?",
+      "finding": "Davidi described years of monitoring Gilat before investing. Its 2015 filing identifies FIMI as the controlling shareholder. Four Peruvian projects carried expected revenue of $393m over about 11 years, including construction, operation and transfer.",
+      "test": "Trace the construction milestones, handover terms, service periods, remaining costs and payments. Removing just the $1.508m restructuring expense would still leave a $42.193m operating loss in 2015.",
+      "limit": "A long project term cannot justify equal annual sales. This expense illustration is before tax and provides no adjusted earnings per share."
+    },
+    "he": {
+      "title": "גילת • כמה מהחוזה יהפוך למזומן?",
+      "finding": "דוידי סיפר שעקב שנים אחר גילת לפני ההשקעה. בדוח לשנת 2015 פימי מזוהה כבעלת השליטה. בארבעה פרויקטים בפרו צפתה גילת הכנסות של 393 מיליון דולר לאורך כ־11 שנים, לרבות הקמה, הפעלה והעברה.",
+      "test": "בודקים אבני דרך בבנייה, תנאי מסירה, תקופות שירות, עלויות להשלמה ותקבולים. גם לאחר נטרול הוצאות ארגון מחדש בסך 1.508 מיליון דולר בלבד, היה נותר ב־2015 הפסד תפעולי של 42.193 מיליון דולר.",
+      "limit": "משך הפרויקט אינו מצדיק חלוקה שווה של המכירות לשנים. הדוגמה עוסקת בהוצאה לפני מס ואינה מספיקה לחישוב רווח מתואם למניה."
+    },
+    "sources": [
+      {"url":"https://www.globes.co.il/news/article.aspx?did=1000807946","en":"Davidi on Gilat","he":"דוידי על גילת"},
+      {"url":"https://www.sec.gov/Archives/edgar/data/897322/000117891316004773/zk1618214.htm","en":"Gilat 20-F, 22/03/2016","he":"הדוח השנתי של גילת, 22/03/2016"}
+    ]
+  },
+  {
+    "owner": "Davidi",
+    "en": {
+      "title": "Ormat • How much backlog is still to come?",
+      "finding": "Davidi discussed management changes at Ormat. In Ormat Technologies' 2017 accounts, electricity gross margin rose from 40.0% to 41.9%, while product margin fell from 42.5% to 32.2%. Group gross margin fell to 38.7%.",
+      "test": "The $243m product backlog at 26/02/2018 included revenue from 01/01/2018 to that date. Reconcile sales already recognized, cancellations and the cost to finish before forecasting the remainder.",
+      "limit": "The original investment in Ormat Industries and the operating results of Ormat Technologies concern distinct entities and dates. The split cannot establish who caused a change."
+    },
+    "he": {
+      "title": "אורמת • כמה מצבר ההזמנות עוד לפנינו?",
+      "finding": "דוידי תיאר שינויים בהנהלת אורמת. בדוחות אורמת טכנולוגיות ל־2017 עלה שיעור הרווח הגולמי במגזר החשמל מ־40.0% ל־41.9%, ובמוצרים ירד מ־42.5% ל־32.2%. ברמת הקבוצה השיעור ירד ל־38.7%.",
+      "test": "צבר המוצרים בסך 243 מיליון דולר ל־26/02/2018 כלל הכנסות מ־01/01/2018 ועד אותו יום. כדי לאמוד את היתרה יש לבדוק הכנסות שכבר הוכרו, ביטולים ועלויות להשלמה.",
+      "limit": "ההשקעה המקורית באורמת תעשיות ותוצאות אורמת טכנולוגיות מתייחסות לישויות ולתאריכים שונים. הפער בין המגזרים אינו מוכיח מי גרם לשינוי."
+    },
+    "sources": [
+      {"url":"https://www.ynet.co.il/articles/0,7340,L-4935203,00.html","en":"Davidi on Ormat, 14/03/2017","he":"דוידי על אורמת, 14/03/2017"},
+      {"url":"https://www.globes.co.il/news/article.aspx?did=1000807946","en":"Joint control at the parent","he":"שליטה משותפת בחברה האם"},
+      {"url":"https://www.sec.gov/Archives/edgar/data/1296445/000143774918004850/ora20171231_10k.htm","en":"2017 annual filing, backlog and margins","he":"הדוח השנתי ל־2017, צבר ורווחיות"}
+    ]
+  },
+  {
+    "owner": "Buffett",
+    "en": {
+      "title": "ISCAR • What does the customer save?",
+      "finding": "In 2006 Berkshire paid $4bn for 80% of the ISCAR group. Buffett highlighted the managers and the value of small consumable cutting tools that make expensive customer machinery more productive. The headquarters stayed in Tefen, Israel.",
+      "test": "Measure good parts per machine hour, tool replacement frequency and cost per usable part. Check whether customers reorder and whether the supplier retains a margin after reinvestment.",
+      "limit": "Those are proposed checks. The acquisition terms do not reveal customer savings, current margins or a fair price for another Israeli manufacturer."
+    },
+    "he": {
+      "title": "ישקר • כמה חוסך הלקוח?",
+      "finding": "ב־2006 שילמה ברקשייר 4 מיליארד דולר עבור 80% מקבוצת ישקר. באפט הדגיש את איכות ההנהלה ואת התרומה של כלי חיתוך מתכלים קטנים לתפוקה של מכונות יקרות אצל הלקוח. המטה נשאר בתפן.",
+      "test": "מודדים חלקים תקינים לשעת מכונה, תדירות החלפת הכלי ועלות לחלק שמיש. בודקים הזמנות חוזרות ואת הרווח שנותר לספק לאחר השקעה חוזרת.",
+      "limit": "אלה בדיקות מוצעות. תנאי הרכישה אינם מגלים כמה חסך הלקוח, מה הרווחיות כיום או מה השווי ההוגן של יצרן ישראלי אחר."
+    },
+    "sources": [
+      {"url":"https://www.berkshirehathaway.com/letters/2006ltr.pdf#page=4","en":"Buffett’s 2006 letter","he":"מכתב באפט לשנת 2006"},
+      {"url":"https://www.berkshirehathaway.com/news/jul0506.html","en":"Joint release, 05/07/2006","he":"הודעה משותפת, 05/07/2006"}
+    ]
+  },
+  {
+    "owner": "Buffett",
+    "en": {
+      "title": "Textiles • Can competitors copy the savings?",
+      "finding": "Buffett described textile equipment that reduced costs at individual mills. As competitors invested too, customers benefited from lower prices and the mills lost much of the expected advantage.",
+      "test": "For an automated Israeli plant, compare realized unit costs, selling prices, capital required and output per hour with competing suppliers. Deduct the investment and extra working capital needed to maintain output and competitiveness.",
+      "limit": "Equipment that protects an existing customer can be essential while earning little extra profit. The split between maintenance and expansion can be unknown."
+    },
+    "he": {
+      "title": "טקסטיל • האם המתחרים יכולים לחקות את החיסכון?",
+      "finding": "באפט תיאר ציוד שהוזיל עלויות בכל מפעל בנפרד. כאשר המתחרים השקיעו גם הם, הלקוחות נהנו מירידת מחירים וחלק גדול מהיתרון הצפוי למפעלים נשחק.",
+      "test": "במפעל ישראלי עם אוטומציה משווים עלות ליחידה, מחיר מכירה, הון נדרש ותפוקה לשעה לספקים מתחרים. מנכים השקעה והון חוזר נוסף הנחוצים לשמירה על התפוקה והתחרותיות.",
+      "limit": "ייתכן שהציוד חיוני לשמירה על לקוח קיים אך מוסיף מעט לרווח. לעיתים חסר פירוט המבחין בין השקעות תחזוקה להרחבה."
+    },
+    "sources": [
+      {"url":"https://www.berkshirehathaway.com/letters/1985.html","en":"Buffett on textiles, 1985","he":"באפט על טקסטיל, 1985"},
+      {"url":"https://www.berkshirehathaway.com/letters/1986.html","en":"Owner earnings, 1986","he":"רווח לבעלים, 1986"}
+    ]
+  },
+  {
+    "owner": "Buffett",
+    "en": {
+      "title": "Restructuring • Which costs will return?",
+      "finding": "Buffett criticized routine exclusions of recurring costs while recognizing that a large merger can generate unusual expenses over several years. An ongoing business can change every year.",
+      "test": "Trace the signed after-tax adjustment, cash paid, remaining provision and savings by program. Compare the estimate with reported diluted earnings and track missed declines.",
+      "limit": "The two-year repetition test belongs to this research. Buffett did not supply that rule. A repeated program name can cover different events."
+    },
+    "he": {
+      "title": "ארגון מחדש • אילו עלויות יחזרו?",
+      "finding": "באפט מתח ביקורת על נטרול קבוע של עלויות חוזרות והכיר בכך שמיזוג גדול עלול לגרור הוצאות חריגות לאורך כמה שנים. גם בעסק פעיל יש שינויים מדי שנה.",
+      "test": "עוקבים לפי תוכנית אחר ההתאמה לאחר מס וכיוונה, המזומן ששולם, יתרת ההפרשה והחיסכון. משווים את האומדן לרווח המדולל המדווח למניה ובודקים כמה ירידות הוחמצו.",
+      "limit": "מבחן החזרה בשנתיים רצופות פותח במחקר הזה. אין לייחס אותו לבאפט. שם חוזר של תוכנית עשוי לתאר אירועים שונים."
+    },
+    "sources": [
+      {"url":"https://www.berkshirehathaway.com/letters/2016ltr.pdf#page=15","en":"Buffett on exceptional costs, 2016","he":"באפט על הוצאות חריגות, 2016"}
+    ]
+  }
+]

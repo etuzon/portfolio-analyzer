@@ -11,6 +11,9 @@ import pytest
 import yaml
 from pypdf import PdfReader
 
+from isolated_runtime import require_pytest_runtime
+require_pytest_runtime()
+
 from app import main
 from app.auth import SESSION_COOKIE_NAME
 from app.local_portfolio import LocalPortfolioStore
@@ -101,6 +104,8 @@ def _deployment_module():
     spec = importlib.util.spec_from_file_location('independent_accounts_deployment', ROOT / 'scripts/deploy-accounts-manager.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    # Fake Docker alone cannot isolate discovery of the host installer's state.
+    module.WIZARD_STATE = Path(os.environ["QA_DOCKER_STATE"]).parent / "synthetic-wizard"
     return module
 
 

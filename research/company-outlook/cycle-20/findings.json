@@ -1,0 +1,123 @@
+[
+  {
+    "section": "overview",
+    "en": {
+      "title": "Use the warning to decide what to investigate",
+      "body": "Remembering weakness from the first two quarters caught three more US profit-to-loss cases, at the cost of 51 more false alarms. The extra coverage is worth testing as a review queue. No suppression rule preserved all severe detections in either market."
+    },
+    "he": {
+      "title": "ההתרעה עוזרת להחליט מה לבדוק",
+      "body": "שמירת סימני חולשה משני הרבעונים הראשונים זיהתה עוד שלושה מעברים מרווח להפסד בארה״ב, במחיר של 51 התרעות שווא נוספות. כדאי לבדוק תעדוף לבחינה אנושית. אף כלל לביטול התרעות לא שמר על כל הזיהויים החמורים באף אחד מהשווקים."
+    }
+  },
+  {
+    "section": "warning",
+    "en": {
+      "title": "Do industry models help?",
+      "body": "On the same 376 Brazilian decisions, separate industry families got 202 right versus 201 for pooled logistic regression. They caught one more severe case. In the US transfer they got 331 of 665 right versus 334 and caught four fewer severe cases. Both ranges for the accuracy difference include zero. Product, region and cost exposure can vary sharply within one classification."
+    },
+    "he": {
+      "title": "האם מודלים ענפיים עוזרים?",
+      "body": "באותן 376 החלטות בברזיל המודלים הענפיים צדקו 202 פעמים לעומת 201 ברגרסיה לוגיסטית משותפת. הם זיהו עוד מקרה חמור אחד. ביישום בארה״ב הם צדקו ב־331 מתוך 665 לעומת 334 וזיהו ארבעה מקרים חמורים פחות. שני הטווחים להפרש בדיוק כוללים אפס. באותו סיווג עשויים להיכלל מוצרים, אזורים וחשיפות לעלויות השונים מאוד זה מזה."
+    }
+  },
+  {
+    "section": "quality",
+    "en": {
+      "title": "More failures found, more healthy firms rejected",
+      "body": "The US operating test caught 39 extra failures while incorrectly rejecting 51 more successes. The Brazilian result exceeded 75% on 137 cases, but its Wilson lower limit was below 70%. Two profitable years still leave maintenance investment, debt, dilution and the minority shareholder’s claim unresolved."
+    },
+    "he": {
+      "title": "יותר כישלונות זוהו, יותר חברות בריאות נפסלו",
+      "body": "בארה״ב בדיקת הרווח התפעולי זיהתה עוד 39 כישלונות ופסלה בטעות עוד 51 הצלחות. בברזיל הדיוק ב־137 מקרים עלה על 75%, אך גבול וילסון התחתון היה נמוך מ־70%. גם אחרי שנתיים רווחיות יש לבדוק השקעות תחזוקה, חובות, דילול ואת חלקם של בעלי מניות המיעוט."
+    }
+  },
+  {
+    "section": "growth",
+    "en": {
+      "title": "The latest trend was a poor annual forecast",
+      "body": "The three-quarter median had a larger mean absolute error than assuming no change for every measure in both markets. Each measure has its own matched sample. A company can report usable sales and net results while omitting a comparable operating subtotal. Extreme errors remain in the results."
+    },
+    "he": {
+      "title": "המגמה האחרונה לא חזתה היטב את השנה הבאה",
+      "body": "בכל המדדים בשני השווקים הטעות המוחלטת הממוצעת של חציון שלושת הרבעונים הייתה גדולה מזו של תחזית ללא שינוי. לכל מדד מדגם תואם משלו. אפשר להשתמש במכירות וברווח הנקי גם כשאין נתון תפעולי בר השוואה. טעויות קיצוניות נשארו בתוצאות."
+    }
+  },
+  {
+    "section": "cases",
+    "en": {
+      "title": "Look for a second explanation",
+      "body": "Start with price and units by product. Compare the same season. Trace invoices through collections and write-offs. Reconcile utilization, fixed commitments and the funding gap. Check what survived after investment, leases and distributions. The three investigations below are available through the investigation selector."
+    },
+    "he": {
+      "title": "מחפשים הסבר מתחרה",
+      "body": "מתחילים במחיר ובכמות לפי מוצר ומשווים לאותה עונה. עוקבים אחר חשבוניות עד לגבייה או למחיקה. בוחנים ניצולת, התחייבויות קבועות ופערי מימון. בודקים מה נשאר לאחר השקעות, חכירות וחלוקות. אפשר לעבור בין שלוש קבוצות התחקירים בבורר."
+    }
+  },
+  {
+    "section": "investment",
+    "en": {
+      "title": "The market result depends on the period",
+      "body": "Omitting the December 2021 cohort changes the average US net return from −7.44% to +0.44%. In Israel only Rimoni of three plastics companies triggered the Q3 2024 signal. All three lost margin in 2025. Only Rimoni’s share gained including distributions. The two exercises use different entry rules. Neither establishes a trading advantage."
+    },
+    "he": {
+      "title": "התשואה תלויה בתקופה שנבחרה",
+      "body": "בלי קבוצת דצמבר 2021 התשואה הממוצעת נטו בארה״ב עוברת מהפסד של 7.44% לרווח של 0.44%. בישראל רק רימוני מבין שלוש חברות פלסטיק הפעילה את ההתרעה ברבעון השלישי של 2024. בכולן נשחקה הרווחיות ב־2025. רק מניית רימוני עלתה לאחר הכללת חלוקות. לשתי הבדיקות כללי כניסה שונים. אף אחת אינה מוכיחה יתרון במסחר."
+    }
+  },
+  {
+    "section": "methods",
+    "en": {
+      "title": "Three missing Brazilian decisions were traced after grading",
+      "body": "The regulator’s original documents show a decline at Cedro and no qualifying decline at Multiner or TOTVS. Including these separately would clear 13 false alarms and lose six declines among all 19 withdrawals. The loss at Cinesystem still stands. The original comparison remains frozen. All opened outcomes are retired from future validation."
+    },
+    "he": {
+      "title": "שלוש תוצאות חסרות מברזיל אותרו לאחר הבדיקה",
+      "body": "בדוחות המקוריים של הרשות נמצאה שחיקה בסדרו. במולטינר ובטוטבס לא נמצאה שחיקה מעבר לסף. בבדיקה נפרדת הכוללת את כל 19 הביטולים נחסכו 13 התרעות שווא והוחמצו שש הידרדרויות. ההחמצה החמורה בסינסיסטם נותרה בעינה. ההשוואה המקורית נשמרה ללא שינוי. כל התוצאות שנחשפו הוצאו מאימותים עתידיים."
+    }
+  },
+  {
+    "section": "next",
+    "en": {
+      "title": "Cycle 21 should measure the cost of waiting",
+      "body": "Freeze new, independent comparison groups by product, region and customer. Preserve the warning while recording whether a second review finds firm orders, realized contribution, paid invoices and accessible credit. Compare review hours and time to action at the same severe detection rate. Keep business durability and numerical forecasting on their own targets."
+    },
+    "he": {
+      "title": "במחזור 21 כדאי למדוד את מחיר ההמתנה",
+      "body": "יש לקבע מראש קבוצות השוואה חדשות ובלתי תלויות לפי מוצר, אזור ולקוח. משאירים את ההתרעה ובודקים אם בבחינה נוספת נמצאו הזמנות מחייבות, תרומה בפועל, חשבוניות ששולמו ואשראי זמין. משווים שעות בדיקה וזמן עד לפעולה באותו שיעור זיהוי של מקרים חמורים. בוחנים את עמידות העסק ואת התחזיות המספריות בנפרד, כל אחת לפי היעד שלה."
+    }
+  },
+  {
+    "section": "methods",
+    "en": {
+      "title": "Keep the original peer comparison separate",
+      "body": "On the earlier 500 US peer outcomes, v6 matched 195 directions, v7 matched 255, repeating Q3 matched 275, nine months matched 249, persistence matched 208 and neutral matched 231. These are three-way relative outcomes. The warning test asks if the company’s own operating margin deteriorated."
+    },
+    "he": {
+      "title": "משווים בנפרד את התחזית המקורית מול חברות דומות",
+      "body": "ב־500 תוצאות ההשוואה הקודמות בארה״ב חזה מודל v6 את הכיוון נכון 195 פעמים, מודל v7 הצליח 255 פעמים, חזרה על הרבעון השלישי 275, תשעה חודשים 249, המשך המגמה 208 ותחזית ניטרלית 231. כאן יש שלושה כיוונים ביחס לחברות דומות. מבחן ההתרעה עוסק בשחיקת הרווחיות התפעולית של החברה עצמה."
+    }
+  },
+  {
+    "section": "growth",
+    "en": {
+      "title": "Why keep such large errors?",
+      "body": "Liberty Broadband began consolidating GCI in December 2020. Comstock reported just $178,150 in sales for 2022. Both distort percentage comparisons. Even after removing every record of the issuer with the largest error in each comparison, the median still trailed no change in all ten tests."
+    },
+    "he": {
+      "title": "מדוע שומרים טעויות גדולות כל כך?",
+      "body": "ליברטי ברודבנד החלה לאחד את תוצאות ג׳י־סי־איי בדצמבר 2020. קומסטוק דיווחה על הכנסות של 178,150 דולר בלבד ב־2022. שני המקרים מעוותים השוואות באחוזים. גם לאחר הוצאת כל הרשומות של החברה עם הטעות הגדולה ביותר בכל השוואה, תחזית ללא שינוי השיגה טעות קטנה יותר מהחציון בכל עשר הבדיקות."
+    }
+  },
+  {
+    "section": "investment",
+    "en": {
+      "title": "Three exporters, three shareholder outcomes",
+      "body": "From the first regular opening after each Q3 2024 filing to 31/12/2025, gross local returns including dividends held in cash were −18.74% for Polyram, +17.94% for Rimoni and −25.31% for Palram. A negotiated Rimoni purchase in 2022 had a different cost and lost 13.96% on a simple price and cash comparison. No control benefits are included."
+    },
+    "he": {
+      "title": "שלוש יצואניות ושלוש תוצאות לבעלי המניות",
+      "body": "מפתיחת המסחר הרגיל הראשונה אחרי כל דוח לרבעון השלישי ב־2024 ועד 31/12/2025, התשואה השקלית ברוטו עם דיבידנדים שנשמרו במזומן הייתה הפסד של 18.74% בפולירם, רווח של 17.94% ברימוני והפסד של 25.31% בפלרם. עסקה ברימוני ב־2022 בוצעה במחיר אחר והניבה הפסד של 13.96% בהשוואה פשוטה של מחיר ומזומן. הטבות שליטה אינן כלולות."
+    }
+  }
+]

@@ -1,6 +1,6 @@
 # Accounts Manager: active formula
 
-The implemented model is `report-outlook-v5`. Its maintained formula, financial
+The implemented model is `report-outlook-v6`. Its maintained formula, financial
 input rules, missing-data behavior, frozen evaluation contract, validation gate
 and regression entry points are in the repository skill:
 
@@ -12,7 +12,7 @@ are context; financial evidence alone supplies the new score. Incomplete or
 unsupported evidence remains unscored instead of becoming a directional forecast.
 
 [Archived v4 formula and audit](portfolio-analyzer-formula-v4.md) describes the
-previous model and the counterexamples that led to this correction. Old saved
-predictions retain their values and earlier evaluation algorithm. The prior
-40/100 methodology assessment is an audit judgment about v4; it is not v5
-forecast accuracy. No real-company prospective accuracy is claimed for v5.
+v4 methodology and its counterexamples. The 40/100 audit judgment about v4
+does not measure forecast accuracy. The v6 score retains v5 weights and bands,
+with stricter issuer and filing eligibility. Only distinct, verified v6 prospective
+outcomes count toward validation. Retain the v5 frozen peer evaluation for past predictions.

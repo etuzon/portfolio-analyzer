@@ -1,0 +1,140 @@
+phase,year,cik,name,accession,period,check,could_score
+early,2012,0001031093,"SILVER BULL RESOURCES, INC.",0001079973-12-000010,comparison latest,unsupported_sales,0
+early,2012,0001347613,"SYNERGY PHARMACEUTICALS, INC.",0001104659-12-018656,comparison latest,unsupported_sales,0
+early,2012,0000810509,"NAVIDEA BIOPHARMACEUTICALS, INC.",0001144204-12-013346,comparison latest,unsupported_sales,0
+early,2012,0001000694,NOVAVAX INC,0001144204-12-014910,comparison latest,unsupported_sales,0
+early,2012,0000105418,WEIS MARKETS INC,0000105418-12-000005,comparison latest,unsupported_sales,0
+early,2012,0001158324,COGENT COMMUNICATIONS GROUP INC,0001047469-12-001587,comparison latest,unsupported_sales,0
+early,2012,0001038222,"REIS, INC.",0001193125-12-103759,comparison latest,unsupported_sales,0
+early,2012,0001060009,"KINDRED HEALTHCARE, INC",0001193125-12-088307,comparison latest,unsupported_sales,0
+early,2012,0000893949,"MEDNAX, INC.",0001193125-12-089192,comparison latest,unsupported_sales,0
+early,2012,0000792985,HEALTH MANAGEMENT ASSOCIATES INC,0001193125-12-079871,comparison latest,unsupported_sales,0
+early,2013,0001031093,"SILVER BULL RESOURCES, INC.",0001079973-13-000016,comparison latest,unsupported_sales,0
+early,2013,0001347613,"SYNERGY PHARMACEUTICALS, INC.",0001104659-13-021753,comparison latest,unsupported_sales,0
+early,2013,0001369786,"SAGENT PHARMACEUTICALS, INC.",0001193125-13-112600,comparison latest,unsupported_sales,0
+early,2013,0000105418,WEIS MARKETS INC,0000105418-13-000008,comparison latest,unsupported_sales,0
+early,2013,0001038222,"REIS, INC.",0001193125-13-104315,comparison latest,unsupported_sales,0
+early,2013,0001060009,"KINDRED HEALTHCARE, INC",0001193125-13-083719,comparison latest,unsupported_sales,0
+early,2013,0000893949,"MEDNAX, INC.",0001193125-13-062738,comparison latest,unsupported_sales,0
+early,2013,0000792985,"HEALTH MANAGEMENT ASSOCIATES, INC",0001193125-13-080158,comparison latest,unsupported_sales,0
+early,2013,0001412067,ONCOTHYREON INC.,0001193125-13-107372,comparison latest,unsupported_sales,0
+early,2014,0001031093,"SILVER BULL RESOURCES, INC.",0001079973-14-000037,comparison latest,unsupported_sales,0
+early,2014,0001178670,"ALNYLAM PHARMACEUTICALS, INC.",0001193125-14-060913,comparison latest,unsupported_sales,0
+early,2014,0001347613,"SYNERGY PHARMACEUTICALS, INC.",0001104659-14-020291,comparison latest,unsupported_sales,0
+early,2014,0000105418,WEIS MARKETS INC,0000105418-14-000018,comparison latest,unsupported_sales,0
+early,2014,0001547459,"NATURAL GROCERS BY VITAMIN COTTAGE, INC.",0001104659-13-089909,comparison,unsupported_sales,0
+early,2014,0001060009,"KINDRED HEALTHCARE, INC",0001564590-14-000451,comparison latest,unsupported_sales,0
+early,2014,0000893949,"MEDNAX, INC.",0001193125-14-045903,comparison latest,unsupported_sales,0
+early,2014,0001412067,ONCOTHYREON INC.,0001193125-14-097925,comparison latest,unsupported_sales,0
+early,2015,0001070336,ACHILLION PHARMACEUTICALS INC,0001193125-15-078840,comparison latest,unsupported_sales,0
+early,2015,0001178670,"ALNYLAM PHARMACEUTICALS, INC.",0001193125-15-050223,comparison latest,unsupported_sales,0
+early,2015,0001347613,"SYNERGY PHARMACEUTICALS, INC.",0001104659-15-020147,comparison,unsupported_sales,0
+early,2015,0000105418,WEIS MARKETS INC,0000105418-15-000009,comparison latest,unsupported_sales,0
+early,2015,0001060009,"KINDRED HEALTHCARE, INC",0001564590-15-001184,comparison latest,unsupported_sales,0
+early,2015,0000893949,"MEDNAX, INC.",0001193125-15-039201,comparison latest,unsupported_sales,0
+early,2015,0001108109,COMMUNITY HEALTH SYSTEMS INC,0001193125-15-062634,comparison latest,unsupported_sales,0
+early,2015,0001410471,"IPC HEALTHCARE, INC.",0001410471-15-000025,comparison latest,unsupported_sales,0
+early,2015,0001412067,ONCOTHYREON INC.,0001193125-15-085561,comparison latest,unsupported_sales,0
+early,2015,0001472595,"ACCRETIVE HEALTH, INC.",0001472595-15-000051,comparison latest,unsupported_sales,0
+early,2016,0001070336,ACHILLION PHARMACEUTICALS INC,0001193125-16-478314,comparison,unsupported_sales,0
+early,2016,0001175505,FIVE PRIME THERAPEUTICS INC,0001564590-16-014596,comparison latest,unsupported_sales,0
+early,2016,0001178670,"ALNYLAM PHARMACEUTICALS, INC.",0001193125-16-462538,comparison latest,unsupported_sales,0
+early,2016,0000940942,HUB GROUP INC,0001564590-16-013549,comparison latest,unsupported_sales,0
+early,2016,0000105418,WEIS MARKETS INC,0000105418-16-000069,comparison latest,unsupported_sales,0
+early,2016,0001060009,"KINDRED HEALTHCARE, INC",0001564590-16-013685,comparison latest,unsupported_sales,0
+early,2016,0000893949,"MEDNAX, INC.",0001193125-16-459842,comparison latest,unsupported_sales,0
+early,2016,0001108109,COMMUNITY HEALTH SYSTEMS INC,0001193125-16-467152,comparison latest,unsupported_sales,0
+early,2016,0001412067,ONCOTHYREON INC.,0001193125-16-503582,comparison latest,unsupported_sales,0
+early,2016,0001472595,"ACCRETIVE HEALTH, INC.",0001472595-16-000160,comparison latest,unsupported_sales,0
+early,2017,0000039677,"AV HOMES, INC.",0001558370-17-000996,comparison latest,unsupported_sales,0
+early,2017,0001361538,PRIMORIS SERVICES CORP,0001558370-17-001117,comparison latest,unsupported_sales,0
+early,2017,0001175505,FIVE PRIME THERAPEUTICS INC,0001564590-17-002299,comparison latest,unsupported_sales,0
+early,2017,0001178670,"ALNYLAM PHARMACEUTICALS, INC.",0001564590-17-001649,comparison latest,unsupported_sales,0
+early,2017,0001626878,XBIOTECH INC.,0001171843-17-001571,latest,unsupported_sales,0
+early,2017,0001359931,PROTEON THERAPEUTICS INC,0001171843-17-001555,comparison latest,unsupported_sales,0
+early,2017,0001337298,FUTUREFUEL CORP.,0001437749-17-004710,comparison latest,unsupported_sales,0
+early,2017,0000940942,"HUB GROUP, INC.",0001564590-17-002435,comparison latest,unsupported_sales,0
+early,2017,0001060009,"KINDRED HEALTHCARE, INC",0001564590-17-002810,comparison latest,unsupported_sales,0
+early,2017,0001351051,"GENESIS HEALTHCARE, INC.",0001558370-17-001363,comparison latest,unsupported_sales,0
+early,2017,0000893949,"MEDNAX, INC.",0001193125-17-038250,comparison latest,unsupported_sales,0
+early,2017,0001412067,"CASCADIAN THERAPEUTICS, INC.",0001193125-17-076986,comparison latest,unsupported_sales,0
+early,2017,0001472595,R1 RCM INC.,0001472595-17-000023,comparison latest,unsupported_sales,0
+early,2018,0000039677,"AV HOMES, INC.",0001558370-18-001034,comparison latest,unsupported_sales,0
+early,2018,0001361538,PRIMORIS SERVICES CORP,0001558370-18-001107,comparison latest,unsupported_sales,0
+early,2018,0001070336,ACHILLION PHARMACEUTICALS INC,0001193125-18-052951,latest,unsupported_sales,0
+early,2018,0001175505,FIVE PRIME THERAPEUTICS INC,0001564590-18-003511,comparison latest,unsupported_sales,0
+early,2018,0001178670,"ALNYLAM PHARMACEUTICALS, INC.",0001564590-18-002152,comparison latest,unsupported_sales,0
+early,2018,0001267565,"COLLEGIUM PHARMACEUTICAL, INC",0001558370-18-001644,latest,unsupported_sales,0
+early,2018,0001388320,"ACTINIUM PHARMACEUTICALS, INC.",0001213900-18-003091,latest,unsupported_sales,0
+early,2018,0001626878,XBIOTECH INC.,0001171843-18-002043,comparison latest,unsupported_sales,0
+early,2018,0001628738,"AUDENTES THERAPEUTICS, INC.",0001564590-18-005154,comparison latest,unsupported_sales,0
+early,2018,0001650664,"EDITAS MEDICINE, INC.",0001558370-18-001721,comparison,unsupported_sales,0
+early,2018,0001337298,FUTUREFUEL CORP.,0001437749-18-004879,comparison latest,unsupported_sales,0
+early,2018,0000064472,GENCOR INDUSTRIES INC,0001193125-17-362916,comparison latest,unsupported_sales,0
+early,2018,0001041024,"ROCKWELL MEDICAL, INC.",0001558370-18-002142,comparison latest,unsupported_sales,0
+early,2018,0000940942,"HUB GROUP, INC.",0001564590-18-003839,comparison latest,unsupported_sales,0
+early,2018,0001060009,"KINDRED HEALTHCARE, INC",0001564590-18-003936,comparison latest,unsupported_sales,0
+early,2018,0001351051,"GENESIS HEALTHCARE, INC.",0001558370-18-002205,comparison latest,unsupported_sales,0
+early,2018,0000893949,"MEDNAX, INC.",0001193125-18-045748,comparison latest,unsupported_sales,0
+early,2018,0001108109,COMMUNITY HEALTH SYSTEMS INC,0001193125-18-064091,comparison latest,unsupported_sales,0
+early,2018,0001412067,"CASCADIAN THERAPEUTICS, INC.",0001193125-18-075320,comparison latest,unsupported_sales,0
+early,2018,0001472595,R1 RCM INC.,0001472595-18-000023,comparison,unsupported_sales,0
+early,2019,0000855654,IMMUNOGEN INC,0001558370-19-001432,comparison latest,unsupported_sales,0
+early,2019,0001070336,ACHILLION PHARMACEUTICALS INC,0001193125-19-067172,comparison latest,unsupported_sales,0
+early,2019,0001566373,"SPRING BANK PHARMACEUTICALS, INC.",0001564590-19-007078,comparison latest,unsupported_sales,0
+early,2019,0001626878,XBIOTECH INC.,0001171843-19-001708,comparison latest,unsupported_sales,0
+early,2019,0000730272,REPLIGEN CORP,0001193125-19-060645,comparison latest,unsupported_sales,0
+early,2019,0001624658,"ALLENA PHARMACEUTICALS, INC.",0001564590-19-006630,latest,unsupported_sales,0
+early,2019,0001628738,"AUDENTES THERAPEUTICS, INC.",0001564590-19-005838,comparison latest,unsupported_sales,0
+early,2019,0001037868,AMETEK INC/,0001193125-19-046947,comparison latest,unsupported_sales,0
+early,2019,0001173489,CEVA INC,0001437749-19-003949,comparison latest,unsupported_sales,0
+early,2019,0000902791,BARRETT BUSINESS SERVICES INC,0001564590-19-006295,comparison latest,unsupported_sales,0
+early,2019,0001044777,ONESPAN INC.,0001558370-19-002169,comparison latest,unsupported_sales,0
+early,2019,0001013857,PEGASYSTEMS INC,0001013857-19-000005,comparison latest,unsupported_sales,0
+early,2019,0000731012,HEALTHCARE SERVICES GROUP INC,0000731012-19-000040,comparison,unsupported_sales,0
+early,2019,0000893949,"MEDNAX, INC.",0001193125-19-040891,comparison latest,unsupported_sales,0
+final,2021,0000855654,"IMMUNOGEN, INC.",0001558370-21-002170,comparison latest,unsupported_sales,0
+final,2021,0001626878,XBIOTECH INC.,0001171843-21-001828,comparison latest,unsupported_sales,0
+final,2021,0001771917,"KARUNA THERAPEUTICS, INC.",0001564590-21-008416,comparison latest,unsupported_sales,0
+final,2021,0000730272,REPLIGEN CORP,0001193125-21-054675,comparison latest,unsupported_sales,0
+final,2021,0001773427,"SPRINGWORKS THERAPEUTICS, INC.",0001558370-21-001708,comparison latest,unsupported_sales,0
+final,2021,0001037868,AMETEK INC/,0001037868-21-000007,comparison latest,unsupported_sales,1
+final,2021,0000788329,JOHNSON OUTDOORS INC,0001140361-20-028143,comparison latest,unsupported_sales,1
+final,2021,0000902791,BARRETT BUSINESS SERVICES INC,0001564590-21-011516,comparison latest,unsupported_sales,0
+final,2021,0001173489,CEVA INC,0001437749-21-004597,comparison latest,unsupported_sales,0
+final,2021,0001044777,ONESPAN INC.,0001558370-21-001842,comparison latest,unsupported_sales,0
+final,2021,0000893949,"MEDNAX, INC.",0001193125-21-047064,comparison latest,unsupported_sales,0
+final,2022,0000855654,"IMMUNOGEN, INC.",0001558370-22-002358,comparison latest,unsupported_sales,0
+final,2022,0001771917,"KARUNA THERAPEUTICS, INC.",0000950170-22-001855,comparison latest,unsupported_sales,0
+final,2022,0001808158,REPARE THERAPEUTICS INC.,0000950170-22-002560,comparison latest,unsupported_sales,0
+final,2022,0000730272,REPLIGEN CORP,0000950170-22-001430,comparison latest,unsupported_sales,0
+final,2022,0001773427,"SPRINGWORKS THERAPEUTICS, INC.",0001773427-22-000011,comparison latest,unsupported_sales,0
+final,2022,0000902791,BARRETT BUSINESS SERVICES INC,0001564590-22-008865,comparison latest,unsupported_sales,0
+final,2022,0001173489,CEVA INC,0001437749-22-004905,comparison latest,unsupported_sales,0
+final,2022,0001044777,ONESPAN INC.,0001558370-22-001601,comparison,unsupported_sales,0
+final,2022,0000893949,"MEDNAX, INC.",0000950170-22-001387,comparison latest,unsupported_sales,0
+final,2023,0000855654,"IMMUNOGEN, INC.",0001558370-23-002558,comparison latest,unsupported_sales,0
+final,2023,0001771917,"KARUNA THERAPEUTICS, INC.",0000950170-23-003929,comparison latest,unsupported_sales,0
+final,2023,0000730272,REPLIGEN CORP,0000950170-23-003793,comparison latest,unsupported_sales,0
+final,2023,0001829432,ARES ACQUISITION CORP,0001628280-23-005609,comparison latest,unsupported_sales,0
+final,2023,0000902791,BARRETT BUSINESS SERVICES INC,0000950170-23-006131,comparison latest,unsupported_sales,0
+final,2023,0001173489,CEVA INC,0001437749-23-005106,comparison latest,unsupported_sales,0
+final,2023,0000893949,"PEDIATRIX MEDICAL GROUP, INC.",0000950170-23-003127,comparison latest,unsupported_sales,0
+final,2024,0001808158,REPARE THERAPEUTICS INC.,0000950170-24-021651,comparison latest,unsupported_sales,0
+final,2024,0001845337,"DAY ONE BIOPHARMACEUTICALS, INC.",0000950170-24-020212,comparison latest,unsupported_sales,0
+final,2024,0001935979,BIOHAVEN LTD.,0001935979-24-000010,comparison latest,unsupported_sales,0
+final,2024,0000730272,REPLIGEN CORP,0000950170-24-018809,comparison latest,unsupported_sales,0
+final,2024,0001786205,"ARCELLX, INC.",0000950170-24-022048,comparison,unsupported_sales,0
+final,2024,0000064472,GENCOR INDUSTRIES INC,0001193125-23-294347,comparison latest,unsupported_sales,0
+final,2024,0001823652,"EVE HOLDING, INC.",0001554855-24-000091,comparison latest,unsupported_sales,0
+final,2024,0001299130,"PACIFIC BIOSCIENCES OF CALIFORNIA, INC.",0001299130-24-000054,comparison latest,unsupported_sales,0
+final,2024,0000902791,BARRETT BUSINESS SERVICES INC,0000950170-24-024024,comparison latest,unsupported_sales,0
+final,2024,0001173489,CEVA INC,0001437749-24-006970,comparison latest,unsupported_sales,0
+final,2024,0000893949,"PEDIATRIX MEDICAL GROUP, INC.",0000950170-24-016794,comparison latest,unsupported_sales,0
+final,2025,0001935979,BIOHAVEN LTD.,0001935979-25-000015,comparison latest,unsupported_sales,0
+final,2025,0000730272,REPLIGEN CORP,0000950170-25-038999,comparison latest,unsupported_sales,0
+final,2025,0001823652,"EVE HOLDING, INC.",0001554855-25-000157,comparison latest,unsupported_sales,0
+final,2025,0001299130,"PACIFIC BIOSCIENCES OF CALIFORNIA, INC.",0001299130-25-000061,comparison latest,unsupported_sales,0
+final,2025,0000902791,BARRETT BUSINESS SERVICES INC,0000950170-25-029516,comparison latest,unsupported_sales,0
+final,2025,0001173489,CEVA INC,0001437749-25-005523,comparison latest,unsupported_sales,0
+final,2025,0000893949,"PEDIATRIX MEDICAL GROUP, INC.",0000950170-25-023730,comparison latest,unsupported_sales,0

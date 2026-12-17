@@ -1,0 +1,3 @@
+# Reader diagnostics · 13/12/2026
+
+These two pre-release files are intentionally retained for reproduction of the independent QA challenges. Do not use them to grade. The first version could accept inconsistent publication and acceptance dates, order two time offsets as strings and merge later partial decisions from different evidence packets. The corrected reader compares actual UTC instants, checks publication against Eastern business days, requires the period to have closed locally and preserves identical source packets for any further graded dimensions. No observation existed during development or testing.

@@ -1,0 +1,13 @@
+id,issuer,q23s,q23p,q22s,q22p,n23s,n23p,n22s,n22p,stock23,stock22,oldn22s,oldn22p,n21s,n21p,f22s,f22p,f21s,f21p,oldf22s,oldf22p,oldf21s,oldf21p,comparable,scope
+1,Cargotec,1101.5,140.3,1040.5,50,3375.5,394.8,2850.1,134.9,1148.0,1089.6,2850.1,134.9,2404.8,347.5,4088.6,106.1,3315.0,355.7,4088.6,106.1,3315.0,355.7,1,Partial demerger of Kalmar under consideration at origin p17
+2,Elisa,544.7,131.3,534.0,127.9,1617.1,364.0,1566.9,350.7,87.1,101.2,1566.9,350.7,1462.4,322.1,2129.5,469.8,1997.9,430.8,2129.5,469.8,1997.9,430.8,1,Use September 2022 report p13 for stock. IFRS principles with incomplete IAS 34 disclosure
+3,Fortum,1220,251,1890,901,4853,1286,5367,2141,322,307,6068,1930,4251,3778,8804,1277,6422,4325,7774,1967,6422,4325,0,Russia removed from continuing operations. Unrestated prior balance sheet and unreconciled historical scope p6
+4,Huhtamaki,1037.2,92.8,1178.4,137.1,3136,234.9,3375.4,327.2,694.9,905.8,3375.4,327.2,2575.4,211.4,4479,405.3,3574.9,296,4479,405.3,3574.9,296,1,Comparative September inventory is the third column. Russian plants divested in 2022
+5,Kesko,2949.1,206.6,3009.8,242.4,8881.8,535.5,8825.5,625.3,1137.6,1090,8825.5,625.3,8429.9,570.3,11809,816.5,11300.2,775.2,11809,816.5,11300.2,775.2,1,Use reported operating profit
+6,Kojamo,,,,,,,,,,,,,,,,,,,,,,,0,Investment property excluded in place
+7,Kone,2749.9,316.5,2998.2,303.9,8142.4,837.9,7995.2,664,852.2,935.9,7995.2,664,7747.3,943.4,10906.7,1031.2,10514.1,1295.3,10906.7,1031.2,10514.1,1295.3,1,Use operating income
+8,Konecranes,1005.1,97.2,884.6,91.5,2817.4,280.9,2343.9,120.1,1136.5,1049.4,2343.9,120.1,2236.8,134.0,3364.8,223.2,3185.7,220,3364.8,223.2,3185.7,220,1,Order intake and working capital definitions restated. Reported profit and sales tie p23
+9,Metsä Board,479,3.1,647.3,153.4,1519.2,121,1879.7,436.8,420.2,494.5,1879.7,436.8,1565.6,285,2479.6,531.5,2084.1,375.9,2479.6,531.5,2084.1,375.9,1,Operating result includes equity-accounted share of associated earnings
+10,Metso,1319,189,1305,187,4049,604,3614,306,1998,1887,3861,319,2958,295,5295,504,4236,425,4970,490,4236,425,0,Two operations discontinued. Unrestated balance sheet and changed historical scope p22
+11,Neste,5973,669,6583,289,16622,1266,19145,1821,3839,4189,19145,1821,10181,1499,25707,2410,15148,2023,25707,2410,15148,2023,1,Reported operating profit retains inventory gains and losses
+12,Nokia,4982,241,6241,518,16551,1141,17462,1436,3291,3434,17462,1436,15788,1418,24911,2318,22202,2158,24911,2318,22202,2158,1,Reported figures in the first block

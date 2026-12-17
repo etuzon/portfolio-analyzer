@@ -1,0 +1,212 @@
+{
+  "date_utc": "2026-12-17",
+  "scope": "Local working tree only. No production acceptance or prospective observations.",
+  "git_base": "dcd745e31de33ef69f30dce3e9dd9620b49748a3",
+  "files_sha256": {
+    "app/company_outlook_report_checks.py": "0ece6864887cc9e6fa5d6fbadc5b87d1ee515eb3d936f847533fe2c1fd477178",
+    "app/local_portfolio.py": "1a853d564efd6cd9ecabd2841a8983f7477dd83ea3c3c936aec4e2d4af08a5e0",
+    "app/main.py": "3c103ea2b976f48bea44359eb03effc47dd4193acd2aa24c7145859abfbbfc27",
+    "app/outlook_custody.py": "c7c85a42a7320d512b52b9b53c08f5b9e29340b16bab43530564838e099daa8e",
+    "app/outlook_journal.py": "258d4963ea295da4ea088613800f5ff50e7dc5e85f423c005613cd7f98147e0b",
+    "app/outlook_monitor.py": "b5342f11ae3e8e4e92d0d1e5eff3fdc929d0ac78c3d06fef8efe3b26ef435cab",
+    "app/outlook_research_history.py": "333461519a7edd8d9eede32f998d50b133b8fc4a0323f0bcd4e7f306bc7ed8c5",
+    "app/outlook_scoring.py": "698b86513bffb8261eb1814251a1bb012cffecd6df858e7f644faa3de171e7c6",
+    "app/outlook_statistics.py": "0f4065f7f850f2603c9ac4ea10f5c16d787638bafa9c5b86ea9621a5c7b2aa22",
+    "app/providers.py": "9bf796b575d7355c58ea67fe3d88fcbc8fb8512c1680d49559d3510dc0c20ce2",
+    "web/company-outlook-monitor.css": "a872063c65527b91e06878fae0a764e2dd8b183dc8684dcc91514a5b121623ad",
+    "web/company-outlook-monitor.js": "0e1e295071da20557f1a440e6c69990b98eabece44126afbc336d5bf62cc422c",
+    "web/index.html": "a50eb79bfd49d035b6061196096c83c32663f8745e779b13a19a369def38814e",
+    "web/i18n.js": "ae50c05e2a55bb00f09f9f257aa48b99a05d29578ceb73d6c62d0239e925bd97",
+    "tests/conftest.py": "9049fe631015f754eb6942cf65e01e7ed7d32382caf7b595e94f872c9855ca33",
+    "tests/benchmark_outlook_monitor.py": "058e6ec5194b1badcc1f913b10a8e9cfce8b108771ff33df32fefd52691a46e4",
+    "tests/benchmark_outlook_recovery.py": "399727e1aa7ae2b0b6db60e8780860d18697135831bbe4885196481248d7d041",
+    "tests/benchmark_outlook_restart.py": "26b2d809f53abc7870f168b2509fdf163c625c3dc40a124c8a890df2c2e9dd72",
+    "tests/test_monitor_financial_audit.py": "0b9a70826ef7144e78b60f414e739177cf961344ac2d12de4fbebd62bbaec858",
+    "tests/test_monitor_lifecycle.py": "498b71677a1d645ed2baf727ed5feb2d190e6217e8c871b7ef099f8d8a8691af",
+    "tests/test_monitor_publication_qa.py": "82aa9b5bba69d279138634316c177db20cec0728d105777250a7fbfc72b7d586",
+    "tests/test_monitor_release_drill.py": "1e73251bad0b59b4f8a651f509e04fc7a0d85eb4d834253f501c97399010f49f",
+    "tests/test_outlook_custody.py": "15e582ccdc6fcc44b307525dc3a73c7f26fd272f0c582b0312798a8912ff1406",
+    "tests/test_outlook_monitor.py": "068381eb6fb54d64e942cf3271b684378b44c16ae48729a51785bbbbf728df9d",
+    "tests/test_outlook_monitor_ui.py": "8a1c5a597924fe92ab937836c8a03fbe5909ed782c4f482670ddcfb88c663b4e",
+    "tests/test_outlook_evidence_v6.py": "cdbe44cbda74f51182e04414c4a39058e27b518c5cffe96b354fcf9cbc98a729",
+    "tests/test_outlook_validation.py": "a43d45f506f3260a95cfc0358de0a9879535a8ea8e84cbe8b2a97ebd5292f3fc",
+    "reference-data/outlook-history.json.gz": "4118a8a1b3486a449c7f4ceeabb2562d7c2fcb5922d1586b6f57c6eb4c5a05f4"
+  },
+  "opening_and_closing_controller_sha256": "4eb41bd04b3da5ac8f47a9e13f9296fb33928a5a847edaed42ae956ba40c9dc0",
+  "suite": {
+    "collected": 6188,
+    "files": 337,
+    "command": "./.venv/bin/python -m pytest -q --disable-warnings -rsf --tb=short",
+    "isolation": "8 disjoint file groups after full collection, separate temporary and cache roots, OPENBLAS_NUM_THREADS=1",
+    "groups": [
+      {
+        "group": 0,
+        "rerun": false,
+        "files": 19,
+        "passed": 340,
+        "skipped": 1,
+        "warnings": 430,
+        "seconds": 165.95
+      },
+      {
+        "group": 1,
+        "rerun": false,
+        "files": 56,
+        "passed": 1260,
+        "skipped": 0,
+        "warnings": 742,
+        "seconds": 226.49
+      },
+      {
+        "group": 2,
+        "rerun": false,
+        "files": 56,
+        "passed": 742,
+        "skipped": 0,
+        "warnings": 925,
+        "seconds": 253.46
+      },
+      {
+        "group": 3,
+        "rerun": true,
+        "files": 56,
+        "passed": 768,
+        "skipped": 0,
+        "warnings": 436,
+        "seconds": 153.16
+      },
+      {
+        "group": 4,
+        "rerun": true,
+        "files": 56,
+        "passed": 971,
+        "skipped": 0,
+        "warnings": 686,
+        "seconds": 125.93
+      },
+      {
+        "group": 5,
+        "rerun": false,
+        "files": 56,
+        "passed": 1227,
+        "skipped": 0,
+        "warnings": 1211,
+        "seconds": 260.9
+      },
+      {
+        "group": 6,
+        "rerun": false,
+        "files": 20,
+        "passed": 572,
+        "skipped": 0,
+        "warnings": 1193,
+        "seconds": 270.52
+      },
+      {
+        "group": 7,
+        "rerun": false,
+        "files": 18,
+        "passed": 307,
+        "skipped": 0,
+        "warnings": 124,
+        "seconds": 146.31
+      }
+    ],
+    "skip": "tests/test_risk_chat_independent_qa.py:92: Opt-in bounded local AI acceptance",
+    "initial_passed": 6185,
+    "initial_failed": [
+      "tests/test_parallel_research_qa.py::test_parallel_window_out_of_order_progress_and_branch_dependency",
+      "tests/test_banner_ranges_independent_qa.py::test_history_deduplicates_and_late_response_cannot_change_active_identity"
+    ],
+    "initial_skipped": 1,
+    "rerun": "Groups 3 and 4 rerun in full under lower contention, plus three isolated repetitions of the two failures. No code changes between runs. Totals replace affected groups, not additive.",
+    "passed": 6187,
+    "skipped": 1,
+    "warnings": 5747
+  },
+  "independent_overlapping_checks": {
+    "qa_passed": 274,
+    "qa_deselected_source_cases": 9,
+    "finance_passed": 127,
+    "chromium_passed": 15
+  },
+  "opt_in_tests": {
+    "capacity": [
+      {
+        "n": 10000,
+        "new": 10000,
+        "registration_s": 5.394451338863291,
+        "grade_s": 21.07030919801764,
+        "storage_bytes": 100388864,
+        "cold_s": 2.5112,
+        "wire_bytes": 3220980,
+        "json_bytes": 30991830,
+        "warm_s": 0.1299,
+        "concurrent_s": [
+          0.2198,
+          0.2272,
+          0.2234
+        ],
+        "browser_ms": 131,
+        "drill_ms": 60.100000001490116,
+        "review_s": 0.0016,
+        "retry_review_s": 0.0011,
+        "recovery_s": 2.458,
+        "peak_rss_kib": 805120
+      },
+      {
+        "n": 50000,
+        "new": 40000,
+        "registration_s": 24.635760293567728,
+        "grade_s": 95.51093094492535,
+        "storage_bytes": 500899840,
+        "cold_s": 8.4187,
+        "wire_bytes": 8275591,
+        "json_bytes": 115888258,
+        "warm_s": 0.2922,
+        "concurrent_s": [
+          0.4933,
+          0.5081,
+          0.5242
+        ],
+        "browser_ms": 295.5,
+        "drill_ms": 96.90000000596046,
+        "review_s": 0.0011,
+        "retry_review_s": 0.0007,
+        "recovery_s": 8.2094,
+        "peak_rss_kib": 2060700
+      },
+      {
+        "n": 100000,
+        "new": 50000,
+        "registration_s": 24.138414886052487,
+        "grade_s": 93.25178206310375,
+        "storage_bytes": 1001623552,
+        "cold_s": 16.013,
+        "wire_bytes": 14583929,
+        "json_bytes": 222607965,
+        "warm_s": 0.5304,
+        "concurrent_s": [
+          0.8998,
+          0.9429,
+          0.924
+        ],
+        "browser_ms": 509.6000000014901,
+        "drill_ms": 118.09999999403954,
+        "review_s": 0.0008,
+        "retry_review_s": 0.0005,
+        "recovery_s": 15.3717,
+        "peak_rss_kib": 3943200
+      }
+    ],
+    "offline_recovery": {
+      "bytes": 848007168,
+      "backup_s": 0.21022880699456437,
+      "restore_copy_s": 0.19086198000150034,
+      "reopen_to_response_s": 16.111818424004014,
+      "total_recovery_s": 16.302680404005514
+    },
+    "two_application_starts_seconds": 7.91,
+    "qa_two_application_starts_seconds": 7.41
+  }
+}

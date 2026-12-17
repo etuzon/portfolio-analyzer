@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Company Outlook · 8</title>
+<style>
+:root{--ink:#152e40;--muted:#415b6b;--line:#d5e1e1;--teal:#00685f;--bg:#f5f7f5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.45 Inter,Arial,"Noto Sans Hebrew",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:14px 24px 22px;margin:auto}
+header,.brand,.actions,.lead,.axis,.links{display:flex;align-items:center;gap:12px}
+header,.axis{justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid #becdcc}
+.brand{font-weight:700}
+.logo{width:24px;height:22px;display:flex;align-items:flex-end;gap:3px}
+.logo i{background:var(--teal);flex:1;height:40%}.logo i:nth-child(2){height:100%}.logo i:last-child{height:70%}
+h1,h2,p{margin:0}
+h1{font:700 clamp(28px,3.1vw,41px)/1.14 Georgia,"Noto Serif Hebrew",serif;letter-spacing:-.018em}
+h1:lang(he){letter-spacing:normal}
+h2{font-size:20px;line-height:1.28}
+.lead{margin:19px 0 8px;flex-wrap:wrap}
+#decision{font-weight:700;font-size:15px;border-radius:6px;padding:5px 11px;background:#d8eee8;color:#00564e}
+#intro{max-width:102ch;font-size:17px}
+.filters{display:grid;grid-template-columns:1fr 1.45fr 1fr;align-items:end;gap:12px;margin:16px 0}
+label{display:grid;gap:3px;font-weight:700;min-width:0}
+label,.note,time,footer{font-size:14px;color:var(--muted)}
+button,select{border:1px solid #768c90;border-radius:7px;background:white;color:var(--ink);padding:7px 11px;font:inherit;min-height:44px;max-width:100%;cursor:pointer}
+button{font-size:15px;font-weight:700}
+select{font-size:16px;font-weight:400;width:100%}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #1c6697;outline-offset:3px}
+bdi{white-space:nowrap}
+section,details{border:1px solid var(--line);border-radius:11px;background:white;padding:17px 20px}
+#scopeNote,.guide,#definition,#exposure{margin-top:6px}
+#scopeNote strong{color:var(--ink)}
+#warning{color:#803913;margin-top:6px;font-weight:700}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0 5px;font-size:15px}
+th,td{text-align:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+thead th{color:var(--muted);font-size:13px;padding-block:6px;line-height:1.3}
+tbody th{font-size:14px}
+tbody tr:last-child>*{border:none}
+th:first-child{width:19%}
+th.track{width:22%}
+th.bounds{width:18%}
+#compare tr[data-model=both]>*{background:#e9f6f2;color:#00564e;font-weight:700}
+#compare .accuracy{font-weight:700}
+#compare .reference{font-weight:700;color:var(--muted);font-size:14px}
+#compare .track{padding-block:0;padding-inline:14px}
+.axis,.plot{direction:ltr}
+.axis{font-weight:400;font-size:12px;position:relative}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.plot{position:relative;display:block;height:100%;color:#265580}
+tbody .track{position:relative}
+tbody .track::before{content:"";position:absolute;inset:0 auto 0 50%;border-left:1px dashed #7d8d96}
+.plot b,.plot i{position:absolute;display:block;top:0;background:currentColor;transform:translateY(-50%)}
+.plot b{height:4px;border-radius:4px}
+.plot i{height:12px;width:12px;border-radius:50%;border:2px solid white;outline:1px solid currentColor;transform:translate(-50%,-50%)}
+tr[data-model=both] .plot{color:var(--teal)}
+details{margin-top:12px;padding-block:8px}
+summary{cursor:pointer;color:var(--teal);font-weight:700;min-height:40px;padding:8px 0}
+details[open]{padding-bottom:17px}
+#method p{margin-top:6px}
+footer{padding:15px 0}
+.links{flex-wrap:wrap;column-gap:18px;row-gap:2px;margin-top:5px}
+a{color:var(--teal);padding-block:5px;text-underline-offset:3px}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:950px){
+ main{padding:14px 16px 20px}
+ section,details{padding-inline:14px}
+ table{font-size:14px}
+ th.track{width:18%}
+ th.bounds{width:20%}
+ .filters{grid-template-columns:1fr 1.35fr 1fr;gap:10px}
+}
+@media(max-width:800px){
+ #compare .track{display:none}
+ th:first-child{width:22%}
+ th.bounds{width:26%}
+ .filters{grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0}
+}
+@media(max-width:690px){
+ section{padding-block:14px}
+ .lead{gap:7px;margin-top:14px}
+ #intro{font-size:16px}
+ main{padding:12px}
+ time{display:none}
+ .brand{font-size:15px;gap:7px}
+ .logo{width:19px;height:18px}
+ button{padding-inline:9px}
+ table,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block-start:1px solid var(--line);gap:0;padding:6px 0}
+ #compare tr[data-model=both]{background:#e9f6f2}
+ tbody td,tbody th{border:none;padding:3px 1px}
+ tbody th:first-child{width:auto;grid-column:1/-1;font-size:16px}
+ tbody td::before{content:attr(data-label);display:block;color:var(--muted);font-weight:400;font-size:13px}
+ td.reference{grid-column:1/-1}
+ td.bounds{grid-column:span 2}
+ #errors tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #errors tbody td:last-child{grid-column:1/-1}
+}
+@media(max-width:400px){
+ section,details{padding-inline:10px}
+ .brand{font-size:14px}
+ tbody td::before{font-size:12px}
+}
+@media print{
+ body{background:white}
+ #language{display:none}
+ main{padding:0}
+ section,details,tr{break-inside:avoid}
+ *{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></div>
+<div class="actions"><time datetime="2026-12-13" dir="ltr">13/12/2026</time><button type="button" id="language" lang="he">עברית</button></div>
+</header>
+<div class="lead"><h1 id="headline"></h1><span id="decision"></span></div>
+<p id="intro"></p>
+<div class="filters">
+<label><span id="yearLabel"></span><select id="phase"><option value="final"></option><option value="early"></option></select></label>
+<label><span id="scopeLabel"></span><select id="scope"><option value="all"></option><option value="clear"></option></select></label>
+<label><span id="baseLabel"></span><select id="base"><option value="v6"></option><option value="third"></option></select></label>
+</div>
+<section aria-labelledby="comparison">
+<h2 id="comparison"></h2>
+<p id="scopeNote" class="note"></p>
+<p id="warning" hidden></p>
+<table id="compare" aria-labelledby="comparison" aria-describedby="guide" role="table"><thead></thead><tbody></tbody></table>
+<p class="note guide" id="guide"></p>
+<p class="note" id="exposure"></p>
+</section>
+<p role="status" class="sr" id="status"></p>
+<details id="more">
+<summary id="errorTitle"></summary>
+<table id="errors" aria-labelledby="errorTitle" aria-describedby="definition" role="table"><thead></thead><tbody></tbody></table>
+<p class="note" id="definition"></p>
+</details>
+<details id="method">
+<summary id="methodTitle"></summary>
+<p id="terms"></p>
+<p id="formula"></p>
+<p id="control"></p>
+<p id="caution"></p>
+</details>
+<footer>
+<p id="pending"></p>
+<nav class="links">
+<a id="study" href="../README.md"></a>
+<a id="protocol" href="../protocol.md"></a>
+<a id="rows"></a>
+<a id="intervals"></a>
+</nav>
+<bdi dir="ltr">13/12/2026</bdi> · <span id="source"></span>
+</footer>
+<noscript>Enable JavaScript to view the comparison. <span lang="he" dir="rtl">להצגת ההשוואה יש להפעיל את JavaScript.</span></noscript>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const data=JSON.parse(el('data').textContent);
+const phase=el('phase'),scope=el('scope'),base=el('base');
+let he=false;
+const text=(en,iv)=>he?iv:en;
+const write=(id,en,iv)=>{el(id).innerHTML=text(en,iv)};
+const num=x=>'<bdi dir="ltr">'+x+'</bdi>';
+const pct=x=>num((x*100).toFixed(2)+'%');
+const signed=x=>num((x>0?'+':x<0?'−':'')+(Math.abs(x)*100).toFixed(2));
+const pair=values=>num(values.join(' / '));
+const fmt=x=>num(x.toLocaleString('en-US'));
+function fill(id,columns,names,cells){
+ const table=el(id);
+ table.tHead.innerHTML='<tr>'+columns.map(([key,label])=>'<th scope="col" class="'+key+'">'+label+'</th>').join('')+'</tr>';
+ table.tBodies[0].innerHTML=Object.keys(names).map(m=>{
+   const body=cells(m).map(([key,value,span])=>{
+     const label=columns.find(([k])=>key===k)?.[1]||"";
+     return '<td class="'+key+'"'+(span?' colspan="'+span+'"':'')+(key!=='track'?' data-label="'+label+'"':' aria-hidden="true"')+'>'+value+'</td>';
+   });
+   return '<tr data-model="'+m+'"><th scope="row">'+names[m]+'</th>'+body.join('')+'</tr>';
+ }).join('');
+}
+function render(){
+ document.documentElement.lang=text('en','he');
+ document.documentElement.dir=text('ltr','rtl');
+ el('language').lang=text('he','en');
+ write('language','עברית','English');
+ const {attempts,calls,all,clear}=data[phase.value];
+ const {n,issuers,models,control}=data[phase.value][scope.value];
+ const final=data.final.all;
+ const v6=num('v6');
+ const names={
+   v6:text('Annual v6','המודל השנתי '+v6),
+   growth:text('v6 + sales growth',v6+' עם צמיחת המכירות'),
+   margin:text('v6 + net margin',v6+' עם שיעור הרווח הנקי'),
+   both:text('v6 + both measures',v6+' עם שני המדדים'),
+   third:text('Q3 alone','רבעון שלישי בלבד'),
+   nine:text('First nine months','תשעת החודשים הראשונים'),
+   persistence:text('Repeat last year','כמו בשנה הקודמת'),
+   neutral:text('Always neutral','תמיד ניטרלי')
+ };
+ write('title','Company Outlook · Cycle 8','תחזית לחברה · סבב 8');
+ document.title=el('title').textContent;
+ write('headline','Does adding Q3 help v6 predict Q1?','האם נתוני הרבעון השלישי עוזרים לחזות את הרבעון הראשון?');
+ write('decision','Keep v6 unchanged','להשאיר את '+v6+' ללא שינוי');
+ write('intro',
+   'The final sample covered '+fmt(final.n)+' forecasts for the next year’s first quarter. Adding third-quarter sales growth and net margin to annual v6 raised correct calls from '+fmt(final.models.v6.hits)+' to '+fmt(final.models.both.hits)+'. Using the third quarter alone did better with '+fmt(final.models.third.hits)+'.',
+   'המדגם הסופי כלל '+fmt(final.n)+' תחזיות לרבעון הראשון של השנה הבאה. הוספת צמיחת המכירות ושיעור הרווח הנקי של הרבעון השלישי למודל השנתי '+v6+' העלתה את מספר התחזיות הנכונות מ־'+fmt(final.models.v6.hits)+' ל־'+fmt(final.models.both.hits)+'. נתוני הרבעון השלישי לבדם הניבו '+fmt(final.models.third.hits)+' תחזיות נכונות.');
+ write('yearLabel','Forecast years','שנות התחזית');
+ write('scopeLabel','Structured data in earlier studies','נתונים מובנים במחקרים קודמים');
+ write('baseLabel','Compare accuracy with','בסיס להשוואת הדיוק');
+ phase.options[0].text=text('Final · 2020–2025','סופי · ⁦2020–2025⁩');
+ phase.options[1].text=text('Early · 2012–2019','מוקדם · ⁦2012–2019⁩');
+ scope.options[0].text=text('All complete results','כל התוצאות המלאות');
+ scope.options[1].text=text('No explicit first-quarter figures','ללא נתונים מפורשים לרבעון הראשון');
+ base.options[0].text=text('Annual v6','המודל השנתי ⁦v6⁩');
+ base.options[1].text=names.third;
+ write('comparison','Direction for the following January–March','הכיוון הצפוי בינואר–מרץ של השנה הבאה');
+ const selected=n?text('<strong>All methods use the same sample of '+(n===1?'one case':fmt(n)+' cases')+' across '+(issuers===1?'one company':fmt(issuers)+' companies')+'.</strong>',
+   '<strong>כל השיטות נבדקו באותו מדגם של '+(n===1?'מקרה אחד':fmt(n)+' מקרים')+' של '+(issuers===1?'חברה אחת':fmt(issuers)+' חברות')+'.</strong>'):'';
+ write('scopeNote',
+   'Of '+fmt(attempts)+' company-years screened, '+fmt(calls)+' qualified and '+fmt(all.n)+' had complete results. '+selected,
+   'מתוך '+fmt(attempts)+' צירופים של חברה ושנה, '+fmt(calls)+' עמדו בתנאים ול־'+fmt(all.n)+' היו תוצאות מלאות. '+selected);
+ write('exposure',
+   'For '+fmt(clear.n)+' of '+fmt(all.n)+' cases, earlier structured extracts contained no explicit first-quarter sales or net income for the company or its peers. Annual and interim totals may still reveal those amounts.',
+   'ב־'+fmt(clear.n)+' מתוך '+fmt(all.n)+' מקרים, הנתונים המובנים ממחקרים קודמים לא כללו סכומים מפורשים של מכירות או רווח נקי לרבעון הראשון של החברה או של חברות ההשוואה. לפעמים אפשר להסיק את הסכומים מנתונים שנתיים ומדוחות ביניים.');
+ el('warning').hidden=n>=30;
+ write('warning',n?'Fewer than 30 cases. Interpret this comparison with caution.':'No results for this selection. Choose all complete results.',
+   n?'פחות מ־30 מקרים. יש לפרש את ההשוואה בזהירות.':'אין תוצאות לבחירה זו. בחרו את כל התוצאות המלאות.');
+ el('compare').hidden=el('guide').hidden=el('more').hidden=!n;
+ if(n) renderTables(models,n,names,issuers);
+ else for(const id of ['compare','errors']) el(id).tBodies[0].replaceChildren();
+ write('methodTitle','What the forecasts measure','מה התחזיות מודדות');
+ write('terms',
+   'Each December we compared year-over-year sales growth and net margin with the medians of two or three industry peers. A positive result requires growth more than 1 percentage point above peers and margin more than 0.5 point above. A shortfall beyond both thresholds is negative. Other complete results are neutral.',
+   'בכל דצמבר השווינו את צמיחת המכירות לעומת השנה שעברה ואת שיעור הרווח הנקי לחציון של שתיים או שלוש חברות באותו ענף. תוצאה חיובית דורשת יתרון של יותר מנקודת אחוז בצמיחה ויותר מחצי נקודת אחוז בשיעור הרווח הנקי. פיגור מעבר לשני הספים נותן תוצאה שלילית. שאר התוצאות המלאות ניטרליות.');
+ write('formula',
+   'The annual score allows 45 points. We added up to 12 for July–September sales growth, up to 10 for net margin, or both. We scaled each total to 100. Below 35 is negative, 65 and above is positive, and the rest is neutral. The quarter and nine-month methods repeat the observed direction. Any missing report leaves the whole group ungraded.',
+   'ל־45 הנקודות האפשריות בציון השנתי הוספנו עד 12 נקודות על צמיחת המכירות ביולי–ספטמבר, עד 10 על שיעור הרווח הנקי או את שתי התוספות. המרנו כל ציון לסולם של עד 100. מתחת ל־35 הכיוון שלילי, מ־65 ומעלה הוא חיובי וביניהם הוא ניטרלי. בשיטות הרבעון ותשעת החודשים השתמשנו בכיוון שנמדד באותה תקופה. אם חסר דוח, אין תוצאה לכל הקבוצה.');
+ el('control').hidden=!n;
+ if(n) write('control',
+   'How much came from shifting scores toward neutral? For this selection, awarding half the available points to every company for both quarterly measures gave '+fmt(control)+' correct forecasts. Using the actual quarterly figures gave '+fmt(models.both.hits)+'.',
+   'כמה מהשינוי נבע מקירוב הציונים לכיוון ניטרלי? במדגם שנבחר, מתן חצי מהנקודות האפשריות לכל חברה בשני המדדים הרבעוניים הניב '+fmt(control)+' תחזיות נכונות. שימוש בנתוני הרבעון בפועל הניב '+fmt(models.both.hits)+'.');
+ write('caution',
+   'Only the final sample determines the decision. The combined method must beat every alternative and pass the other tests specified in advance. The app uses v6 for annual forecasts. This quarterly comparison gives no credit toward live validation.',
+   'ההחלטה מבוססת על המדגם הסופי בלבד. השילוב של שני המדדים נדרש להוביל על כל החלופות ולעמוד בשאר המבחנים שנקבעו מראש. היישום משתמש במודל '+v6+' לתחזיות שנתיות. בדיקה רבעונית זו אינה נספרת באימות התחזיות ביישום.');
+ const [original,screened]=data.pending;
+ write('pending','For January–March 2027, two separate groups of '+original+' and '+screened+' forecasts await filings through '+num('30/06/2027')+'.',
+   'לינואר–מרץ 2027 נשמרו שתי קבוצות נפרדות של '+original+' ושל '+screened+' תחזיות. נמתין לדוחות שיוגשו עד '+num('30/06/2027')+'.');
+ write('study','Study findings','ממצאי המחקר');
+ write('protocol','Test plan','תוכנית הבדיקה');
+ write('rows','Individual forecasts','תחזיות ותוצאות');
+ write('intervals','Paired comparisons','השוואות בזוגות');
+ el('rows').href='../'+phase.value+'-grades.csv';
+ el('intervals').href='../'+phase.value+'-contrasts.csv';
+ write('source','Historical SEC filings. These results do not predict stock returns.',
+   'דוחות עבר שהוגשו לרשות ניירות הערך האמריקאית. התוצאות אינן חוזות תשואות של מניות.');
+ el('status').textContent=[phase,scope,base].map(c=>c.selectedOptions[0].text).concat(el('scopeNote').textContent,el('warning').hidden?'':el('warning').textContent).join(' · ');
+}
+function renderTables(models,n,names,issuers){
+ const ref=base.value;
+ const method=['method',text('Method','שיטה')];
+ const ranges=Object.values(models).flatMap(row=>row[ref]||[]).filter(x=>x!==null);
+ const extent=Math.max(5,5*Math.ceil(20*Math.max(...ranges.map(Math.abs))));
+ const pos=x=>(50+5000*x/extent)+'%';
+ const missing=text('Unavailable','לא זמין');
+ const scale='<span class="axis" aria-hidden="true"><span>−'+extent+'</span><span>0</span><span>+'+extent+'</span></span>';
+ const bounds=(lo,hi)=>lo===null?missing:text(signed(lo)+' to '+signed(hi),'בין '+signed(lo)+' ל־'+signed(hi));
+ const reversal=['reversal',text('Reversals','כיוון הפוך')];
+ fill('compare',[method,['hits',text('Correct','נכונות')],['accuracy',text('Accuracy','דיוק')],reversal,
+    ['change',text('Change (pp)','שינוי בנק׳ אחוז')],['bounds',text('95% interval','רווח סמך של 95%')],['track',scale]],names,m=>{
+   const row=models[m];
+   const cells=[['hits',fmt(row.hits)],['accuracy',pct(row.hits/n)],['reversal',fmt(row.reversals)]];
+   if(m===ref) return [...cells,['reference',text('Reference','בסיס להשוואה'),2],['track','']];
+   const [gain,lo,hi]=row[ref];
+   const line=lo===null?'':'<b style="left:'+pos(lo)+';width:'+(hi-lo)*5000/extent+'%"></b>';
+   const dot='<i style="left:'+pos(gain)+'"></i>';
+   return [...cells,['change',signed(gain)],['bounds',bounds(lo,hi)],['track','<span class="plot">'+line+dot+'</span>']];
+ });
+ const interval=issuers>1?
+   text('The paired 95% intervals use 5,000 resamples of companies.','רווחי הסמך של 95% מבוססים על 5,000 דגימות חוזרות של חברות, תוך שמירת הזוגות.'):
+   text('A single company cannot support an interval.','אין די בחברה אחת לחישוב רווח סמך.');
+ write('guide',
+   'Changes in accuracy from '+names[ref]+' are in percentage points. '+interval+' A reversal means a positive call for a negative result or the reverse.',
+   'השינוי בדיוק לעומת '+names[ref]+' מוצג בנקודות אחוז. '+interval+' כיוון הפוך הוא תחזית חיובית לתוצאה שלילית או להפך.');
+ write('errorTitle','Errors by direction and balanced accuracy','טעויות לפי כיוון ודיוק מאוזן');
+ const percent=x=>x===null?missing:pct(x);
+ fill('errors',[method,['positive',text('Positive','חיובי')],['neutral',text('Neutral','ניטרלי')],['negative',text('Negative','שלילי')],
+    ['balanced',text('Balanced accuracy','דיוק מאוזן')],['f1',text('Macro F1','ממוצע F1')]],names,m=>{
+   const row=models[m];
+   return ['positive','neutral','negative'].map(k=>[k,pair(row[k])]).concat([['balanced',percent(row.balanced_accuracy)],['f1',percent(row.macro_f1)]]);
+ });
+ write('definition',
+   'Each pair shows false forecasts / misses. For instance, a positive forecast for a neutral result adds one false positive and one missed neutral. Balanced accuracy averages the share identified correctly in each class. Macro F1 averages the three class F1 scores. Both measures require all three classes.',
+   'בכל זוג מוצגים מספר התחזיות השגויות ומספר ההחמצות, לפי הסדר. למשל, תחזית חיובית לתוצאה ניטרלית נרשמת כתחזית חיובית שגויה וכהחמצה של תוצאה ניטרלית. הדיוק המאוזן הוא ממוצע שיעורי הזיהוי הנכון של שלושת הכיוונים. ממוצע '+num('F1')+' מחושב מהציונים של שלוש הקטגוריות. שני המדדים דורשים תוצאות בכל הקטגוריות.');
+}
+el('language').onclick=()=>{he=!he;render()};
+phase.onchange=scope.onchange=base.onchange=render;
+render();
+</script>
+</body>
+</html>

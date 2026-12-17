@@ -1,0 +1,9 @@
+cycle,stage,status,groups,member_years,checked_fields,investment_fields,financial_sum_fields,investment_groups,financial_sum_groups,different_sales_groups
+2,early,graded,676,689,2756,0,0,0,0,159
+2,final,graded,337,342,1368,0,0,0,0,101
+2,forward,pending,95,95,190,0,0,0,0,30
+3,early,graded,545,572,2288,22,0,12,0,111
+3,final,graded,414,431,1724,20,0,6,0,66
+3,prospective,pending,50,50,100,0,0,0,0,0
+4,early,graded,271,286,1144,0,0,0,0,0
+4,final,graded,347,365,1460,0,0,0,0,0

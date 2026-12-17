@@ -1,0 +1,9 @@
+phase,only_gaps,potential_members,possible_with_two_peers,additional_ceiling,target_has_gap,peers_only
+early,none,1804,444,0,0,0
+early,debt_to_revenue_percent,4749,3429,2985,2328,657
+early,free_cash_flow_margin_percent,3127,1702,1258,852,406
+early,debt_to_revenue_percent free_cash_flow_margin_percent,7666,6590,6146,5172,974
+final,none,1481,389,0,0,0
+final,debt_to_revenue_percent,3826,2805,2416,1829,587
+final,free_cash_flow_margin_percent,1850,705,316,201,115
+final,debt_to_revenue_percent free_cash_flow_margin_percent,4551,3580,3191,2525,666

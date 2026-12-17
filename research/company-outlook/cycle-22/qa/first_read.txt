@@ -1,0 +1,9 @@
+2026-12-15T15:52:43,385513849+00:00
+ec4133db48750fa744dc07fe085c46256d75d8226e0609a06474c61bf014ef28  qa/expectations.csv
+b6ae49dc038eb8cf456130a94eb3a8d9d052cc5c202f77c6aea92b64da0dd38b  qa/targets_read.csv
+ba8ffdad029f39cc0c21272fa4a7afb616a181088c6b99fff97584f161b7ee7d  qa/inputs_read.csv
+ba2f5cff0444f10e9c24b34c7c1804ce59cbd2bef168ebdceccec11bfa15d57a  qa/source.py
+1803527c59b6871037316ac897ebc3d58f36e425f0287e62ff4618e7e8e5f32d  qa/claims.py
+bc87df82267ce1aa4c68d4905864f5da351e93dfe4adb6b9490e6c06be95cd4d  qa/outcomes.py
+4f72bbd2c51cfda704f096aba9141c151f4ab26c4eb5c8eaae922d969a53833f  qa/scope.py
+precedes ledger

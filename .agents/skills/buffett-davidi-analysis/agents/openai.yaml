@@ -1,0 +1,4 @@
+interface:
+  display_name: "Buffett and Davidi Company Analysis"
+  short_description: "Assess companies in Israel and abroad as business owners"
+  default_prompt: "Use $buffett-davidi-analysis to assess this company from public reports, including what a minority shareholder can verify and what could go wrong."

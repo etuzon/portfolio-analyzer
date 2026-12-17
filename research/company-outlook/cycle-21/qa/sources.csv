@@ -1,0 +1,4 @@
+path,sha256,git_blob,utc,bytes,url
+dfp_cia_aberta_2023.zip,863a803c35109a3a334768e9b3eced1a24b93673ca0a7fe7cd2d7f94f8a3e349,c3c569252f89258e354768b6fb78b43778766cc1,2026-12-15T14:27:53Z,13284187,https://raw.githubusercontent.com/leovnoliveira/get_data_cvm/cfd90d2cb86a824eaf0fd822dc6e36da0754db6c/dfp_zips/dfp_cia_aberta_2023.zip
+dfp_cia_aberta_2022.zip,62a6d153804631163145c3b3ae8754db9071b46eacf901e01fb2b20dc1afda87,647030d5ae98985091dfb1791e620b606820d6e9,2026-12-15T14:27:56Z,13436768,https://raw.githubusercontent.com/leovnoliveira/get_data_cvm/cfd90d2cb86a824eaf0fd822dc6e36da0754db6c/dfp_zips/dfp_cia_aberta_2022.zip
+stock.zip,34bf3124cfcef24081609f9c225967c3c4c30e3f0a62b82ca83cf56abaa09c53,,2026-12-15T14:27:57Z,293145983,https://www.kaggle.com/api/v1/datasets/download/markfinn1/brazilian-stock-fundamentals

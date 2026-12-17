@@ -1,0 +1,126 @@
+path,before,after,operation,prior_bytes,added_bytes,added_text
+../../../.agents/skills/buffett-davidi-analysis/SKILL.md,2b05058fc5d4698f5e3438d2750d4ce6885ec101edc2f1ed99fef4515916bed2,28ad463f808b85c496df79de48086136f1976f09f9e0e29c0cf7064f20d9b8a0,append,8875,399,"
+## A business rescue and the old share
+
+When orders recover or a new investor offers money, verify the remaining unit economics, draw rights, time to acceptance and the share count at every stage. Check what the lender or buyer can do that a minority shareholder cannot. Use [customer, dilution and acquisition-payment examples](references/shareholder-recovery.md) to challenge an apparent repair.
+"
+../../../.agents/skills/buffett-davidi-analysis/references/shareholder-recovery.md,,08a147502ebd7490a64659011646d3b1c3077d680cee4284082a4aca62e056a8,new,0,4905,"# Will existing shareholders participate in a recovery?
+
+Keep the first decision, subsequent evidence and counterfactuals separate. These examples are exposed historical investigations. They establish no forecast weight, trading rule or entitlement to cancel a warning. See [Cycle 22 calculations](../../../../research/company-outlook/cycle-22/investors/README.md).
+
+## Match the original problem
+
+Ask whether a buyer cannot pay, can pay but is clearing stock, or is changing supplier. Match its operating cash and inventory to products and affiliates before claiming a lead. Verify sell-through and subsequent orders on the same commercial terms. A customer with improving cash can still substitute a cheaper product.
+
+[POOL on 24/10/2024](https://ir.poolcorp.com/pool-corporation-reports-third-quarter-results-2/) had 6% less inventory and $110.1m less debt. [Maytronics on 27/11/2024](https://mayafiles.tase.co.il/rpdf/1629001-1630000/P1629998-00.pdf#page=3) described both weaker stocking and competition. Its own financial weakness was already visible before the buyer report. [Aiper on 23/09/2025](https://www.prnewswire.com/news-releases/aiper-to-bring-innovative-cordless-robotic-cleaning-technology-to-the-professional-trade-market-through-strategic-partnership-with-poolcorp-302564275.html) announced access to that same distributor. Do not assign it earlier lost sales. [Maytronics’ collection reversals](https://mayafiles.tase.co.il/rpdf/1735001-1736000/P1735986-00.pdf#page=133) rose from ₪0.129m to ₪2.084m while the company entered operating loss. The debtor mix was not disclosed.
+
+Ask what would happen if the troubled segment recovered its previous gross margin at today’s sales. [Residential gross profit](https://mayafiles.tase.co.il/rpdf/1735001-1736000/P1735986-00.pdf#page=163) fell from ₪430.453m on ₪1,178.027m to ₪230.602m on ₪966.205m. The isolated gain from restoring the old rate is 966.205 × 430.453 / 1,178.027 − 230.602 = ₪122.451m. That still leaves ₪10.381m of the ₪132.832m group operating loss. This diagnostic holds other expenses fixed. It cannot measure incremental contribution or the cost of achieving that rate.
+
+[The 27.47% year-end order increase](https://mayafiles.tase.co.il/rpdf/1735001-1736000/P1735986-00.pdf#page=23) was in the report published 19/04/2026. Most deliveries were scheduled for the quarter already ended. [On 28/05/2026](https://mayafiles.tase.co.il/rpdf/1745001-1746000/P1745132-00.pdf#page=34) the segment’s first-quarter gross profit fell 34.94%. An order increase and recovered collections supplied insufficient evidence of profitable replenishment.
+
+## Identify the claim on cash
+
+1. Distinguish offered, signed, approved, drawn and paid. For each issue add cash actually received and shares actually created. For optional exercise show both paths. Keep negotiated seller rights and loan waivers out of the original common share.
+2. [Maytronics’ 29/11/2026 report](https://mayafiles.tase.co.il/rpdf/1785001-1786000/P1785153-00.pdf#page=4) described a nonbinding FIMI offer. With 50% at an initial ₪200m for ₪1.821 per share, old shares would number about 109.83m. Options for 50 / 2.276 and 100 / 2.732 million shares imply old participation of 109.83 / (219.66 + 58.57) = 39.47% at full exercise without other issues. This is a scenario. Assume no committed proceeds at that stage.
+3. For a completed control investment, trace cash commitments below the operating line. [Kamada 2025, Items 5 and 7 and cash statements](https://www.sec.gov/Archives/edgar/data/1567529/000121390026025934/ea0276358-20f_kamada.htm) left $25.490m operating cash − 9.846 equipment and intangibles − 0.972 lease repayments = 14.672. Against $11.534m distributed this appears adequate. Earlier acquisition liabilities, including milestone and royalty payments, took 5.889 in financing. The residual was $2.751m short. Identify which payments are finite, which recur with sales, and which investment is growth before estimating sustainable owner earnings.
+4. A lender can alter the economics. [Lee Enterprises in 2026](https://www.sec.gov/Archives/edgar/data/58361/000005836126000086/lee-20260927.htm) reported $50m gross for 15,384,615 investor shares plus 615,385 service-provider shares. Multiplying all new shares by $3.25 would overstate cash by $2m. BH Finance’s five-year interest reduction saved about $17.984m a year at unchanged September principal. That benefit depends on debt outstanding. Separate control transfer, dilution and the lender’s security from the company’s cash relief.
+
+For each case identify the next public test, date the change in evidence, preserve the original warning and compare the result to a realistic passive alternative on the same dates and currency. Use marks as marks. A related fund’s quarter-end holding cannot identify an individual decision maker or realized proceeds.
+"
+../../../.agents/skills/business-economics-and-competition/SKILL.md,934612673aa303af415aca386e1c0575e9e3e0a4d568da86c396112bd9759a89,a8fcbbf2bf92f3c61fc4069098a3b2907d3ae0649f33aa21a0e47d0a87657456,append,4804,367,"
+## Isolate the cause and the period
+
+Test whether a weaker product line is hidden by another segment, falling output by rising shipments, or a comparison-year decline by a later rebound. Preserve the original decision and the earliest dated evidence that could reverse the explanation. [Cycle 22 evidence and limitations](references/cycle-22-economic-diagnosis.md).
+"
+../../../.agents/skills/business-economics-and-competition/references/cycle-22-economic-diagnosis.md,,dfb49ef5400741f5131fc33dac49ac2d83cd9302dabbba25edf3131b977c8b1f,new,0,4222,"# Economic diagnosis after a warning
+
+Working examples from [Cycle 22](../../../../research/company-outlook/cycle-22/finance/README.md), reviewed on 15/12/2026. Use these to investigate public disclosures. The examples were selected with known outcomes and establish no validated predictive improvement. Keep the issued signal, time and grade.
+
+## Reconcile before explaining
+
+* At a December decision, September trailing margin and the eventual annual comparative can differ. Reconcile September trailing sales and operating profit separately as last annual plus current nine months less prior nine months. Check original filing accessions, period, consolidation, currency and any prior-quarter or annual recast. On exposed US evidence, 36 of 240 reconcilable false alarms eventually ended more than half a point below the September trailing margin. In 33 the December comparative already lay more than half a point below September. A valid concern can miss the actual question.
+* A later annual test remains separate. The original results were unpublished at the next decision in all 174 linked historical non-events. A policy of revisiting known false alarms then would require hindsight. Link entities by ultimate economic exposure. [QVC](https://www.sec.gov/Archives/edgar/data/1254699/000125469925000014/qvc-20241231.htm) and [its parent](https://www.sec.gov/Archives/edgar/data/1355096/000155837025001837/qvcga-20241231x10k.htm) both reported the same $902m of goodwill and $578m of tradename losses.
+* Run a sensitivity to the named charge in **both** annual columns. Preserve the original data. In 11 selected later impairment cases, eight became profitable but only three cleared the operating margin boundary after the sensitivity. An acquisition write-down can represent permanently lost shareholder capital.
+
+## Find the physical reason
+
+* Inspect the segment with the weakest contribution and any change in the terms of purchasing. [Stoneridge Q3 2023](https://www.sec.gov/Archives/edgar/data/1043337/000104333723000056/sri-20230930.htm) showed a $0.649m group operating gain year on year while Control Devices lost $2.034m and Electronics gained $2.231m. A solvent customer can order fewer parts. Match by vehicle program and region, then compare dealer deliveries, orders and unit contribution. Never apply a customer’s measured decremental margin to its suppliers.
+* At unchanged volume and costs the price reduction per unit that exhausts profit equals profit divided by exposed units. A volume break-even requires the actual contribution per unit. Separate production from sales and reconcile the cost of unused capacity, inventory valuation and acquisition perimeter. [Kronos](https://www.sec.gov/Archives/edgar/data/1257640/000110465926025219/kro-20251231x10k.htm) sold about 8,000 more tonnes in Q4 2025 while producing about 50,000 fewer. Inventory days fell from 82 to 57 year over year. Unabsorbed production costs rose $99m for the full year despite a genuine first-quarter improvement. Reject automatic recovery after one improving quarter, rising shipments or lower inventories.
+* Obtain a ledger of billing, credit notes, payments, provisions, write-offs and receivables sold. [TSS](https://www.sec.gov/Archives/edgar/data/1320760/000143774921026742/tssi20210930_10q.htm) collected bank proceeds on customer invoices sold without recourse. Eligible borrowing of $77,000 was a small part of a $1.5m ceiling. Reconcile contract-specific exclusions, expiry, uses, covenants and ownership dilution before treating cash as available.
+* Compare an order forecast with subsequent revenue from exactly those orders. [Primoris](https://www.sec.gov/Archives/edgar/data/1361538/000155837023018043/prim-20230930x10q.htm) separately identified estimated framework work and unapproved changes. If order-level evidence is missing, report the category comparison and leave cancellation protection, profitability and collection unresolved.
+
+For a fresh study, freeze the initial cause, named disproof, dates and source requirements before opening outcomes. Preserve unknowns and the full set of counterexamples. Retest any change against unchanged eligibility, timing, detections and both reliability gates.
+"
+../../../.agents/skills/company-outlook-model/SKILL.md,9bfe492d6972cbc53083ee1e1ad0dd8c4ad6e24fd1814840ea91dfe7c75ceac1,fdbd94b4f89f809cc5da91a9045410897e32d5f130b28e40eba9a80142e585ea,append,32607,473,"
+## Evidence after the pressure reminder
+
+Cycle 22 leaves the production formula and original validation sequence unchanged. The 51/53 US serious detections accompanied 286/665 correct decisions overall. No new rule reduced false alarms reliably without sacrificing the required detections. New historical blocks are now exposed and provide zero prospective credit. [Cycle 22 evidence and limitations](../quantitative-research-and-model-validation/references/cycle-22.md).
+"
+../../../.agents/skills/company-report-industry-outlook/SKILL.md,60bf7c40d3ffce18d4e821e9c20aed52ce1da32fa986c476a3f2eb86ff3e6319,45a9cfcd8271375cb4697a00d4b7f4a2016c15a10d23bfbb969add66e85227da,append,14626,424,"
+## Verify shared economic exposure
+
+Separate a thermal plant buying coal from a hydroelectric generator and a coal producer. Check tariff timing and physical input exposure. In Shanghai, a beer match found a true decline while two added spirits warnings were false. Product similarity alone cannot authorize a replacement. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/industry/README.md).
+"
+../../../.agents/skills/equity-valuation-and-financial-modeling/SKILL.md,b61d3cf215a7d902c570c7d6f2d3ac7ab574860f725f4e08414b2a6dfb197dcd,ccb0734847cec1412781d9fc34bbc79483c6e71f67b4b2cc313e635f4cd28766,append,4999,458,"
+## Reconcile the value of the recovery
+
+Reversing a disclosed impairment in both annual periods restored a positive result in eight of eleven selected cases. Only three also cleared the margin threshold. Preserve the economic loss of acquisition capital. Model replacement investment and dilution separately before attributing a benefit to existing shares. [Cycle 22 evidence and limitations](../buffett-davidi-analysis/references/shareholder-recovery.md).
+"
+../../../.agents/skills/financial-data-quality/SKILL.md,b2e75de665a9b61d38828cc0f3e23f85690988f52d2b3f23e8bc51f818756dc3,4498545b4074ab736abdc3c9d5dc86ff88d478ab415a2c84432902dd937ed93d,append,6198,616,"
+## Check note columns and economic identity
+
+For [600482](https://pdf.dfcfw.com/pdf/H2_AN202104291488651450_1.pdf#page=120) a separated dash precedes positive operating profit. In yuan, 480,440,689.39 + 191,006,874.07 − 8,679,830.12 = 662,767,733.34 pretax. Tie the tax and following comparative before accepting the sign. Preserve raw extraction, fix the verified value visibly and leave parser abstentions in a separate sensitivity. A code surviving a reverse acquisition does not guarantee comparable operations. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/reproduction.md).
+"
+../../../.agents/skills/fixed-income-and-credit-analysis/SKILL.md,091278aaa44ae355ad3cd6a9adf9e0f7b2729bb1ea45cfa03a30e371159c2bd9,c120b2e5202755ce665c989eeba931192a16ac4664e449d69c359ee09c4d947d,append,4664,412,"
+## Drawability and customer settlement
+
+A ceiling is an upper bound. TSS disclosed only $77,000 of eligible borrowing against a $1.5m limit. Separate invoice transfers from debtor settlement. Model usable cash on each due date and verify covenant definitions, expiry and recourse before counting an alternative. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/finance/README.md).
+"
+../../../.agents/skills/investment-portfolio-analysis/SKILL.md,2a1c58e15a035d33e16910e928a2845b22354a5170ab77d9116a55a3b7e072d5,6b90d1eb6e425e95c0345f6d938b56b95a3f8a13c00e66a7697971d58debd65b,append,5273,448,"
+## Test whether the accounting call matters to the trade
+
+Measure both the loss avoided and the gain forgone on identical executable dates. An illustrative perfect-knowledge rotation beat passive by 0.55 percentage points on 555 decisions and trailed by 0.82 without one winner. Separate overlapping windows, delayed decisions and untraceable exits. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/money/README.md).
+"
+../../../.agents/skills/market-announcements-and-earnings/SKILL.md,8fc38f3c254333c12b5a1f754448ddb3cd524bbf715add882f63e65c6a75ea9b,41b24bc4f6247130ca06ae9ca9b296e556a883dde6cc898082076ba248665e9a,append,5427,464,"
+## Preserve the original guidance vintage
+
+Compare each stated range with the same business, geography, metric and period. PACCAR called the slowdown but European registrations exceeded its upper guidance by 16,100 and capital investment exceeded its cap by $70.8m. Record both errors and compare with a dated no-change estimate before assigning predictive value. [Cycle 22 evidence and limitations](../../../research/company-outlook/cycle-22/finance/README.md).
+"
+../../../.agents/skills/principal-financial-analyst/SKILL.md,8e37be1e0d64953342a82f304ecb0eb7b798c0fca241183284d12f5a52c195a6,6f37f8a8498ca0d2f6529c870e4c3f3c4ac87487212fdb79f4c67b4fe11593dc,append,12735,417,"
+## Challenge a recovery before changing a warning
+
+Name the activity, the payer, the contract reset and the funding date. Reconcile deterioration already embedded in the eventual comparison year separately from the forecast year. Require evidence that the original shareholder retains the benefit. [Cycle 22 evidence and limitations](../business-economics-and-competition/references/cycle-22-economic-diagnosis.md).
+"
+../../../.agents/skills/quantitative-research-and-model-validation/SKILL.md,baab140233bcd932ac8aeecf264947c0f4113713fb35a8b3f199677b74746b7f,8dc78eda13a01c79268e44285ee54360b07f2ac584d12be6ccc2be73d07a9cf5,append,6142,359,"
+## Effective comparisons
+
+Count the cases in which a new input can actually change the decision. A cash receipts test changed four of 141 matched outcomes and lost its apparent advantage when each issuer was retained once. Keep the original abstentions and a separate source-recovery sensitivity. [Cycle 22 evidence and limitations](references/cycle-22.md).
+"
+../../../.agents/skills/quantitative-research-and-model-validation/references/cycle-22.md,,957a6f070d603c7452706d64504ea0b9309d8cee86129bc5b83e27c4395bb624,new,0,5329,"# Validate the decisions an indicator can actually change
+
+15/12/2026 · [Historical study](../../../../research/company-outlook/cycle-22/README.md) · [Frozen rules](../../../../research/company-outlook/cycle-22/protocol.md) · [Sensitivity calculations](../../../../research/company-outlook/cycle-22/diagnostic_panels.csv) · [Independent checks](../../../../research/company-outlook/cycle-22/qa/README.md)
+
+Use this as a rejection record for future financial research. These outcomes are exposed. Reuse for diagnosis only. No production, scoring, historical settlement or registration authority follows from this example.
+
+## Count effective tests
+
+1. Start with attempts, issuance, paired outcomes and every lost observation. Keep the original forecast, observation date, contemporaneous peers and label. State exactly when a new input can matter. If a fallback merely reproduces the reference, report its contribution to coverage separately.
+2. In Shanghai, 182 attempts led to 151 classified decisions and 141 matched annual comparisons for Pressure. The cash receipts reminder* changed only the reminder after earlier pressure when the base was quiet. Just 11 eligible cases could change. Three false alarms were removed, one was added and no graded detection changed. Under independent symmetric disagreements, the exact two-sided probability of an imbalance this large is 2 × (1 + 4) / 16 = 0.625. Dependence and the three experiments further limit interpretation. A wide panel does not give a precise comparison if most cases always agree.
+3. Remove repeated issuers as a group. Using the first roster occurrence for each leaves both approaches with 35 detections and 55 false alarms on 102. QA recovered another three classified annual records plus one outside issuance. On 144 matched decisions the advantage fell to one fewer false alarm. With both checks it reversed to one extra on 104. Preserve both results. Do not change extraction eligibility after grading.
+4. A narrow test can fail outside its comparator. Even on the original 141, the modified rule made 72 false alarms against 69 for the Cycle 19 analogue. Two additional serious events lacked a valid initial classification. Report both that omission and 9/9 on matched support. Do not pool operating lines from different accounting systems.
+5. Check identities as well as totals. US product peers* gained Evertec and lost Enphase, cleared two false alarms and added two. Gross profit dollars* removed four false alarms while losing five detections including two serious cases. Never infer safety from improving precision or aggregate recall alone.
+
+## Keep the decision, repair and trade on separate clocks
+
+On 665 exposed US decisions, Pressure detected 51/53 serious declines but was right on 286/665 overall. Only 215/547 warnings were correct. Of 194 graded apparent recoveries after a median wait of 144 days, clearing them lost 40 real declines, five serious. Preserve the initial warning, false-alarm count, first observable trigger and subsequent action. A new target at the next December cannot correct a prior grade. Where the earlier annual grade is still unpublished, conditioning a decision on being a known false alarm leaks outcomes.
+
+For operating quality, count a nonpositive outcome in either of two years and require both. The annual plus nine-month screen was correct in 392/506 US cases and 110/138 Shanghai cases. Two-sided Wilson lower endpoints of 73.63% and 72.24% both miss 75%. In Shanghai the incremental gain over annual alone disappears after removing repeated companies or requiring stable comparative sales and profit. Retain cost of maintenance, sustainable working capital, refinancing and the old common share as separate open questions.
+
+No historical result qualifies the original peer-direction model. Keep the native contract, at least 30 distinct eligible observations and both 75% tests, including the unrounded Wilson lower endpoint. At 30 decisions, 27 correct are insufficient. Local hashes and a separate reviewer establish a useful local sequence. Independent custody of a new prospective panel still needs its own controls.
+
+## Check the economic claim
+
+Split gross profit movement into the change in sales at the former gross rate plus current sales multiplied by the change in that rate. Reconcile the change from gross to operating profit separately. Neither step recovers physical volume or contribution. In [BTG Hotels](../../../../research/company-outlook/cycle-22/industry/README.md) rent outside gross profit and a changed business perimeter matter. In [Kronos and Stoneridge](../../business-economics-and-competition/references/cycle-22-economic-diagnosis.md) distinguish capacity, program expiry and actual customers from sector volume.
+
+Compare investable returns over identical executable windows. In a diagnostic with perfect information about the annual accounting outcome, holding the passive fund on deteriorations and the stock otherwise beat the fund alone by 0.55 percentage points across 555 US decisions. Removing one extreme winner changed that to −0.82. The hypothetical outcome was unavailable when investing. A correct accounting direction has no inherent trading payoff. See [cash, replacement and missing claims](../../../../research/company-outlook/cycle-22/money/README.md).
+"

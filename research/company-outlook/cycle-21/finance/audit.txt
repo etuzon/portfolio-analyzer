@@ -1,0 +1,14 @@
+cfo 315 315
+ppe 269 269
+ar_use 236 236
+inv_use 147 146
+ap_source 132 132
+cash 296 0
+current_debt 209 0
+line 19 0
+rpo 97 0
+fcf 267 267
+fcf_ex_three 55 54
+fcf Counter({(True, True): 184, (False, False): 32, (True, False): 28, (False, True): 23})
+fcf_ex_three Counter({(True, True): 38, (False, False): 9, (True, False): 6, (False, True): 1})
+change including → excluding AR inventory AP Counter({(-1, -1): 23, (1, 1): 14, (1, -1): 9, (-1, 1): 8})

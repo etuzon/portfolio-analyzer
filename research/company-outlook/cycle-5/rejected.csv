@@ -1,0 +1,2 @@
+cik_requested,retrieved_utc,url,sha256,reason
+0001790169,2026-12-12T20:44:18.337124+00:00,https://data.sec.gov/api/xbrl/companyfacts/CIK0001790169.json,bc5632209a865c6f0e5abeec8e77fbf6173074aa55ec3d9de25a436703de78e6,missing_cik

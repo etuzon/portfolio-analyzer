@@ -1,0 +1,8 @@
+filed notes 345 Counter({'false': 332, 'additional_detection': 11, 'miss': 2})
+availability Counter({'': 495, 'different sales concepts': 50, 'September recast': 41, 'comparison recast': 34, 'prior annual recast': 21, 'missing value': 19, 'missing report': 5})
+all 665 lower operating/net/OCF [('lower_op', 257, 665), ('lower_net', 266, 657), ('stress5', 138, 656)] strict sample 495 base fell > .5 pp 182 target vs trailing fall > .5 pp 220 both 119
+false 332 lower operating/net/OCF [('lower_op', 19, 332), ('lower_net', 44, 328), ('stress5', 55, 328)] strict sample 240 base fell > .5 pp 90 target vs trailing fall > .5 pp 36 both 33
+by year Counter({('2024', 0): 46, ('2020', 0): 43, ('2022', 0): 43, ('2023', 0): 42, ('2021', 0): 30, ('2022', 1): 8, ('2023', 1): 8, ('2021', 1): 7, ('2024', 1): 7, ('2020', 1): 6})
+caught 215 lower operating/net/OCF [('lower_op', 190, 215), ('lower_net', 170, 212), ('stress5', 61, 213)] strict sample 164 base fell > .5 pp 73 target vs trailing fall > .5 pp 148 both 73
+missed 47 lower operating/net/OCF [('lower_op', 41, 47), ('lower_net', 37, 47), ('stress5', 18, 46)] strict sample 37 base fell > .5 pp 11 target vs trailing fall > .5 pp 33 both 11
+severe misses 2 lower operating/net/OCF [('lower_op', 2, 2), ('lower_net', 2, 2), ('stress5', 0, 2)] strict sample 2 base fell > .5 pp 1 target vs trailing fall > .5 pp 2 both 1

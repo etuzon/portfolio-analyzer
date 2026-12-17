@@ -1,0 +1,8 @@
+scope,n,tp,fp,fn,tn,correct,severe
+mechanical,69,5,12,16,36,41,5
+no_allison,64,4,11,16,33,37,5
+explicit,59,4,11,15,29,33,5
+plus_runoff,60,4,11,15,30,34,5
+whole,54,3,11,14,26,29,4
+distinct,52,3,11,13,25,28,3
+rechecked,48,3,11,12,22,25,3

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Company Outlook · 7</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f7f4;--ink:#162f3e;--muted:#435d6b;--line:#d4dedd;--nine:#006a62;--third:#375987}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 Arial,"Noto Sans Hebrew",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:16px 26px 24px}
+header,.row,.brand,.lead,.counts,.axis,.controls{display:flex;align-items:center;gap:12px}
+header,.counts,.axis{justify-content:space-between}
+header{padding-block-end:12px;border-bottom:1px solid #b9c8c7}
+.brand{font-weight:700}
+.logo{width:26px;display:flex;align-items:flex-end;gap:3px;height:24px}
+.logo i{flex:1;height:40%;background:var(--nine)}
+.logo i:nth-child(2){height:100%}.logo i:last-child{height:72%}
+button,select{font:inherit;color:var(--ink);background:white;border:1px solid #819697;border-radius:8px;min-height:44px;padding:7px 12px;max-width:100%;cursor:pointer}
+button{font-weight:bold;font-size:15px}
+button:hover,select:hover{border-color:var(--nine)}
+:focus-visible{outline:3px solid #1d6790;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+h1{font:700 clamp(29px,3.4vw,43px)/1.16 Georgia,"Noto Serif Hebrew",serif;letter-spacing:-.028em}
+:lang(he) h1{letter-spacing:normal}
+.lead{margin:20px 0 9px;flex-wrap:wrap}
+#decision{color:#00544e;background:#d8ede6;padding:6px 12px;font-size:15px;font-weight:700;border-radius:6px}
+#intro{font-size:17px;max-width:104ch}
+.controls{margin:19px 0 14px;display:grid;grid-template-columns:minmax(187px,1fr) minmax(245px,1.3fr) minmax(225px,2.55fr);align-items:end;gap:16px}
+label{min-width:0;display:grid;gap:3px;color:var(--muted);font-size:14px;font-weight:bold}
+select{width:100%;font-size:16px;font-weight:400}
+#summary,.note,footer,time,.subtitle{font-size:14px;color:var(--muted)}
+#summary{padding-block-end:3px}
+#summary strong{color:var(--ink)}
+bdi{white-space:nowrap}
+#horizons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.choice{position:relative;display:block;text-align:start;border:1px solid #a2b7b8;border-radius:12px;padding:14px 17px 17px;transition:none}
+@media(min-width:686px){
+ #horizons{row-gap:0}
+ .choice{display:grid;grid-template-rows:subgrid;grid-row:span 4}
+ .choice .head{align-self:start}
+}
+.choice:hover{box-shadow:0 0 0 1px var(--nine)}
+.choice[aria-pressed=true]{border-color:var(--nine);box-shadow:0 0 0 1px var(--nine);background:#f1faf6}
+.choice .head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}
+.radio{flex:none;width:17px;height:17px;border:1px solid #769192;border-radius:50%;display:grid;place-items:center}
+[aria-pressed=true] .radio{border:2px solid var(--nine)}
+[aria-pressed=true] .radio:before{content:"";background:var(--nine);width:7px;height:7px;border-radius:50%}
+.subtitle{display:block;font-weight:400;margin-top:1px}
+.counts{margin:10px 0 3px;gap:6px;flex-wrap:wrap;line-height:1.3}
+.counts .amount{display:flex;align-items:baseline;gap:10px}
+.amount bdi:first-child{font-size:14px;font-weight:400;color:var(--muted)}
+.amount bdi+bdi{font-size:17px}
+.signal{color:var(--nine)}
+.signal.third{color:var(--third)}
+.track{height:8px;display:block;background:#e2e8e9;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--nine)}
+.third .track i{background:var(--third)}
+#hint{margin:8px 0 15px;text-align:center}
+.focus{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.panel{min-width:0;border:1px solid var(--line);border-radius:13px;padding:18px 21px;background:white}
+h2{font-size:20px;line-height:1.3;margin-bottom:5px}
+h3{font-size:17px;margin-bottom:4px}
+.interval{background:#113745;color:#f9ffff;border-color:#113745}
+.interval .note{color:#d5e8e8}
+#gain{font:bold 33px/1.2 Arial,sans-serif;color:white}
+.estimate{margin-block:9px 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#ci{font-size:15px}
+.ruler{position:relative;margin:21px 12px 34px;border-block-start:1px solid #88a4ac;direction:ltr;height:1px}
+.ruler span{position:absolute;top:9px;transform:translateX(-50%);font-size:13px;color:#e3ecee}
+.ruler i,.ruler em,.ruler b{position:absolute;display:block}
+.ruler i{height:28px;top:-14px;border-left:1px dashed white;left:50%}
+.ruler em{height:5px;top:-3px;border-radius:4px;background:#8ee9d1}
+.ruler b{width:15px;height:15px;top:-8px;border:3px solid #8ee9d1;background:#113745;border-radius:50%;transform:translateX(-50%)}
+#difference{margin-top:10px}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;margin:10px 0 0}
+th,td{text-align:center;border-block-end:1px solid var(--line);padding:8px 4px}
+thead th{font-size:13px;color:var(--muted)}
+th:first-child{width:27%}
+tbody th{text-align:start}
+tbody tr:last-child>*{border-bottom:0}
+tbody tr[data-model=nine] th{color:var(--nine)}
+tbody tr[data-model=third] th{color:var(--third)}
+#metrics td:nth-child(2){font-weight:bold}
+details{margin-block-start:14px}
+summary{cursor:pointer;width:fit-content;max-width:100%;color:var(--nine);font-weight:bold;min-height:34px;line-height:1.3;padding-block:6px}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:10px 0 4px}
+#errors{margin-bottom:10px}
+footer{padding-block:14px}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:970px){
+ .choice{padding:13px}
+ .counts .amount{gap:7px}
+ .counts{font-size:14px}
+ .amount bdi+bdi{font-size:16px}
+ .panel{padding:14px}
+ .focus{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+ #metrics{font-size:14px}
+}
+@media(max-width:885px){
+ .controls{grid-template-columns:1fr 1.4fr;gap:10px}
+ #summary{grid-column:1/-1}
+ .focus{grid-template-columns:minmax(0,1fr)}
+ #horizons{gap:10px}
+ .choice .head{font-size:16px}
+ .counts{display:grid;gap:1px}
+ main{padding:14px 18px}
+}
+@media(max-width:685px){
+ main{padding:12px 14px}
+ .brand{font-size:15px;gap:8px}
+ .logo{width:20px;height:20px}
+ .lead{margin:15px 0 8px;gap:7px}
+ #intro{font-size:16px}
+ .controls{margin:14px 0;gap:8px}
+ #horizons{grid-template-columns:minmax(0,1fr)}
+ .choice{padding:12px 15px 14px}
+ .choice .head{font-size:17px}
+ .counts{display:flex;font-size:15px;margin-top:7px}
+ .track{height:6px}
+ #hint{text-align:start}
+ .explain{grid-template-columns:1fr;gap:10px}
+ #errors,#errors tbody,#errors tr,#errors td,#errors th{display:block}
+ #errors tr{padding:7px 0;border-block-end:1px solid var(--line)}
+ #errors td,#errors th{border:none;text-align:start;padding:2px 0}
+ #errors th:first-child{width:auto}
+ #errors thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #errors td{display:flex;justify-content:space-between;gap:8px}
+ #errors td:before{content:attr(data-label);color:var(--muted)}
+}
+@media(max-width:580px){
+ header .row time{display:none}
+ .controls{grid-template-columns:minmax(0,1fr)}
+ #metrics thead th{font-size:12px}
+ #metrics th,#metrics td{padding-inline:2px}
+ #metrics td:nth-child(4),#metrics th:nth-child(4),#metrics td:nth-child(5),#metrics th:nth-child(5){display:none}
+ #metrics th:first-child{width:42%}
+}
+@media(max-width:370px){
+ .brand{gap:5px;font-size:14px}
+ .logo{width:18px}
+ button{padding-inline:9px}
+ .choice{padding-inline:11px}
+ .counts,.amount bdi:first-child{font-size:14px}
+ .counts .amount{gap:6px}
+ .panel{padding:12px}
+}
+@media print{body{background:white}#language{display:none}.panel{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span id="title"></span></div>
+<div class="row"><time datetime="2026-12-12" dir="ltr">12/12/2026</time><button type="button" id="language" lang="he">עברית</button></div>
+</header>
+<div class="lead"><h1 id="headline"></h1><span id="decision"></span></div>
+<p id="intro"></p>
+<div class="controls">
+<label><span id="periodLabel"></span><select id="phase"><option value="final"></option><option value="early"></option></select></label>
+<label><span id="sampleLabel"></span><select id="sample"><option value="matched"></option><option value="full"></option></select></label>
+<p id="summary"></p>
+</div>
+<div id="horizons" role="group" aria-labelledby="hint">
+<button class="choice" type="button" data-outcome="annual" aria-controls="analysis errors"></button>
+<button class="choice" type="button" data-outcome="fourth" aria-controls="analysis errors"></button>
+<button class="choice" type="button" data-outcome="next" aria-controls="analysis errors"></button>
+</div>
+<p id="hint" class="note"></p>
+<p class="sr" id="status" role="status"></p>
+<div class="focus" id="analysis">
+<section class="panel" aria-labelledby="accuracy">
+<h2 id="accuracy"></h2>
+<p id="context" class="note"></p>
+<table id="metrics" aria-labelledby="accuracy"><thead></thead><tbody></tbody></table>
+</section>
+<section class="panel interval" aria-labelledby="delta">
+<h2 id="delta"></h2>
+<div class="estimate"><bdi dir="ltr" id="gain"></bdi><span id="units"></span></div>
+<p id="ci"></p>
+<div class="ruler" aria-hidden="true"><i></i><em></em><b></b><span style="left:0%">−30</span><span style="left:25%">−15</span><span style="left:50%">0</span><span style="left:75%">+15</span><span style="left:100%">+30</span></div>
+<p class="note" id="confidence"></p>
+<p id="difference"></p>
+</section>
+</div>
+<details class="panel">
+<summary id="details"></summary>
+<table id="errors" aria-labelledby="details"><thead></thead><tbody></tbody></table>
+<p class="note" id="definitions"></p>
+<div class="explain">
+<div><h3 id="direction"></h3><p class="note" id="method"></p></div>
+<div><h3 id="cohort"></h3><p class="note" id="exposure"></p></div>
+</div>
+</details>
+<footer><bdi dir="ltr">12/12/2026</bdi> · <span id="source"></span></footer>
+<noscript>Enable JavaScript to compare the results. <span lang="he" dir="rtl">להשוואת התוצאות יש להפעיל JavaScript.</span></noscript>
+</main>
+<script type="application/json" id="data">{"early":{"matched":{"annual":{"n":206,"total":830,"issuers":162,"models":{"nine":{"hits":180,"accuracy":0.8737864077669902,"reversals":0,"balanced_accuracy":0.8800715254655321,"macro_f1":0.8747233371985846,"positive_actual":51,"positive_fp":6,"positive_fn":7,"neutral_actual":102,"neutral_fp":11,"neutral_fn":15,"negative_actual":53,"negative_fp":9,"negative_fn":4},"third":{"hits":139,"accuracy":0.6747572815533981,"reversals":0,"balanced_accuracy":0.6743741521765939,"macro_f1":0.6753706360593018,"positive_actual":51,"positive_fp":16,"positive_fn":16,"neutral_actual":102,"neutral_fp":34,"neutral_fn":33,"negative_actual":53,"negative_fp":17,"negative_fn":18},"v6":{"hits":82,"accuracy":0.39805825242718446,"reversals":20,"balanced_accuracy":0.3723640399556049,"macro_f1":0.3707111206538492,"positive_actual":51,"positive_fp":37,"positive_fn":32,"neutral_actual":102,"neutral_fp":51,"neutral_fn":53,"negative_actual":53,"negative_fp":36,"negative_fn":39},"persistence":{"hits":98,"accuracy":0.47572815533980584,"reversals":17,"balanced_accuracy":0.45911949685534587,"macro_f1":0.456458510739792,"positive_actual":51,"positive_fp":31,"positive_fn":27,"neutral_actual":102,"neutral_fp":43,"neutral_fn":48,"negative_actual":53,"negative_fp":34,"negative_fn":33},"neutral":{"hits":102,"accuracy":0.49514563106796117,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.22077922077922077,"positive_actual":51,"positive_fp":0,"positive_fn":51,"neutral_actual":102,"neutral_fp":104,"neutral_fn":0,"negative_actual":53,"negative_fp":0,"negative_fn":53}},"corrected":50,"spoiled":9,"changed":60,"gain":0.19902912621359214,"cik_gain_low":0.1291866028708134,"cik_gain_high":0.2676834130781498},"fourth":{"n":206,"total":830,"issuers":162,"models":{"nine":{"hits":120,"accuracy":0.5825242718446602,"reversals":7,"balanced_accuracy":0.5803384136348738,"macro_f1":0.5649028679182532,"positive_actual":45,"positive_fp":27,"positive_fn":22,"neutral_actual":113,"neutral_fp":32,"neutral_fn":47,"negative_actual":48,"negative_fp":27,"negative_fn":17},"third":{"hits":113,"accuracy":0.5485436893203883,"reversals":5,"balanced_accuracy":0.5392535234349394,"macro_f1":0.5303086419753086,"positive_actual":45,"positive_fp":29,"positive_fn":23,"neutral_actual":113,"neutral_fp":39,"neutral_fn":49,"negative_actual":48,"negative_fp":25,"negative_fn":21},"v6":{"hits":87,"accuracy":0.4223300970873786,"reversals":20,"balanced_accuracy":0.38388233366109475,"macro_f1":0.3792524121627454,"positive_actual":45,"positive_fp":40,"positive_fn":29,"neutral_actual":113,"neutral_fp":43,"neutral_fn":56,"negative_actual":48,"negative_fp":36,"negative_fn":34},"persistence":{"hits":79,"accuracy":0.38349514563106796,"reversals":21,"balanced_accuracy":0.34644788593903636,"macro_f1":0.3431185807656396,"positive_actual":45,"positive_fp":43,"positive_fn":33,"neutral_actual":113,"neutral_fp":45,"neutral_fn":61,"negative_actual":48,"negative_fp":39,"negative_fn":33},"neutral":{"hits":113,"accuracy":0.5485436893203883,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.2361546499477534,"positive_actual":45,"positive_fp":0,"positive_fn":45,"neutral_actual":113,"neutral_fp":93,"neutral_fn":0,"negative_actual":48,"negative_fp":0,"negative_fn":48}},"corrected":31,"spoiled":24,"changed":60,"gain":0.03398058252427183,"cik_gain_low":-0.034653465346534656,"cik_gain_high":0.10449725058915918},"next":{"n":206,"total":830,"issuers":162,"models":{"nine":{"hits":100,"accuracy":0.4854368932038835,"reversals":9,"balanced_accuracy":0.4794224294224294,"macro_f1":0.47882357051650754,"positive_actual":52,"positive_fp":27,"positive_fn":29,"neutral_actual":99,"neutral_fp":48,"neutral_fn":49,"negative_actual":55,"negative_fp":31,"negative_fn":28},"third":{"hits":106,"accuracy":0.5145631067961165,"reversals":8,"balanced_accuracy":0.5026677026677027,"macro_f1":0.5050822567058448,"positive_actual":52,"positive_fp":27,"positive_fn":28,"neutral_actual":99,"neutral_fp":48,"neutral_fn":44,"negative_actual":55,"negative_fp":25,"negative_fn":28},"v6":{"hits":73,"accuracy":0.35436893203883496,"reversals":24,"balanced_accuracy":0.32575757575757575,"macro_f1":0.32623877766256326,"positive_actual":52,"positive_fp":43,"positive_fn":39,"neutral_actual":99,"neutral_fp":55,"neutral_fn":54,"negative_actual":55,"negative_fp":35,"negative_fn":40},"persistence":{"hits":87,"accuracy":0.4223300970873786,"reversals":19,"balanced_accuracy":0.40427350427350434,"macro_f1":0.40385520580520645,"positive_actual":52,"positive_fp":37,"positive_fn":34,"neutral_actual":99,"neutral_fp":49,"neutral_fn":51,"negative_actual":55,"negative_fp":33,"negative_fn":34},"neutral":{"hits":99,"accuracy":0.48058252427184467,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21639344262295082,"positive_actual":52,"positive_fp":0,"positive_fn":52,"neutral_actual":99,"neutral_fp":107,"neutral_fn":0,"negative_actual":55,"negative_fp":0,"negative_fn":55}},"corrected":24,"spoiled":30,"changed":60,"gain":-0.029126213592232997,"cik_gain_low":-0.09570042530568847,"cik_gain_high":0.04102739726027395}},"full":{"annual":{"n":659,"total":830,"issuers":355,"models":{"nine":{"hits":555,"accuracy":0.842185128983308,"reversals":0,"balanced_accuracy":0.8419250088233715,"macro_f1":0.8428837109108533,"positive_actual":166,"positive_fp":20,"positive_fn":30,"neutral_actual":324,"neutral_fp":53,"neutral_fn":51,"negative_actual":169,"negative_fp":31,"negative_fn":23},"third":{"hits":432,"accuracy":0.6555386949924128,"reversals":10,"balanced_accuracy":0.6616501802373495,"macro_f1":0.6556944460413541,"positive_actual":166,"positive_fp":61,"positive_fn":55,"neutral_actual":324,"neutral_fp":99,"neutral_fn":118,"negative_actual":169,"negative_fp":67,"negative_fn":54},"v6":{"hits":297,"accuracy":0.45068285280728376,"reversals":41,"balanced_accuracy":0.43840736604097746,"macro_f1":0.43674102620943117,"positive_actual":166,"positive_fp":102,"positive_fn":92,"neutral_actual":324,"neutral_fp":156,"neutral_fn":165,"negative_actual":169,"negative_fp":104,"negative_fn":105},"persistence":{"hits":340,"accuracy":0.5159332321699545,"reversals":32,"balanced_accuracy":0.5063424858760045,"macro_f1":0.5048894122693491,"positive_actual":166,"positive_fp":89,"positive_fn":89,"neutral_actual":324,"neutral_fp":140,"neutral_fn":147,"negative_actual":169,"negative_fp":90,"negative_fn":83},"neutral":{"hits":324,"accuracy":0.49165402124430957,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21973550356052898,"positive_actual":166,"positive_fp":0,"positive_fn":166,"neutral_actual":324,"neutral_fp":335,"neutral_fn":0,"negative_actual":169,"negative_fp":0,"negative_fn":169}},"corrected":167,"spoiled":44,"changed":219,"gain":0.1866464339908952,"cik_gain_low":0.1456620532947738,"cik_gain_high":0.22704705282224183},"fourth":{"n":268,"total":830,"issuers":198,"models":{"nine":{"hits":159,"accuracy":0.5932835820895522,"reversals":9,"balanced_accuracy":0.5709843500241627,"macro_f1":0.5660497851175817,"positive_actual":60,"positive_fp":29,"positive_fn":31,"neutral_actual":147,"neutral_fp":47,"neutral_fn":53,"negative_actual":61,"negative_fp":33,"negative_fn":25},"third":{"hits":154,"accuracy":0.5746268656716418,"reversals":5,"balanced_accuracy":0.566222445262258,"macro_f1":0.5577803297997644,"positive_actual":60,"positive_fp":34,"positive_fn":29,"neutral_actual":147,"neutral_fp":49,"neutral_fn":60,"negative_actual":61,"negative_fp":31,"negative_fn":25},"v6":{"hits":118,"accuracy":0.44029850746268656,"reversals":23,"balanced_accuracy":0.4007416081186573,"macro_f1":0.3966296194908295,"positive_actual":60,"positive_fp":47,"positive_fn":37,"neutral_actual":147,"neutral_fp":57,"neutral_fn":70,"negative_actual":61,"negative_fp":46,"negative_fn":43},"persistence":{"hits":112,"accuracy":0.417910447761194,"reversals":25,"balanced_accuracy":0.367408274785324,"macro_f1":0.3660640490114175,"positive_actual":60,"positive_fp":49,"positive_fn":43,"neutral_actual":147,"neutral_fp":61,"neutral_fn":70,"negative_actual":61,"negative_fp":46,"negative_fn":43},"neutral":{"hits":147,"accuracy":0.5485074626865671,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.236144578313253,"positive_actual":60,"positive_fp":0,"positive_fn":60,"neutral_actual":147,"neutral_fp":121,"neutral_fn":0,"negative_actual":61,"negative_fp":0,"negative_fn":61}},"corrected":39,"spoiled":34,"changed":80,"gain":0.018656716417910446,"cik_gain_low":-0.04263565891472868,"cik_gain_high":0.08029197080291971},"next":{"n":560,"total":830,"issuers":341,"models":{"nine":{"hits":270,"accuracy":0.48214285714285715,"reversals":27,"balanced_accuracy":0.4710675992509608,"macro_f1":0.4695340139197158,"positive_actual":133,"positive_fp":77,"positive_fn":73,"neutral_actual":279,"neutral_fp":128,"neutral_fn":135,"negative_actual":148,"negative_fp":85,"negative_fn":82},"third":{"hits":277,"accuracy":0.49464285714285716,"reversals":33,"balanced_accuracy":0.4857758558947014,"macro_f1":0.4818694885361552,"positive_actual":133,"positive_fp":87,"positive_fn":73,"neutral_actual":279,"neutral_fp":116,"neutral_fn":134,"negative_actual":148,"negative_fp":80,"negative_fn":76},"v6":{"hits":230,"accuracy":0.4107142857142857,"reversals":53,"balanced_accuracy":0.38537336754654244,"macro_f1":0.3845408505881773,"positive_actual":133,"positive_fp":106,"positive_fn":89,"neutral_actual":279,"neutral_fp":134,"neutral_fn":143,"negative_actual":148,"negative_fp":90,"negative_fn":98},"persistence":{"hits":241,"accuracy":0.4303571428571429,"reversals":43,"balanced_accuracy":0.4087951643129912,"macro_f1":0.40798887122416533,"positive_actual":133,"positive_fp":92,"positive_fn":86,"neutral_actual":279,"neutral_fp":135,"neutral_fn":141,"negative_actual":148,"negative_fp":92,"negative_fn":92},"neutral":{"hits":279,"accuracy":0.4982142857142857,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.22169249106078667,"positive_actual":133,"positive_fp":0,"positive_fn":133,"neutral_actual":279,"neutral_fp":281,"neutral_fn":0,"negative_actual":148,"negative_fp":0,"negative_fn":148}},"corrected":81,"spoiled":88,"changed":197,"gain":-0.012500000000000011,"cik_gain_low":-0.059970033244369524,"cik_gain_high":0.03282202453520259}}},"final":{"matched":{"annual":{"n":410,"total":850,"issuers":262,"models":{"nine":{"hits":346,"accuracy":0.8439024390243902,"reversals":1,"balanced_accuracy":0.8539841998797222,"macro_f1":0.8453938068109204,"positive_actual":104,"positive_fp":21,"positive_fn":15,"neutral_actual":201,"neutral_fp":25,"neutral_fn":38,"negative_actual":105,"negative_fp":18,"negative_fn":11},"third":{"hits":285,"accuracy":0.6951219512195121,"reversals":3,"balanced_accuracy":0.7007526470213037,"macro_f1":0.6965558735168478,"positive_actual":104,"positive_fp":38,"positive_fn":32,"neutral_actual":201,"neutral_fp":57,"neutral_fn":65,"negative_actual":105,"negative_fp":30,"negative_fn":28},"v6":{"hits":194,"accuracy":0.47317073170731705,"reversals":41,"balanced_accuracy":0.467231607530115,"macro_f1":0.46036915835563175,"positive_actual":104,"positive_fp":76,"positive_fn":56,"neutral_actual":201,"neutral_fp":73,"neutral_fn":102,"negative_actual":105,"negative_fp":67,"negative_fn":58},"persistence":{"hits":200,"accuracy":0.4878048780487805,"reversals":21,"balanced_accuracy":0.45574098372605837,"macro_f1":0.46068917060090603,"positive_actual":104,"positive_fp":49,"positive_fn":63,"neutral_actual":201,"neutral_fp":107,"neutral_fn":82,"negative_actual":105,"negative_fp":54,"negative_fn":65},"neutral":{"hits":201,"accuracy":0.4902439024390244,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21931260229132568,"positive_actual":104,"positive_fp":0,"positive_fn":104,"neutral_actual":201,"neutral_fp":209,"neutral_fn":0,"negative_actual":105,"negative_fp":0,"negative_fn":105}},"corrected":92,"spoiled":31,"changed":124,"gain":0.14878048780487807,"cik_gain_low":0.0967741935483871,"cik_gain_high":0.20194768553069878},"fourth":{"n":410,"total":850,"issuers":262,"models":{"nine":{"hits":222,"accuracy":0.5414634146341464,"reversals":16,"balanced_accuracy":0.5437122382106513,"macro_f1":0.5355340582129513,"positive_actual":107,"positive_fp":56,"positive_fn":53,"neutral_actual":206,"neutral_fp":77,"neutral_fn":95,"negative_actual":97,"negative_fp":55,"negative_fn":40},"third":{"hits":254,"accuracy":0.6195121951219512,"reversals":13,"balanced_accuracy":0.6192339460654775,"macro_f1":0.6129071889083874,"positive_actual":107,"positive_fp":45,"positive_fn":42,"neutral_actual":206,"neutral_fp":65,"neutral_fn":78,"negative_actual":97,"negative_fp":46,"negative_fn":36},"v6":{"hits":166,"accuracy":0.40487804878048783,"reversals":38,"balanced_accuracy":0.39994156734830816,"macro_f1":0.3924036878223292,"positive_actual":107,"positive_fp":80,"positive_fn":63,"neutral_actual":206,"neutral_fp":86,"neutral_fn":120,"negative_actual":97,"negative_fp":78,"negative_fn":61},"persistence":{"hits":181,"accuracy":0.44146341463414634,"reversals":29,"balanced_accuracy":0.4004716394287569,"macro_f1":0.4023803172597035,"positive_actual":107,"positive_fp":57,"positive_fn":74,"neutral_actual":206,"neutral_fp":110,"neutral_fn":90,"negative_actual":97,"negative_fp":62,"negative_fn":65},"neutral":{"hits":206,"accuracy":0.5024390243902439,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.22294372294372292,"positive_actual":107,"positive_fp":0,"positive_fn":107,"neutral_actual":206,"neutral_fp":204,"neutral_fn":0,"negative_actual":97,"negative_fp":0,"negative_fn":97}},"corrected":38,"spoiled":70,"changed":124,"gain":-0.07804878048780484,"cik_gain_low":-0.12751763457060677,"cik_gain_high":-0.029554834727248545},"next":{"n":410,"total":850,"issuers":262,"models":{"nine":{"hits":209,"accuracy":0.5097560975609756,"reversals":21,"balanced_accuracy":0.5063778813778814,"macro_f1":0.5032681666307156,"positive_actual":104,"positive_fp":61,"positive_fn":55,"neutral_actual":198,"neutral_fp":85,"neutral_fn":95,"negative_actual":108,"negative_fp":55,"negative_fn":51},"third":{"hits":232,"accuracy":0.5658536585365853,"reversals":13,"balanced_accuracy":0.5645234395234395,"macro_f1":0.5625155063773711,"positive_actual":104,"positive_fp":51,"positive_fn":45,"neutral_actual":198,"neutral_fp":80,"neutral_fn":85,"negative_actual":108,"negative_fp":47,"negative_fn":48},"v6":{"hits":167,"accuracy":0.4073170731707317,"reversals":47,"balanced_accuracy":0.39812656479323144,"macro_f1":0.3938359412043622,"positive_actual":104,"positive_fp":84,"positive_fn":64,"neutral_actual":198,"neutral_fp":85,"neutral_fn":111,"negative_actual":108,"negative_fp":74,"negative_fn":68},"persistence":{"hits":171,"accuracy":0.4170731707317073,"reversals":27,"balanced_accuracy":0.3828671328671329,"macro_f1":0.3855431934946072,"positive_actual":104,"positive_fp":58,"positive_fn":72,"neutral_actual":198,"neutral_fp":120,"neutral_fn":92,"negative_actual":108,"negative_fp":61,"negative_fn":75},"neutral":{"hits":198,"accuracy":0.48292682926829267,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21710526315789472,"positive_actual":104,"positive_fp":0,"positive_fn":104,"neutral_actual":198,"neutral_fp":212,"neutral_fn":0,"negative_actual":108,"negative_fp":0,"negative_fn":108}},"corrected":40,"spoiled":63,"changed":124,"gain":-0.056097560975609695,"cik_gain_low":-0.10370545073375262,"cik_gain_high":-0.00954653937947494}},"full":{"annual":{"n":723,"total":850,"issuers":365,"models":{"nine":{"hits":600,"accuracy":0.8298755186721992,"reversals":1,"balanced_accuracy":0.8355620845204178,"macro_f1":0.8313695205757378,"positive_actual":180,"positive_fp":33,"positive_fn":31,"neutral_actual":351,"neutral_fp":55,"neutral_fn":67,"negative_actual":192,"negative_fp":35,"negative_fn":25},"third":{"hits":517,"accuracy":0.715076071922545,"reversals":9,"balanced_accuracy":0.7195898622981957,"macro_f1":0.7150466693663969,"positive_actual":180,"positive_fp":60,"positive_fn":53,"neutral_actual":351,"neutral_fp":91,"neutral_fn":106,"negative_actual":192,"negative_fp":55,"negative_fn":47},"v6":{"hits":333,"accuracy":0.4605809128630705,"reversals":69,"balanced_accuracy":0.4558167141500475,"macro_f1":0.4495876290102436,"positive_actual":180,"positive_fp":131,"positive_fn":102,"neutral_actual":351,"neutral_fp":137,"neutral_fn":184,"negative_actual":192,"negative_fp":122,"negative_fn":104},"persistence":{"hits":369,"accuracy":0.5103734439834025,"reversals":37,"balanced_accuracy":0.482579534662868,"macro_f1":0.4876177324522038,"positive_actual":180,"positive_fp":83,"positive_fn":105,"neutral_actual":351,"neutral_fp":178,"neutral_fn":139,"negative_actual":192,"negative_fp":93,"negative_fn":110},"neutral":{"hits":351,"accuracy":0.4854771784232365,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21787709497206706,"positive_actual":180,"positive_fp":0,"positive_fn":180,"neutral_actual":351,"neutral_fp":372,"neutral_fn":0,"negative_actual":192,"negative_fp":0,"negative_fn":192}},"corrected":137,"spoiled":54,"changed":197,"gain":0.11479944674965425,"cik_gain_low":0.07756204420826501,"cik_gain_high":0.15268225584594222},"fourth":{"n":482,"total":850,"issuers":287,"models":{"nine":{"hits":263,"accuracy":0.5456431535269709,"reversals":17,"balanced_accuracy":0.5440753523152143,"macro_f1":0.5376725016208206,"positive_actual":124,"positive_fp":62,"positive_fn":62,"neutral_actual":244,"neutral_fp":93,"neutral_fn":109,"negative_actual":114,"negative_fp":64,"negative_fn":48},"third":{"hits":300,"accuracy":0.6224066390041494,"reversals":14,"balanced_accuracy":0.6213914170230795,"macro_f1":0.6152520863080101,"positive_actual":124,"positive_fp":51,"positive_fn":50,"neutral_actual":244,"neutral_fp":77,"neutral_fn":91,"negative_actual":114,"negative_fp":54,"negative_fn":41},"v6":{"hits":203,"accuracy":0.4211618257261411,"reversals":41,"balanced_accuracy":0.4143789758195948,"macro_f1":0.40718035465669716,"positive_actual":124,"positive_fp":89,"positive_fn":71,"neutral_actual":244,"neutral_fp":101,"neutral_fn":137,"negative_actual":114,"negative_fp":89,"negative_fn":71},"persistence":{"hits":218,"accuracy":0.45228215767634855,"reversals":31,"balanced_accuracy":0.40989482343263406,"macro_f1":0.41252301517477735,"positive_actual":124,"positive_fp":62,"positive_fn":84,"neutral_actual":244,"neutral_fp":129,"neutral_fn":104,"negative_actual":114,"negative_fp":73,"negative_fn":76},"neutral":{"hits":244,"accuracy":0.5062240663900415,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.22405876951331496,"positive_actual":124,"positive_fp":0,"positive_fn":124,"neutral_actual":244,"neutral_fp":238,"neutral_fn":0,"negative_actual":114,"negative_fp":0,"negative_fn":114}},"corrected":44,"spoiled":81,"changed":142,"gain":-0.07676348547717848,"cik_gain_low":-0.12159469623289891,"cik_gain_high":-0.03164390406395739},"next":{"n":676,"total":850,"issuers":347,"models":{"nine":{"hits":347,"accuracy":0.5133136094674556,"reversals":41,"balanced_accuracy":0.5097153032019021,"macro_f1":0.5066514409013602,"positive_actual":177,"positive_fp":95,"positive_fn":93,"neutral_actual":321,"neutral_fp":136,"neutral_fn":152,"negative_actual":178,"negative_fp":98,"negative_fn":84},"third":{"hits":383,"accuracy":0.5665680473372781,"reversals":31,"balanced_accuracy":0.5622522970949705,"macro_f1":0.5610266435804947,"positive_actual":177,"positive_fp":79,"positive_fn":80,"neutral_actual":321,"neutral_fp":128,"neutral_fn":134,"negative_actual":178,"negative_fp":86,"negative_fn":79},"v6":{"hits":287,"accuracy":0.4245562130177515,"reversals":74,"balanced_accuracy":0.42058744484806637,"macro_f1":0.41528635510036765,"positive_actual":177,"positive_fp":128,"positive_fn":105,"neutral_actual":321,"neutral_fp":135,"neutral_fn":180,"negative_actual":178,"negative_fp":126,"negative_fn":104},"persistence":{"hits":297,"accuracy":0.4393491124260355,"reversals":47,"balanced_accuracy":0.4133362917768914,"macro_f1":0.4161399828589782,"positive_actual":177,"positive_fp":95,"positive_fn":116,"neutral_actual":321,"neutral_fp":183,"neutral_fn":149,"negative_actual":178,"negative_fp":101,"negative_fn":114},"neutral":{"hits":321,"accuracy":0.47485207100591714,"reversals":0,"balanced_accuracy":0.3333333333333333,"macro_f1":0.21464393179538618,"positive_actual":177,"positive_fp":0,"positive_fn":177,"neutral_actual":321,"neutral_fp":355,"neutral_fn":0,"negative_actual":178,"negative_fp":0,"negative_fn":178}},"clear":382,"corrected":57,"spoiled":93,"changed":179,"gain":-0.053254437869822424,"cik_gain_low":-0.08814925076219159,"cik_gain_high":-0.0171875}}}}</script>
+<script>
+'use strict';
+const el = id=>document.getElementById(id);
+const data = JSON.parse(el("data").textContent);
+const phase = el("phase"), sample = el("sample");
+const fixed = value=>(value*100).toFixed(2);
+const signed = value=>(value===0 ? "" : value>0 ? "+" : "−")+fixed(Math.abs(value));
+const num = value=>'<bdi dir="ltr">'+value+'</bdi>';
+let selected="next", he=false;
+const t=(en,iv)=>he?iv:en;
+function write(id,en,iv){el(id).innerHTML=t(en,iv)}
+function fill(id,heads,names,values){
+  const table=el(id);
+  table.tHead.innerHTML='<tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
+  table.tBodies[0].innerHTML=Object.entries(names).map(([m,title])=>{
+    return '<tr data-model="'+m+'"><th scope="row">'+title+'</th>'+
+      values(m).map((v,i)=>'<td data-label="'+heads[i+1]+'">'+num(v)+'</td>').join('')+'</tr>';
+  }).join('');
+}
+function render(){
+  document.documentElement.lang=t('en','he');
+  document.documentElement.dir=t('ltr','rtl');
+  el("language").lang=t("he","en");
+  write("language","עברית","English");
+  const group=data[phase.value][sample.value];
+  const matched=sample.value==="matched";
+  const base=num("v6");
+  const main=data.final.full.next;
+  const now=group[selected];
+  const {n,models,issuers,changed,corrected,spoiled,gain,cik_gain_low:lo,cik_gain_high:hi}=now;
+  write("title","Company Outlook · Cycle 7","תחזית לחברה · סבב 7");
+  document.title=el("title").textContent;
+  write("headline","What did nine months of reports predict?","מה חזו הדוחות של תשעת החודשים הראשונים?");
+  write("decision","Keep v6 unchanged","להשאיר את "+base+" ללא שינוי");
+  write("intro","Each forecast compares sales growth and net margin with peers. For the following April–June, the third quarter alone got "+main.models.third.hits+" of "+main.n+" final cases right. The first nine months got "+main.models.nine.hits+" right. The app uses "+base+" for full years.",
+    "כל תחזית משווה את צמיחת המכירות ושיעור הרווח הנקי לחברות באותו ענף. בתחזית לאפריל–יוני בשנה הבאה, נתוני הרבעון השלישי לבדם חזו נכון "+main.models.third.hits+" מתוך "+main.n+" מקרים במדגם הסופי. נתוני תשעת החודשים הראשונים חזו נכון "+main.models.nine.hits+" מקרים. המודל "+base+" ביישום מיועד לתוצאות שנתיות.");
+  write("periodLabel","Forecast years","שנות התחזית");
+  write("sampleLabel","Cases to compare","מקרים להשוואה");
+  phase.options[0].text=t("Final · 2020–2025","סופי · ⁦2020–2025⁩");
+  phase.options[1].text=t("Early · 2012–2019","מוקדם · ⁦2012–2019⁩");
+  sample.options[0].text=t("Same cases in all periods","מקרים משותפים לכל התקופות");
+  sample.options[1].text=t("All available by period","כל התוצאות בכל תקופה");
+  if(matched){
+    write("summary","<strong>"+n+" of "+now.total+" forecasts</strong> have results for all three periods. Each comparison keeps the same companies and years.",
+      "ל־<strong>"+n+" מתוך "+now.total+" תחזיות</strong> יש תוצאות בכל שלוש התקופות. ההשוואה מתייחסת לאותן חברות באותן שנים.");
+  }else{
+    write("summary","<strong>"+now.total+" forecasts.</strong> Each period includes only cases with complete results for the company and all its peers.",
+      "<strong>"+now.total+" תחזיות.</strong> בכל תקופה נכללים רק מקרים עם תוצאות מלאות לחברה ולכל החברות בקבוצת ההשוואה.");
+  }
+  const labels={
+    annual:[t("Same year","אותה שנה"),t("January–December","ינואר–דצמבר")],
+    fourth:[t("Implied fourth quarter","רבעון רביעי מחושב"),t("October–December","אוקטובר–דצמבר")],
+    next:[t("Next year’s second quarter","רבעון שני בשנה הבאה"),t("April–June","אפריל–יוני")]
+  };
+  const names={nine:t("Nine months","תשעה חודשים"),third:t("Third quarter","רבעון שלישי"),v6:t("Annual v6","המודל השנתי "+base),
+    persistence:t("Repeat last year","כמו בשנה הקודמת"),neutral:t("Always neutral","תמיד ניטרלי")};
+  document.querySelectorAll(".choice").forEach(button=>{
+    const key=button.dataset.outcome;
+    const {n,models}=group[key];
+    const [label,span]=labels[key];
+    button.setAttribute("aria-pressed",key===selected);
+    button.innerHTML='<span class="head"><span>'+label+'</span><span aria-hidden="true" class="radio"></span></span>'+
+      '<span class="subtitle">'+span+'</span>'+["nine","third"].map(m=>{
+        const r=models[m];
+        return '<span class="signal '+m+'" data-model="'+m+'"><span class="counts"><span>'+names[m]+
+          '</span><span class="amount">'+num(r.hits+' / '+n)+num(fixed(r.accuracy)+'%')+'</span></span>'+
+          '<span class="track" aria-hidden="true"><i style="width:'+(100*r.accuracy)+'%"></i></span></span>';
+      }).join("");
+  });
+  write("hint","Correct directions · Bars run from 0% to 100%. Select a period for details.",
+    "תחזיות כיוון נכונות · אורך העמודות מייצג שיעור בין 0% ל־100%. בחרו תקופה לפירוט.");
+  const context={
+    annual:t("The year includes the nine reported months. Most annual outcomes had appeared in prior studies.",
+      "השנה כוללת את תשעת החודשים שכבר דווחו. רוב התוצאות השנתיות נבדקו במחקרים קודמים."),
+    fourth:t("Subtract January–September from annual figures. On 12 December, two months of this quarter had already passed.",
+      "החישוב מחסיר את נתוני ינואר–ספטמבר מהנתונים השנתיים. ב־12 בדצמבר כבר חלפו חודשיים מהרבעון הזה."),
+    next:t("The entire quarter came after the forecast. Its year‑ago sales are part of the January–September figures.",
+      "כל הרבעון חל אחרי התחזית. המכירות ברבעון המקביל אשתקד כלולות בנתוני ינואר–ספטמבר.")
+  };
+  el("accuracy").textContent=labels[selected][0]+" · "+n+t(" cases"," מקרים");
+  el("context").textContent=context[selected];
+  const method=t("Method","שיטה"), balanced=t("Balanced accuracy","דיוק מאוזן"), reverse=t("Reversals","כיוון הפוך");
+  fill("metrics",[method,t("Correct","נכונות"),t("Accuracy","דיוק"),balanced,reverse],names,m=>{
+    const r=models[m];
+    return [r.hits,fixed(r.accuracy)+"%",fixed(r.balanced_accuracy)+"%",r.reversals];
+  });
+  write("delta","Nine months minus third quarter","תשעה חודשים פחות הרבעון השלישי");
+  el("gain").textContent=signed(gain);
+  write("units","percentage points","נקודות אחוז");
+  write("ci","95% interval from "+num(signed(lo))+" to "+num(signed(hi)),
+    "רווח סמך של 95% בין "+num(signed(lo))+" לבין "+num(signed(hi)));
+  const rule=document.querySelector(".ruler");
+  const position=v=>50+5000*v/30;
+  rule.querySelector("em").style.left=position(lo)+"%";
+  rule.querySelector("em").style.width=(position(hi)-position(lo))+"%";
+  rule.querySelector("b").style.left=position(gain)+"%";
+  const conclusion=lo<=0 && hi>=0?t("The interval includes zero.","הרווח כולל את האפס."):
+    gain>0?t("The interval favors nine months.","הרווח מצביע על יתרון לתשעה חודשים."):
+    t("The interval favors the third quarter.","הרווח מצביע על יתרון לרבעון השלישי.");
+  el("confidence").textContent=t("5,000 paired resamples of "+issuers+" issuers. ","5,000 דגימות חוזרות בזוגות של "+issuers+" חברות. ")+conclusion;
+  write("difference","Of "+changed+" disagreements, nine months gave the right answer in "+corrected+" cases and the third quarter in "+spoiled+". Both missed "+(changed-corrected-spoiled)+".",
+    "השיטות נחלקו ב־"+changed+" מקרים. רק תחזית תשעת החודשים צדקה ב־"+corrected+", רק תחזית הרבעון השלישי צדקה ב־"+spoiled+", ושתיהן טעו ב־"+(changed-corrected-spoiled)+".");
+  write("details","Errors and method · "+labels[selected][0],"טעויות ושיטת החישוב · "+labels[selected][0]);
+  fill("errors",[method,t("Missed positives","חיוביות שהוחמצו"),t("Missed neutrals","ניטרליות שהוחמצו"),t("Missed negatives","שליליות שהוחמצו"),reverse,balanced,t("Macro F1","ממוצע F1")],names,m=>{
+    const r=models[m];
+    return [...["positive","neutral","negative"].map(k=>r[k+"_fn"]+" / "+r[k+"_actual"]),
+      r.reversals,fixed(r.balanced_accuracy)+"%",fixed(r.macro_f1)+"%"];
+  });
+  write("definitions","Each count shows misses out of actual results in that class. Reversals call a positive result negative or vice versa. Balanced accuracy averages recall for all three classes. Macro F1 averages their F1 scores.",
+    "בכל קטגוריה מוצגות ההחמצות מתוך כלל התוצאות בפועל. כיוון הפוך הוא תחזית חיובית לתוצאה שלילית או להפך. הדיוק המאוזן הוא ממוצע שיעורי הזיהוי בשלוש הקטגוריות. ממוצע "+num("F1")+" מחושב מציוני שלוש הקטגוריות.");
+  write("direction","What counts as positive?","מה נחשב לתוצאה חיובית?");
+  write("method","Each 12 December, we repeated the direction for January–September or July–September. For a positive result, sales growth must beat the peer median by more than 1 percentage point and net margin by more than 0.5 point. Falling behind by both amounts gives a negative result. Other complete results are neutral.",
+    "בכל 12 בדצמבר חזרנו על כיוון התוצאות של ינואר–ספטמבר או יולי–ספטמבר. לתוצאה חיובית נדרשים פערים מעל חציון החברות בענף של יותר מנקודת אחוז בצמיחת המכירות ויותר מחצי נקודת אחוז בשיעור הרווח הנקי. פיגור מעבר לשני הספים נותן תוצאה שלילית. שאר התוצאות המלאות ניטרליות.");
+  write("cohort","What limits the comparison?","מה מגביל את ההשוואה?");
+  write("exposure","Each comparison kept two or three industry peers. Forecasts that share peers can move together. Earlier annual filings exposed some second-quarter amounts. In the final sample, "+main.clear+" of "+main.n+" groups had no such explicit figures in earlier extracts. Annual v6 and repeating last year are reference points for the quarterly tests.",
+    "לכל חברה נשמרו שתיים או שלוש חברות להשוואה מאותו ענף. קבוצות עם חברות משותפות יכולות להיות תלויות זו בזו. בחלק מהדוחות הקודמים כבר הופיעו סכומים לרבעון השני. ב־"+main.clear+" מתוך "+main.n+" מקרים במדגם הסופי לא הופיעו סכומים מפורשים כאלה בנתונים הקודמים. המודל השנתי "+base+" וחזרה על תוצאות השנה הקודמת משמשים להשוואה בבדיקות הרבעוניות.");
+  write("source","Historical SEC filings. These results add no model validation credit and do not predict stock returns.",
+    "דוחות עבר שהוגשו לרשות ניירות הערך האמריקאית. התוצאות אינן נספרות באימות המודל ואינן חוזות תשואות מניות.");
+  el("status").textContent=[phase.selectedOptions[0].text,sample.selectedOptions[0].text,el("accuracy").textContent,
+    el("delta").textContent,signed(gain),el("units").textContent].join(" · ");
+}
+el("language").onclick=()=>{he=!he;render()};
+phase.onchange=sample.onchange=render;
+document.querySelectorAll(".choice").forEach(button=>button.onclick=()=>{selected=button.dataset.outcome;render()});
+render();
+</script>
+</body>
+</html>

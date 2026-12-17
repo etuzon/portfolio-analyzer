@@ -1,0 +1,11 @@
+phase,sample,n,v6,cash,neutral,persistence,cash_gain_pp,issuer_lo_pp,issuer_hi_pp
+early,as_frozen,545,254,263,245,282,1.651376,-1.736722,5.115099
+early,omit_affected_groups,533,249,261,240,275,2.251407,-1.182063,5.745114
+early,omit_affected_year_sic,521,242,253,233,266,2.111324,-1.460395,5.671179
+early,same_groups_alternate_sales,545,254,267,245,280,2.385321,-0.990447,5.807835
+early,also_omit_conflicting_sales,426,186,198,185,212,2.816901,-1.010101,6.779661
+final,as_frozen,414,197,211,192,218,3.381643,0.225721,6.771054
+final,omit_affected_groups,408,193,206,190,215,3.186275,-0.243354,6.511628
+final,omit_affected_year_sic,382,178,189,169,200,2.879581,-0.534831,6.332454
+final,same_groups_alternate_sales,414,198,211,194,219,3.140097,0.0,6.521739
+final,also_omit_conflicting_sales,342,165,176,162,184,3.216374,-0.287356,6.666667

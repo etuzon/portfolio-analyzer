@@ -1,0 +1,572 @@
+[
+  {
+    "page": "factors",
+    "title": [
+      "Next full year · Does the stage of production matter?",
+      "השנה המלאה הבאה · האם שלב הייצור משנה את התמונה?"
+    ],
+    "text": [
+      "All nine tests cover the same 108 company-years, including 49 declines. Component warnings use a rise in the September balance relative to quarterly sales, year over year. The dollar test uses the balance alone. A severe miss is a missed decline from operating profit to loss.",
+      "כל תשע הבדיקות מכסות אותן 108 שנות חברה, ובהן 49 ירידות. התרעה לפי רכיב מבוססת על עלייה ביחס בין יתרת ספטמבר למכירות הרבעון לעומת התקופה המקבילה. בבדיקה הכספית נבחנה היתרה לבדה. החמצה חמורה היא ירידה שלא זוהתה וכללה מעבר מרווח תפעולי להפסד."
+    ],
+    "columns": [
+      [
+        "Indicator",
+        "מדד"
+      ],
+      [
+        "Correct",
+        "נכונות"
+      ],
+      [
+        "Caught",
+        "זוהו"
+      ],
+      [
+        "Missed",
+        "הוחמצו"
+      ],
+      [
+        "False alarms",
+        "התרעות שווא"
+      ],
+      [
+        "Severe misses",
+        "החמצות חמורות"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          "Latest quarter",
+          "רבעון אחרון"
+        ],
+        54,
+        25,
+        24,
+        30,
+        6
+      ],
+      [
+        [
+          "Previous year",
+          "שנה קודמת"
+        ],
+        65,
+        34,
+        15,
+        28,
+        3
+      ],
+      [
+        [
+          "v6 negative",
+          "תחזית שלילית בגרסה 6"
+        ],
+        54,
+        18,
+        31,
+        23,
+        6
+      ],
+      [
+        [
+          "v7 negative",
+          "תחזית שלילית בגרסה 7"
+        ],
+        56,
+        15,
+        34,
+        18,
+        8
+      ],
+      [
+        [
+          "All inventory / sales",
+          "סך המלאי ביחס למכירות"
+        ],
+        58,
+        31,
+        18,
+        32,
+        5
+      ],
+      [
+        [
+          "Raw materials",
+          "חומרי גלם"
+        ],
+        63,
+        33,
+        16,
+        29,
+        5
+      ],
+      [
+        [
+          "Work in progress",
+          "מלאי בתהליך"
+        ],
+        59,
+        31,
+        18,
+        31,
+        2
+      ],
+      [
+        [
+          "Finished goods",
+          "תוצרת גמורה"
+        ],
+        55,
+        27,
+        22,
+        31,
+        4
+      ],
+      [
+        [
+          "Inventory dollars",
+          "שווי המלאי בדולרים"
+        ],
+        63,
+        38,
+        11,
+        34,
+        4
+      ]
+    ],
+    "note": [
+      "Compared with the latest quarter, rising inventory dollars caught 21 different declines but lost 8, added 17 false alarms and removed 13. On the broader overlaps with the total inventory ratio, raw materials lost one correct call in 139, work in progress lost one in 155 and finished goods lost five in 196. No component earned priority.",
+      "עלייה בשווי המלאי זיהתה 21 ירידות שהרבעון האחרון החמיץ, אך החמיצה 8 שזוהו ברבעון. נוספו 17 התרעות שווא ונחסכו 13. בהשוואה לכל המקרים החופפים עם יחס המלאי הכולל, חומרי גלם גרעו תחזית נכונה אחת מתוך 139, מלאי בתהליך אחת מתוך 155 ותוצרת גמורה חמש מתוך 196. אין בסיס להעדפת רכיב מסוים."
+    ]
+  },
+  {
+    "page": "outlooks",
+    "title": [
+      "What did managers know about the next three months?",
+      "מה ידעה ההנהלה על שלושת החודשים הבאים?"
+    ],
+    "text": [
+      "For Diodes and Enphase, the midpoint of the original fourth-quarter sales range beat a flat third quarter. The quarter was underway. Six of seven comparable results fell inside the range. Reusing last year’s signed error increased mean absolute error from 1.29% to 3.08% of third-quarter sales on five pairs.",
+      "בדיודס ובאנפייז, אמצע טווח התחזית המקורית למכירות הרבעון הרביעי היה מדויק יותר מחזרה על מכירות הרבעון השלישי. הרבעון כבר החל. שש משבע תוצאות בנות השוואה היו בטווח. תיקון לפי גודל וכיוון הטעות אשתקד הגדיל את השגיאה המוחלטת הממוצעת בחמישה זוגות מ־1.29% ל־3.08% ממכירות הרבעון השלישי."
+    ],
+    "columns": [
+      [
+        "Test and outcome",
+        "בדיקה ותוצאה"
+      ],
+      [
+        "Correct",
+        "נכונות"
+      ],
+      [
+        "Caught",
+        "זוהו"
+      ],
+      [
+        "Missed",
+        "הוחמצו"
+      ],
+      [
+        "False alarms",
+        "התרעות שווא"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          "Flat sales → Q4 sales decline",
+          "מכירות קבועות ← ירידה במכירות ברבעון הרביעי"
+        ],
+        [
+          "3 / 7",
+          "3 / 7"
+        ],
+        0,
+        4,
+        0
+      ],
+      [
+        [
+          "Midpoint → Q4 sales decline",
+          "אמצע הטווח ← ירידה במכירות ברבעון הרביעי"
+        ],
+        [
+          "6 / 7",
+          "6 / 7"
+        ],
+        4,
+        0,
+        1
+      ],
+      [
+        [
+          "Midpoint → next full year margin, selected pair",
+          "אמצע הטווח ← שיעור רווח בשנה הבאה, שתי חברות שנבחרו"
+        ],
+        [
+          "7 / 8",
+          "7 / 8"
+        ],
+        4,
+        0,
+        1
+      ],
+      [
+        [
+          "Midpoint → next full year margin, other companies",
+          "אמצע הטווח ← שיעור רווח בשנה הבאה, חברות נוספות"
+        ],
+        [
+          "3 / 7",
+          "3 / 7"
+        ],
+        3,
+        1,
+        3
+      ]
+    ],
+    "note": [
+      "Q4 error fell from 12.82% to 1.60% of Q3 sales. For the separate annual margin test, we flagged a midpoint below Q3 sales. The latest-quarter margin benchmark scored 4/8 and 4/7 respectively. Four of twelve other observations had annual guidance only and one had a spin-off. The first two issuers were selected with hindsight. Both samples share one industry.",
+      "השגיאה ברבעון הרביעי ירדה מ־12.82% ל־1.60% ממכירות הרבעון השלישי. במבחן הנפרד לשיעור הרווח השנתי התקבלה התרעה כשאמצע הטווח היה נמוך ממכירות הרבעון השלישי. מדד הרבעון האחרון הצליח ב־4 מתוך 8 וב־4 מתוך 7, בהתאמה. בארבע מתוך 12 התצפיות הנוספות הייתה תחזית שנתית בלבד ובאחת פוצלה פעילות. שתי החברות הראשונות נבחרו בדיעבד. כל החברות שייכות לאותו ענף."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Diodes guidance",
+          "תחזית דיודס"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/29002/000095017022022705/diod-ex99_1.htm"
+      },
+      {
+        "label": [
+          "Enphase guidance",
+          "תחזית אנפייז"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1463101/000146310122000111/a2022q38-qexx991pressrelea.htm"
+      }
+    ]
+  },
+  {
+    "page": "outlooks",
+    "title": [
+      "Eleven correct calls missed the only organic sales decline",
+      "אחת עשרה תחזיות נכונות החמיצו את הירידה היחידה במכירות האורגניות"
+    ],
+    "text": [
+      "In 12 comparable first forecasts from Procter & Gamble and Kimberly-Clark, guidance called for growth every time. It got 11 directions right and missed the only contraction. On 25/01/2021 Kimberly-Clark expected 1–2% organic growth, well below the prior 6%. Organic sales actually fell 1% while reported sales rose 2%. A slowdown and a contraction require different decisions.",
+      "ב־12 תחזיות ראשוניות בנות השוואה של פרוקטר אנד גמבל וקימברלי קלארק, ההנהלות צפו צמיחה בכל פעם. הן צדקו בכיוון 11 פעמים והחמיצו את הירידה היחידה. ב־25/01/2021 צפתה קימברלי קלארק צמיחה אורגנית של אחוז עד שניים לעומת 6% בשנה הקודמת. בפועל המכירות האורגניות ירדו ב־1% והמכירות המדווחות עלו ב־2%. האטה בצמיחה וירידה במכירות מחייבות החלטות שונות."
+    ],
+    "note": [
+      "The years were already underway. The midpoint missed by 2.63 percentage points on average versus 2.67 for repeating reported growth and 2.75 for repeating organic growth. It caught three of four slowdowns with five false alarms. Two further years lacked numeric guidance or comparable scope.",
+      "שנות התחזית כבר החלו. הטעות המוחלטת הממוצעת של אמצע הטווח הייתה 2.63 נקודות אחוז, לעומת 2.67 בחזרה על הצמיחה המדווחת ו־2.75 בחזרה על הצמיחה האורגנית. אמצע הטווח זיהה שלוש מארבע ההאטות ויצר חמש התרעות שווא. בשתי שנים נוספות חסרה תחזית מספרית או שהיקף הפעילות השתנה."
+    ],
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/55785/000005578521000007/kmb_2020q48kex-991.htm",
+        "label": [
+          "Original outlook",
+          "תחזית מקורית"
+        ]
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/55785/000005578522000006/kmb_2021q48kex-991.htm",
+        "label": [
+          "Kimberly-Clark results",
+          "תוצאות קימברלי קלארק"
+        ]
+      }
+    ]
+  },
+  {
+    "page": "outlooks",
+    "title": [
+      "Reinvestment and the risk of counting a warning twice",
+      "השקעה חוזרת והסיכון לספירה כפולה של התרעה"
+    ],
+    "text": [
+      "At 190 of 619 decisions, comparable capital increased. Of 173 with both outcomes, 39 involved an operating loss or broke even in at least one of the next two full years. A negative change in operating profit per additional dollar of capital caught 23 and raised 41 false alarms. With a positive denominator, this is exactly the same warning as falling operating profit.",
+      "ב־190 מתוך 619 תצפיות נרשמה עלייה בהון על בסיס בר השוואה. מתוך 173 מקרים עם שתי תוצאות, ב־39 היה הפסד תפעולי או רווח תפעולי אפסי לפחות באחת משתי השנים המלאות הבאות. שינוי שלילי ברווח התפעולי לכל דולר הון נוסף זיהה 23 מקרים ויצר 41 התרעות שווא. כאשר המכנה חיובי, זו בדיוק אותה התרעה כמו ירידה ברווח התפעולי."
+    ],
+    "note": [
+      "A return below the starting operating return caught 24 with 66 false alarms. Warning on the latest nonpositive profit alone caught ten with two false alarms. Capital here equals assets less cash and current liabilities plus current maturities of long-term debt. Taxes, acquisitions and ramp-up timing remain unresolved. Value creation requires a separate after-tax calculation.",
+      "תשואה נמוכה מהתשואה התפעולית ההתחלתית זיהתה 24 מקרים ויצרה 66 התרעות שווא. התרעה לפי רווח תפעולי אחרון אפסי או שלילי זיהתה עשרה מקרים עם שתי התרעות שווא. ההון חושב כנכסים בניכוי מזומן והתחייבויות שוטפות ובתוספת חלויות שוטפות של חוב ארוך טווח. נדרשת בדיקה נפרדת של מיסוי, רכישות ומשך ההבשלה כדי להעריך יצירת ערך לאחר מס."
+    ]
+  },
+  {
+    "page": "studies",
+    "title": [
+      "A growing backlog hid losses on fixed-price work",
+      "צבר הזמנות גדל הסתיר הפסדים בחוזים במחיר קבוע"
+    ],
+    "text": [
+      "Williams Industrial’s first-quarter gross margin slipped from 10.4% to 10.0% on 19/05/2021. The 17/11/2021 filing identified Florida cost overruns. Backlog rose from $458m to $673m, yet the next year’s operating margin fell 10.73 percentage points. The latest quarter caught the decline. The trailing year missed it. Check the remaining cost to complete each contract and the time between payroll and collection.",
+      "ב־19/05/2021 דיווחה ויליאמס אינדסטריאל על ירידה בשיעור הרווח הגולמי ברבעון הראשון מ־10.4% ל־10.0%. ב־17/11/2021 נחשפו חריגות בעלויות בפלורידה. הצבר גדל מ־458 ל־673 מיליון דולר, אך שיעור הרווח התפעולי בשנה הבאה ירד ב־10.73 נקודות אחוז. הרבעון האחרון התריע ושנים עשר החודשים האחרונים החמיצו. כדאי לבדוק כמה יעלה להשלים כל חוזה וכמה זמן עובר מתשלום השכר עד לגבייה."
+    ],
+    "note": [
+      "By 14/11/2022, liquidity concerns were explicit. The company filed for Chapter 11 on 22/07/2023. No comparable annual margin was inferred. In contrast, Zynga’s debt event followed a takeover. Both exits remain visible. Neither supplies a missing outcome.",
+      "ב־14/11/2022 כבר דווח במפורש על חששות לנזילות. ב־22/07/2023 ביקשה החברה הגנה מפני נושים. לעומת זאת, אירוע החוב של זינגה נבע מרכישה. שתי היציאות מהמדגם מתועדות, ובשתיהן התוצאה השנתית החסרה נותרה פתוחה."
+    ],
+    "sources": [
+      {
+        "label": [
+          "First warning",
+          "סימן ראשון"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1136294/000155837021007521/wlms-20210331x10q.htm"
+      },
+      {
+        "label": [
+          "Overruns",
+          "חריגות בעלויות"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1136294/000155837021016144/wlms-20210930x10q.htm"
+      },
+      {
+        "label": [
+          "2022 result",
+          "תוצאות 2022"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1136294/000155837023005302/wlms-20221231x10k.htm"
+      },
+      {
+        "label": [
+          "Liquidity",
+          "נזילות"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1136294/000155837022017821/wlms-20220930x10q.htm"
+      },
+      {
+        "label": [
+          "Petition",
+          "בקשה להגנה"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1136294/000110465923083246/tm2321858d1_8k.htm"
+      },
+      {
+        "label": [
+          "Suspension",
+          "השעיית מסחר"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1136294/000110465923085345/tm2322249d1_8k.htm"
+      },
+      {
+        "label": [
+          "Zynga merger",
+          "מיזוג זינגה"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1439404/000119312522156900/d303776d8k.htm"
+      }
+    ]
+  },
+  {
+    "page": "studies",
+    "title": [
+      "A cancelled order can also mislead",
+      "גם ביטול הזמנה עלול להטעות"
+    ],
+    "text": [
+      "Primoris removed $510m of pipeline work in 2020. Its fixed backlog fell, yet operating margin rose 0.17 percentage points the following year. Across 25 construction observations, 20 had a comparable backlog trend and 17 had both an outcome and a latest-quarter comparison. Falling backlog caught two of four declines, triggered five false alarms and scored 10/17 versus 9/17.",
+      "בשנת 2020 גרעה פרימוריס עבודות צנרת ב־510 מיליון דולר מהצבר. צבר החוזים הקבועים ירד, אך שיעור הרווח התפעולי עלה בשנה הבאה ב־0.17 נקודת אחוז. מתוך 25 תצפיות בענף הבנייה, ב־20 היה צבר בר השוואה וב־17 היו גם תוצאה ונתוני רבעון אחרון. ירידה בצבר זיהתה שתיים מארבע ירידות, יצרה חמש התרעות שווא והצליחה ב־10 מתוך 17 לעומת 9 מתוך 17."
+    ],
+    "note": [
+      "A decline in work expected to convert within twelve months missed all three declines in eight pairs. This window overlaps the current year. Even KBR’s apparent increase can reverse within the rounding of the disclosed shares. Open the individual records in the explorer.",
+      "ירידה בהיקף העבודות שאמורות להפוך להכנסה בתוך שנה החמיצה את כל שלוש הירידות בשמונה זוגות. חלק מהחלון חל בשנה הנוכחית. אפילו כיוון השינוי בצבר של קיי־בי־אר עלול להתהפך עקב עיגול האחוזים שפורסמו. אפשר לעיין ברשומות הפרטניות במסך התחזיות."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Primoris cancellation",
+          "ביטול בפרימוריס"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1361538/000155837020012945/prim-20200930x10q.htm"
+      },
+      {
+        "label": [
+          "KBR 2020",
+          "קיי־בי־אר 2020"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1357615/000135761520000181/kbr0930202010-q.htm"
+      },
+      {
+        "label": [
+          "KBR 2021",
+          "קיי־בי־אר 2021"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1357615/000135761521000149/kbr-20210930.htm"
+      }
+    ]
+  },
+  {
+    "page": "studies",
+    "title": [
+      "Two manufacturers stocked up. One kept its pricing power.",
+      "שני יצרנים הגדילו מלאי. אחד שמר על כוח התמחור."
+    ],
+    "text": [
+      "By 01/11/2023, Stoneridge finished goods rose from $21.45m to $33.16m year on year. Its new $275m credit facility the following day eased the immediate maturity concern. In 2024, gross margin edged up but operating margin turned negative as volume weakened. Allison also built finished goods faster than sales. Its Q3 price gains of $33m outweighed $4m of additional manufacturing costs. Its 2024 operating margin rose 0.48 percentage points.",
+      "ב־01/11/2023 דיווחה סטונרידג׳ על עלייה במלאי התוצרת הגמורה מ־21.45 ל־33.16 מיליון דולר לעומת השנה הקודמת. למחרת הקלה מסגרת אשראי חדשה של 275 מיליון דולר את חשש הפירעון הקרוב. בשנת 2024 עלה מעט שיעור הרווח הגולמי, אך חולשה בכמויות הובילה להפסד תפעולי. גם באליסון צמח מלאי התוצרת מהר מהמכירות. ברבעון השלישי תוספת של 33 מיליון דולר מהעלאת מחירים עלתה על גידול של 4 מיליון דולר בעלויות הייצור. שיעור הרווח התפעולי ב־2024 עלה ב־0.48 נקודת אחוז."
+    ],
+    "note": [
+      "Allison’s margin then fell 1.52 points in 2025. Treat the price and cost bridge as dated evidence and revisit it each quarter.",
+      "בשנת 2025 ירד שיעור הרווח של אליסון ב־1.52 נקודות אחוז. יש לבחון מחדש בכל רבעון כמה תרמו המחירים וכמה השתנו העלויות."
+    ],
+    "sources": [
+      {
+        "label": [
+          "Stoneridge inventory",
+          "מלאי סטונרידג׳"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000056/sri-20230930.htm"
+      },
+      {
+        "label": [
+          "Refinancing",
+          "מיחזור חוב"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333723000061/sri-20231102.htm"
+      },
+      {
+        "label": [
+          "Stoneridge 2024",
+          "סטונרידג׳ 2024"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1043337/000104333725000012/sri-20241231.htm"
+      },
+      {
+        "label": [
+          "Allison pricing",
+          "תמחור אליסון"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1411207/000095017023055372/alsn-20230930.htm"
+      },
+      {
+        "label": [
+          "Allison 2024",
+          "אליסון 2024"
+        ],
+        "url": "https://www.sec.gov/Archives/edgar/data/1411207/000095017025019379/alsn-20241231.htm"
+      }
+    ]
+  },
+  {
+    "page": "results",
+    "title": [
+      "A storage line looked like total revenue",
+      "הכנסות מאחסון נראו כמו סך ההכנסות"
+    ],
+    "text": [
+      "In Transcontinental Gas Pipe Line’s 2021 statement, natural gas storage supplied $167.8m of $2,654.8m in total revenue. Pairing the smaller line with the whole company’s operating profit produced an impossible-looking 814.9% margin. The printed total gives 51.5%. The same issue affected earlier Northwest Pipeline accounts. We kept the original automated results above for audit and recalculated the company’s own signals from the printed statements on the same eligible rows.",
+      "בדוח של טרנסקונטיננטל לשנת 2021 הסתכמו ההכנסות מאחסון גז ב־167.8 מיליון דולר מתוך הכנסות כוללות של 2,654.8 מיליון דולר. חלוקת הרווח התפעולי של החברה כולה בסכום הקטן הניבה שיעור חריג של 814.9%. לפי הסכום המלא השיעור הוא 51.5%. הבעיה הופיעה גם בדוחות מוקדמים של נורת׳ווסט פייפליין. לצורך ביקורת נשמרו למעלה התוצאות האוטומטיות המקוריות. האותות של החברות עצמן חושבו מחדש לפי הדוחות באותן תצפיות."
+    ],
+    "columns": [
+      [
+        "Source check · correct calls",
+        "בדיקת המקור לפי מספר תחזיות נכונות"
+      ],
+      [
+        "Graded",
+        "נבדקו"
+      ],
+      [
+        "Early warning",
+        "התרעה מוקדמת"
+      ],
+      [
+        "Last quarter",
+        "רבעון אחרון"
+      ],
+      [
+        "Prior year",
+        "שנה קודמת"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          "Next quarter · printed totals",
+          "רבעון הבא לפי הדוחות"
+        ],
+        778,
+        425,
+        466,
+        377
+      ],
+      [
+        [
+          "Year underway · printed totals",
+          "שנה נוכחית לפי הדוחות"
+        ],
+        685,
+        600,
+        520,
+        318
+      ],
+      [
+        [
+          "Next full year · printed totals",
+          "שנה מלאה הבאה לפי הדוחות"
+        ],
+        508,
+        241,
+        257,
+        274
+      ],
+      [
+        [
+          "Next full year · exclude linked group",
+          "שנה מלאה הבאה ללא הקבוצה הקשורה"
+        ],
+        496,
+        233,
+        251,
+        268
+      ],
+      [
+        [
+          "Second full year · printed totals",
+          "שנה מלאה שנייה לפי הדוחות"
+        ],
+        431,
+        212,
+        230,
+        205
+      ]
+    ],
+    "note": [
+      "In the next full year, two Q3 calls changed and both became correct. Early warning then caught two more declines than Q3 with 18 more false alarms and four more severe misses. The prior year still caught more declines with fewer false alarms. We excluded the entire connected group in a separate comparison because peers can share the same source error. This targeted check leaves uncertainty about other companies.",
+      "בשנה המלאה הבאה השתנו שתי תחזיות של הרבעון השלישי ושתיהן הפכו לנכונות. ההתרעה המוקדמת זיהתה אז עוד שתי ירידות לעומת הרבעון השלישי, עם עוד 18 התרעות שווא ועוד ארבע החמצות חמורות. השנה הקודמת עדיין זיהתה יותר ירידות בפחות התרעות שווא. בבדיקה נפרדת הוסרה הקבוצה הקשורה כולה כי הטעות עלולה להשפיע גם על השוואת חברות. הבדיקה הממוקדת משאירה אי־ודאות לגבי חברות אחרות."
+    ],
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/99250/000009925022000004/tgpl-20211231.htm",
+        "label": [
+          "Storage vs total",
+          "אחסון לעומת סך ההכנסות"
+        ]
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/99250/000009925020000013/tgpl-20200930.htm",
+        "label": [
+          "Q3 2020",
+          "רבעון שלישי 2020"
+        ]
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/99250/000009925021000012/tgpl-20210930.htm",
+        "label": [
+          "Q3 2021",
+          "רבעון שלישי 2021"
+        ]
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/110019/000011001922000004/nwp-20211231.htm",
+        "label": [
+          "Northwest Pipeline",
+          "נורת׳ווסט פייפליין"
+        ]
+      }
+    ]
+  }
+]

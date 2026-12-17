@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Company Outlook · 13/12/2026</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="mast">
+    <div class="brand"><i aria-hidden="true"></i><strong id="brand"></strong></div>
+    <div class="meta"><time datetime="2026-12-13">13/12/2026</time><button id="language"></button></div>
+  </div>
+  <nav><a href="#forecasts" id="forecastsLink"></a><a href="#history" id="historyLink"></a><a href="#filings" id="filingsLink"></a></nav>
+</header>
+<main>
+  <noscript>Enable JavaScript for the interactive report. יש להפעיל את JavaScript כדי לצפות בדוח.</noscript>
+  <article id="forecasts">
+    <div class="lead">
+      <div><h1 id="decision"></h1><p id="intro"></p></div>
+      <div class="count"><bdi>0 / 271</bdi><span id="settled"></span></div>
+    </div>
+    <div id="schedule"></div>
+    <p class="note" id="availability"></p>
+    <section id="explorer">
+      <h2 id="ledgerTitle"></h2>
+      <div class="filters">
+        <label><span id="panelLabel"></span><select id="panel"></select></label>
+        <label><span id="searchLabel"></span><input type="search" id="search" autocomplete="off"></label>
+        <label id="filterBox" hidden><span id="filterLabel"></span><select id="filter"></select></label>
+        <button id="reset"></button>
+      </div>
+      <p id="basis"></p>
+      <p id="match" role="status" class="note"></p>
+      <div id="list"></div>
+      <div id="paging" hidden><button id="prev"></button><span id="page"></span><button id="next"></button></div>
+    </section>
+  </article>
+  <article id="history" hidden>
+    <h1 id="retrospective"></h1>
+    <p id="historicIntro"></p>
+    <div class="filters">
+      <label><span id="horizonLabel"></span><select id="horizon"></select></label>
+      <label><span id="scopeLabel"></span><select id="scope"></select></label>
+      <label><span id="displayLabel"></span><select id="display"></select></label>
+    </div>
+    <p id="summary" role="status"></p>
+    <div id="comparison"></div>
+    <p id="definitions" class="note"></p>
+    <section>
+      <div class="pair">
+        <h2 id="intervalTitle"></h2>
+        <label><span id="candidateLabel"></span><select id="candidate"></select></label>
+      </div>
+      <p id="intervalIntro"></p>
+      <div id="uncertainty"></div>
+      <p id="caution" class="note"></p>
+    </section>
+  </article>
+  <article id="filings" hidden>
+    <h1 id="review"></h1>
+    <p id="repeat"></p>
+    <div id="examples"></div>
+    <h2 id="rules"></h2>
+    <div id="method"></div>
+  </article>
+</main>
+<footer><span id="provenance"></span><a href="#" id="back"></a></footer>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>

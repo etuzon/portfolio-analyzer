@@ -1,0 +1,478 @@
+cutoff,target,eligible_peers,revenue,debt,ocf,capex,other_metrics
+30/06/2016,INTC,AMD NXPI ON,,AMD NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2016,AMD,INTC NXPI ON,,AMD NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2016,NVDA,NXPI ON TXN,,NXPI,NXPI TXN,NVDA,
+30/06/2016,TXN,NXPI ON AMD,,NXPI AMD,TXN NXPI,,net_income_growth_percent
+30/06/2016,ADI,AMD INTC NXPI,,ADI AMD NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2016,MCHP,NVDA NXPI ON,,MCHP NXPI,MCHP NXPI,NVDA,
+30/06/2016,ON,NXPI TXN AMD,,NXPI AMD,NXPI TXN,,net_income_growth_percent
+30/06/2016,NXPI,ON TXN AMD,,NXPI AMD,NXPI TXN,,net_income_growth_percent
+30/06/2017,INTC,AMD NXPI ON,,NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2017,AMD,INTC NXPI ON,,NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2017,NVDA,AMD INTC NXPI,,NXPI,INTC NXPI,NVDA,net_income_growth_percent
+30/06/2017,TXN,AMD INTC NXPI,,NXPI,TXN INTC NXPI,,net_income_growth_percent
+30/06/2017,ADI,AMD INTC NXPI,,ADI NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2017,MCHP,NVDA AMD INTC,,,MCHP INTC,NVDA,net_income_growth_percent
+30/06/2017,ON,AMD INTC NXPI,,NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2017,NXPI,AMD INTC ON,,NXPI,NXPI INTC,,net_income_growth_percent
+30/06/2018,INTC,AMD NXPI ON,,NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2018,AMD,INTC NXPI ON,,NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2018,NVDA,NXPI ON TXN,,NXPI,NXPI TXN,NVDA,
+30/06/2018,TXN,NXPI ON AMD,,NXPI,TXN NXPI,,net_income_growth_percent
+30/06/2018,ADI,AMD INTC NXPI,,ADI NXPI,INTC NXPI,,net_income_growth_percent
+30/06/2018,MCHP,NVDA NXPI ON,,NXPI,MCHP NXPI,NVDA,
+30/06/2018,ON,NXPI TXN AMD,,NXPI,NXPI TXN,,net_income_growth_percent
+30/06/2018,NXPI,ON TXN AMD,,NXPI,NXPI TXN,,net_income_growth_percent
+30/06/2019,INTC,AMD NXPI ON,,NXPI,INTC,,net_income_growth_percent
+30/06/2019,AMD,INTC NXPI ON,,NXPI,INTC,,net_income_growth_percent
+30/06/2019,NVDA,NXPI ON TXN,,NXPI,,NVDA,
+30/06/2019,TXN,NXPI ON AMD,,NXPI,,,net_income_growth_percent
+30/06/2019,ADI,AVGO AMD INTC,,ADI,INTC,,net_income_growth_percent
+30/06/2019,MCHP,NVDA NXPI ON,,NXPI,MCHP,NVDA,
+30/06/2019,ON,NXPI TXN AMD,,NXPI,,,net_income_growth_percent
+30/06/2019,NXPI,ON TXN AMD,,NXPI,,,net_income_growth_percent
+30/06/2019,AVGO,ADI AMD INTC,,ADI,INTC,,net_income_growth_percent
+30/06/2020,NVDA,NXPI ON TXN,,,,NVDA,
+30/06/2020,ADI,AVGO AMD INTC,,ADI,,,
+30/06/2020,MCHP,NVDA NXPI ON,,,,NVDA,
+30/06/2020,AVGO,ADI AMD INTC,,ADI,,,
+30/06/2021,NVDA,NXPI ON TXN,,,,NVDA,
+30/06/2021,ADI,AVGO AMD INTC,,ADI,,,
+30/06/2021,MCHP,NVDA NXPI ON,,,,NVDA,
+30/06/2021,AVGO,ADI AMD INTC,,ADI,,,
+30/06/2022,NVDA,NXPI ON TXN,,,,NVDA,
+30/06/2022,ADI,AVGO AMD INTC,,ADI,,,
+30/06/2022,MCHP,NVDA NXPI ON,,,,NVDA,
+30/06/2022,AVGO,ADI AMD INTC,,ADI,,,
+30/06/2023,INTC,AMD NXPI ON,,AMD,,,
+30/06/2023,AMD,INTC NXPI ON,,AMD,,,
+30/06/2023,NVDA,AMD INTC NXPI,,AMD,,NVDA,
+30/06/2023,TXN,AMD INTC NXPI,,AMD,,,
+30/06/2023,ADI,AVGO AMD INTC,,ADI AVGO AMD,,,
+30/06/2023,MCHP,NVDA AMD INTC,,AMD,,NVDA,
+30/06/2023,ON,AMD INTC NXPI,,AMD,,,
+30/06/2023,NXPI,AMD INTC ON,,AMD,,,
+30/06/2023,AVGO,ADI AMD INTC,,AVGO ADI AMD,,,
+30/06/2024,INTC,AMD NXPI ON,,AMD,,,
+30/06/2024,AMD,INTC NXPI ON,,AMD,,,
+30/06/2024,TXN,NXPI ON AMD,,AMD,,,
+30/06/2024,ADI,AVGO AMD INTC,,AVGO AMD,,,
+30/06/2024,ON,NXPI TXN AMD,,AMD,,,
+30/06/2024,NXPI,ON TXN AMD,,AMD,,,
+30/06/2024,AVGO,ADI AMD INTC,,AVGO AMD,,,
+30/06/2025,ADI,AVGO AMD INTC,,AVGO,,,
+30/06/2025,AVGO,ADI AMD INTC,,AVGO,,,
+30/06/2016,ADBE,SNPS NOW CDNS,,ADBE SNPS NOW CDNS,SNPS,,net_income_growth_percent
+30/06/2016,CRM,ADSK CDNS NOW,,CRM CDNS NOW,,ADSK,net_income_growth_percent
+30/06/2016,INTU,MSFT SNPS ADBE,,INTU SNPS ADBE,MSFT SNPS,,
+30/06/2016,NOW,CDNS ADSK CRM,,NOW CDNS CRM,,ADSK,net_income_growth_percent
+30/06/2016,ADSK,CRM CDNS NOW,,CRM CDNS NOW,,ADSK,net_income_growth_percent
+30/06/2016,SNPS,ADBE NOW CDNS,,SNPS ADBE NOW CDNS,SNPS,,net_income_growth_percent
+30/06/2016,CDNS,NOW ADSK CRM,,CDNS NOW CRM,,ADSK,net_income_growth_percent
+30/06/2017,ADBE,CDNS NOW SNPS,,ADBE CDNS NOW SNPS,SNPS,,net_income_growth_percent
+30/06/2017,CRM,ADSK CDNS NOW,,CRM CDNS NOW,,ADSK,net_income_growth_percent
+30/06/2017,INTU,MSFT SNPS,,SNPS,MSFT SNPS,,
+30/06/2017,ORCL,ADSK CRM,,ORCL CRM,ORCL,ADSK,net_income_growth_percent
+30/06/2017,NOW,CDNS ADBE ADSK,,NOW CDNS ADBE,,ADSK,net_income_growth_percent
+30/06/2017,ADSK,CRM CDNS NOW,,CRM CDNS NOW,,ADSK,net_income_growth_percent
+30/06/2017,SNPS,ADBE CDNS NOW,,SNPS ADBE CDNS NOW,SNPS,,net_income_growth_percent
+30/06/2017,CDNS,NOW ADBE ADSK,,CDNS NOW ADBE,,ADSK,net_income_growth_percent
+30/06/2018,ADBE,CDNS NOW SNPS,,ADBE CDNS NOW SNPS,SNPS,,net_income_growth_percent
+30/06/2018,CRM,ADSK NOW CDNS,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2018,INTU,MSFT SNPS,,SNPS,MSFT SNPS,,
+30/06/2018,ORCL,ADSK CRM,,ORCL,,ADSK,net_income_growth_percent
+30/06/2018,NOW,CDNS ADBE ADSK,,NOW CDNS ADBE,,ADSK,net_income_growth_percent
+30/06/2018,ADSK,CRM NOW CDNS,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2018,SNPS,ADBE CDNS NOW,,SNPS ADBE CDNS NOW,SNPS,,net_income_growth_percent
+30/06/2018,CDNS,NOW ADBE ADSK,,CDNS NOW ADBE,,ADSK,net_income_growth_percent
+30/06/2019,ADBE,CDNS SNPS NOW,,ADBE CDNS SNPS NOW,SNPS,,net_income_growth_percent
+30/06/2019,CRM,ADSK NOW CDNS,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2019,INTU,MSFT SNPS,,SNPS,SNPS,,
+30/06/2019,ORCL,ADSK CRM,,ORCL,,ADSK,net_income_growth_percent
+30/06/2019,NOW,CDNS ADBE ADSK,,NOW CDNS ADBE,,ADSK,net_income_growth_percent
+30/06/2019,ADSK,CRM NOW CDNS,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2019,SNPS,ADBE CDNS NOW,,SNPS ADBE CDNS NOW,SNPS,,net_income_growth_percent
+30/06/2019,CDNS,NOW ADBE ADSK,,CDNS NOW ADBE,,ADSK,net_income_growth_percent
+30/06/2020,ADBE,CDNS SNPS NOW,,ADBE CDNS SNPS NOW,,,net_income_growth_percent
+30/06/2020,CRM,ADSK NOW CDNS,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2020,INTU,MSFT SNPS,,SNPS,,,
+30/06/2020,NOW,CDNS ADSK CRM,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2020,ADSK,CRM NOW CDNS,,NOW CDNS,,ADSK,net_income_growth_percent
+30/06/2020,SNPS,ADBE CDNS NOW,,SNPS ADBE CDNS NOW,,,net_income_growth_percent
+30/06/2020,CDNS,NOW ADBE ADSK,,CDNS NOW ADBE,,ADSK,net_income_growth_percent
+30/06/2021,ADBE,SNPS NOW CDNS,,SNPS NOW CDNS,,,
+30/06/2021,CRM,ADSK CDNS NOW,,CDNS NOW,,,
+30/06/2021,INTU,MSFT SNPS ADBE,,SNPS,,,
+30/06/2021,ORCL,ADSK CRM,,ORCL,,,
+30/06/2021,NOW,CDNS ADSK CRM,,NOW CDNS,,,
+30/06/2021,ADSK,CRM CDNS NOW,,CDNS NOW,,,
+30/06/2021,SNPS,ADBE NOW CDNS,,SNPS NOW CDNS,,,
+30/06/2021,CDNS,NOW ADSK CRM,,CDNS NOW,,,
+30/06/2022,ADBE,NOW CDNS SNPS,,NOW CDNS SNPS,,,
+30/06/2022,CRM,ADSK CDNS NOW,,CDNS NOW,,,
+30/06/2022,INTU,MSFT SNPS,,SNPS,,,
+30/06/2022,NOW,CDNS ADBE ADSK,,NOW CDNS,,,
+30/06/2022,ADSK,CRM CDNS NOW,,CDNS NOW,,,
+30/06/2022,SNPS,ADBE NOW CDNS,,SNPS NOW CDNS,,,
+30/06/2022,CDNS,NOW ADBE ADSK,,CDNS NOW,,,
+30/06/2023,ADBE,CDNS NOW SNPS,,CDNS NOW SNPS,,,
+30/06/2023,CRM,ADSK CDNS NOW,,CDNS NOW,,,
+30/06/2023,INTU,MSFT SNPS,,SNPS,,,
+30/06/2023,ORCL,ADSK CRM,,ORCL,,,
+30/06/2023,NOW,CDNS ADBE ADSK,,NOW CDNS,,,
+30/06/2023,ADSK,CRM CDNS NOW,,CDNS NOW,,,
+30/06/2023,SNPS,ADBE CDNS NOW,,SNPS CDNS NOW,,,
+30/06/2023,CDNS,NOW ADBE ADSK,,CDNS NOW,,,
+30/06/2024,ADBE,CDNS NOW SNPS,,CDNS NOW SNPS,,,
+30/06/2024,CRM,ADSK CDNS NOW,,CDNS NOW,,,
+30/06/2024,INTU,MSFT SNPS,,SNPS,,,
+30/06/2024,NOW,CDNS ADBE ADSK,,NOW CDNS,,,
+30/06/2024,ADSK,CRM CDNS NOW,,CDNS NOW,,,
+30/06/2024,SNPS,ADBE CDNS NOW,,SNPS CDNS NOW,,,
+30/06/2024,CDNS,NOW ADBE ADSK,,CDNS NOW,,,
+30/06/2025,ADBE,SNPS CDNS NOW,,SNPS CDNS NOW,,,
+30/06/2025,CRM,ADSK CDNS NOW,,CDNS NOW,,,
+30/06/2025,INTU,MSFT SNPS,,SNPS,,,
+30/06/2025,ORCL,ADSK CRM,,ORCL,,,
+30/06/2025,NOW,CDNS ADSK CRM,,NOW CDNS,,,
+30/06/2025,ADSK,CRM CDNS NOW,,CDNS NOW,,,
+30/06/2025,SNPS,ADBE CDNS NOW,,SNPS CDNS NOW,,,
+30/06/2025,CDNS,NOW ADSK CRM,,CDNS NOW,,,
+30/06/2016,DG,TGT WMT,DG,DG,DG,,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,DLTR,TGT WMT,DLTR,,,,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,DG,WMT TGT,DG,DG,DG,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,DLTR,TGT WMT,DLTR,,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,DG,TGT WMT,DG,DG,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,DLTR,TGT WMT,DLTR,,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2019,WMT,DG BJ DLTR,,DG,,,
+30/06/2019,TGT,BJ DLTR DG,,DG,,,
+30/06/2019,DG,BJ DLTR TGT,,DG,,,
+30/06/2019,DLTR,BJ TGT DG,,DG,,,
+30/06/2019,BJ,DLTR TGT DG,,DG,,,
+30/06/2020,WMT,DG BJ DLTR,,DG,,,net_income_growth_percent
+30/06/2020,TGT,BJ DLTR DG,,DG,,,net_income_growth_percent
+30/06/2020,DG,WMT BJ DLTR,,DG,,,net_income_growth_percent
+30/06/2020,DLTR,BJ TGT DG,,DG,,,net_income_growth_percent
+30/06/2020,BJ,DLTR TGT DG,,DG,,,net_income_growth_percent
+30/06/2022,WMT,BJ DLTR TGT,,DLTR,,,
+30/06/2022,TGT,BJ DLTR DG,,DLTR,,,
+30/06/2022,DG,BJ DLTR TGT,,DLTR,,,
+30/06/2022,DLTR,BJ TGT DG,,DLTR,,,
+30/06/2022,BJ,DLTR TGT DG,,DLTR,,,
+30/06/2023,WMT,BJ DG DLTR,,DG DLTR,,,
+30/06/2023,TGT,BJ DLTR WMT,,DLTR,,,
+30/06/2023,DG,WMT BJ DLTR,,DG DLTR,,,
+30/06/2023,DLTR,BJ TGT WMT,,DLTR,,,
+30/06/2023,BJ,DLTR TGT WMT,,DLTR,,,
+30/06/2024,WMT,DG BJ DLTR,,DG,,,
+30/06/2024,TGT,BJ DLTR DG,,DG,,,
+30/06/2024,DG,BJ DLTR TGT,,DG,,,
+30/06/2024,DLTR,BJ TGT DG,,DG,,,
+30/06/2024,BJ,DLTR TGT DG,,DG,,,
+30/06/2025,WMT,DG BJ DLTR,,DG,DLTR,,net_income_growth_percent
+30/06/2025,TGT,BJ DLTR DG,,DG,DLTR,,net_income_growth_percent
+30/06/2025,DG,WMT BJ DLTR,,DG,DLTR,,net_income_growth_percent
+30/06/2025,DLTR,BJ TGT DG,,DG,DLTR,,net_income_growth_percent
+30/06/2025,BJ,DLTR TGT DG,,DG,DLTR,,net_income_growth_percent
+30/06/2016,MCD,TXRH RRGB,,RRGB,TXRH,RRGB,
+30/06/2016,YUM,RRGB TXRH,,RRGB,TXRH,RRGB,
+30/06/2016,CMG,MCD TXRH RRGB,CMG,CMG RRGB,CMG TXRH,RRGB,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,TXRH,MCD RRGB,,RRGB,TXRH,RRGB,
+30/06/2016,RRGB,YUM TXRH,,RRGB,TXRH,RRGB,
+30/06/2017,YUM,MCD TXRH,YUM,YUM TXRH,YUM TXRH,YUM,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,CMG,MCD TXRH,CMG,CMG TXRH,CMG TXRH,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,TXRH,RRGB MCD,,TXRH RRGB,TXRH,RRGB,
+30/06/2017,RRGB,TXRH MCD,,RRGB TXRH,TXRH,RRGB,
+30/06/2018,YUM,MCD RRGB,YUM,YUM RRGB,YUM,YUM RRGB,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,CMG,MCD RRGB,CMG,CMG RRGB,CMG,RRGB,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,TXRH,MCD RRGB,,TXRH RRGB,,RRGB,
+30/06/2019,MCD,CMG YUM RRGB,,CMG YUM RRGB,YUM,YUM RRGB,
+30/06/2019,YUM,CMG MCD RRGB,,YUM CMG RRGB,YUM,YUM RRGB,
+30/06/2019,CMG,MCD YUM RRGB,,CMG YUM RRGB,YUM,YUM RRGB,
+30/06/2019,TXRH,RRGB CMG MCD,,TXRH RRGB CMG,,RRGB,
+30/06/2019,RRGB,CMG MCD YUM,,RRGB CMG YUM,YUM,RRGB YUM,
+30/06/2020,MCD,CMG TXRH YUM,,TXRH YUM,,,
+30/06/2020,YUM,CMG MCD TXRH,,YUM TXRH,,,
+30/06/2020,CMG,MCD TXRH YUM,,TXRH YUM,,,
+30/06/2020,TXRH,CMG MCD YUM,,TXRH YUM,,,
+30/06/2020,RRGB,CMG MCD TXRH,,TXRH,,RRGB,net_income_growth_percent
+30/06/2021,MCD,CMG YUM TXRH,,YUM,,,
+30/06/2021,YUM,CMG MCD TXRH,,YUM,,,
+30/06/2021,CMG,MCD YUM TXRH,,YUM,,,
+30/06/2021,TXRH,CMG MCD RRGB,,,,RRGB,net_income_growth_percent
+30/06/2021,RRGB,TXRH CMG MCD,,,,RRGB,net_income_growth_percent
+30/06/2022,MCD,CMG YUM TXRH,,YUM TXRH,,,
+30/06/2022,YUM,CMG MCD TXRH,,YUM TXRH,,,
+30/06/2022,CMG,MCD YUM TXRH,,YUM TXRH,,,
+30/06/2022,TXRH,RRGB CMG MCD,,TXRH,,RRGB,net_income_growth_percent
+30/06/2022,RRGB,TXRH CMG MCD,,TXRH,,RRGB,net_income_growth_percent
+30/06/2023,MCD,CMG YUM TXRH,,YUM TXRH,,,
+30/06/2023,YUM,CMG MCD TXRH,,YUM TXRH,,,
+30/06/2023,CMG,MCD YUM TXRH,,YUM TXRH,,,
+30/06/2023,TXRH,RRGB CMG MCD,,TXRH,,,net_income_growth_percent
+30/06/2023,RRGB,TXRH CMG MCD,,TXRH,,,net_income_growth_percent
+30/06/2024,MCD,CMG RRGB YUM,,YUM,,,net_income_growth_percent
+30/06/2024,YUM,CMG MCD RRGB,,YUM,,,net_income_growth_percent
+30/06/2024,CMG,MCD RRGB YUM,,YUM,,,net_income_growth_percent
+30/06/2024,TXRH,CMG MCD RRGB,,TXRH,,,net_income_growth_percent
+30/06/2024,RRGB,CMG MCD YUM,,YUM,,,net_income_growth_percent
+30/06/2025,MCD,CMG TXRH YUM,,TXRH YUM,,,
+30/06/2025,YUM,CMG MCD TXRH,,YUM TXRH,,,
+30/06/2025,CMG,MCD TXRH YUM,,TXRH YUM,,,
+30/06/2025,TXRH,CMG MCD YUM,,TXRH YUM,,,
+30/06/2025,RRGB,CMG MCD TXRH,,TXRH,,,net_income_growth_percent
+30/06/2016,CVX,MPC PSX,,MPC PSX,,PSX,
+30/06/2016,VLO,CVX MPC PSX,VLO,MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,PSX,CVX MPC,,PSX MPC,,PSX,
+30/06/2016,MPC,CVX PSX,,MPC PSX,,PSX,
+30/06/2017,VLO,CVX PSX,VLO,PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,MPC,CVX PSX,MPC,MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,VLO,CVX PSX,VLO,PSX,,PSX,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,MPC,CVX PSX,MPC,MPC PSX,,PSX,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2019,VLO,CVX PSX,VLO,PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2019,MPC,CVX PSX,,MPC PSX,,PSX,net_margin_change_percent revenue_growth_percent
+30/06/2020,CVX,MPC PSX,,MPC PSX,,PSX,
+30/06/2020,VLO,CVX MPC PSX,VLO,MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2020,PSX,CVX MPC,,PSX MPC,,PSX,
+30/06/2020,MPC,CVX PSX,,MPC PSX,,PSX,
+30/06/2021,CVX,MPC PSX,,MPC PSX,,PSX,
+30/06/2021,VLO,CVX MPC PSX,VLO,MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2021,PSX,CVX MPC,,PSX MPC,,PSX,
+30/06/2021,MPC,CVX PSX,,MPC PSX,,PSX,
+30/06/2022,CVX,MPC PSX,,MPC PSX,,PSX,net_income_growth_percent
+30/06/2022,VLO,CVX MPC PSX,VLO,MPC PSX,,PSX,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2022,PSX,CVX MPC,,PSX MPC,,PSX,net_income_growth_percent
+30/06/2022,MPC,CVX PSX,,MPC PSX,,PSX,net_income_growth_percent
+30/06/2023,CVX,MPC PSX,,CVX MPC PSX,,PSX,
+30/06/2023,VLO,CVX MPC PSX,VLO,CVX MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2023,PSX,CVX MPC,,PSX CVX MPC,,PSX,
+30/06/2023,MPC,CVX PSX,,MPC CVX PSX,,PSX,
+30/06/2024,CVX,MPC PSX,,CVX MPC PSX,,PSX,
+30/06/2024,VLO,CVX MPC PSX,VLO,CVX MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2024,PSX,CVX MPC,,PSX CVX MPC,,PSX,
+30/06/2024,MPC,CVX PSX,,MPC CVX PSX,,PSX,
+30/06/2025,CVX,MPC PSX,,CVX MPC PSX,,PSX,
+30/06/2025,VLO,CVX MPC PSX,VLO,CVX MPC PSX,,PSX,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2025,PSX,CVX MPC,,PSX CVX MPC,,PSX,
+30/06/2025,MPC,CVX PSX,,MPC CVX PSX,,PSX,
+30/06/2016,LLY,ABBV BMY,,LLY ABBV BMY,ABBV,LLY,
+30/06/2016,PFE,ABBV BMY LLY,PFE,ABBV BMY LLY,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,MRK,ABBV BMY LLY,MRK,ABBV BMY LLY,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,BMY,ABBV LLY,,BMY ABBV LLY,ABBV,LLY,
+30/06/2016,JNJ,ABBV BMY LLY,JNJ,JNJ ABBV BMY LLY,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,ABBV,BMY LLY,,ABBV BMY LLY,ABBV,LLY,
+30/06/2017,LLY,ABBV BMY,,ABBV,ABBV,LLY,
+30/06/2017,PFE,ABBV BMY LLY,PFE,ABBV,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,MRK,ABBV BMY LLY,MRK,ABBV,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,BMY,ABBV LLY,,ABBV,ABBV,LLY,
+30/06/2017,JNJ,ABBV BMY LLY,JNJ,JNJ ABBV,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,ABBV,BMY LLY,,ABBV,ABBV,LLY,
+30/06/2018,LLY,ABBV BMY,,LLY ABBV BMY,ABBV,LLY,
+30/06/2018,PFE,ABBV BMY,PFE,ABBV BMY,ABBV,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,MRK,ABBV BMY,MRK,ABBV BMY,ABBV,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,BMY,ABBV LLY,,BMY ABBV LLY,ABBV,LLY,
+30/06/2018,JNJ,ABBV BMY LLY,JNJ,ABBV BMY LLY,ABBV,LLY,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,ABBV,BMY LLY,,ABBV BMY LLY,ABBV,LLY,
+30/06/2019,LLY,ABBV BMY MRK,,LLY ABBV MRK,ABBV,LLY,net_income_growth_percent
+30/06/2019,PFE,ABBV BMY LLY,,ABBV LLY,ABBV,LLY,net_income_growth_percent
+30/06/2019,MRK,ABBV BMY LLY,,MRK ABBV LLY,ABBV,LLY,net_income_growth_percent
+30/06/2019,BMY,ABBV LLY MRK,,ABBV LLY MRK,ABBV,LLY,net_income_growth_percent
+30/06/2019,JNJ,ABBV BMY LLY,,ABBV LLY,ABBV,LLY,net_income_growth_percent
+30/06/2019,ABBV,BMY LLY MRK,,ABBV LLY MRK,ABBV,LLY,net_income_growth_percent
+30/06/2020,LLY,ABBV BMY MRK,,LLY,,LLY,
+30/06/2020,PFE,ABBV BMY LLY,,LLY,,LLY,
+30/06/2020,MRK,ABBV BMY LLY,,LLY,,LLY,
+30/06/2020,BMY,ABBV LLY MRK,,LLY,,LLY,
+30/06/2020,JNJ,ABBV BMY LLY,,JNJ LLY,,LLY,
+30/06/2020,ABBV,BMY LLY MRK,,LLY,,LLY,
+30/06/2021,LLY,ABBV BMY MRK,,,,LLY,
+30/06/2021,PFE,ABBV BMY LLY,,,,LLY,
+30/06/2021,MRK,ABBV BMY LLY,,,,LLY,
+30/06/2021,BMY,ABBV LLY MRK,,,,LLY,
+30/06/2021,JNJ,ABBV BMY LLY,,JNJ,,LLY,
+30/06/2021,ABBV,BMY LLY MRK,,,,LLY,
+30/06/2022,LLY,ABBV BMY MRK,,,MRK,LLY,net_income_growth_percent
+30/06/2022,PFE,ABBV BMY LLY,,,,LLY,net_income_growth_percent
+30/06/2022,MRK,ABBV BMY LLY,,,MRK,LLY,net_income_growth_percent
+30/06/2022,BMY,ABBV LLY MRK,,,MRK,LLY,net_income_growth_percent
+30/06/2022,JNJ,ABBV BMY LLY,,,,LLY,net_income_growth_percent
+30/06/2022,ABBV,BMY LLY MRK,,,MRK,LLY,net_income_growth_percent
+30/06/2023,LLY,ABBV BMY MRK,,,MRK,LLY,
+30/06/2023,PFE,ABBV BMY LLY,,,,LLY,
+30/06/2023,MRK,ABBV BMY LLY,,,MRK,LLY,
+30/06/2023,BMY,ABBV LLY MRK,,,MRK,LLY,
+30/06/2023,JNJ,ABBV BMY LLY,,,,LLY,
+30/06/2023,ABBV,BMY LLY MRK,,,MRK,LLY,
+30/06/2024,LLY,ABBV BMY JNJ,,,,LLY,
+30/06/2024,MRK,ABBV BMY JNJ,,,MRK,,
+30/06/2024,BMY,ABBV JNJ LLY,,,,LLY,
+30/06/2024,JNJ,ABBV BMY LLY,,,,LLY,
+30/06/2024,ABBV,BMY JNJ LLY,,,,LLY,
+30/06/2025,LLY,ABBV BMY MRK,,,,LLY,
+30/06/2025,PFE,ABBV BMY LLY,,,,LLY,
+30/06/2025,MRK,ABBV BMY LLY,,,,LLY,
+30/06/2025,BMY,ABBV LLY MRK,,,,LLY,
+30/06/2025,JNJ,ABBV BMY LLY,,,,LLY,
+30/06/2025,ABBV,BMY LLY MRK,,,,LLY,
+30/06/2016,KO,KDP PEP,KO,,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,KO,KDP PEP,KO,,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,KO,KDP PEP,KO,,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2025,KO,KDP PEP,,KO,,,
+30/06/2025,PEP,KDP KO,,KO,,,
+30/06/2025,KDP,KO PEP,,KO,,,
+30/06/2016,UNP,NSC CSX,,CSX,UNP NSC,,
+30/06/2016,CSX,NSC UNP,,CSX,NSC UNP,,
+30/06/2016,NSC,UNP CSX,,CSX,NSC UNP,,
+30/06/2017,UNP,NSC CSX,,CSX,UNP NSC,,
+30/06/2017,CSX,NSC UNP,,CSX,NSC UNP,,
+30/06/2017,NSC,UNP CSX,,CSX,NSC UNP,,
+30/06/2018,UNP,CSX NSC,,CSX,UNP NSC,,
+30/06/2018,CSX,NSC UNP,,CSX,NSC UNP,,
+30/06/2018,NSC,CSX UNP,,CSX,NSC UNP,,
+30/06/2019,UNP,CSX NSC,,CSX NSC,UNP,,
+30/06/2019,CSX,NSC UNP,,CSX NSC,UNP,,
+30/06/2019,NSC,CSX UNP,,NSC CSX,UNP,,
+30/06/2020,UNP,CSX NSC,,CSX NSC,,,
+30/06/2020,CSX,NSC UNP,,CSX NSC,,,
+30/06/2020,NSC,CSX UNP,,NSC CSX,,,
+30/06/2021,UNP,CSX NSC,,CSX NSC,,,
+30/06/2021,CSX,NSC UNP,,CSX NSC,,,
+30/06/2021,NSC,CSX UNP,,NSC CSX,,,
+30/06/2022,UNP,CSX NSC,,CSX NSC,,,
+30/06/2022,CSX,NSC UNP,,CSX NSC,,,
+30/06/2022,NSC,CSX UNP,,NSC CSX,,,
+30/06/2023,UNP,CSX NSC,,CSX NSC,,,
+30/06/2023,CSX,NSC UNP,,CSX NSC,,,
+30/06/2023,NSC,CSX UNP,,NSC CSX,,,
+30/06/2024,UNP,CSX NSC,,CSX NSC,,,
+30/06/2024,CSX,NSC UNP,,CSX NSC,,,
+30/06/2024,NSC,CSX UNP,,NSC CSX,,,
+30/06/2025,UNP,CSX NSC,,CSX NSC,,,
+30/06/2025,CSX,NSC UNP,,CSX NSC,,,
+30/06/2025,NSC,CSX UNP,,NSC CSX,,,
+30/06/2016,UAL,AAL DAL,,AAL,UAL,,
+30/06/2016,LUV,AAL DAL,,LUV AAL,,,
+30/06/2016,ALK,AAL DAL,ALK,AAL,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2016,JBLU,AAL DAL,JBLU,AAL,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,UAL,AAL DAL,,AAL,UAL,,
+30/06/2017,LUV,AAL DAL,,LUV AAL,,,
+30/06/2017,ALK,AAL DAL,ALK,AAL,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,JBLU,AAL DAL,JBLU,AAL,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,UAL,AAL DAL,,AAL,UAL,,
+30/06/2018,LUV,AAL DAL,,LUV AAL,,,
+30/06/2018,ALK,AAL DAL,ALK,AAL,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,JBLU,AAL DAL,JBLU,AAL,,,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2019,UAL,AAL ALK DAL,,,UAL,,
+30/06/2019,LUV,AAL ALK DAL,,LUV,,,
+30/06/2020,LUV,AAL ALK DAL,,LUV,,,
+30/06/2021,LUV,AAL ALK DAL,,LUV,,,
+30/06/2022,DAL,AAL ALK JBLU,,JBLU,,,net_income_growth_percent
+30/06/2022,UAL,AAL ALK DAL,,,,,net_income_growth_percent
+30/06/2022,AAL,ALK DAL JBLU,,JBLU,,,net_income_growth_percent
+30/06/2022,LUV,AAL ALK DAL,,LUV,,,net_income_growth_percent
+30/06/2022,ALK,AAL DAL JBLU,,JBLU,,,net_income_growth_percent
+30/06/2022,JBLU,AAL ALK DAL,,JBLU,,,net_income_growth_percent
+30/06/2023,DAL,AAL ALK JBLU,,JBLU,,,net_income_growth_percent
+30/06/2023,UAL,AAL ALK DAL,,,,,net_income_growth_percent
+30/06/2023,AAL,ALK DAL JBLU,,JBLU,,,net_income_growth_percent
+30/06/2023,LUV,AAL ALK DAL,,,,,net_income_growth_percent
+30/06/2023,ALK,AAL DAL JBLU,,JBLU,,,net_income_growth_percent
+30/06/2023,JBLU,AAL ALK DAL,,JBLU,,,net_income_growth_percent
+30/06/2024,DAL,AAL ALK JBLU,,JBLU,,,net_income_growth_percent
+30/06/2024,AAL,ALK DAL JBLU,,JBLU,,,net_income_growth_percent
+30/06/2024,ALK,AAL DAL JBLU,,JBLU,,,net_income_growth_percent
+30/06/2024,JBLU,AAL ALK DAL,,JBLU,,,net_income_growth_percent
+30/06/2025,DAL,AAL ALK JBLU,,JBLU,,ALK,net_income_growth_percent
+30/06/2025,UAL,AAL ALK DAL,,,,ALK,
+30/06/2025,AAL,ALK DAL JBLU,,JBLU,,ALK,net_income_growth_percent
+30/06/2025,LUV,AAL ALK DAL,,,,ALK,
+30/06/2025,ALK,AAL DAL JBLU,,JBLU,,ALK,net_income_growth_percent
+30/06/2025,JBLU,AAL ALK DAL,,JBLU,,ALK,net_income_growth_percent
+30/06/2016,SYK,BAX BSX BDX,,SYK BAX,BDX,,net_income_growth_percent
+30/06/2016,BSX,BAX SYK BDX,,BAX SYK,BDX,,net_income_growth_percent
+30/06/2016,BDX,BAX BSX SYK,,BAX SYK,BDX,,net_income_growth_percent
+30/06/2016,BAX,BSX SYK BDX,,BAX SYK,BDX,,net_income_growth_percent
+30/06/2017,SYK,BAX BSX BDX,,SYK BAX BDX,,,net_income_growth_percent
+30/06/2017,BSX,BAX SYK BDX,,BAX SYK BDX,,,net_income_growth_percent
+30/06/2017,BDX,BAX BSX SYK,,BDX BAX SYK,,,net_income_growth_percent
+30/06/2017,BAX,BSX SYK BDX,,BAX SYK BDX,,,net_income_growth_percent
+30/06/2018,SYK,BAX BSX BDX,,SYK BAX BDX,,,
+30/06/2018,BSX,BAX SYK BDX,,BAX SYK BDX,,,
+30/06/2018,BDX,BAX BSX SYK,,BDX BAX SYK,,,
+30/06/2018,BAX,BSX SYK BDX,,BAX SYK BDX,,,
+30/06/2019,SYK,BAX BSX BDX,,SYK BAX BSX BDX,,,
+30/06/2019,BSX,BAX SYK BDX,,BSX BAX SYK BDX,,,
+30/06/2019,BDX,BAX BSX SYK,,BDX BAX BSX SYK,,,
+30/06/2019,BAX,BSX SYK BDX,,BAX BSX SYK BDX,,,
+30/06/2020,SYK,BAX BSX BDX,,SYK BAX BSX BDX,,,
+30/06/2020,BSX,BAX SYK BDX,,BSX BAX SYK BDX,,,
+30/06/2020,BDX,BAX BSX SYK,,BDX BAX BSX SYK,,,
+30/06/2020,BAX,BSX SYK BDX,,BAX BSX SYK BDX,,,
+30/06/2021,SYK,BAX BSX BDX,,SYK BSX BDX,,,
+30/06/2021,BSX,BAX SYK BDX,,BSX SYK BDX,,,
+30/06/2021,BDX,BAX BSX SYK,,BDX BSX SYK,,,
+30/06/2021,BAX,BSX SYK BDX,,BSX SYK BDX,,,
+30/06/2022,SYK,BAX BSX BDX,,SYK BSX BDX,,,net_income_growth_percent
+30/06/2022,BSX,BAX SYK BDX,,BSX SYK BDX,,,net_income_growth_percent
+30/06/2022,BDX,BAX BSX SYK,,BDX BSX SYK,,,net_income_growth_percent
+30/06/2022,BAX,BSX SYK BDX,,BSX SYK BDX,,,net_income_growth_percent
+30/06/2023,SYK,BAX BSX BDX,,SYK BSX BDX,BDX,,
+30/06/2023,BSX,BAX SYK BDX,,BSX SYK BDX,BDX,,
+30/06/2023,BDX,BAX BSX SYK,,BDX BSX SYK,BDX,,
+30/06/2023,BAX,BSX SYK BDX,,BSX SYK BDX,BDX,,
+30/06/2024,SYK,BAX BSX BDX,,SYK BSX BDX,BDX,,net_income_growth_percent
+30/06/2024,BSX,BAX SYK BDX,,BSX SYK BDX,BDX,,net_income_growth_percent
+30/06/2024,BDX,BAX BSX SYK,,BDX BSX SYK,BDX,,net_income_growth_percent
+30/06/2024,BAX,BSX SYK BDX,,BSX SYK BDX,BDX,,net_income_growth_percent
+30/06/2025,SYK,BAX BSX BDX,,SYK BSX BDX,BDX,,
+30/06/2025,BSX,BAX SYK BDX,,BSX SYK BDX,BDX,,
+30/06/2025,BDX,BAX BSX SYK,,BDX BSX SYK,BDX,,
+30/06/2025,BAX,BSX SYK BDX,,BSX SYK BDX,BDX,,
+30/06/2016,OXY,DVN EOG,,DVN,DVN,EOG,
+30/06/2016,FANG,DVN EOG,FANG,DVN,FANG DVN,FANG EOG,net_margin_change_percent profit_margin_percent
+30/06/2016,EQT,DVN EOG,EQT,DVN,DVN,EOG,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,OXY,DVN EOG,,OXY DVN,DVN,EOG,net_income_growth_percent
+30/06/2017,FANG,DVN EOG,FANG,DVN,FANG DVN,FANG EOG,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2017,EQT,DVN EOG,EQT,DVN,DVN,EOG,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,OXY,DVN EOG,,DVN,,EOG,net_income_growth_percent
+30/06/2018,FANG,DVN EOG,FANG,DVN,FANG,FANG EOG,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2018,EQT,DVN EOG,EQT,DVN,,EOG,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2019,EOG,DVN EQT,,DVN,DVN,EOG,
+30/06/2019,OXY,DVN EOG EQT,,DVN,DVN,EOG,
+30/06/2019,DVN,EOG EQT,,DVN,DVN,EOG,
+30/06/2019,FANG,DVN EOG EQT,FANG,DVN,FANG DVN,FANG EOG,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2019,EQT,DVN EOG,,DVN,DVN,EOG,
+30/06/2020,EOG,DVN EQT FANG,,DVN,DVN,EOG FANG,net_income_growth_percent
+30/06/2020,OXY,DVN EOG EQT,,DVN,DVN,EOG,net_income_growth_percent
+30/06/2020,DVN,EOG EQT FANG,,DVN,DVN,EOG FANG,net_income_growth_percent
+30/06/2020,FANG,DVN EOG EQT,,DVN,DVN,FANG EOG,net_income_growth_percent
+30/06/2020,EQT,DVN EOG FANG,,DVN,DVN,EOG FANG,net_income_growth_percent
+30/06/2021,EOG,DVN EQT FANG,,DVN,DVN,EOG FANG,net_income_growth_percent
+30/06/2021,OXY,DVN EOG EQT,,DVN,DVN,EOG,net_income_growth_percent
+30/06/2021,DVN,EOG EQT FANG,,DVN,DVN,EOG FANG,net_income_growth_percent
+30/06/2021,FANG,DVN EOG EQT,,DVN,DVN,FANG EOG,net_income_growth_percent
+30/06/2021,EQT,DVN EOG FANG,,DVN,DVN,EOG FANG,net_income_growth_percent
+30/06/2022,EOG,DVN EQT,,DVN,DVN,EOG,net_income_growth_percent
+30/06/2022,OXY,DVN EOG,,DVN,DVN,EOG,net_income_growth_percent
+30/06/2022,DVN,EOG EQT,,DVN,DVN,EOG,net_income_growth_percent
+30/06/2022,APA,DVN EOG EQT,APA,APA DVN,DVN,APA EOG,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2022,FANG,DVN EOG,,DVN,DVN,FANG EOG,net_income_growth_percent
+30/06/2022,EQT,DVN EOG,,DVN,DVN,EOG,net_income_growth_percent
+30/06/2023,EOG,DVN EQT,,,DVN,EOG,net_income_growth_percent
+30/06/2023,OXY,DVN EOG,,,DVN,EOG,
+30/06/2023,DVN,EOG EQT,,,DVN,EOG,net_income_growth_percent
+30/06/2023,APA,DVN EOG EQT,APA,APA,DVN,APA EOG,net_income_growth_percent net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2023,FANG,DVN EOG,,,DVN,FANG EOG,
+30/06/2023,EQT,DVN EOG,,,DVN,EOG,net_income_growth_percent
+30/06/2024,EOG,DVN EQT,,,,EOG,
+30/06/2024,OXY,DVN EOG,,,,EOG,
+30/06/2024,DVN,EOG EQT,,,,EOG,
+30/06/2024,APA,DVN EOG EQT,APA,APA,,APA EOG,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2024,FANG,DVN EOG,,,,FANG EOG,
+30/06/2024,EQT,DVN EOG,,,,EOG,
+30/06/2025,EOG,DVN EQT,,,,EOG,
+30/06/2025,OXY,DVN EOG,,,,EOG,
+30/06/2025,DVN,EOG EQT,,,,EOG,
+30/06/2025,APA,DVN EOG EQT,APA,APA,,APA EOG,net_margin_change_percent profit_margin_percent revenue_growth_percent
+30/06/2025,FANG,DVN EOG,,,,FANG EOG,
+30/06/2025,EQT,DVN EOG,,,,EOG,

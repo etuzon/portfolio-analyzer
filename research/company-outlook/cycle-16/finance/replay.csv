@@ -1,0 +1,5 @@
+h,attempts,core,graded,hits,missed,opposite,both_available,peer_down,own_margin_down,only_own_down,only_peer_down
+q1,850,797,744,442,96,35,711,202,309,186,79
+current,850,465,723,601,24,0,683,183,323,206,66
+future,781,291,500,255,71,27,479,138,190,109,57
+long,619,387,296,127,58,22,280,82,116,69,35

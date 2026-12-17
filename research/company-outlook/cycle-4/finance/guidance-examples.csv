@@ -1,0 +1,4 @@
+symbol,issue,resolution,low_m,high_m,factor,corrected_m,actual_m,source,published
+ADBE,2025-12-10,2026-03-12,6250,6300,0.9861350391,6363.225878,6398,https://www.sec.gov/Archives/edgar/data/796343/000079634325000135/adbeex991q425.htm,https://www.sec.gov/Archives/edgar/data/796343/000079634326000048/adbeex991q126.htm
+DOCU,2025-12-04,2026-03-17,825,829,0.9786275971,845.060984,836.860,https://www.sec.gov/Archives/edgar/data/1261333/000126133325000146/q326ex-991er.htm,https://www.sec.gov/Archives/edgar/data/1261333/000126133326000017/q426ex-991er.htm
+ZM,2025-11-24,2026-02-25,1230,1235,0.9892655228,1245.873804,1246.992,https://www.sec.gov/Archives/edgar/data/1585521/000158552125000200/zm-20251031ex991.htm,https://www.sec.gov/Archives/edgar/data/1585521/000158552126000026/zm-20260225ex991.htm

@@ -1,0 +1,3 @@
+id,year,entry,exit,open,close,observed,missing,shares,cash,source,gross,net,stress,why
+510300,2015,2015-12-14,2016-12-30,3.639,3.358,258,0,1,0.051,"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh510300,day,2015-12-12,2016-12-31,640,",-6.320417697169552,-6.506189605942286,-7.245580287624805,
+510300,2019,2019-12-13,2020-12-31,3.924,5.287,256,0,1,0,"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh510300,day,2019-12-12,2020-12-31,640,",34.734964322120284,34.46576359420396,33.39431791095491,

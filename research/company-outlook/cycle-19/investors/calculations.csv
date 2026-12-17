@@ -1,0 +1,159 @@
+source,calculation,result,unit
+B16,BSEL 2016 reported operating margin,12.683380,pct
+B16,BSEL 2016 gross margin,19.454503,pct
+B23,BSEL 2022 reported operating margin,5.127594,pct
+B23,BSEL 2022 gross margin,11.222072,pct
+B23,BSEL 2022 ageing component excess over published total,0.001000,USDm
+B23,BSEL 2023 reported operating margin,42.144720,pct
+B23,BSEL 2023 gross margin,16.376313,pct
+B23,BSEL 2023 EPS note numerator less owner income,0.019000,USDm
+B23,BSEL 2023 EPS note numerator per diluted share,6.964916,USD
+B23,BSEL 2023 upper EPS after input rounding owner,6.963172,USD
+B23,BSEL 2023 upper EPS after input rounding note,6.965379,USD
+B23,BSEL 2023 owner profit per diluted share,6.962709,USD
+B23,BSEL 2023 ageing component excess over published total,0.000000,USDm
+B23,BSEL 2023 after cash capital spending,13.089000,USDm
+B23,BSEL 2023 after cash capital spending lease principal and interest,7.394000,USDm
+B24,BSEL 2024 reported operating margin,18.638433,pct
+B24,BSEL 2024 gross margin,24.613775,pct
+B24,BSEL 2024 EPS note numerator less owner income,0.011000,USDm
+B24,BSEL 2024 EPS note numerator per diluted share,4.136271,USD
+B24,BSEL 2024 upper EPS after input rounding owner,4.135313,USD
+B24,BSEL 2024 upper EPS after input rounding note,4.136562,USD
+B24,BSEL 2024 owner profit per diluted share,4.135022,USD
+B24,BSEL 2024 ageing component excess over published total,0.000000,USDm
+B24,BSEL 2024 after cash capital spending,20.256000,USDm
+B24,BSEL 2024 after cash capital spending lease principal and interest,16.265000,USDm
+B25,BSEL 2025 reported operating margin,17.902274,pct
+B25,BSEL 2025 gross margin,24.580445,pct
+B25,BSEL 2025 EPS note numerator less owner income,0.000000,USDm
+B25,BSEL 2025 EPS note numerator per diluted share,4.747777,USD
+B25,BSEL 2025 upper EPS after input rounding owner,4.748096,USD
+B25,BSEL 2025 upper EPS after input rounding note,4.748096,USD
+B25,BSEL 2025 owner profit per diluted share,4.747777,USD
+B25,BSEL 2025 ageing component excess over published total,0.000000,USDm
+B25,BSEL 2025 after cash capital spending,6.226000,USDm
+B25,BSEL 2025 after cash capital spending lease principal and interest,-0.005000,USDm
+B23Q,BSEL Q3_2022 reported operating margin,3.575465,pct
+B23Q,BSEL Q3_2022 gross margin,11.428503,pct
+B23Q,BSEL Q3_2023 reported operating margin,135.130164,pct
+B23Q,BSEL Q3_2023 gross margin,17.034854,pct
+B24Q,BSEL Q3_2024 reported operating margin,20.491149,pct
+B24Q,BSEL Q3_2024 gross margin,26.114838,pct
+B25Q1,BSEL Q1_2024 reported operating margin,14.873583,pct
+B25Q1,BSEL Q1_2025 reported operating margin,18.999392,pct
+B25Q2,BSEL Q2_2024 reported operating margin,18.061447,pct
+B25Q2,BSEL Q2_2025 reported operating margin,17.013279,pct
+B25Q3,BSEL Q3_2025 reported operating margin,16.920206,pct
+B25Q3,BSEL 9m_2024 reported operating margin,17.871223,pct
+B25Q3,BSEL 9m_2025 reported operating margin,17.603499,pct
+M22,MER 2021 reported operating margin,4.074974,pct
+M22,MER 2021 gross margin,16.121353,pct
+M22,MER 2022 reported operating margin,1.485006,pct
+M22,MER 2022 gross margin,14.972412,pct
+M23+M25,MER 2023 reported operating margin,6.025873,pct
+M23+M25,MER 2023 gross margin,15.588868,pct
+M23+M25,MER 2023 after cash capital spending,24.574000,ILSm
+M23+M25,MER 2023 after cash capital spending lease principal and interest,12.901000,ILSm
+M25,MER 2024 reported operating margin,7.836419,pct
+M25,MER 2024 gross margin,17.880626,pct
+M25,MER 2024 after cash capital spending,35.260000,ILSm
+M25,MER 2024 after cash capital spending lease principal and interest,22.087000,ILSm
+M25,MER 2025 reported operating margin,9.037975,pct
+M25,MER 2025 gross margin,19.892700,pct
+M25,MER 2025 after cash capital spending,67.531000,ILSm
+M25,MER 2025 after cash capital spending lease principal and interest,54.545000,ILSm
+B21,BSEL 2019 reported operating margin,12.611181,pct
+B21,BSEL 2019 gross margin,16.201685,pct
+B21,BSEL 2020 reported operating margin,7.370895,pct
+B21,BSEL 2020 gross margin,13.880618,pct
+B21,BSEL 2021 reported operating margin,0.601082,pct
+B21,BSEL 2021 gross margin,6.663576,pct
+B24,BSEL change 2024,-23.506288,pp
+B25,BSEL change 2025,-0.736159,pp
+B23Q+B24Q,BSEL change Q3 2024,-114.639015,pp
+B25Q1+B25Q1,BSEL change Q1 2025,4.125808,pp
+B25Q2+B25Q2,BSEL change Q2 2025,-1.048167,pp
+B24Q+B25Q3,BSEL change Q3 2025,-3.570943,pp
+B25Q3+B25Q3,BSEL change 9m 2025,-0.267725,pp
+B20Q1+B20H+B20Q3+B21,2020 H2 low end of remaining sales,54.702400,USDm
+B20Q1+B20H+B20Q3+B21,2020 H2 high end of remaining sales,63.258300,USDm
+B20Q1+B20H+B20Q3+B21,2020 H2 actual remaining sales,58.198000,USDm
+B20Q1+B20H+B20Q3+B21,2020 Q4 low end of remaining sales,28.234400,USDm
+B20Q1+B20H+B20Q3+B21,2020 Q4 high end of remaining sales,36.790300,USDm
+B20Q1+B20H+B20Q3+B21,2020 Q4 actual remaining sales,31.730000,USDm
+B20Q1+B20H+B20Q3+B21,2020 realized annual sales change,-17.957199,pct
+B20Q1+B20H+B20Q3+B21,2020 actual less guidance midpoint,-0.782350,USDm
+B20Q1+B20H+B20Q3+B21,2020 Q1 margin change,-8.070245,pp
+B20Q1+B20H+B20Q3+B21,2020 Q1 change without prior bargain gain,1.459318,pp
+B20Q1+B20H+B20Q3+B21,2020 Q2 change,-2.094798,pp
+B23+B24,Operating margin before property per board 2023,10.847120,pct
+B23+B24,Board property attribution 2023,65.627000,USDm
+B23+B24,Operating margin before property per board 2024,18.706392,pct
+B23+B24,Board property attribution 2024,-0.176000,USDm
+B23+B24,2023 net disposal lines,63.893000,USDm
+B23+B24,2023 other property vs board gap,1.734000,USDm
+B23+B24,2023 land receipts net of taxes and costs paid in year,61.729000,USDm
+B23+B24,2023 dividend beyond operating cash less capex interest and lease,37.826000,USDm
+B23+B24,2024 operating profit needed to avoid reported event,107.851914,USDm
+B24a+B24+B25,Increased schedule for 2025,26.000000,USDm
+B24a+B24+B25,Revenue less allocated costs less operating profit 2024,0.000000,USDm
+B24a+B24+B25,Revenue less allocated costs less operating profit 2025,-0.001000,USDm
+B24a+B24+B25,Fixed cost increase including consolidation,21.055000,USDm
+B24a+B24+B25,Fixed cost increase before consolidation,19.558000,USDm
+B24a+B24+B25,Variable cost increase in engines from table,22.125000,USDm
+B24a+B24+B25,2024 average contribution rate diagnostic,52.743251,pct
+B24a+B24+B25,2024 extra volume revenue at 2024 mix covering 8m additional fixed costs,15.167817,USDm
+B24a+B24+B25,Additional profit to avert FY25 margin event at actual sales,0.741734,USDm
+B24a+B24+B25,Additional fixed-unit price to avert event,0.906084,USDm
+B24a+B24+B25,Additional volume sales at 2024 mix to avert event,2.143442,USDm
+B24a+B24+B25,FY25 margin excluding expected fire compensation only,16.875794,pct
+B24a+B24+B25,Underlying 2025 sales after acquisition subtraction,287.950000,USDm
+B24a+B24+B25,Underlying 2025 operating profit after acquisition subtraction,50.663000,USDm
+B24a+B24+B25,Underlying margin after acquisition subtraction,17.594374,pct
+B24a+B24+B25,FY25 operating profit benefit from smaller ECL expense,0.157000,USDm
+B24a+B24+B25,Overdue balance increase,9.461000,USDm
+B24a+B24+B25,Derecognized balance contraction,10.611000,USDm
+B24a+B24+B25,Loss needed at fixed FY24 sales for half point,1.294905,USDm
+B24a+B24+B25,Implied share of 2024 unprovided overdue balance,18.674719,pct
+B24a+B24+B25,Turbine Standard net cash paid,32.896000,USDm
+B24a+B24+B25,Equity placement gross,200.002500,ILSm
+B24a+B24+B25,Existing holder relative dilution from issuance alone,3.259985,pct
+B24a+B24+B25,Cash balance change before issuance and minor flows,-57.309000,USDm
+B24a+B24+B25,TS ten month operating return proxy at 0.20 tax,9.739237,pct
+B24a+B24+B25,TS ten month operating return proxy at 0.30 tax,8.521832,pct
+B25+B25en,Hebrew B change,0.191000,USDm
+B25+B25en,English B change,7.357000,USDm
+B25+B25en,Hebrew C change,-5.558000,USDm
+B25+B25en,English C change,-12.724000,USDm
+B25Q2+B25,Q2 publication to annual publication,220.000000,days
+B23L+B23Q,Land disclosure to Q3 publication,92.000000,days
+M22+M23,Equity cushion under waiver before cures,1.762000,ILSm
+M22+M23,After-tax loss of equity as share of over 120 day balances exhausting cushion,21.577272,pct
+M22+M23,Operating improvement 2023 before fair value,16.412000,ILSm
+M22,Mer separate allowance 2021,4.371000,ILSm
+M22,Mer overdue 2021,20.837000,ILSm
+M22,Mer over 120 days as share of overdue 2021,45.683160,pct
+M22,Mer separate allowance 2022,1.758000,ILSm
+M22,Mer overdue 2022,17.935000,ILSm
+M22,Mer over 120 days as share of overdue 2022,45.531084,pct
+M25,Mer separate allowance 2024,3.274000,ILSm
+M25,Mer overdue 2024,14.804000,ILSm
+M25,Mer over 120 days as share of overdue 2024,36.895434,pct
+M25,Mer separate allowance 2025,3.262000,ILSm
+M25,Mer overdue 2025,30.847000,ILSm
+M25,Mer over 120 days as share of overdue 2025,19.295231,pct
+M25,Mer project D 2023 cumulative gap,5.306000,EURm
+M25,Mer project D 2024 cumulative gap,13.161000,EURm
+M25,Mer project D 2025 cumulative gap,7.509000,EURm
+W07,FlightSafety incremental profit per net fixed assets,31.237721,pct
+W07,FlightSafety unbridged fixed asset movement,203.000000,USDm
+W07,FlightSafety incremental profit per excess capex,22.331461,pct
+W94+W96+F96,USAir preferred annual dividend,33.115000,USDm
+W94+W96+F96,USAir writedown,268.500000,USDm
+W93+W94,Capital Cities after tax gain,297.375000,USDm
+W93+W94,Capital Cities forgone gross appreciation,222.500000,USDm
+W93+W94,Capital Cities gross appreciation on sale proceeds,35.317460,pct
+W07+W08,ConocoPhillips 2008 price less cost,-2610.000000,USDm
+W07+W08,ConocoPhillips price gap as share of position cost,-37.243151,pct
+W07+W08,ConocoPhillips change in shares,67387573.000000,shares

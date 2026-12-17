@@ -1,0 +1,13 @@
+issuer,currency,cost_bps_each_side,distribution_basis,cash_per_share,implied_from_series,immediate_pct,deferred_pct,deferred_minus_immediate_pp
+PCBT,ILS,0,issuer_dividend,0.250488,0.25027,82.710627,62.070687,-20.63994
+PCBT,ILS,0,provider_dividend,0.25027,0.25027,82.707674,62.068067,-20.639606
+PCBT,ILS,10,issuer_dividend,0.250488,0.25027,82.348957,61.749873,-20.599084
+PCBT,ILS,10,provider_dividend,0.25027,0.25027,82.346007,61.747256,-20.598751
+PCBT,ILS,50,issuer_dividend,0.250488,0.25027,80.909476,60.473004,-20.436473
+PCBT,ILS,50,provider_dividend,0.25027,0.25027,80.906538,60.470397,-20.436141
+ELTK,USD,0,issuer_dividend,0.19,0.1425,-19.269406,6.506024,25.77543
+ELTK,USD,0,provider_dividend,0.1425,0.1425,-19.703196,5.933735,25.636931
+ELTK,USD,10,issuer_dividend,0.19,0.1425,-19.428973,6.295512,25.724485
+ELTK,USD,10,provider_dividend,0.1425,0.1425,-19.862329,5.723794,25.586124
+ELTK,USD,50,issuer_dividend,0.19,0.1425,-20.064063,5.457652,25.521715
+ELTK,USD,50,provider_dividend,0.1425,0.1425,-20.495695,4.88821,25.383905

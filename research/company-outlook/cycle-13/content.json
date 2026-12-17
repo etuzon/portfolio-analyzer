@@ -1,0 +1,127 @@
+{
+  "decision": {
+    "en": "Keep the annual model unchanged and pause work on new scores. For the following Q1, carrying forward the Q3 change in operating margin got 324 of 636 cases right. Reversing the last Q1 direction got 319. That leaves little evidence of an advantage over a simple alternative. For the following full year, Q3 trailed the seasonal rule. Future reliability remains unknown.",
+    "he": "מומלץ להשאיר את המודל השנתי ללא שינוי ולהשהות פיתוח ציונים חדשים. חזרה על כיוון השינוי בשיעור הרווח התפעולי של הרבעון השלישי הצליחה ב־324 מתוך 636 מקרים ברבעון הראשון הבא. היפוך הכיוון של הרבעון הראשון הקודם הצליח ב־319 מקרים. הפער הקטן מספק ראיות מועטות בלבד ליתרון על חלופה פשוטה. בשנה המלאה הבאה הכלל העונתי הצליח יותר. האמינות בעתיד עדיין אינה ידועה."
+  },
+  "recommendations": [
+    {
+      "title_en": "Verify the financial statements first",
+      "title_he": "לאמת תחילה את הדוחות הכספיים",
+      "en": "Check the debt schedule, interest before offsets, ownership and cash flow in the notes. Preserve conflicting values and withhold unsupported claims. This reduces accounting risk. Its effect on forecast accuracy is unknown.",
+      "he": "יש לבדוק בביאורים את מועדי הפירעון, הוצאות הריבית לפני קיזוז, ייחוס הרווח ותזרים המזומנים. שומרים ערכים סותרים ונמנעים מקביעה שאין לה ביסוס. כך מצמצמים סיכון חשבונאי. ההשפעה על דיוק התחזיות עדיין אינה ידועה."
+    },
+    {
+      "title_en": "Let the existing tests finish",
+      "title_he": "להשלים את הבדיקות שכבר נרשמו",
+      "en": "Preserve the 409 earlier forecasts and the 1,702 from Cycle 12. Keep Q1 operating margin as a narrow experiment. All 181 companies in the supplementary study already have forecasts for both periods. Additional indicators give no new independent observations.",
+      "he": "יש לשמור את 409 התחזיות הקודמות ואת 1,702 התחזיות ממחזור 12. ממשיכים בניסוי ממוקד בשיעור הרווח התפעולי ברבעון הראשון. לכל 181 החברות במחקר המשלים כבר קיימות תחזיות לשתי התקופות. המדדים הנוספים אינם מוסיפים תצפיות בלתי תלויות."
+    },
+    {
+      "title_en": "Pause annual extrapolation and confidence labels",
+      "title_he": "להשהות חיזוי שנתי על סמך רבעון והצגת דרגות ביטחון",
+      "en": "For a wholly future year, the latest operating change matched 195 of 509 outcomes against 215 for the prior annual change. The separate annual v6 test remains 333 of 723 against 351 always neutral. Neither rate gives a chance of success for a particular company.",
+      "he": "בשנה שכולה עתידית השינוי התפעולי האחרון התאים ל־195 מתוך 509 תוצאות, לעומת 215 לפי השינוי השנתי הקודם. במבחן הנפרד של גרסה 6 השנתית נותרו 333 התאמות מתוך 723 לעומת 351 בתחזית ניטרלית קבועה. אי אפשר להסיק מכך את סיכויי ההצלחה בחברה מסוימת."
+    },
+    {
+      "title_en": "Require a business reason for each peer",
+      "title_he": "לדרוש הצדקה עסקית לכל חברת השוואה",
+      "en": "Only three of twelve selected groups had two usable peers, each with qualifications. Keep the original groups for grading. Avoid a competitive conclusion where the revenue source, customers or ownership differ materially.",
+      "he": "רק בשלוש מתוך 12 הקבוצות שנבדקו נמצאו שתי חברות מתאימות להשוואה, וגם בהן נדרשו הסתייגויות. שומרים את הקבוצות המקוריות לבדיקת התחזיות. אין להסיק מסקנה תחרותית כשיש הבדל מהותי במקורות ההכנסה, בלקוחות או בבעלות."
+    }
+  ],
+  "limits": [
+    {
+      "title_en": "A difficult benchmark for a simple reason",
+      "title_he": "מדוע קשה להסתמך על חזרה עונתית",
+      "en": "Consecutive yearly changes for Q1 contain the same middle value with opposite signs. A temporary spike can therefore make repetition look weak. A reversal check added after inspecting the data left Q3 ahead by 0.8 points, with a company-by-year interval from −11.4 to +12.2 points. The earlier modal class got 281 of those 636 right. The annual comparison skips a year because the current year had yet to close.",
+      "he": "בשני שינויים שנתיים רצופים של הרבעון הראשון, הערך האמצעי מופיע פעם בחיבור ופעם בחיסור. קפיצה זמנית עלולה להחליש את כלל החזרה. בבדיקת היפוך שנוספה לאחר עיון בנתונים נשאר יתרון של 0.8 נקודות לרבעון השלישי. בדגימה חוזרת לפי חברות ושנים הטווח נע ממינוס 11.4 עד פלוס 12.2 נקודות. התחזית השכיחה בעבר הצליחה ב־281 מתוך אותם 636 מקרים. בהשוואה השנתית מדלגים על שנה שטרם הסתיימה."
+    },
+    {
+      "title_en": "What would withholding forecasts cost?",
+      "title_he": "מה המחיר של הימנעות מתחזית?",
+      "en": "After inspecting the results, we kept Q1 operating calls where Q3 and reversal agreed. This retained 210 of 636 cases. The 139 correct calls came at the cost of withholding 185 correct calls and avoiding 241 errors, including 159 in the opposite direction. If a severe error costs three times an ordinary miss, all Q3 calls cost 730 units versus 574 for always stable. These illustrative costs do not measure investment returns.",
+      "he": "לאחר בדיקת התוצאות בחנו תחזית לשיעור הרווח התפעולי ברבעון הראשון רק כשכיוון הרבעון השלישי תאם לכלל ההיפוך. נותרו 210 מקרים מתוך 636, מהם 139 נכונים. נמנעו 241 טעויות, מהן 159 בכיוון ההפוך, אך ויתרנו גם על 185 תחזיות נכונות. אם מחיר טעות חמורה הוא פי שלושה ממחיר טעות רגילה, העלות של כלל תחזיות הרבעון השלישי היא 730 יחידות לעומת 574 בתחזית יציבות קבועה. זו המחשה בלבד ואין בה אומדן לתשואה."
+    },
+    {
+      "title_en": "Two large errors with warnings in the original filings",
+      "title_he": "שתי טעויות כיוון וסימני אזהרה בדוחות המקוריים",
+      "en": "Assertio’s Q3 2024 improvement compared with a quarter containing a $238.831 million impairment. In Q1 2025 revenue fell and operating loss rose to $13.233 million. TEGNA described its election cycle before the forecast. Political revenue rose $114.7 million in Q3 then fell $24.2 million in Q1, each against the prior year. Both predictions reversed. These selected cases explain risk but cannot estimate its prevalence.",
+      "he": "השיפור של Assertio ברבעון השלישי של 2024 נמדד מול רבעון שכלל ירידת ערך של 238.831 מיליון דולר. ברבעון הראשון של 2025 ההכנסות ירדו וההפסד התפעולי גדל ל־13.233 מיליון דולר. TEGNA תיארה מראש את מחזור הבחירות. הכנסותיה מפרסום פוליטי עלו ב־114.7 מיליון דולר ברבעון השלישי וירדו ב־24.2 מיליון דולר ברבעון הראשון, בכל פעם לעומת אשתקד. בשני המקרים הכיוון בפועל היה הפוך לתחזית. הדוגמאות ממחישות את הסיכון אך אינן אומדות את שכיחותו."
+    },
+    {
+      "title_en": "Two explanations for cash differences",
+      "title_he": "שני הסברים לפערים בתזרים המזומנים",
+      "en": "A separate check using another exchange-rate tag covered 98 more cash reconciliations, of which 96 balanced directly. At Scientific Industries, Note 11 supports a $232,200 inflow from discontinued operations. Including it moves operating cash flow from −$2,475,000 to −$2,242,800. At Sylvamo, a $6 million difference reflected cash in assets held for sale. Its $92 million operating cash flow stands. These later checks leave the 232 original claim reviews intact.",
+      "he": "בדיקה נפרדת בעזרת תג נוסף לשינויי שערי חליפין אפשרה 98 התאמות תזרים נוספות. 96 התאימו ישירות. בחברת Scientific Industries ביאור 11 תומך בתקבול של 232,200 דולר מפעילות שהופסקה. הכללתו משנה את התזרים התפעולי ממינוס 2,475,000 למינוס 2,242,800 דולר. בחברת Sylvamo פער של 6 מיליון דולר נבע ממזומנים בנכסים שהוחזקו למכירה. התזרים התפעולי בסך 92 מיליון דולר נשמר. 232 הבדיקות המקוריות נשארו ללא שינוי."
+    },
+    {
+      "title_en": "One origin cannot establish reliability",
+      "title_he": "מועד תחזית אחד אינו מספיק להוכחת אמינות",
+      "en": "The table uses an exact two-sided paired test at 5% and 80% power. At three points, allowing for the first Holm step raises operating-margin needs to 4,079 independent Q1 pairs and 5,041 annual pairs. Only 153 and 152 pairs respectively have both signals this time, before missing outcomes. These estimates depend on historical disagreement. Years, owners, customers and economic shocks may be shared. The timing records and digests are local.",
+      "he": "בטבלה מוצג מבחן מדויק דו־צדדי לזוגות ברמת מובהקות של 5% ובעוצמה של 80%. כדי לזהות הפרש של שלוש נקודות בשיעורי ההצלחה בחיזוי הרווחיות התפעולית, השלב הראשון בתיקון הולם מעלה את הדרישה ל־4,079 זוגות בלתי תלויים לרבעון הראשון ול־5,041 לשנה. הפעם קיימות שתי תחזיות רק ל־153 ול־152 זוגות בהתאמה, עוד לפני חסרים בתוצאות. האומדן תלוי בשיעור המקרים שבהם רק שיטה אחת צדקה בעבר. ייתכנו שנים, בעלים, לקוחות וזעזועים כלכליים משותפים. תיעוד הזמנים וחתימות הקבצים מקומיים."
+    },
+    {
+      "title_en": "Read the denominators before interpreting a percentage",
+      "title_he": "לפני פירוש האחוזים יש לבדוק מה נכלל במדגם",
+      "en": "The sample comes from earlier US filings with comparable calendar dates. There are six Q1 origins and five full-year origins. Report gaps, missing concepts and revised comparatives can favor survivors. Interest has no usable early training sample. The six measures and the joint warning share companies. The 12,600 checks use 11,986 distinct input pairs and test calculations only.",
+      "he": "המדגם מבוסס על דיווחים קודמים בארצות הברית עם תאריכים בני השוואה. הוא כולל שישה מועדי תחזית לרבעון הראשון וחמישה לשנה מלאה. פערי דיווח, סעיפים חסרים ושינויים במספרי ההשוואה עלולים ליצור הטיה לטובת חברות ששרדו. אין מדגם מוקדם שמיש לאמידת נטל הריבית. ששת המדדים והאזהרה המשולבת מבוססים על אותן חברות. 12,600 הבדיקות משתמשות ב־11,986 צירופי קלט שונים ובוחנות חישובים בלבד."
+    }
+  ],
+  "sources": [
+    {
+      "en": "SEC · scope and limitations of extracted statements",
+      "he": "רשות ניירות הערך האמריקאית · מגבלות הנתונים שחולצו מהדוחות",
+      "url": "https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets"
+    },
+    {
+      "en": "Interim statement periods · Regulation S-X",
+      "he": "תקופות בדוחות ביניים · תקנה אמריקאית",
+      "url": "https://www.law.cornell.edu/cfr/text/17/210.10-01"
+    },
+    {
+      "en": "FASB · US GAAP definitions for 2026 (XML)",
+      "he": "מועצת התקינה החשבונאית בארה״ב · הגדרות לשנת 2026 (XML)",
+      "url": "https://xbrl.fasb.org/us-gaap/2026/elts/us-gaap-doc-2026.xml"
+    },
+    {
+      "en": "CFA Institute · Evaluating financial reports",
+      "he": "מכון CFA · בחינת איכות הדיווח הכספי",
+      "url": "https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/evaluating-quality-financial-reports"
+    },
+    {
+      "en": "Owen · Resampling crossed data",
+      "he": "אוון · דגימה חוזרת לפי שני ממדים",
+      "url": "https://arxiv.org/abs/0712.1111"
+    },
+    {
+      "en": "Assertio · Q3 2024",
+      "he": "Assertio · רבעון שלישי 2024",
+      "url": "https://www.sec.gov/Archives/edgar/data/1808665/000180866524000042/asrt-20240930.htm"
+    },
+    {
+      "en": "Assertio · Q1 2025",
+      "he": "Assertio · רבעון ראשון 2025",
+      "url": "https://www.sec.gov/Archives/edgar/data/1808665/000180866525000014/asrt-20250331.htm"
+    },
+    {
+      "en": "TEGNA · Q3 2024",
+      "he": "TEGNA · רבעון שלישי 2024",
+      "url": "https://www.sec.gov/Archives/edgar/data/39899/000095017024123259/tgna-20240930.htm"
+    },
+    {
+      "en": "TEGNA · Q1 2025",
+      "he": "TEGNA · רבעון ראשון 2025",
+      "url": "https://www.sec.gov/Archives/edgar/data/39899/000095017025067019/tgna-20250331.htm"
+    },
+    {
+      "en": "Scientific Industries · Q3 2026",
+      "he": "Scientific Industries · רבעון שלישי 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/87802/000165495426009783/scnd_10q.htm"
+    },
+    {
+      "en": "Sylvamo · Q3 2026",
+      "he": "Sylvamo · רבעון שלישי 2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/1856485/000185648526000044/syl-20260930.htm"
+    }
+  ]
+}

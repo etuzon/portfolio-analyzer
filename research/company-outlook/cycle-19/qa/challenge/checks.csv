@@ -1,0 +1,17 @@
+basis,method,known,correct,annual,gained,lost,added,removed,union,concurrence
+all,write,9,3,4,1,1,1,0,4,3
+all,asset,12,6,4,3,0,2,1,5,5
+all,overdue,14,9,6,3,0,2,2,7,8
+all,warranty,2,1,0,0,0,0,1,0,1
+presentation,write,4,2,2,1,1,0,0,3,1
+presentation,asset,9,4,4,2,0,2,0,4,4
+presentation,overdue,8,6,4,2,0,1,1,5,5
+presentation,warranty,2,1,0,0,0,0,1,0,1
+finance,write,8,3,4,1,1,1,0,4,3
+finance,asset,10,5,4,2,0,2,1,4,5
+finance,overdue,12,8,6,2,0,2,2,6,8
+finance,warranty,2,1,0,0,0,0,1,0,1
+no_down_or_nrw,write,7,2,4,0,1,1,0,3,3
+no_down_or_nrw,asset,8,3,4,0,0,2,1,2,5
+no_down_or_nrw,overdue,10,6,6,0,0,2,2,4,8
+no_down_or_nrw,warranty,2,1,0,0,0,0,1,0,1

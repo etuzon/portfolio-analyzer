@@ -1,0 +1,198 @@
+{
+ "links": [
+  {
+   "issuer": "0001576280",
+   "counterparty": "0001604821",
+   "type": "competition",
+   "term": "false advertising disputes",
+   "url": "https://www.sec.gov/Archives/edgar/data/1576280/000157628026000044/gh-20260930.htm",
+   "filed": "2026-11-05",
+   "reason": {
+    "en": "Both filings describe litigation over competing oncology tests. Treat the firms as linked rivals. The allegations do not establish wrongdoing or common control.",
+    "he": "שני הדיווחים מתארים הליכים בין מתחרות בבדיקות סרטן. הטענות אינן מוכיחות הפרה או שליטה משותפת."
+   }
+  },
+  {
+   "issuer": "0001604821",
+   "counterparty": "0001576280",
+   "type": "competition",
+   "term": "two lawsuits against Guardant",
+   "url": "https://www.sec.gov/Archives/edgar/data/1604821/000162828026071145/ntra-20260930.htm",
+   "filed": "2026-11-05",
+   "reason": {
+    "en": "The counterparty confirms the dispute. Shared litigation and testing demand limit independence even across different original panels.",
+    "he": "הצד השני מאשר שקיים סכסוך. ההליך והביקוש לבדיקות מגבילים את העצמאות גם בין מדגמים שונים."
+   }
+  },
+  {
+   "issuer": "0001856314",
+   "counterparty": "0000766421",
+   "type": "distribution",
+   "term": "Alaska Airlines",
+   "url": "https://www.sec.gov/Archives/edgar/data/1856314/000185631426000055/you-20260930.htm",
+   "filed": "2026-11-04",
+   "reason": {
+    "en": "CLEAR lists Alaska as a distribution partner. Offers to airline customers connect membership acquisition to passenger travel.",
+    "he": "חברת קליר מציינת את אלסקה כשותפת הפצה. הצעות ללקוחות חברת התעופה קושרות בין גיוס מנויים לתנועת נוסעים."
+   }
+  },
+  {
+   "issuer": "0001856314",
+   "counterparty": "0000027904",
+   "type": "distribution",
+   "term": "Delta Air Lines",
+   "url": "https://www.sec.gov/Archives/edgar/data/1856314/000185631426000055/you-20260930.htm",
+   "filed": "2026-11-04",
+   "reason": {
+    "en": "CLEAR also lists Delta. This commercial link is relevant to dependence across industries, without making the airport service an airline analogue.",
+    "he": "גם דלתא מופיעה כשותפה. זהו קשר מסחרי בין ענפים. שירות בנמל תעופה עדיין שונה מחברת תעופה."
+   }
+  },
+  {
+   "issuer": "0001982518",
+   "counterparty": null,
+   "type": "ownership",
+   "term": "17.7% of the economic interest",
+   "url": "https://www.sec.gov/Archives/edgar/data/1982518/000162828026070123/sdhc-20260930.htm",
+   "filed": "2026-11-04",
+   "reason": {
+    "en": "At 30/10/2026 the public corporation held about 17.7% of the operating LLC economics. Net income attributable to the parent and consolidated revenue cover different interests.",
+    "he": "ב־30/10/2026 החזיקה החברה הציבורית בכ־17.7% מהזכויות הכלכליות בחברה התפעולית. הרווח המיוחס לחברת האם וההכנסה המאוחדת מתייחסים לבעלי זכויות שונים."
+   }
+  },
+  {
+   "issuer": "0001321655",
+   "counterparty": null,
+   "type": "ownership",
+   "term": "total voting power",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm",
+   "filed": "2026-11-03",
+   "reason": {
+    "en": "Conditional founder rights can control up to approximately half the voting power. Economic ownership is a separate question.",
+    "he": "בכפוף לתנאים, זכויות המייסדים עשויות להקנות שליטה בכמחצית מכוח ההצבעה. שיעור הבעלות הכלכלית הוא נתון נפרד."
+   }
+  },
+  {
+   "issuer": "0001158114",
+   "counterparty": null,
+   "type": "customer",
+   "term": "reduction of revenue from Amazon",
+   "url": "https://www.sec.gov/Archives/edgar/data/1158114/000143774926035282/aaoi20260930_10q.htm",
+   "filed": "2026-11-05",
+   "reason": {
+    "en": "The Amazon warrant terms reduce recorded revenue on transfer. Similar customer demand does not assure comparable reported pricing.",
+    "he": "תנאי כתבי האופציה של אמזון מפחיתים את ההכנסה המדווחת בעת ההעברה. ביקוש דומה אינו מבטיח תמחור מדווח דומה."
+   }
+  },
+  {
+   "issuer": "0001736297",
+   "counterparty": null,
+   "type": "supply",
+   "term": "third-party subcontractors",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629726000045/alab-20260930.htm",
+   "filed": "2026-11-04",
+   "reason": {
+    "en": "Subcontracted wafers link delivery to outside capacity. Geography by billing account is an imperfect end-market proxy.",
+    "he": "אספקת פרוסות מקבלני משנה תלויה בכושר ייצור חיצוני. כתובת החיוב משקפת באופן חלקי בלבד את שוק הקצה."
+   }
+  },
+  {
+   "issuer": "0001447669",
+   "counterparty": null,
+   "type": "supply",
+   "term": "equal amount of revenue and cost",
+   "url": "https://www.sec.gov/Archives/edgar/data/1447669/000144766926000110/twlo-20260930.htm",
+   "filed": "2026-10-30",
+   "reason": {
+    "en": "Carrier pass-through adds equal revenue and cost. Reported growth can increase without more gross profit.",
+    "he": "גלגול עלויות מפעילים מוסיף סכום זהה להכנסה ולעלות. הצמיחה המדווחת עשויה לעלות בלי תוספת לרווח הגולמי."
+   }
+  },
+  {
+   "issuer": "0001514416",
+   "counterparty": null,
+   "type": "supply",
+   "term": "passed through to customers",
+   "url": "https://www.sec.gov/Archives/edgar/data/1514416/000151441626000082/band-20260930.htm",
+   "filed": "2026-10-29",
+   "reason": {
+    "en": "The filing also describes messaging surcharges passed to customers, supporting this specific link to Twilio. No direct transaction between the two is assumed.",
+    "he": "גם כאן דווח על תוספת תשלום להודעות שמגולגלת ללקוחות. זהו בסיס לדמיון לטוויליו. לא הונחה עסקה ישירה ביניהן."
+   }
+  }
+ ],
+ "common": [
+  {
+   "method": "original",
+   "targets": 13,
+   "slots": 26,
+   "before": 14,
+   "after": 14,
+   "primary_before": 5,
+   "primary_after": 5
+  },
+  {
+   "method": "sales",
+   "targets": 13,
+   "slots": 26,
+   "before": 14,
+   "after": 15,
+   "primary_before": 5,
+   "primary_after": 6
+  },
+  {
+   "method": "automated",
+   "targets": 13,
+   "slots": 26,
+   "before": 14,
+   "after": 15,
+   "primary_before": 5,
+   "primary_after": 7
+  },
+  {
+   "method": "complete",
+   "targets": 6,
+   "slots": 12,
+   "before": 6,
+   "after": 7,
+   "primary_before": 1,
+   "primary_after": 3
+  },
+  {
+   "method": "expert",
+   "targets": 11,
+   "slots": 22,
+   "before": 14,
+   "after": 22,
+   "primary_before": 5,
+   "primary_after": 11
+  },
+  {
+   "method": "strict",
+   "targets": 4,
+   "slots": 8,
+   "before": 7,
+   "after": 8,
+   "primary_before": 4,
+   "primary_after": 8
+  },
+  {
+   "method": "hybrid",
+   "targets": 11,
+   "slots": 22,
+   "before": 14,
+   "after": 22,
+   "primary_before": 5,
+   "primary_after": 11
+  }
+ ],
+ "pairs": {
+  "A": 12,
+  "B": 34,
+  "X": 38,
+  "U": 2
+ },
+ "mix": 43,
+ "ppe": 40,
+ "liabilities": 41
+}

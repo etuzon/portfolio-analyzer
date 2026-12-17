@@ -1,0 +1,13 @@
+cik,year,filed,receipt,exhibit,low,high,status
+0001111928,2020,2020-10-30,https://www.sec.gov/Archives/edgar/data/1111928/000111192820000176/ipgp-20201030.htm,https://www.sec.gov/Archives/edgar/data/1111928/000111192820000176/ipgp09302020exhibit991.htm,290,320,available
+0001124796,2020,2020-11-05,https://www.sec.gov/Archives/edgar/data/1124796/000112479620000150/lasr-20201105.htm,https://investors.nlight.net/news-releases/news-details/2020/nLIGHT-Inc.-Announces-Third-Quarter-2020-Results/default.aspx,59,65,available
+0001274494,2020,2020-10-27,https://www.sec.gov/Archives/edgar/data/1274494/000127449420000057/fslr-20201027.htm,https://www.sec.gov/Archives/edgar/data/1274494/000127449420000057/a8-kex991pressreleaseq.htm,540,790,available
+0001111928,2021,2021-11-02,https://www.sec.gov/Archives/edgar/data/1111928/000111192821000165/ipgp-20211029.htm,https://www.sec.gov/Archives/edgar/data/1111928/000111192821000165/ipgp09302021exhibit991.htm,330,360,available
+0001111928,2022,2022-11-01,https://www.sec.gov/Archives/edgar/data/1111928/000111192822000136/ipgp-20221101.htm,https://www.sec.gov/Archives/edgar/data/1111928/000111192822000136/ipgp09302022exhibit991.htm,300,330,available
+0001274494,2022,2022-10-27,https://www.sec.gov/Archives/edgar/data/1274494/000127449422000038/fslr-20221027.htm,https://www.sec.gov/Archives/edgar/data/1274494/000127449422000038/ex991pressreleaseq3-2022.htm,,,annual_only
+0001803696,2022,2022-11-09,https://www.sec.gov/Archives/edgar/data/1803696/000095017022023830/adea-20221109.htm,https://www.sec.gov/Archives/edgar/data/1803696/000095017022023830/adea-ex99_1.htm,95,110,spin_off
+0001831651,2022,2022-11-14,https://www.sec.gov/Archives/edgar/data/1831651/000183165122000073/shls-20221114.htm,https://www.sec.gov/Archives/edgar/data/1831651/000183165122000073/exhibit991earningsrelease2.htm,,,annual_only
+0001111928,2023,2023-10-31,https://www.sec.gov/Archives/edgar/data/1111928/000111192823000168/ipgp-20231031.htm,https://www.sec.gov/Archives/edgar/data/1111928/000111192823000168/ipgp09302023exhibit991.htm,270,300,available
+0001274494,2023,2023-10-31,https://www.sec.gov/Archives/edgar/data/1274494/000127449423000024/fslr-20231031.htm,https://www.sec.gov/Archives/edgar/data/1274494/000127449423000024/ex991pressreleaseq3-2023.htm,,,annual_only
+0001831651,2023,2023-11-07,https://www.sec.gov/Archives/edgar/data/1831651/000183165123000089/shls-20231107.htm,https://www.sec.gov/Archives/edgar/data/1831651/000183165123000089/exhibit991earningsrelease2.htm,,,annual_only
+0001831651,2024,2024-11-12,https://www.sec.gov/Archives/edgar/data/1831651/000183165124000122/shls-20241112.htm,https://www.sec.gov/Archives/edgar/data/1831651/000183165124000122/exhibit991earningsrelease2.htm,97,107,available

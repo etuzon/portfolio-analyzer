@@ -1,0 +1,7 @@
+phase,outcome,n,median_coverage,hits,matched,nine_correct_annual_wrong_both,correct_annual_miss_period,pair_exposure,pair_scores,pair_directions,outlay_exposure,outlay_scores,outlay_directions
+early,next,560,0.7459315,100,206,36,86,195,34,0,67,27,1
+early,annual,659,0.7459315,180,206,36,0,242,49,1,79,34,1
+early,fourth,268,0.7459315,120,206,36,64,89,16,0,26,13,0
+final,next,676,0.743682,209,410,86,160,273,23,0,65,32,0
+final,annual,723,0.743682,346,410,86,0,290,27,0,72,32,0
+final,fourth,482,0.743682,222,410,86,130,172,22,0,30,17,0

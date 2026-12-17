@@ -1,0 +1,6 @@
+symbol,fcf_usd_mn,fcf_margin_pct,debt_tag_usd_mn,debt_sales_pct,sensitivity_debt_usd_mn,sensitivity_debt_sales_pct,operating_interest_x,fcf_current_debt_x,fcf_scheduled_principal_x,peer_fcf_median_pct,fcf_spread_pp,score,v6,cash,sensitivity_score,sensitivity_v6
+NOV,876.000000,10.018298,1718.000000,19.647758,,,,29.200000,,-32.793632,42.811930,34.400000,negative,neutral,36.400000,neutral
+DNOW,134.000000,4.751773,411.000000,14.574468,,,,,,-30.160369,34.912142,23.800000,negative,neutral,25.300000,negative
+SEI,-437.653000,-70.339036,184.000000,29.572247,1064.460000,171.078664,4.907601,-108.517977,,7.385036,-77.724072,77.600000,positive,neutral,76.200000,positive
+SMP,18.716000,1.044911,618.715000,34.542737,,,4.355819,0.360006,0.851192,4.078334,-3.033424,66.000000,positive,neutral,66.000000,positive
+CWEN,369.000000,25.822253,8674.000000,606.997901,,,0.413437,0.521186,0.323968,7.534163,18.288090,66.400000,positive,positive,66.400000,positive

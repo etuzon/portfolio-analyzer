@@ -1,0 +1,5 @@
+# Price check of two exposed industrial supplier examples
+
+15/12/2026 · The two research cases were selected after exposure to annual fundamentals. Test no rules. Compare buying one USD of each original issuer’s NYSE common stock (Hexcel HXL, Spirit AeroSystems SPR Class A) at the first regular open after Saturday 12/12/2020 through the final 2021 regular close with one USD each of cash and SPY in the same window, separately. Apply the unmodified [Cycle 22 price convention](../../../money/protocol.md), including splits and dividends, fees at both 10 and 50 bp per side for invested alternatives, zero cash interest and no tax or FX.
+
+Require dated securities, matching session coverage, no price gaps at the endpoints, valid positive prices and volumes and corporate action reconciliation. Use only the price data referenced by the earlier protocol plus public source cross-checks where possible. Never infer the historical A colors. Leave an unresolved stock or action unpriced. Retain each failed data source. Do not impute or use any result in a prediction model.

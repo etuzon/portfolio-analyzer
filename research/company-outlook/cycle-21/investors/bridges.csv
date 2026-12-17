@@ -1,0 +1,55 @@
+source,measure,unit,value
+pcq24,PCBT 9M24 excluding supplier credit increase,USDk,-7464
+pcq24,PCBT Q3 24 current ratio,x,1.644118
+pcq24,PCBT Q3 24 current asset cushion at fixed liabilities,USDk,6387.0
+pcq24,PCBT Q3 24 same at initial 1.5,USDk,6387.0
+pc24,PCBT FY24 current ratio,x,1.622901
+pc24,PCBT FY24 current asset cushion at fixed liabilities,USDk,18139.75
+pc24,PCBT FY24 same at initial 1.5,USDk,5978.5
+pc25,PCBT FY25 current ratio,x,1.550306
+pc25,PCBT FY25 current asset cushion at fixed liabilities,USDk,34595
+pc25,PCBT FY25 same at initial 1.5,USDk,3162.5
+pc25,PCBT 2025 assembly share of gross profit gain,%,73.333333
+pc25,PCBT 2025 board gross margin change incl internal,pp,-1.971563
+pc25,PCBT customer B latest comparative growth,%,109.05308
+pc24 pc25,PCBT rejected cross-report splice,%,27.707855
+pc25,PCBT 2025 incremental delay stress,USDk,-3604
+el25 el24,Eltek 2025 vs 2024 adding back estimated FX cost,pp,-0.659993
+r19 r25,Rekah initial,ILS/share,19.347271
+r19 r25,Rekah with adjustment,ILS/share,13.444775
+r25,Rekah outside other income change,ILSk,-427
+ibm13 ibm16,IBM repurchases 2012 to 2016,USDm,47644
+b11 ibm11,IBM original block ownership 2011,%,5.494059
+b11 ibm11,IBM original block earnings 2011,USDm,871.082982
+b11 ibm16,IBM original block ownership 2016,%,6.756331
+b11 ibm16,IBM original block earnings 2016,USDm,802.111597
+a18 asplit,Apple diluted EPS 2018,USD,2.976485
+a21,Apple diluted EPS 2019,USD,2.971447
+a21,Apple diluted EPS 2020,USD,3.275348
+a21,Apple diluted EPS 2021,USD,5.61402
+a21,Apple 2021 operating cash less investment,USDm,92953
+b20 b21,Apple mark change plus cash received 2021,%,34.474856
+b13,EFH implied basis from rounded amounts,USDm,1969
+efh,TCEH static gap before new cash,USDm,2589
+efh,Hedge spread illustration,USDm,575.24
+pc23 pc24,PCBT FY23 reclassified materials,USDk,2147
+pc23,PCBT implied assembly placements 2023,million/month,12.75
+pc24,PCBT implied assembly placements 2024,million/month,29.25
+pc23 pc24,PCBT scheduled sales vs prior full-year assembly sales 2024,%,73.009203
+pc24 pc25,PCBT scheduled sales vs prior full-year assembly sales 2025,%,114.007107
+pc25,PCBT volume drop with only direct materials variable,%,19.509719
+pc25,"PCBT materials shock at steady volumes, other costs and prices",%,20.291581
+pc25,PCBT parallel +100bp on closing exposure,USDk,171.9
+pc25,PCBT Q4 absolute profit distance to margin threshold,USDk,1.665758
+r25,Rekah 2024 cash residual excluding inventory release,ILSk,-3819
+tgi,Tadir-Gan 2021 sales growth,%,22.487985
+tgi,Tadir-Gan 2021 continuing loss before debt relief,USDk,-3266
+tgi,Tadir-Gan 2021 continuing cash after equipment and leases,USDk,-1930
+b21,Apple implied year-end 2021 price,USD,177.569574
+b21 a21,Apple price/preceding diluted EPS,x,31.629663
+b21,Apple required cash for hypothetical 5% yield,USD/share,8.878479
+a21,Apple 2021 cash less capex per diluted share,USD/share,5.511619
+pc25,PCBT 2025 replacement break-even after dividend,USDk,691
+el25f,Eltek 2025 replacement break-even after dividend,USDk,-130
+pc25,PCBT 2025 reported gross margin gain,pp,2.670227
+jnjq,J&J 9M change in CFO holding payables and accruals contribution flat,USDm,306

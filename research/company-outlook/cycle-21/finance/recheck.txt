@@ -1,0 +1,39 @@
+317 context rows matched by CIK, year, evidence and cash fields
+RNI price to zero % 7.7369 published change pp -35.7025 color Y split 0 post-Q1 retention 1
+DIRECIONAL price to zero % 16.1075 published change pp 0.5899 color Y split 1 post-Q1 retention 1
+URBA price to zero % 2.7795 published change pp -27.2589 color Y split 1 post-Q1 retention 1
+TECNISA price to zero % 5.8465 published change pp -17.4199 color Y split 1 post-Q1 retention 0
+PCBT 2024Q3 change pp 6.026944
+PCBT 2025FY change pp 3.143542
+ELTK 2024Q3 change pp -5.363166
+ELTK 2025FY change pp -4.907917
+REKA 2025FY change pp -7.440401
+PCBT returns at 10 bp each way 82.349 61.750
+ELTK returns at 10 bp each way -19.429 6.296
+572 direct endpoints of 749 US classifiable calls, 4 carried from published earlier table
+US split matched 665 TP FP 191 298 serious 48 of 53
+US breadth matched 665 TP FP 176 279 serious 44 of 53
+US pressure matched 665 TP FP 215 332 serious 51 of 53
+US exchange matched 665 TP FP 202 318 serious 51 of 53
+US joint matched 665 TP FP 87 147 serious 24 of 53
+US base matched 665 TP FP 204 312 serious 48 of 53
+US red matched 665 TP FP 58 106 serious 13 of 53
+US staged matched 665 TP FP 108 132 serious 29 of 53
+US release matched 665 TP FP 167 169 serious 43 of 53
+US memory matched 665 TP FP 230 363 serious 51 of 53
+BR split matched 95 TP FP 33 41 serious 4 of 6
+BR breadth matched 95 TP FP 30 41 serious 4 of 6
+BR pressure matched 95 TP FP 37 46 serious 5 of 6
+BR exchange matched 95 TP FP 34 42 serious 4 of 6
+BR joint matched 95 TP FP 13 21 serious 2 of 6
+BR base matched 95 TP FP 36 45 serious 5 of 6
+BR red matched 95 TP FP 11 9 serious 1 of 6
+BR staged matched 95 TP FP 22 15 serious 2 of 6
+BR release matched 95 TP FP 30 28 serious 4 of 6
+BR memory matched 95 TP FP 39 49 serious 6 of 6
+op_persistent 471 cases, accuracy / Wilson lower 74.95 70.84 failure hits 85
+op_check 471 cases, accuracy / Wilson lower 77.92 73.96 failure hits 68
+US flat sales size error 19.6015 direction 0.0000
+US shared sales size error 19.3272 direction 43.5484
+BR flat sales size error 23.3041 direction 0.0000
+BR shared sales size error 28.7609 direction 43.8356

@@ -121,6 +121,14 @@ def test_history_deduplicates_and_late_response_cannot_change_active_identity(tm
     assert evaluate("$('marketQuoteDetail').hidden") is True
     evaluate('renderBanner(state.bannerResolvedItems)')
     assert evaluate("$('marketQuoteDetail').hidden") is True
+    # A stationary pointer gets a new hit target after card replacement.
+    # Check after the browser has processed the layout and pointer events.
+    evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+    assert evaluate("$('marketQuoteDetail').hidden") is True
+    assert evaluate("document.activeElement===$('bannerItems').firstElementChild") is True
+    hover(command, evaluate, 1)
+    settle(evaluate, "!$('marketQuoteDetail').hidden && $('marketQuoteDetail').textContent.includes('777.25')")
+    assert evaluate('qa.historyCalls.length') == 2
     assert evaluate('qa.errors') == []
 
 

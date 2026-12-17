@@ -23,10 +23,14 @@ import yaml
 
 from .account_performance import MAX_MARK_AGE_DAYS, summarize_period
 from .config import data_dir
+from . import outlook_journal
 from .sqlite_connection import ClosingConnection
 from .metrics import moving_averages, price_range_metrics, support_resistance, technical_signals, volume_metrics
 from .models import Holding, Ohlcv, SymbolAnalysis, Trend
-from .outlook_scoring import OUTLOOK_EVALUATION_VERSION, OUTLOOK_MODEL_VERSION
+from .outlook_scoring import (
+    OUTLOOK_EVALUATION_VERSION, OUTLOOK_MODEL_VERSION, OUTLOOK_FISCAL_ALIGNMENT_DAYS,
+    evaluation_contract, issuer_cik, issuer_key, observed_direction,
+)
 from .portfolio_refresh import prefer_recorded_prices, revalue_holding, valuation_quote
 from .providers import stock_market_key
 
@@ -291,6 +295,8 @@ class LocalPortfolioStore:
         self.path = path or data_dir() / "local-portfolio.sqlite3"
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._sync_lock = RLock()
+        self.outlook_snapshot_lock = RLock()
+        self.outlook_snapshot_cache = None
         self._init_db()
         from .account_loans import initialize_schema
         with self._connect() as conn:
@@ -613,6 +619,7 @@ class LocalPortfolioStore:
                 self._ensure_column(conn, "accounts", "persons", "text not null default '[]'")
                 self._ensure_column(conn, "company_report_predictions", "checked_at", "text not null default ''")
                 self._ensure_column(conn, "company_report_predictions", "recorded_at", "text not null default ''")
+                outlook_journal.initialize(conn)
                 self._ensure_column(conn, "family_members", "first_name", "text not null default ''")
                 self._ensure_column(conn, "family_members", "last_name", "text not null default ''")
                 self._ensure_column(conn, "funds", "birth_date", "text not null default ''")
@@ -992,6 +999,8 @@ class LocalPortfolioStore:
                         f"insert into {table} ({', '.join(columns)}) values ({placeholders})",
                         prepared[table],
                     )
+                for record in prepared["company_report_predictions"]:
+                    outlook_journal.append(conn, record["id"], "import", record)
                 self._migrate_equity_instruments(conn)
                 self._seed_fund_amount_history(conn)
                 for fund_row in conn.execute("select id from funds").fetchall():
@@ -1080,7 +1089,29 @@ class LocalPortfolioStore:
                 return prediction
         return None
 
-    def save_company_report_prediction(self, payload: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _covered_company_report_period(conn, symbol, fiscal_end):
+        fiscal_end = _outlook_date(fiscal_end)
+        if not fiscal_end:
+            return False
+        rows = conn.execute("select baseline, score from company_report_predictions where symbol = ?", (symbol,))
+        for row in rows:
+            if _outlook_bounded_number(row["score"]) is None:
+                continue
+            try:
+                baseline = json.loads(row["baseline"] or "{}")
+                previous_end = _outlook_date((baseline.get("target") or {}).get("fiscal_date"))
+            except (AttributeError, TypeError, ValueError):
+                continue
+            if previous_end and baseline.get("score_status") != "insufficient" and previous_end >= fiscal_end:
+                return True
+        return False
+
+    def has_company_report_forecast_for_period(self, symbol, fiscal_end):
+        with self._connect() as conn:
+            return self._covered_company_report_period(conn, _clean_security_symbol(symbol), fiscal_end)
+
+    def save_company_report_prediction(self, payload: dict[str, Any], *, new_period_only: bool = False) -> dict[str, Any] | None:
         symbol = _clean_security_symbol(payload.get("symbol"))
         if not symbol:
             raise ValueError("Prediction symbol is required")
@@ -1121,22 +1152,23 @@ class LocalPortfolioStore:
             "checked_at": str(payload.get("checked_at") or ""),
         }
         with self._connect() as conn:
-            conn.execute(
+            if new_period_only:
+                fiscal_end = str(((payload.get("baseline") or {}).get("target") or {}).get("fiscal_date") or "")
+                conn.execute("begin immediate")
+                if self._covered_company_report_period(conn, symbol, fiscal_end):
+                    return None
+            inserted = conn.execute(
                 """
                 insert into company_report_predictions
                   (id, symbol, company_name, industry, created_at, recorded_at, horizon_date, model_version, score, label, direction, confidence, baseline, thesis, mermaid, actual, actual_direction, accuracy_score, evaluation, evaluated_at, checked_at)
                 values
                   (:id, :symbol, :company_name, :industry, :created_at, :recorded_at, :horizon_date, :model_version, :score, :label, :direction, :confidence, :baseline, :thesis, :mermaid, :actual, :actual_direction, :accuracy_score, :evaluation, :evaluated_at, :checked_at)
-                on conflict(id) do update set
-                  actual = excluded.actual,
-                  actual_direction = excluded.actual_direction,
-                  accuracy_score = excluded.accuracy_score,
-                  evaluation = excluded.evaluation,
-                  evaluated_at = excluded.evaluated_at,
-                  checked_at = excluded.checked_at
+                on conflict(id) do nothing
                 """,
                 record,
             )
+            if inserted.rowcount:
+                outlook_journal.register(conn, record)
             row = conn.execute("select * from company_report_predictions where id = ?", (record["id"],)).fetchone()
         return self._company_report_prediction_out(row or record)
 
@@ -1148,9 +1180,14 @@ class LocalPortfolioStore:
         if accuracy_score is not None and grade is None:
             raise ValueError("Prediction grade must be a finite number from 0 to 100")
         with self._connect() as conn:
+            conn.execute("begin immediate")
             row = conn.execute("select * from company_report_predictions where id = ?", (prediction_id,)).fetchone()
             if not row:
                 raise ValueError("Prediction not found")
+            saved = self._company_report_prediction_out(row)
+            outlook_journal.require_registration(conn, saved)
+            if outlook_journal.prospective(saved) and saved["actual_direction"] not in {"pending", "inconclusive"}:
+                return saved
             checked_at = _now()
             conn.execute(
                 """
@@ -1169,7 +1206,62 @@ class LocalPortfolioStore:
                 ),
             )
             updated = conn.execute("select * from company_report_predictions where id = ?", (prediction_id,)).fetchone()
-        return self._company_report_prediction_out(updated)
+            result = self._company_report_prediction_out(updated)
+            outlook_journal.append(conn, prediction_id, "check", {key: result[key] for key in (
+                "actual", "actual_direction", "accuracy_score", "evaluation", "evaluated_at", "checked_at")})
+        return result
+
+    def outlook_snapshot_state(self):
+        """Small, transactionally coherent change token and latest daily reviews."""
+        with self._connect() as conn:
+            conn.execute("begin")
+            revision = conn.execute("select revision from outlook_revision where singleton=1").fetchone()[0]
+            recent = conn.execute("""select observed,payload from outlook_audit
+                                    where event='review' order by seq desc limit 90""")
+            reviews = [dict(at=row["observed"], **json.loads(row["payload"])) for row in recent]
+        return revision, reviews[::-1]
+
+    def outlook_audit(self):
+        with self._connect() as conn:
+            conn.execute("begin")
+            return outlook_journal.read(conn, self._company_report_prediction_out)
+
+    def require_outlook_registration(self, row):
+        with self._connect() as conn:
+            outlook_journal.require_registration(conn, row)
+
+    def record_outlook_observation(self, prediction_id, evidence):
+        with self._connect() as conn:
+            conn.execute("begin immediate")
+            prior = conn.execute("""select payload from outlook_audit
+                where forecast=? and event='observation' order by seq""", (prediction_id,))
+            conflict = duplicate = False
+            for item in prior:
+                previous = json.loads(item["payload"])
+                if previous == evidence and evidence["type"] != "provider_error":
+                    duplicate = True
+                    continue
+                if (evidence["type"] in ("outcome", "peer") and previous["type"] == evidence["type"]
+                        and previous["symbol"] == evidence["symbol"]
+                        and any(previous.get(k) is not None and previous[k] != evidence.get(k)
+                                for k in ("date", "first", "fiscal_date", "cik", "currency", "revenue", "income",
+                                          "form", "accession", "comparison_filing_date", "comparison_accession", "accounting_standard",
+                                          "growth", "margin"))):
+                    conflict = True
+            if duplicate and not conflict:
+                return True
+            if conflict:
+                evidence = {**evidence, "type": "revision"}
+            outlook_journal.append(conn, prediction_id, "observation", evidence)
+            return not conflict
+
+    def record_outlook_review(self, review):
+        with self._connect() as conn:
+            conn.execute("begin immediate")
+            key = "director:" + review["day"]
+            if not conn.execute("select 1 from outlook_audit where forecast=? and event='review'", (key,)).fetchone():
+                outlook_journal.append(conn, key, "review", review)
+
 
     def delete_company_report_prediction(self, prediction_id: str) -> dict[str, Any]:
         normalized_id = str(prediction_id or "").strip()
@@ -1180,10 +1272,36 @@ class LocalPortfolioStore:
             if not row:
                 raise ValueError("Prediction not found")
             conn.execute("delete from company_report_predictions where id = ?", (normalized_id,))
+            outlook_journal.append(conn, normalized_id, "delete", {})
         return self._company_report_prediction_out(row)
 
+    def _report_snapshot(self):
+        with self._connect() as conn:
+            conn.execute("begin")
+            rows = conn.execute("select * from company_report_predictions order by created_at desc, rowid asc")
+            visible = [self._company_report_prediction_out(row) for row in rows]
+            frozen, _ = outlook_journal.read(conn, self._company_report_prediction_out, visible)
+        # Historical averages still describe visible cards. A removed live card
+        # cannot vacate its place in validation or remove a failed prediction.
+        archived = [p for p in frozen if outlook_journal.prospective(p)]
+        return visible, archived + [p for p in visible if not outlook_journal.prospective(p)]
+
+    def company_report_history(self, symbol: str = "") -> dict[str, Any]:
+        """Filter cards only. Their model-wide reference must use the same snapshot."""
+        rows, frozen = self._report_snapshot()
+        key = _clean_security_symbol(symbol)
+        return {
+            "items": [row for row in rows if row["symbol"] == key] if key else rows,
+            "scorecard": self._company_report_scorecard(rows, frozen=frozen),
+        }
+
     def company_report_scorecard(self, prediction_ids: set[str] | None = None) -> dict[str, Any]:
-        all_stored_rows = self.list_company_report_predictions()
+        rows, frozen = self._report_snapshot()
+        return self._company_report_scorecard(rows, prediction_ids, frozen=frozen)
+
+    @staticmethod
+    def _company_report_scorecard(all_stored_rows: list[dict[str, Any]],
+                                  prediction_ids: set[str] | None = None, *, frozen=None) -> dict[str, Any]:
         stored_rows = all_stored_rows
         if prediction_ids is not None:
             stored_rows = [item for item in stored_rows if item.get("id") in prediction_ids]
@@ -1232,7 +1350,7 @@ class LocalPortfolioStore:
             {"name": name, "evaluated": len(scores), "accuracy_percent": round(sum(scores) / len(scores), 1)}
             for name, scores in sorted(groups.items())
         ]
-        validation_gate = _outlook_validation_gate(all_stored_rows, prediction_ids)
+        validation_gate = _outlook_validation_gate(frozen if frozen is not None else all_stored_rows, prediction_ids)
         return {
             "total": len(rows),
             "stored_total": len(stored_rows),
@@ -1268,6 +1386,8 @@ class LocalPortfolioStore:
             item[key] = value
         if invalid_fields:
             item["invalid_financial_fields"] = sorted(invalid_fields)
+        item["horizon_months"] = _outlook_horizon_months(item)
+        item["comparison_verified"] = _outlook_same_comparison(item)
         return item
 
     def backup_dir(self) -> Path:
@@ -5655,20 +5775,106 @@ def _outlook_recorded_time(value: Any) -> datetime | None:
         return None
 
 
-def _outlook_validation_gate(all_rows: list[dict[str, Any]], prediction_ids: set[str] | None) -> dict[str, Any]:
+def _outlook_report_day(value):
+    day = _outlook_date(value)
+    return day if day and day.isoformat() == value else None
+
+
+def _verified_outcome_cohort(row, recorded, evaluated):
+    """Only count outcomes that were still unknown for every saved issuer."""
+    baseline = row["baseline"]
+    actual = row["actual"]
+    horizon = _outlook_date(row.get("horizon_date"))
+    peers = actual.get("peers")
+    if not horizon or not isinstance(peers, list) or len(peers) != len(baseline["peers"]):
+        return False
+    target_end = _outlook_report_day(actual["fiscal_date"])
+    baseline_end = _outlook_report_day(baseline["target"]["fiscal_date"])
+    if not target_end or not baseline_end:
+        return False
+    symbols = set()
+    seen = set()
+    observed_issuers = set()
+    for saved, observed in zip([baseline["target"], *baseline["peers"]], [actual, *peers]):
+        if not isinstance(observed, dict):
+            return False
+        symbol = row["symbol"] if saved is baseline["target"] else saved.get("symbol")
+        identity = issuer_key(saved, symbol)
+        if (not isinstance(symbol, str) or not symbol.strip() or symbol.upper() in symbols or identity in seen
+                or (saved.get("symbol") and saved["symbol"] != symbol)
+                or observed.get("symbol", symbol if observed is actual else None) != symbol
+                or any(item.get("cik") and not issuer_cik(item) for item in (saved, observed))
+                or (saved.get("cik") and issuer_key(observed, symbol) != identity)
+                or (saved.get("accounting_standard") and observed.get("accounting_standard") != saved["accounting_standard"])
+                or (saved.get("currency") and observed.get("currency") != saved["currency"])):
+            return False
+        symbols.add(symbol.upper())
+        seen.add(identity)
+        observed_issuers.add(issuer_key(observed, symbol))
+        prior = _outlook_report_day(saved.get("fiscal_date"))
+        period = _outlook_report_day(observed.get("fiscal_date"))
+        first = _outlook_report_day(observed.get("first_filing_date"))
+        filed = _outlook_report_day(observed.get("filing_date"))
+        if (not prior or not period or not first or not filed or prior > _outlook_report_day(saved["filing_date"])
+                or abs((prior - baseline_end).days) > OUTLOOK_FISCAL_ALIGNMENT_DAYS
+                or observed.get("comparison_fiscal_date") != saved["fiscal_date"]
+                or not 335 <= (period - prior).days <= 395
+                or abs((period - target_end).days) > OUTLOOK_FISCAL_ALIGNMENT_DAYS
+                or not period <= first <= filed <= min(evaluated, horizon) or first <= recorded):
+            return False
+    return (len(observed_issuers) == len(seen)
+            and observed_direction(actual, peers, baseline["evaluation_contract"]) == row.get("actual_direction"))
+
+
+def _outlook_same_comparison(row: dict[str, Any]) -> bool:
+    """Match the frozen annual question, including JSON number vs boolean types."""
+    baseline = row.get("baseline")
+    if not isinstance(baseline, dict) or row.get("model_version") != OUTLOOK_MODEL_VERSION:
+        return False
+    if baseline.get("model_version", OUTLOOK_MODEL_VERSION) != OUTLOOK_MODEL_VERSION:
+        return False
+    contract = baseline.get("evaluation_contract")
+    expected = evaluation_contract()
+    # Python equality alone equates True with 1 and False with 0.
+    return contract == expected and all(
+        isinstance(contract[key], bool) == isinstance(value, bool) for key, value in expected.items()
+    )
+
+
+def _outlook_horizon_months(row: dict[str, Any]) -> int | None:
+    """Recognize saved 30-day windows and exact calendar-month cutoffs only."""
+    start = _outlook_date(row.get("created_at"))
+    end = _outlook_date(row.get("horizon_date"))
+    if not start or not end or end.isoformat() != row.get("horizon_date"):
+        return None
+    created = row.get("created_at")
+    if created != start.isoformat() and _outlook_recorded_time(created) is None:
+        return None
+    months, remainder = divmod((end - start).days, 30)
+    if not remainder and 3 <= months <= 48:
+        return months
+    months = (end.year - start.year) * 12 + end.month - start.month
+    if 3 <= months <= 48 and end.day == min(start.day, calendar.monthrange(end.year, end.month)[1]):
+        return months
+    return None
+
+
+def _outlook_validation_gate(all_rows: list[dict[str, Any]], prediction_ids: set[str] | None, *, reasons=None, now=None) -> dict[str, Any]:
     """Validate distinct frozen forecasts, never selected retrospective retries."""
+    now = now or datetime.now(timezone.utc)
+    future_decisions = {row["id"] for row in all_rows if (_outlook_recorded_time(row.get("recorded_at")) or now) > now}
+    future_grades = {row["id"] for row in all_rows if (_outlook_recorded_time(row.get("evaluated_at")) or now) > now}
     scoped_rows = [row for row in all_rows if prediction_ids is None or row.get("id") in prediction_ids]
     excluded: dict[str, int] = {}
-    eligible: list[bool] = []
-
-    def reject(reason: str) -> None:
-        excluded[reason] = excluded.get(reason, 0) + 1
 
     def filing_dates(value: Any) -> list[date | None]:
         result = []
         if isinstance(value, dict):
             for key, child in value.items():
-                result.extend([_outlook_date(child)] if key == "filing_date" else filing_dates(child))
+                if key in {"filing_date", "comparison_filing_date", "first_filing_date"}:
+                    result.append(_outlook_report_day(child))
+                elif isinstance(child, (dict, list)):
+                    result.extend(filing_dates(child))
         elif isinstance(value, list):
             for child in value:
                 result.extend(filing_dates(child))
@@ -5677,7 +5883,6 @@ def _outlook_validation_gate(all_rows: list[dict[str, Any]], prediction_ids: set
     def forecast_error(row: dict[str, Any]) -> str | None:
         baseline = row.get("baseline") if isinstance(row.get("baseline"), dict) else {}
         target = baseline.get("target") if isinstance(baseline.get("target"), dict) else {}
-        contract = baseline.get("evaluation_contract") if isinstance(baseline.get("evaluation_contract"), dict) else {}
         evidence = baseline.get("validation_evidence") if isinstance(baseline.get("validation_evidence"), dict) else {}
         if row.get("model_version") != OUTLOOK_MODEL_VERSION:
             return "legacy_model"
@@ -5687,15 +5892,18 @@ def _outlook_validation_gate(all_rows: list[dict[str, Any]], prediction_ids: set
             return "not_scored"
         if evidence.get("mode") != "prospective":
             return "not_prospective"
-        if contract.get("version") != OUTLOOK_EVALUATION_VERSION:
+        if not _outlook_same_comparison(row):
             return "evaluation_contract_mismatch"
+        horizon = _outlook_date(row.get("horizon_date"))
+        if not horizon or horizon.isoformat() != row.get("horizon_date"):
+            return "invalid_horizon_date"
         recorded = _outlook_recorded_time(row.get("recorded_at"))
         if recorded is None:
             return "unverified_recording_time"
         if (_outlook_date(row.get("created_at")) != recorded.date()
                 or _outlook_date(evidence.get("as_of_date")) != recorded.date()):
             return "prediction_date_mismatch"
-        baseline_period = _outlook_date(target.get("fiscal_date"))
+        baseline_period = _outlook_report_day(target.get("fiscal_date"))
         if not baseline_period or baseline_period > recorded.date():
             return "invalid_baseline_period"
         peers = baseline.get("peers") if isinstance(baseline.get("peers"), list) else []
@@ -5710,69 +5918,143 @@ def _outlook_validation_gate(all_rows: list[dict[str, Any]], prediction_ids: set
 
     # Source rows use insertion order to resolve equal server timestamps. Neither
     # grading nor the caller's selected IDs may choose the successful repeat.
-    first_forecast: dict[tuple[str, str, str], str] = {}
-    first_outcome: dict[tuple[str, str, str], str] = {}
-    for row in sorted(all_rows, key=lambda item: (
-        _outlook_recorded_time(item.get("recorded_at")) or datetime.max.replace(tzinfo=timezone.utc),
-        str(item.get("created_at") or ""),
-    )):
-        if forecast_error(row):
-            continue
-        baseline_period = _outlook_date(row["baseline"]["target"]["fiscal_date"])
-        identity = (str(row.get("symbol") or ""), baseline_period.isoformat(), OUTLOOK_EVALUATION_VERSION)
-        first_forecast.setdefault(identity, str(row.get("id") or ""))
-        actual = row.get("actual") if isinstance(row.get("actual"), dict) else {}
-        actual_period = _outlook_date(actual.get("fiscal_date"))
-        if actual_period:
-            outcome = (identity[0], actual_period.isoformat(), OUTLOOK_EVALUATION_VERSION)
-            first_outcome.setdefault(outcome, str(row.get("id") or ""))
+    # A later record may add an issuer ID that was missing at issuance.
+    # Reserve both aliases when known. A ticker-only row collides with any
+    # earlier use of that ticker. Two distinct known CIKs stay distinct.
+    first_forecast, first_outcome = {}, {}
+    duplicate_forecasts, duplicate_outcomes = set(), set()
 
-    for row in scoped_rows:
-        reason = forecast_error(row)
-        if reason:
-            reject(reason)
+    def reserve(index, row, member, period, duplicates):
+        ticker = issuer_key({}, row["symbol"])
+        cik = issuer_cik(member)
+        any_listing = (ticker, period)
+        unknown = (ticker, period, None)
+        issuer = (cik, period) if cik else any_listing
+        if issuer in index or unknown in index:
+            duplicates.add(row["id"])
+        index[any_listing] = index[issuer] = True
+        if not cik:
+            index[unknown] = True
+
+    # Python's stable sort preserves registration order for tied server times.
+    errors = {}
+    for row in sorted(all_rows, key=lambda item:
+                      _outlook_recorded_time(item.get("recorded_at")) or datetime.max.replace(tzinfo=timezone.utc)):
+        errors[row["id"]] = forecast_error(row)
+        if row.get("audit_origin") == "import" or row["id"] in future_decisions or errors[row["id"]]:
             continue
+        target = row["baseline"]["target"]
+        reserve(first_forecast, row, target, target["fiscal_date"], duplicate_forecasts)
+        if row["id"] in future_grades:
+            continue
+        actual = row.get("actual") if isinstance(row.get("actual"), dict) else {}
+        actual_period = _outlook_report_day(actual.get("fiscal_date"))
+        if actual_period:
+            reserve(first_outcome, row, actual, actual_period, duplicate_outcomes)
+
+    def exclusion(row: dict[str, Any]) -> str | None:
+        reason = errors[row["id"]]
+        if reason:
+            return reason
+        if row.get("audit_origin") == "import" or row.get("registration_conflict"):
+            return "unverified"
         baseline = row["baseline"]
         target = baseline["target"]
         baseline_period = _outlook_date(target["fiscal_date"])
         recorded = _outlook_recorded_time(row["recorded_at"])
         actual = row.get("actual") if isinstance(row.get("actual"), dict) else {}
-        identity = (str(row.get("symbol") or ""), baseline_period.isoformat(), OUTLOOK_EVALUATION_VERSION)
-        if first_forecast.get(identity) != row.get("id"):
-            reject("duplicate_economic_outcome")
-            continue
+        if row["id"] in duplicate_forecasts:
+            return "duplicate_economic_outcome"
+        # Reserve the first attempt above even when its annual evidence is
+        # disputed. A later registration cannot replace it on the same case.
+        if any(member.get("original_conflict") or member.get("comparison_conflict")
+               for member in [target, *baseline["peers"]]):
+            return "unverified"
         if row.get("actual_direction") not in {"positive", "neutral", "negative"}:
-            reject("not_evaluated")
-            continue
+            return "not_evaluated"
         if actual.get("evaluation_contract_version") != OUTLOOK_EVALUATION_VERSION:
-            reject("evaluation_contract_mismatch")
-            continue
+            return "evaluation_contract_mismatch"
         actual_period = _outlook_date(actual.get("fiscal_date"))
         if not actual_period or not 335 <= (actual_period - baseline_period).days <= 395:
-            reject("invalid_actual_period")
-            continue
+            return "invalid_actual_period"
         actual_filing = _outlook_date(actual.get("filing_date"))
         evaluated = _outlook_recorded_time(row.get("evaluated_at"))
         if not actual_filing or actual_filing <= recorded.date():
-            reject("actual_filing_not_after_recorded")
-            continue
+            return "actual_filing_not_after_recorded"
         if evaluated is None or actual_filing > evaluated.date():
-            reject("actual_not_observed")
-            continue
+            return "actual_not_observed"
+        if not _verified_outcome_cohort(row, recorded.date(), evaluated.date()):
+            return "unverified_outcome_cohort"
+        if any(x["first_filing_date"] != x["filing_date"] or not outlook_journal.original_evidence(x)
+               for x in [actual, *actual["peers"]]):
+            return "revision"
         grade = row.get("accuracy_score")
         matched = row.get("direction") == row.get("actual_direction")
         if (row.get("direction") not in {"positive", "neutral", "negative"}
                 or isinstance(grade, bool) or grade not in (0, 100) or grade != (100 if matched else 0)):
-            reject("non_binary_or_inconsistent_grade")
-            continue
-        key = (identity[0], actual_period.isoformat(), OUTLOOK_EVALUATION_VERSION)
-        if first_outcome.get(key) != row.get("id"):
-            reject("duplicate_economic_outcome")
-            continue
-        eligible.append(matched)
+            return "non_binary_or_inconsistent_grade"
+        if row["id"] in duplicate_outcomes:
+            return "duplicate_economic_outcome"
+        return None
 
-    count = len(eligible)
-    probability = sum(eligible) / count if count else None
+    # Assign each record once, after the global first-observation checks. A
+    # duplicate in a different window must never turn into another observation.
+    count = matches = neutral_matches = 0
+    windows: dict[str, dict[str, Any]] = {}
+    for row in scoped_rows:
+        reason = ("unverified" if row["id"] in future_decisions or row["id"] in future_grades
+                  else exclusion(row))
+        if reasons is not None:
+            reasons[row["id"]] = reason
+        if reason:
+            excluded[reason] = excluded.get(reason, 0) + 1
+        else:
+            count += 1
+            matches += row["accuracy_score"] == 100
+            neutral_matches += row["actual_direction"] == "neutral"
+
+        months = _outlook_horizon_months(row)
+        if months is None or reason == "legacy_model":
+            continue
+        key = str(months)
+        if key not in windows:
+            windows[key] = {
+                "horizon_months": months, "eligible_count": 0, "matched_count": 0,
+                "always_neutral_matches": 0, "pending_count": 0, "withheld_count": 0,
+                "excluded_count": 0, "evaluated_from": None, "evaluated_to": None,
+            }
+        group = windows[key]
+        # The overall gate's excluded_count includes ungraded cases. The
+        # display partitions them so users can account for every saved row.
+        if reason == "not_evaluated" and row.get("actual_direction") == "pending":
+            group["pending_count"] += 1
+        elif reason == "not_evaluated" and row.get("actual_direction") == "inconclusive":
+            group["withheld_count"] += 1
+        elif reason:
+            group["excluded_count"] += 1
+        else:
+            group["eligible_count"] += 1
+            group["matched_count"] += row["accuracy_score"] == 100
+            group["always_neutral_matches"] += row["actual_direction"] == "neutral"
+            day = _outlook_recorded_time(row["evaluated_at"]).date().isoformat()
+            group["evaluated_from"] = min(group["evaluated_from"] or day, day)
+            group["evaluated_to"] = max(group["evaluated_to"] or day, day)
+
+    for group in windows.values():
+        group.update(_outlook_validation_metrics(group["eligible_count"], group["matched_count"],
+                                                 group["always_neutral_matches"]))
+    return {
+        **_outlook_validation_metrics(count, matches, neutral_matches),
+        "legacy_count": excluded.get("legacy_model", 0),
+        "excluded_count": sum(excluded.values()),
+        "excluded_counts": excluded,
+        "by_horizon": windows,
+    }
+
+
+def _outlook_validation_metrics(count: int, matches: int, neutral_matches: int) -> dict[str, Any]:
+    """One decision rule for the original pooled gate and each annual window."""
+    probability = matches / count if count else None
     lower = None
     if probability is not None:
         z = 1.959963984540054
@@ -5792,12 +6074,12 @@ def _outlook_validation_gate(all_rows: list[dict[str, Any]], prediction_ids: set
         "passed": not failed_reasons,
         "status": "not_validated" if failed_reasons else "validated",
         "eligible_count": count,
+        "matched_count": matches,
+        "always_neutral_matches": neutral_matches,
         "current_model_version": OUTLOOK_MODEL_VERSION,
         "evaluation_contract_version": OUTLOOK_EVALUATION_VERSION,
-        "legacy_count": excluded.get("legacy_model", 0),
-        "excluded_count": sum(excluded.values()),
-        "excluded_counts": excluded,
         "validation_accuracy_percent": round(probability * 100, 2) if probability is not None else None,
+        "always_neutral_accuracy_percent": round(neutral_matches / count * 100, 2) if count else None,
         "accuracy_lower_bound_percent": round(lower * 100, 2) if lower is not None else None,
         "confidence_level_percent": 95.0,
         "validation_method": "prospective",

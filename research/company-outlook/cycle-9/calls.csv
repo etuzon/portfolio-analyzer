@@ -1,0 +1,181 @@
+horizon,panel,cluster,cik,name,peers,v6,third,growth,margin,both,nine,persistence,neutral
+annual,original,0000051253,0000051253,INTERNATIONAL FLAVORS & FRAGRANCES INC,0001262823 0001282637 0000310142,negative,negative,negative,negative,negative,negative,negative,neutral
+annual,original,0000051253,0000310142,SENSIENT TECHNOLOGIES CORP,0001282637 0000051253 0001262823,positive,positive,positive,positive,positive,positive,positive,neutral
+annual,original,0000051253,0001262823,WESTLAKE CORP,0000051253 0001282637 0000310142,negative,neutral,negative,negative,negative,neutral,negative,neutral
+annual,original,0000051253,0001282637,NEWMARKET CORP,0000310142 0000051253 0001262823,positive,neutral,positive,positive,positive,neutral,positive,neutral
+annual,original,0001021860,0001021860,NOV INC.,0001599617 0001697500,negative,negative,negative,neutral,negative,negative,neutral,neutral
+annual,original,0001021860,0001599617,DNOW INC.,0001021860 0001697500,negative,neutral,neutral,negative,neutral,neutral,negative,neutral
+annual,original,0001021860,0001697500,"SOLARIS ENERGY INFRASTRUCTURE, INC.",0001599617 0001021860,positive,positive,positive,positive,positive,positive,positive,neutral
+annual,original,0000105770,0000105770,WEST PHARMACEUTICAL SERVICES INC,0000856982 0001964738 0001027838,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+annual,original,0000105770,0000856982,MERIT MEDICAL SYSTEMS INC,0000105770 0001027838 0001964738,neutral,positive,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0000105770,0001027838,TACTILE SYSTEMS TECHNOLOGY INC,0001337013 0000856982 0000105770,neutral,negative,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0000105770,0001337013,"INFUSYSTEM HOLDINGS, INC",0001027838 0000856982 0000105770,neutral,negative,neutral,neutral,neutral,negative,negative,neutral
+annual,original,0000105770,0001964738,SOLVENTUM CORP,0000105770 0000856982 0001027838,neutral,negative,neutral,neutral,neutral,negative,neutral,neutral
+annual,original,0001061219,0001061219,ENTERPRISE PRODUCTS PARTNERS L.P.,0001276187 0001389170 0001692787,negative,positive,neutral,neutral,neutral,positive,neutral,neutral
+annual,original,0001061219,0001276187,ENERGY TRANSFER LP,0001061219 0001389170 0001692787,negative,neutral,neutral,negative,neutral,neutral,neutral,neutral
+annual,original,0001061219,0001389170,TARGA RESOURCES CORP.,0001061219 0001276187 0001692787,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0001061219,0001522727,"USA COMPRESSION PARTNERS, LP",0001767042 0001692787 0001389170,neutral,positive,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0001061219,0001692787,KINETIK HOLDINGS INC.,0001767042 0001522727 0001389170,positive,negative,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0001061219,0001767042,"KODIAK GAS SERVICES, INC.",0001522727 0001692787 0001389170,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0001018724,0001018724,AMAZON COM INC,0001834584 0001402057,neutral,neutral,neutral,neutral,neutral,positive,positive,neutral
+annual,original,0001018724,0001402057,CDW CORP,0001834584 0001018724,negative,positive,neutral,neutral,neutral,neutral,negative,neutral
+annual,original,0001018724,0001834584,"COUPANG, INC.",0001402057 0001018724,neutral,negative,neutral,neutral,neutral,negative,neutral,neutral
+annual,original,0000789570,0000789570,MGM RESORTS INTERNATIONAL,0001048286 0000906553 0001653653,negative,negative,negative,negative,negative,neutral,negative,neutral
+annual,original,0000789570,0000906553,BOYD GAMING CORP,0001653653 0000789570 0001048286,positive,neutral,positive,positive,positive,neutral,neutral,neutral
+annual,original,0000789570,0001048286,MARRIOTT INTERNATIONAL INC /MD/,0000789570 0000906553 0001653653,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+annual,original,0000789570,0001653653,"RED ROCK RESORTS, INC.",0000906553 0000789570 0001048286,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+annual,original,0001057352,0001123360,GLOBAL PAYMENTS INC,0001175454 0001794669 0001057352,neutral,positive,positive,neutral,positive,neutral,neutral,neutral
+annual,original,0001057352,0001175454,"CORPAY, INC.",0001794669 0001057352 0001408198,positive,positive,positive,positive,positive,positive,neutral,neutral
+annual,original,0001057352,0001543151,"UBER TECHNOLOGIES, INC",0001123360 0001175454 0001794669,neutral,negative,neutral,neutral,neutral,neutral,positive,neutral
+annual,original,0001057352,0001794669,"SHIFT4 PAYMENTS, INC.",0001175454 0001057352 0001408198,negative,negative,negative,negative,negative,neutral,neutral,neutral
+q1,original,0000051253,0000051253,INTERNATIONAL FLAVORS & FRAGRANCES INC,0001262823 0001282637 0000310142,negative,negative,negative,negative,negative,negative,negative,neutral
+q1,original,0000051253,0000310142,SENSIENT TECHNOLOGIES CORP,0001282637 0000051253 0001262823,positive,positive,positive,positive,positive,positive,positive,neutral
+q1,original,0000051253,0001262823,WESTLAKE CORP,0000051253 0001282637 0000310142,negative,neutral,negative,negative,negative,neutral,negative,neutral
+q1,original,0000051253,0001282637,NEWMARKET CORP,0000310142 0000051253 0001262823,positive,neutral,positive,positive,positive,neutral,positive,neutral
+q1,original,0001021860,0001021860,NOV INC.,0001599617 0001697500,negative,negative,negative,neutral,negative,negative,neutral,neutral
+q1,original,0001021860,0001599617,DNOW INC.,0001021860 0001697500,negative,neutral,neutral,negative,neutral,neutral,negative,neutral
+q1,original,0001021860,0001697500,"SOLARIS ENERGY INFRASTRUCTURE, INC.",0001599617 0001021860,positive,positive,positive,positive,positive,positive,positive,neutral
+q1,original,0000105770,0000105770,WEST PHARMACEUTICAL SERVICES INC,0000856982 0001964738 0001027838,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+q1,original,0000105770,0000856982,MERIT MEDICAL SYSTEMS INC,0000105770 0001027838 0001964738,neutral,positive,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0000105770,0001027838,TACTILE SYSTEMS TECHNOLOGY INC,0001337013 0000856982 0000105770,neutral,negative,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0000105770,0001337013,"INFUSYSTEM HOLDINGS, INC",0001027838 0000856982 0000105770,neutral,negative,neutral,neutral,neutral,negative,negative,neutral
+q1,original,0000105770,0001964738,SOLVENTUM CORP,0000105770 0000856982 0001027838,neutral,negative,neutral,neutral,neutral,negative,neutral,neutral
+q1,original,0001061219,0001061219,ENTERPRISE PRODUCTS PARTNERS L.P.,0001276187 0001389170 0001692787,negative,positive,neutral,neutral,neutral,positive,neutral,neutral
+q1,original,0001061219,0001276187,ENERGY TRANSFER LP,0001061219 0001389170 0001692787,negative,neutral,neutral,negative,neutral,neutral,neutral,neutral
+q1,original,0001061219,0001389170,TARGA RESOURCES CORP.,0001061219 0001276187 0001692787,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0001061219,0001522727,"USA COMPRESSION PARTNERS, LP",0001767042 0001692787 0001389170,neutral,positive,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0001061219,0001692787,KINETIK HOLDINGS INC.,0001767042 0001522727 0001389170,positive,negative,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0001061219,0001767042,"KODIAK GAS SERVICES, INC.",0001522727 0001692787 0001389170,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0001018724,0001018724,AMAZON COM INC,0001834584 0001402057,neutral,neutral,neutral,neutral,neutral,positive,positive,neutral
+q1,original,0001018724,0001402057,CDW CORP,0001834584 0001018724,negative,positive,neutral,neutral,neutral,neutral,negative,neutral
+q1,original,0001018724,0001834584,"COUPANG, INC.",0001402057 0001018724,neutral,negative,neutral,neutral,neutral,negative,neutral,neutral
+q1,original,0000789570,0000789570,MGM RESORTS INTERNATIONAL,0001048286 0000906553 0001653653,negative,negative,negative,negative,negative,neutral,negative,neutral
+q1,original,0000789570,0000906553,BOYD GAMING CORP,0001653653 0000789570 0001048286,positive,neutral,positive,positive,positive,neutral,neutral,neutral
+q1,original,0000789570,0001048286,MARRIOTT INTERNATIONAL INC /MD/,0000789570 0000906553 0001653653,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+q1,original,0000789570,0001653653,"RED ROCK RESORTS, INC.",0000906553 0000789570 0001048286,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q1,original,0001057352,0001123360,GLOBAL PAYMENTS INC,0001175454 0001794669 0001057352,neutral,positive,positive,neutral,positive,neutral,neutral,neutral
+q1,original,0001057352,0001175454,"CORPAY, INC.",0001794669 0001057352 0001408198,positive,positive,positive,positive,positive,positive,neutral,neutral
+q1,original,0001057352,0001543151,"UBER TECHNOLOGIES, INC",0001123360 0001175454 0001794669,neutral,negative,neutral,neutral,neutral,neutral,positive,neutral
+q1,original,0001057352,0001794669,"SHIFT4 PAYMENTS, INC.",0001175454 0001057352 0001408198,negative,negative,negative,negative,negative,neutral,neutral,neutral
+q2,original,0000051253,0000051253,INTERNATIONAL FLAVORS & FRAGRANCES INC,0001262823 0001282637 0000310142,negative,negative,negative,negative,negative,negative,negative,neutral
+q2,original,0000051253,0000310142,SENSIENT TECHNOLOGIES CORP,0001282637 0000051253 0001262823,positive,positive,positive,positive,positive,positive,positive,neutral
+q2,original,0000051253,0001262823,WESTLAKE CORP,0000051253 0001282637 0000310142,negative,neutral,negative,negative,negative,neutral,negative,neutral
+q2,original,0000051253,0001282637,NEWMARKET CORP,0000310142 0000051253 0001262823,positive,neutral,positive,positive,positive,neutral,positive,neutral
+q2,original,0001021860,0001021860,NOV INC.,0001599617 0001697500,negative,negative,negative,neutral,negative,negative,neutral,neutral
+q2,original,0001021860,0001599617,DNOW INC.,0001021860 0001697500,negative,neutral,neutral,negative,neutral,neutral,negative,neutral
+q2,original,0001021860,0001697500,"SOLARIS ENERGY INFRASTRUCTURE, INC.",0001599617 0001021860,positive,positive,positive,positive,positive,positive,positive,neutral
+q2,original,0000105770,0000105770,WEST PHARMACEUTICAL SERVICES INC,0000856982 0001964738 0001027838,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+q2,original,0000105770,0000856982,MERIT MEDICAL SYSTEMS INC,0000105770 0001027838 0001964738,neutral,positive,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0000105770,0001027838,TACTILE SYSTEMS TECHNOLOGY INC,0001337013 0000856982 0000105770,neutral,negative,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0000105770,0001337013,"INFUSYSTEM HOLDINGS, INC",0001027838 0000856982 0000105770,neutral,negative,neutral,neutral,neutral,negative,negative,neutral
+q2,original,0000105770,0001964738,SOLVENTUM CORP,0000105770 0000856982 0001027838,neutral,negative,neutral,neutral,neutral,negative,neutral,neutral
+q2,original,0001061219,0001061219,ENTERPRISE PRODUCTS PARTNERS L.P.,0001276187 0001389170 0001692787,negative,positive,neutral,neutral,neutral,positive,neutral,neutral
+q2,original,0001061219,0001276187,ENERGY TRANSFER LP,0001061219 0001389170 0001692787,negative,neutral,neutral,negative,neutral,neutral,neutral,neutral
+q2,original,0001061219,0001389170,TARGA RESOURCES CORP.,0001061219 0001276187 0001692787,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0001061219,0001522727,"USA COMPRESSION PARTNERS, LP",0001767042 0001692787 0001389170,neutral,positive,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0001061219,0001692787,KINETIK HOLDINGS INC.,0001767042 0001522727 0001389170,positive,negative,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0001061219,0001767042,"KODIAK GAS SERVICES, INC.",0001522727 0001692787 0001389170,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0001018724,0001018724,AMAZON COM INC,0001834584 0001402057,neutral,neutral,neutral,neutral,neutral,positive,positive,neutral
+q2,original,0001018724,0001402057,CDW CORP,0001834584 0001018724,negative,positive,neutral,neutral,neutral,neutral,negative,neutral
+q2,original,0001018724,0001834584,"COUPANG, INC.",0001402057 0001018724,neutral,negative,neutral,neutral,neutral,negative,neutral,neutral
+q2,original,0000789570,0000789570,MGM RESORTS INTERNATIONAL,0001048286 0000906553 0001653653,negative,negative,negative,negative,negative,neutral,negative,neutral
+q2,original,0000789570,0000906553,BOYD GAMING CORP,0001653653 0000789570 0001048286,positive,neutral,positive,positive,positive,neutral,neutral,neutral
+q2,original,0000789570,0001048286,MARRIOTT INTERNATIONAL INC /MD/,0000789570 0000906553 0001653653,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+q2,original,0000789570,0001653653,"RED ROCK RESORTS, INC.",0000906553 0000789570 0001048286,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q2,original,0001057352,0001123360,GLOBAL PAYMENTS INC,0001175454 0001794669 0001057352,neutral,positive,positive,neutral,positive,neutral,neutral,neutral
+q2,original,0001057352,0001175454,"CORPAY, INC.",0001794669 0001057352 0001408198,positive,positive,positive,positive,positive,positive,neutral,neutral
+q2,original,0001057352,0001543151,"UBER TECHNOLOGIES, INC",0001123360 0001175454 0001794669,neutral,negative,neutral,neutral,neutral,neutral,positive,neutral
+q2,original,0001057352,0001794669,"SHIFT4 PAYMENTS, INC.",0001175454 0001057352 0001408198,negative,negative,negative,negative,negative,neutral,neutral,neutral
+annual,screened,0000080035,0000080035,PREFORMED LINE PRODUCTS CO,0000700923 0001361538,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+annual,screened,0000080035,0000700923,MYR GROUP INC.,0001361538 0000080035,neutral,neutral,positive,neutral,neutral,neutral,negative,neutral
+annual,screened,0000080035,0001361538,PRIMORIS SERVICES CORP,0000700923 0000080035,neutral,negative,negative,neutral,negative,negative,neutral,neutral
+annual,screened,0000061986,0000061986,MANITOWOC CO INC,0000792987 0001287213,negative,negative,negative,negative,negative,negative,negative,neutral
+annual,screened,0000061986,0000792987,ASTEC INDUSTRIES INC,0000061986 0001287213,neutral,negative,neutral,neutral,neutral,neutral,negative,neutral
+annual,screened,0000061986,0001287213,"DOUGLAS DYNAMICS, INC",0000792987 0000061986,neutral,positive,neutral,neutral,neutral,positive,positive,neutral
+annual,screened,0000003453,0000003453,"MATSON, INC.",0000056047 0000098222,negative,positive,neutral,negative,neutral,positive,negative,neutral
+annual,screened,0000003453,0000056047,KIRBY CORP,0000003453 0000098222,neutral,neutral,neutral,neutral,neutral,positive,neutral,neutral
+annual,screened,0000003453,0000098222,TIDEWATER INC,0000003453 0000056047,positive,negative,positive,positive,neutral,negative,neutral,neutral
+annual,screened,0000033185,0000033185,EQUIFAX INC,0001059556 0001552033 0000064040,negative,neutral,negative,negative,negative,neutral,negative,neutral
+annual,screened,0000033185,0000064040,S&P GLOBAL INC.,0001059556 0000033185 0001552033,neutral,neutral,neutral,positive,neutral,neutral,neutral,neutral
+annual,screened,0000033185,0001059556,MOODYS CORP /DE/,0000033185 0001552033 0000064040,positive,neutral,neutral,positive,positive,neutral,neutral,neutral
+annual,screened,0000033185,0001552033,TRANSUNION,0000033185 0001059556 0000064040,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+annual,screened,0000084839,0000084839,ROLLINS INC,0001727263 0001796209,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+annual,screened,0000084839,0001727263,"FRONTDOOR, INC.",0000084839 0001796209,neutral,neutral,neutral,neutral,neutral,neutral,positive,neutral
+annual,screened,0000084839,0001796209,API GROUP CORP,0000084839 0001727263,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+annual,screened,0000891103,0000891103,"MATCH GROUP, INC.",0001526520 0001582961 0001595974,negative,neutral,negative,neutral,neutral,neutral,negative,neutral
+annual,screened,0000891103,0001326801,"META PLATFORMS, INC.",0001652044 0000891103 0001526520,neutral,neutral,positive,neutral,neutral,positive,positive,neutral
+annual,screened,0000891103,0001526520,"TRIPADVISOR, INC.",0000891103 0001582961 0001595974,neutral,negative,negative,negative,negative,negative,negative,neutral
+annual,screened,0000891103,0001582961,"DIGITALOCEAN HOLDINGS, INC.",0001595974 0001526520 0000891103,neutral,neutral,neutral,neutral,neutral,neutral,positive,neutral
+annual,screened,0000891103,0001595974,"MAGNITE, INC.",0001582961 0001526520 0000891103,positive,positive,positive,positive,positive,positive,positive,neutral
+annual,screened,0000891103,0001652044,ALPHABET INC.,0001326801 0000891103 0001526520,positive,positive,positive,positive,positive,positive,positive,neutral
+annual,screened,0000885978,0000885978,U S PHYSICAL THERAPY INC /NV,0001766400 0001822359,positive,neutral,positive,positive,positive,neutral,positive,neutral
+annual,screened,0000885978,0001766400,"PENNANT GROUP, INC.",0000885978 0001822359,positive,positive,positive,positive,positive,positive,positive,neutral
+annual,screened,0000885978,0001822359,DOCGO INC.,0000885978 0001766400,negative,negative,negative,negative,negative,negative,negative,neutral
+annual,screened,0000920148,0000920148,LABCORP HOLDINGS INC.,0001022079 0001447362,positive,neutral,neutral,positive,neutral,neutral,neutral,neutral
+annual,screened,0000920148,0001022079,QUEST DIAGNOSTICS INC,0000920148 0001447362,positive,neutral,positive,positive,positive,neutral,positive,neutral
+annual,screened,0000920148,0001447362,CASTLE BIOSCIENCES INC,0001022079 0000920148,negative,neutral,neutral,negative,negative,neutral,negative,neutral
+annual,screened,0001014739,0001014739,"OPTION CARE HEALTH, INC.",0001725255 0001468328,neutral,neutral,neutral,positive,neutral,neutral,positive,neutral
+annual,screened,0001014739,0001468328,ADDUS HOMECARE CORP,0001725255 0001014739,positive,neutral,positive,positive,positive,positive,positive,neutral
+annual,screened,0001014739,0001725255,ADAPTHEALTH CORP.,0001014739 0001468328,negative,neutral,negative,negative,negative,neutral,negative,neutral
+q1,screened,0000080035,0000080035,PREFORMED LINE PRODUCTS CO,0000700923 0001361538,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+q1,screened,0000080035,0000700923,MYR GROUP INC.,0001361538 0000080035,neutral,neutral,positive,neutral,neutral,neutral,negative,neutral
+q1,screened,0000080035,0001361538,PRIMORIS SERVICES CORP,0000700923 0000080035,neutral,negative,negative,neutral,negative,negative,neutral,neutral
+q1,screened,0000061986,0000061986,MANITOWOC CO INC,0000792987 0001287213,negative,negative,negative,negative,negative,negative,negative,neutral
+q1,screened,0000061986,0000792987,ASTEC INDUSTRIES INC,0000061986 0001287213,neutral,negative,neutral,neutral,neutral,neutral,negative,neutral
+q1,screened,0000061986,0001287213,"DOUGLAS DYNAMICS, INC",0000792987 0000061986,neutral,positive,neutral,neutral,neutral,positive,positive,neutral
+q1,screened,0000003453,0000003453,"MATSON, INC.",0000056047 0000098222,negative,positive,neutral,negative,neutral,positive,negative,neutral
+q1,screened,0000003453,0000056047,KIRBY CORP,0000003453 0000098222,neutral,neutral,neutral,neutral,neutral,positive,neutral,neutral
+q1,screened,0000003453,0000098222,TIDEWATER INC,0000003453 0000056047,positive,negative,positive,positive,neutral,negative,neutral,neutral
+q1,screened,0000033185,0000033185,EQUIFAX INC,0001059556 0001552033 0000064040,negative,neutral,negative,negative,negative,neutral,negative,neutral
+q1,screened,0000033185,0000064040,S&P GLOBAL INC.,0001059556 0000033185 0001552033,neutral,neutral,neutral,positive,neutral,neutral,neutral,neutral
+q1,screened,0000033185,0001059556,MOODYS CORP /DE/,0000033185 0001552033 0000064040,positive,neutral,neutral,positive,positive,neutral,neutral,neutral
+q1,screened,0000033185,0001552033,TRANSUNION,0000033185 0001059556 0000064040,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q1,screened,0000084839,0000084839,ROLLINS INC,0001727263 0001796209,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q1,screened,0000084839,0001727263,"FRONTDOOR, INC.",0000084839 0001796209,neutral,neutral,neutral,neutral,neutral,neutral,positive,neutral
+q1,screened,0000084839,0001796209,API GROUP CORP,0000084839 0001727263,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q1,screened,0000891103,0000891103,"MATCH GROUP, INC.",0001526520 0001582961 0001595974,negative,neutral,negative,neutral,neutral,neutral,negative,neutral
+q1,screened,0000891103,0001326801,"META PLATFORMS, INC.",0001652044 0000891103 0001526520,neutral,neutral,positive,neutral,neutral,positive,positive,neutral
+q1,screened,0000891103,0001526520,"TRIPADVISOR, INC.",0000891103 0001582961 0001595974,neutral,negative,negative,negative,negative,negative,negative,neutral
+q1,screened,0000891103,0001582961,"DIGITALOCEAN HOLDINGS, INC.",0001595974 0001526520 0000891103,neutral,neutral,neutral,neutral,neutral,neutral,positive,neutral
+q1,screened,0000891103,0001595974,"MAGNITE, INC.",0001582961 0001526520 0000891103,positive,positive,positive,positive,positive,positive,positive,neutral
+q1,screened,0000891103,0001652044,ALPHABET INC.,0001326801 0000891103 0001526520,positive,positive,positive,positive,positive,positive,positive,neutral
+q1,screened,0000885978,0000885978,U S PHYSICAL THERAPY INC /NV,0001766400 0001822359,positive,neutral,positive,positive,positive,neutral,positive,neutral
+q1,screened,0000885978,0001766400,"PENNANT GROUP, INC.",0000885978 0001822359,positive,positive,positive,positive,positive,positive,positive,neutral
+q1,screened,0000885978,0001822359,DOCGO INC.,0000885978 0001766400,negative,negative,negative,negative,negative,negative,negative,neutral
+q1,screened,0000920148,0000920148,LABCORP HOLDINGS INC.,0001022079 0001447362,positive,neutral,neutral,positive,neutral,neutral,neutral,neutral
+q1,screened,0000920148,0001022079,QUEST DIAGNOSTICS INC,0000920148 0001447362,positive,neutral,positive,positive,positive,neutral,positive,neutral
+q1,screened,0000920148,0001447362,CASTLE BIOSCIENCES INC,0001022079 0000920148,negative,neutral,neutral,negative,negative,neutral,negative,neutral
+q1,screened,0001014739,0001014739,"OPTION CARE HEALTH, INC.",0001725255 0001468328,neutral,neutral,neutral,positive,neutral,neutral,positive,neutral
+q1,screened,0001014739,0001468328,ADDUS HOMECARE CORP,0001725255 0001014739,positive,neutral,positive,positive,positive,positive,positive,neutral
+q1,screened,0001014739,0001725255,ADAPTHEALTH CORP.,0001014739 0001468328,negative,neutral,negative,negative,negative,neutral,negative,neutral
+q2,screened,0000080035,0000080035,PREFORMED LINE PRODUCTS CO,0000700923 0001361538,neutral,positive,neutral,neutral,neutral,positive,neutral,neutral
+q2,screened,0000080035,0000700923,MYR GROUP INC.,0001361538 0000080035,neutral,neutral,positive,neutral,neutral,neutral,negative,neutral
+q2,screened,0000080035,0001361538,PRIMORIS SERVICES CORP,0000700923 0000080035,neutral,negative,negative,neutral,negative,negative,neutral,neutral
+q2,screened,0000061986,0000061986,MANITOWOC CO INC,0000792987 0001287213,negative,negative,negative,negative,negative,negative,negative,neutral
+q2,screened,0000061986,0000792987,ASTEC INDUSTRIES INC,0000061986 0001287213,neutral,negative,neutral,neutral,neutral,neutral,negative,neutral
+q2,screened,0000061986,0001287213,"DOUGLAS DYNAMICS, INC",0000792987 0000061986,neutral,positive,neutral,neutral,neutral,positive,positive,neutral
+q2,screened,0000003453,0000003453,"MATSON, INC.",0000056047 0000098222,negative,positive,neutral,negative,neutral,positive,negative,neutral
+q2,screened,0000003453,0000056047,KIRBY CORP,0000003453 0000098222,neutral,neutral,neutral,neutral,neutral,positive,neutral,neutral
+q2,screened,0000003453,0000098222,TIDEWATER INC,0000003453 0000056047,positive,negative,positive,positive,neutral,negative,neutral,neutral
+q2,screened,0000033185,0000033185,EQUIFAX INC,0001059556 0001552033 0000064040,negative,neutral,negative,negative,negative,neutral,negative,neutral
+q2,screened,0000033185,0000064040,S&P GLOBAL INC.,0001059556 0000033185 0001552033,neutral,neutral,neutral,positive,neutral,neutral,neutral,neutral
+q2,screened,0000033185,0001059556,MOODYS CORP /DE/,0000033185 0001552033 0000064040,positive,neutral,neutral,positive,positive,neutral,neutral,neutral
+q2,screened,0000033185,0001552033,TRANSUNION,0000033185 0001059556 0000064040,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q2,screened,0000084839,0000084839,ROLLINS INC,0001727263 0001796209,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q2,screened,0000084839,0001727263,"FRONTDOOR, INC.",0000084839 0001796209,neutral,neutral,neutral,neutral,neutral,neutral,positive,neutral
+q2,screened,0000084839,0001796209,API GROUP CORP,0000084839 0001727263,neutral,neutral,neutral,neutral,neutral,neutral,neutral,neutral
+q2,screened,0000891103,0000891103,"MATCH GROUP, INC.",0001526520 0001582961 0001595974,negative,neutral,negative,neutral,neutral,neutral,negative,neutral
+q2,screened,0000891103,0001326801,"META PLATFORMS, INC.",0001652044 0000891103 0001526520,neutral,neutral,positive,neutral,neutral,positive,positive,neutral
+q2,screened,0000891103,0001526520,"TRIPADVISOR, INC.",0000891103 0001582961 0001595974,neutral,negative,negative,negative,negative,negative,negative,neutral
+q2,screened,0000891103,0001582961,"DIGITALOCEAN HOLDINGS, INC.",0001595974 0001526520 0000891103,neutral,neutral,neutral,neutral,neutral,neutral,positive,neutral
+q2,screened,0000891103,0001595974,"MAGNITE, INC.",0001582961 0001526520 0000891103,positive,positive,positive,positive,positive,positive,positive,neutral
+q2,screened,0000891103,0001652044,ALPHABET INC.,0001326801 0000891103 0001526520,positive,positive,positive,positive,positive,positive,positive,neutral
+q2,screened,0000885978,0000885978,U S PHYSICAL THERAPY INC /NV,0001766400 0001822359,positive,neutral,positive,positive,positive,neutral,positive,neutral
+q2,screened,0000885978,0001766400,"PENNANT GROUP, INC.",0000885978 0001822359,positive,positive,positive,positive,positive,positive,positive,neutral
+q2,screened,0000885978,0001822359,DOCGO INC.,0000885978 0001766400,negative,negative,negative,negative,negative,negative,negative,neutral
+q2,screened,0000920148,0000920148,LABCORP HOLDINGS INC.,0001022079 0001447362,positive,neutral,neutral,positive,neutral,neutral,neutral,neutral
+q2,screened,0000920148,0001022079,QUEST DIAGNOSTICS INC,0000920148 0001447362,positive,neutral,positive,positive,positive,neutral,positive,neutral
+q2,screened,0000920148,0001447362,CASTLE BIOSCIENCES INC,0001022079 0000920148,negative,neutral,neutral,negative,negative,neutral,negative,neutral
+q2,screened,0001014739,0001014739,"OPTION CARE HEALTH, INC.",0001725255 0001468328,neutral,neutral,neutral,positive,neutral,neutral,positive,neutral
+q2,screened,0001014739,0001468328,ADDUS HOMECARE CORP,0001725255 0001014739,positive,neutral,positive,positive,positive,positive,positive,neutral
+q2,screened,0001014739,0001725255,ADAPTHEALTH CORP.,0001014739 0001468328,negative,neutral,negative,negative,negative,neutral,negative,neutral

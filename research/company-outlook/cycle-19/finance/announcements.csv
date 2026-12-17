@@ -1,0 +1,11 @@
+key,date,period,sales,op,prior_sales,prior_op,source,location
+se,2023-04-28,2023Q1,369.006,50.838,355.521,52.789,https://www.sec.gov/Archives/edgar/data/310142/000114036123021178/brhc20052065_ex99-1.htm,L105–110
+pr,2023-07-27,2023Q2,231.105,35.785,222.738,39.539,https://www.sec.gov/Archives/edgar/data/1085869/000108586923000124/prfpressrelease_q22023.htm,L129–145
+ft,2024-07-25,2024Q2,949.156,104.092,864.591,88.709,https://ir.fticonsulting.com/news-releases/news-release-details/fti-consulting-reports-record-second-quarter-2024-financial,L171–177
+ft,2024-10-24,2024Q3,926.019,90.892,893.261,107.029,https://ir.fticonsulting.com/static-files/59b16537-4712-411f-bece-b50af6c51a1d#page=7,24 October presentation pp 7 and 10–11 filed 25 October
+wc,2024-02-13,2023Q4,2035.609,224.518,1869.302,311.973,https://www.sec.gov/Archives/edgar/data/1318220/000155837024001061/wcn-20240213xex99d1.htm,L194–201 newest on right
+f2,2025-08-06,2025Q2,1102.030,479.390,975.710,433.339,https://investor.corpay.com/news-releases/news-release-details/corpay-reports-second-quarter-financial-results,L163–171
+go,2025-05-07,2025Q1,703.372,114.547,707.554,121.381,https://www.sec.gov/Archives/edgar/data/1672013/000167201325000020/ex991-q12025.htm,L101–109
+st,2024-07-31,2024Q2,237.059,3.407,266.814,4.331,https://www.stoneridge.com/stoneridge-reports-second-quarter-2024-results/,L172–177
+st,2024-10-30,2024Q3,213.831,.315,238.164,6.512,https://www.stoneridge.com/stoneridge-reports-third-quarter-2024-results/,L186–191
+al,2024-04-25,2024Q1,789,234,741,230,https://www.sec.gov/Archives/edgar/data/1411207/000119312524113874/d827870dex991.htm,L162–169

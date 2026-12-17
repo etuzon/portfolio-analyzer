@@ -1,0 +1,13 @@
+scenario,proforma,gross_reserve,release,envelope,annual_use,assumed_added_tax_cash,residual,months_if_smooth_and_no_later_receipt
+"core, no tax receipt",2000,758.5,0,1241.5,300,0,941.5,
+"core, no tax receipt",2000,758.5,0,1241.5,400,0,841.5,
+core with tax receipt,2000,758.5,0,1241.5,300,300,1241.5,
+core with tax receipt,2000,758.5,0,1241.5,400,300,1141.5,
+pension included and tax separate,2000,758.5,130,1371.5,300,300,1371.5,
+pension included and tax separate,2000,758.5,130,1371.5,400,300,1271.5,
+both pension and tax already in use,2000,758.5,130,1371.5,300,0,1071.5,
+both pension and tax already in use,2000,758.5,130,1371.5,400,0,971.5,
+historical cash use less Boeing support,2000,758.5,0,1241.5,1197.6,0,43.9,
+high monthly use,2000,758.5,0,1241.5,1440,0,-198.5,10.3458
+"historical, restructuring overlaps",2000,758.5,35,1276.5,1197.6,0,78.9,
+"historical, lower Q4 use",2000,758.5,100,1341.5,1197.6,0,143.9,
