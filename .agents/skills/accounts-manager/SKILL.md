@@ -188,6 +188,18 @@ cannot fill a gap, leave the affected value unavailable and retry from the
 card or update the report period. Verify with a weekend or market holiday, a later
 quote that must be excluded, and withheld or mismatched source evidence.
 
+Upcoming bond principal defaults to the positive outstanding face amount from
+the dated ledger as of today in Israel. Use recorded nominal units for supported
+USD and TASE ILS bonds. Open the bond's Buy / sell history from Units, then
+Principal redemption. Admins and Operators can save an issue-wide schedule of
+unique dates before maturity and percentages of original principal. Empty
+parts use the full principal at maturity. Allocate outstanding face over the
+remaining percentages, with the rounding remainder at maturity. This assumes
+the ledger reflects earlier repayments. Display estimates separately from
+cash transactions and retain the existing first-three-event limit. Validate
+viewer permissions, concurrent edits, legacy backups, unsupported units,
+past installments, reset and unrelated events when data is missing.
+
 For chart changes, use the [chart visualization skill](../data-visualization-engineer/SKILL.md).
 Open a holding symbol or an alert's chart for security history. Keep the
 existing read permissions, history request and retry behavior. The Line and

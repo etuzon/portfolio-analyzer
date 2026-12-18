@@ -1412,7 +1412,8 @@
                 <p>When a period needs historical exchange rates, the app checks the Bank of Israel and uses the published observation on or before the requested date, up to seven calendar days earlier. Saved rates take precedence on the same date. If the lookup cannot supply the data, retry from the card or update the report period.</p>
                 <p>For manually priced securities, including bonds, the dashboard and reports use the latest eligible saved price on or before each valuation date. An earlier saved price makes the valuation an estimate. A price from before maturity or expiry is unavailable for dates on or after that event. When a bond has no eligible saved quote, use the latest recorded purchase in the current holding as an estimate. A dated imported buy order can supply a separately labelled estimate. The estimate ends at maturity.</p>
                 <p>For imported holdings, period calculations use the latest recorded cash balance on or before each valuation date, with any later recorded cash movements through that date. A carried balance makes the result an estimate. A saved statement takes precedence. Accounts linked to funds still need dated statement values. Check the messages beside unavailable figures for missing cash, prices or exchange rates.</p>
-                <p>Next cash movements shows up to three dated events from today, including dividend payments, scheduled loan repayments and bond maturities. Amounts use each event’s currency. Dividend estimates show gross or expected net amounts. A maturity can have a known date and an unknown redemption amount. Changing the performance period keeps this list anchored to today.</p>
+                <p>Next cash movements shows up to three dated events from today, including dividends, loan repayments and bond redemptions. Bond projections assume the recorded units are face value and show principal only. If the recorded units cannot establish face value, the amount is unavailable. Changing the performance period keeps the list anchored to today.</p>
+                <p>Select the bond’s Units to open Buy / sell history, then open Principal redemption. By default the full recorded face amount is due at maturity. Admins and Operators can add earlier dates in dd/mm/yyyy and percentages of original principal, then select Save schedule. Any remainder is due at maturity. Use default clears the installments when saved. Viewers can inspect the schedule. Projections assume recorded face reflects earlier repayments. Record each confirmed repayment using its actual units and proceeds in transaction history.</p>
                 <p>Calculated account history reuses the dashboard's available dated quotes. A quote is never applied before its observation date. Generated daily points are recalculated from dated price and transaction evidence; manual and imported statement balances stay as recorded and can differ from a calculated current balance. Use Refresh to reread history after quote updates.</p>
                 <p>In Account value trend, choose an account and Currency display. An individual account starts in Recorded account currency; Dashboard currency converts its history using current saved exchange rates. With All accounts, each recorded currency option includes only accounts in that currency. A grouped total is unavailable on dates when an included account has no valid point. Missing or mixed-currency evidence creates gaps. Switching views uses loaded history, preserves your reading position and is available to viewers. Use Refresh to reread history. Recorded currency removes dashboard conversion, not currency exposure within holdings. Balance changes include deposits and withdrawals; they are not investment returns. Older saved records inherit the account's declared currency; changing that currency does not verify their original denomination.</p>
                 <p>Use From and To in Account value trend to filter every total, cash and account line to an inclusive date range. Enter dd/mm/yyyy; either bound may be empty. Invalid dates or a From date after To show a validation message. Clear dates restores the full loaded history. No account history in this date range means the chosen scope has no records in that interval. Filtering uses loaded data without changing saved history and is available to Viewers.</p>
@@ -2404,6 +2405,11 @@
           </div>
           <button class="icon-button" type="button" data-close aria-label="Close">×</button>
         </div>
+        <details id="positionBondRedemptions" class="bond-redemption-panel" hidden>
+          <summary>Principal redemption</summary>
+          <div id="bondRedemptionContent"></div>
+          <p id="bondRedemptionStatus" class="status-line" role="status" aria-live="polite"></p>
+        </details>
         <div class="position-transaction-editor">
           <div class="position-transaction-editor-head">
             <p id="positionTransactionFormTitle" class="form-caption">Add transaction</p>
@@ -3958,6 +3964,7 @@
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
   <script src="/portfolio-card-ui.js?v=investment-reports"></script>
+  <script src="/bond-redemptions-ui.js"></script>
   <script src="/company-outlook-checks.js?v=1"></script>
   <script src="/macro-calibration-ui.js?v=20261208"></script>
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />

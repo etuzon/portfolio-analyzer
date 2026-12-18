@@ -9,8 +9,9 @@ from itertools import chain
 import math
 
 from . import account_loans
+from .bond_redemptions import remaining_parts, saved_parts
 from .dividend_calendar import EX_DATE_PROVIDERS, US_MARKETS, _records
-from .local_portfolio import _account_label, _json_object
+from .local_portfolio import LocalPortfolioStore, _account_label, _json_object, _location_key
 
 
 def _day(value):
@@ -30,18 +31,83 @@ def _movement(kind, day, account, name, currency, amount, basis):
             "currency": currency, "amount": amount, "amount_basis": basis}
 
 
-def _bonds(holdings, accounts, today):
-    seen = set()
-    for h in holdings:
-        maturity = _day(h.get("maturity_date"))
-        if (h.get("asset_class") != "BOND" or not maturity or maturity < today
-                or not _finite(h.get("quantity")) or h["quantity"] <= 0):
+def _nominal_face(currency, market, location):
+    return (currency == "USD" and (_location_key(location) == "usa"
+                                   or market in {"OTC", "US", "USA", "FINRA", "TREASURY", "BOND"})) or (
+        currency == "ILS" and market in {"TASE", "TLV", "TELAVIV"}
+    )
+
+
+def _principal_amounts(quantity, currency, due):
+    if quantity is not None:
+        try:
+            face = account_loans.money(Decimal(str(quantity)), currency=currency)
+            remaining = sum(percent for _, percent in due)
+            cumulative, paid = Decimal(0), Decimal(0)
+            amounts = []
+            for _, percent in due:
+                cumulative += percent
+                cumulative_cash = account_loans.money(face * cumulative / remaining, currency=currency)
+                amounts.append(float(cumulative_cash - paid))
+                paid = cumulative_cash
+            return amounts
+        except (ArithmeticError, account_loans.LoanError):
+            pass
+    return [None] * len(due)
+
+
+def _bonds(conn, accounts, placeholders, today):
+    positions = {}
+    ledger = conn.execute(f"""
+        select t.*, m.symbol as issue_symbol, m.maturity_date, m.redemption_parts,
+               coalesce(s.location, t.location) as bond_location
+        from transactions t
+        left join manual_securities s on s.id = t.security_id
+            or (trim(t.security_id) = '' and s.symbol = t.symbol and s.stock_market = t.stock_market)
+        join bond_maturity_dates m on m.symbol = coalesce(s.symbol, t.symbol) and m.stock_market = t.stock_market
+        where t.account_db_id in ({placeholders}) and t.asset_class = 'BOND'
+              and t.action in ('BUY','SELL','ADD','REMOVE','SHORT')
+              and m.maturity_date >= ?
+        order by t.trade_date, t.created_at, t.id
+        """, (*accounts, today.isoformat()))
+    for tx in ledger:
+        day = _day(tx["trade_date"])
+        if day and day > today:
             continue
-        key = (h["account_id"], h["symbol"], h.get("stock_market"), h.get("currency"))
-        if key not in seen:
-            seen.add(key)
-            yield _movement("bond_maturity", maturity, accounts[h["account_id"]], h["symbol"],
-                            h.get("currency"), None, "redemption_unknown")
+        key = (tx["account_db_id"], tx["issue_symbol"], tx["stock_market"])
+        position = positions.setdefault(key, {"quantity": 0.0, "cost_basis": 0.0, "realized_profit": 0.0,
+                                              "currency": tx["currency"], "valid_face": True,
+                                              "valid_position": True, "maturity": tx["maturity_date"],
+                                              "parts": tx["redemption_parts"]})
+        qty, price = tx["quantity"], tx["price"]
+        if (day is None or day.isoformat() != tx["trade_date"] or not _finite(qty) or qty <= 0
+                or not _finite(price) or price < 0 or not math.isfinite(qty * price)):
+            position["valid_position"] = False
+            continue
+        position["valid_face"] &= (tx["currency"] == position["currency"]
+                                   and _nominal_face(tx["currency"], key[2], tx["bond_location"]))
+        LocalPortfolioStore._apply_tx(position, tx)
+
+    for (account_id, symbol, _), position in positions.items():
+        quantity, currency = position["quantity"], position["currency"]
+        maturity = _day(position["maturity"])
+        if not maturity or (position["valid_position"] and _finite(quantity) and quantity <= 0):
+            continue
+        try:
+            parts = saved_parts(position["parts"], position["maturity"])
+        except (TypeError, ValueError):
+            yield _movement("bond_maturity", maturity, accounts[account_id], symbol, currency, None, "redemption_unknown")
+            continue
+        due = remaining_parts(parts, maturity, today)
+        face = quantity if position["valid_position"] and position["valid_face"] and _finite(quantity) else None
+        amounts = _principal_amounts(face, currency, due)
+        basis = ("redemption_unknown" if None in amounts else "projected_principal_after_installment"
+                 if any(row["date"] < today.isoformat() for row in parts) else "projected_principal")
+        for (day, _), amount in zip(due, amounts):
+            if amount == 0:
+                continue
+            kind = "bond_maturity" if day == maturity else "bond_redemption"
+            yield _movement(kind, day, accounts[account_id], symbol, currency, amount, basis)
 
 
 def _loan_installments(conn, accounts, placeholders, today):
@@ -150,13 +216,12 @@ def _dividends(conn, accounts, placeholders, today, cached_dividends):
                     yield _movement("dividend", pay, accounts[account_id], symbol, currency, estimated, "estimated_gross")
 
 
-def upcoming_cash_movements(conn, accounts, valuation_items, today, *, cached_dividends=None):
+def upcoming_cash_movements(conn, accounts, today, *, cached_dividends=None):
     """Return the first three dated events, without modifying the cash ledger."""
     selected = {row["id"]: row for row in accounts}
     if not selected:
         return []
     marks = ",".join("?" for _ in selected)
-    holdings = [item["holding"] for item in valuation_items if (item.get("holding") or {}).get("account_id") in selected]
-    events = chain(_bonds(holdings, selected, today), _loan_installments(conn, selected, marks, today),
+    events = chain(_bonds(conn, selected, marks, today), _loan_installments(conn, selected, marks, today),
                    _dividends(conn, selected, marks, today, cached_dividends))
     return nsmallest(3, events, key=lambda row: (row["date"], row["kind"], row["account_id"], row["name"]))

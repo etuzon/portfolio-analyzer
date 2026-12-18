@@ -187,8 +187,10 @@ function populatePortfolioChartRows() {
 }
 
 function portfolioCardMovements(data) {
-  const movementKinds = { dividend: "Dividend", bond_maturity: "Bond maturity", loan_payment: "Loan repayment" };
-  const bases = { estimated_gross: "Estimated gross", expected_net: "Expected net", redemption_unknown: "Redemption amount unavailable", scheduled: "Scheduled payment" };
+  const movementKinds = { dividend: "Dividend", bond_maturity: "Bond maturity", bond_redemption: "Partial bond redemption", loan_payment: "Loan repayment" };
+  const bases = { estimated_gross: "Estimated gross", expected_net: "Expected net", redemption_unknown: "Redemption amount unavailable",
+    projected_principal: "Estimated principal", projected_principal_after_installment: "Estimated principal · check earlier repayments",
+    scheduled: "Scheduled payment" };
   const rows = (data.upcoming || []).slice(0, 3).map((item) => {
     const basis = bases[item.amount_basis];
     return `<li><div><time datetime="${esc(item.date)}" dir="ltr">${esc(formatDate(item.date))}</time>

@@ -153,7 +153,7 @@ EXPORT_TABLES = {
         "created_at",
         "updated_at",
     ],
-    "bond_maturity_dates": ["symbol", "stock_market", "maturity_date"],
+    "bond_maturity_dates": ["symbol", "stock_market", "maturity_date", "redemption_parts", "redemption_revision"],
     "manual_securities": [
         "id",
         "symbol",
@@ -639,6 +639,8 @@ class LocalPortfolioStore:
                 conn.execute("""create table if not exists bond_maturity_dates (
                     symbol text not null, stock_market text not null,
                     maturity_date text not null default '', primary key(symbol, stock_market))""")
+                self._ensure_column(conn, "bond_maturity_dates", "redemption_parts", "text not null default '[]'")
+                self._ensure_column(conn, "bond_maturity_dates", "redemption_revision", "integer not null default 0")
                 self._ensure_column(conn, "manual_securities", "issuer_id", "text not null default ''")
                 self._ensure_column(conn, "manual_securities", "secondary_symbol", "text not null default ''")
                 self._ensure_column(conn, "manual_securities", "grant_id", "text not null default ''")
@@ -1014,6 +1016,14 @@ class LocalPortfolioStore:
         if not isinstance(row, dict):
             raise ValueError("Backup rows must be objects")
         record = {column: row.get(column) for column in columns}
+        if columns == EXPORT_TABLES["bond_maturity_dates"]:
+            from .bond_redemptions import saved_parts
+
+            record["maturity_date"] = record["maturity_date"] or ""
+            parts = "[]" if record["redemption_parts"] is None else record["redemption_parts"]
+            record["redemption_parts"] = json.dumps(saved_parts(parts, record["maturity_date"]))
+            revision = record["redemption_revision"]
+            record["redemption_revision"] = revision if type(revision) is int and revision >= 0 else 0
         if "esop_contact" in record:
             record["esop_contact"] = json.dumps(_clean_esop_contact(_json_object(record["esop_contact"])))
         if columns == EXPORT_TABLES["app_preferences"]:
@@ -2882,9 +2892,48 @@ class LocalPortfolioStore:
     def _save_bond_maturity(conn: sqlite3.Connection, record: dict[str, Any], maturity_date: str | None) -> None:
         if maturity_date is None:
             return
+        from .bond_redemptions import saved_parts
+
+        identity = (record["symbol"], record["stock_market"])
+        existing = conn.execute("select * from bond_maturity_dates where symbol=? and stock_market=?", identity).fetchone()
+        if existing and existing["maturity_date"] != maturity_date:
+            try:
+                saved_parts(existing["redemption_parts"], maturity_date)
+            except ValueError:
+                raise ValueError("Update redemption installments before changing maturity") from None
         conn.execute("""insert into bond_maturity_dates (symbol, stock_market, maturity_date)
-            values (?, ?, ?) on conflict(symbol, stock_market) do update set maturity_date = excluded.maturity_date""",
-            (record["symbol"], record["stock_market"], maturity_date))
+            values (?, ?, ?) on conflict(symbol, stock_market) do update set
+            redemption_revision = redemption_revision + (maturity_date != excluded.maturity_date),
+            maturity_date = excluded.maturity_date""", (*identity, maturity_date))
+
+    def bond_redemption_schedule(self, symbol, stock_market, payload=None):
+        from .bond_redemptions import RedemptionConflict, normalize_parts, saved_parts
+
+        market = str(stock_market or "").strip().upper()
+        symbol = _clean_security_symbol(symbol)
+        security = self.manual_security(symbol, market)
+        if not symbol or not market or (security and security["asset_class"] != "BOND"):
+            raise ValueError("Choose a bond listing")
+        identity = ((security or {}).get("symbol") or symbol, market)
+        with self._connect() as conn:
+            if payload is not None:
+                conn.execute("begin immediate")
+            record = conn.execute("select * from bond_maturity_dates where symbol=? and stock_market=?", identity).fetchone()
+            maturity = record["maturity_date"] if record else ""
+            revision = record["redemption_revision"] if record else 0
+            if payload is None:
+                parts = saved_parts(record["redemption_parts"], maturity) if record else []
+            else:
+                expected = payload.get("expected_revision")
+                if type(expected) is not int or expected != revision:
+                    raise RedemptionConflict("Redemption schedule changed. Reload it and try again.")
+                if not maturity:
+                    raise ValueError("Save a bond maturity date before adding installments")
+                parts = normalize_parts(payload.get("parts"), maturity)
+                revision += 1
+                conn.execute("""update bond_maturity_dates set redemption_parts=?, redemption_revision=?
+                    where symbol=? and stock_market=?""", (json.dumps(parts), revision, *identity))
+        return {"maturity_date": maturity or None, "parts": parts, "revision": revision}
 
     def _transaction_record(
         self,
@@ -4479,7 +4528,7 @@ class LocalPortfolioStore:
                                                   chart_dates=dates, missing_close=missing_close)
                       for account in accounts]
             histories = load_fx_histories(self, connection=conn)
-            upcoming = upcoming_cash_movements(conn, accounts, valuation_items, today, cached_dividends=cached_dividends)
+            upcoming = upcoming_cash_movements(conn, accounts, today, cached_dividends=cached_dividends)
         histories = period_fx_histories(inputs, dates, histories, cached_fx=cached_fx, missing_fx=missing_fx, dashboard=True)
         summary = summarize_period(inputs, opening, end, histories)
         return {"period": period, "as_of": today.isoformat(), "date_from": start.isoformat(),
@@ -4888,7 +4937,8 @@ class LocalPortfolioStore:
             ]
         return accounts
 
-    def _apply_tx(self, position: dict[str, Any], tx: dict[str, Any]) -> None:
+    @staticmethod
+    def _apply_tx(position: dict[str, Any], tx: dict[str, Any]) -> None:
         qty = tx["quantity"]
         price = tx["price"]
         action = tx["action"]

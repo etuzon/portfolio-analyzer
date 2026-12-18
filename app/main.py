@@ -6800,6 +6800,26 @@ def local_account_trends(
     ))
 
 
+@app.get("/api/local/bond-redemption-schedule")
+def get_bond_redemption_schedule(symbol: str, stock_market: str):
+    try:
+        return local_store.bond_redemption_schedule(symbol, stock_market)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.put("/api/local/bond-redemption-schedule")
+def put_bond_redemption_schedule(symbol: str, stock_market: str, payload: dict[str, Any]):
+    from .bond_redemptions import RedemptionConflict
+
+    try:
+        return local_store.bond_redemption_schedule(symbol, stock_market, payload)
+    except RedemptionConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/api/local/account-snapshots")
 def list_account_snapshots(
     account_id: str = "",

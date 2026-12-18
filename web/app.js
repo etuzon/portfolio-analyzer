@@ -7867,10 +7867,12 @@ async function savePositionTransaction() {
   const message = t(editing ? "Transaction updated successfully." : "Transaction added successfully.")
     + (result.position_closed ? ` ${t("Position closed. No units remain.")}` : "");
   if (state.positionTransactionsDetail === detail) {
+    const maturityChanged = maturityDate !== undefined && maturityDate !== detail.maturityDate;
     if (maturityDate !== undefined) detail.maturityDate = maturityDate;
     detail.quantity = Number(result.position_quantity);
     clearPositionTransactionForm(message);
     renderPositionTransactionHistory();
+    if (maturityChanged && typeof loadBondRedemptionSchedule === "function") loadBondRedemptionSchedule(detail);
   }
   // The saved transaction is already confirmed; analytics must not delay or undo its feedback.
   loadPortfolio().then(() => {
@@ -7937,6 +7939,7 @@ async function openPositionTransactionHistory(dataset, returnFocus) {
   state.positionTransactionsDetail.maturityDate = maturityHolding?.maturity_date || "";
   const detail = state.positionTransactionsDetail;
   openModal("positionTransactionsModal", returnFocus);
+  if (typeof openBondRedemptions === "function") openBondRedemptions(detail);
   clearPositionTransactionForm();
   if (requestedAction) {
     $("positionTransactionAction").value = requestedAction;

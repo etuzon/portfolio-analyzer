@@ -6729,6 +6729,54 @@ tbody tr:hover {
   font-weight: 700;
 }
 
+.bond-redemption-panel {
+  padding: 10px 12px;
+  margin-block-end: 12px;
+  border: 1px solid var(--ux-stroke);
+  border-radius: 8px;
+}
+.bond-redemption-panel summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.bond-redemption-dates {
+  margin-block: 8px 0;
+  padding-inline-start: 21px;
+}
+.bond-redemption-rows {
+  display: grid;
+  gap: 8px;
+}
+.bond-redemption-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 165px) minmax(148px, 185px) max-content;
+  align-items: end;
+  gap: 8px;
+}
+.bond-redemption-row label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bond-redemption-row input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+}
+.bond-redemption-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bond-redemption-panel button { min-height: 36px; }
+.bond-redemption-panel [aria-invalid="true"] { border-color: #ff967f; }
+.bond-redemption-panel :focus-visible { outline: 2px solid #8bd1ff; outline-offset: 2px; }
+@media (max-width: 620px) {
+  .bond-redemption-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bond-redemption-row button { grid-column: 1 / -1; justify-self: start; }
+}
+
 .position-transaction-editor {
   margin-top: 14px;
   padding: 12px;
