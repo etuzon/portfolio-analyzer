@@ -208,7 +208,7 @@ function portfolioCardContent() {
   const fields = portfolioCardRangeFields();
   const { rangeError, draftChanged } = portfolioCardState;
   const rangeMessage = rangeError?.message || (draftChanged ? "Select Apply to update the figures." : "");
-  const header = `<header class="pc-header"><h3 id="portfolioCardTitle">${esc(t("Account equity · excludes ESOP"))}</h3>
+  const header = `<header class="pc-header"><h3 id="portfolioCardTitle">${esc(t("Investment account equity"))}</h3>
     <form id="pcRangeForm" class="pc-range" novalidate>
       <select id="portfolioCardPeriod" aria-label="${esc(t("Performance period"))}">${options}</select>
       ${fields}</form>
@@ -231,15 +231,22 @@ function portfolioCardContent() {
   if (total.oldest_carried_price_date) {
     reasons.push(t("Estimated using earlier saved prices, oldest from {date}").replace("{date}", formatDate(total.oldest_carried_price_date)));
   }
-  const priceStatus = portfolioCardState.backfilling
-    ? `<p class="pc-note" role="status">${esc(t("Looking up missing historical prices…"))}</p>`
-    : data.historical_prices_missing ? `<p class="pc-note">${esc(t("Some historical closing prices are still missing."))} <button type="button" class="secondary compact-button" id="portfolioCardRetryPrices">${esc(t("Retry price lookup"))}</button></p>` : "";
+  if (total.oldest_bond_purchase_price_date) {
+    reasons.push(t("Estimated using bond purchase prices, oldest from {date}").replace("{date}", formatDate(total.oldest_bond_purchase_price_date)));
+  }
+  if (total.oldest_imported_bond_price_date) {
+    reasons.push(t("Estimated using imported bond order prices, oldest from {date}").replace("{date}", formatDate(total.oldest_imported_bond_price_date)));
+  }
+  const lookupPending = data.historical_prices_missing || data.historical_fx_missing;
+  const lookupStatus = portfolioCardState.backfilling
+    ? `<p class="pc-note" role="status">${esc(t(data.historical_fx_missing ? "Looking up missing prices or exchange rates…" : "Looking up missing historical prices…"))}</p>`
+    : lookupPending ? `<p class="pc-note">${esc(t(data.historical_fx_missing ? "Some historical prices or exchange rates are still missing." : "Some historical closing prices are still missing."))} <button type="button" class="secondary compact-button" id="portfolioCardRetryPrices">${esc(t(data.historical_fx_missing ? "Retry lookup" : "Retry price lookup"))}</button></p>` : "";
   const equation = [["Opening equity", total.opening_value], ["Net capital flows", total.net_flows], ["Period profit", total.profit], ["Closing equity", total.closing_value]];
   return header + failure + `<div class="pc-period"><bdi dir="ltr">${esc(formatDate(data.date_from))} – ${esc(formatDate(data.date_to))}</bdi></div>
     <dl class="pc-metrics">${metric("Period profit", total.profit, portfolioCardAmount(total.profit, total.currency, true))}
       ${metric("Average monthly profit", data.average_monthly_profit, portfolioCardAmount(data.average_monthly_profit, total.currency, true), monthlyHint)}
       ${metric("Estimated return", total.return_percent, ret)}${metric("Account currency impact (ILS)", fx?.amount, portfolioCardAmount(fx?.amount, "ILS", true))}</dl>
-    ${reasons.length ? `<p class="pc-note">${esc([...new Set(reasons)].join(" · "))}</p>` : ""}${priceStatus}
+    ${reasons.length ? `<p class="pc-note">${esc([...new Set(reasons)].join(" · "))}</p>` : ""}${lookupStatus}
     <details id="portfolioCardCalculation" class="pc-calculation"><summary id="portfolioCardCalcSummary">${esc(t("How equity changed"))}</summary><dl>
     ${equation.map(([label, value], i) => `<div><dt>${i ? `<span aria-hidden="true">${i === 3 ? "=" : "+"}</span> ` : ""}${esc(t(label))}</dt><dd><bdi dir="ltr">${esc(portfolioCardAmount(value, total.currency))}</bdi></dd></div>`).join("")}</dl><p class="pc-note">${esc(t(monthlyHint))}</p><p class="pc-note">${esc(t("Currency impact compares profit in ILS with native-currency profit converted at the closing rate."))}</p></details>
     <div class="pc-lower">${portfolioCardTrend(data)}${portfolioCardMovements(data)}</div>`;
@@ -313,7 +320,7 @@ async function syncPortfolioCard() {
       || (data.date_from === params.get("date_from") && data.date_to === params.get("date_to")));
   let data = await load();
   if (portfolioCardState.request !== request) return;
-  if (portfolioCardKey() === key && matches(data) && data.historical_prices_missing) {
+  if (portfolioCardKey() === key && matches(data) && (data.historical_prices_missing || data.historical_fx_missing)) {
     Object.assign(portfolioCardState, { data, table: null, error: false, backfilling: true });
     $("portfolioCardInsights")?.removeAttribute("aria-busy");
     paintPortfolioCard();

@@ -10,7 +10,8 @@ from pypdf import PdfReader
 
 from app import main
 from app.models import Ohlcv
-from app.providers import AlphaVantageProvider, FmpProvider, MarketDataHub
+from app.providers import AlphaVantageProvider, FmpProvider, MarketDataHub, ProviderError
+from app.var_fx import load_fx_histories, save_fx_history
 from test_account_cash_update_qa import cash_env
 from test_account_performance import account, activity
 
@@ -39,6 +40,9 @@ def environment(cash_env, tmp_path, monkeypatch):
 
     for provider in market.providers:
         monkeypatch.setattr(provider, "prices", unexpected_live_prices)
+    def offline_fx(*_args):
+        raise ProviderError("unavailable in stock price fixture")
+    monkeypatch.setattr(market, "fx_history", offline_fx)
     monkeypatch.setattr(socket.socket, "connect", unexpected_network)
     monkeypatch.setattr(main, "hub", lambda: market)
     monkeypatch.setattr(main, "_portfolio_cache", None)
@@ -109,6 +113,44 @@ def test_cached_boundary_equity_in_card_report_and_pdf(environment, monkeypatch)
     assert amounts(report(client)["total"]) == (1010, 1040, 0, 30)
     assert amounts(card(client)["total"]) == (1010, 1040, 0, 30)
     assert store.price_history(SYMBOL, "NYSE") == []
+
+
+def test_investment_period_backfills_fx_and_preserves_saved_rate(environment, monkeypatch):
+    store, client, owner, _ = environment
+    assert store.delete_account(owner["id"])
+    account(store, "Dollar investment", 1000)
+    account(store, "Shekel investment", 200, currency="ILS")
+    account(store, "Bank balance", 90000, currency="ILS", type="Bank")
+    linked = account(store, "Savings", 5000, currency="ILS", type="Long-Term Savings")
+    store.save_fund({"account_id": linked["id"], "fund_name": "Savings fixture", "pension_id": "fixture", "amount": 5000})
+    local = save_fx_history(store, {"currency": "USD", "source": "Recorded FX", "expected_revision": 0,
+                                   "rates": [{"date": "2026-11-20", "rate": 3.7}, {"date": OPEN, "rate": 3.7}]})
+    market = main.hub()
+    calls = []
+
+    def historical_fx(currency, start, end):
+        calls.append((currency, start.isoformat(), end.isoformat()))
+        return {"currency": currency, "source": "Fixture reference rates", "rates": [
+            {"date": day, "rate": rate} for day, rate in (
+                ("2026-10-30", 3.5), ("2026-11-06", 3.5), ("2026-11-13", 3.5),
+                ("2026-11-20", 9.9), ("2026-11-27", 3.5),
+            ) if start.isoformat() <= day <= end.isoformat()
+        ]}
+
+    monkeypatch.setattr(market, "fx_history", historical_fx)
+    params = {"period": "custom", "date_from": "2026-11-01", "date_to": END}
+    cached = get(client, "/api/local/portfolio-card", params).json()
+    assert cached["historical_fx_missing"] is True
+    assert "linked_fund_statements_required" not in cached["total"]["reasons"]
+    assert calls == []
+    updated = get(client, "/api/local/portfolio-card", {**params, "backfill": True}).json()
+    assert amounts(updated["total"]) == pytest.approx((3700, 3900, 0, 200))
+    assert updated["historical_fx_missing"] is False
+    assert updated["fx_impact"]["amount"] == pytest.approx(200)
+    assert next(row["value"] for row in updated["trend"] if row["date"] == "2026-11-20") == pytest.approx(3900)
+    assert calls == [("USD", "2026-10-24", "2026-11-29")]
+    assert load_fx_histories(store)["USD"] == local
+    assert report(client, date_from="2026-11-01")["total"] == updated["total"]
 
 
 def test_sold_listings_use_price_dates_and_local_evidence_precedence(environment):

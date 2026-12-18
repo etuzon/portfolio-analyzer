@@ -123,11 +123,57 @@ def test_saved_bond_mark_is_not_carried_across_its_maturity(store):
 def test_manual_bond_mark_with_wrong_price_units_is_unavailable(store):
     owner = account(store, "Bond with mismatched mark", 1000)
     listing = {"symbol": "WRONGUNITS", "stock_market": "OTC", "asset_class": "BOND", "currency": "USD"}
-    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "BUY", "quantity": 1000,
+    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "ADD", "quantity": 1000,
                            "location": "USA", "price_input": 95, "trade_date": "2024-11-28"})
     store.save_price({**listing, "location": "United Kingdom", "price_date": "2024-12-01", "price_input": 97.591})
     total = performance(store)["total"]
     assert (total["opening_value"], total["closing_value"], total["profit"]) == (None, None, None)
+
+
+def test_manual_bond_purchase_supplies_estimated_mark_until_saved_quote(store):
+    owner = account(store, "Purchased bond", 1000)
+    listing = {"symbol": "FILLBOND", "stock_market": "OTC", "asset_class": "BOND",
+               "currency": "USD", "location": "USA"}
+    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "BUY", "quantity": 1000,
+                           "price_input": 97.591, "trade_date": MID.isoformat()})
+    estimated = performance(store)["total"]
+    assert (estimated["opening_value"], estimated["closing_value"], estimated["profit"]) == pytest.approx((1000, 1000, 0))
+    assert estimated["oldest_bond_purchase_price_date"] == MID.isoformat()
+    assert store.portfolio_card("month", END, [], cached_dividends=None)["total"] == estimated
+    assert store.price_history("FILLBOND", "OTC") == []
+
+    store.save_price({**listing, "price_input": 89, "price_date": "2024-12-31"})
+    older_quote = performance(store)["total"]
+    assert older_quote["profit"] == pytest.approx(-85.91)
+    assert older_quote["oldest_carried_price_date"] == "2024-12-31"
+    assert "oldest_bond_purchase_price_date" not in older_quote
+
+    store.save_price({**listing, "price_input": 98, "price_date": MID.isoformat()})
+    observed = performance(store)["total"]
+    assert observed["profit"] == pytest.approx(4.09)
+    assert observed["oldest_carried_price_date"] == MID.isoformat()
+    assert "oldest_bond_purchase_price_date" not in observed
+
+
+def test_dated_imported_buy_order_supplies_bond_estimate_without_changing_cash(store, monkeypatch):
+    class CashClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2024, 12, 20, 15, tzinfo=tz)
+
+    owner = account(store, "Imported bond", 900)
+    listing = {"symbol": "ORDERBOND", "stock_market": "MANUAL", "asset_class": "BOND",
+               "currency": "USD", "location": "USA"}
+    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "ADD", "quantity": 1000,
+                           "price_input": 70.4055, "trade_date": "2024-12-18", "source": "external_import",
+                           "comments": "Imported source BUY"})
+    monkeypatch.setattr(local_portfolio, "datetime", CashClock)
+    store.update_account_cash(owner["id"], cash_request(store, owner, target_cash=100))
+    estimated = performance(store)["total"]
+    assert (estimated["opening_value"], estimated["closing_value"], estimated["profit"]) == pytest.approx((804.055, 804.055, 0))
+    assert estimated["oldest_imported_bond_price_date"] == "2024-12-18"
+    assert "oldest_bond_purchase_price_date" not in estimated
+    assert store.account_cash_balance(owner["id"])["cash"] == 100
 
 
 def test_profit_includes_trading_and_income_but_excludes_capital_movements(store):

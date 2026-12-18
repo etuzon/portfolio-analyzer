@@ -110,6 +110,8 @@ _HE = {
     "Historical closing prices are missing": "חסרים שערי נעילה היסטוריים",
     "An expired or matured security needs a new valuation": "נדרשת הערכת שווי חדשה לנייר שהגיע למועד הפקיעה או הפדיון",
     "Estimated using earlier saved prices, oldest from {date}": "אומדן לפי מחירים שמורים קודמים, המוקדם שבהם מ־{date}",
+    "Estimated using bond purchase prices, oldest from {date}": "אומדן לפי מחירי רכישת אג״ח, המוקדם שבהם מ־{date}",
+    "Estimated using imported bond order prices, oldest from {date}": "אומדן לפי מחירי הוראות אג״ח מיובאות, המוקדם שבהם מ־{date}",
     "Estimated using the last recorded cash balance and later recorded movements": "אומדן לפי יתרת המזומן האחרונה שנרשמה ותנועות שנרשמו אחריה",
     "Profit is closing equity minus opening equity and net contributions. Return uses the daily-weighted Modified Dietz estimate. Accounts with linked funds use recorded statements.": "הרווח הוא שווי הסגירה פחות שווי הפתיחה ותנועות ההון נטו. התשואה היא אומדן Modified Dietz המשקלל את תנועות ההון לפי מספר הימים. חשבונות עם קופות מקושרות מחושבים לפי דוחות החשבון שנשמרו.",
     "Page": "עמוד",
@@ -329,7 +331,7 @@ def _scope_rows(report: dict[str, Any], date_from: str, date_to: str, language: 
     scope = report.get("scope") or {}
     category = scope.get("account_type") or "All account categories"
     if category == "dashboard_accounts":
-        category = "Dashboard accounts"
+        category = "Investment"
     account_label = ""
     if scope.get("account_id"):
         account_label = next(
@@ -367,6 +369,12 @@ def _performance_section(performance, language, styles):
         if row.get("oldest_carried_price_date"):
             notes.append(_tr("Estimated using earlier saved prices, oldest from {date}", language).format(
                 date=_date_text(row["oldest_carried_price_date"])))
+        if row.get("oldest_bond_purchase_price_date"):
+            notes.append(_tr("Estimated using bond purchase prices, oldest from {date}", language).format(
+                date=_date_text(row["oldest_bond_purchase_price_date"])))
+        if row.get("oldest_imported_bond_price_date"):
+            notes.append(_tr("Estimated using imported bond order prices, oldest from {date}", language).format(
+                date=_date_text(row["oldest_imported_bond_price_date"])))
         if language == "he":
             style = styles["table"]
             # Wrap logical Hebrew text within the padded cell before

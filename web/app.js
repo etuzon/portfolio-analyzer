@@ -11022,6 +11022,12 @@ function renderPeriodPerformance(performance) {
     if (item.oldest_carried_price_date) {
       reasons.push(t("Estimated using earlier saved prices, oldest from {date}").replace("{date}", formatDate(item.oldest_carried_price_date)));
     }
+    if (item.oldest_bond_purchase_price_date) {
+      reasons.push(t("Estimated using bond purchase prices, oldest from {date}").replace("{date}", formatDate(item.oldest_bond_purchase_price_date)));
+    }
+    if (item.oldest_imported_bond_price_date) {
+      reasons.push(t("Estimated using imported bond order prices, oldest from {date}").replace("{date}", formatDate(item.oldest_imported_bond_price_date)));
+    }
     const details = [["Opening equity", item.opening_value], ["Net capital flows", item.net_flows], ["Closing equity", item.closing_value]];
     return `<tr${highlight ? ' class="report-performance-total"' : ""}><th scope="row"><span>${esc(name)}</span>${item.currency ? ` <small class="report-performance-currency" dir="ltr">${esc(item.currency)}</small>` : ""}
       ${reasons.length ? `<ul class="report-performance-reasons">${reasons.map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` : ""}
@@ -11999,16 +12005,30 @@ async function loadReports() {
   button.setAttribute("aria-busy", "true");
   $("reportsExportStatus").textContent = t("Generating report");
   try {
-    const { report, trend, snapshots } = await api(`/api/local/report-view?${trendParams}`);
+    let result = await api(`/api/local/report-view?${trendParams}`);
     if (version !== state.reportLoadVersion) return;
-    state.activeReportFilters = filters;
-    state.activeReport = report;
-    state.historySnapshots = snapshots.items || [];
-    renderReportSummary(report);
-    renderAccountTrend(trend);
-    renderHistorySnapshots();
-    $("reportsExportStatus").textContent = t(report.accounts
-      ? `Report ready · ${report.accounts} accounts included`
+    const display = ({ report, trend, snapshots }) => {
+      state.activeReportFilters = filters;
+      state.activeReport = report;
+      state.historySnapshots = snapshots.items || [];
+      renderReportSummary(report);
+      renderAccountTrend(trend);
+      renderHistorySnapshots();
+    };
+    display(result);
+    if (result.historical_prices_missing || result.historical_fx_missing) {
+      $("reportsExportStatus").textContent = t("Looking up missing prices or exchange rates…");
+      trendParams.set("backfill", "true");
+      const updated = await api(`/api/local/report-view?${trendParams}`).catch(() => null);
+      if (version !== state.reportLoadVersion) return;
+      if (updated) {
+        result = updated;
+        display(result);
+      }
+    }
+    $("reportsExportStatus").textContent = t(result.historical_prices_missing || result.historical_fx_missing
+      ? "Some historical data is still missing. Select Update period to retry."
+      : result.report.accounts ? `Report ready · ${result.report.accounts} accounts included`
       : "No accounts match these filters");
   } catch (error) {
     if (version === state.reportLoadVersion) {

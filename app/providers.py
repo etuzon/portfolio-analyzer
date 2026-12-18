@@ -607,6 +607,20 @@ class MarketDataHub:
         """Explicit download of official historical ILS representative rates."""
         return BankOfIsraelFxHistoryProvider({}, self.cache).history(currency, from_date, to_date)
 
+    def cached_period_fx(self, currency, start, end):
+        return self.cache.get_period_fx(currency, start, end)
+
+    def backfill_period_fx(self, currency, start, end):
+        from .var_fx import VarFxError, normalize_fx
+
+        try:
+            payload = normalize_fx(self.fx_history(currency, start, end))
+            if payload["currency"] == currency:
+                rows = [row for row in payload["rates"] if start.isoformat() <= row["date"] <= end.isoformat()]
+                self.cache.set_period_fx(currency, payload["source"], rows)
+        except (ProviderError, VarFxError):
+            return
+
     def quote(self, symbol: str) -> tuple[dict[str, Any], dict[str, str]]:
         from .banner_catalog import catalog_item
 
@@ -865,6 +879,15 @@ class SqliteCache:
                 """
             )
             conn.execute("create index if not exists idx_security_snapshot_symbol on security_snapshot(symbol, data_type)")
+            conn.execute("""
+                create table if not exists period_fx (
+                    currency text not null,
+                    date text not null,
+                    rate real not null,
+                    source text not null,
+                    primary key (currency, date)
+                )
+            """)
             conn.execute(
                 """
                 create table if not exists company_logos (
@@ -900,6 +923,21 @@ class SqliteCache:
             return json.loads(value)
         except json.JSONDecodeError:
             return None
+
+    def get_period_fx(self, currency, start, end):
+        with self._connect() as conn:
+            rows = conn.execute(
+                "select date, rate from period_fx where currency = ? and date between ? and ? order by date",
+                (currency, start.isoformat(), end.isoformat()),
+            ).fetchall()
+        return [{"date": day, "rate": rate} for day, rate in rows]
+
+    def set_period_fx(self, currency, source, rates):
+        if not rates:
+            return
+        with self._connect() as conn:
+            conn.executemany("insert or ignore into period_fx(currency, date, rate, source) values (?, ?, ?, ?)",
+                             ((currency, row["date"], row["rate"], source) for row in rates))
 
     def set(self, key: str, value: Any) -> None:
         payload = json.dumps(value, default=str, separators=(",", ":"))

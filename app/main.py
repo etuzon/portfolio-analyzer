@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, closing
 from copy import deepcopy
 from datetime import date, datetime, time as clock_time, timedelta, timezone
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path, PurePosixPath
 from threading import Condition, RLock, Thread
 import time
@@ -6904,24 +6904,51 @@ def _release_period_close_job(key, future):
             _period_close_capacity.notify_all()
 
 
-def _backfill_period_closes(market, requests):
-    from .account_performance import MAX_MARK_AGE_DAYS
-
+def _run_period_backfills(actions):
     futures = set()
-    for (symbol, end, options), args in requests.items():
-        start = date.fromordinal(max(1, end.toordinal() - MAX_MARK_AGE_DAYS))
-        key = (market, symbol, end, options)
+    for key, action in actions:
         with _period_close_capacity:
             _period_close_capacity.wait_for(lambda: key in _period_close_jobs
                                             or len(_period_close_jobs) < _PERIOD_CLOSE_JOB_LIMIT)
             future = _period_close_jobs.get(key)
             if future is None:
-                future = _period_close_pool.submit(market.backfill_valuation_closes, symbol, start, end, **args)
+                future = _period_close_pool.submit(action)
                 _period_close_jobs[key] = future
                 future.add_done_callback(lambda done, job=key: _release_period_close_job(job, done))
             futures.add(future)
     for future in futures:
         future.result()
+
+
+def _period_view_with_backfill(reader, backfill):
+    from .account_performance import MAX_MARK_AGE_DAYS
+
+    market = hub()
+    closes, rates = {}, {}
+
+    def collect_close(identity, end):
+        listing = local_store._period_listing(*identity)
+        args = _period_close_args(listing) if listing else None
+        if args and market.can_backfill_valuation_closes(listing["symbol"], **args):
+            start = date.fromordinal(max(1, end.toordinal() - MAX_MARK_AGE_DAYS))
+            symbol = listing["symbol"]
+            closes[(market, "close", symbol, end, tuple(args.items()))] = partial(
+                market.backfill_valuation_closes, symbol, start, end, **args)
+
+    def collect_fx(currency, start, end):
+        rates[(market, "fx", currency, start, end)] = partial(market.backfill_period_fx, currency, start, end)
+
+    def read(items):
+        closes.clear()
+        rates.clear()
+        return reader(items, cached_closes=_cached_period_closes, missing_close=collect_close,
+                      cached_fx=getattr(market, "cached_period_fx", None), missing_fx=collect_fx)
+
+    result = _with_local_valuation(read)
+    if backfill and (closes or rates):
+        _run_period_backfills([*rates.items(), *closes.items()])
+        result = _with_local_valuation(read)
+    return {**result, "historical_prices_missing": bool(closes), "historical_fx_missing": bool(rates)}
 
 
 @app.get("/api/local/portfolio-card")
@@ -6935,27 +6962,10 @@ def local_portfolio_card(period: str = "month", date_from: str = "", date_to: st
         dates = card_period_dates(period, today, _parse_query_date(date_from), _parse_query_date(date_to))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    market = hub()
-    requests = {}
-
-    def collect_missing_close(identity, day):
-        listing = local_store._period_listing(*identity)
-        args = _period_close_args(listing) if listing else None
-        if args and market.can_backfill_valuation_closes(listing["symbol"], **args):
-            requests[(listing["symbol"], day, tuple(args.items()))] = args
-
-    def read(items):
-        requests.clear()
-        return local_store.portfolio_card(
-            period, today, items, cached_dividends=market.cached_view().dividend_calendar,
-            cached_closes=_cached_period_closes, period_dates=dates, missing_close=collect_missing_close,
-        )
-
-    result = _with_local_valuation(read)
-    if backfill and requests:
-        _backfill_period_closes(market, requests)
-        result = _with_local_valuation(read)
-    return {**result, "historical_prices_missing": bool(requests)}
+    return _period_view_with_backfill(lambda items, **market_data: local_store.portfolio_card(
+        period, today, items, cached_dividends=hub().cached_view().dividend_calendar,
+        period_dates=dates, **market_data,
+    ), backfill)
 
 
 @app.get("/api/local/report-view")
@@ -6966,6 +6976,7 @@ def local_report_view(
     person_name: str = "",
     date_from: str = "",
     date_to: str = "",
+    backfill: bool = False,
 ):
     """Build the displayed report, chart and history table from one revision."""
     from_date, to_date = _portfolio_report_dates(date_from, date_to)
@@ -6978,13 +6989,13 @@ def local_report_view(
     }
     history_filters = {**filters, "from": from_date.isoformat(), "to": to_date.isoformat()}
     snapshot_filters = {**history_filters, "from": (from_date - timedelta(days=1)).isoformat()}
-    return _with_local_valuation(lambda items: {
+    return _period_view_with_backfill(lambda items, **market_data: {
         "report": local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
-                                      valuation_items=items, cached_closes=_cached_period_closes,
+                                      valuation_items=items, **market_data,
                                       manual_quote_allowed=_report_manual_quote_allowed),
         "trend": local_store.account_trends(history_filters, valuation_items=items, calculation_start=HISTORY_START_DATE),
         "snapshots": {"items": local_store.list_account_snapshots(snapshot_filters, valuation_items=items)},
-    })
+    }, backfill)
 
 
 def _portfolio_report_dates(date_from, date_to):
@@ -7019,6 +7030,7 @@ def local_reports_pdf(
     report, trend = _with_local_valuation(lambda items: (
         local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
                             valuation_items=items, cached_closes=_cached_period_closes,
+                            cached_fx=getattr(hub(), "cached_period_fx", None),
                             manual_quote_allowed=_report_manual_quote_allowed),
         local_store.account_trends({**filters, "from": from_date.isoformat(), "to": to_date.isoformat()},
                                    valuation_items=items, calculation_start=HISTORY_START_DATE),

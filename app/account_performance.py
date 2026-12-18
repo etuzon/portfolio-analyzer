@@ -71,6 +71,40 @@ def _historical_rate_reader(histories):
     return rate
 
 
+def period_fx_histories(accounts, dates, saved, *, cached_fx, missing_fx, dashboard=False):
+    """Layer dated provider evidence below the saved local FX observations."""
+    if cached_fx is None:
+        return saved
+    currencies = {account["currency"] for account in accounts}
+    if not dashboard and len(currencies) <= 1:
+        return saved
+    histories = dict(saved)
+    start = date.fromordinal(max(1, dates[0].toordinal() - MAX_MARK_AGE_DAYS))
+    for currency in sorted(currencies - {"ILS"}):
+        current = saved.get(currency, {})
+        if current.get("invalid") or len(currency) != 3 or not currency.isalpha():
+            continue
+        observations = {row["date"]: row for row in cached_fx(currency, start, dates[-1])}
+        observations.update((row["date"], row) for row in current.get("rates", []))
+        histories[currency] = {**current, "rates": [observations[key] for key in sorted(observations)]}
+    if missing_fx is not None:
+        rate = _historical_rate_reader(histories)
+        for currency in sorted(currencies - {"ILS"}):
+            if currency not in histories or histories[currency].get("invalid"):
+                continue
+            scoped = [account for account in accounts if account["currency"] == currency]
+            required = {day for field, day in (("opening", dates[0]), ("closing", dates[-1]))
+                        if any(account[field] != 0 for account in scoped)}
+            if dashboard and len(currencies) > 1:
+                required.update(day for day in dates if any(account["values"].get(day) != 0 for account in scoped))
+            required.update(flow["date"] for account in scoped for flow in account["flows"] if flow["amount"])
+            gaps = [day for day in required if rate(currency, day) is None]
+            if gaps:
+                first = date.fromordinal(max(1, min(gaps).toordinal() - MAX_MARK_AGE_DAYS))
+                missing_fx(currency, first, max(gaps))
+    return histories
+
+
 def _scoped_flows(accounts):
     grouped = defaultdict(float)
     for account in accounts:
@@ -90,6 +124,12 @@ def _summary(accounts, currency, opening, closing, rate_reader=None):
         row["carried_cash_balance"] = True
     if carried_dates := [account["oldest_carried_price_date"] for account in accounts if account.get("oldest_carried_price_date")]:
         row["oldest_carried_price_date"] = min(carried_dates)
+    if purchase_dates := [account["oldest_bond_purchase_price_date"] for account in accounts
+                          if account.get("oldest_bond_purchase_price_date")]:
+        row["oldest_bond_purchase_price_date"] = min(purchase_dates)
+    if order_dates := [account["oldest_imported_bond_price_date"] for account in accounts
+                       if account.get("oldest_imported_bond_price_date")]:
+        row["oldest_imported_bond_price_date"] = min(order_dates)
 
     def convert(amount, native, day):
         if amount is None or amount == 0 or rate_reader is None:

@@ -4222,7 +4222,8 @@ class LocalPortfolioStore:
         return holdings
 
     def reports(self, filters: dict[str, Any] | None = None, *, valuation_items: list[dict] | None = None,
-                cached_closes=None, manual_quote_allowed=None) -> dict[str, Any]:
+                cached_closes=None, manual_quote_allowed=None, cached_fx=None, missing_close=None,
+                missing_fx=None) -> dict[str, Any]:
         filters = filters or {}
         holdings = self.holdings()
         valuation_ranges = _valuation_ranges(valuation_items)
@@ -4380,6 +4381,7 @@ class LocalPortfolioStore:
         if filters.get("performance_from") and filters.get("performance_to"):
             report["performance"] = self._period_performance(
                 account_rows, filters["performance_from"], filters["performance_to"], valuation_ranges, cached_closes,
+                cached_fx=cached_fx, missing_close=missing_close, missing_fx=missing_fx,
             )
         return report
 
@@ -4432,11 +4434,13 @@ class LocalPortfolioStore:
             by_day = {day.isoformat(): {"price_date": day.isoformat(), "price": price}
                       for day, price in closes.items()}
             by_day.update((row["price_date"], row) for row in local)
-            return [by_day[day] for day in sorted(by_day)], carry, expires
+            return [by_day[day] for day in sorted(by_day)], carry, expires, bool(listing and bond)
 
         return read
 
-    def _period_performance(self, accounts, start, end, valuation_ranges, cached_closes=None):
+    def _period_performance(self, accounts, start, end, valuation_ranges, cached_closes=None, *,
+                            cached_fx=None, missing_close=None, missing_fx=None):
+        from .account_performance import period_fx_histories
         from .var_fx import load_fx_histories
 
         opening = start - timedelta(days=1)
@@ -4447,15 +4451,18 @@ class LocalPortfolioStore:
             valuation_ranges = {}
         with self._connect() as conn:
             conn.execute("begin")
-            inputs = [self._period_account_inputs(conn, account, start, opening, end, valuation_ranges, period_prices)
+            inputs = [self._period_account_inputs(conn, account, start, opening, end, valuation_ranges, period_prices,
+                                                  missing_close=missing_close)
                       for account in accounts]
             fx_histories = (load_fx_histories(self, connection=conn)
                             if len({item["currency"] for item in inputs}) > 1 else {})
+        fx_histories = period_fx_histories(inputs, (opening, end), fx_histories,
+                                           cached_fx=cached_fx, missing_fx=missing_fx)
         return summarize_period(inputs, opening, end, fx_histories)
 
     def portfolio_card(self, period, today, valuation_items, *, cached_dividends, cached_closes=None, period_dates=None,
-                       missing_close=None):
-        from .account_performance import average_monthly_profit, card_period_dates, dashboard_period_details
+                       missing_close=None, cached_fx=None, missing_fx=None):
+        from .account_performance import average_monthly_profit, card_period_dates, dashboard_period_details, period_fx_histories
         from .upcoming_cash import upcoming_cash_movements
         from .var_fx import load_fx_histories
 
@@ -4467,12 +4474,13 @@ class LocalPortfolioStore:
         with self._connect() as conn:
             conn.execute("begin")
             accounts = [self._account_out(row) for row in conn.execute(
-                "select * from accounts where type != 'ESOP' order by management_company, username, account_id")]
+                "select * from accounts where type = 'Investment' order by management_company, username, account_id")]
             inputs = [self._period_account_inputs(conn, account, start, opening, end, ranges, period_prices,
                                                   chart_dates=dates, missing_close=missing_close)
                       for account in accounts]
             histories = load_fx_histories(self, connection=conn)
             upcoming = upcoming_cash_movements(conn, accounts, valuation_items, today, cached_dividends=cached_dividends)
+        histories = period_fx_histories(inputs, dates, histories, cached_fx=cached_fx, missing_fx=missing_fx, dashboard=True)
         summary = summarize_period(inputs, opening, end, histories)
         return {"period": period, "as_of": today.isoformat(), "date_from": start.isoformat(),
                 "opening_date": opening.isoformat(), "date_to": end.isoformat(), "total": summary["total"],
@@ -4581,6 +4589,14 @@ class LocalPortfolioStore:
                         if field and value is not None and (carried_date := point["oldest_carried_price_date"]):
                             result["oldest_carried_price_date"] = min(result.get("oldest_carried_price_date", carried_date),
                                                                       carried_date)
+                        if field and value is not None and (purchase_date := point["oldest_bond_purchase_price_date"]):
+                            result["oldest_bond_purchase_price_date"] = min(
+                                result.get("oldest_bond_purchase_price_date", purchase_date), purchase_date,
+                            )
+                        if field and value is not None and (order_date := point["oldest_imported_bond_price_date"]):
+                            result["oldest_imported_bond_price_date"] = min(
+                                result.get("oldest_imported_bond_price_date", order_date), order_date,
+                            )
                     elif field and point.get("native_unavailable_reason") == "mixed_transaction_currencies":
                         reasons.append("mixed_transaction_currencies")
                 if field and point:
@@ -4851,10 +4867,9 @@ class LocalPortfolioStore:
         person_name = " ".join(str(filters.get("person_name") or "").split()).casefold()
         if account_id:
             accounts = [item for item in accounts if item["id"] == account_id]
-        if account_type == "dashboard_accounts":
-            accounts = [item for item in accounts if item["type"] != "ESOP"]
-        elif account_type:
-            accounts = [item for item in accounts if item["type"] == account_type]
+        if account_type:
+            required_type = "Investment" if account_type == "dashboard_accounts" else account_type
+            accounts = [item for item in accounts if item["type"] == required_type]
         if location:
             location_key = _location_key(location)
             accounts = [item for item in accounts if _location_key(item["location"]) == location_key]
@@ -5096,12 +5111,28 @@ class LocalPortfolioStore:
                     },
                 )
                 self._apply_tx(position, tx)
+                if period_prices:
+                    imported_buy = (tx["source"] == EXTERNAL_IMPORT_SOURCE and tx["action"] == "ADD"
+                                    and tx["comments"] == "Imported source BUY")
+                    recorded_buy = tx["action"] == "BUY" and tx["source"] in {"manual", "mcp"}
+                    if position["quantity"] <= 1e-9:
+                        position.pop("bond_purchase_price", None)
+                    elif (position["asset_class"] in {"BOND", "FIXED_INCOME"}
+                          and tx["asset_class"] == position["asset_class"] and tx["currency"] == currency
+                          and tx["quantity"] > 0 and (recorded_buy or imported_buy)):
+                        unit = normalize_transaction_price(1.0, position["location"], position["asset_class"], currency,
+                                                           position["stock_market"], "BUY", market_price_input=True)
+                        if _period_price_has_expected_units(tx, unit):
+                            position["bond_purchase_price"] = (date.fromisoformat(tx["trade_date"]), float(tx["price"]),
+                                                               imported_buy)
             value = cash if cash is not None else 0.0
             basis = 0.0
             realized = 0.0
             unrealized = 0.0
             marks_available = True
             oldest_carried_price_date = None
+            oldest_bond_purchase_price_date = None
+            oldest_imported_bond_price_date = None
             expired_price_mark = False
             for position in positions.values():
                 if abs(position["quantity"]) <= 1e-9:
@@ -5109,17 +5140,17 @@ class LocalPortfolioStore:
                 listing = (position["symbol"], position["stock_market"])
                 if listing not in prices_by_listing:
                     if period_prices:
-                        rows, carry, expires = period_prices(*listing, currency, position["asset_class"], position["location"])
+                        rows, carry, expires, bond = period_prices(*listing, currency, position["asset_class"], position["location"])
                     else:
                         rows = self.price_history(*listing, to_date=to_date)
-                        carry, expires = [], None
+                        carry, expires, bond = [], None, False
                     ranges = (valuation_ranges or {}).get(_valuation_key({**position, "account_id": account["id"]}))
                     field = "current_close" if boundary_transactions is not None else "current"
                     prices_by_listing[listing] = (
                         [row["price_date"] for row in rows], rows, valuation_quote(ranges, price_field=field),
-                        [row["price_date"] for row in carry], carry, expires,
+                        [row["price_date"] for row in carry], carry, expires, bond,
                     )
-                price_dates, rows, quote, carry_dates, carry, expires = prices_by_listing[listing]
+                price_dates, rows, quote, carry_dates, carry, expires, bond = prices_by_listing[listing]
                 index = bisect_right(price_dates, day.isoformat()) - 1
                 local = rows[index] if index >= 0 else None
                 latest = float(local["price"]) if local else abs(position["cost_basis"] / position["quantity"])
@@ -5131,14 +5162,28 @@ class LocalPortfolioStore:
                 has_close = (marked_date is not None and latest > 0 and not expired
                              and (day - marked_date).days <= MAX_MARK_AGE_DAYS)
                 carry_index = bisect_right(carry_dates, day.isoformat()) - 1
+                carried_date = None
                 if carry_index >= 0:
                     earlier = carry[carry_index]
                     earlier_date = date.fromisoformat(earlier["price_date"])
                     if not has_close and not (expires and earlier_date < expires <= day):
                         marked_date, latest, has_close = earlier_date, float(earlier["price"]), True
                     if has_close and marked_date == earlier_date < day and latest == earlier["price"]:
-                        if oldest_carried_price_date is None or earlier["price_date"] < oldest_carried_price_date:
-                            oldest_carried_price_date = earlier["price_date"]
+                        carried_date = earlier["price_date"]
+                purchase = position.get("bond_purchase_price") if bond else None
+                if purchase:
+                    buy_date, buy_price, imported_buy = purchase
+                    if expires and expires <= day:
+                        expired = True
+                    elif not has_close:
+                        marked_date, latest, has_close = buy_date, buy_price, True
+                        date_key = buy_date.isoformat()
+                        if imported_buy:
+                            oldest_imported_bond_price_date = min(oldest_imported_bond_price_date or date_key, date_key)
+                        else:
+                            oldest_bond_purchase_price_date = min(oldest_bond_purchase_price_date or date_key, date_key)
+                if carried_date:
+                    oldest_carried_price_date = min(oldest_carried_price_date or carried_date, carried_date)
                 expired_price_mark = expired_price_mark or (expired and not has_close)
                 marks_available = marks_available and has_close
                 if not has_close and missing_close and native_available and day in backfill_dates:
@@ -5170,7 +5215,9 @@ class LocalPortfolioStore:
                     "native_provenance": "computed_single_currency",
                     **({"boundary_marks_available": marks_available and loan["complete"] and cash is not None and math.isfinite(cash),
                         "boundary_prices_missing": not marks_available, "cash_observation_date": cash_observation_date,
-                        "oldest_carried_price_date": oldest_carried_price_date, "expired_price_mark": expired_price_mark}
+                        "oldest_carried_price_date": oldest_carried_price_date, "expired_price_mark": expired_price_mark,
+                        "oldest_bond_purchase_price_date": oldest_bond_purchase_price_date,
+                        "oldest_imported_bond_price_date": oldest_imported_bond_price_date}
                        if boundary_transactions is not None else {}),
                 }
             )

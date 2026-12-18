@@ -157,23 +157,35 @@ Advanced risk scoring should add suitability and market-risk proxies when data i
 
 ## Dashboard
 
-The Account equity card reads saved period figures first. When eligible stock
-closes are missing at the opening or closing boundary, the card requests a
-bounded background backfill through the existing authenticated viewer path.
+The investment equity period card and investment reports include only
+Investment accounts. Preserve the equity headline scope and count transfers
+across the investment boundary as external flows. The card and report read
+saved figures first and request bounded historical backfill for eligible stock
+closes and missing exchange rates through the authenticated viewer path.
+Use the Bank of Israel's dated representative rates in ILS per foreign unit.
+Keep historical provider evidence in the market cache, below saved FX
+observations on the same date. Use the valuation date or the preceding seven
+calendar days and include dated flows and mixed-currency chart observations.
 Use the latest verified raw close for the same listing and currency, dated on
 or before the boundary and no more than seven calendar days old. For manually
 priced instruments such as bonds, use the latest eligible saved price on or before
 the boundary without an age limit. Use the normalized saved price in the listing's
 currency, retain the observation date and label carried valuations as estimates.
+For a bond with no eligible saved quote, the last recorded buy in the current
+open long position may supply a dated estimate. Approve an imported position
+entry for this fallback only when the importer identifies a dated buy order.
+Label its normalized order price separately from recorded executions or
+observed market prices. Discard purchase and order estimates on full exit or
+at maturity. Preserve the position's original cash treatment.
 Do not carry a mark across known maturity or expiry. Treat import-time holdings
 estimates as unverified bond marks. Keep the actual trade date and historical
 positions. Imported holdings use the latest explicit
 cash update at or before each valuation, then apply recorded cash movements
 after that update. Carrying cash forward is disclosed as an estimate. Never
 backdate undated imported cash. Preserve local price precedence and exact-date
-statements. Fund-linked accounts still use statements. Report and PDF reads reuse the cached
-evidence. If the lookup cannot fill a gap, leave the affected value unavailable
-and use Retry price lookup. Verify with a weekend or market holiday, a later
+statements. Report and PDF reads reuse the cached evidence. If the lookup
+cannot fill a gap, leave the affected value unavailable and retry from the
+card or update the report period. Verify with a weekend or market holiday, a later
 quote that must be excluded, and withheld or mismatched source evidence.
 
 For chart changes, use the [chart visualization skill](../data-visualization-engineer/SKILL.md).
