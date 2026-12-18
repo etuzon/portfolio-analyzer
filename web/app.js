@@ -10990,6 +10990,9 @@ function reportPerformanceReason(reason) {
   const reasonLabels = {
     opening_history_missing: "Opening value is missing",
     closing_history_missing: "Closing value is missing",
+    missing_dated_cash_balance: "A recorded cash balance is needed on or before the valuation date",
+    missing_historical_closes: "Historical closing prices are missing",
+    matured_security_needs_value: "An expired or matured security needs a new valuation",
     unclassified_cash_adjustment: "Classify balance adjustments in Cash history",
     unclassified_position_change: "A position changed without a recorded cash movement",
     missing_historical_fx: "Historical exchange rates are missing",
@@ -11015,6 +11018,10 @@ function renderPeriodPerformance(performance) {
   const row = (item, name, highlight = false) => {
     const key = highlight ? "total" : item.account_id ? `account-${item.account_id}` : `currency-${item.currency}`;
     const reasons = [...new Set((item.reasons || []).map(reportPerformanceReason))];
+    if (item.carried_cash_balance) reasons.push(t("Estimated using the last recorded cash balance and later recorded movements"));
+    if (item.oldest_carried_price_date) {
+      reasons.push(t("Estimated using earlier saved prices, oldest from {date}").replace("{date}", formatDate(item.oldest_carried_price_date)));
+    }
     const details = [["Opening equity", item.opening_value], ["Net capital flows", item.net_flows], ["Closing equity", item.closing_value]];
     return `<tr${highlight ? ' class="report-performance-total"' : ""}><th scope="row"><span>${esc(name)}</span>${item.currency ? ` <small class="report-performance-currency" dir="ltr">${esc(item.currency)}</small>` : ""}
       ${reasons.length ? `<ul class="report-performance-reasons">${reasons.map((reason) => `<li>${esc(reason)}</li>`).join("")}</ul>` : ""}

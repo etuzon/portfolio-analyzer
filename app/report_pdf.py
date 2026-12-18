@@ -14,6 +14,7 @@ from reportlab.lib.enums import TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
@@ -105,6 +106,11 @@ _HE = {
     "Mixed transaction currencies": "תנועות במטבעות שונים",
     "No accounts": "אין חשבונות",
     "Linked funds require opening and closing account statements": "חשבונות עם קופות מקושרות דורשים דוחות חשבון לפתיחה ולסגירה",
+    "A recorded cash balance is needed on or before the valuation date": "נדרשת יתרת מזומן שנרשמה בתאריך החישוב או לפניו",
+    "Historical closing prices are missing": "חסרים שערי נעילה היסטוריים",
+    "An expired or matured security needs a new valuation": "נדרשת הערכת שווי חדשה לנייר שהגיע למועד הפקיעה או הפדיון",
+    "Estimated using earlier saved prices, oldest from {date}": "אומדן לפי מחירים שמורים קודמים, המוקדם שבהם מ־{date}",
+    "Estimated using the last recorded cash balance and later recorded movements": "אומדן לפי יתרת המזומן האחרונה שנרשמה ותנועות שנרשמו אחריה",
     "Profit is closing equity minus opening equity and net contributions. Return uses the daily-weighted Modified Dietz estimate. Accounts with linked funds use recorded statements.": "הרווח הוא שווי הסגירה פחות שווי הפתיחה ותנועות ההון נטו. התשואה היא אומדן Modified Dietz המשקלל את תנועות ההון לפי מספר הימים. חשבונות עם קופות מקושרות מחושבים לפי דוחות החשבון שנשמרו.",
     "Page": "עמוד",
 }
@@ -125,6 +131,9 @@ _HOLDING_ASSET_LABELS = {
 _PERFORMANCE_REASONS = {
     "opening_history_missing": "Missing opening value",
     "closing_history_missing": "Missing closing value",
+    "missing_dated_cash_balance": "A recorded cash balance is needed on or before the valuation date",
+    "missing_historical_closes": "Historical closing prices are missing",
+    "matured_security_needs_value": "An expired or matured security needs a new valuation",
     "unclassified_cash_adjustment": "Unclassified cash adjustment",
     "unclassified_position_change": "Unclassified position movement",
     "missing_historical_fx": "Missing historical exchange rates",
@@ -338,6 +347,7 @@ def _scope_rows(report: dict[str, Any], date_from: str, date_to: str, language: 
 
 def _performance_section(performance, language, styles):
     total = performance["total"]
+    label_width = 68 * mm
     rows = [[_tr(label, language) for label in (
         "Account", "Starting value", "Ending value", "Net contributions", "Period profit", "Return %",
     )]]
@@ -351,15 +361,27 @@ def _performance_section(performance, language, styles):
         amounts = [_money(row[key], row["currency"]) if row[key] is not None else missing
                    for key in ("opening_value", "closing_value", "net_flows", "profit")]
         percent = row["return_percent"]
-        if row["reasons"]:
-            reason = ", ".join(_tr(_PERFORMANCE_REASONS.get(key, "Unavailable"), language) for key in row["reasons"])
-            label = f"{label}\n{reason}"
+        notes = [_tr(_PERFORMANCE_REASONS.get(key, "Unavailable"), language) for key in row["reasons"]]
+        if row.get("carried_cash_balance"):
+            notes.append(_tr("Estimated using the last recorded cash balance and later recorded movements", language))
+        if row.get("oldest_carried_price_date"):
+            notes.append(_tr("Estimated using earlier saved prices, oldest from {date}", language).format(
+                date=_date_text(row["oldest_carried_price_date"])))
+        if language == "he":
+            style = styles["table"]
+            # Wrap logical Hebrew text within the padded cell before
+            # reordering each visual line for ReportLab.
+            lines = [line for text in (label, *notes)
+                     for line in simpleSplit(text, style.fontName, style.fontSize, label_width - 10)]
+            label = Paragraph("<br/>".join(html.escape(_display(line)) for line in lines), style)
+        elif notes:
+            label = "\n".join((label, *notes))
         rows.append([label, *amounts, f"{_number(percent)}%" if percent is not None else missing])
     return [
         _paragraph(_tr("Period performance", language), styles["h2"]),
         _paragraph(f"{_date_text(performance['date_from'])} - {_date_text(performance['date_to'])}"
                    f"  |  {_tr('Opening equity as of', language)} {_date_text(performance['opening_date'])}", styles["small"]),
-        _table(rows, [68 * mm, 40 * mm, 40 * mm, 40 * mm, 40 * mm, 30 * mm], styles),
+        _table(rows, [label_width, 40 * mm, 40 * mm, 40 * mm, 40 * mm, 30 * mm], styles),
         _paragraph(_tr("Profit is closing equity minus opening equity and net contributions. Return uses the daily-weighted Modified Dietz estimate. Accounts with linked funds use recorded statements.",
                        language), styles["small"]),
     ]

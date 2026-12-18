@@ -1,9 +1,9 @@
-from datetime import date
+from datetime import date, datetime
 from uuid import uuid4
 
 import pytest
 
-from app import main
+from app import local_portfolio, main
 from app.local_portfolio import CashBalanceError, LocalPortfolioStore, to_dict
 from app.metrics import price_range_metrics
 from app.models import Ohlcv
@@ -46,6 +46,88 @@ def price(store, day, amount, currency="USD"):
 def performance(store, *, valuation_items=None, **filters):
     return store.reports({**filters, "performance_from": START, "performance_to": END},
                          valuation_items=valuation_items)["performance"]
+
+
+def test_imported_account_carries_recorded_cash_with_later_ledger_movements(store, monkeypatch):
+    class CashClock(datetime):
+        day = 20
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2024, 12, cls.day, 15, tzinfo=tz)
+
+    owner = account(store, "Imported shares", 900)
+    store.add_transaction({"account_db_id": owner["id"], "action": "ADD", "symbol": "ABC",
+                           "stock_market": "NYSE", "quantity": 10, "price_input": 10,
+                           "trade_date": "2024-12-18", "source": "external_import"})
+    monkeypatch.setattr(local_portfolio, "datetime", CashClock)
+    activity(store, owner, "deposit", 25, date(2024, 12, 20))
+    store.update_account_cash(owner["id"], cash_request(store, owner, target_cash=100))
+    activity(store, owner, "fee", 5, date(2024, 12, 20))
+    monkeypatch.undo()
+    activity(store, owner, "deposit", 30)
+    price(store, "2024-12-31", 12)
+    price(store, END, 13)
+    total = performance(store)["total"]
+    assert (total["opening_value"], total["closing_value"], total["net_flows"], total["profit"]) == (215, 255, 30, 10)
+    assert total["carried_cash_balance"] is True
+    assert store.portfolio_card("month", END, [], cached_dividends=None)["total"] == total
+
+
+def test_cash_only_source_import_does_not_backdate_latest_balance(store):
+    owner = account(store, "Cash account", 50)
+    sync = store.import_external([], [{"account": "Cash account", "currency": "USD", "cash": 999}])
+    assert sync["account_cash_updated"] == 1
+    assert store.account_cash_balance(owner["id"])["cash"] == 999
+    result = performance(store)["total"]
+    assert result["opening_value"] is None
+    assert "missing_dated_cash_balance" in result["reasons"]
+
+
+def test_manual_bond_price_carries_at_saved_face_value_units(store):
+    owner = account(store, "Bond", 1000)
+    listing = {"symbol": "TESTBOND", "stock_market": "OTC", "asset_class": "BOND",
+               "location": "USA", "currency": "USD"}
+    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "BUY", "quantity": 1000,
+                           "price_input": 99, "trade_date": "2024-11-28"})
+    for day, quote, source in (("2024-12-01", 97.591, "manual"), ("2024-12-05", 105, "external_import"),
+                               ("2024-12-29", 104, "source_import"), ("2025-01-02", 98, "api_evidence"),
+                               ("2025-01-11", 250, "manual")):
+        store.save_price({**listing, "price_date": day, "price_input": quote, "source": source})
+    total = performance(store)["total"]
+    assert (total["opening_value"], total["closing_value"], total["profit"]) == pytest.approx((1050, 990, -60))
+    assert total["oldest_carried_price_date"] == "2025-01-02"
+
+    # Without a recent dated source quote, the older explicit price can carry
+    # across the opening date, while the import-time holding estimate cannot.
+    imported_price = next(row for row in store.price_history("TESTBOND", "OTC") if row["source"] == "source_import")
+    store.delete_price(imported_price["id"])
+    total = performance(store)["total"]
+    assert (total["opening_value"], total["closing_value"], total["profit"]) == pytest.approx((985.91, 990, 4.09))
+    assert total["oldest_carried_price_date"] == "2024-12-01"
+    assert store.portfolio_card("month", END, [], cached_dividends=None)["total"] == total
+
+
+def test_saved_bond_mark_is_not_carried_across_its_maturity(store):
+    owner = account(store, "Maturing bond", 1000)
+    listing = {"symbol": "MATBOND", "stock_market": "OTC", "asset_class": "BOND",
+               "location": "USA", "currency": "USD"}
+    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "BUY", "quantity": 1000,
+                           "price_input": 95, "trade_date": "2024-11-28", "maturity_date": "2025-01-05"})
+    store.save_price({**listing, "price_date": "2025-01-03", "price_input": 99})
+    total = performance(store)["total"]
+    assert total["closing_value"] is None
+    assert "matured_security_needs_value" in total["reasons"]
+
+
+def test_manual_bond_mark_with_wrong_price_units_is_unavailable(store):
+    owner = account(store, "Bond with mismatched mark", 1000)
+    listing = {"symbol": "WRONGUNITS", "stock_market": "OTC", "asset_class": "BOND", "currency": "USD"}
+    store.add_transaction({**listing, "account_db_id": owner["id"], "action": "BUY", "quantity": 1000,
+                           "location": "USA", "price_input": 95, "trade_date": "2024-11-28"})
+    store.save_price({**listing, "location": "United Kingdom", "price_date": "2024-12-01", "price_input": 97.591})
+    total = performance(store)["total"]
+    assert (total["opening_value"], total["closing_value"], total["profit"]) == (None, None, None)
 
 
 def test_profit_includes_trading_and_income_but_excludes_capital_movements(store):

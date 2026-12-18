@@ -86,6 +86,10 @@ def _summary(accounts, currency, opening, closing, rate_reader=None):
     if not accounts:
         row["reasons"] = ["no_accounts"]
         return row
+    if any(account.get("carried_cash_balance") for account in accounts):
+        row["carried_cash_balance"] = True
+    if carried_dates := [account["oldest_carried_price_date"] for account in accounts if account.get("oldest_carried_price_date")]:
+        row["oldest_carried_price_date"] = min(carried_dates)
 
     def convert(amount, native, day):
         if amount is None or amount == 0 or rate_reader is None:

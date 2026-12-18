@@ -161,10 +161,17 @@ The Account equity card reads saved period figures first. When eligible stock
 closes are missing at the opening or closing boundary, the card requests a
 bounded background backfill through the existing authenticated viewer path.
 Use the latest verified raw close for the same listing and currency, dated on
-or before the boundary and no more than seven calendar days old. Keep the actual
-trade date, historical positions and cash. Recalculate from the provider cache,
-preserve local price precedence and exact-date statements, and keep imported or
-fund-linked accounts on statement values. Report and PDF reads reuse the cached
+or before the boundary and no more than seven calendar days old. For manually
+priced instruments such as bonds, use the latest eligible saved price on or before
+the boundary without an age limit. Use the normalized saved price in the listing's
+currency, retain the observation date and label carried valuations as estimates.
+Do not carry a mark across known maturity or expiry. Treat import-time holdings
+estimates as unverified bond marks. Keep the actual trade date and historical
+positions. Imported holdings use the latest explicit
+cash update at or before each valuation, then apply recorded cash movements
+after that update. Carrying cash forward is disclosed as an estimate. Never
+backdate undated imported cash. Preserve local price precedence and exact-date
+statements. Fund-linked accounts still use statements. Report and PDF reads reuse the cached
 evidence. If the lookup cannot fill a gap, leave the affected value unavailable
 and use Retry price lookup. Verify with a weekend or market holiday, a later
 quote that must be excluded, and withheld or mismatched source evidence.

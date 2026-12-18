@@ -129,6 +129,7 @@ EXPORT_TABLES = {
         "location",
         "currency",
         "initial_cash",
+        "initial_cash_imported",
         "username",
         "account_id",
         "management_company",
@@ -352,6 +353,7 @@ class LocalPortfolioStore:
                         location text not null,
                         currency text not null,
                         initial_cash real not null default 0,
+                        initial_cash_imported integer not null default 0,
                         username text not null default '',
                         account_id text not null default '',
                         management_company text not null default '',
@@ -617,6 +619,7 @@ class LocalPortfolioStore:
                 conn.execute("create index if not exists idx_equity_transitions_source on equity_transitions(source_security_id, effective_date)")
                 conn.execute("create index if not exists idx_company_report_predictions_symbol on company_report_predictions(symbol, created_at desc)")
                 self._ensure_column(conn, "accounts", "persons", "text not null default '[]'")
+                self._ensure_column(conn, "accounts", "initial_cash_imported", "integer not null default 0")
                 self._ensure_column(conn, "company_report_predictions", "checked_at", "text not null default ''")
                 self._ensure_column(conn, "company_report_predictions", "recorded_at", "text not null default ''")
                 outlook_journal.initialize(conn)
@@ -1041,6 +1044,8 @@ class LocalPortfolioStore:
             record["name"] = _full_person_name(record["first_name"], record["last_name"]) or record.get("name", "")
         if "persons" in record:
             record["persons"] = json.dumps(_clean_persons(record.get("persons")))
+        if "initial_cash_imported" in record:
+            record["initial_cash_imported"] = int(record["initial_cash_imported"] in (1, "1"))
         for key in ["initial_cash", "quantity", "price_input", "price", "amount", "factor", "value", "cash", "profit", "profit_percent", "strike_price", "purchase_price", "contract_multiplier", "manual_share_value", "conversion_ratio", "early_exercise_allowed", "retire_age", "gross_amount", "tax_amount", "net_amount", "score"]:
             if key in record:
                 record[key] = _number(record.get(key), 0)
@@ -1696,6 +1701,8 @@ class LocalPortfolioStore:
                   type = excluded.type,
                   location = excluded.location,
                   currency = excluded.currency,
+                  initial_cash_imported = case when accounts.initial_cash = excluded.initial_cash
+                                                then accounts.initial_cash_imported else 0 end,
                   initial_cash = excluded.initial_cash,
                   username = excluded.username,
                   account_id = excluded.account_id,
@@ -4384,7 +4391,16 @@ class LocalPortfolioStore:
                    "location": location, "asset_class": asset_class, "data_source": "LOCAL"}
         if security:
             listing.update(symbol=security["symbol"], secondary_symbol=security["secondary_symbol"],
-                           location=security["location"], instrument_type=security["instrument_type"], data_source="MANUAL")
+                           location=security["location"], instrument_type=security["instrument_type"], data_source="MANUAL",
+                           maturity_date=security.get("maturity_date"), expiration_date=security.get("expiration_date"))
+        if asset_class in {"BOND", "FIXED_INCOME"} and not listing.get("maturity_date"):
+            with self._connect() as conn:
+                stored = conn.execute(
+                    "select maturity_date from bond_maturity_dates where symbol = ? and stock_market = ?",
+                    (_clean_security_symbol(symbol), str(market).strip().upper()),
+                ).fetchone()
+            if stored:
+                listing["maturity_date"] = stored["maturity_date"]
         return listing
 
     def _period_price_reader(self, opening, end, cached_closes):
@@ -4393,20 +4409,30 @@ class LocalPortfolioStore:
         @cache
         def read(symbol, market, currency, asset_class, location):
             # One series per listing and denomination within this report, including holdings sold since.
-            rows = self.price_history(symbol, market, from_date=earliest, to_date=end)
-            local = self._price_rows_in_currency(rows, currency)
-            if cached_closes is None:
-                return local
             listing = self._period_listing(symbol, market, currency, asset_class, location)
-            if not listing:
-                return local
-            closes = cached_closes(listing, earliest, end)
-            if not closes:
-                return local
+            manual_market = str(market).upper() in {"MANUAL", "PRIVATE"}
+            bond = asset_class in {"BOND", "FIXED_INCOME"}
+            carry_enabled = bool(listing) and (manual_market or bond or asset_class in {"PRIVATE_STOCK", "MUTUALFUND", "FUND"})
+            rows = self.price_history(symbol, market, from_date=None if carry_enabled else earliest, to_date=end)
+            local = self._price_rows_in_currency(rows, currency)
+            carry = []
+            expires = None
+            if carry_enabled:
+                sources = {"manual", "mcp", "web_evidence"}
+                if manual_market or bond:
+                    sources.add("api_evidence")  # Verified observations already saved in local price units.
+                unit = normalize_transaction_price(1.0, location, asset_class, currency, market, "BUY",
+                                                   market_price_input=True)
+                local = [row for row in local if row["asset_class"] == asset_class
+                         and not (bond and row["source"] == EXTERNAL_IMPORT_SOURCE)
+                         and _period_price_has_expected_units(row, unit)]
+                carry = [row for row in local if row["source"] in sources]
+                expires = _parse_date(listing.get("maturity_date") or listing.get("expiration_date"))
+            closes = cached_closes(listing, earliest, end) if cached_closes is not None and listing else {}
             by_day = {day.isoformat(): {"price_date": day.isoformat(), "price": price}
                       for day, price in closes.items()}
             by_day.update((row["price_date"], row) for row in local)
-            return [by_day[day] for day in sorted(by_day)]
+            return [by_day[day] for day in sorted(by_day)], carry, expires
 
         return read
 
@@ -4463,9 +4489,19 @@ class LocalPortfolioStore:
             """select * from transactions where account_db_id = ? and trade_date <= ?
                order by trade_date, created_at, id""", (account_id, end.isoformat()),
         ).fetchall()]
+        # An imported account can hold undated source cash even in a period
+        # before its first imported order. Inspect provenance without using
+        # any future transaction amount or position.
+        imported = bool(account.get("initial_cash_imported")) or any(
+            _is_external_import_source(tx["source"]) for tx in transactions
+        ) or bool(conn.execute(
+            """select 1 from transactions where account_db_id = ? and trade_date > ?
+               and substr(lower(trim(source)), -7) = '_import' limit 1""",
+            (account_id, end.isoformat()),
+        ).fetchone())
         initial = _finite_cash_number(account.get("initial_cash"))
         transaction_days = [_parse_date(tx["trade_date"]) for tx in transactions]
-        valid_cash = initial is not None and all(
+        valid_cash = (imported or initial is not None) and all(
             day is not None and day.isoformat() == tx["trade_date"]
             and all(_finite_cash_number(tx[field]) is not None and tx[field] >= 0 for field in ("quantity", "price"))
             and math.isfinite(tx["quantity"] * tx["price"])
@@ -4515,18 +4551,17 @@ class LocalPortfolioStore:
         linked_funds = bool(missing and conn.execute(
             "select 1 from funds where account_id = ? limit 1", (account_id,),
         ).fetchone())
-        imported = any(_is_external_import_source(tx["source"]) for tx in transactions)
         calculated = {}
         created = _parse_date(account.get("created_at"))
         first_activity = min(transaction_days, default=None)
-        if missing and not linked_funds and not imported:
+        if missing and not linked_funds:
             backfill_dates = {day for day in (opening, end) if day in missing and
                               ((created is not None and created <= day) or
                                (first_activity is not None and first_activity <= day))}
             calculated = {point["date"]: point for point in self._computed_trend_for_account(
                 account, opening, end, connection=conn, valuation_ranges=valuation_ranges,
                 boundary_transactions=transactions, extra_dates=missing, period_prices=period_prices,
-                missing_close=missing_close, backfill_dates=backfill_dates,
+                missing_close=missing_close, backfill_dates=backfill_dates, require_cash_observation=imported,
             )}
         values = {}
         for day in dates:
@@ -4536,13 +4571,25 @@ class LocalPortfolioStore:
             if key not in statements:
                 has_activity = first_activity is not None and first_activity <= day
                 existed = (created is not None and created <= day) or has_activity
-                unfunded = initial == 0 and created is not None and day < created <= end and not has_activity
+                unfunded = not imported and initial == 0 and created is not None and day < created <= end and not has_activity
                 point = calculated.get(key, {})
                 if existed or unfunded:
                     if point.get("native_available") and point.get("boundary_marks_available"):
                         value = _finite_cash_number(point.get("value"))
+                        if field and value is not None and imported and point["cash_observation_date"] < key:
+                            result["carried_cash_balance"] = True
+                        if field and value is not None and (carried_date := point["oldest_carried_price_date"]):
+                            result["oldest_carried_price_date"] = min(result.get("oldest_carried_price_date", carried_date),
+                                                                      carried_date)
                     elif field and point.get("native_unavailable_reason") == "mixed_transaction_currencies":
                         reasons.append("mixed_transaction_currencies")
+                if field and point:
+                    if imported and point["cash"] is None:
+                        reasons.append("missing_dated_cash_balance")
+                    if imported and point["boundary_prices_missing"]:
+                        reasons.append("missing_historical_closes")
+                    if point["expired_price_mark"]:
+                        reasons.append("matured_security_needs_value")
             if field:
                 result[field] = value
                 if value is None:
@@ -4635,7 +4682,8 @@ class LocalPortfolioStore:
                         if conn.execute("select 1 from transactions where account_db_id = ? and source in (?,?,?) limit 1", (account["id"], *CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE)).fetchone():
                             preserved_local_cash.append({"account_id": account["id"], "reason": "local_cash_adjustment_preserved"})
                         else:
-                            conn.execute("update accounts set initial_cash = ? where id = ?", (_number(cash_item.get("cash"), 0), account["id"]))
+                            conn.execute("update accounts set initial_cash = ?, initial_cash_imported = 1 where id = ?",
+                                         (_number(cash_item.get("cash"), 0), account["id"]))
                             updated_account_cash += 1
                     accounts_by_key[key] = self._account_out(self._account(account["id"]))
 
@@ -4992,7 +5040,7 @@ class LocalPortfolioStore:
         self, account: dict[str, Any], from_date: date, to_date: date, *,
         connection: sqlite3.Connection | None = None, extra_dates: list[date] | None = None,
         valuation_ranges: dict | None = None, boundary_transactions: list[dict] | None = None, period_prices=None,
-        missing_close=None, backfill_dates=(),
+        missing_close=None, backfill_dates=(), require_cash_observation=False,
     ) -> list[dict[str, Any]]:
         if boundary_transactions is not None:
             transactions = boundary_transactions
@@ -5014,14 +5062,23 @@ class LocalPortfolioStore:
         points = []
         prices_by_listing = {}
         positions: dict[tuple[str, str], dict[str, Any]] = {}
-        cash = float(account["initial_cash"] or 0)
+        cash = None if require_cash_observation else float(account["initial_cash"] or 0)
+        cash_observation_date = None
         next_tx = 0
         for day in dates:
             native_available = bool(currency) and (first_foreign_date is None or day.isoformat() < first_foreign_date)
             while next_tx < len(transactions) and transactions[next_tx]["trade_date"] <= day.isoformat():
                 tx = transactions[next_tx]
                 next_tx += 1
-                cash += _cash_delta(tx)
+                target = None
+                if (require_cash_observation and tx["source"] == CASH_ADJUSTMENT_SOURCE
+                        and str(tx["currency"] or "").strip().upper() == currency):
+                    target = _finite_cash_number(_json_object(tx["comments"]).get("target_cash"))
+                if target is not None:
+                    cash = target
+                    cash_observation_date = tx["trade_date"]
+                elif cash is not None:
+                    cash += _cash_delta(tx)
                 if tx["action"] in CAPITAL_CASH_ACTIONS or tx.get("source") in (*CASH_UPDATE_SOURCES, LOAN_TRANSACTION_SOURCE):
                     continue
                 key = (tx["symbol"], tx["stock_market"])
@@ -5039,24 +5096,30 @@ class LocalPortfolioStore:
                     },
                 )
                 self._apply_tx(position, tx)
-            value = cash
+            value = cash if cash is not None else 0.0
             basis = 0.0
             realized = 0.0
             unrealized = 0.0
             marks_available = True
+            oldest_carried_price_date = None
+            expired_price_mark = False
             for position in positions.values():
                 if abs(position["quantity"]) <= 1e-9:
                     continue
                 listing = (position["symbol"], position["stock_market"])
                 if listing not in prices_by_listing:
                     if period_prices:
-                        rows = period_prices(*listing, currency, position["asset_class"], position["location"])
+                        rows, carry, expires = period_prices(*listing, currency, position["asset_class"], position["location"])
                     else:
                         rows = self.price_history(*listing, to_date=to_date)
+                        carry, expires = [], None
                     ranges = (valuation_ranges or {}).get(_valuation_key({**position, "account_id": account["id"]}))
                     field = "current_close" if boundary_transactions is not None else "current"
-                    prices_by_listing[listing] = ([row["price_date"] for row in rows], rows, valuation_quote(ranges, price_field=field))
-                price_dates, rows, quote = prices_by_listing[listing]
+                    prices_by_listing[listing] = (
+                        [row["price_date"] for row in rows], rows, valuation_quote(ranges, price_field=field),
+                        [row["price_date"] for row in carry], carry, expires,
+                    )
+                price_dates, rows, quote, carry_dates, carry, expires = prices_by_listing[listing]
                 index = bisect_right(price_dates, day.isoformat()) - 1
                 local = rows[index] if index >= 0 else None
                 latest = float(local["price"]) if local else abs(position["cost_basis"] / position["quantity"])
@@ -5064,7 +5127,19 @@ class LocalPortfolioStore:
                 if quote and quote[0] <= day and (marked_date is None or quote[0] > marked_date
                         or (quote[0] == marked_date and local.get("source") != "web_evidence")):
                     marked_date, latest = quote
-                has_close = marked_date is not None and latest > 0 and (day - marked_date).days <= MAX_MARK_AGE_DAYS
+                expired = bool(marked_date and expires and marked_date < expires <= day)
+                has_close = (marked_date is not None and latest > 0 and not expired
+                             and (day - marked_date).days <= MAX_MARK_AGE_DAYS)
+                carry_index = bisect_right(carry_dates, day.isoformat()) - 1
+                if carry_index >= 0:
+                    earlier = carry[carry_index]
+                    earlier_date = date.fromisoformat(earlier["price_date"])
+                    if not has_close and not (expires and earlier_date < expires <= day):
+                        marked_date, latest, has_close = earlier_date, float(earlier["price"]), True
+                    if has_close and marked_date == earlier_date < day and latest == earlier["price"]:
+                        if oldest_carried_price_date is None or earlier["price_date"] < oldest_carried_price_date:
+                            oldest_carried_price_date = earlier["price_date"]
+                expired_price_mark = expired_price_mark or (expired and not has_close)
                 marks_available = marks_available and has_close
                 if not has_close and missing_close and native_available and day in backfill_dates:
                     missing_close((*listing, currency, position["asset_class"], position["location"]), day)
@@ -5093,7 +5168,9 @@ class LocalPortfolioStore:
                     "native_available": native_available,
                     "native_unavailable_reason": "" if native_available else "mixed_transaction_currencies" if currency else "missing_account_currency",
                     "native_provenance": "computed_single_currency",
-                    **({"boundary_marks_available": marks_available and loan["complete"]}
+                    **({"boundary_marks_available": marks_available and loan["complete"] and cash is not None and math.isfinite(cash),
+                        "boundary_prices_missing": not marks_available, "cash_observation_date": cash_observation_date,
+                        "oldest_carried_price_date": oldest_carried_price_date, "expired_price_mark": expired_price_mark}
                        if boundary_transactions is not None else {}),
                 }
             )
@@ -5265,6 +5342,13 @@ def normalize_transaction_price(price_input: float, location: str, asset_class: 
     if usd_face_quote or (currency == "ILS" and market == "TASE"):
         return price_input / 100
     return price_input
+
+
+def _period_price_has_expected_units(row, unit):
+    entered = _finite_cash_number(row.get("price_input"))
+    normalized = _finite_cash_number(row.get("price"))
+    return (entered is not None and normalized is not None and normalized > 0
+            and math.isclose(normalized, entered * unit, rel_tol=1e-9))
 
 
 def denormalize_price(price: float, location: str, asset_class: str) -> float:

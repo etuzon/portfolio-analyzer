@@ -223,8 +223,14 @@ function portfolioCardContent() {
   const ret = Number.isFinite(total.return_percent) ? (total.return_percent > 0 ? "+" : "") + pct(total.return_percent) : t("Not available");
   const monthlyHint = "Period profit divided by the number of calendar months covered. Partial months count in proportion to the days included.";
   const metric = (label, value, result, hint = "") => `<div${hint ? ` title="${esc(t(hint))}"` : ""}><dt>${esc(t(label))}</dt><dd class="${colored(value)}"><bdi dir="ltr">${esc(result)}</bdi></dd></div>`;
-  const reason = total.reasons?.length ? reportPerformanceReason(total.reasons[0])
-    : Number.isFinite(total.profit) && !Number.isFinite(fx?.amount) ? t("Historical exchange rates are missing") : "";
+  const reasons = total.reasons.map(reportPerformanceReason);
+  if (!reasons.length && Number.isFinite(total.profit) && !Number.isFinite(fx?.amount)) {
+    reasons.push(t("Historical exchange rates are missing"));
+  }
+  if (total.carried_cash_balance) reasons.push(t("Estimated using the last recorded cash balance and later recorded movements"));
+  if (total.oldest_carried_price_date) {
+    reasons.push(t("Estimated using earlier saved prices, oldest from {date}").replace("{date}", formatDate(total.oldest_carried_price_date)));
+  }
   const priceStatus = portfolioCardState.backfilling
     ? `<p class="pc-note" role="status">${esc(t("Looking up missing historical prices…"))}</p>`
     : data.historical_prices_missing ? `<p class="pc-note">${esc(t("Some historical closing prices are still missing."))} <button type="button" class="secondary compact-button" id="portfolioCardRetryPrices">${esc(t("Retry price lookup"))}</button></p>` : "";
@@ -233,7 +239,7 @@ function portfolioCardContent() {
     <dl class="pc-metrics">${metric("Period profit", total.profit, portfolioCardAmount(total.profit, total.currency, true))}
       ${metric("Average monthly profit", data.average_monthly_profit, portfolioCardAmount(data.average_monthly_profit, total.currency, true), monthlyHint)}
       ${metric("Estimated return", total.return_percent, ret)}${metric("Account currency impact (ILS)", fx?.amount, portfolioCardAmount(fx?.amount, "ILS", true))}</dl>
-    ${reason ? `<p class="pc-note">${esc(reason)}</p>` : ""}${priceStatus}
+    ${reasons.length ? `<p class="pc-note">${esc([...new Set(reasons)].join(" · "))}</p>` : ""}${priceStatus}
     <details id="portfolioCardCalculation" class="pc-calculation"><summary id="portfolioCardCalcSummary">${esc(t("How equity changed"))}</summary><dl>
     ${equation.map(([label, value], i) => `<div><dt>${i ? `<span aria-hidden="true">${i === 3 ? "=" : "+"}</span> ` : ""}${esc(t(label))}</dt><dd><bdi dir="ltr">${esc(portfolioCardAmount(value, total.currency))}</bdi></dd></div>`).join("")}</dl><p class="pc-note">${esc(t(monthlyHint))}</p><p class="pc-note">${esc(t("Currency impact compares profit in ILS with native-currency profit converted at the closing rate."))}</p></details>
     <div class="pc-lower">${portfolioCardTrend(data)}${portfolioCardMovements(data)}</div>`;
