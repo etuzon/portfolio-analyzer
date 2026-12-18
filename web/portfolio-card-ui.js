@@ -10,7 +10,7 @@ const portfolioCardDateChoices = {
 
 function initialPortfolioCardState() {
   return { period: "month", choice: "month", appliedRange: null, inputs: {}, rangeError: null,
-    draftChanged: false, scope: "", key: "", request: null, data: null, table: null, error: false };
+    draftChanged: false, scope: "", key: "", request: null, data: null, table: null, error: false, backfilling: false };
 }
 const portfolioCardState = initialPortfolioCardState();
 
@@ -225,12 +225,15 @@ function portfolioCardContent() {
   const metric = (label, value, result, hint = "") => `<div${hint ? ` title="${esc(t(hint))}"` : ""}><dt>${esc(t(label))}</dt><dd class="${colored(value)}"><bdi dir="ltr">${esc(result)}</bdi></dd></div>`;
   const reason = total.reasons?.length ? reportPerformanceReason(total.reasons[0])
     : Number.isFinite(total.profit) && !Number.isFinite(fx?.amount) ? t("Historical exchange rates are missing") : "";
+  const priceStatus = portfolioCardState.backfilling
+    ? `<p class="pc-note" role="status">${esc(t("Looking up missing historical prices…"))}</p>`
+    : data.historical_prices_missing ? `<p class="pc-note">${esc(t("Some historical closing prices are still missing."))} <button type="button" class="secondary compact-button" id="portfolioCardRetryPrices">${esc(t("Retry price lookup"))}</button></p>` : "";
   const equation = [["Opening equity", total.opening_value], ["Net capital flows", total.net_flows], ["Period profit", total.profit], ["Closing equity", total.closing_value]];
   return header + failure + `<div class="pc-period"><bdi dir="ltr">${esc(formatDate(data.date_from))} – ${esc(formatDate(data.date_to))}</bdi></div>
     <dl class="pc-metrics">${metric("Period profit", total.profit, portfolioCardAmount(total.profit, total.currency, true))}
       ${metric("Average monthly profit", data.average_monthly_profit, portfolioCardAmount(data.average_monthly_profit, total.currency, true), monthlyHint)}
       ${metric("Estimated return", total.return_percent, ret)}${metric("Account currency impact (ILS)", fx?.amount, portfolioCardAmount(fx?.amount, "ILS", true))}</dl>
-    ${reason ? `<p class="pc-note">${esc(reason)}</p>` : ""}
+    ${reason ? `<p class="pc-note">${esc(reason)}</p>` : ""}${priceStatus}
     <details id="portfolioCardCalculation" class="pc-calculation"><summary id="portfolioCardCalcSummary">${esc(t("How equity changed"))}</summary><dl>
     ${equation.map(([label, value], i) => `<div><dt>${i ? `<span aria-hidden="true">${i === 3 ? "=" : "+"}</span> ` : ""}${esc(t(label))}</dt><dd><bdi dir="ltr">${esc(portfolioCardAmount(value, total.currency))}</bdi></dd></div>`).join("")}</dl><p class="pc-note">${esc(t(monthlyHint))}</p><p class="pc-note">${esc(t("Currency impact compares profit in ILS with native-currency profit converted at the closing rate."))}</p></details>
     <div class="pc-lower">${portfolioCardTrend(data)}${portfolioCardMovements(data)}</div>`;
@@ -243,7 +246,7 @@ function portfolioCardSection() {
   // Preserve the card's footprint while the replacement dashboard is packed.
   const replacingScope = portfolioCardState.scope && portfolioCardState.scope !== portfolioCardScope();
   const height = previous && (replacingScope || previous.style.minHeight) ? previous.getBoundingClientRect().height : 0;
-  return `<section id="portfolioCardInsights" class="portfolio-card-insights" aria-labelledby="portfolioCardTitle"${height ? ` style="min-height:${height}px"` : ""}${portfolioCardState.request ? ' aria-busy="true"' : ""}>${portfolioCardContent()}</section>`;
+  return `<section id="portfolioCardInsights" class="portfolio-card-insights" aria-labelledby="portfolioCardTitle"${height ? ` style="min-height:${height}px"` : ""}${portfolioCardState.request && !portfolioCardState.backfilling ? ' aria-busy="true"' : ""}>${portfolioCardContent()}</section>`;
 }
 
 function paintPortfolioCard() {
@@ -295,17 +298,28 @@ async function syncPortfolioCard() {
   const scope = portfolioCardScope();
   const changedScope = scope !== portfolioCardState.scope;
   if (changedScope) Object.assign(portfolioCardState, { scope, data: null, table: null, error: false });
-  Object.assign(portfolioCardState, { request, key });
+  Object.assign(portfolioCardState, { request, key, backfilling: false });
   if (changedScope) paintPortfolioCard();
   $("portfolioCardInsights").setAttribute("aria-busy", "true");
   const params = portfolioCardQuery();
-  const data = await api(`/api/local/portfolio-card?${params}`, { signal: request.signal }).catch(() => null);
+  const load = () => api(`/api/local/portfolio-card?${params}`, { signal: request.signal }).catch(() => null);
+  const matches = (data) => validPortfolioCard(data, portfolioCardState.period) && (portfolioCardState.period !== "custom"
+      || (data.date_from === params.get("date_from") && data.date_to === params.get("date_to")));
+  let data = await load();
   if (portfolioCardState.request !== request) return;
-  portfolioCardState.request = null;
+  if (portfolioCardKey() === key && matches(data) && data.historical_prices_missing) {
+    Object.assign(portfolioCardState, { data, table: null, error: false, backfilling: true });
+    $("portfolioCardInsights")?.removeAttribute("aria-busy");
+    paintPortfolioCard();
+    params.set("backfill", "true");
+    const updated = await load();
+    if (matches(updated)) data = updated;
+  }
+  if (portfolioCardState.request !== request) return;
+  Object.assign(portfolioCardState, { request: null, backfilling: false });
   $("portfolioCardInsights")?.removeAttribute("aria-busy");
   if (portfolioCardKey() !== key) return;
-  if (validPortfolioCard(data, portfolioCardState.period) && (portfolioCardState.period !== "custom"
-      || (data.date_from === params.get("date_from") && data.date_to === params.get("date_to")))) {
+  if (matches(data)) {
     Object.assign(portfolioCardState, { data, table: null, error: false });
   } else portfolioCardState.error = true;
   paintPortfolioCard();
@@ -367,6 +381,11 @@ document.addEventListener("toggle", (event) => {
 document.addEventListener("click", (event) => {
   const button = event.target.closest?.("button");
   if (button?.id === "portfolioCardRetry" && !portfolioCardState.request) {
+    portfolioCardState.key = "";
+    syncPortfolioCard();
+    $("portfolioCardPeriod")?.focus({ preventScroll: true });
+  }
+  if (button?.id === "portfolioCardRetryPrices" && !portfolioCardState.request) {
     portfolioCardState.key = "";
     syncPortfolioCard();
     $("portfolioCardPeriod")?.focus({ preventScroll: true });

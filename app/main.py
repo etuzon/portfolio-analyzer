@@ -15,12 +15,13 @@ import sqlite3
 import stat
 import tempfile
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, closing
 from copy import deepcopy
 from datetime import date, datetime, time as clock_time, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
-from threading import RLock, Thread
+from threading import Condition, RLock, Thread
 import time
 from typing import Annotated, Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -6758,9 +6759,9 @@ def _with_local_valuation(reader):
     """One coherent dashboard valuation view for current reports and history.
 
     The deferred portfolio path uses retained market data only and shares the
-    existing bounded background refresh. No graph starts a synchronous fetch.
-    Revision checks also cover mutations whose SQLite writes predate cache
-    invalidation, and the PDF captures summary and history together.
+    existing bounded background refresh. Period close backfills run outside
+    these locks. Revision checks also cover mutations whose SQLite writes
+    predate cache invalidation, and the PDF captures summary and history together.
     """
     for _attempt in range(2):
         with _portfolio_cache_lock, local_store._sync_lock:
@@ -6877,18 +6878,54 @@ def local_reports(
     ))
 
 
-def _cached_period_closes(listing, start, end):
+def _period_close_args(listing):
     alias = listing.get("secondary_symbol") or ""
     if listing["data_source"] == "MANUAL" and not alias and not _normal_manual_api(listing):
-        return {}
-    return hub().cached_valuation_closes(
-        listing["symbol"], start, end, secondary_symbol=alias, stock_market=listing["stock_market"],
-        currency=listing["currency"], asset_class=listing["asset_class"],
-    )
+        return None
+    return {"secondary_symbol": alias, "stock_market": listing["stock_market"],
+            "currency": listing["currency"], "asset_class": listing["asset_class"]}
+
+
+def _cached_period_closes(listing, start, end):
+    args = _period_close_args(listing)
+    return hub().cached_valuation_closes(listing["symbol"], start, end, **args) if args else {}
+
+
+_period_close_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="period-close")
+_period_close_capacity = Condition()
+_period_close_jobs = {}
+_PERIOD_CLOSE_JOB_LIMIT = 12
+
+
+def _release_period_close_job(key, future):
+    with _period_close_capacity:
+        if _period_close_jobs.get(key) is future:
+            del _period_close_jobs[key]
+            _period_close_capacity.notify_all()
+
+
+def _backfill_period_closes(market, requests):
+    from .account_performance import MAX_MARK_AGE_DAYS
+
+    futures = set()
+    for (symbol, end, options), args in requests.items():
+        start = date.fromordinal(max(1, end.toordinal() - MAX_MARK_AGE_DAYS))
+        key = (market, symbol, end, options)
+        with _period_close_capacity:
+            _period_close_capacity.wait_for(lambda: key in _period_close_jobs
+                                            or len(_period_close_jobs) < _PERIOD_CLOSE_JOB_LIMIT)
+            future = _period_close_jobs.get(key)
+            if future is None:
+                future = _period_close_pool.submit(market.backfill_valuation_closes, symbol, start, end, **args)
+                _period_close_jobs[key] = future
+                future.add_done_callback(lambda done, job=key: _release_period_close_job(job, done))
+            futures.add(future)
+    for future in futures:
+        future.result()
 
 
 @app.get("/api/local/portfolio-card")
-def local_portfolio_card(period: str = "month", date_from: str = "", date_to: str = ""):
+def local_portfolio_card(period: str = "month", date_from: str = "", date_to: str = "", backfill: bool = False):
     from .account_performance import card_period_dates
 
     today = datetime.now(ZoneInfo("Asia/Jerusalem")).date()
@@ -6898,10 +6935,27 @@ def local_portfolio_card(period: str = "month", date_from: str = "", date_to: st
         dates = card_period_dates(period, today, _parse_query_date(date_from), _parse_query_date(date_to))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return _with_local_valuation(lambda items: local_store.portfolio_card(
-        period, today, items, cached_dividends=hub().cached_view().dividend_calendar,
-        cached_closes=_cached_period_closes, period_dates=dates,
-    ))
+    market = hub()
+    requests = {}
+
+    def collect_missing_close(identity, day):
+        listing = local_store._period_listing(*identity)
+        args = _period_close_args(listing) if listing else None
+        if args and market.can_backfill_valuation_closes(listing["symbol"], **args):
+            requests[(listing["symbol"], day, tuple(args.items()))] = args
+
+    def read(items):
+        requests.clear()
+        return local_store.portfolio_card(
+            period, today, items, cached_dividends=market.cached_view().dividend_calendar,
+            cached_closes=_cached_period_closes, period_dates=dates, missing_close=collect_missing_close,
+        )
+
+    result = _with_local_valuation(read)
+    if backfill and requests:
+        _backfill_period_closes(market, requests)
+        result = _with_local_valuation(read)
+    return {**result, "historical_prices_missing": bool(requests)}
 
 
 @app.get("/api/local/report-view")

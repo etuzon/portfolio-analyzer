@@ -1,7 +1,8 @@
 """Period equity from dated provider closes in a disposable, offline portfolio."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from io import BytesIO
 import socket
+from threading import Event
 import time
 
 import pytest
@@ -9,9 +10,9 @@ from pypdf import PdfReader
 
 from app import main
 from app.models import Ohlcv
-from app.providers import MarketDataHub
+from app.providers import AlphaVantageProvider, FmpProvider, MarketDataHub
 from test_account_cash_update_qa import cash_env
-from test_account_performance import account
+from test_account_performance import account, activity
 
 
 OPEN = "2026-11-30"
@@ -145,6 +146,92 @@ def test_seven_calendar_day_boundary_and_no_lookahead(environment):
     assert [p["value"] for p in values["trend"]] == [1020, None, None, None, 1030]
     assert amounts(values["total"]) == (1020, 1030, 0, 10)
     assert amounts(report(client)["total"]) == (1020, 1030, 0, 10)
+
+
+def test_card_backfills_a_missing_weekend_close_from_the_configured_feed(environment, monkeypatch):
+    store, client, owner, cache = environment
+    trade(store, owner)
+    activity(store, owner, "deposit", 100, date(2026, 11, 29))
+    retain(cache, [(END, 13)])
+    yahoo = main.hub().providers[0]
+    # Simulate the ordinary price refresh already having run today.
+    monkeypatch.setattr(yahoo, "_refresh_slot", lambda *_: False)
+    calls = []
+
+    def chart(url, params, cache_key, *, force_refresh):
+        calls.append((url, params))
+        dates = [datetime(2026, 11, day, 16, tzinfo=timezone.utc).timestamp() for day in (20, 27, 30)]
+        result = {"meta": {"symbol": SYMBOL, "currency": "USD", "exchangeName": "NYQ", "instrumentType": "EQUITY"},
+                  "timestamp": dates, "indicators": {"quote": [{"close": [8, 12, 50]}],
+                                                    "adjclose": [{"adjclose": [4, 6, 25]}]}}
+        return {"chart": {"result": [result]}}
+
+    monkeypatch.setattr(yahoo, "_get_json", chart)
+    params = {**SCOPE, "period": "custom", "date_from": "2026-11-30"}
+    saved = get(client, "/api/local/portfolio-card", params).json()
+    assert amounts(saved["total"]) == (None, 1130, 0, None)
+    assert saved["historical_prices_missing"] is True
+    assert calls == []
+
+    recovered = get(client, "/api/local/portfolio-card", {**params, "backfill": True}).json()
+    assert recovered["opening_date"] == "2026-11-29"
+    assert amounts(recovered["total"]) == (1120, 1130, 0, 10)
+    assert recovered["historical_prices_missing"] is False
+    assert len(calls) == 1
+    assert [row.date.isoformat() for row in cache.get_prices("yahoo_finance", SYMBOL, date(2026, 11, 20), date(2026, 11, 30))] == ["2026-11-27"]
+    assert store.price_history(SYMBOL, "NYSE") == []
+    assert report(client, date_from="2026-11-30")["total"] == recovered["total"]
+
+
+def test_overlapping_backfills_fetch_each_missing_boundary(environment, monkeypatch):
+    store, client, owner, _ = environment
+    trade(store, owner)
+    market = main.hub()
+    yahoo = market.providers[0]
+    opening = date(2026, 11, 29)
+    closing = date(2026, 12, 1)
+    opening_saved = Event()
+    backfill = market.backfill_valuation_closes
+
+    def ordered(symbol, start, end, **listing):
+        if end == closing:
+            assert opening_saved.wait(timeout=5)
+        backfill(symbol, start, end, **listing)
+        if end == opening:
+            opening_saved.set()
+
+    def chart(*_args, **_kwargs):
+        dates = [datetime(2026, month, day, 16, tzinfo=timezone.utc).timestamp() for month, day in ((11, 27), (12, 1))]
+        result = {"meta": {"symbol": SYMBOL, "currency": "USD", "exchangeName": "NYQ", "instrumentType": "EQUITY"},
+                  "timestamp": dates, "indicators": {"quote": [{"close": [12, 13]}]}}
+        return {"chart": {"result": [result]}}
+
+    monkeypatch.setattr(market, "backfill_valuation_closes", ordered)
+    monkeypatch.setattr(yahoo, "_get_json", chart)
+    params = {"period": "custom", "date_from": "2026-11-30", "date_to": closing.isoformat(), "backfill": True}
+    result = get(client, "/api/local/portfolio-card", params).json()
+    assert amounts(result["total"]) == (1020, 1030, 0, 10)
+
+
+@pytest.mark.parametrize("adapter", [AlphaVantageProvider, FmpProvider])
+@pytest.mark.parametrize(("symbol", "close"), [("WRONG", 99), (SYMBOL, True)])
+def test_backfill_rejects_wrong_listing_or_boolean_before_caching(environment, monkeypatch, adapter, symbol, close):
+    _, _, _, cache = environment
+    market = main.hub()
+    provider = adapter({"api_key": "fixture"}, cache)
+    market.providers = [provider]
+    cache.set_security_snapshot(provider.name, SYMBOL, "profile",
+                                {"symbol": SYMBOL, "exchange": "NYSE", "currency": "USD"})
+    if adapter is AlphaVantageProvider:
+        data = {"Meta Data": {"2. Symbol": symbol}, "Time Series (Daily)": {
+            OPEN: {"1. open": "10", "2. high": "12", "3. low": "9", "4. close": close,
+                   "5. adjusted close": "10", "6. volume": "20"}}}
+    else:
+        data = [{"symbol": symbol, "date": OPEN, "open": 10, "high": 12, "low": 9, "close": close}]
+    monkeypatch.setattr(provider, "_get_json", lambda *_args, **_kwargs: data)
+    start, end = date.fromisoformat(OPEN), date.fromisoformat(END)
+    market.backfill_valuation_closes(SYMBOL, start, end, stock_market="NYSE", currency="USD", asset_class="EQUITY")
+    assert cache.get_prices(provider.name, SYMBOL, start, end) == []
 
 
 def test_tase_uses_normalized_local_listing_and_refuses_bare_us_ticker(environment):

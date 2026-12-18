@@ -67,6 +67,37 @@ def _valuation_market_key(value: Any) -> str:
     return _VALUATION_EXCHANGE_ALIASES.get(key, key)
 
 
+def _valuation_venue(market, currency, asset_class):
+    if str(asset_class or "").strip().upper() not in _SHARE_CLASSES:
+        return ""
+    if currency == "USD" and market in (_PROVIDER_MARKET_LABELS | _US_LISTINGS):
+        return "US"
+    if currency == "ILS" and market in (_PROVIDER_MARKET_LABELS | {"TASE"}):
+        return "TASE"
+    return ""
+
+
+def _valuation_candidates(symbol, secondary_symbol, venue):
+    pattern = r"[A-Z0-9-]+\.TA" if venue == "TASE" else r"[A-Z]+(?:[.-][AB])?"
+    return [candidate for candidate in _provider_symbol_candidates("yahoo_finance", symbol, secondary_symbol, venue)
+            if re.fullmatch(pattern, candidate)]
+
+
+def _historical_close(value):
+    if type(value) not in (str, float, int):
+        return None
+    try:
+        close = float(value)
+    except (ValueError, OverflowError):
+        return None
+    return close if math.isfinite(close) and close > 0 else None
+
+
+def _historical_symbol_matches(record, field, symbol):
+    reported = record.get(field)
+    return reported is None or str(reported).strip().upper() == symbol.upper()
+
+
 def _valuation_listing_matches(candidate, market, currency, snapshots):
     """The price cache records only provider and ticker. Reject conflicting evidence."""
     declared = market not in _PROVIDER_MARKET_LABELS
@@ -267,24 +298,15 @@ class MarketDataHub:
         """Raw, per-share prices in the listing's currency, in configured provider order."""
         market = _valuation_market_key(stock_market)
         currency = str(currency or "").strip().upper()
-        source_label = market in _PROVIDER_MARKET_LABELS
-        if str(asset_class or "").strip().upper() not in _SHARE_CLASSES:
-            return {}
-        if currency == "USD" and (source_label or market in _US_LISTINGS):
-            venue = "US"
-        elif currency == "ILS" and (source_label or market == "TASE"):
-            venue = "TASE"
-        else:
+        venue = _valuation_venue(market, currency, asset_class)
+        if not venue:
             return {}
 
         evidence_providers = [provider.name for provider in self.providers
                               if provider.name in _VALUATION_PROVIDERS or provider.name in {"sec_company_facts", "nasdaq_quote"}]
-        pattern = r"[A-Z0-9-]+\.TA" if venue == "TASE" else r"[A-Z]+(?:[.-][AB])?"
         # Yahoo is the only eligible adapter for TASE. US candidates have the
         # same spelling across all three adapters.
-        for candidate in _provider_symbol_candidates("yahoo_finance", symbol, secondary_symbol, venue):
-            if not re.fullmatch(pattern, candidate):
-                continue
+        for candidate in _valuation_candidates(symbol, secondary_symbol, venue):
             snapshots = None
             closes = {}
             for provider in self.providers:
@@ -303,7 +325,8 @@ class MarketDataHub:
                 # Bare prices cannot overrule a contradictory identity in
                 # another feed. A source with its own exact venue and currency
                 # can independently establish the requested listing.
-                evidence = own_evidence if not source_label and market != "US" and own_venue and own_currency else snapshots
+                exact = market not in _PROVIDER_MARKET_LABELS and market != "US" and own_venue and own_currency
+                evidence = own_evidence if exact else snapshots
                 if not _valuation_listing_matches(candidate, market, currency, evidence):
                     continue
                 for row in saved:
@@ -314,6 +337,54 @@ class MarketDataHub:
                 # listing. Never splice it into a partly covered primary series.
                 return closes
         return {}
+
+    def can_backfill_valuation_closes(self, symbol, *, stock_market, currency, asset_class, secondary_symbol=""):
+        venue = _valuation_venue(_valuation_market_key(stock_market), currency, asset_class)
+        return bool(venue and _valuation_candidates(symbol, secondary_symbol, venue) and any(
+            provider.name in _VALUATION_PROVIDERS and (venue == "US" or provider.name == "yahoo_finance")
+            for provider in self.providers
+        ))
+
+    def backfill_valuation_closes(self, symbol, start, end, *, stock_market, currency, asset_class, secondary_symbol=""):
+        market = _valuation_market_key(stock_market)
+        venue = _valuation_venue(market, currency, asset_class)
+        if not venue:
+            return
+        zone = ZoneInfo("America/New_York" if venue == "US" else "Asia/Jerusalem")
+        previous_day = datetime.now(zone).date() - timedelta(days=1)
+        for candidate in _valuation_candidates(symbol, secondary_symbol, venue):
+            for provider in self.providers:
+                if provider.name not in _VALUATION_PROVIDERS or (venue == "TASE" and provider.name != "yahoo_finance"):
+                    continue
+                try:
+                    last_historical_day = end
+                    if provider.name == "yahoo_finance":
+                        rows = provider.valuation_prices(candidate, start, end, market, currency)
+                    else:
+                        own = self.cache.get_listing_snapshots(candidate, [provider.name])
+                        if not (any(_valuation_market_key(row.get("exchange")) in _US_LISTINGS - {"US"}
+                                    for _, row in own)
+                                and any(row.get("currency") == currency for _, row in own)
+                                and _valuation_listing_matches(candidate, market, currency, own)):
+                            continue
+                        last_historical_day = min(end, previous_day)
+                        if start > last_historical_day:
+                            continue
+                        rows = provider.prices(candidate, start, last_historical_day, backfill=True)
+                    usable = [row for row in rows if start <= row.date <= last_historical_day
+                              and math.isfinite(row.close) and row.close > 0]
+                    if usable:
+                        self.cache.set_prices(provider.name, candidate, usable)
+                        verified = self.cached_valuation_closes(
+                            symbol, start, end, stock_market=stock_market, currency=currency,
+                            asset_class=asset_class, secondary_symbol=secondary_symbol,
+                        )
+                        if (end <= previous_day or provider.name == "yahoo_finance") and any(
+                            row.date in verified for row in usable
+                        ):
+                            return
+                except (httpx.HTTPError, ProviderError, ValueError, KeyError, TypeError, AttributeError, OverflowError, OSError):
+                    continue
 
     def fundamentals(
         self,
@@ -946,7 +1017,7 @@ class SqliteCache:
         with self._connect() as conn:
             rows = conn.execute(
                 f"""select provider, value from security_snapshot
-                    where provider in ({placeholders}) and symbol = ? and data_type in ('profile', 'quote')""",
+                    where provider in ({placeholders}) and symbol = ? and data_type in ('profile', 'quote', 'chart_listing')""",
                 (*providers, symbol),
             ).fetchall()
         result = []
@@ -1256,18 +1327,20 @@ class AlphaVantageProvider(MarketDataProvider):
         if not self.api_key:
             raise ProviderError("missing Alpha Vantage API key")
 
-    def prices(self, symbol: str, from_date: date, to_date: date) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False) -> list[Ohlcv]:
         self._require_key()
         cached = self.cache.get_prices(self.name, symbol, from_date, to_date)
         last_checked = self.cache.get_prices_checked(self.name, symbol)
-        if cached and last_checked and last_checked >= to_date:
+        if not backfill and cached and last_checked and last_checked >= to_date:
             return cached
         data = self._get_json(
             self.base,
             {"function": "TIME_SERIES_DAILY_ADJUSTED", "symbol": symbol, "outputsize": "full", "apikey": self.api_key},
             f"av:prices:{symbol}",
-            force_refresh=not (last_checked and last_checked >= to_date),
+            force_refresh=backfill or not (last_checked and last_checked >= to_date),
         )
+        if not _historical_symbol_matches(data.get("Meta Data") or {}, "2. Symbol", symbol):
+            return []
         series = data.get("Time Series (Daily)", {})
         rows = sorted(
             [
@@ -1276,15 +1349,18 @@ class AlphaVantageProvider(MarketDataProvider):
                     open=float(row["1. open"]),
                     high=float(row["2. high"]),
                     low=float(row["3. low"]),
-                    close=float(row["4. close"]),
+                    close=close,
                     adjusted_close=float(row["5. adjusted close"]),
                     volume=float(row["6. volume"]),
                 )
                 for day, row in series.items()
                 if from_date <= date.fromisoformat(day) <= to_date
+                and (close := _historical_close(row.get("4. close"))) is not None
             ],
             key=lambda item: item.date,
         )
+        if backfill:
+            return rows
         if rows:
             self.cache.set_prices(self.name, symbol, rows)
             self.cache.set_prices_checked(self.name, symbol, to_date)
@@ -1425,7 +1501,7 @@ class FmpProvider(MarketDataProvider):
         if not self.api_key:
             raise ProviderError("missing FMP API key")
 
-    def prices(self, symbol: str, from_date: date, to_date: date) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False) -> list[Ohlcv]:
         self._require_key()
 
         def fetch(start: date, end: date) -> list[Ohlcv]:
@@ -1433,16 +1509,23 @@ class FmpProvider(MarketDataProvider):
                 f"{self.base}/historical-price-eod/full",
                 {"symbol": symbol, "from": start.isoformat(), "to": end.isoformat(), "apikey": self.api_key},
                 f"fmp:prices:{symbol}:{start}:{end}",
+                force_refresh=backfill,
             )
+            if isinstance(data, dict) and not _historical_symbol_matches(data, "symbol", symbol):
+                return []
             rows = data if isinstance(data, list) else data.get("historical", [])
             return sorted(
                 [
-                    Ohlcv(date=date.fromisoformat(row["date"]), open=float(row["open"]), high=float(row["high"]), low=float(row["low"]), close=float(row["close"]), adjusted_close=float(row.get("adjClose") or row["close"]), volume=float(row.get("volume") or 0))
+                    Ohlcv(date=date.fromisoformat(row["date"]), open=float(row["open"]), high=float(row["high"]), low=float(row["low"]), close=close, adjusted_close=float(row.get("adjClose") or close), volume=float(row.get("volume") or 0))
                     for row in rows
+                    if _historical_symbol_matches(row, "symbol", symbol)
+                    and (close := _historical_close(row.get("close"))) is not None
                 ],
                 key=lambda item: item.date,
             )
 
+        if backfill:
+            return fetch(from_date, to_date)
         return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch)
 
     def fundamentals(self, symbol: str) -> dict[str, Any]:
@@ -2190,30 +2273,73 @@ class YahooChartProvider(MarketDataProvider):
             url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
             data = self._get_json(url, {"period1": period1, "period2": period2, "interval": "1d", "events": "div"}, cache_key)
             result = (data.get("chart", {}).get("result") or [{}])[0]
-            price_factor = self._price_factor(result)
-            timestamps = result.get("timestamp") or []
-            quote = (result.get("indicators", {}).get("quote") or [{}])[0]
-            adj = (result.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose") or quote.get("close") or []
-            rows = []
-            for idx, ts in enumerate(timestamps):
-                close = _at(quote.get("close"), idx)
-                if close is None:
-                    continue
-                rows.append(
-                    Ohlcv(
-                        date=date.fromtimestamp(ts),
-                        open=float(_at(quote.get("open"), idx) or close) * price_factor,
-                        high=float(_at(quote.get("high"), idx) or close) * price_factor,
-                        low=float(_at(quote.get("low"), idx) or close) * price_factor,
-                        close=float(close) * price_factor,
-                        adjusted_close=float(_at(adj, idx) or close) * price_factor,
-                        volume=float(_at(quote.get("volume"), idx) or 0),
-                    )
-                )
+            rows = self._chart_closes(result)
             self.cache.set(cache_key, [item.__dict__ for item in rows])
             return rows
 
         return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch)
+
+    def _chart_closes(self, result, zone=None):
+        price_factor = self._price_factor(result)
+        timestamps = result.get("timestamp") or []
+        quote = (result.get("indicators", {}).get("quote") or [{}])[0]
+        adj = (result.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose") or quote.get("close") or []
+        rows = []
+        for idx, ts in enumerate(timestamps):
+            close = _at(quote.get("close"), idx)
+            if type(ts) not in (int, float) or type(close) not in (int, float) or not math.isfinite(close) or close <= 0:
+                continue
+            rows.append(
+                Ohlcv(
+                    date=datetime.fromtimestamp(ts, zone).date() if zone else date.fromtimestamp(ts),
+                    open=float(_at(quote.get("open"), idx) or close) * price_factor,
+                    high=float(_at(quote.get("high"), idx) or close) * price_factor,
+                    low=float(_at(quote.get("low"), idx) or close) * price_factor,
+                    close=float(close) * price_factor,
+                    adjusted_close=float(_at(adj, idx) or close) * price_factor,
+                    volume=float(_at(quote.get("volume"), idx) or 0),
+                )
+            )
+        return rows
+
+    def valuation_prices(self, symbol, start, end, market, currency):
+        """Read a missing dated window independently of routine chart refresh slots."""
+        zone = ZoneInfo("America/New_York" if currency == "USD" else "Asia/Jerusalem")
+        period1 = int(datetime.combine(start, datetime.min.time(), zone).timestamp())
+        period2 = int(datetime.combine(end + timedelta(days=1), datetime.min.time(), zone).timestamp())
+        cache_key = f"yahoo:valuation-chart:{symbol}:{start}:{end}"
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+        data = self._get_json(url, {"period1": period1, "period2": period2, "interval": "1d"},
+                              cache_key, force_refresh=True)
+        chart = data.get("chart") if isinstance(data, dict) else None
+        results = chart.get("result") if isinstance(chart, dict) and not chart.get("error") else None
+        result = results[0] if isinstance(results, list) and len(results) == 1 else None
+        meta = result.get("meta") if isinstance(result, dict) else None
+        if not isinstance(meta, dict):
+            return []
+        evidence = {"symbol": meta.get("symbol"), "currency": meta.get("currency"),
+                    "exchange": meta.get("exchangeName") or meta.get("fullExchangeName"),
+                    "instrument_type": meta.get("instrumentType"), "quote_unit": "currency_units"}
+        exchange = _valuation_market_key(evidence["exchange"])
+        if (str(evidence["symbol"] or "").upper() != symbol
+                or evidence["currency"] not in ({"ILS", "ILA"} if currency == "ILS" else {"USD"})
+                or exchange not in ({"TASE"} if currency == "ILS" else _US_LISTINGS - {"US"})
+                or str(evidence["instrument_type"] or "").upper() not in _SHARE_CLASSES
+                or not _valuation_listing_matches(symbol, market, currency, [(self.name, evidence)])):
+            return []
+        # Only a finished regular session can supply a same-day close.
+        now = datetime.now(zone)
+        latest = min(end, now.date() - timedelta(days=1))
+        if end == now.date():
+            regular_end = ((meta.get("currentTradingPeriod") or {}).get("regular") or {}).get("end")
+            if type(regular_end) in (int, float) and math.isfinite(regular_end):
+                session_end = datetime.fromtimestamp(regular_end, zone)
+                if session_end.date() == end and session_end <= now:
+                    latest = end
+        rows = [row for row in self._chart_closes(result, zone) if start <= row.date <= latest]
+        if rows:
+            self.cache.set_security_snapshot(self.name, symbol, "chart_listing", evidence)
+        return rows
 
     def dividends(self, symbol: str, force_refresh: bool = False, to_date: date | None = None) -> list[dict[str, Any]]:
         cache_key = f"yahoo:dividends:{symbol}"

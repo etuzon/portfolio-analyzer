@@ -157,6 +157,18 @@ Advanced risk scoring should add suitability and market-risk proxies when data i
 
 ## Dashboard
 
+The Account equity card reads saved period figures first. When eligible stock
+closes are missing at the opening or closing boundary, the card requests a
+bounded background backfill through the existing authenticated viewer path.
+Use the latest verified raw close for the same listing and currency, dated on
+or before the boundary and no more than seven calendar days old. Keep the actual
+trade date, historical positions and cash. Recalculate from the provider cache,
+preserve local price precedence and exact-date statements, and keep imported or
+fund-linked accounts on statement values. Report and PDF reads reuse the cached
+evidence. If the lookup cannot fill a gap, leave the affected value unavailable
+and use Retry price lookup. Verify with a weekend or market holiday, a later
+quote that must be excluded, and withheld or mismatched source evidence.
+
 For chart changes, use the [chart visualization skill](../data-visualization-engineer/SKILL.md).
 Open a holding symbol or an alert's chart for security history. Keep the
 existing read permissions, history request and retry behavior. The Line and

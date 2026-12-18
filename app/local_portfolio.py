@@ -4376,6 +4376,17 @@ class LocalPortfolioStore:
             )
         return report
 
+    def _period_listing(self, symbol, market, currency, asset_class, location):
+        security = self.manual_security(symbol, market)
+        if security and (security["currency"] != currency or security["asset_class"] != asset_class):
+            return None
+        listing = {"symbol": symbol, "stock_market": market, "currency": currency,
+                   "location": location, "asset_class": asset_class, "data_source": "LOCAL"}
+        if security:
+            listing.update(symbol=security["symbol"], secondary_symbol=security["secondary_symbol"],
+                           location=security["location"], instrument_type=security["instrument_type"], data_source="MANUAL")
+        return listing
+
     def _period_price_reader(self, opening, end, cached_closes):
         earliest = date.fromordinal(max(1, opening.toordinal() - MAX_MARK_AGE_DAYS))
 
@@ -4386,14 +4397,9 @@ class LocalPortfolioStore:
             local = self._price_rows_in_currency(rows, currency)
             if cached_closes is None:
                 return local
-            security = self.manual_security(symbol, market)
-            if security and (security["currency"] != currency or security["asset_class"] != asset_class):
+            listing = self._period_listing(symbol, market, currency, asset_class, location)
+            if not listing:
                 return local
-            listing = {"symbol": symbol, "stock_market": market, "currency": currency,
-                       "location": location, "asset_class": asset_class, "data_source": "LOCAL"}
-            if security:
-                listing.update(symbol=security["symbol"], secondary_symbol=security["secondary_symbol"],
-                               location=security["location"], instrument_type=security["instrument_type"], data_source="MANUAL")
             closes = cached_closes(listing, earliest, end)
             if not closes:
                 return local
@@ -4421,7 +4427,8 @@ class LocalPortfolioStore:
                             if len({item["currency"] for item in inputs}) > 1 else {})
         return summarize_period(inputs, opening, end, fx_histories)
 
-    def portfolio_card(self, period, today, valuation_items, *, cached_dividends, cached_closes=None, period_dates=None):
+    def portfolio_card(self, period, today, valuation_items, *, cached_dividends, cached_closes=None, period_dates=None,
+                       missing_close=None):
         from .account_performance import average_monthly_profit, card_period_dates, dashboard_period_details
         from .upcoming_cash import upcoming_cash_movements
         from .var_fx import load_fx_histories
@@ -4435,7 +4442,8 @@ class LocalPortfolioStore:
             conn.execute("begin")
             accounts = [self._account_out(row) for row in conn.execute(
                 "select * from accounts where type != 'ESOP' order by management_company, username, account_id")]
-            inputs = [self._period_account_inputs(conn, account, start, opening, end, ranges, period_prices, chart_dates=dates)
+            inputs = [self._period_account_inputs(conn, account, start, opening, end, ranges, period_prices,
+                                                  chart_dates=dates, missing_close=missing_close)
                       for account in accounts]
             histories = load_fx_histories(self, connection=conn)
             upcoming = upcoming_cash_movements(conn, accounts, valuation_items, today, cached_dividends=cached_dividends)
@@ -4445,7 +4453,8 @@ class LocalPortfolioStore:
                 "average_monthly_profit": average_monthly_profit(summary["total"]["profit"], start, end),
                 **dashboard_period_details(inputs, dates, summary, histories), "upcoming": upcoming}
 
-    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges, period_prices, *, chart_dates=None):
+    def _period_account_inputs(self, conn, account, start, opening, end, valuation_ranges, period_prices, *,
+                               chart_dates=None, missing_close=None):
         account_id = account["id"]
         currency = str(account.get("currency") or "").strip().upper()
         result = {"account_id": account_id, "label": _account_label(account) or account_id,
@@ -4508,13 +4517,17 @@ class LocalPortfolioStore:
         ).fetchone())
         imported = any(_is_external_import_source(tx["source"]) for tx in transactions)
         calculated = {}
+        created = _parse_date(account.get("created_at"))
+        first_activity = min(transaction_days, default=None)
         if missing and not linked_funds and not imported:
+            backfill_dates = {day for day in (opening, end) if day in missing and
+                              ((created is not None and created <= day) or
+                               (first_activity is not None and first_activity <= day))}
             calculated = {point["date"]: point for point in self._computed_trend_for_account(
                 account, opening, end, connection=conn, valuation_ranges=valuation_ranges,
                 boundary_transactions=transactions, extra_dates=missing, period_prices=period_prices,
+                missing_close=missing_close, backfill_dates=backfill_dates,
             )}
-        created = _parse_date(account.get("created_at"))
-        first_activity = min(transaction_days, default=None)
         values = {}
         for day in dates:
             key = day.isoformat()
@@ -4979,6 +4992,7 @@ class LocalPortfolioStore:
         self, account: dict[str, Any], from_date: date, to_date: date, *,
         connection: sqlite3.Connection | None = None, extra_dates: list[date] | None = None,
         valuation_ranges: dict | None = None, boundary_transactions: list[dict] | None = None, period_prices=None,
+        missing_close=None, backfill_dates=(),
     ) -> list[dict[str, Any]]:
         if boundary_transactions is not None:
             transactions = boundary_transactions
@@ -5003,6 +5017,7 @@ class LocalPortfolioStore:
         cash = float(account["initial_cash"] or 0)
         next_tx = 0
         for day in dates:
+            native_available = bool(currency) and (first_foreign_date is None or day.isoformat() < first_foreign_date)
             while next_tx < len(transactions) and transactions[next_tx]["trade_date"] <= day.isoformat():
                 tx = transactions[next_tx]
                 next_tx += 1
@@ -5049,8 +5064,10 @@ class LocalPortfolioStore:
                 if quote and quote[0] <= day and (marked_date is None or quote[0] > marked_date
                         or (quote[0] == marked_date and local.get("source") != "web_evidence")):
                     marked_date, latest = quote
-                marks_available = (marks_available and marked_date is not None and latest > 0
-                                   and (day - marked_date).days <= MAX_MARK_AGE_DAYS)
+                has_close = marked_date is not None and latest > 0 and (day - marked_date).days <= MAX_MARK_AGE_DAYS
+                marks_available = marks_available and has_close
+                if not has_close and missing_close and native_available and day in backfill_dates:
+                    missing_close((*listing, currency, position["asset_class"], position["location"]), day)
                 value += position["quantity"] * latest
                 basis += position["cost_basis"]
                 realized += position["realized_profit"]
@@ -5062,7 +5079,6 @@ class LocalPortfolioStore:
             loan = summary_from_histories(loans, currency, day)
             value -= loan["total_due"]
             profit = realized + unrealized - loan["interest_cost"]
-            native_available = bool(currency) and (first_foreign_date is None or day.isoformat() < first_foreign_date)
             points.append(
                 {
                     "date": day.isoformat(),
