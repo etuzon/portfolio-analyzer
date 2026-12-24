@@ -412,7 +412,9 @@ def test_security_history_returns_ohlcv_and_chart_metrics(monkeypatch):
     assert result["moving_averages"]["30"]["state"] == "ok"
     assert result["support_resistance"]["1m"]["state"] == "ok"
     assert result["volume"]["average_20d"] is not None
-    assert result["technical_signals"]["confirmed_breakout"]["state"] == "ok"
+    # A steady rise has no confirmed prior ceiling. Never invent a midpoint.
+    assert result["technical_signals"]["confirmed_breakout"]["state"] == "missing"
+    assert result["technical_signals"]["confirmed_breakout"]["missing"] == ["resistance"]
     assert result["technical_signals"]["confirmed_breakout"]["score_total"] == 4
 
 
@@ -455,6 +457,8 @@ def test_security_signal_uses_analysis_history_when_visible_chart_is_short():
         for index in range(40)
     ]
 
+    # Real swing in the analysis history, outside the visible ten bars.
+    analysis_prices[16].high = 145
     result = main._security_history_response(
         "CSCO",
         "NASDAQ",
@@ -466,6 +470,7 @@ def test_security_signal_uses_analysis_history_when_visible_chart_is_short():
 
     assert result["moving_averages"]["30"]["state"] == "missing"
     assert result["technical_signals"]["confirmed_breakout"]["state"] == "ok"
+    assert result["support_resistance"]["1y"]["previous_resistance"]["price"] == 145
 
 
 def test_security_history_passes_primary_secondary_and_tase_market_to_provider(monkeypatch):

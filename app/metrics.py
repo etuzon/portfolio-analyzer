@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from bisect import bisect_left
 from collections import defaultdict
 from dataclasses import asdict
 from datetime import date, timedelta
+from decimal import Decimal
+from math import isfinite
 from statistics import mean
-from typing import Any
+from typing import Any, NamedTuple
 
 from .models import Holding, Ohlcv, SymbolAnalysis, Trend
 from .providers import MarketDataHub
@@ -161,24 +164,143 @@ def volume_metrics(prices: list[Ohlcv]) -> dict:
     }
 
 
-def support_resistance(prices: list[Ohlcv]) -> dict[str, dict]:
+class _Swing(NamedTuple):
+    start: int
+    end: int
+    price: float
+    volume: float
+    day: date
+    kind: str
+
+
+def _valid_price(value):
+    return type(value) in (int, float) and isfinite(value) and value > 0
+
+
+def _level_bar(row: Ohlcv, adjusted: bool):
+    """Keep malformed sessions in place so pivots cannot bridge a data gap."""
+    close = row.adjusted_close if adjusted else row.close
+    if not all(_valid_price(v) for v in (row.low, row.high, row.open, row.close, close)):
+        return None
+    if not (row.low <= row.close <= row.high and row.low <= row.open <= row.high):
+        return None
+    low, high = row.low, row.high
+    if close != row.close:
+        # Decimal input arithmetic keeps exact touches equal (e.g. 110 × 50 / 100).
+        target, source = Decimal(str(close)), Decimal(str(row.close))
+        low = float(Decimal(str(low)) * target / source)
+        high = float(Decimal(str(high)) * target / source)
+    if not (_valid_price(low) and _valid_price(high)):
+        return None
+    volume = row.volume if _valid_price(row.volume) else 0
+    return low, high, volume
+
+
+def _pivots(rows, adjusted):
+    bars = [_level_bar(row, adjusted) for row in rows]
+    swings = []
+    # A flat shelf needs a genuine turn on both sides. Count its last day once.
+    for column, kind in enumerate(("low", "high")):
+        start = 0
+        for i in range(len(bars) - 2):
+            if bars[i] is None:
+                continue
+            value = bars[i][column]
+            if i == 0 or bars[i-1] is None or bars[i-1][column] != value:
+                start = i
+            if start < 2 or bars[i+1] is None or bars[i+1][column] == value:
+                continue
+            neighbors = bars[start-2:start] + bars[i+1:i+3]
+            if None in neighbors:
+                continue
+            edge = min if kind == "low" else max
+            boundary = edge(bar[column] for bar in neighbors)
+            if (value < boundary if kind == "low" else value > boundary):
+                swings.append(_Swing(start, i, value, bars[i][2], rows[i].date, kind))
+    swings.sort(key=lambda p: p.end)
+    return swings
+
+
+def _level_clusters(swings, tolerance):
+    """Classify each group as a whole so touching its mean never splits it."""
+    clusters = []
+    for swing in swings:
+        price, volume, day = swing.price, swing.volume, swing.day
+        for cluster in clusters:
+            if abs(cluster["price"] - price) <= tolerance:
+                cluster["kinds"].add(swing.kind)
+                if day != cluster["date"]:
+                    cluster["touches"] += 1
+                    cluster["total"] += Decimal(str(price))
+                    cluster["price"] = float(cluster["total"] / cluster["touches"])
+                    cluster["volume"] += volume
+                    cluster["date"] = day
+                break
+        else:
+            clusters.append(dict(price=price, total=Decimal(str(price)), touches=1, volume=volume,
+                                 date=day, kinds={swing.kind}))
+    return clusters
+
+
+def _ranked_level(clusters, reference):
+    if not clusters:
+        return None
+    best = max(clusters, key=lambda c: (c["touches"], c["volume"], c["date"], -abs(c["price"] - reference)))
+    return dict(price=best["price"], touches=best["touches"], date=best["date"].isoformat(),
+                confidence="high" if best["touches"] >= 3 else "medium")
+
+
+def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True) -> dict[str, dict]:
+    """Current chart levels and independently frozen thresholds for the last price move."""
     today = date.today()
+    by_date = {row.date: row for row in prices if row.date <= today}
+    days = sorted(by_date)
+    rows = [by_date[d] for d in days]
+    closes = [r.adjusted_close if adjusted else r.close for r in rows]
+    swings = _pivots(rows, adjusted)
     out = {}
-    for label, days in PERIODS.items():
-        subset = [row for row in prices if row.date >= today - timedelta(days=days)]
-        if len(subset) < 10:
+    for label, length in PERIODS.items():
+        start = bisect_left(days, today - timedelta(days=length))
+        if len(rows) - start < 10 or not _valid_price(closes[-1]):
             out[label] = {"state": "missing", "message": "Not enough price data"}
             continue
-        lows = _local_extrema(subset, "low")
-        highs = _local_extrema(subset, "high")
+        current = closes[-1]
+        previous = closes[-2] if _valid_price(closes[-2]) else None
+        tolerance = mean(v for v in closes[start:] if _valid_price(v)) * 0.015
+        active = _level_clusters((p for p in swings if p.start >= start + 2), tolerance)
+        support = _ranked_level([c for c in active if c["price"] < current], current)
+        resistance = _ranked_level([c for c in active if c["price"] > current], current)
+
+        # A crossing can invalidate the line it crossed. Exclude the latest bar
+        # from pivot confirmation, clustering, volume and the prior window.
+        prior_support = prior_resistance = reclaimed_support = rejected_resistance = None
+        prior_start = bisect_left(days, days[-2] - timedelta(days=length))
+        if adjusted and previous is not None and len(rows) - 1 - prior_start >= 10:
+            prior = [p for p in swings if p.start >= prior_start + 2 and p.end < len(rows) - 3]
+            band = mean(v for v in closes[prior_start:-1] if _valid_price(v)) * 0.015
+            # Keep a touched level on its approach side through repeated equal
+            # closes. A bounce from a floor must not become a ceiling breakout.
+            approach = next((closes[i] for i in range(len(rows)-3, prior_start-1, -1)
+                             if closes[i] != previous), None)
+            from_above = _valid_price(approach) and approach > previous
+            from_below = _valid_price(approach) and approach < previous
+            groups = _level_clusters(prior, band)
+            floors = [c for c in groups if c["price"] < previous or (c["price"] == previous and from_above)]
+            ceilings = [c for c in groups if c["price"] > previous or (c["price"] == previous and from_below)]
+            prior_support = _ranked_level(floors, previous)
+            prior_resistance = _ranked_level(ceilings, previous)
+            # Reverse crossings refer to a former low overhead or high below.
+            reclaimed_support = _ranked_level([c for c in ceilings if "low" in c["kinds"]], previous)
+            rejected_resistance = _ranked_level([c for c in floors if "high" in c["kinds"]], previous)
         out[label] = {
-            "state": "ok",
-            "support": _ranked_level(lows, subset),
-            "resistance": _ranked_level(highs, subset),
-            "current_price": subset[-1].adjusted_close,
-            "previous_price": subset[-2].adjusted_close if len(subset) > 1 else None,
-            "method": "clustered local extrema with volume weighting",
+            "state": "ok", "support": support, "resistance": resistance,
+            "current_price": current, "previous_price": previous,
+            "basis": "adjusted_close" if adjusted else "close",
+            "method": "confirmed swings ranked by touches, volume and recency",
         }
+        if adjusted:
+            out[label].update(previous_support=prior_support, previous_resistance=prior_resistance,
+                              reclaimed_support=reclaimed_support, rejected_resistance=rejected_resistance)
     return out
 
 
@@ -189,7 +311,7 @@ def confirmed_breakout_signal(one_year: dict, ma30: dict, volume: dict) -> dict:
     estimated one-year resistance, volume is at least 1.5 times its 20-day
     average, and price is above a rising 30-day moving average.
     """
-    resistance = _number((one_year.get("resistance") or {}).get("price"))
+    resistance = _number((one_year.get("previous_resistance", one_year.get("resistance")) or {}).get("price"))
     current = _number(one_year.get("current_price"))
     previous = _number(one_year.get("previous_price"))
     relative_volume = _number(volume.get("relative_20d"))
@@ -213,7 +335,7 @@ def confirmed_breakout_signal(one_year: dict, ma30: dict, volume: dict) -> dict:
 
     condition_specs = {
         "resistance_breakout": {
-            "label": "Price crossed above 1Y resistance",
+            "label": "Price crossed above prior 1Y resistance",
             "met": None if resistance is None or current is None or previous is None else previous <= resistance < current,
             "resistance": resistance,
             "previous_price": previous,
@@ -428,7 +550,16 @@ def _passes_technical_level_filter(item: SymbolAnalysis, criteria: dict[str, Any
     sr = item.support_resistance.get(period) or {}
     if sr.get("state") != "ok":
         return False
-    level = sr.get(level_kind) or {}
+    direction_filter = str(criteria.get("technicalDirection") or "near").lower()
+    field = {
+        ("support", "cross_up"): "reclaimed_support",
+        ("resistance", "cross_down"): "rejected_resistance",
+        ("support", "cross_down"): "previous_support",
+        ("resistance", "cross_up"): "previous_resistance",
+        ("support", "down"): "previous_support",
+        ("resistance", "up"): "previous_resistance",
+    }.get((level_kind, direction_filter), level_kind)
+    level = sr.get(field, sr.get(level_kind)) or {}
     level_price = _number(level.get("price"))
     current = _number(sr.get("current_price"))
     previous = _number(sr.get("previous_price"))
@@ -438,7 +569,6 @@ def _passes_technical_level_filter(item: SymbolAnalysis, criteria: dict[str, Any
     distance = percent(current, level_price)
     if distance is None:
         return False
-    direction_filter = str(criteria.get("technicalDirection") or "near").lower()
     limit = abs(distance_limit)
 
     if direction_filter == "up":
@@ -450,41 +580,3 @@ def _passes_technical_level_filter(item: SymbolAnalysis, criteria: dict[str, Any
     if direction_filter == "cross_down":
         return previous is not None and previous >= level_price > current and -limit <= distance <= 0
     return abs(distance) <= limit
-
-
-def _local_extrema(prices: list[Ohlcv], attr: str) -> list[tuple[float, float, date]]:
-    points = []
-    for idx in range(2, len(prices) - 2):
-        value = getattr(prices[idx], attr)
-        neighbors = [getattr(prices[idx + offset], attr) for offset in [-2, -1, 1, 2]]
-        if attr == "low" and value <= min(neighbors):
-            points.append((value, prices[idx].volume, prices[idx].date))
-        if attr == "high" and value >= max(neighbors):
-            points.append((value, prices[idx].volume, prices[idx].date))
-    return points
-
-
-def _ranked_level(points: list[tuple[float, float, date]], prices: list[Ohlcv]) -> dict:
-    if not points:
-        values = [row.low for row in prices] + [row.high for row in prices]
-        return {"price": mean(values), "touches": 0, "confidence": "low", "date": prices[-1].date.isoformat()}
-    tolerance = mean([row.adjusted_close for row in prices]) * 0.015
-    clusters = []
-    for price, volume, point_date in points:
-        for cluster in clusters:
-            if abs(cluster["price"] - price) <= tolerance:
-                cluster["prices"].append(price)
-                cluster["volume"] += volume
-                cluster["points"].append({"price": price, "volume": volume, "date": point_date})
-                cluster["price"] = mean(cluster["prices"])
-                break
-        else:
-            clusters.append({"price": price, "prices": [price], "volume": volume, "points": [{"price": price, "volume": volume, "date": point_date}]})
-    best = max(clusters, key=lambda item: (len(item["prices"]), item["volume"]))
-    anchor = max(best["points"], key=lambda item: (item["volume"], item["date"]))
-    return {
-        "price": best["price"],
-        "touches": len(best["prices"]),
-        "confidence": "high" if len(best["prices"]) >= 3 else "medium",
-        "date": anchor["date"].isoformat(),
-    }

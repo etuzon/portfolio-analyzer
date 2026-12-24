@@ -3760,8 +3760,8 @@ function technicalsCell(sr, movingAverage, currency, maPeriod) {
     <div class="metric-head">
       <span class="metric-name">Support / resistance</span>
     </div>
-    <div class="metric-row"><span>Support</span><b>${money(sr.support.price, currency)}</b></div>
-    <div class="metric-row"><span>Resistance</span><b>${money(sr.resistance.price, currency)}</b></div>
+    <div class="metric-row"><span>Support</span><b>${sr.support?.price == null ? esc(t("Not available")) : money(sr.support.price, currency, 4)}</b></div>
+    <div class="metric-row"><span>Resistance</span><b>${sr.resistance?.price == null ? esc(t("Not available")) : money(sr.resistance.price, currency, 4)}</b></div>
     <div class="metric-row"><span>MA ${esc(maPeriod)}</span><b>${movingAverage.state === "ok" ? money(movingAverage.value, currency, 2) : esc(movingAverage.message || "Not available")}</b></div>
   </div>`;
 }
@@ -3908,13 +3908,18 @@ function portfolioTechnicalMatch(item, criteria) {
   if (!["support", "resistance"].includes(levelKind) || distanceLimit === null) return true;
   const levels = item.support_resistance?.[String(criteria.technicalPeriod || "1y").toLowerCase()] || {};
   if (levels.state !== "ok") return false;
-  const levelPrice = filterNumber(levels[levelKind]?.price);
+  const direction = String(criteria.technicalDirection || "near").toLowerCase();
+  const field = {
+    support: { cross_up: "reclaimed_support", cross_down: "previous_support", down: "previous_support" },
+    resistance: { cross_down: "rejected_resistance", cross_up: "previous_resistance", up: "previous_resistance" },
+  }[levelKind][direction];
+  const levelPrice = filterNumber(levels[field && Object.hasOwn(levels, field) ? field : levelKind]?.price);
   const current = filterNumber(levels.current_price);
   const previous = filterNumber(levels.previous_price);
   if (levelPrice === null || levelPrice <= 0 || current === null) return false;
   const distance = ((current - levelPrice) / Math.abs(levelPrice)) * 100;
   const limit = Math.abs(distanceLimit);
-  switch (String(criteria.technicalDirection || "near").toLowerCase()) {
+  switch (direction) {
     case "up": return distance >= 0 && distance <= limit;
     case "down": return distance >= -limit && distance <= 0;
     case "cross_up": return previous !== null && previous <= levelPrice && current > levelPrice && distance >= 0 && distance <= limit;
@@ -8146,12 +8151,12 @@ function renderSecurityTechnicalSignal() {
   const triggered = signal.state === "ok" && signal.triggered === true;
   const title = missing ? "Signal unavailable" : triggered ? "Confirmed breakout" : "Breakout watch";
   const summary = missing
-    ? "More price or volume history is required."
+    ? "A prior resistance level, price history or volume data is missing."
     : triggered
       ? "The resistance breakout has both volume and MA30 confirmation."
       : "Confirmation is incomplete; review the conditions below.";
   const fallbackLabels = {
-    resistance_breakout: "Price crossed above 1Y resistance",
+    resistance_breakout: "Price crossed above prior 1Y resistance",
     relative_volume: "Volume is at least 1.5× its 20D average",
     above_ma30: "Price is above MA30",
     rising_ma30: "MA30 is rising",
@@ -8356,8 +8361,11 @@ function renderSecurityChart() {
     movingAverageSeries(allPoints, Number(period))
       .filter(p => p.index >= zoomWindow.start && p.index <= zoomWindow.end)
       .map(p => ({ ...p, index: p.index - zoomWindow.start }))]));
+  const levelData = showCandles ? meta.candle_support_resistance : meta.support_resistance;
+  const latest = allPoints.at(-1);
+  const reference = showCandles ? latest.close ?? latest.price : latest.price;
   const levels = (state.securityChartLevelPeriods || []).flatMap(period =>
-    supportResistanceChartLevels(meta.support_resistance || {}, period, points));
+    supportResistanceChartLevels(levelData || {}, period, points, reference));
   const plot = window.SecurityPlot.render({ width, points, maSeries, levels, showCandles,
     expandedHeight: frame.expandedHeight,
     hasVolume, currency: state.securityDetail?.currency || "USD" });
@@ -8394,13 +8402,14 @@ function levelPeriodLabel(period) {
   return SUPPORT_RESISTANCE_PERIODS.find((item) => item.key === period)?.label || String(period || "").toUpperCase();
 }
 
-function supportResistanceChartLevels(levels, period, points) {
+function supportResistanceChartLevels(levels, period, points, reference = levels?.[period]?.current_price) {
   const sr = levels?.[period] || {};
-  if (sr.state !== "ok") return [];
+  if (sr.state !== "ok" || !Number.isFinite(reference) || reference <= 0) return [];
   return ["support", "resistance"].map((kind) => {
     const level = sr[kind] || {};
     const price = Number(level.price);
     if (!Number.isFinite(price) || price <= 0) return null;
+    if (kind === "support" ? price >= reference : price <= reference) return null;
     const dateIndex = points.findIndex((point) => point.date === level.date);
     return {
       kind,

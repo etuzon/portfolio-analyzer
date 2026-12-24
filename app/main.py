@@ -673,6 +673,7 @@ def _security_history_response(
         "points": [_security_history_point(row) for row in prices],
         "moving_averages": ma_metrics,
         "support_resistance": level_metrics,
+        "candle_support_resistance": support_resistance(level_source, adjusted=False),
         "volume": volume,
         "technical_signals": technical_signals(signal_ma_metrics, level_metrics, signal_volume),
         "has_candles": any(
@@ -3259,8 +3260,7 @@ def portfolio_payload(force_refresh: bool = False, defer_enrichment: bool = Fals
 def portfolio_cache_signature() -> str | None:
     if not hasattr(local_store, "change_token"):
         return None
-    # Rebuild aggregates with dated, unadjusted close evidence. Raw
-    # provider caches and saved portfolio history remain intact.
+    # Rebuild aggregate levels and prior breakout thresholds. Keep raw provider history.
     market = config.market_data
     settings = market.get("security_lookup") or {}
     names = {"alpha_vantage", "financial_modeling_prep", "yahoo_finance", "stooq", "nasdaq_quote", "sec_company_facts"}
@@ -3270,7 +3270,7 @@ def portfolio_cache_signature() -> str | None:
             routing[name] = {"enabled": section.get("enabled"), "key_present": bool(section.get("api_key")),
                              "quote_unit": section.get("quote_unit"), "quote_currency": section.get("quote_currency")}
     digest = hashlib.sha256(json.dumps(routing, sort_keys=True, default=str).encode()).hexdigest()[:16]
-    return f"v13:{local_store.change_token()}:{digest}"
+    return f"v14:{local_store.change_token()}:{digest}"
 
 
 def read_portfolio_cache() -> dict[str, Any] | None:

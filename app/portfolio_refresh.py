@@ -15,7 +15,7 @@ from threading import RLock
 _POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="security-refresh")
 _INFLIGHT = {}
 _INFLIGHT_LOCK = RLock()
-PRICE_ANALYSIS_FIELDS = ("price_ranges", "moving_averages", "support_resistance", "volume")
+PRICE_ANALYSIS_FIELDS = ("price_ranges", "moving_averages", "support_resistance", "volume", "technical_signals")
 
 
 def security_key(holding) -> str:

@@ -30,3 +30,36 @@ Include percentages when supportable. Read [probability protocol](references/pro
 - For a concrete demonstration see [the Apple study](references/apple.md). For claims about predictive power, consult [research evidence](references/evidence.md). Prediction, portfolio suitability and profitability require separate evidence.
 
 Keep a short answer short. Report decisive levels, a compact outcome table when useful, the strongest counterexample and what to check next. Do not set alerts, place orders or change the application as part of analysis.
+
+## Price chart support and resistance
+
+Use the authenticated read-only `GET /api/security/history` response and
+`app/metrics.py::support_resistance` for the horizontal guides in Chart controls.
+For 1M, 6M, 1Y, 3Y and 5Y use at least ten daily rows. Line and Holdings use
+`support_resistance` with each high and low scaled by adjusted close / close.
+Actual candles use `candle_support_resistance` on the reported OHLC basis.
+A fallback line uses adjusted levels. Zoom leaves the full-series reference
+unchanged. Local single-price rows can supply turns. Available history limits
+coverage. Never use these guides as the separate rolling 20-session pattern rules.
+
+- Require two observations on both sides of a swing. A flat shelf contributes
+  its final date once. Reconsider both swing highs and lows on each close.
+  Group swings within 1.5% of mean close on the same basis. Classify each
+  group by its mean, strictly below the latest close for support or strictly
+  above for resistance. Never split a group at the close.
+  Rank groups by distinct touch dates, summed volume, most recent touch and
+  proximity. Draw the mean price and mark the most recent touch date. Either
+  side may be null even with valid history. Hide its guide and show unavailable
+  in Holdings. Never fill it with a midpoint.
+- Use prior-only adjusted thresholds for crosses and confirmed breakouts.
+  At equality with a group mean, use the most recent distinct close in the
+  prior window. A touch
+  from below keeps resistance, a touch from above keeps support. Unknown
+  approach leaves equality unclassified. The latest close must exceed
+  that level, with the existing relative volume and rising MA30 confirmations.
+  For reverse crosses use prior swing lows overhead or prior swing highs below.
+  Above-resistance and below-support filters refer to the previous thresholds.
+  Near uses current levels. Keep browser and server filtering aligned.
+- Verify `./.venv/bin/python -m pytest -q tests/test_price_levels.py tests/test_security_plot.py`.
+  Include exact equality, unavailable sides, role changes, volume and recency ties,
+  mismatched price bases, zoom, and off-screen anchors.

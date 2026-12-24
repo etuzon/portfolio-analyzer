@@ -197,3 +197,43 @@ qa.zoom=JSON.stringify(state.securityChartZoom);qa.settleChart()
     evaluate("qa.opener.click();closeModal($('securityDetailModal'));qa.settleChart()")
     assert evaluate("!qa.dialog.open && !qa.dialog.contains(qa.plot) && $('securityDetailModal').hidden")
     assert evaluate('qa.errors') == []
+
+
+@pytest.mark.parametrize("width,language", [(1440,"en"), (390,"he")])
+def test_price_levels_use_matching_basis_and_stay_fixed_when_zooming(tmp_path, chromium, width, language):
+    import json
+    from datetime import date, timedelta
+    from app.main import _security_history_response
+    from app.models import Ohlcv
+
+    data = [Ohlcv(date.today()-timedelta(days=29-i), 100, 100, 100, 100, 50, 100) for i in range(30)]
+    data[4].low = 96
+    data[9].high = 104
+    report = _security_history_response("EXAMPLE", "NASDAQ", "1y", "test", data)
+    command, evaluate = ready(tmp_path, chromium, width, language)
+    evaluate(OPEN_CHART)
+    evaluate("state.securityHistoryMeta=" + json.dumps(report) + """;
+      state.securityHistory=state.securityHistoryMeta.points;
+      state.securityChartMaWindows=[];
+      qa.levels=()=>[...qa.plot.querySelectorAll('.level-support bdi,.level-resistance bdi')].map(n=>+n.textContent);
+      qa.mode=mode=>{state.securityChartMode=mode;renderSecurityChart();return qa.levels()};
+      qa.valid=()=>{const svg=qa.svg(), guide=style=>svg.querySelector('path[stroke-dasharray="'+style+'"]');
+        return guide('6 5').getBBox().y > guide('2 4').getBBox().y && qa.plot.scrollWidth<=qa.plot.clientWidth+1};
+    """)
+    assert evaluate("qa.mode('line')") == [48,52]
+    assert evaluate("qa.valid()")
+    assert evaluate("qa.mode('candles')") == [96,104]
+    assert evaluate("qa.valid()")
+    assert evaluate("setSecurityChartZoom(11,21,30);qa.levels()") == [96,104]
+    assert evaluate("qa.svg().querySelectorAll('path[transform]').length") == 0
+    assert evaluate("state.securityHistoryMeta.has_candles=false;qa.mode('candles')") == [48,52]
+    assert evaluate("""state.securityHistoryMeta.support_resistance['1y'].resistance=null;
+      qa.mode('line')""") == [48]
+    assert evaluate("""state.securityHistoryMeta.support_resistance['1y'].support.price=60;
+      qa.mode('line')""") == []
+    assert evaluate("""technicalsCell({state:'ok',support:null,resistance:null},{state:'ok',value:5},'USD','30')
+      .includes(t('Not available'))""")
+    assert evaluate("""portfolioTechnicalMatch({support_resistance:{'1y':{state:'ok',resistance:null,
+        previous_resistance:{price:100},previous_price:99,current_price:101}}},
+        {technicalLevel:'resistance',technicalDistancePct:1,technicalDirection:'cross_up'})""")
+    assert evaluate("qa.errors") == []

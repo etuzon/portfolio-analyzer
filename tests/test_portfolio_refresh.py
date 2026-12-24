@@ -105,3 +105,14 @@ def test_retry_reuses_running_request_and_keeps_new_account_quantities():
     assert not retry.is_alive()
     assert output[0].holding.quantity == 7
     assert output[0].holding.cost_basis == 140
+
+
+def test_retained_price_levels_keep_the_corresponding_breakout_signal():
+    local, market = analysis(), analysis()
+    local.price_ranges["5y"]["local_override"] = True
+    local.support_resistance = {"1y": {"state": "ok", "resistance": None}}
+    local.technical_signals = {"confirmed_breakout": {"state": "missing", "triggered": False}}
+    market.technical_signals = {"confirmed_breakout": {"state": "ok", "triggered": True}}
+    refreshed = attach_market_analysis(local, market)
+    assert refreshed.support_resistance == local.support_resistance
+    assert refreshed.technical_signals == local.technical_signals
