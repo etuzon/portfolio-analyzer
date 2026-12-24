@@ -1,0 +1,310 @@
+/* Technical analysis lives in the same panel when the price chart is expanded. */
+#technicalResults, #technicalControls { min-inline-size: 0; }
+#technicalLayers input {
+  min-height: 0;
+  accent-color: #69baff;
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+}
+
+#technicalResults section,
+#technicalCalibration {
+  border: 1px solid #34455c;
+  border-radius: .6rem;
+  padding: .75rem;
+  margin-block: .65rem;
+}
+
+.technical-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: start;
+  gap: .65rem 1rem;
+}
+
+.technical-section-head h3 {
+  flex: 1 1 15rem;
+  margin: 0;
+  align-self: center;
+}
+
+.technical-field {
+  display: grid;
+  gap: .25rem;
+  margin: 0;
+  min-inline-size: 5.5rem;
+  max-inline-size: 100%;
+}
+
+.technical-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  text-overflow: ellipsis;
+}
+
+#technicalPatterns .technical-field {
+  inline-size: min(26rem, 100%);
+}
+
+#technicalSide {
+  min-inline-size: 12ch;
+}
+
+.technical-plot-marker {
+  color: #c9d6e8;
+  cursor: pointer;
+}
+
+.technical-plot-marker.up { color: #67e5bd; }
+.technical-plot-marker.down { color: #ff9ca4; }
+.technical-plot-marker.cluster { color: #b5d9ff; }
+
+.technical-marker-hit { fill: transparent; }
+
+.technical-marker-swatch {
+  fill: #17283b;
+  stroke: currentColor;
+  stroke-opacity: .65;
+}
+
+.technical-marker-stem {
+  stroke: currentColor;
+  stroke-opacity: .55;
+}
+
+.security-chart .technical-plot-marker text {
+  fill: currentColor;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.technical-plot-marker:is(:hover,:focus,[aria-pressed="true"]) .technical-marker-swatch {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-opacity: 1;
+  fill: #304861;
+}
+
+.technical-evidence-summary { margin-block-start: .7rem; }
+.technical-evidence-summary .badge { margin-inline-start: .35rem; }
+
+.technical-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .45rem;
+  margin-block: .65rem;
+}
+
+.technical-facts > div {
+  background: #142235;
+  padding: .45rem .6rem;
+  border-radius: .35rem;
+}
+
+.technical-facts dd {
+  margin: .25rem 0 0;
+  font-weight: 650;
+}
+
+
+
+.technical-indicator svg {
+  display: block;
+  inline-size: 100%;
+  color: #d1dcea;
+}
+
+.technical-indicator text { font-size: 11px; fill: currentColor; }
+.technical-indicator-grid { stroke: #36495e; }
+.technical-indicator-cursor { stroke: #afc4dd; stroke-dasharray: 3 3; }
+
+.technical-indicator-key,
+.technical-study-meta,
+.technical-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .9rem;
+}
+
+.technical-indicator-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.technical-indicator-key i {
+  inline-size: 1.1rem;
+  border-block-start: 2px solid var(--technical-ink);
+}
+
+.technical-indicator-key .technical-dashed { border-block-start-style: dashed; }
+.technical-forecast-state {
+  padding: .65rem;
+  border-inline-start: 3px solid #89bfff;
+  background: #17283b;
+}
+
+.technical-table {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin-block: .6rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.technical-table caption {
+  text-align: start;
+  margin-block-end: .45rem;
+  line-height: 1.35;
+}
+
+.technical-table th,
+.technical-table td {
+  padding: .42rem .3rem;
+  border-block-end: 1px solid #34455c;
+  vertical-align: middle;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.technical-table tbody th {
+  font-size: .85rem;
+  font-weight: 600;
+  text-transform: none;
+  color: #d3deec;
+}
+
+.technical-table .technical-count,
+.technical-table small {
+  display: block;
+  color: #c7d5e6;
+  margin-block-start: .15rem;
+}
+
+.technical-study-meta { font-size: .85rem; }
+#technicalCalibration .technical-field { margin-block-start: .65rem; width: min(18rem, 100%); }
+#technicalCalibration summary { cursor: pointer; }
+#technicalArchive[aria-disabled="true"] { opacity: .7; }
+
+@media (max-width: 600px) {
+  .technical-section-head h3 { flex-basis: 100%; }
+  .technical-section-head .technical-field { flex: 1 0 min(8rem, 100%); }
+  .technical-table th,
+  .technical-table td { font-size: .78rem; }
+}
+
+#technicalToggle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border-color: #44617e;
+  color: #c2e2ff;
+  background: #152739;
+}
+#technicalToggle:is(:hover,.active) { color: #e1f3ff; background: #1b3b58; border-color: #61a9e8; }
+#technicalToggle bdi { font-size: 11px; color: #aaddff; }
+#technicalLayers {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  min-inline-size: 0;
+  margin-block: .35rem;
+  border: 1px solid #39536e;
+  border-radius: .5rem;
+  gap: 10px 18px;
+  padding: 12px;
+  background: #101d2d;
+}
+#technicalLayers fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  align-items: center;
+  align-content: start;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#technicalLayers legend { padding: 0; margin-bottom: 6px; color: #b9cde5; font-size: 12px; font-weight: 650; }
+#technicalLayers label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border: 1px solid #32455c;
+  background: #162538;
+  border-radius: 6px;
+  color: #ddeaf9;
+}
+#technicalLayers label:has(:checked) { background: #173753; border-color: #539ad8; }
+#technicalLayers label:focus-within { outline: 2px solid #a3dcff; }
+#technicalLayers .technical-actions { grid-column: 1 / -1; justify-content: end; }
+#technicalDone { background: #245485; }
+.technical-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#technicalStatus, #technicalLayerNote { font-size: 12px; margin: 3px 0; color: #aec4dc; }
+#technicalLayerNote { color: #ffd28c; }
+#technicalSummary {
+  display: grid;
+  grid-template-columns: 118px 168px 264px 125px 112px minmax(0,1fr);
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  background: #121f30;
+  border-radius: 8px;
+  margin: 6px 0;
+  line-height: 1.4;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#technicalSummary > div { display: grid; gap: 2px; }
+#technicalSummary > div > span, .technical-indicator-key { color: #a6b9cf; }
+.technical-conflict { color: #ffcf83; min-height: 1.4em; }
+#technicalIndicators { padding-inline: 1px; }
+#technicalControls { container-type: inline-size; }
+@container (max-width: 1080px) {
+  #technicalSummary { grid-template-columns: 1fr 1.25fr 2fr; }
+}
+@container (max-width: 680px) {
+  #technicalSummary { grid-template-columns: 1fr 1.6fr; padding: 7px 9px; gap: 5px 9px; }
+  #technicalSummary > div:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  #technicalSummary > div:nth-child(4) { grid-column: 2; grid-row: 3; }
+  #technicalSummary > div:nth-child(5) { grid-column: 1; grid-row: 3; }
+  .technical-conflict { grid-column: 1 / -1; }
+}
+/* Keep the chart stationary as a missing value becomes a two-line comparison. */
+@container (max-width: 350px) {
+  #technicalSummary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-rows: repeat(2,minmax(calc(3lh + 2px),auto)) auto auto; }
+  #technicalSummary > div { overflow-wrap: anywhere; }
+}
+.technical-indicator {
+  min-inline-size: 0;
+  background: #0e1621;
+  border-radius: 6px;
+  padding-bottom: 4px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.technical-indicator figcaption { font-weight: 650; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 0; padding: 6px 12px; }
+.technical-indicator figcaption > bdi { margin-inline-start: auto; color: #adc5e0; }
+.technical-indicator-key bdi { color: #eaf2ff; }
+.technical-indicator svg { cursor: crosshair; touch-action: pan-y; }
+.technical-plot-marker.expired { color: #a7b4c8; }
+.technical-plot-marker.developing .technical-marker-swatch { stroke-dasharray: 4 2; }
+@media (max-width: 900px) {
+  #technicalLayers { grid-template-columns: minmax(0,1fr); }
+  #technicalLayers label { min-height: 36px; }
+  .chart-zoom-toolbar:has(#technicalToggle:not([hidden])) [data-security-chart-zoom="reset"] { grid-column: auto; }
+}

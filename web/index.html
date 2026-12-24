@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="/sovereign-credit-ratings.css?v=1" />
   <link rel="stylesheet" href="/portfolio-charts.css?v=1" />
   <link rel="stylesheet" href="/security-chart.css?v=1" />
+  <link rel="stylesheet" href="/technical-analysis.css?v=indicators-2" />
   </head>
   <body>
     <div id="authOverlay" class="auth-overlay">
@@ -1534,6 +1535,14 @@
                 <p>Open Portfolio Data → Trading Journal → Transactions and choose New transaction on the filter row to enter a local transaction in a separate window. New starts with Buy and today’s date; Edit opens the saved transaction in the same window. Choose the account, security or symbol, market, asset class, quantity, price and date in dd/mm/yyyy. Buy, sell and short affect account cash; adding or removing a security does not. Enter US equity prices in dollars, US bond quotes in dollars per $100 of face value and TASE prices in agorot when quoted in ILS. Other trades use the instrument currency. Save prevents duplicate submissions and closes the entry window only after the transaction is saved. A rejected save keeps entered values for correction and retry. If the save result is unknown, saving is disabled; close the entry and check saved transactions before entering it again. Cancel, Escape or Close discards unsaved entries without changing data. If the list or dashboard cannot refresh after saving, the saved transaction remains recorded; reopen Trading Journal or use dashboard Refresh. Viewers may inspect saved activity but cannot create or edit transactions.</p>
                 <p>Open a security for its price chart, moving averages, and support/resistance; use Retry after a chart-loading failure. Exposure edits maintain a local economic-currency profile, distinct from the trading currency. Correct recorded transactions through Positions.</p>
                 <p>In Price chart, Line shows adjusted closes. Candles shows Japanese candlesticks. A hollow body means the close exceeded the open, a filled body means it fell below the open and a dash means they were equal. Wicks show the high and low. A dot marks a single price. If the source lacks candle data, the chart shows a line.</p>
+                <p>Open a holding’s Price chart and choose Indicators beside the zoom buttons. Select price overlays, panels or chart events. Done or Escape closes the controls and keeps your selections visible. Turn off indicators hides them. Your choices are remembered for your user in this browser. Open Indicators to use them on another chart.</p>
+                <p>Hover or tap a chart, or focus the price chart and press Shift with Left or Right, to inspect a single session. Zoom and pan keep the panels aligned. The technical summary uses the inspected date or the last visible date. Missing values stay unavailable. Indicators use provider prices in USD. Overlays appear only on matching prices. Try Candles if adjusted prices differ.</p>
+                <p>Trend compares the 50- and 200-session simple averages. A golden cross occurs when the shorter average crosses above the longer one. A death cross occurs when it crosses below. Both need 201 uninterrupted sessions. These describe a past event. Hover over a marker for its rule or use the Chart marker list for dated evidence. Zoom changes the visible markers. The study uses the full eligible history.</p>
+                <p>Momentum shows RSI over 14 sessions and MACD (12, 26) against its 9-session signal. A warning appears when MACD and the moving averages point in opposite directions. Volatility shows 14-session ATR in dollars and as a percentage of the close. Relative volume compares shares traded with the prior 20-session average. Bollinger Bands span two standard deviations on either side of the 20-session average.</p>
+                <p>Signed-in users can study US-listed stocks and ETFs in dollars. The app checks up to ten years of daily candles from configured Alpha Vantage or enabled Yahoo Finance. It reuses cached data and waits until 16:15 New York time to include the current day. Gaps and splits restart the calculations. Price returns exclude dividends, costs and tax. Missing volume disables volume rules. Check the provider settings and retry if history is unavailable or stale.</p>
+                <p>An emerging hammer, divergence or double top or bottom has five sessions to confirm. A confirmed marker expires after five more sessions. A close beyond the invalidation level in the opposite direction marks failure. Range and band breaks use the crossed level. Other directional events use the opposite candle or pattern extreme. Pivot shapes are interpretations and need two later sessions before they can appear.</p>
+                <p>Choose a high or low and a horizon of 5, 10, 20 or 60 sessions. Each historical test fixes the preceding 20-session extreme through its start date. The first close strictly beyond it counts as an alert. A subsequent gain compares the next open with the close one full horizon after that alert. Check the sample counts and uncertainty before comparing with all starting dates. Historical rates and calibration do not establish a live forecast.</p>
+                <p>Admins and Operators can use Save replay to retain dated estimates and outcomes locally when available. If the history changes, reload before saving. Explain technical evidence with AI prepares an editable question for the portfolio assistant. Review it before sending.</p>
                 <p>Select Expand chart to open a larger view. Chart controls shows or hides the date, chart type, period, support and resistance, and moving averages. Zoom controls stay visible. Close the chart to return with your selections and zoom intact.</p>
                 <p>Use the period buttons or enter a From date. The guide period follows the buttons until you change a support or resistance checkbox. Your checkboxes then control the guides independently. MAX requests available prices since 01/01/1970 and defaults to five years for guides. Check the actual dates above the chart. With limited history, the chart uses available prices. Retry checks the market source again when allowed. Local valuation history starts on 14/04/2026 at the earliest.</p>
                 <p>Green ▲ shows support at past lows below the latest close. Red ▼ shows resistance at past highs above it. Each turn needs two observations on each side. Nearby turns form a zone up to 1% wide. The chart shows up to three levels per side. Select More levels for up to five. Zoom hides off-screen lines. Open Level details to see the prices, dates and tests for each period.</p>
@@ -2363,14 +2372,79 @@
             <button class="secondary compact-button" type="button" data-security-chart-zoom="earlier" aria-label="Show earlier dates">Earlier</button>
             <button class="secondary compact-button" type="button" data-security-chart-zoom="later" aria-label="Show later dates">Later</button>
             <button class="secondary compact-button" type="button" data-security-chart-zoom="reset">Reset</button>
+            <button id="technicalToggle" class="secondary compact-button" type="button" aria-expanded="false" aria-controls="technicalLayers" hidden>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 12l4-6 4 3 6-7M1 15h14"/></svg>
+              <span>Indicators</span><bdi id="technicalCount" hidden></bdi>
+            </button>
             <span id="securityChartZoomStatus" class="chart-zoom-status" aria-live="polite">Full range</span>
             <span id="securityChartZoomHelp" class="sr-only">Inspect values with Shift and Left or Right. Drag or pinch to zoom, use plus or minus to zoom, arrows to pan and Escape to reset.</span>
+          </div>
+          <div id="technicalControls" hidden>
+            <div id="technicalLayers" hidden>
+                <fieldset><legend>Price overlays</legend>
+                  <label><input type="checkbox" value="sma50" /> <span>MA 50</span></label>
+                  <label><input type="checkbox" value="sma200" /> <span>MA 200</span></label>
+                  <label><input type="checkbox" value="bands" /> <span>Bollinger Bands</span></label>
+                  <label><input type="checkbox" value="sma" /> <span>Native moving averages</span></label>
+                  <label><input type="checkbox" value="levels" /> <span>Previous 20-session range</span></label>
+                </fieldset>
+                <fieldset><legend>Below the chart</legend>
+                  <label><input type="checkbox" value="rsi" /> <span>RSI</span></label>
+                  <label><input type="checkbox" value="macd" /> <span>MACD</span></label>
+                  <label><input type="checkbox" value="atr" /> <span>ATR</span></label>
+                  <label><input type="checkbox" value="volume" /> <span>Relative volume</span></label>
+                </fieldset>
+                <fieldset><legend>Chart events</legend>
+                  <label><input type="checkbox" value="cross" /> <span>Golden and death crosses</span></label>
+                  <label><input type="checkbox" value="divergence" /> <span>RSI divergence</span></label>
+                  <label><input type="checkbox" value="markers" /> <span>Other patterns</span></label>
+                </fieldset>
+              <div class="technical-actions">
+                <button type="button" class="secondary compact-button" id="technicalOff">Turn off indicators</button>
+                <button type="button" class="secondary compact-button" id="technicalDone">Done</button>
+              </div>
+            </div>
+            <div class="technical-meta">
+              <p id="technicalStatus" class="status-line" role="status"></p>
+              <button id="technicalRetry" class="secondary compact-button" type="button" hidden>Retry technical analysis</button>
+            </div>
+            <p id="technicalLayerNote" class="section-note" hidden></p>
+            <div id="technicalSummary" hidden></div>
           </div>
           <div class="security-chart-load-status">
             <p id="securityChartStatus" class="status-line" role="status" aria-live="polite"></p>
             <button id="retrySecurityHistory" class="secondary compact-button" type="button" hidden>Retry</button>
           </div>
           <div id="securityDetailChart" class="security-chart" aria-busy="false"></div>
+          <section id="technicalResults" aria-label="Technical analysis" hidden>
+            <div id="technicalIndicators"></div>
+            <section id="technicalPatterns" aria-labelledby="technicalPatternsTitle" hidden>
+              <div class="technical-section-head">
+                <h3 id="technicalPatternsTitle">Pattern evidence</h3>
+                <label class="technical-field"><span>Chart marker</span><select id="technicalMarker" aria-controls="technicalEvidence"></select></label>
+              </div>
+              <div id="technicalEvidence" aria-live="polite"></div>
+            </section>
+            <section id="technicalStudy" aria-labelledby="technicalStudyTitle" hidden>
+              <div class="technical-section-head">
+                <h3 id="technicalStudyTitle">Historical price and alert study</h3>
+                <label class="technical-field"><span>Alert condition</span><select id="technicalSide"><option value="above">Close above the 20-session high</option><option value="below">Close below the 20-session low</option></select></label>
+                <label class="technical-field"><span>Trading sessions</span><select id="technicalHorizon"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="60">60</option></select></label>
+              </div>
+              <div id="technicalStudyContent"></div>
+              <details id="technicalCalibration" hidden>
+                <summary>Chronological replay and calibration</summary>
+                <label class="technical-field"><span>Outcome</span><select id="technicalCalibrationEvent"></select></label>
+                <div id="technicalCalibrationContent"></div>
+              </details>
+              <div class="technical-actions">
+                <button id="technicalArchive" class="secondary compact-button" type="button" hidden>Save replay</button>
+                <button id="technicalExplain" class="secondary compact-button" type="button" hidden>Explain technical evidence with AI</button>
+                <span id="technicalExplainStatus" class="status-line" role="status"></span>
+                <p id="technicalArchiveStatus" class="status-line" role="status"></p>
+              </div>
+            </section>
+          </section>
           <div id="securityTechnicalSignal" class="technical-signal" role="status" aria-live="polite"></div>
           <p id="securityLocalPriceScope" class="section-note" hidden>Chart and saved prices use local valuation data. API reference observations are displayed separately above.</p>
         </div>
@@ -3915,7 +3989,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=charts-1"></script>
+  <script src="/i18n.js?v=indicators-2"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -3929,7 +4003,8 @@
   <script src="/xray-ui.js?v=2"></script>
   <script src="/dividend-calendar-ui.js?v=1"></script>
   <script src="/portfolio-charts.js?v=1"></script>
-  <script src="/security-chart.js?v=1"></script>
+  <script src="/security-chart.js?v=indicators-2"></script>
+  <script src="/technical-analysis.js?v=indicators-2"></script>
   <script src="/benchmark-ui.js?v=4"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
@@ -3974,7 +4049,7 @@
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
   <script src="/company-outlook-accuracy.js?v=outlook-accuracy-v1"></script>
-  <script src="/app.js?v=charts-1"></script>
+  <script src="/app.js?v=indicators-2"></script>
   <script src="/company-outlook-monitor.js?v=2"></script>
   <script src="/company-outlook-ranking.js?v=outlook-scores-saved-view"></script>
   <script src="/company-outlook-recent.js?v=outlook-evidence-v6"></script>

@@ -39,6 +39,8 @@ from mcp.server.transport_security import TransportSecuritySettings
 import yaml
 
 from . import __version__
+from .technical_analysis import analyze as analyze_technical
+from .technical_study import archive_technical_study
 from . import macro_calibration, macro_monitor, outlook_monitor, outlook_journal
 from .alerts import ALERT_JOB_ID, AlertStore, alert_rule_options, start_scheduler
 from .assistant_chats import AssistantChats, ChatError
@@ -5260,6 +5262,29 @@ def israeli_fund_data(fund_id: str, date_from: str = "", date_to: str = "", refr
         return {"status": "unavailable", "code": exc.code, "items": [], "portfolio_updated": False}
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
+
+
+@app.get("/api/security/technical")
+def security_technical(symbol: str, stock_market: str = "US", side: Literal["above", "below"] = "above",
+                       summary: bool = False):
+    result = analyze_technical(hub(), _safe_symbol(symbol), stock_market, side, summary=summary)
+    for horizon in result.get("study", {}).get("horizons", []):
+        horizon["prediction_count"] = len(horizon.pop("predictions"))
+    return result
+
+
+@app.post("/api/security/technical/archive")
+def save_technical_replay(symbol: str, snapshot: str, stock_market: str = "US",
+                          side: Literal["above", "below"] = "above"):
+    result = analyze_technical(hub(), _safe_symbol(symbol), stock_market, side)
+    if not result.get("snapshot") or snapshot != result["snapshot"]:
+        raise HTTPException(409, "Technical history changed. Reload the study.")
+    provenance = {k: result[k] for k in ("symbol", "stock_market", "currency", "source", "as_of", "side")}
+    provenance.update(basis="provider_ohlc_price_only", calendar="XNYS", timezone="America/New_York")
+    try:
+        return archive_technical_study(result["study"], provenance)
+    except (OSError, ValueError):
+        raise HTTPException(503, "Replay could not be saved") from None
 
 
 def _chart_coverage(rows: list[Ohlcv], start: date, end: date) -> dict[str, Any]:

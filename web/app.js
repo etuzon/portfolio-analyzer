@@ -794,7 +794,7 @@ function renderAssistantChat() {
 
 function saveAssistantDraft() {
   const ui = assistantUi();
-  ui.drafts[ui.chat?.id || ui.riskDraftKey || "new"] = $("assistantPrompt").value;
+  ui.drafts[ui.chat?.id || ui.riskDraftKey || ui.technicalDraftKey || "new"] = $("assistantPrompt").value;
 }
 
 function requestAssistantChatDeletion(chatId) {
@@ -900,7 +900,7 @@ async function selectAssistantChat(chatId, { preserveDraft = false } = {}) {
     const chat = await api(`/api/assistant/chats/${encodeURIComponent(chatId)}`);
     if (assistantUi() !== ui || version !== ui.selectVersion) return;
     ui.chat = chat;
-    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.riskReview = null;
+    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.technicalDraftKey = ""; ui.riskReview = null;
     if (!preserveDraft) $("assistantPrompt").value = ui.drafts[chat.id] || "";
     ui.loading = false;
     ui.selecting = false;
@@ -950,7 +950,7 @@ async function loadAssistantChats() {
   if (ui.chat && !ui.chats.some((chat) => chat.id === ui.chat.id)) ui.chat = null;
   const selected = ui.chat?.id || ui.chats[0]?.id;
   renderAssistantChat();
-  if (selected) await selectAssistantChat(selected, { preserveDraft: true });
+  if (selected && !ui.technicalDraftKey) await selectAssistantChat(selected, { preserveDraft: true });
 }
 
 async function newAssistantChat() {
@@ -970,7 +970,7 @@ async function newAssistantChat() {
     const data = await api("/api/assistant/chats", { method: "POST", body: JSON.stringify({}) });
     if (assistantUi() !== ui) return;
     ui.chat = data.chat;
-    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.riskReview = null;
+    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.technicalDraftKey = ""; ui.riskReview = null;
     ui.chats = data.chats || [];
     ui.maxChats = data.max_chats || ui.maxChats;
     $("assistantPrompt").value = "";
@@ -1019,8 +1019,8 @@ async function askPortfolioAssistant() {
       method: "POST", body: JSON.stringify({ prompt, language: state.language, ...(ui.liveProgress?.requestId ? {request_id:ui.liveProgress.requestId} : {}), ...(ui.chat?.id ? { chat_id: ui.chat.id } : {}), ...(ui.pendingRiskContext ? { risk_context: ui.pendingRiskContext } : {}) }),
     });
     if (assistantUi() !== ui) return;
-    delete ui.drafts[ui.chat?.id || ui.riskDraftKey || "new"];
-    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.riskReview = null;
+    delete ui.drafts[ui.chat?.id || ui.riskDraftKey || ui.technicalDraftKey || "new"];
+    ui.pendingRiskContext = null; ui.riskDraftKey = ""; ui.technicalDraftKey = ""; ui.riskReview = null;
     ui.chat = result.chat;
     ui.chats = result.chats || [];
     ui.maxChats = result.max_chats || ui.maxChats;
@@ -1039,6 +1039,65 @@ async function askPortfolioAssistant() {
       $("assistantMessages").scrollTop = $("assistantMessages").scrollHeight;
       if (!$("assistantModal").hidden) $("assistantPrompt").focus();
     }
+  }
+}
+
+function technicalEvidenceDraft(data, marker) {
+  const latest = data.series.at(-1);
+  const lines = [
+    t("Explain the technical evidence and any conflicting signals. Separate the selected event from the latest session. Identify invalidation levels, missing evidence and dividend effects. Do not infer a probability or a Company Outlook score."),
+    [data.symbol, data.stock_market, data.source === "alpha_vantage" ? "Alpha Vantage" : "Yahoo Finance",
+      t("Daily US dollar prices"), formatDate(data.as_of)].join(" · "),
+  ];
+  if (data.state === "stale") lines.push(t("Technical history is stale. Current signals are unavailable."));
+  const numbers = (row, labels) => Object.entries(labels)
+    .filter(([key]) => Number.isFinite(row[key]))
+    .map(([key, label]) => `${t(label)} ${fmt(row[key], 6)}`).join(" · ");
+  lines.push(numbers(latest, {close:"Close price", sma10:"SMA 10", sma30:"SMA 30", rsi14:"RSI 14",
+    macd:"MACD", signal:"MACD signal", relative_volume:"Relative volume", dividend:"Dividend"}));
+  const evidence = event => [
+    window.technicalRuleLabel(event.rule), formatDate(event.date),
+    event.interrupted ? t("Interrupted history") : window.technicalStatusLabel(event.status),
+    formatDate(event.status_date),
+    numbers(event, {price:"Close price", level:"Test level", invalidation:"Invalidation level", value:"Value", reference:"Reference value"}),
+  ].join(" · ");
+  if (marker) {
+    lines.push(t("Selected chart event"), evidence(marker));
+    const bar = data.series.find(row => row.date === marker.date);
+    if (bar?.dividend) lines.push(numbers(bar, {dividend:"Dividend"}));
+  }
+  const recent = data.markers.filter(item => !item.interrupted &&
+    (item.date !== marker?.date || item.rule !== marker?.rule || item.anchor !== marker?.anchor) &&
+    ["confirmed", "developing"].includes(item.status)).slice(-6);
+  if (recent.length) lines.push(t("Recent chart events"), ...recent.map(evidence));
+  return lines.join("\n");
+}
+
+function explainTechnicalAnalysis(data, marker) {
+  const ui = assistantUi();
+  const status = $("technicalExplainStatus");
+  status.textContent = "";
+  if (ui.loading || ui.sending || ui.creating || ui.deleting) {
+    status.textContent = t("The assistant is busy. Wait for the current question to finish.");
+    return;
+  }
+  if (!data?.series?.length) return;
+  // Restore the chart panel first. A modal <dialog> makes sibling overlays inert.
+  if ($("expandedChart")?.open) $("closeExpandedChart").click();
+  saveAssistantDraft();
+  ui.chat = null;
+  ui.pendingRiskContext = null;
+  ui.riskDraftKey = "";
+  ui.riskReview = null;
+  ui.technicalDraftKey = ["technical", state.language, data.snapshot, marker?.date, marker?.rule, marker?.anchor].join("/");
+  $("assistantPrompt").value = ui.drafts[ui.technicalDraftKey] || technicalEvidenceDraft(data, marker);
+  const opener = $("technicalExplain");
+  openModal("assistantModal", opener);
+  const parent = opener.closest(".modal:not([hidden])");
+  if (parent) {
+    $("assistantModal").dataset.parentModalId = parent.id;
+    parent.inert = true;
+    parent.setAttribute("aria-hidden", "true");
   }
 }
 
@@ -8370,10 +8429,12 @@ function renderSecurityChart() {
   const zoomWindow = securityChartZoomWindow(allPoints.length);
   renderSecurityChartZoomControls(allPoints, zoomWindow);
   const points = allPoints.slice(zoomWindow.start, zoomWindow.end + 1);
+  const technical = window.SecurityTechnical;
   if (!allPoints.length) {
     const message = state.securityDetailLoad?.history === "loading" ? "Loading price history"
       : state.securityDetailLoad?.history === "error" ? "Could not load price history. Retry to load the chart." : "No price history for this period";
     frame.innerHTML = `<div class="empty" role="status">${esc(t(message))}</div>`;
+    technical?.render([], null);
     return;
   }
   const meta = state.securityHistoryMeta || {};
@@ -8393,7 +8454,7 @@ function renderSecurityChart() {
   const plot = window.SecurityPlot.render({ width, points, maSeries, levels, showCandles,
     moreLevels: state.securityChartMoreLevels,
     expandedHeight: frame.expandedHeight,
-    hasVolume, currency: state.securityDetail?.currency || "USD" });
+    hasVolume, currency: state.securityDetail?.currency || "USD", technical: technical?.plot(points, showCandles) });
   const volumeText = hasVolume
     ? `${t("Loaded history")} · ${t("Volume")} ${fmt(meta.volume?.latest ?? allPoints.at(-1).volume, 0)} · ${t("Avg 20D")} ${meta.volume?.average_20d ? fmt(meta.volume.average_20d, 0) : t("N/A")} · ${t("Avg 90D")} ${meta.volume?.average_90d ? fmt(meta.volume.average_90d, 0) : t("N/A")}`
     : t("No volume data from provider for this period");
@@ -8416,6 +8477,7 @@ function renderSecurityChart() {
   const moreFocused = document.activeElement?.hasAttribute?.("data-more-levels");
   const summaryFocused = levelDetails && levelDetails.querySelector("summary") === document.activeElement;
   const focused = frame.querySelector?.("svg") === document.activeElement && document.activeElement;
+  const focusedMarker = document.activeElement?.dataset.technicalMarker;
   frame.innerHTML = `
     ${chartNotice}${plot.html}
     <div class="security-chart-footer">
@@ -8428,8 +8490,9 @@ function renderSecurityChart() {
   if (moreFocused) frame.querySelector("[data-more-levels]")?.focus({ preventScroll: true });
   if (levelsOpen && plot.levelKey) frame.querySelector(".stock-levels").open = true;
   if (summaryFocused) frame.querySelector(".stock-levels summary")?.focus({ preventScroll: true });
-  attachSecurityChartHover(frame, plot);
+  attachSecurityChartHover(frame, plot, points);
   attachSecurityChartZoom(frame, allPoints, zoomWindow, plot.dims);
+  technical?.render(points, plot.dims, focusedMarker);
   if (focused) focusSecurityChart();
   if (typeof ResizeObserver !== "undefined" && !frame.chartObserver) {
     frame.chartObserver = new ResizeObserver(() => {
@@ -8474,7 +8537,7 @@ function movingAverageSeries(points, window) {
   }).filter(Boolean);
 }
 
-function attachSecurityChartHover(frame, plot) {
+function attachSecurityChartHover(frame, plot, points) {
   const svg = frame.querySelector("svg");
   const hitbox = frame.querySelector("[data-security-chart-hitbox]");
   const marker = frame.querySelector("[data-security-hover-marker]");
@@ -8482,39 +8545,52 @@ function attachSecurityChartHover(frame, plot) {
   const point = frame.querySelector("[data-security-hover-point]");
   const tip = frame.querySelector(".stock-inspector");
   const { bars, barX, showCandles, readout, dims } = plot;
+  // Dense candles may group multiple dates. With indicators active, inspect
+  // the actual daily session under the pointer in every panel.
+  const daily = plot.dailyInspection;
+  const count = daily ? points.length : bars.length;
   let active = -1;
   const inspect = index => {
     if (active === index) return;
     active = index;
-    const bar = bars[index];
-    const px = barX(bar);
+    const bar = daily ? { ...points[index], count: 1 } : bars[index];
+    const px = daily ? dims.x(index) : barX(bar);
     const py = dims.y(showCandles ? bar.close ?? bar.price : bar.price);
     marker.removeAttribute("hidden");
     line.setAttribute("d", `M${px} ${dims.padTop}V${dims.base} M${dims.padLeft} ${py}h${dims.plotWidth}`);
     point.setAttribute("cx", px);
     point.setAttribute("cy", py);
     tip.innerHTML = readout(bar);
+    if (daily) window.SecurityTechnical.inspect(index);
   };
   const hide = () => {
     active = -1;
     marker.setAttribute("hidden", "");
-    tip.innerHTML = readout(bars.at(-1));
+    tip.innerHTML = readout(daily ? { ...points.at(-1), count: 1 } : bars.at(-1));
+    if (daily) window.SecurityTechnical.inspect(count - 1, true);
   };
   const seek = event => {
     const rect = hitbox.getBoundingClientRect();
     const index = Math.max(0, Math.min(bars.at(-1).end, Math.floor((event.clientX - rect.left) / dims.slot)));
-    inspect(bars.findIndex(b => b.end >= index));
+    if (daily) window.SecurityTechnical.inspectPointer(index, event);
+    else inspect(bars.findIndex(b => b.end >= index));
   };
+  frame.inspectSession = daily ? inspect : null;
+  frame.resetInspection = hide;
+  if (daily) tip.innerHTML = readout({ ...points.at(-1), count: 1 });
   hitbox.addEventListener("pointermove", event => { if (!event.buttons) seek(event); });
   hitbox.addEventListener("pointerdown", seek);
-  hitbox.addEventListener("pointerleave", event => { if (event.pointerType === "mouse") hide(); });
-  svg.addEventListener("blur", hide);
+  hitbox.addEventListener("pointerleave", event => {
+    if (daily) window.SecurityTechnical.leavePointer(event);
+    else if (event.pointerType === "mouse") hide();
+  });
+  svg.addEventListener("blur", () => queueMicrotask(() => { if (svg.isConnected) hide(); }));
   svg.addEventListener("keydown", event => {
     if (!event.shiftKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
-    const index = active < 0 ? (event.key === "ArrowLeft" ? bars.length - 1 : 0)
+    const index = active < 0 ? (event.key === "ArrowLeft" ? count - 1 : 0)
       : active + (event.key === "ArrowLeft" ? -1 : 1);
-    inspect(Math.max(0, Math.min(bars.length - 1, index)));
+    inspect(Math.max(0, Math.min(count - 1, index)));
   });
 }
 

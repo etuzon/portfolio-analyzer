@@ -69,7 +69,7 @@ window.SecurityPlot = (() => {
       <path d="${path + d}" stroke="${color}" stroke-width="${dash ? 1.7 : 2.2}" stroke-dasharray="${dash || "none"}" stroke-linejoin="round" fill="none"/>${dots}`;
   }
 
-  function layout(values, width, hasVolume, count, expandedHeight, tagWidth = 0) {
+  function layout(values, width, hasVolume, count, expandedHeight, hasMarkers = false, tagWidth = 0, hasPanels = false) {
     let min = Math.min(...values), max = Math.max(...values);
     if (max === min) {
       const margin = Math.abs(min) * .01 || 1;
@@ -84,10 +84,10 @@ window.SecurityPlot = (() => {
     const digits = Math.min(12, Math.max(2, 1 - Math.floor(Math.log10(step))));
     const labels = ticks.map(n => fmt(n, digits));
     const padLeft = Math.max(64, 16 + 7.6 * Math.max(...labels.map(label => label.length)));
-    const padRight = 16 + tagWidth, padTop = 18, padBottom = 34;
-    const volumeHeight = hasVolume ? (width < 560 ? 52 : 66) : 0;
+    const padRight = 16 + tagWidth, padTop = hasMarkers ? 38 : 18, padBottom = 34;
+    const volumeHeight = hasVolume ? (hasPanels ? 42 : width < 560 ? 52 : 66) : 0;
     const plotHeight = expandedHeight
-      ? Math.max(width < 760 ? 196 : 270, expandedHeight - padTop - padBottom - (hasVolume ? volumeHeight + 22 : 0))
+      ? Math.max(width < 760 || hasPanels ? 196 : 270, expandedHeight - padTop - padBottom - (hasVolume ? volumeHeight + 22 : 0))
       : Math.max(220, Math.min(350, Math.round(width * .245)));
     const plotWidth = width - padLeft - padRight;
     const priceBottom = padTop + plotHeight;
@@ -185,10 +185,11 @@ window.SecurityPlot = (() => {
       <div class="level-evidence">${details}</div></details>`;
   }
 
-  function render({ width, points, showCandles, hasVolume, maSeries, levels, currency, expandedHeight, moreLevels = false }) {
+  function render({ width, points, showCandles, hasVolume, maSeries, levels, currency, expandedHeight, technical, moreLevels = false }) {
     const maEntries = Object.entries(maSeries).filter(([, s]) => s.length);
+    const overlays = technical?.overlays || [];
     const values = points.flatMap(p => showCandles && p.ohlc ? [p.low, p.high] : [showCandles ? p.close ?? p.price : p.price])
-      .concat(maEntries.flatMap(([, s]) => s.map(p => p.value)));
+      .concat(maEntries.flatMap(([, s]) => s.map(p => p.value)), overlays.flatMap(line => line.series.map(p => p.value)));
     const main = chartLevels(levels);
     const expanded = chartLevels(levels, true);
     const selected = moreLevels ? expanded : main;
@@ -201,7 +202,7 @@ window.SecurityPlot = (() => {
     const visible = selected.filter(l => l.visible);
     const tagWidth = width >= 640 && visible.length ? (width >= 850 && !allUnproven ? 154 : 84) : 0;
     const dims = layout(values.concat(visible.map(l => l.price)), width, hasVolume, points.length,
-      expandedHeight, tagWidth);
+      expandedHeight, Boolean(technical?.drawMarkers), tagWidth, technical?.hasPanels);
     const { x, y, height, padLeft, padTop, plotWidth, priceBottom, volumeTop, volumeHeight, base, slot, digits } = dims;
     const bars = buckets(points, showCandles ? Math.ceil(8 / slot) : 1);
     const grouped = bars.some(b => b.count > 1);
@@ -238,8 +239,8 @@ window.SecurityPlot = (() => {
     if (showCandles && bars.some(b => !b.ohlc)) legend.push(["single", "Single price"]);
     if (hasVolume) legend.push(["volume-up", "Volume · higher close"], ["volume-down", "Volume · lower close"], ["volume-flat", "Volume · unchanged or no comparison"]);
     const key = legend.map(([style, name]) => `<span><i class="key-${style}"></i>${esc(t(name))}</span>`).join("");
-    const curves = maEntries.map(([period, series]) =>
-      seriesPath(series, x, y, ...averages[period])).join("");
+    const curves = maEntries.map(([period, series]) => seriesPath(series, x, y, ...averages[period])).join("") +
+      overlays.map(({ series, color, dash }) => seriesPath(series, x, y, color, dash)).join("");
     const maKey = maEntries.map(([period]) => {
       const [color, dash] = averages[period];
       return `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/></svg>${esc(t("Adjusted MA"))} ${esc(period)}</span>`;
@@ -273,6 +274,7 @@ window.SecurityPlot = (() => {
         <path d="M${padLeft} ${py}H${right}" stroke="${color}" opacity="${strong ? 1 : .75}" stroke-width="${strong ? 2.5 : strength === "tested" ? 1.65 : 1}" stroke-dasharray="${support ? "6 5" : "2 4"}"/>${anchor}${tag}</g>`;
     }).join("");
     const levelKey = levelLegend(selected, digits, allUnproven);
+    const overlayKey = overlays.map(({ label, color, dash }) => `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/></svg>${esc(t(label))}</span>`).join("");
     const change = last.price - first.price;
     const priceText = value => `${currencySymbol(currency)}${fmt(Math.abs(value), digits)}`;
     const delta = `${change > 0 ? "+" : change < 0 ? "−" : ""}${priceText(change)} · ${change > 0 ? "+" : ""}${(100*change/first.price).toFixed(2)}%`;
@@ -303,8 +305,9 @@ window.SecurityPlot = (() => {
         </g>
         <rect data-security-zoom-selection x="${padLeft}" y="${padTop}" width="0" height="${base-padTop}" rx="3" fill="rgba(33,167,255,0.18)" stroke="#58a6ff" pointer-events="none" hidden/>
         <rect data-security-chart-hitbox x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${base-padTop}" fill="transparent"/>
+        ${technical?.drawMarkers?.(dims) || ""}
       </svg>`;
-    return { dims, html, legend: key + maKey, levelKey, bars, barX, showCandles, readout };
+    return { dims, html, legend: key + maKey + overlayKey, levelKey, bars, barX, showCandles, readout, dailyInspection: !!technical };
   }
   function installDialog() {
     const dialog = $("expandedChart");
@@ -326,10 +329,12 @@ window.SecurityPlot = (() => {
       const chart = $("securityDetailChart");
       const svg = chart.querySelector("svg");
       if (!svg) return;
-      const minimum = chart.querySelector(".stock-levels") ? (chart.clientWidth < 760 ? 250 : 328) : Math.ceil(dialog.clientHeight / 2);
+      const panels = $("technicalIndicators");
+      const reserve = panels?.offsetHeight || 0;
+      const minimum = reserve || chart.querySelector(".stock-levels") ? (chart.clientWidth < 760 ? 250 : 328) : Math.ceil(dialog.clientHeight / 2);
       const room = Math.max(minimum, Math.round(dialog.getBoundingClientRect().top + dialog.clientHeight
         - svg.getBoundingClientRect().top - dialog.scrollTop
-        - chart.querySelector(".security-chart-footer").offsetHeight - 12));
+        - chart.querySelector(".security-chart-footer").offsetHeight - reserve - 12));
       if (chart.expandedHeight !== room) {
         chart.expandedHeight = room;
         renderSecurityChart();

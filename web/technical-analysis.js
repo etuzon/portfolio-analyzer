@@ -1,0 +1,706 @@
+/* Optional technical research for the selected security's price chart. */
+window.SecurityTechnical = (() => {
+  "use strict";
+
+  const ruleLabels = {
+    golden_cross: "Golden cross",
+    death_cross: "Death cross",
+    breakout: "Close above the previous 20-session high",
+    breakdown: "Close below the previous 20-session low",
+    engulfing_up: "Bullish engulfing",
+    engulfing_down: "Bearish engulfing",
+    hammer: "Hammer confirmation",
+    rsi_recovery: "RSI recovery through 30",
+    rsi_reversal: "RSI reversal through 70",
+    divergence_up: "Bullish RSI divergence",
+    divergence_down: "Bearish RSI divergence",
+    macd_up: "MACD crosses above signal",
+    macd_down: "MACD crosses below signal",
+    sma_up: "10-day average crosses above 30-day",
+    sma_down: "10-day average crosses below 30-day",
+    band_up: "Close crosses above upper Bollinger band",
+    band_down: "Close crosses below lower Bollinger band",
+    volume_spike: "Volume at least 1.5 times normal",
+    atr_spike: "True range at least twice prior ATR",
+    double_top: "Double top neckline break",
+    double_bottom: "Double bottom neckline break",
+  };
+  const ruleNotes = {
+    golden_cross: "The 50-session average crossed above the 200-session average.",
+    death_cross: "The 50-session average crossed below the 200-session average.",
+    breakout: "The close exceeds the highest high of the preceding 20 completed sessions.",
+    breakdown: "The close falls below the lowest low of the preceding 20 completed sessions.",
+    engulfing_up: "The rising candle body engulfs the prior falling body and closes above its opening price.",
+    engulfing_down: "The falling candle body engulfs the prior rising body and closes below its opening price.",
+    hammer: "After three declining closes, the candle has a lower wick at least twice its body and an upper wick no larger than its body. Confirmation requires a close above its high.",
+    rsi_recovery: "The 14-session RSI rises from below 30 to 30 or higher.",
+    rsi_reversal: "The 14-session RSI falls from above 70 to 70 or lower.",
+    divergence_up: "Price makes a lower pivot low while RSI makes a higher low. A pivot needs two bars on either side. Confirmation requires a close above the second pivot candle’s high.",
+    divergence_down: "Price makes a higher pivot high while RSI makes a lower high. A pivot needs two bars on either side. Confirmation requires a close below the second pivot candle’s low.",
+    macd_up: "The 12-session minus 26-session exponential average crosses above its 9-session signal average.",
+    macd_down: "The 12-session minus 26-session exponential average crosses below its 9-session signal average.",
+    sma_up: "The 10-session simple average crosses above the 30-session simple average.",
+    sma_down: "The 10-session simple average crosses below the 30-session simple average.",
+    band_up: "The close crosses above the 20-session mean plus two population standard deviations.",
+    band_down: "The close crosses below the 20-session mean minus two population standard deviations.",
+    volume_spike: "Traded share volume reaches at least 1.5 times the mean of the preceding 20 sessions.",
+    atr_spike: "The completed session’s true range reaches at least twice the preceding 14-session average true range.",
+    double_top: "Two strict pivot highs are within 1% and 4–40 sessions apart after rising prices. Confirmation requires a close below their intervening low.",
+    double_bottom: "Two strict pivot lows are within 1% and 4–40 sessions apart after falling prices. Confirmation requires a close above their intervening high.",
+  };
+  const reasons = {
+    unsupported_market: "This listing is outside the supported US stock markets.",
+    no_history: "No eligible completed daily history is available.",
+    unverified: "The available history lacks verified listing, candle or corporate-action evidence.",
+    invalid_bar: "Invalid candle data interrupted the history.",
+    gap: "Missing sessions interrupted the history.",
+    action: "Corporate actions interrupted the history.",
+    partial: "The current trading session is incomplete.",
+    stale: "The latest completed session is missing. Results show earlier observations.",
+    sparse: "There are too few verified observations for some calculations.",
+    missing_volume: "Missing share volume limits volume-based rules.",
+  };
+  const statuses = { observed: "Observed", confirmed: "Confirmed", developing: "Developing", expired: "Expired", failed: "Failed" };
+  const outcomes = {
+    alert: "Closing alert triggered",
+    intraday_breach: "Level breached intraday",
+    up: "Closed higher",
+    flat: "Closed unchanged",
+    down: "Closed lower",
+    post_up: "Gain after an alert",
+    joint: "Alert and subsequent gain",
+    target_up: "Touched the 5% upside target",
+    target_down: "Touched the 5% downside threshold",
+  };
+  const overlayLayers = {
+    sma50: [["sma50", "MA 50", "#ffbd63", ""]],
+    sma200: [["sma200", "MA 200", "#c6a0ff", "9 3"]],
+    sma: [["sma10", "Native MA 10", "#dfb8ff", "2 3"], ["sma30", "Native MA 30", "#b0f4ff", "9 3 2 3"]],
+    bands: [["upper", "Upper Bollinger band", "#fdbb65", "6 4"], ["lower", "Lower Bollinger band", "#fdbb65", "2 4"]],
+    levels: [["support", "Previous 20-session low", "#62e7be", "6 4"], ["resistance", "Previous 20-session high", "#ffa5a8", "6 4"]],
+  };
+  const indicators = {
+    rsi: { title: "RSI (14)", lines: [["rsi14", "RSI", "#dfb8ff"]], domain: [0, 100], refs: [30, 70] },
+    macd: { title: "MACD (12, 26, 9) · USD", lines: [["macd", "MACD", "#88c8ff"], ["signal", "Signal average", "#fdbb65"]], refs: [0] },
+    atr: { title: "ATR (14) · USD", lines: [["atr14", "ATR", "#dfb8ff"]], refs: [0] },
+    volume: { title: "Relative volume · multiple of 20-session average", lines: [["relative_volume", "Relative volume", "#62e7be"]], refs: [0, 1.5] },
+  };
+
+  const local = label => esc(t(label));
+  const value = (number, digits = 2) => Number.isFinite(number) ? fmt(number, digits) : t("N/A");
+  const numeric = text => `<bdi dir="ltr">${esc(text)}</bdi>`;
+  const price = number => numeric(Number.isFinite(number) ? `$${fmt(number, 4)}` : t("N/A"));
+  const percent = number => Number.isFinite(number) ? `${fmt(number, 1)}%` : t("N/A");
+  const date = day => numeric(day ? formatDate(day) : t("N/A"));
+  const numberField = (label, html) => `<div><dt>${local(label)}</dt><dd>${html}</dd></div>`;
+  const marketOf = selected => {
+    const venue = String(selected?.stock_market || "").toUpperCase();
+    return ["US", "NYSE", "NASDAQ", "AMEX", "NYSEARCA", "NYSE AMERICAN", "NYSE ARCA"].includes(venue) ? venue : String(selected?.market_key || venue);
+  };
+  const sources = { alpha_vantage: "Alpha Vantage", yahoo_finance: "Yahoo Finance" };
+  const markerLabel = event => [t(ruleLabels[event.rule]), formatDate(event.date), t(statuses[event.status] || "N/A")].join(" · ");
+
+  let viewDetail, expanded = false, series = new Map(), markers = [], data = null, side = "above";
+  let loading = false, error = false, controller = null, archiveStatus = "", archiveBusy = false, selectedMarker = "";
+  let chartContext = null, studyContext = null, requestVersion = 0;
+  const eventLayer = rule => ["golden_cross", "death_cross"].includes(rule) ? "cross"
+    : rule.startsWith("divergence_") ? "divergence" : "markers";
+  const layers = new Set();
+  let menuOpen = false, owner, activePoints = [], activeDims, pinnedDay;
+  const storageKey = () => "portfolioAnalyzer.indicators.v1." + owner;
+
+  function readLayers() {
+    const saved = owner ? readLocalJson(storageKey()) : null;
+    const selected = Array.isArray(saved) ? saved : ["markers", "cross", "divergence"];
+    layers.clear();
+    for (const box of $("technicalLayers").querySelectorAll("input")) {
+      box.checked = selected.includes(box.value);
+      if (box.checked) layers.add(box.value);
+    }
+  }
+
+  function setMenu(open, focus = false) {
+    menuOpen = open;
+    $("technicalLayers").hidden = !open;
+    $("technicalToggle").setAttribute("aria-expanded", String(open));
+    if (focus) $("technicalToggle").focus({ preventScroll: true });
+  }
+
+  function segmentStart(points, index, row) {
+    return points[index].breakBefore || (index > 0 && row.segment !== series.get(points[index - 1].date)?.segment);
+  }
+
+  function resetForDetail() {
+    const user = state.auth?.user?.id;
+    if (viewDetail === state.securityDetail && owner === user) return;
+    owner = user;
+    readLayers();
+    setMenu(false);
+    activePoints = [];
+    activeDims = null;
+    pinnedDay = null;
+    controller?.abort();
+    requestVersion++;
+    viewDetail = state.securityDetail;
+    expanded = loading = error = archiveBusy = false;
+    archiveStatus = selectedMarker = "";
+    chartContext = studyContext = data = null;
+    series = new Map();
+    markers = [];
+    side = "above";
+    $("technicalSide").value = side;
+    $("technicalHorizon").value = "5";
+    $("technicalCalibration").open = false;
+  }
+
+  function query() {
+    return new URLSearchParams({ symbol: viewDetail.symbol, stock_market: marketOf(viewDetail), side });
+  }
+
+  async function load() {
+    resetForDetail();
+    if (!viewDetail || !expanded) return;
+    controller?.abort();
+    const request = ++requestVersion;
+    const requestController = controller = new AbortController();
+    const timeout = setTimeout(() => requestController.abort(), 30000);
+    const target = viewDetail;
+    const isCurrent = () => request === requestVersion && target === state.securityDetail && expanded;
+    loading = true;
+    error = false;
+    archiveBusy = false;
+    archiveStatus = "";
+    renderStatus();
+    renderStudy();
+    try {
+      const result = await api(`/api/security/technical?${query()}`, { signal: requestController.signal });
+      if (!isCurrent()) return;
+      data = result;
+      series = new Map((result.series || []).map(row => [row.date, row]));
+      markers = (result.markers || []).filter(event => Object.hasOwn(ruleLabels, event.rule))
+        .map(event => ({ ...event, id: String(event.id ?? [event.rule, event.date, event.anchor].join("|")) }));
+      chartContext = null;
+    } catch {
+      if (!isCurrent()) return;
+      error = true;
+    } finally {
+      clearTimeout(timeout);
+      if (isCurrent()) {
+        loading = false;
+        controller = null;
+        renderSecurityChart();
+      }
+    }
+  }
+
+  function matchingBasis(point, row, showCandles) {
+    if (!row || !Number.isFinite(row.close)) return false;
+    if (showCandles && point.ohlc) {
+      return ["open", "high", "low", "close"].every(key => point[key] === row[key]);
+    }
+    return !showCandles && point.price === row.close;
+  }
+
+  function enabledLayers(keys) {
+    return keys.filter(key => layers.has(key));
+  }
+
+  function inView(points) {
+    if (!enabledLayers(["markers", "cross", "divergence"]).length) return [];
+    const dates = new Map(points.map((point, index) => [point.date, index]));
+    return markers.filter(event => layers.has(eventLayer(event.rule)) && dates.has(event.date)).map(event => ({ ...event, index: dates.get(event.date) }));
+  }
+
+  function plot(points, showCandles) {
+    resetForDetail();
+    if (!expanded || !data) return null;
+    const annotations = inView(points);
+    const supported = points.map(point => matchingBasis(point, series.get(point.date), showCandles));
+    const overlays = enabledLayers(Object.keys(overlayLayers)).flatMap(key => overlayLayers[key])
+      .map(([key, label, color, dash]) => ({
+        label, color, dash,
+        series: points.flatMap((point, index) => {
+          const row = series.get(point.date);
+          return supported[index] && Number.isFinite(row[key])
+            ? [{ index, value: row[key], breakBefore: segmentStart(points, index, row) }]
+            : [];
+        }),
+      })).filter(line => line.series.length);
+    return {
+      overlays,
+      hasPanels: enabledLayers(Object.keys(indicators)).length > 0,
+      drawMarkers: annotations.length ? dims => markerRail(annotations, dims) : null,
+    };
+  }
+
+  function markerRail(events, dims) {
+    const groups = [];
+    for (const event of [...events].sort((a, b) => a.index - b.index)) {
+      const at = dims.x(event.index);
+      const last = groups.at(-1);
+      if (last && at - last.at < 30) last.events.push(event);
+      else groups.push({ at, events: [event] });
+    }
+
+    return groups.map(group => {
+      const { events: items, at } = group;
+      const event = items.find(item => item.id === selectedMarker) || items.at(-1);
+      const cluster = items.length > 1;
+      const label = cluster
+        ? `${fmt(items.length, 0)} ${t("nearby chart markers")} · ${markerLabel(event)}`
+        : markerLabel(event);
+      const title = label + " · " + t(ruleNotes[event.rule]);
+      const direction = event.direction === "up" ? "up" : event.direction === "down" ? "down" : "neutral";
+      const icon = cluster ? fmt(items.length, 0) : event.status === "failed" ? "×" :
+        event.status === "developing" ? "◇" : { up: "▲", down: "▼", neutral: "◆" }[direction];
+      return `<g class="technical-plot-marker ${cluster ? "cluster" : direction} ${cluster ? "" : esc(event.status)}" transform="translate(${at.toFixed(2)} 16)"
+          data-technical-marker="${esc(event.id)}" data-technical-marker-group="${esc(JSON.stringify(items.map(item => item.id)))}"
+          role="button" tabindex="0" aria-label="${esc(title)}" aria-controls="technicalEvidence"
+          aria-pressed="${items.some(item => item.id === selectedMarker)}">
+          <title>${esc(title)}</title>
+          <rect class="technical-marker-hit" x="-15" y="-15" width="30" height="31" rx="5"/>
+          <path class="technical-marker-stem" d="M0 12v10"/>
+          <rect class="technical-marker-swatch" x="-13" y="-11" width="26" height="22" rx="5"/>
+          <text x="0" y="4" text-anchor="middle" aria-hidden="true">${esc(icon)}</text>
+        </g>`;
+    }).join("");
+  }
+
+  function indicatorPanel(config, points, dims) {
+    const rows = points.map(point => series.get(point.date));
+    const { lines, refs } = config;
+    const figures = rows.flatMap(row => lines.map(([key]) => row?.[key]).filter(Number.isFinite));
+    if (!figures.length) return `<figure class="technical-indicator"><figcaption>${local(config.title)}</figcaption><p class="section-note">${local("No verified values in this chart range.")}</p></figure>`;
+    const [lower, upper] = config.domain || [Math.min(...figures, ...refs), Math.max(...figures, ...refs)];
+    const y = figure => 8 + (upper === lower ? 28 : 56 * (upper - figure) / (upper - lower));
+    const coord = number => number.toFixed(2);
+    // Keep reference levels, suppress nearby tick labels on short scales.
+    const ticks = [];
+    const grid = [...new Set([...refs, lower, upper])].filter(n => {
+      if (ticks.some(tick => Math.abs(y(tick) - y(n)) < 12)) return false;
+      ticks.push(n);
+      return true;
+    }).map(n =>
+      `<text x="${dims.padLeft - 7}" y="${coord(y(n) + 4)}" text-anchor="end">${esc(value(n))}</text>
+      <path class="technical-indicator-grid" d="M${dims.padLeft} ${coord(y(n))}h${dims.plotWidth}"/>`).join("");
+    const curves = lines.map(([key, , color], i) => {
+      let d = "", dots = "", gap = true, last = null, runLength = 0;
+      function finishRun() {
+        if (runLength === 1 && last) {
+          dots += `<circle cx="${last[0]}" cy="${last[1]}" r="2.5" fill="${color}"/>`;
+        }
+        runLength = 0;
+      }
+      rows.forEach((row, index) => {
+        if (row && segmentStart(points, index, row)) { finishRun(); gap = true; }
+        if (Number.isFinite(row?.[key])) {
+          last = [coord(dims.x(index)), coord(y(row[key]))];
+          d += `${gap ? "M" : "L"}${last.join(" ")}`;
+          runLength++;
+          gap = false;
+        } else {
+          finishRun();
+          gap = true;
+        }
+      });
+      finishRun();
+      return `<path d="${d}" stroke="${color}" stroke-width="1.8"${i ? ' stroke-dasharray="5 3"' : ""} fill="none"/>${dots}`;
+    }).join("");
+    const legend = lines.map(([key, label, color], i) =>
+      `<span><i style="--technical-ink:${color}"${i ? ' class="technical-dashed"' : ""} aria-hidden="true"></i>
+        ${local(label)} <bdi dir="ltr" data-indicator-value="${key}"></bdi></span>`).join("");
+    return `<figure class="technical-indicator"><figcaption>${local(config.title)}
+      <span class="technical-indicator-key">${legend}</span><bdi dir="ltr" data-indicator-date></bdi></figcaption>
+      <svg viewBox="0 0 ${dims.width} 73" direction="ltr" aria-hidden="true">${grid}${curves}
+      <path class="technical-indicator-cursor"/></svg></figure>`;
+  }
+
+  function summary(row, day) {
+    const compare = (first, second, tolerance = 0) => {
+      if (!Number.isFinite(first) || !Number.isFinite(second)) return null;
+      return Math.abs(first - second) <= tolerance ? 0 : Math.sign(first - second);
+    };
+    const trend = compare(row?.sma50, row?.sma200);
+    // EMA subtraction can leave machine noise even for a constant slope.
+    const noise = 32 * Number.EPSILON * Math.max(row?.close || 0, Math.abs(row?.macd || 0), Math.abs(row?.signal || 0));
+    const momentum = compare(row?.macd, row?.signal, noise);
+    const conflict = trend * momentum < 0;
+    const direction = trend === null ? local("N/A") :
+      local(trend > 0 ? "MA 50 above MA 200" : trend < 0 ? "MA 50 below MA 200" : "MA 50 equals MA 200");
+    const field = (name, text) => `<div><span>${local(name)}</span><strong>${text}</strong></div>`;
+    const atr = Number.isFinite(row?.atr14) && row.close > 0
+      ? numeric("$" + value(row.atr14) + " · " + percent(100 * row.atr14 / row.close)) : local("N/A");
+    const volume = Number.isFinite(row?.relative_volume) ? numeric(value(row.relative_volume) + "×") : local("N/A");
+    const macd = momentum === null ? local("N/A") : local(momentum > 0 ? "Above signal" : momentum < 0 ? "Below signal" : "At signal");
+    return field("Technical summary", date(day)) +
+      field("Trend", direction) +
+      field("Momentum", local("RSI") + " " + numeric(value(row?.rsi14)) + " · " + local("MACD") + " " + macd) +
+      field("Volatility (ATR)", atr) + field("Relative volume", volume) +
+      `<span class="technical-conflict">${conflict ? local("Trend and momentum disagree") : ""}</span>`;
+  }
+
+  function inspect(index, reset = false) {
+    if (reset) pinnedDay = null;
+    if (!expanded || !activeDims || !activePoints[index] || !series.size) return;
+    const day = activePoints[index].date;
+    const row = series.get(day);
+    $("technicalSummary").innerHTML = summary(row, day);
+    const panels = $("technicalIndicators");
+    for (const label of panels.querySelectorAll("[data-indicator-date]")) label.textContent = formatDate(day);
+    for (const field of panels.querySelectorAll("[data-indicator-value]")) {
+      field.textContent = value(row?.[field.dataset.indicatorValue], 4);
+    }
+    for (const cursor of panels.querySelectorAll(".technical-indicator-cursor")) {
+      cursor.setAttribute("d", `M${activeDims.x(index).toFixed(2)} 8v56`);
+    }
+  }
+
+  // A press on either plot can dismiss the layer controls and trigger a
+  // resize. Keep the chosen date across that redraw, until the next hover.
+  function inspectPointer(index, event) {
+    if (!activePoints[index]) return;
+    pinnedDay = event.type === "pointerdown" ? activePoints[index].date : null;
+    $("securityDetailChart").inspectSession?.(index);
+  }
+
+  function leavePointer(event) {
+    if (event.pointerType === "mouse" && !pinnedDay) $("securityDetailChart").resetInspection?.();
+  }
+
+  function markerEvidence(event) {
+    if (!event) return `<p class="section-note">${local("No pattern markers in this chart range.")}</p>`;
+    const dividend = series.get(event.date)?.dividend;
+    const dividendNote = dividend > 0 ? `<p class="section-note">${local("This session was an ex-dividend date. The distribution may affect the price move.")} ${price(dividend)}</p>` : "";
+    if (eventLayer(event.rule) === "cross") {
+      return `<div class="technical-evidence-summary"><strong>${local(ruleLabels[event.rule])}</strong>
+        · ${date(event.date)} · ${local("MA 50")} ${price(event.value)} · ${local("MA 200")} ${price(event.reference)}
+        <p class="section-note">${local(ruleNotes[event.rule])}</p>${dividendNote}</div>`;
+    }
+    return `<div class="technical-evidence-summary">
+      <strong>${local(ruleLabels[event.rule])}</strong> <span class="badge neutral">${local(statuses[event.status] || "N/A")}</span>
+      <p class="section-note">${local(ruleNotes[event.rule])}</p>
+      ${event.interrupted ? `<p class="section-note">${local("A break in verified history ended follow-up for this marker.")}</p>` : ""}
+      ${dividendNote}
+      </div>
+      <dl class="technical-facts">
+        ${numberField("Pattern anchor date", date(event.anchor))}
+        ${numberField("Chart marker date", date(event.date))}
+        ${numberField("Confirmed on", date(event.confirmed_on))}
+        ${numberField("Current status date", date(event.status_date))}
+        ${numberField("Provider close at marker", price(event.price))}
+        ${Number.isFinite(event.level) ? numberField("Rule price level", price(event.level)) : ""}
+        ${Number.isFinite(event.invalidation) ? numberField("Invalidation level", price(event.invalidation)) : ""}
+        ${Number.isFinite(event.value) ? numberField("Observed measure", numeric(value(event.value, 4))) : ""}
+        ${Number.isFinite(event.reference) ? numberField("Reference measure", numeric(value(event.reference, 4))) : ""}
+      </dl>
+      <p class="section-note">${local("An unconfirmed setup expires after five sessions. Confirmed markers remain active for up to five subsequent sessions. An opposite close beyond the invalidation level ends the signal early.")}</p>`;
+  }
+
+  function renderStatus() {
+    const toggle = $("technicalToggle");
+    toggle.hidden = !viewDetail || viewDetail.currency !== "USD" || /^BOND|FUTURE|OPTION/.test(String(viewDetail.asset_class || "").toUpperCase());
+    setMenu(menuOpen && expanded);
+    toggle.classList.toggle("active", expanded);
+    $("technicalCount").hidden = !expanded;
+    $("technicalCount").textContent = String(layers.size);
+    $("technicalControls").hidden = !expanded;
+    $("technicalResults").hidden = !expanded;
+    $("technicalControls").setAttribute("aria-busy", String(loading));
+    $("technicalRetry").hidden = loading || !expanded || !(error || ["missing", "stale"].includes(data?.state));
+    $("technicalSummary").hidden = !expanded || !series.size || !activePoints.length;
+    const notices = [];
+    if (loading) notices.push(t("Loading technical analysis…"));
+    else if (error) notices.push(t("Could not load technical analysis. Retry to check the history again."));
+    if (data?.as_of) {
+      const provenance = [sources[data.source], formatDate(data.as_of), t("Provider session prices · USD")].filter(Boolean);
+      notices.push(provenance.join(" · "));
+    }
+    if (data) notices.push(...[...new Set((data.reasons || []).filter(code => reasons[code]).map(code => t(reasons[code])))]);
+    if (!notices.length && data?.state === "missing") notices.push(t(reasons.no_history));
+    const status = $("technicalStatus");
+    const content = notices.join(" ");
+    if (status.textContent !== content) status.textContent = content;
+  }
+
+  function renderMarkers(points, dims) {
+    const events = inView(points).reverse();
+    const select = $("technicalMarker");
+    const event = events.find(item => item.id === selectedMarker) || events[0];
+    $("technicalPatterns").hidden = !enabledLayers(["markers", "cross", "divergence"]).length || !data?.series?.length;
+    select.innerHTML = events.map(item => `<option value="${esc(item.id)}">${esc(markerLabel(item))}</option>`).join("");
+    select.disabled = !event;
+    select.value = event?.id ?? "";
+    select.closest("label").hidden = !event;
+    $("technicalEvidence").innerHTML = event ? `<p class="section-note">${local("Choose a dated marker to inspect it. Numbered markers group nearby dates.")}</p>${markerEvidence(event)}` : markerEvidence(event);
+    $("securityDetailChart").querySelectorAll("[data-technical-marker]").forEach(mark => {
+      const group = JSON.parse(mark.dataset.technicalMarkerGroup);
+      mark.setAttribute("aria-pressed", String(group.includes(event?.id)));
+    });
+    $("technicalIndicators").innerHTML = dims && series.size ? enabledLayers(Object.keys(indicators))
+      .map(layer => indicatorPanel(indicators[layer], points, dims)).join("") : "";
+  }
+
+  const rateCell = rate => rate?.n ? `<strong>${numeric(percent(rate.historical_pct))}</strong>
+    <span class="technical-count">${numeric(`${fmt(rate.hits, 0)} / ${fmt(rate.n, 0)}`)}</span>
+    ${Array.isArray(rate.wilson95_iid_pct) ? `<small>${numeric(rate.wilson95_iid_pct.map(percent).join(" – "))}</small>` : ""}`
+    : `<span class="technical-count">${local("No observations")}</span>`;
+  const rangeCell = range => Array.isArray(range) ? numeric(range.map(percent).join(" / ")) : local("N/A");
+
+  function studyTable(horizon, setup) {
+    const definitions = [
+      numberField("Frozen alert level", price(setup?.level)),
+      numberField("Distance in ATR units", numeric(value(setup?.gap_atr))),
+      numberField("Comparable distance range", numeric({ "0-1": "0–1", "(1,2]": ">1–2", ">2": ">2" }[setup?.group] || t("N/A"))),
+      numberField("5% upside target", price(setup?.target_up)),
+      numberField("5% downside threshold", price(setup?.target_down)),
+    ];
+    if (!horizon.all_origins?.alert?.n) return `<dl class="technical-facts">${definitions.join("")}</dl>
+      <p class="section-note">${local("No verified starts have enough completed sessions for this study window.")}</p>`;
+    const rows = Object.entries(outcomes).map(([key, label]) =>
+      `<tr><th scope="row">${local(label)}</th><td>${rateCell(horizon.same_gap?.[key])}</td><td>${rateCell(horizon.all_origins?.[key])}</td></tr>`).join("");
+    return `<dl class="technical-facts">${definitions.join("")}</dl>
+      <p class="section-note">${local("The study freezes the latest 20-session level at each starting date. A closing alert must cross that level. Chart markers check the rolling level on each session.")}</p>
+      <p class="section-note">${local("Forward returns compare closing prices. Post-alert returns run from the next session’s open through the same number of sessions after the alert. Both exclude fees, distributions, and currency effects.")}</p>
+      <p class="section-note">${local("Comparable starts are grouped by distance to the frozen level in ATR units. A case can touch both price targets.")}</p>
+      <table class="technical-table">
+        <caption>${local("Historical rates · hits / observations · 95% Wilson reference interval")}</caption>
+        <thead><tr><th scope="col">${local("Outcome")}</th><th scope="col">${local("Similar distance")}</th><th scope="col">${local("All starts")}</th></tr></thead>
+        <tbody>${rows}
+          <tr><th scope="row">${local("Forward return · P10 / median / P90")}</th>
+            <td>${rangeCell(horizon.same_gap?.forward_p10_p50_p90_pct)}</td><td>${rangeCell(horizon.all_origins?.forward_p10_p50_p90_pct)}</td></tr>
+          <tr><th scope="row">${local("Post-alert return · P10 / median / P90")}</th>
+            <td>${rangeCell(horizon.same_gap?.post_p10_p50_p90_pct)}</td><td>${rangeCell(horizon.all_origins?.post_p10_p50_p90_pct)}</td></tr>
+        </tbody>
+      </table>
+      <div class="technical-study-meta">
+        ${horizon.first_origin ? `<span>${local("Evaluated interval")} ${numeric(`${formatDate(horizon.first_origin)} – ${formatDate(horizon.last_end)}`)}</span>` : ""}
+        <span>${local("Starts awaiting full follow-up")} ${numeric(value(horizon.pending, 0))}</span>
+      </div>
+      <p class="section-note">${local("The Wilson range assumes independent observations. The return percentiles describe the historical spread. Small samples carry substantial uncertainty.")}</p>`;
+  }
+
+  function renderCalibration(horizon) {
+    const select = $("technicalCalibrationEvent");
+    const event = select.value || "alert";
+    select.innerHTML = Object.entries(outcomes).map(([key, label]) =>
+      `<option value="${key}">${local(label)}</option>`).join("");
+    select.value = event;
+    const diagnosis = horizon?.diagnostics?.[event];
+    const calibration = diagnosis?.calibration || [];
+    const rows = calibration.map(bin =>
+      `<tr><th scope="row">${numeric(`${percent(bin.lower_pct)} – ${percent(bin.lower_pct + 20)}`)}</th>
+        <td>${numeric(percent(bin.mean_forecast_pct))}</td><td>${rateCell(bin.observed)}</td></tr>`).join("");
+    const returnDiagnostic = horizon?.return_diagnostic;
+    $("technicalCalibrationContent").innerHTML = `<p class="section-note">${local("Each replay uses only outcomes available by its historical start date. The baseline uses all prior starts. Both methods are scored on the same later cases.")}</p>
+      ${diagnosis?.n ? `<dl class="technical-facts">
+        ${numberField("Scored cases", numeric(value(diagnosis.n, 0)))}
+        ${numberField("Similar-distance Brier loss", numeric(value(diagnosis.matched_brier, 4)))}
+        ${numberField("Baseline Brier loss", numeric(value(diagnosis.base_brier, 4)))}
+      </dl><p class="section-note">${local("Lower Brier loss indicates smaller probability errors in this replay.")}</p>
+      ${rows ? `<table class="technical-table"><thead><tr><th scope="col">${local("Probability band")}</th><th scope="col">${local("Mean replay probability")}</th><th scope="col">${local("Observed frequency")}</th></tr></thead><tbody>${rows}</tbody></table>` : ""}`
+      : `<p class="section-note">${local("Too few completed cases for calibration in this group.")}</p>`}
+      ${returnDiagnostic?.n ? `<dl class="technical-facts">
+        ${numberField("Inside historical return range", numeric(`${returnDiagnostic.covered} / ${returnDiagnostic.n}`))}
+        ${numberField("Below range", numeric(value(returnDiagnostic.below, 0)))}
+        ${numberField("Above range", numeric(value(returnDiagnostic.above, 0)))}
+        ${numberField("Median return error", numeric(percent(returnDiagnostic.matched_mae_pct)))}
+        ${numberField("Baseline median error", numeric(percent(returnDiagnostic.base_mae_pct)))}
+        ${numberField("Zero-return baseline error", numeric(percent(returnDiagnostic.zero_mae_pct)))}
+      </dl>` : ""}`;
+  }
+
+  function currentHorizon() {
+    return data?.study?.horizons?.find(row => row.horizon === Number($("technicalHorizon").value));
+  }
+
+  function renderStudy() {
+    $("technicalStudy").hidden = !data?.study;
+    if (!data?.study) return;
+    const selected = currentHorizon();
+    const current = selected && !loading && !error && data.study.side === side ? selected : null;
+    const content = $("technicalStudyContent");
+    content.setAttribute("aria-busy", String(loading));
+    const nextContext = [data, state.language, current, loading, error];
+    if (!studyContext || nextContext.some((item, i) => item !== studyContext[i])) {
+      content.innerHTML = `<p class="technical-forecast-state">${local("Live forecast unavailable. Historical results are shown when enough verified sessions are available.")}</p>
+        ${current ? studyTable(current, data.study.setup) : `<p class="section-note">${local(loading ? "Loading historical study…" : "Study unavailable for this alert condition.")}</p>`}`;
+      $("technicalCalibration").hidden = !current;
+      if (current) renderCalibration(current);
+      studyContext = nextContext;
+    }
+    const predictionCount = data.study.horizons?.reduce((sum, row) => sum + (row.prediction_count || 0), 0);
+    $("technicalArchive").hidden = !current || !canWrite() || !data.snapshot || !predictionCount;
+    $("technicalArchive").setAttribute("aria-disabled", String(archiveBusy));
+    const archiveMessage = archiveStatus ? t(archiveStatus) : "";
+    if ($("technicalArchiveStatus").textContent !== archiveMessage) $("technicalArchiveStatus").textContent = archiveMessage;
+    $("technicalExplain").hidden = !current || typeof window.explainTechnicalAnalysis !== "function";
+  }
+
+  function render(points, dims, focusedMarker) {
+    resetForDetail();
+    if (!expanded || points[0]?.date !== activePoints[0]?.date || points.at(-1)?.date !== activePoints.at(-1)?.date) {
+      pinnedDay = null;
+    }
+    activePoints = points;
+    activeDims = dims;
+    renderStatus();
+    if (!expanded) return;
+    renderStudy();
+    const context = [data, state.language, points[0]?.date, points.at(-1)?.date, points.length, dims?.width, dims?.padLeft, dims?.plotWidth, state.securityHistory];
+    if (!chartContext || context.some((item, i) => item !== chartContext[i])) {
+      renderMarkers(points, dims);
+      chartContext = context;
+    }
+    const selected = markers.find(event => event.id === selectedMarker && layers.has(eventLayer(event.rule)));
+    const index = points.findIndex(point => point.date === (pinnedDay || selected?.date));
+    if (index >= 0) $("securityDetailChart").inspectSession?.(index);
+    else inspect(points.length - 1);
+    const shouldOverlay = enabledLayers(Object.keys(overlayLayers)).length;
+    const candles = state.securityChartMode === "candles" && state.securityHistoryMeta?.has_candles && points.some(point => point.ohlc);
+    const short = Object.keys(overlayLayers).some(layer => layers.has(layer) &&
+      !points.some(point => overlayLayers[layer].some(([key]) => Number.isFinite(series.get(point.date)?.[key]))));
+    const mismatch = shouldOverlay && points.some(point => {
+      const row = series.get(point.date);
+      return row && !matchingBasis(point, row, candles);
+    });
+    const note = $("technicalLayerNote");
+    note.hidden = !series.size || !(mismatch || short);
+    note.textContent = [mismatch && t("Native price overlays appear where chart prices match the verified series. Switch to Candles to view compatible prices."),
+      short && t("Not enough verified history for some overlays in this range.")].filter(Boolean).join(" ");
+    if (focusedMarker !== undefined) {
+      const marks = $("securityDetailChart").querySelectorAll("[data-technical-marker]");
+      const match = [...marks].find(mark => JSON.parse(mark.dataset.technicalMarkerGroup).includes(focusedMarker));
+      const fallback = !$("technicalMarker").disabled && !$("technicalPatterns").hidden
+        ? $("technicalMarker") : $("securityDetailChart").querySelector("svg");
+      (match || fallback)?.focus({ preventScroll: true });
+    }
+  }
+
+  function selectMarker(id, moveFocus = false) {
+    if (!markers.some(event => event.id === id)) return;
+    pinnedDay = null;
+    selectedMarker = id;
+    chartContext = null;
+    renderSecurityChart();
+    if (moveFocus) $("technicalMarker").focus();
+  }
+
+  async function saveReplay() {
+    if ($("technicalArchive").hidden || archiveBusy || !data?.snapshot || !canWrite()) return;
+    const params = query();
+    params.set("snapshot", data.snapshot);
+    const owner = viewDetail;
+    const version = requestVersion;
+    const current = () => version === requestVersion && owner === state.securityDetail && expanded;
+    archiveBusy = true;
+    archiveStatus = "Saving replay…";
+    renderStudy();
+    try {
+      const result = await api(`/api/security/technical/archive?${params}`, { method: "POST" });
+      if (current()) archiveStatus = result.created ? "Replay saved." : "This replay is already saved.";
+    } catch (failure) {
+      if (!current()) return;
+      if (failure.status === 409) {
+        const reload = load();
+        const reloadVersion = requestVersion;
+        await reload;
+        if (reloadVersion === requestVersion && owner === state.securityDetail && expanded) {
+          archiveStatus = error ? "History changed. Retry technical analysis before saving."
+            : "History changed. Review the refreshed study before saving.";
+          renderStudy();
+        }
+      } else {
+        archiveStatus = failure.status === 403 ? "Saving a replay requires an administrator or operator." : "Could not save replay. Try again.";
+      }
+    } finally {
+      if (current()) {
+        archiveBusy = false;
+        renderStudy();
+      }
+    }
+  }
+
+  function connect() {
+    if (!$("technicalToggle")) return;
+    $("technicalToggle").addEventListener("click", () => {
+      resetForDetail();
+      if (expanded) return setMenu(!menuOpen);
+      expanded = true;
+      setMenu(true);
+      renderSecurityChart();
+      if (!data || error || data.side !== side) load();
+    });
+    $("technicalDone").addEventListener("click", () => setMenu(false, true));
+    $("technicalOff").addEventListener("click", () => {
+      setMenu(false, true);
+      expanded = loading = archiveBusy = false;
+      controller?.abort();
+      requestVersion++;
+      chartContext = null;
+      selectedMarker = "";
+      renderSecurityChart();
+    });
+    document.addEventListener("click", event => {
+      if (menuOpen && !event.target.closest("#technicalControls, #technicalToggle")) setMenu(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (menuOpen && event.key === "Escape") {
+        event.stopPropagation();
+        event.preventDefault();
+        setMenu(false, true);
+      }
+    }, true);
+    const seek = event => {
+      if (!activeDims || !event.target.closest(".technical-indicator svg")) return;
+      // Avoid a compatibility mousedown blurring the price chart and resetting
+      // the date immediately after the first touch. Vertical panning stays native.
+      if (event.type === "pointerdown") event.preventDefault();
+      const rect = event.target.closest("svg").getBoundingClientRect();
+      const x = (event.clientX - rect.left) * activeDims.width / rect.width;
+      const index = Math.floor((x - activeDims.padLeft) / activeDims.slot);
+      inspectPointer(index, event);
+    };
+    $("technicalIndicators").addEventListener("pointermove", seek);
+    $("technicalIndicators").addEventListener("pointerdown", seek);
+    $("technicalIndicators").addEventListener("pointerleave", leavePointer);
+    $("technicalRetry").addEventListener("click", () => {
+      $("technicalToggle").focus({ preventScroll: true });
+      load();
+    });
+    $("technicalLayers").addEventListener("change", event => {
+      const box = event.target.closest("input[type=checkbox]");
+      if (!box) return;
+      if (box.checked) layers.add(box.value);
+      else layers.delete(box.value);
+      try {
+        if (owner) localStorage.setItem(storageKey(), JSON.stringify([...layers]));
+      } catch { /* This view still works when browser storage is disabled. */ }
+      chartContext = null;
+      renderSecurityChart();
+    });
+    $("technicalMarker").addEventListener("change", event => selectMarker(event.target.value));
+    $("securityDetailChart").addEventListener("click", event => {
+      const mark = event.target.closest("[data-technical-marker]");
+      if (mark) selectMarker(mark.dataset.technicalMarker, true);
+    });
+    $("securityDetailChart").addEventListener("keydown", event => {
+      const mark = event.target.closest("[data-technical-marker]");
+      if (mark && [" ", "Enter"].includes(event.key)) {
+        event.preventDefault();
+        selectMarker(mark.dataset.technicalMarker, true);
+      }
+    });
+    $("technicalHorizon").addEventListener("change", renderStudy);
+    $("technicalSide").addEventListener("change", event => { side = event.target.value; load(); });
+    $("technicalCalibrationEvent").addEventListener("change", () => renderCalibration(currentHorizon()));
+    $("technicalArchive").addEventListener("click", saveReplay);
+    $("technicalExplain").addEventListener("click", () => {
+      if (!$("technicalExplain").hidden) window.explainTechnicalAnalysis(data, markers.find(event => event.id === $("technicalMarker").value));
+    });
+  }
+
+  window.technicalRuleLabel = rule => t(ruleLabels[String(rule).replace(/^technical_/, "")] || "N/A");
+  window.technicalStatusLabel = status => t(statuses[status] || "N/A");
+  document.addEventListener("DOMContentLoaded", connect, { once: true });
+  return { plot, render, inspect, inspectPointer, leavePointer };
+})();

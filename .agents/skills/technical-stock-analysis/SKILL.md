@@ -93,3 +93,64 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
 - Verify `./.venv/bin/python -m pytest -q tests/test_price_levels.py tests/test_security_plot.py`.
   Include exact equality, unavailable sides, role changes, volume and recency ties,
   mismatched price bases, zoom, and off-screen anchors.
+
+## Accounts Manager chart indicators
+
+- Open a US dollar holding → Price chart → Indicators beside the zoom controls.
+  No technical request runs on chart open. Done or Escape collapses the settings
+  and keeps the layers visible. Turn off indicators hides them. Checkboxes
+  persist per signed-in user in browser storage. Reopen Indicators on the next
+  holding to apply the saved selection. The authenticated
+  viewer read `GET /api/security/technical` takes `symbol`, `stock_market`
+  and `side=above|below`. Explain technical evidence with AI opens an editable draft.
+  Review the dates and evidence before sending through the portfolio assistant.
+- `app/technical_analysis.py` checks one configured provider and listing at
+  a time. Eligible USD shares and ETFs on NYSE, Nasdaq, NYSE Arca or AMEX
+  need original daily bars and corporate-action evidence from Alpha Vantage
+  or the explicitly enabled Yahoo Finance adapter. Never use merged chart
+  rows for rule decisions. The US session cutoff is 16:15 New York time
+  even on early closes. Check source, observation date and warnings. Retry
+  can reuse cached responses and is subject to provider refresh windows.
+- Up to ten years of provider OHLC prices are eligible. Cash ex-dates are
+  tagged. Returns omit distributions, FX, tax and costs. A split, unexplained
+  adjustment jump, invalid candle or missing session restarts the lookback.
+  Missing volume disables relative volume. Price layers require compatible
+  plotted prices. The zoom window limits markers, not the study. Use the
+  marker selector for overlapping dates and keyboard access.
+- Price overlays include native 10/30, 50 and 200-session simple averages,
+  Bollinger bands and the preceding 20-session range. Separate panels show
+  Wilder RSI14, MACD(12,26,9), ATR14 in USD and volume divided by the preceding
+  20-session mean. Inspect the exact daily session even on grouped candles.
+  Hover or tap either plot, or use Shift+Left/Right on price. Zoom, missing
+  observations and cursor dates must agree across panels. Use N/A for absent
+  evidence on that date. Never substitute the closest session.
+- The summary compares MA50 with MA200, MACD with its signal, and shows RSI,
+  ATR in USD and percent of the same close, and relative volume. Flag opposing
+  nonzero directions only. Treat MACD differences within 32 machine epsilons
+  of the price scale as ties for display. This is descriptive, with no votes,
+  probability or trading instruction.
+- `chart_trends` works separately on each verified run, after study hashing.
+  The first 200-session mean is available at session 200. A golden cross needs
+  prior MA50 ≤ MA200 then MA50 > MA200, with reversed inequalities for a death
+  cross. Two hundred $100 closes followed by $110 yield $100.20 vs $100.05.
+  These dated observations never enter saved rules or the study. Select them,
+  RSI divergence or other patterns independently. Check ex-dividend warnings.
+  Verify daily examples and English/Hebrew chart interaction with
+  `./.venv/bin/python -m pytest -q tests/test_chart_indicators.py tests/test_technical_chart.py`.
+- On range and band breaks the crossed boundary is the stop. Other
+  directional patterns use the opposing extreme. Strict pivots need two
+  later sessions. Developing shapes get five further sessions to confirm.
+  After confirmation a close through the stop fails the pattern, otherwise
+  it expires after five sessions. Volume and range spikes have no direction.
+- The in-app study uses the [probability protocol](references/probability.md)
+  with K=H for 5, 10, 20 and 60 sessions. Freeze the 20-session extreme
+  through each origin. Chart markers use rolling levels. Both ±5% intraday targets may be touched. Compare the latest ATR
+  distance group with all mature origins. Calibration after ten matching
+  labels is a chronological replay diagnostic only. No live forecast or
+  model promotion is enabled. Prospective validation requires untouched data.
+- Save replay sends an authenticated, CSRF-protected Operator or Admin
+  POST to `/api/security/technical/archive`. The server reproduces the
+  selected snapshot and archives the dated replay locally once. On a 409
+  review the new study before retrying. Never send a browser-computed
+  probability or use archive files as an AI data source. Run
+  `./.venv/bin/python -m pytest -q tests/test_technical*.py` with isolated data.
