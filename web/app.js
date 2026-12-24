@@ -41,6 +41,8 @@ const state = {
   securityChartPeriod: "1y",
   securityChartMode: "line",
   securityChartLevelPeriods: ["1y"],
+  securityChartLevelsCustom: false,
+  securityChartMoreLevels: false,
   securityChartMaWindows: ["30"],
   securityChartStartDate: "",
   securityHistory: [],
@@ -8375,7 +8377,8 @@ function renderSecurityChart() {
     return;
   }
   const meta = state.securityHistoryMeta || {};
-  const showCandles = state.securityChartMode === "candles" && meta.has_candles && points.some(p => p.ohlc);
+  // A zoom window of single local prices still belongs to the same candle series.
+  const showCandles = state.securityChartMode === "candles" && meta.has_candles && allPoints.some(p => p.ohlc);
   const hasVolume = points.some(p => p.volume > 0);
   const width = frame.clientWidth || 820;
   const maSeries = Object.fromEntries(state.securityChartMaWindows.map(period => [period,
@@ -8388,6 +8391,7 @@ function renderSecurityChart() {
   const levels = (state.securityChartLevelPeriods || []).flatMap(period =>
     supportResistanceChartLevels(levelData || {}, period, points, reference));
   const plot = window.SecurityPlot.render({ width, points, maSeries, levels, showCandles,
+    moreLevels: state.securityChartMoreLevels,
     expandedHeight: frame.expandedHeight,
     hasVolume, currency: state.securityDetail?.currency || "USD" });
   const volumeText = hasVolume
@@ -8407,15 +8411,23 @@ function renderSecurityChart() {
       missing && esc(t("No confirmed levels"))].filter(Boolean).join(" · ");
     return `<div class="sub">${notice}</div>`;
   }).join("");
+  const levelDetails = frame.querySelector?.(".stock-levels");
+  const levelsOpen = levelDetails?.open;
+  const moreFocused = document.activeElement?.hasAttribute?.("data-more-levels");
+  const summaryFocused = levelDetails && levelDetails.querySelector("summary") === document.activeElement;
   const focused = frame.querySelector?.("svg") === document.activeElement && document.activeElement;
   frame.innerHTML = `
     ${chartNotice}${plot.html}
     <div class="security-chart-footer">
+      ${plot.levelKey || ""}
       <div class="chart-legend">${plot.legend}</div>
       ${coverageNotes}
       <div class="sub">${esc(pointCountText)} · ${esc(volumeText)}</div>
     </div>
   `;
+  if (moreFocused) frame.querySelector("[data-more-levels]")?.focus({ preventScroll: true });
+  if (levelsOpen && plot.levelKey) frame.querySelector(".stock-levels").open = true;
+  if (summaryFocused) frame.querySelector(".stock-levels summary")?.focus({ preventScroll: true });
   attachSecurityChartHover(frame, plot);
   attachSecurityChartZoom(frame, allPoints, zoomWindow, plot.dims);
   if (focused) focusSecurityChart();
@@ -8438,22 +8450,18 @@ function levelPeriodLabel(period) {
 function supportResistanceChartLevels(levels, period, points, reference = levels?.[period]?.current_price) {
   const sr = levels?.[period] || {};
   if (sr.state !== "ok" || !Number.isFinite(reference) || reference <= 0) return [];
-  return ["support", "resistance"].map((kind) => {
-    const level = sr[kind] || {};
-    const price = Number(level.price);
-    if (!Number.isFinite(price) || price <= 0) return null;
-    if (kind === "support" ? price >= reference : price <= reference) return null;
-    const dateIndex = points.findIndex((point) => point.date === level.date);
-    return {
-      kind,
-      period,
-      label: levelPeriodLabel(period),
-      price,
-      index: dateIndex,
-      date: level.date,
-      touches: level.touches,
-    };
-  }).filter(Boolean);
+  return ["support", "resistance"].flatMap(kind => {
+    const defaults = sr[kind + "_levels"] ?? [sr[kind]];
+    const list = defaults.concat(sr["extra_" + kind + "_levels"] || []);
+    return list.flatMap((level, rank) => {
+      const price = Number(level?.price);
+      if (!Number.isFinite(price) || price <= 0 || (kind === "support" ? price >= reference : price <= reference)) return [];
+      return [{ kind, period, label: levelPeriodLabel(period), rank, price, extra: rank >= defaults.length,
+        zoneLow: level.zone_low, zoneHigh: level.zone_high,
+        strength: level.strength, tests: level.tests, reactions: level.reactions, lastReaction: level.last_reaction,
+        index: points.findIndex(point => point.date === level.date), date: level.date, touches: level.touches }];
+    });
+  });
 }
 
 function movingAverageSeries(points, window) {
@@ -17484,8 +17492,15 @@ document.addEventListener("click", (event) => {
 
   const securityChartPeriod = event.target.closest("[data-security-chart-period]")?.dataset.securityChartPeriod;
   if (event.target.closest("#retrySecurityHistory")) loadSecurityDetail();
+  if (event.target.closest("[data-more-levels]")) {
+    state.securityChartMoreLevels = !state.securityChartMoreLevels;
+    renderSecurityChart();
+  }
   if (securityChartPeriod) {
     state.securityChartPeriod = securityChartPeriod;
+    if (!state.securityChartLevelsCustom) {
+      state.securityChartLevelPeriods = [securityChartPeriod === "max" ? "5y" : securityChartPeriod];
+    }
     state.securityChartStartDate = startDateForPeriod(securityChartPeriod);
     resetSecurityChartZoom({ render: false });
     if ($("securityChartStartDate")) $("securityChartStartDate").value = state.securityChartStartDate;
@@ -17935,6 +17950,7 @@ document.addEventListener("change", (event) => {
   }
 
   if (event.target.classList?.contains("security-sr-toggle")) {
+    state.securityChartLevelsCustom = true;
     state.securityChartLevelPeriods = [...document.querySelectorAll(".security-sr-toggle:checked")]
       .map((input) => input.value);
     loadSecurityDetail().catch((error) => { $("securityDetailStatus").textContent = `Error: ${error.message}`; });

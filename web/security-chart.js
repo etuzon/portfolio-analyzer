@@ -69,7 +69,7 @@ window.SecurityPlot = (() => {
       <path d="${path + d}" stroke="${color}" stroke-width="${dash ? 1.7 : 2.2}" stroke-dasharray="${dash || "none"}" stroke-linejoin="round" fill="none"/>${dots}`;
   }
 
-  function layout(values, width, hasVolume, count, expandedHeight) {
+  function layout(values, width, hasVolume, count, expandedHeight, tagWidth = 0) {
     let min = Math.min(...values), max = Math.max(...values);
     if (max === min) {
       const margin = Math.abs(min) * .01 || 1;
@@ -84,10 +84,10 @@ window.SecurityPlot = (() => {
     const digits = Math.min(12, Math.max(2, 1 - Math.floor(Math.log10(step))));
     const labels = ticks.map(n => fmt(n, digits));
     const padLeft = Math.max(64, 16 + 7.6 * Math.max(...labels.map(label => label.length)));
-    const padRight = 16, padTop = 18, padBottom = 34;
+    const padRight = 16 + tagWidth, padTop = 18, padBottom = 34;
     const volumeHeight = hasVolume ? (width < 560 ? 52 : 66) : 0;
     const plotHeight = expandedHeight
-      ? Math.max(width < 760 ? 300 : 370, expandedHeight - padTop - padBottom - (hasVolume ? volumeHeight + 22 : 0))
+      ? Math.max(width < 760 ? 196 : 270, expandedHeight - padTop - padBottom - (hasVolume ? volumeHeight + 22 : 0))
       : Math.max(220, Math.min(350, Math.round(width * .245)));
     const plotWidth = width - padLeft - padRight;
     const priceBottom = padTop + plotHeight;
@@ -103,11 +103,105 @@ window.SecurityPlot = (() => {
       volumeTop, volumeHeight, base, slot, x, y, grid, digits: Math.max(digits, 4) };
   }
 
-  function render({ width, points, showCandles, hasVolume, maSeries, levels, currency, expandedHeight }) {
+  // Overlapping lookbacks often name the same zone. Keep their individual
+  // evidence and never add the same observation to a combined touch count.
+  function chartLevels(levels, more = false) {
+    return ["support", "resistance"].flatMap(kind => {
+      const order = kind === "support" ? -1 : 1;
+      const zones = [];
+      const candidates = levels.filter(l => l.kind === kind && !l.extra).sort((a,b) => order * (a.price - b.price));
+      const sameZone = (a,b) => Math.max(a.price, b.price) <= (1.01 + Number.EPSILON) * Math.min(a.price, b.price);
+      const matches = (zone,l) => zone.evidence.every(e => e.period !== l.period && sameZone(e,l));
+      const priority = l => ({strong: 3, tested: 2, weak: 1})[l.strength] || 0;
+      const merge = (zone,l) => {
+        zone.evidence.push(l);
+        // Keep the exact price, date and marker from the qualifying window.
+        if (priority(l) > priority(zone)) Object.assign(zone,l);
+      };
+      for (const l of candidates) {
+        const prev = zones.at(-1);
+        if (prev && matches(prev,l)) merge(prev,l);
+        else zones.push({ ...l, evidence: [l] });
+      }
+      const rest = levels.filter(l => l.kind === kind && l.extra);
+      if (zones.length > 3) {
+        const near = zones[0].price, far = zones.at(-1).price;
+        const interior = zone => Math.min(Math.abs(zone.price-near), Math.abs(zone.price-far)) >= Math.abs(far-near)/4;
+        const tier = zone => Math.min(...zone.evidence.map(l => l.rank));
+        const count = zone => Math.max(...zone.evidence.map(l => l.touches || 0));
+        const middle = zones.slice(1, -1).sort((a,b) =>
+          Number(b.strength === "strong") - Number(a.strength === "strong") ||
+          Number(interior(b)) - Number(interior(a)) || tier(a) - tier(b) || count(b) - count(a))[0];
+        for (const zone of zones.splice(1, zones.length - 2, middle)) {
+          if (zone !== middle) rest.push(...zone.evidence);
+        }
+      }
+      if (more) {
+        for (const l of rest.sort((a,b) => Number(b.strength === "strong") - Number(a.strength === "strong") || a.rank-b.rank)) {
+          const match = zones.find(z => matches(z,l));
+          if (match) merge(match,l);
+          else if (zones.length < 5) zones.push({...l, evidence:[l]});
+        }
+      }
+      return zones.sort((a,b) => order * (a.price - b.price));
+    });
+  }
+
+  const levelPrice = (price, digits) => price.toLocaleString(locale(), {
+    minimumFractionDigits: 2, maximumFractionDigits: digits,
+  });
+
+  function strengthLabel(l) {
+    if (state.language === "he" && l.strength === "strong") return t("Strong level");
+    if (state.language === "he" && l.strength === "weak") return t("Weak level");
+    return t(({strong:"Strong", tested:"Tested", weak:"Weak"})[l.strength] || "Unproven");
+  }
+
+  function levelLegend(levels, digits, allUnproven) {
+    if (!levels.length) return "";
+    const groups = ["support", "resistance"].map(kind => {
+      const side = levels.filter(l => l.kind === kind);
+      if (!side.length) return "";
+      const title = kind === "support" ? "Support" : "Resistance";
+      const prices = side.map(l => `<span class="level-quote ${l.strength === "strong" ? "is-strong" : ""}">
+        <bdi dir="ltr" class="${l.visible ? "" : "outside"}">${esc(levelPrice(l.price, digits))}</bdi>
+        ${allUnproven ? "" : `<small>${esc(strengthLabel(l))}</small>`}</span>`).join("");
+      return `<span class="level-${kind}"><strong>${kind === "support" ? "▲" : "▼"} ${esc(t(title))}</strong>${prices}</span>`;
+    }).join("");
+    const details = levels.flatMap(l => l.evidence.map(e => {
+      const label = e.kind === "support" ? "Support" : "Resistance";
+      const turn = e.date ? `<bdi dir="ltr">${esc(formatDate(e.date))}</bdi>` : "";
+      const zone = e.zoneHigh > e.zoneLow ? datum("Price zone", `${levelPrice(e.zoneLow, digits)} – ${levelPrice(e.zoneHigh, digits)}`) : "";
+      const count = e.touches ? datum("Touches", e.touches) : "";
+      const reactions = Number.isInteger(e.tests) ? datum("Reactions / tests", `${e.reactions} / ${e.tests}`) : "";
+      const last = e.lastReaction ? datum("Last qualifying turn", formatDate(e.lastReaction)) : "";
+      return `<div><span class="level-${e.kind}">${esc(t(label))} · ${esc(t(e.label))}</span>
+        <bdi dir="ltr">${esc(levelPrice(e.price, digits))}</bdi><strong>${esc(strengthLabel(e))}</strong>
+        ${turn}${zone}${count}${reactions}${last}${l.visible ? "" : esc(t("Outside view"))}</div>`;
+    })).join("");
+    const note = allUnproven ? `<span class="level-status">${esc(t("Strength unproven for all shown levels"))}</span>` : "";
+    return `<details class="stock-levels"><summary>${groups}${note}<span class="level-more">${esc(t("Level details"))}</span></summary>
+      <p>${esc(t("A Strong level requires a reaction of at least 2% on two thirds or more of its tests, with at least three reactions including a recent one. Past reactions do not guarantee a hold."))}</p>
+      <div class="level-evidence">${details}</div></details>`;
+  }
+
+  function render({ width, points, showCandles, hasVolume, maSeries, levels, currency, expandedHeight, moreLevels = false }) {
     const maEntries = Object.entries(maSeries).filter(([, s]) => s.length);
     const values = points.flatMap(p => showCandles && p.ohlc ? [p.low, p.high] : [showCandles ? p.close ?? p.price : p.price])
-      .concat(maEntries.flatMap(([, s]) => s.map(p => p.value)), levels.map(p => p.price));
-    const dims = layout(values, width, hasVolume, points.length, expandedHeight);
+      .concat(maEntries.flatMap(([, s]) => s.map(p => p.value)));
+    const main = chartLevels(levels);
+    const expanded = chartLevels(levels, true);
+    const selected = moreLevels ? expanded : main;
+    const moreButton = expanded.length > main.length
+      ? `<button type="button" class="secondary compact-button" data-more-levels aria-pressed="${!!moreLevels}">${esc(t(moreLevels ? "Fewer levels" : "More levels"))}</button>` : "";
+    const allUnproven = selected.every(l => !l.strength || l.strength === "unproven");
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const margin = (hi - lo) * .06;
+    for (const l of selected) l.visible = l.price >= lo - margin && l.price <= hi + margin;
+    const visible = selected.filter(l => l.visible);
+    const tagWidth = width >= 640 && visible.length ? (width >= 850 && !allUnproven ? 154 : 84) : 0;
+    const dims = layout(values.concat(visible.map(l => l.price)), width, hasVolume, points.length,
+      expandedHeight, tagWidth);
     const { x, y, height, padLeft, padTop, plotWidth, priceBottom, volumeTop, volumeHeight, base, slot, digits } = dims;
     const bars = buckets(points, showCandles ? Math.ceil(8 / slot) : 1);
     const grouped = bars.some(b => b.count > 1);
@@ -150,21 +244,35 @@ window.SecurityPlot = (() => {
       const [color, dash] = averages[period];
       return `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/></svg>${esc(t("Adjusted MA"))} ${esc(period)}</span>`;
     }).join("");
-    const guides = levels.map(({kind, price, index}) => {
+    // Keep the price geometry exact. Only move the gutter labels, with
+    // short leaders where adjacent levels are closer than a label height.
+    visible.sort((a,b) => b.price - a.price);
+    const rows = visible.map(l => y(l.price));
+    const rowGap = Math.min(23, dims.plotHeight / Math.max(1, rows.length - 1));
+    for (let i = 1; i < rows.length; i++) rows[i] = Math.max(rows[i], rows[i-1] + rowGap);
+    for (let i = rows.length-1; i >= 0; i--) rows[i] = Math.min(rows[i], i === rows.length-1 ? priceBottom : rows[i+1] - rowGap);
+    const guides = visible.map((level, i) => {
+      const {kind, price, index, strength} = level;
+      const strong = strength === "strong";
       const support = kind === "support";
       const color = support ? ink.up : ink.down;
       const py = y(price);
       const bar = index >= 0 && bars.find(b => b.start <= index && index <= b.end);
       const observed = bar && (showCandles
-        ? (bar.ohlc ? bar.low === price || bar.high === price : (bar.close ?? bar.price) === price)
+        ? (bar.ohlc ? (support ? bar.low : bar.high) === price : (bar.close ?? bar.price) === price)
         : bar.price === price);
-      const anchor = !observed ? "" : `<path transform="translate(${barX(bar)} ${py}) scale(1 ${support ? 1 : -1})" d="M0 0l-5 8h10Z" fill="${color}"/>`;
-      return `<path d="M${padLeft} ${py}H${right}" stroke="${color}" opacity=".82" stroke-dasharray="${support ? "6 5" : "2 4"}"/>${anchor}`;
+      const anchor = !observed ? "" : `<path transform="translate(${barX(bar)} ${py}) scale(1 ${support ? 1 : -1})" d="M0 0l-4.5 7h9Z" fill="${color}"/>`;
+      const text = levelPrice(price, digits);
+      const row = rows[i];
+      const tag = !tagWidth || text.length > 8 ? "" : `<g class="stock-level-tag" aria-hidden="true">
+        <path d="M${right} ${py}L${right+12} ${row}" stroke="${color}" opacity=".65"/>
+        <rect x="${right+12}" y="${row-10}" width="${tagWidth-6}" height="20" rx="4" fill="${color}" fill-opacity="${strong ? .25 : .1}"/>
+        <text x="${right+51}" y="${row+4}" text-anchor="middle" style="fill:${color}">${support ? "▲" : "▼"} ${esc(text)}</text>
+        ${tagWidth > 100 ? `<text x="${right+123}" y="${row+4}" text-anchor="middle" style="fill:${strong ? color : "#c4d0dd"}">${esc(strengthLabel(level))}</text>` : ""}</g>`;
+      return `<g class="stock-guide ${kind}" data-strength="${esc(strength || "unproven")}" data-price="${price}">
+        <path d="M${padLeft} ${py}H${right}" stroke="${color}" opacity="${strong ? 1 : .75}" stroke-width="${strong ? 2.5 : strength === "tested" ? 1.65 : 1}" stroke-dasharray="${support ? "6 5" : "2 4"}"/>${anchor}${tag}</g>`;
     }).join("");
-    const levelKey = levels.map(l => {
-      const detail = l.date && l.touches ? ` · ${esc(formatDate(l.date))} · ${esc(t("Touches"))} ${esc(l.touches)}` : "";
-      return `<span class="level-${l.kind}">${l.kind === "support" ? "▲" : "▼"} ${esc(t(l.label))} ${datum(l.kind === "support" ? "Support" : "Resistance", fmt(l.price, digits))}${detail}</span>`;
-    }).join("");
+    const levelKey = levelLegend(selected, digits, allUnproven);
     const change = last.price - first.price;
     const priceText = value => `${currencySymbol(currency)}${fmt(Math.abs(value), digits)}`;
     const delta = `${change > 0 ? "+" : change < 0 ? "−" : ""}${priceText(change)} · ${change > 0 ? "+" : ""}${(100*change/first.price).toFixed(2)}%`;
@@ -181,7 +289,7 @@ window.SecurityPlot = (() => {
     };
     const html = `<div class="stock-summary">
         <span>${esc(t("Adjusted close"))} <strong dir="ltr">${esc(priceText(last.price))}</strong></span>
-        <span class="${change > 0 ? "positive" : change < 0 ? "negative" : ""}">${datum("Adjusted change in view", delta)}</span>${caption}
+        <span class="${change > 0 ? "positive" : change < 0 ? "negative" : ""}">${datum("Adjusted change in view", delta)}</span>${caption}${moreButton}
       </div>
       <div class="stock-inspector" role="status" aria-atomic="true">${readout(bars.at(-1))}</div>
       <svg viewBox="0 0 ${width} ${height}" style="height:${height}px" direction="ltr" role="group" tabindex="0" aria-describedby="securityChartZoomHelp" aria-label="${esc(t("Interactive security price history. Drag horizontally to zoom."))}">
@@ -196,7 +304,7 @@ window.SecurityPlot = (() => {
         <rect data-security-zoom-selection x="${padLeft}" y="${padTop}" width="0" height="${base-padTop}" rx="3" fill="rgba(33,167,255,0.18)" stroke="#58a6ff" pointer-events="none" hidden/>
         <rect data-security-chart-hitbox x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${base-padTop}" fill="transparent"/>
       </svg>`;
-    return { dims, html, legend: key + maKey + levelKey, bars, barX, showCandles, readout };
+    return { dims, html, legend: key + maKey, levelKey, bars, barX, showCandles, readout };
   }
   function installDialog() {
     const dialog = $("expandedChart");
@@ -218,7 +326,8 @@ window.SecurityPlot = (() => {
       const chart = $("securityDetailChart");
       const svg = chart.querySelector("svg");
       if (!svg) return;
-      const room = Math.max(Math.ceil(dialog.clientHeight / 2), Math.round(dialog.getBoundingClientRect().top + dialog.clientHeight
+      const minimum = chart.querySelector(".stock-levels") ? (chart.clientWidth < 760 ? 250 : 328) : Math.ceil(dialog.clientHeight / 2);
+      const room = Math.max(minimum, Math.round(dialog.getBoundingClientRect().top + dialog.clientHeight
         - svg.getBoundingClientRect().top - dialog.scrollTop
         - chart.querySelector(".security-chart-footer").offsetHeight - 12));
       if (chart.expandedHeight !== room) {

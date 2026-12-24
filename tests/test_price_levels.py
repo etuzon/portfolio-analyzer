@@ -218,3 +218,103 @@ def test_intraday_extremes_cannot_create_guides_on_a_flat_line():
     wick = report["candle_support_resistance"]["1y"]["resistance"]
     assert (wick["price"], wick["date"]) == (111, data[11].date.isoformat())
     assert report["support_resistance"]["1y"]["resistance"]["price"] == 110.5
+
+
+def test_chart_levels_distribute_across_near_interior_and_outer_turns():
+    data = bars([12.60] * 60)
+    for i, v in enumerate([12.45, 12.20, 11.25, 9.30, 12.95, 13.15, 14.50, 16.35, 11.25, 14.50]):
+        data[3 + i*5].adjusted_close = v
+    levels = support_resistance(data, chart=True)["1y"]
+    for kind, expected in [("support", [12.45, 11.25, 9.30]), ("resistance", [12.95, 14.50, 16.35])]:
+        side = levels[kind + "_levels"]
+        assert [p["price"] for p in side] == expected
+        assert side[0] == levels[kind] and side[1]["touches"] == 2
+        for p in side:
+            assert any(row.date.isoformat() == p["date"] and row.adjusted_close == p["price"] for row in data)
+    assert "support_levels" not in support_resistance(data)["1y"]
+
+
+def test_chart_cannot_relabel_broken_trough_as_a_peak_or_broken_peak_as_a_trough():
+    for sign in [1, -1]:
+        data = bars([100 + sign * v for v in [5, 5, 5, 2, 4, 5, 5, 5, 4, 3, 2, 1, 0]])
+        for adjusted in [True, False]:
+            sr = support_resistance(data, chart=True, adjusted=adjusted)["1y"]
+            assert not sr["support_levels" if sign == 1 else "resistance_levels"]
+            assert [p["price"] for p in sr["resistance_levels" if sign == 1 else "support_levels"]] == [100 + sign*5]
+
+
+def test_chart_groups_have_bounded_spread_and_preserve_confirmed_extremes():
+    data = bars([110] * 40)
+    for i, v in enumerate([100, 100.8, 101.6, 99.9, 101.6, 90, 90.3, 90.6]):
+        data[2+i*5].low = v
+    levels = support_resistance(data, adjusted=False, chart=True)["1y"]
+    assert [l["price"] for l in levels["support_levels"]] == [101.6, 99.9, 90]
+    assert [l["touches"] for l in levels["support_levels"]] == [3, 2, 3]
+    assert levels["resistance_levels"] == []
+    assert support_resistance(bars([100]*40), chart=True)["1y"]["support_levels"] == []
+
+
+@pytest.mark.parametrize("side", ["low", "high"])
+def test_multi_level_one_percent_boundary_is_inclusive(side):
+    data = bars([9 if side == "high" else 12]*16)
+    for index, value in [(4, 10.1), (9, 10.201)]:
+        setattr(data[index], side, value)
+    levels = support_resistance(data, adjusted=False, chart=True)["1y"]
+    zone, = levels["support_levels" if side == "low" else "resistance_levels"]
+    assert zone["price"] == 10.201 and zone["touches"] == 2
+
+
+@pytest.mark.parametrize("adjusted", [True, False])
+@pytest.mark.parametrize("direction,field", [(1, "support_levels"), (-1, "resistance_levels")])
+def test_chart_strength_counts_independent_reactions_not_price_or_touch_count(adjusted, direction, field):
+    def zone(indices, move, length=66):
+        values = [100 + direction*move] * length
+        for index in indices:
+            values[index] = 100
+        return support_resistance(bars(values), chart=True, adjusted=adjusted)["1y"][field][0]
+
+    strong = zone([25,35,45], 2)
+    assert (strong["strength"], strong["tests"], strong["reactions"]) == ("strong",3,3)
+    assert strong["last_reaction"] == (date.today()-timedelta(days=20)).isoformat()
+    assert zone([25,35],2)["strength"] == "tested"
+    assert zone([25,35,45],1.99)["strength"] == "weak"
+    assert zone([25],5)["strength"] == "unproven"
+    assert zone([25,29,34],5)["tests"] == 1
+    assert zone([25,35,61],5)["tests"] == 2
+    assert zone([25,35,45],5,109)["strength"] == "strong"
+    assert zone([25,35,45],5,110)["strength"] == "unproven"
+
+
+@pytest.mark.parametrize("disruption", ["break", "gap", "invalid", "split"])
+def test_chart_strength_resets_when_prior_tests_are_no_longer_comparable(disruption):
+    data = bars([103]*60)
+    for i in [5,20,35,51]:
+        data[i] = Ohlcv(data[i].date,100,100,100,100,100,50)
+    if disruption == "break":
+        data[43].low = data[43].close = data[43].adjusted_close = 97
+    if disruption == "gap":
+        for row in data[:43]:
+            row.date -= timedelta(days=8)
+    if disruption == "invalid":
+        data[43].close = data[43].adjusted_close = 0
+    if disruption == "split":
+        for row in data[:43]:
+            row.adjusted_close /= 2
+    report = support_resistance(data, chart=True, adjusted=False)["1y"]
+    level = next(l for l in report["support_levels"] if l["price"] == 100)
+    assert level["tests"] == level["reactions"] == 1
+    assert level["strength"] == "unproven"
+    assert level["touches"] == 4
+
+
+@pytest.mark.parametrize("tests,reactions,expected", [
+    (3, 2, "tested"), (4, 3, "strong"), (6, 4, "strong"), (5, 3, "weak"), (12, 3, "weak"),
+])
+def test_chart_strength_requires_consistent_reactions(tests, reactions, expected):
+    values = [101] * (tests * 10)
+    for i in range(tests):
+        values[10*i + 3] = 100
+        if i >= tests - reactions:
+            values[10*i + 8] = 102
+    level = support_resistance(bars(values), chart=True)["1y"]["support"]
+    assert (level["tests"], level["reactions"], level["strength"]) == (tests, reactions, expected)

@@ -41,24 +41,46 @@ For 1M, 6M, 1Y, 3Y and 5Y require ten daily rows. Line and candle fallback use
 retain `support_resistance` using highs/lows scaled by adjusted close / close.
 Local single prices can supply turns. Keep the rolling 20-session study separate.
 
-- The period button changes the view. Level checkboxes change only their
-  lookbacks. Use 31/183 days, calendar years and MAX from 01/01/1970 for market
-  history. Retain the account floor for local valuations. Request missing
-  coverage through configured providers, preserving refresh limits, saved
-  fallback and dated overrides. Show actual dates, count and partial coverage.
-  Keep selected periods visible even when guides coincide.
+- Presets update the chart and default guide period together (MAX uses 5Y
+  guides). Manually selected lookbacks remain independent, including when all
+  are cleared. Use 31/183 days, calendar years and MAX from 01/01/1970. Retain
+  the account floor for local valuations. Request missing coverage through
+  configured providers, preserving refresh limits, saved fallback and dated
+  overrides. Show actual dates, counts and partial coverage.
 - Require two observations on both sides of a swing. A flat shelf contributes
-  its final date once. Reconsider both swing highs and lows on each close.
-  Group swings within 1.5% of mean close on the same basis. Classify each
-  group by its mean, strictly below the latest close for support or strictly
-  above for resistance. Never split a group at the close.
-  Rank groups by distinct touch dates, summed volume, most recent touch and
-  proximity. For chart guides use the observed turn nearest the group mean
-  on the classified side, latest date on ties. Mark that price and date only
-  when visible on the line or the displayed candle wick. Keep the reference
-  fixed during zoom and suppress hidden anchors in grouped candles. Either
-  side may be null even with valid history. Hide its guide and show unavailable
-  in Holdings. Never fill it with a midpoint.
+  its final date once. For charts only, group confirmed lows strictly below
+  the latest close and highs strictly above it separately. Bound each zone to
+  a 1% spread from its minimum. Never turn a broken low into a red peak or
+  fill missing levels. Use the dated member nearest the mean (recent tie)
+  and the actual extreme for a distinct outermost zone. Include the nearest
+  zone, outermost and an interior zone when available. Prefer a Strong
+  interior zone, then the middle half of the interval, reaction count,
+  touches, volume, recency and separation.
+- Rate historical reactions separately for each chart period and price basis.
+  Work backwards from the newest confirmed turn with five later observations.
+  Space test dates at least ten observations apart. Count a reaction if a
+  close in those five reaches 102% of the support zone high or falls to 98%
+  of the resistance zone low. Reset evidence after a close through the other
+  edge, an invalid close, a gap over seven days or a raw candle adjustment
+  factor ratio outside 0.8–1.25. Require two prior observations after a reset.
+- Strong requires three or more reactions and Tested requires two. Both need
+  reactions on at least two thirds of tests and a qualifying turn within 63
+  observations of the latest price, inclusive. Weak requires two or more
+  tests, one that recent, and reactions on fewer than two thirds. Otherwise
+  use Unproven. These labels describe past behavior only. Never imply odds
+  of holding. Use thicker guides and explicit labels for Strong levels.
+- Chart arrays `support_levels` and `resistance_levels` are nearest first.
+  Show up to three per side. More levels adds up to two per side, favoring
+  Strong zones and wider spacing. Merge different lookbacks only within
+  1% across the entire group. Keep the price and marker of the best available
+  rating (Strong, Tested, Weak, Unproven). Preserve dates, zone bounds,
+  reactions, tests and touches per period in Level details. Never add counts
+  across lookbacks. Keep the full-series close fixed when zooming.
+  Omit off-scale lines, and show triangles only on visible turns, including
+  wick checks after candle grouping. Verify sparse and asymmetric ranges,
+  repeated periods, dense labels, keyboard and narrow Hebrew layouts.
+- Holdings and alerts retain the separate 1.5% mean-close grouping across
+  both swing kinds, reclassification by group mean, and strength ranking.
 - Use prior-only adjusted thresholds for crosses and confirmed breakouts.
   At equality with a group mean, use the most recent distinct close in the
   prior window. A touch

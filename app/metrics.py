@@ -233,7 +233,6 @@ def _level_clusters(swings, tolerance):
         for cluster in clusters:
             if abs(cluster["price"] - price) <= tolerance:
                 cluster["kinds"].add(swing.kind)
-                cluster["members"].append(swing)
                 if day != cluster["date"]:
                     cluster["touches"] += 1
                     cluster["total"] += Decimal(str(price))
@@ -243,25 +242,129 @@ def _level_clusters(swings, tolerance):
                 break
         else:
             clusters.append(dict(price=price, total=Decimal(str(price)), touches=1, volume=volume,
-                                 date=day, kinds={swing.kind}, members=[swing]))
+                                 date=day, kinds={swing.kind}))
     return clusters
 
 
-def _ranked_level(clusters, reference, *, observed=False):
+def _ranked_level(clusters, reference):
     if not clusters:
         return None
     best = max(clusters, key=lambda c: (c["touches"], c["volume"], c["date"], -abs(c["price"] - reference)))
-    price, day = best["price"], best["date"]
-    if observed:
-        # A cluster mean need not have traded on any date. Draw a real turn
-        # on the classified side, breaking equidistant ties by recency.
-        below = price < reference
-        candidates = [p for p in best["members"] if (p.price < reference if below else p.price > reference)]
-        center = best["total"] / best["touches"]
-        anchor = min(candidates, key=lambda p: (abs(Decimal(str(p.price)) - center), -p.end))
-        price, day = anchor.price, anchor.day
-    return dict(price=price, touches=best["touches"], date=day.isoformat(),
+    return dict(price=best["price"], touches=best["touches"], date=best["date"].isoformat(),
                 confidence="high" if best["touches"] >= 3 else "medium")
+
+
+def _chart_evidence_start(rows, closes, adjusted):
+    """Do not carry tests across gaps, invalid closes or raw split discontinuities."""
+    start = 0
+    last_factor = None
+    for i, (bar, close) in enumerate(zip(rows, closes)):
+        if i and (bar.date - rows[i-1].date).days > 7:
+            start = i
+        if not _valid_price(close):
+            start = i + 1
+            last_factor = None
+            continue
+        if not adjusted and _valid_price(bar.adjusted_close):
+            factor = bar.adjusted_close / close
+            if last_factor and not 0.8 <= factor / last_factor <= 1.25:
+                start = i
+            last_factor = factor
+    return start
+
+
+def _chart_reactions(zone, closes, reset, support):
+    """Descriptive, independent historical tests of a single confirmed zone."""
+    low, high = min(p.price for p in zone), max(p.price for p in zone)
+    target = float(Decimal(str(high if support else low)) * Decimal("1.02" if support else "0.98"))
+    boundary = low if support else high
+    first = min(p.start for p in zone)
+    for i in range(len(closes)-1, max(first, reset)-1, -1):
+        if (closes[i] < boundary if support else closes[i] > boundary):
+            first = i + 1
+            break
+    # Work backwards so overlapping swings cannot hide the most recent test.
+    tests, reactions = [], []
+    for p in sorted(zone, key=lambda p: p.end, reverse=True):
+        if p.start < max(first, reset + 2) or p.end + 5 >= len(closes):
+            continue
+        if tests and tests[-1].end - p.end < 10:
+            continue
+        tests.append(p)
+        follow = closes[p.end+1:p.end+6]
+        if (max(follow) >= target if support else min(follow) <= target):
+            reactions.append(p)
+    recent = len(closes) - 1 - 63
+    strength = "unproven"
+    if len(tests) >= 2 and tests[0].end >= recent:
+        if 3 * len(reactions) < 2 * len(tests):
+            strength = "weak"
+        elif reactions[0].end >= recent:
+            strength = "strong" if len(reactions) >= 3 else "tested"
+    return {"strength": strength, "tests": len(tests), "reactions": len(reactions),
+            "zone_low": low, "zone_high": high,
+            "last_reaction": reactions[0].day.isoformat() if reactions else None}
+
+
+def _chart_levels(swings, current, kind, closes, reset):
+    """Choose actual turns near the close, within the range and at its outer edge."""
+    support = kind == "low"
+    turns = sorted((p for p in swings if p.kind == kind and
+                    (p.price < current if support else p.price > current)),
+                   key=lambda p: p.price, reverse=support)
+    # Bound the entire price spread of each zone. Successive nearby prices
+    # must not chain together into a single broad band.
+    zones = []
+    for p in turns:
+        price = Decimal(str(p.price))
+        if zones:
+            edge = Decimal(str(zones[-1][0].price))
+            if max(edge, price) <= min(edge, price) * Decimal("1.01"):
+                zones[-1].append(p)
+                continue
+        zones.append([p])
+
+    def representative(zone):
+        center = sum(Decimal(str(p.price)) for p in zone) / len(zone)
+        return min(zone, key=lambda p: (abs(Decimal(str(p.price)) - center), -p.end))
+
+    def anchor(zone):
+        if len(zones) > 1 and zone is zones[-1]:
+            return max(zone, key=lambda p: (abs(p.price - current), p.end))
+        return representative(zone)
+
+    levels = []
+    for zone in zones:
+        point = anchor(zone)
+        evidence = _chart_reactions(zone, closes, reset, support)
+        levels.append(dict(price=point.price, date=point.day.isoformat(), touches=len(zone),
+                           confidence="high" if evidence["strength"] == "strong" else "medium",
+                           **evidence))
+    if len(levels) <= 3:
+        return levels, []
+
+    near, far = levels[0]["price"], levels[-1]["price"]
+
+    def interior_rank(i):
+        level = levels[i]
+        separation = min(abs(level["price"] - near), abs(level["price"] - far))
+        return (level["strength"] == "strong", separation >= abs(far - near) / 4,
+                level["reactions"], level["touches"], sum(p.volume for p in zones[i]),
+                max(p.end for p in zones[i]), separation)
+
+    middle = max(range(1, len(levels) - 1), key=interior_rank)
+    selected = [0, middle, len(levels) - 1]
+    # Keep the default anchors stable. Fill the expanded view with distinct
+    # prices, preferring additional strong zones and then the widest gaps.
+    remaining = set(range(len(levels))) - set(selected)
+    for _ in range(min(2, len(remaining))):
+        def extra_rank(i):
+            spacing = min(abs(levels[i]["price"] - levels[j]["price"]) for j in selected)
+            return (levels[i]["strength"] == "strong", spacing, levels[i]["touches"], -i)
+        extra = max(remaining, key=extra_rank)
+        selected.append(extra)
+        remaining.remove(extra)
+    return [levels[i] for i in selected[:3]], [levels[i] for i in selected[3:]]
 
 
 def chart_period_start(period: str, today: date) -> date:
@@ -284,6 +387,8 @@ def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True, chart: boo
     rows = [by_date[d] for d in days]
     closes = [r.adjusted_close if adjusted else r.close for r in rows]
     swings = _pivots(rows, adjusted, close_only=chart and adjusted)
+    if chart:
+        reset = _chart_evidence_start(rows, closes, adjusted)
     out = {}
     for label, length in PERIODS.items():
         start = bisect_left(days, chart_period_start(label, today) if chart else today - timedelta(days=length))
@@ -292,16 +397,29 @@ def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True, chart: boo
             continue
         current = closes[-1]
         previous = closes[-2] if _valid_price(closes[-2]) else None
+        turns = [p for p in swings if p.start >= start + 2]
+        if chart:
+            floors, extra_floors = _chart_levels(turns, current, "low", closes, reset)
+            ceilings, extra_ceilings = _chart_levels(turns, current, "high", closes, reset)
+            out[label] = {
+                "state": "ok", "current_price": current, "previous_price": previous,
+                "basis": "adjusted_close" if adjusted else "close",
+                "support": floors[0] if floors else None, "resistance": ceilings[0] if ceilings else None,
+                "support_levels": floors, "resistance_levels": ceilings,
+                "extra_support_levels": extra_floors, "extra_resistance_levels": extra_ceilings,
+                "method": "confirmed troughs below and peaks above the latest close",
+            }
+            continue
         tolerance = mean(v for v in closes[start:] if _valid_price(v)) * 0.015
-        active = _level_clusters((p for p in swings if p.start >= start + 2), tolerance)
-        support = _ranked_level([c for c in active if c["price"] < current], current, observed=chart)
-        resistance = _ranked_level([c for c in active if c["price"] > current], current, observed=chart)
+        active = _level_clusters(turns, tolerance)
+        support = _ranked_level([c for c in active if c["price"] < current], current)
+        resistance = _ranked_level([c for c in active if c["price"] > current], current)
 
         # A crossing can invalidate the line it crossed. Exclude the latest bar
         # from pivot confirmation, clustering, volume and the prior window.
         prior_support = prior_resistance = reclaimed_support = rejected_resistance = None
         prior_start = bisect_left(days, days[-2] - timedelta(days=length))
-        if adjusted and not chart and previous is not None and len(rows) - 1 - prior_start >= 10:
+        if adjusted and previous is not None and len(rows) - 1 - prior_start >= 10:
             prior = [p for p in swings if p.start >= prior_start + 2 and p.end < len(rows) - 3]
             band = mean(v for v in closes[prior_start:-1] if _valid_price(v)) * 0.015
             # Keep a touched level on its approach side through repeated equal
@@ -324,7 +442,7 @@ def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True, chart: boo
             "basis": "adjusted_close" if adjusted else "close",
             "method": "confirmed swings ranked by touches, volume and recency",
         }
-        if adjusted and not chart:
+        if adjusted:
             out[label].update(previous_support=prior_support, previous_resistance=prior_resistance,
                               reclaimed_support=reclaimed_support, rejected_resistance=rejected_resistance)
     return out

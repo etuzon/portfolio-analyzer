@@ -210,6 +210,8 @@
   #expandedChart {
     width: 100vw;
     height: 100dvh;
+    margin: 0;
+    inset-inline: 0 auto;
     border: 0;
     border-radius: 0;
     padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
@@ -224,3 +226,76 @@
 }
 html:has(#expandedChart[open]), body:has(#expandedChart[open]) { overflow: hidden; scrollbar-gutter: auto; }
 #expandedChart { scrollbar-width: thin; scrollbar-color: #47617e #0e1621; }
+
+.security-chart .stock-level-tag text { font-weight: 650; }
+.stock-levels { flex: 1 1 100%; min-width: 0; font-size: 12px; }
+.stock-levels summary, .stock-levels summary > span, .level-evidence > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.stock-levels summary {
+  gap: 6px 26px;
+  min-height: 30px;
+  cursor: pointer;
+  list-style: none;
+}
+.stock-levels summary::-webkit-details-marker { display: none; }
+.stock-levels summary bdi { font-weight: 650; color: inherit; }
+.stock-levels summary .outside { opacity: .7; }
+.stock-levels .level-more { margin-inline-start: auto; color: #acc9e9; gap: 6px; }
+.stock-levels .level-more::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.stock-levels[open] .level-more::after { transform: translateY(2px) rotate(225deg); }
+.stock-levels .level-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 6px 20px;
+  padding-block: 10px;
+  color: #bdcde0;
+  border-block: 1px solid #26364a;
+}
+.stock-levels bdi { overflow-wrap: anywhere; }
+
+.stock-levels .level-quote {
+  display: inline-grid;
+  gap: 1px;
+  text-align: center;
+  line-height: 1.3;
+}
+.stock-levels .level-quote small { font-size: 11.5px; color: #b5c6d8; }
+.stock-levels .level-quote.is-strong { padding: 3px 7px; border-radius: 5px; }
+.level-support .level-quote.is-strong { background: #123736; }
+.level-resistance .level-quote.is-strong { background: #412631; }
+.stock-levels .is-strong small { color: inherit; font-weight: 700; }
+.stock-levels .is-strong bdi { font-weight: 800; }
+.stock-levels > p { color: #c4d0dc; margin: 8px 0; font-size: 12px; line-height: 1.45; }
+.stock-levels .level-evidence > div { background: #142030; border-radius: 5px; padding: 8px 10px; }
+.stock-levels .level-evidence strong { color: #e2eaf4; }
+.security-chart [data-more-levels] { width: auto; min-height: 32px; font-size: 12px; }
+.security-chart [data-more-levels]:focus-visible, .stock-levels summary:focus-visible { outline: 2px solid #a1ceff; outline-offset: 2px; }
+.stock-levels .level-status { color: #b7c7da; }
+.security-chart .stock-summary [data-more-levels] { margin-inline-start: auto; }
+@media (max-width: 760px) {
+  .stock-levels summary { gap: 9px 15px; }
+  .stock-levels .level-more { min-height: 30px; }
+  .security-chart .stock-summary [data-more-levels] { min-height: 32px; padding: 4px 9px; }
+  .stock-levels summary > span:is(.level-support, .level-resistance) { flex: 1 1 100%; gap: 7px 9px; }
+  .stock-levels summary strong { min-width: 72px; }
+  .stock-levels .level-quote.is-strong { padding-inline: 4px; }
+  .stock-levels .level-status { font-size: 11.5px; }
+}
+
+@media (max-width: 360px) {
+  #expandedChart .chart-zoom-toolbar button { padding-inline: 3px; font-size: 12px; }
+  .security-chart .stock-summary:has([data-more-levels]) { column-gap: 6px; }
+  .security-chart .stock-summary [data-more-levels] { order: -1; margin: 0; }
+  .security-chart .stock-summary:has([data-more-levels]) > span:first-child { order: -2; margin-inline-end: auto; }
+}
