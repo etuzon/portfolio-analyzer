@@ -94,7 +94,7 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   Include exact equality, unavailable sides, role changes, volume and recency ties,
   mismatched price bases, zoom, and off-screen anchors.
 
-## Accounts Manager chart indicators
+## Accounts Manager chart and saved signals
 
 - Open a US dollar holding → Price chart → Indicators beside the zoom controls.
   No technical request runs on chart open. Done or Escape collapses the settings
@@ -102,7 +102,9 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   persist per signed-in user in browser storage. Reopen Indicators on the next
   holding to apply the saved selection. The authenticated
   viewer read `GET /api/security/technical` takes `symbol`, `stock_market`
-  and `side=above|below`. Explain technical evidence with AI opens an editable draft.
+  and `side=above|below`. Company Outlook → Show US technical signals requests
+  only a summary for current results. It never changes the company model or
+  its history. Explain technical evidence with AI opens an editable draft.
   Review the dates and evidence before sending through the portfolio assistant.
 - `app/technical_analysis.py` checks one configured provider and listing at
   a time. Eligible USD shares and ETFs on NYSE, Nasdaq, NYSE Arca or AMEX
@@ -145,14 +147,20 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   RSI divergence or other patterns independently. Check ex-dividend warnings.
   Verify daily examples and English/Hebrew chart interaction with
   `./.venv/bin/python -m pytest -q tests/test_chart_indicators.py tests/test_technical_chart.py`.
-- On range and band breaks the crossed boundary is the stop. Other
+- Portfolio Signals → Technical patterns uses the same confirmation as
+  `app/technical_patterns.py`. Admins and Operators can save a condition
+  fixed at 1. Only the last eligible completed session can fire. Exclude
+  stale series and ambiguous holdings. A 20-session high of 101 followed
+  by a high of 103 and close of 101 does not trigger. A close of 102 does.
+  On range and band breaks the crossed boundary is the stop. Other
   directional patterns use the opposing extreme. Strict pivots need two
   later sessions. Developing shapes get five further sessions to confirm.
   After confirmation a close through the stop fails the pattern, otherwise
   it expires after five sessions. Volume and range spikes have no direction.
 - The in-app study uses the [probability protocol](references/probability.md)
   with K=H for 5, 10, 20 and 60 sessions. Freeze the 20-session extreme
-  through each origin. Chart markers use rolling levels. Both ±5% intraday targets may be touched. Compare the latest ATR
+  through each origin. This differs from the rolling level used by saved
+  rules. Both ±5% intraday targets may be touched. Compare the latest ATR
   distance group with all mature origins. Calibration after ten matching
   labels is a chronological replay diagnostic only. No live forecast or
   model promotion is enabled. Prospective validation requires untouched data.
@@ -162,3 +170,69 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   review the new study before retrying. Never send a browser-computed
   probability or use archive files as an AI data source. Run
   `./.venv/bin/python -m pytest -q tests/test_technical*.py` with isolated data.
+
+## F-014 offline research
+
+Use the [standalone runner](../../../research/technical-analysis/README.md) for the V2 CSV study.
+From the project root run `./.venv/bin/python research/technical-analysis/run.py compare`
+to inspect progress or `./.venv/bin/python research/technical-analysis/run.py serve --port 8714 --open`
+to open the bilingual controls. Preserve the journal and stop limits. Use offline mode by
+default. External Codex review of aggregates requires explicit opt-in. Never upload raw rows.
+
+Keep the predeclared five-session upper gain separate from lower rebounds, other
+horizons and the likelihood of triggering. Compare V1, ticker frequency and prior
+candidates on the same mature events. Check the origin model separately for the
+incremental value of waiting. Report calibration, paired uncertainty, sparse coverage
+and failures. A passed audit or better historical loss cannot authorize live use.
+
+### V3 calibrated research
+
+Open the [V3 dashboard and operating guide](../../../research/technical-analysis/v3.md)
+with `./.venv/bin/python research/technical-analysis/v3.py serve --port 8714 --open`.
+Run `compare` for matched and all-eligible scores, or `reproduce` for a full refit
+and independent replay. Require the original pinned CSV and a finished V2
+journal with all three verified archives. Preserve both V2 files and the
+separate sealed `.work/v3/` checkpoints. Stop pauses after a checkpoint,
+Resume continues the same protocol. Never reset a closed run to seek a better score.
+
+V3 fixes the five-session upper gain, uses chronological inner selection and
+calibration, and compares every candidate with all V2 models, origins and
+simple controls. Check both grid policies and unmatched coverage. All dates
+through 21/12/2026 were previously examined. The 0.15 Brier target requires
+unseen outcomes under a prospectively frozen test. A reproduced development
+score provides no such evidence and cannot activate predictions.
+
+### V4 feature comparisons
+
+Use the [V4 study and operating guide](../../../research/technical-analysis/v4.md)
+and `./.venv/bin/python research/technical-analysis/v4.py serve --port 8715 --open`.
+Require the same verified V2 evidence, finished V3 checks and separate
+`.work/v4-libs/` learner dependencies. Preserve all previous journals.
+Use `compare` to read results or `reproduce` for a temporary refit and audit.
+Stop and Resume preserve the frozen protocol and completed folds.
+
+Read V3 calibration diagnostics before interpreting V4. Label reconstructed
+raw V3 controls as retrospective. Check seven feature families separately
+against V2 cycle 3 and all 16 candidates against every matched control.
+Report full eligible coverage, paired intervals and guarded sensitivity.
+Never pool overlapping policies or discard events with missing inputs.
+No V4 candidate passed the historical gates. Require an independently
+reviewed prospective freeze before testing on genuinely new observations.
+
+### V5 prior filings and market volatility
+
+Use [V5 results and local setup](../../../research/technical-analysis/v5.md)
+and `./.venv/bin/python research/technical-analysis/v5.py serve --port 8716 --open`.
+Verify V2–V4 and the pinned public snapshots. Only `fetch` retrieves sources.
+Preserve `.work/v5-sources/` and the separate `.work/v5/` journal. Use
+`compare` for the historical ranking and `reproduce` for a temporary refit.
+
+Treat original Item 2.02 filings as a proxy for past earnings news. Use
+the later of filing and public availability dates, 1–120 calendar days
+before the alert. Exclude amended and ambiguous records. The GOOG alert on
+25/10/2022 uses 26/07/2022 even though another filing arrived that day.
+Require the exact previous VIX close and five-session change in points.
+Keep every eligible event and report source coverage. Compare all three
+additions to V4 compression against all 34 controls, checking both policies,
+missing-input strata and sensitivity to omitted years. No V5 candidate
+qualified. Keep the original prospective requirement and live predictions off.

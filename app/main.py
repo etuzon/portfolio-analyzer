@@ -6827,9 +6827,10 @@ def local_account_trends(
     person_name: str = "",
     date_from: str = "",
     date_to: str = "",
+    include_prior_cash: bool = False,
 ):
     from_date = _clamped_history_start(date_from)
-    to_date = _parse_query_date(date_to) or date.today()
+    to_date = _parse_query_date(date_to) or datetime.now(ZoneInfo("Asia/Jerusalem")).date()
     if to_date < from_date:
         to_date = from_date
     return _with_local_valuation(lambda items: local_store.account_trends(
@@ -6841,7 +6842,7 @@ def local_account_trends(
             "person_name": person_name,
             "from": from_date.isoformat(),
             "to": to_date.isoformat(),
-        }, valuation_items=items,
+        }, valuation_items=items, include_cash_movements=True, include_prior_cash=include_prior_cash,
     ))
 
 
@@ -7058,7 +7059,8 @@ def local_report_view(
         "report": local_store.reports({**filters, "performance_from": from_date, "performance_to": to_date},
                                       valuation_items=items, **market_data,
                                       manual_quote_allowed=_report_manual_quote_allowed),
-        "trend": local_store.account_trends(history_filters, valuation_items=items, calculation_start=HISTORY_START_DATE),
+        "trend": local_store.account_trends(history_filters, valuation_items=items, calculation_start=HISTORY_START_DATE,
+                                            include_cash_movements=True),
         "snapshots": {"items": local_store.list_account_snapshots(snapshot_filters, valuation_items=items)},
     }, backfill)
 
@@ -7712,6 +7714,7 @@ def _portfolio_alert_rows(required_metrics: set[str] | None = None, progress=Non
         "free_cash_flow_yield_percent", "debt_to_revenue_percent", "current_ratio",
     })
     needs_dividend_history = all_metrics or "dividend_yield_percent" in required_metrics
+    pattern_metrics = {key for key in required_metrics if key.startswith("technical_")}
     grouped: dict[str, dict[str, Any]] = {}
     for analysis in analyses:
         holding = analysis.get("holding") or {}
@@ -7732,8 +7735,13 @@ def _portfolio_alert_rows(required_metrics: set[str] | None = None, progress=Non
                 "unrealized_profit": 0.0,
                 "accounts": set(),
                 "missing": set(),
+                "listings": set(),
             },
         )
+        if pattern_metrics:
+            market = _stock_market_key(holding.get("stock_market") or analysis.get("exchange") or holding.get("platform"))
+            group["listings"].add((market, str(holding.get("currency") or "").upper(), asset_class,
+                                   str(holding.get("secondary_symbol") or "").strip().upper()))
         group["market_value"] += float(holding.get("market_value") or 0)
         group["cost_basis"] += float(holding.get("cost_basis") or 0)
         group["unrealized_profit"] += float(holding.get("unrealized_profit") or 0)
@@ -7796,6 +7804,17 @@ def _portfolio_alert_rows(required_metrics: set[str] | None = None, progress=Non
                 provider_errors.append({"symbol": symbol, "error": type(exc).__name__})
         else:
             row = base
+        # Other metrics aggregate by ticker. Never attach a chart event to a
+        # blend of different listings, units, security types or share classes.
+        if pattern_metrics and len(group["listings"]) == 1:
+            market, quote_currency, asset, _ = next(iter(group["listings"]))
+            if market and quote_currency == "USD" and asset in {"EQUITY", "STOCK", "ETF"}:
+                from .technical_analysis import technical_alerts
+                try:
+                    values = technical_alerts(provider_hub, symbol, market)
+                    row.update({key: values[key] for key in pattern_metrics if key in values})
+                except Exception as exc:
+                    provider_errors.append({"symbol": symbol, "error": type(exc).__name__})
         one_year = price_ranges.get("1y") or {}
         ma30 = moving_average_values.get("30") or {}
         breakout = technical_signal_values.get("confirmed_breakout") or {}

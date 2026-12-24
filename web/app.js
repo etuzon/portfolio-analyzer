@@ -2664,7 +2664,10 @@ function applyLanguage() {
   renderAlarms();
   renderMacroScenario();
   if ($("dataGapsModal") && !$("dataGapsModal").hidden) renderDataGapsModal($("dataGapsModal").dataset.gapScope);
-  if (state.alertData) renderAlerts(state.alertData);
+  if (state.alertData) {
+    if ($("alertConditions")?.querySelector("[data-alert-condition]")) state.alertConditions = readAlertConditions();
+    renderAlerts(state.alertData);
+  }
   if (typeof renderTradePlannerViews === "function") renderTradePlannerViews();
   if (typeof renderTradeSimulator === "function") renderTradeSimulator();
   if (typeof renderCorrelation === "function") renderCorrelation();
@@ -4591,7 +4594,8 @@ function preserveRenderedInteraction(root) {
   if (!root) return () => {};
   const active = root.contains(document.activeElement) ? document.activeElement : null;
   const plot = active?.closest("portfolio-plot");
-  const plotDate = plot?.model?.dates[plot.index];
+  const plotDate = plot?.active ? plot.model.dates[plot.index] : null;
+  const pinned = plot?.pinned != null;
   const rowKey = active?.closest("[data-portfolio-position]")?.dataset.portfolioPosition;
   const accountKey = active?.closest("[data-account-summary]")?.dataset.accountSummary;
   const riskGapKey = active?.closest("[data-risk-gap-key]")?.dataset.riskGapKey;
@@ -4632,7 +4636,10 @@ function preserveRenderedInteraction(root) {
     if (plotDate) {
       const chart = replacement?.closest("portfolio-plot");
       const index = chart?.model?.dates.indexOf(plotDate);
-      if (index >= 0) chart.inspect(index, true);
+      if (index >= 0) {
+        if (pinned && chart.model.flows?.[index]) chart.chooseMovement(index);
+        else chart.inspect(index, true);
+      }
     }
     if (caret && replacement?.value === active.value) replacement.setSelectionRange(...caret);
   };
@@ -4870,7 +4877,7 @@ function aggregateTrendAccounts(accounts, mode = "base") {
 }
 
 function trendAccountOptions() {
-  return [{ id: "total", label: "All accounts" }].concat((state.accountTrend.accounts || []).map((account) => ({
+  return [{ id: "total", label: "All accounts" }].concat((state.accountTrend.individualAccounts || state.accountTrend.accounts || []).map((account) => ({
     id: account.account.id, label: accountLabel(account.account),
   })));
 }
@@ -4878,7 +4885,7 @@ function trendAccountOptions() {
 function selectedTrendPoints() {
   const accounts = state.accountTrend.accounts || [];
   const selected = state.dashboard?.accountTrendAccountId || "total";
-  const scoped = selected === "total" ? accounts : accounts.filter((entry) => entry.account.id === selected);
+  const scoped = selected === "total" ? accounts : (state.accountTrend.individualAccounts || accounts).filter((entry) => entry.account.id === selected);
   const selection = historyCurrencySelection(scoped, state.dashboard?.accountTrendCurrencyMode);
   return filterAccountTrendPoints(selected === "total" ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode));
 }
@@ -4941,11 +4948,12 @@ function renderAccountValueTrend() {
   const options = trendAccountOptions();
   if (!options.some((option) => option.id === state.dashboard.accountTrendAccountId)) state.dashboard.accountTrendAccountId = "total";
   const total = state.dashboard.accountTrendAccountId === "total";
-  const scoped = total ? accounts : accounts.filter((entry) => entry.account.id === state.dashboard.accountTrendAccountId);
+  const scoped = total ? accounts : (state.accountTrend.individualAccounts || accounts).filter((entry) => entry.account.id === state.dashboard.accountTrendAccountId);
   const selection = historyCurrencySelection(scoped, state.dashboard.accountTrendCurrencyMode);
   state.dashboard.accountTrendCurrencyMode = selection.mode;
   const range = accountTrendDateRange();
   const points = filterAccountTrendPoints(total ? aggregateTrendAccounts(selection.accounts, selection.mode) : trendSeriesForAccount(selection.accounts[0], selection.mode), range);
+  const movements = total ? [] : filterAccountTrendPoints(selection.accounts[0]?.cash_movements || [], range);
   const selectedLabel = t(options.find((option) => option.id === state.dashboard.accountTrendAccountId)?.label || "All accounts");
   const controls = `<div class="account-trend-controls"><label class="history-currency-control"><span>${esc(t("Account"))}</span><select id="dashboardAccountTrendAccount" data-account-trend-select title="${esc(selectedLabel)}" aria-label="${esc(t("Account trend source"))}">${options.map((option) => `<option value="${esc(option.id)}"${option.id === state.dashboard.accountTrendAccountId ? " selected" : ""}>${esc(t(option.label))}</option>`).join("")}</select></label>${historyCurrencyControl(selection, "dashboardAccountTrendCurrency", "data-account-trend-currency")}${accountTrendDateControls(range)}</div>`;
   const last = points.at(-1);
@@ -4955,8 +4963,8 @@ function renderAccountValueTrend() {
   const values = points.flatMap((point) => [point.value, point.cash]).concat(accountSeries.flatMap((entry) => entry.points.map((point) => point.value))).filter(Number.isFinite);
   const missing = points.some((point) => !Number.isFinite(point.value) || !Number.isFinite(point.cash));
   const gapNote = missing ? `<p class="section-note">${esc(t(selection.native ? "Some history points are unavailable in recorded account currency. Missing or mixed-currency evidence is shown as a gap." : "Some history points are unavailable because a value, account record or exchange rate is missing."))}</p>` : "";
-  if (!values.length) return `<div class="chart-card account-trend-card">${header}${range.error ? "" : `<div class="empty">${esc(t(points.length ? "No comparable history values are available in this currency view." : "No account history in this date range"))}</div>`}${gapNote}${note}</div>`;
-  const rawMin = Math.min(...values), rawMax = Math.max(...values, 1), span = rawMax - rawMin || Math.max(Math.abs(rawMax), 1);
+  if (!values.length && !movements.length) return `<div class="chart-card account-trend-card">${header}${range.error ? "" : `<div class="empty">${esc(t(points.length ? "No comparable history values are available in this currency view." : "No account history in this date range"))}</div>`}${gapNote}${note}</div>`;
+  const rawMin = values.length ? Math.min(...values) : 0, rawMax = Math.max(...values, 1), span = rawMax - rawMin || Math.max(Math.abs(rawMax), 1);
   const series = ["value", "cash"].map((field, index) => ({
     label: t(index ? "Cash" : "Total amount"), color: index ? "#ffc66e" : "#62bbff",
     values: points.map(point => point[field]),
@@ -4969,7 +4977,7 @@ function renderAccountValueTrend() {
   }
   const plot = PortfolioCharts.plot({
     id: "accountValuePlot", label: `${t("Historic account total amount and cash")} · ${selection.currency}`,
-    currency: selection.currency, series, dates: points.map(point => point.date),
+    currency: selection.currency, series, movements, dates: points.map(point => point.date),
     low: rawMin >= 0 ? Math.max(0, rawMin - span * .08) : rawMin - span * .08, high: rawMax + span * .08,
   });
   return `<div class="chart-card account-trend-card">${header}${gapNote}${plot}${note}</div>`;
@@ -6164,7 +6172,8 @@ function renderAnalytics(items) {
     const hasHeatmapHoldings = (state.allPortfolioItems || []).some((item) =>
       heatmapAccountIds.has(item.holding?.account_id) && ["EQUITY", "STOCK", "RSU", "ETF", "MUTUALFUND"].includes(String(item.holding?.asset_class || "").toUpperCase()));
     const cashAccountsOnly = heatmapOnly && state.portfolioReady && portfolioAccounts().length > 0;
-    if (heatmapOnly && !hasHeatmapHoldings && !cashAccountsOnly) {
+    const hasAccountHistory = Boolean(state.accountTrend?.individualAccounts?.length || state.accountTrend?.accounts?.length);
+    if (heatmapOnly && !hasHeatmapHoldings && !cashAccountsOnly && !hasAccountHistory) {
       board.innerHTML = '<div class="empty">No portfolio data</div>';
       observeDashboardLayout(board);
       restoreInteraction();
@@ -6201,6 +6210,7 @@ function renderAnalytics(items) {
       return;
     }
     const visible = visibleDashboardWidgets().filter((widget) => !heatmapOnly
+      || (widget.id === "account_trend" && hasAccountHistory)
       || (widget.id === "stock_heatmap" && hasHeatmapHoldings) || (widget.id === "portfolio_value" && cashAccountsOnly));
     board.innerHTML = visible.length
       ? visible.map((widget) => withDashboardToolbar(widget, renderers[widget.id]())).join("")
@@ -11293,8 +11303,10 @@ function renderAccountTrend(trend) {
           && (!selection.native || point.native_available === true && point.native_currency === entry.account?.currency) ? Number(point.profit_percent) : null,
     })).sort((a, b) => String(a.date).localeCompare(String(b.date))),
   }));
+  const movements = metric === "value" && trend.accounts?.length === 1 ? accounts[0]?.cash_movements || [] : [];
   const valid = accounts.flatMap((entry) => entry.points.filter((point) => Number.isFinite(point.plotted)));
-  const dates = [...new Set(accounts.flatMap((entry) => entry.points.map((point) => point.date)))].sort();
+  const dates = [...new Set([...accounts.flatMap(entry => entry.points.map(point => point.date)),
+    ...movements.map(row => row.date)])].sort();
   const startDate = dates[0], endDate = dates.at(-1);
   const period = startDate ? `${formatDate(startDate)} – ${formatDate(endDate)}` : "";
   const missing = accounts.some((entry) => entry.points.some((point) => !Number.isFinite(point.plotted)));
@@ -11302,7 +11314,7 @@ function renderAccountTrend(trend) {
   const gapNote = missing ? `<p class="section-note">${esc(t(selection.native ? "Some history points are unavailable in recorded account currency. Missing or mixed-currency evidence is shown as a gap." : "Some history points are unavailable because a value, account record or exchange rate is missing."))}</p>` : "";
   const header = `<div class="chart-header"><div><div class="chart-title">${esc(metricLabel)}</div><small class="chart-subtitle"><bdi dir="ltr">${esc(period)}</bdi> · ${esc(selection.currency)}${!isAmount ? ` · ${esc(t("Saved or calculated P/L %; not a period return"))}` : ""}</small></div></div>${controls}`;
   const draw = () => {
-    if (!valid.length) return `${header}<div class="empty">${esc(t("No comparable history values are available in this currency view."))}</div>${gapNote}${note}`;
+    if (!valid.length && !movements.length) return `${header}<div class="empty">${esc(t("No comparable history values are available in this currency view."))}</div>${gapNote}${note}`;
     const series = accounts.map(entry => {
       const values = new Map(entry.points.map(point => [point.date, point.plotted]));
       return { label: accountLabel(entry.account), color: entry.color, values: dates.map(date => values.get(date) ?? null) };
@@ -11310,7 +11322,7 @@ function renderAccountTrend(trend) {
     const plot = PortfolioCharts.plot({
       label: `${metricLabel} · ${isAmount ? selection.currency : "%"}`,
       currency: isAmount ? selection.currency : null, kind: isAmount ? "money" : "percent",
-      id: "reportTrendPlot", report: true, series, dates,
+      id: "reportTrendPlot", report: true, series, dates, movements,
       low: Math.min(...valid.map(point => point.plotted), 0), high: Math.max(...valid.map(point => point.plotted), 1),
     });
     return `${header}${gapNote}${plot}${note}`;
@@ -11417,6 +11429,7 @@ function resetCompanyOutlookHistoryUi() {
   state.companyOutlookEvaluationUi = {};
   state.companyOutlookHistoryVersion = (state.companyOutlookHistoryVersion || 0) + 1;
   state.companyOutlookHistoryData = null;
+  state.outlookTechnical = null;
   state.companyOutlook = null;
   if ($("companyOutlookResults")) $("companyOutlookResults").hidden = true;
   if ($("companyOutlookEmpty")) $("companyOutlookEmpty").hidden = false;
@@ -11823,6 +11836,7 @@ function outlookScoreText(value, maximum = 100) {
 
 function renderCompanyOutlook(outlook) {
   state.companyOutlook = outlook;
+  if (typeof renderOutlookTechnical === "function") renderOutlookTechnical(outlook);
   $("companyOutlookEmpty").hidden = true;
   $("companyOutlookResults").hidden = false;
   const industry = outlook.industry || {};
@@ -11890,6 +11904,54 @@ function renderCompanyOutlook(outlook) {
     </table>
   ` : '<div class="empty">No company report data was available for this analysis</div>';
   renderCompanyOutlookDiagram(outlook);
+}
+
+function renderOutlookTechnical(outlook) {
+  const panel = $("outlookTechnical");
+  panel.hidden = Boolean(outlook.backtest || !outlook.symbol);
+  if (panel.hidden) return;
+  if (state.outlookTechnical?.outlook !== outlook) state.outlookTechnical = { outlook };
+  const { data, loading, error } = state.outlookTechnical;
+  const button = $("outlookTechnicalLoad");
+  button.disabled = Boolean(loading);
+  button.textContent = t(error || (data && data.state !== "ok") ? "Retry" : data ? "Refresh" : "Show US technical signals");
+  const status = $("outlookTechnicalStatus");
+  if (loading || !data || data.state !== "ok") {
+    status.textContent = loading ? t("Checking US trading sessions…")
+      : error ? t("Technical signals could not load. Try again.")
+      : data?.state === "stale" ? t("Technical history is stale. Current signals are unavailable.")
+      : data ? t("No verified US technical history is available.") : "";
+    return;
+  }
+  const latest = data.series.at(-1);
+  const active = data.markers.filter(marker => marker.confirmed_on === data.as_of && marker.status === "confirmed");
+  const labels = active.map(marker => window.technicalRuleLabel(marker.rule)).join(" · ");
+  status.textContent = [
+    data.symbol, data.stock_market, formatDate(data.as_of),
+    data.source === "alpha_vantage" ? "Alpha Vantage" : "Yahoo Finance",
+    `${t("Close price")} ${money(latest.close, "USD", 4)}`,
+    Number.isFinite(latest.rsi14) ? `RSI 14 ${fmt(latest.rsi14, 1)}` : "",
+    labels || t("No new confirmation in the available evidence."),
+    data.reasons.includes("sparse") ? t("Short history limits indicator coverage.") : "",
+  ].filter(Boolean).join(" · ");
+}
+
+async function loadOutlookTechnical() {
+  const outlook = state.companyOutlook;
+  if (!outlook?.symbol || outlook.backtest || state.outlookTechnical?.loading) return;
+  const request = state.outlookTechnical = { outlook, loading: true };
+  renderOutlookTechnical(outlook);
+  try {
+    const params = new URLSearchParams({ symbol: outlook.symbol, stock_market: "US", summary: "true" });
+    const data = await api(`/api/security/technical?${params}`);
+    if (data.symbol !== outlook.symbol || (data.state === "ok" && (!data.as_of || !data.series?.length))) throw new Error();
+    request.data = data;
+  } catch {
+    request.error = true;
+  } finally {
+    request.loading = false;
+    if (state.outlookTechnical === request && state.companyOutlook === outlook) renderOutlookTechnical(outlook);
+  }
 }
 
 function setCompanyOutlookBusy(mode = "") {
@@ -13973,10 +14035,8 @@ async function loadPortfolio({ refresh = false, notification = false } = {}) {
   setLoading(true, refresh ? "Refreshing portfolio analytics" : "Loading portfolio analytics");
   appLog("portfolio.load.start", { refresh });
   try {
-    const trendParams = new URLSearchParams({
-      date_from: HISTORY_START_DATE,
-      date_to: todayString(),
-    });
+    // The ledger and the history endpoint both close the day in Jerusalem.
+    const trendParams = new URLSearchParams({ date_from: HISTORY_START_DATE, include_prior_cash: "true" });
     const portfolioPath = refresh ? "/api/portfolio?refresh=true" : "/api/portfolio";
     const [data, fxData, accountData, transactionData, classificationData] = await Promise.all([
       api(portfolioPath),
@@ -14009,6 +14069,7 @@ async function loadPortfolio({ refresh = false, notification = false } = {}) {
     state.portfolioReady = true;
     state.accountTrend = {
       ...trend,
+      individualAccounts: trend.accounts || [],
       accounts: (trend.accounts || []).filter((entry) => !isEquityCompAccount(entry.account)),
     };
     populateOptions(allItems);
@@ -14358,6 +14419,14 @@ function alertMetric(metricKey) {
     unit: "",
     digits: 2,
   };
+  if (metricKey.startsWith("technical_")) {
+    const label = window.technicalRuleLabel?.(metricKey.slice(10)) || metric.label;
+    return { ...metric, label, guidance: {
+      description: t("A value of 1 means the chart rule confirmed on the latest completed US session."),
+      example: `${label} = 1`,
+      use: t("Check the marker on the price chart. Missing or stale data cannot trigger this condition."),
+    } };
+  }
   const localized = ALERT_METRIC_LOCALIZATIONS[state.language]?.[metricKey];
   return localized ? { ...metric, ...localized, guidance: { ...metric.guidance, ...localized.guidance } } : metric;
 }
@@ -14380,7 +14449,7 @@ function alertMetricOptions(selected = "") {
   }, {});
   if (!Object.keys(groups).length) return '<option value="">Loading metrics</option>';
   return Object.entries(groups).map(([group, metrics]) => `
-    <optgroup label="${esc(group)}">
+    <optgroup label="${esc(t(group))}">
       ${metrics.map((metric) => `<option value="${esc(metric.key)}"${metric.key === selected ? " selected" : ""}>${esc(metric.label)}${metric.unit ? ` (${esc(metric.unit)})` : ""}</option>`).join("")}
     </optgroup>
   `).join("");
@@ -14426,21 +14495,38 @@ function renderAlertConditions() {
   if (count) count.textContent = `${conditionCount} ${t(conditionCount === 1 ? "condition" : "conditions")}`;
   $("alertConditions").innerHTML = state.alertConditions.map((condition, index) => `
     <div class="signal-condition-row" data-alert-condition="${index}">
-      <div class="signal-condition-metric"><label for="alertConditionMetric${index}"><span>Financial measure</span></label><div class="signal-condition-control"><select id="alertConditionMetric${index}" data-alert-condition-metric>${alertMetricOptions(condition.metric)}</select><button class="ux-tooltip signal-condition-help" type="button" aria-label="Explain ${esc(alertMetric(condition.metric).label)}" data-tooltip="${esc(alertConditionGuidanceTooltip(condition.metric))}">?</button></div></div>
+      <div class="signal-condition-metric"><label for="alertConditionMetric${index}"><span>Financial measure</span></label><div class="signal-condition-control"><select id="alertConditionMetric${index}" data-alert-condition-metric>${alertMetricOptions(condition.metric)}</select><button class="ux-tooltip signal-condition-help" type="button" aria-label="${esc(t("Explain {measure}").replace("{measure}", alertMetric(condition.metric).label))}" data-tooltip="${esc(alertConditionGuidanceTooltip(condition.metric))}">?</button></div></div>
       <label><span>Comparison</span><select data-alert-condition-operator>${operatorOptions.map((operator) => `<option value="${esc(operator.key)}"${operator.key === condition.operator ? " selected" : ""}>${esc(operator.label)}</option>`).join("")}</select></label>
       <label><span>Value</span><input data-alert-condition-value type="number" step="any" value="${esc(condition.value)}" inputmode="decimal" /></label>
       <button class="icon-button signal-remove-condition" type="button" data-remove-alert-condition="${index}" aria-label="Remove condition" title="Remove condition">×</button>
       <p class="signal-condition-guidance">${alertConditionGuidanceHtml(condition.metric)}</p>
     </div>
   `).join("");
+  $("alertConditions").querySelectorAll("[data-alert-condition]").forEach(updateAlertConditionGuidance);
 }
 
 function updateAlertConditionGuidance(row) {
   const metricKey = row.querySelector("[data-alert-condition-metric]")?.value || "";
+  const technical = metricKey.startsWith("technical_");
+  const operator = row.querySelector("[data-alert-condition-operator]");
+  const threshold = row.querySelector("[data-alert-condition-value]");
+  if (technical) {
+    if (!operator.disabled) {
+      operator.dataset.previous = operator.value;
+      threshold.dataset.previous = threshold.value;
+    }
+    operator.value = "=";
+    threshold.value = "1";
+  } else if (operator.disabled) {
+    operator.value = operator.dataset.previous || ">";
+    threshold.value = threshold.dataset.previous ?? "";
+  }
+  operator.disabled = technical;
+  threshold.readOnly = technical;
   const metric = alertMetric(metricKey);
   const help = row.querySelector(".signal-condition-help");
   if (help) {
-    help.setAttribute("aria-label", `Explain ${metric.label}`);
+    help.setAttribute("aria-label", t("Explain {measure}").replace("{measure}", metric.label));
     help.dataset.tooltip = alertConditionGuidanceTooltip(metricKey);
   }
   const guidance = row.querySelector(".signal-condition-guidance");
@@ -17891,7 +17977,10 @@ document.addEventListener("change", (event) => {
     return;
   }
   const alertMetricSelect = event.target.closest("[data-alert-condition-metric]");
-  if (alertMetricSelect) updateAlertConditionGuidance(alertMetricSelect.closest("[data-alert-condition]"));
+  if (alertMetricSelect) {
+    updateAlertConditionGuidance(alertMetricSelect.closest("[data-alert-condition]"));
+    state.alertConditions = readAlertConditions();
+  }
   if (event.target.id === "macroAiCase") {
     window.PortfolioScenarioModel.setAssumptionCase(state.macroScenarioSettings, event.target.value);
     saveMacroScenarioSettings();
@@ -18259,6 +18348,7 @@ $("loggingSettingsForm").addEventListener("submit", (event) => {
   saveLoggingSettings();
 });
 $("apply").addEventListener("click", applyFilter);
+$("outlookTechnicalLoad").addEventListener("click", loadOutlookTechnical);
 $("saveAlert").addEventListener("click", saveAlert);
 $("runAlerts").addEventListener("click", runAlerts);
 $("addAlertCondition").addEventListener("click", addAlertCondition);

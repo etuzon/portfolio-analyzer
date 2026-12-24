@@ -36,6 +36,36 @@ Added 12/12/2026.
 <!-- archive 30 80a1ef369e7864e1a648ac35aad860e521d08141b32fc3ffcf7733f6caf9280f -->
 <!-- F-011 research end -->
 
+**24/12/2026 · [Continuity review](docs/outlook-acceptance/continuity.md) · 🛑 Blocked for live operation.**
+Independent oversight must verify the 151 active calls and all frozen peers
+since recording and arrange alternate cover for gaps. An offline diagnostic
+now flags gaps in independently pinned scan histories. In a synthetic run,
+607 of 607 sources exceeded a 180-second gap despite completing both sweeps.
+Infrastructure must measure the full workload under the shared quota and
+demonstrate fallback before January. Development owns repeat acceptance after
+incident clearance. Local only. No collection, release or new research.
+
+**22/12/2026 · [Reporting readiness](docs/outlook-acceptance/readiness.html) · 🛑 Blocked for live operation.**
+Independent oversight must verify coverage for six guidance and 145 annual
+calls **now**, since each recording, and assign authorized alternates where
+needed. Preserve gaps. Incident lead, administrator and independent security
+must preserve and reconcile both timelines and previous backups. Development
+owns containment and repeat acceptance after clearance.
+
+The public calendar reconciles all 2,111 pending calls across 142 cells.
+Individual locks and receipts remain unverified. The local collector now
+retains missing obligations across restart and close, checks first observation
+and periodic dates, and requires separate fenced restore authority. Added
+capacity diagnostics and an independent watchdog. [Local checks and operating
+instructions](docs/outlook-acceptance/season-operations.md) cover 484 focused
+passes and a separate 2,654-obligation synthetic rehearsal. No live collection
+or deployment occurred. Before 01/01/2027 verify segregated authority, original
+prerequisites, holiday cover, measured shared quota, two locked copies and
+witnessed recovery. Signing, independent inventory, incident disposition,
+site rollback, fresh backup and separate release approval remain open.
+[Director decision](docs/outlook-acceptance/season-director.md) keeps Cycle 31
+paused and all forecasts, controls and thresholds unchanged. Zero new credit.
+
 **17/12/2026 · F-011 and F-012 · 🛑 Blocked for deployment.** Keep 2.17.1
 (v5) installed and v6 local and uncommitted. V6 improves tracking and audit
 history. Its scoring weights and thresholds are unchanged, and no matched
@@ -474,6 +504,23 @@ Added 13/12/2026. Follow-up to F-011. Local research only, no release.
 **Shared research · Cycle 30 · QA passed · Director recommends Stop. Paused · QA requested a stop.** See F-011 for the archive history.
 <!-- F-012 research end -->
 
+**24/12/2026 · [Public schedule check](docs/outlook-acceptance/validation-24.md) · 🛑 Blocked for live operation.**
+The 30 public windows and 196 duty dates reconcile. Independent custody must
+still confirm prior Q1 support, all 181 separate FY2026 base orders and
+original receipts. Keep the eight Q1 panels separate. First broad review
+remains conditional from 01/07/2027. No outcomes graded or forecasts changed.
+
+**22/12/2026 · [Q1 readiness](docs/outlook-acceptance/readiness.html#windows) · 🛑 Blocked for live operation.**
+The [financial review](docs/outlook-acceptance/season-finance.md) reconciled
+all eight Q1 series separately (29, 31, 11, 4, 62, 27, 5 and 72). Independent
+custody must verify prior support and 181 separate FY2026 base obligations
+before 01/01/2027. Capture the first original Q1 10-Qs from 01/04/2027 to
+30/06/2027 UTC, including frozen peers and both standalone quarters. The 241
+calls and 377 annual or residual calls first permit broad review on 01/07/2027,
+conditional on evidence. Keep supplemental results separate. Follow F-011 for
+unverified cover, signed clearance, site tests and development ownership.
+No fixed date for native validation. No change to the Cycle 30 stop.
+
 **17/12/2026 · 🛑 Blocked for deployment.** Follow the shared F-011
 release decision. Keep v5 installed and v6 local. Independent custody must
 verify the original prerequisites and preserve first publications for all
@@ -744,59 +791,37 @@ credible improvement on unseen results and user approval before switching.
 
 | ID | Short summary |
 | --- | --- |
-| F-014 | Mark technical patterns on stock charts and estimate alert and price-move probabilities. |
-| F-016 | Chart each account’s total in its own currency and mark cash inflows and outflows. |
-
-### F-014 — Technical stock analysis, chart markers and probability forecasts
-
-Added 17/12/2026.
-
-Extend the existing security charts and alerts using the
-[technical stock analysis skill](.agents/skills/technical-stock-analysis/SKILL.md).
-
-- Verify historical prices, trading sessions, corporate actions and volume.
-  Exclude close-only records from rules that need real candles or volume.
-- Use explicit rules for Japanese candlestick patterns, RSI and divergence,
-  MACD, moving averages, Bollinger Bands, ATR, volume, support and resistance,
-  breakouts and geometric patterns. Explain subjective interpretations.
-- Add selectable chart layers and clickable markers showing the evidence,
-  confirmation time, invalidation level and developing, confirmed, failed
-  or expired status. Use the same rules for chart markers and alerts.
-- For 5, 10, 20 and 60 trading sessions, distinguish the probability of an
-  alert triggering from the probability of a gain after it triggers. Cover
-  direction, target levels, downside risk and return ranges. Show historical
-  counts, base rates and uncertainty. Withhold unsupported forecasts.
-- Backtest chronologically, compare trained models with simple baselines and
-  retain dated predictions to measure calibration and outcomes. Promote a
-  retrained model only after independent validation on unseen results.
-  Use AI to explain conflicting evidence and show technical findings alongside
-  Company Outlook while keeping their forecasts separate.
-
-**Completion criteria.** Verify markers and alerts against known examples
-without using later data to backdate signals. Independently reproduce the
-probability calculations, check calibration and verify that sparse or missing
-data is clearly identified. Test chart controls and explanations in both languages.
-
-### F-016 — Account value history with cash transfer markers
-
-Added 18/12/2026.
-
-For each account, show its total value over time in the account’s own
-currency. Mark deposits, withdrawals and transfers on their recorded dates.
-Make incoming and outgoing payments easy to distinguish. Selecting a marker
-should show the date, type, direction, amount and currency.
-
-**Completion criteria.** Check the plotted totals against account history.
-Verify that a transfer appears as an outflow in the sending account and an
-inflow in the receiving account. Keep multiple events on one date inspectable.
-Use recorded cash movements, so a change in market price alone creates no
-marker. Check the chart and markers in English and Hebrew on desktop and mobile.
+| — | No deferred features recorded. |
 
 ## Bugs
 
 | ID | Short summary |
 | --- | --- |
 | — | No deferred bugs recorded. |
+
+## Discontinued research
+
+### F-014 — Technical signal research
+
+**Discontinued at the user’s request on 24/12/2026.** The historical tests
+found no reliable improvement. The 0.15 Brier target remains unverified.
+Retain the experiments for reference. No further runs or follow-up are planned.
+
+24/12/2026 · [Local study and controls](research/technical-analysis/v3.md).
+The development replay trained and compared four candidates on the fixed
+five-session upper gain. V2 remains stronger. No deployment or live predictions.
+
+24/12/2026 · [V4 results and operating guide](research/technical-analysis/v4.md).
+Range and volatility compression ranked first at 0.248175 on 1,757 matched
+alerts versus 0.248342 for the strongest retrospective control. The paired
+interval includes zero. None of 16 candidates cleared the historical gates.
+Preserve the closed experiments and keep predictions inactive.
+
+24/12/2026 · [V5 results and operating guide](research/technical-analysis/v5.md).
+Adding prior results filing age to V4 compression scored 0.247907 against
+0.248175 on the same 1,757 alerts. The gain reversed without 2023. Prior
+VIX and the combined model scored worse on matched alerts. No candidate
+passed both policies. Keep the local campaign closed and inactive.
 
 ## Maintaining this list
 

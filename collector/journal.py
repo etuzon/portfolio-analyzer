@@ -69,8 +69,9 @@ def batch(root, n):
 
 def unpack(raw, n, prior):
     record = json.loads(raw)
-    require(raw == encode(record) and record["sequence"] == n and record["previous"] == prior
-            and record["events"] and record["format"] == 1)
+    require(raw == encode(record) and type(record["sequence"]) is int and record["sequence"] == n
+            and record["previous"] == prior and type(record["events"]) is list and record["events"]
+            and type(record["format"]) is int and record["format"] == 1)
     return record["events"]
 
 

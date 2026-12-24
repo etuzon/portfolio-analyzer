@@ -494,7 +494,7 @@ window.SecurityTechnical = (() => {
     const rows = Object.entries(outcomes).map(([key, label]) =>
       `<tr><th scope="row">${local(label)}</th><td>${rateCell(horizon.same_gap?.[key])}</td><td>${rateCell(horizon.all_origins?.[key])}</td></tr>`).join("");
     return `<dl class="technical-facts">${definitions.join("")}</dl>
-      <p class="section-note">${local("The study freezes the latest 20-session level at each starting date. A closing alert must cross that level. Chart markers check the rolling level on each session.")}</p>
+      <p class="section-note">${local("The study freezes the latest 20-session level at each starting date. A closing alert must cross that level. Chart markers and saved technical rules check the rolling level on each session.")}</p>
       <p class="section-note">${local("Forward returns compare closing prices. Post-alert returns run from the next session’s open through the same number of sessions after the alert. Both exclude fees, distributions, and currency effects.")}</p>
       <p class="section-note">${local("Comparable starts are grouped by distance to the frozen level in ATR units. A case can touch both price targets.")}</p>
       <table class="technical-table">

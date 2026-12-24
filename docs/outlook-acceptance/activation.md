@@ -2,6 +2,8 @@
 
 **17/12/2026 UTC · F-011 and F-012 · 🛑 BLOCKED**
 
+**Update · 22/12/2026.** The [current operations guide](season-operations.md) supersedes the archive, command list, restore controls and monitoring procedure below. The [dashboard](readiness.html) shows the outstanding human gates. The historical verification remains unchanged.
+
 **No live collector is running from this work.** Operational acceptance is incomplete. Independent oversight must establish who is watching the six guidance and 145 annual calls **now**, account for every shift since each recording and put authorized alternate cover in place immediately if proof is missing. The incident commander must preserve both timelines before logs rotate. A gap is possible. We cannot establish whether an original was missed.
 
 ## 1. Completed local work

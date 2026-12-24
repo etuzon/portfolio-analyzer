@@ -1,0 +1,28 @@
+{
+  "at_utc": "2026-12-22T18:09:02.049288+00:00",
+  "checks": {
+    "runtime_distribution_versions": "PASS",
+    "public_history_digest": "PASS",
+    "calendar_counts": "PASS",
+    "sec_contact_format": "NOT CONFIGURED",
+    "declared_shared_sec_requests_per_second": "NOT CONFIGURED",
+    "declared_scheduler_instances": "NOT CONFIGURED",
+    "declared_memory_meets_site_budget_mib": "NOT CONFIGURED",
+    "scratch_space_link_sync_replay": "NOT CONFIGURED",
+    "manifest_pin_scope_and_layout": "NOT CONFIGURED",
+    "archive_matches_supplied_inventory": "NOT CONFIGURED",
+    "live_provider_access_and_throttling": "NOT VERIFIED",
+    "effective_mounts_and_durability": "NOT VERIFIED",
+    "scheduler_heartbeat_and_authorization": "NOT VERIFIED",
+    "clock_tls_and_alert_delivery": "NOT VERIFIED",
+    "target_peak_memory_latency_growth": "NOT VERIFIED",
+    "offsite_restore_and_rollback": "NOT VERIFIED",
+    "incident_clearance": "REQUIRES HUMAN VERIFICATION",
+    "independent_roles_and_key_possession": "REQUIRES HUMAN VERIFICATION",
+    "registration_receipts_and_cell_order": "REQUIRES HUMAN VERIFICATION",
+    "inventory_freshness_and_completeness": "REQUIRES HUMAN VERIFICATION",
+    "first_publication_coverage": "REQUIRES HUMAN VERIFICATION",
+    "financial_and_release_authority": "REQUIRES HUMAN VERIFICATION"
+  },
+  "deployment_authorized": false
+}

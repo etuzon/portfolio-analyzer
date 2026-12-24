@@ -19,7 +19,7 @@ const PortfolioCharts = (() => {
 
   function geometry(model, width) {
     const { dates, low, high, currency, kind } = model;
-    const height = width < 480 ? 218 : 270;
+    const height = model.noValues ? 72 : width < 480 ? 218 : 270;
     const bottom = height - 44, top = 22;
     const ticks = Array.from({length: 5}, (_, i) => low + (high - low) * i / 4);
     const labels = ticks.map(value => kind === "index" ? benchmarkNumber(value, 2)
@@ -30,9 +30,9 @@ const PortfolioCharts = (() => {
       });
     }
     // Currency formatters can insert several zero-width directional marks.
-    const left = Math.max(width < 480 ? 54 : 100, ...labels.map(label =>
+    const left = model.noValues ? 20 : Math.max(width < 480 ? 54 : 100, ...labels.map(label =>
       14 + label.replace(/[\u061c\u200e\u200f\u2066-\u2069]/g, "").length * 7.5));
-    const right = width - (width < 480 ? 10 : 40);
+    const right = width - (width < 480 ? (model.flows ? 20 : 10) : 40);
     const first = Date.parse(dates[0]), last = Date.parse(dates.at(-1));
     const xs = dates.map(date => last === first ? (left + right) / 2
       : left + (Date.parse(date) - first) / (last - first) * (right - left));
@@ -75,19 +75,80 @@ const PortfolioCharts = (() => {
       return `<g class="${line.context ? "plot-secondary" : "plot-primary"}"><path d="${path}" fill="none" stroke="${color}" stroke-dasharray="${dash(index)}"/>${markers}</g>`;
     });
     return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(model.label)}">
-      ${grid}${zero}${axis}${paths.reverse().join("")}
+      ${model.noValues ? "" : grid + zero}${axis}${paths.reverse().join("")}
       <g class="plot-cursor" visibility="hidden" aria-hidden="true">
         <line y1="${top}" y2="${bottom}"/>${series.map(line => `<circle r="4.5" fill="${esc(line.color)}"/>`).join("")}
       </g></svg>`;
   }
 
+  function withMovements(model) {
+    if (!model.movements?.length) return model;
+    // Movement dates may predate computed history. Never assign them a made-up valuation.
+    const {movements, ...chart} = model;
+    const byDate = new Map();
+    for (const row of movements) {
+      if (!byDate.has(row.date)) byDate.set(row.date, []);
+      byDate.get(row.date).push(row);
+    }
+    const dates = [...new Set([...model.dates, ...byDate.keys()])].sort();
+    const indices = new Map(model.dates.map((date, i) => [date, i]));
+    const align = values => dates.map(date => values[indices.get(date)] ?? null);
+    const series = model.series.map(line => ({ ...line, values: align(line.values), local: line.local && align(line.local) }));
+    const flows = {};
+    dates.forEach((date, i) => { if (byDate.has(date)) flows[i] = byDate.get(date); });
+    return { ...chart, series, dates, flows, noValues: !series.some(line => line.values.some(Number.isFinite)) };
+  }
+
+  function movementText(row) {
+    const type = t(row.action === "transfer_in" ? "Transfer received" : CASH_ACTIVITY[row.action]?.label || "Cash activity");
+    const positive = row.amount > 0;
+    const direction = t(positive ? "Inflow" : "Outflow");
+    const precision = Math.abs(row.amount) < 1e-6
+      ? {notation: "scientific", maximumSignificantDigits: 6}
+      : {minimumFractionDigits: 2, maximumFractionDigits: 6};
+    const amount = row.amount.toLocaleString(locale(), {...precision, signDisplay: "always"});
+    return {type, direction, amount: amount + " " + row.currency, positive};
+  }
+
+  function movementControls(model) {
+    if (!model.flows) return "";
+    const options = Object.entries(model.flows).map(([i, rows]) =>
+      `<option dir="ltr" value="${i}">${esc(formatDate(model.dates[i]))} (${rows.length})</option>`).join("");
+    return `<div class="plot-flow-track" dir="ltr"></div>
+      <div class="plot-flow-controls">
+        <label>${esc(t("Cash movements"))}<select id="${esc(model.id)}CashDate" class="plot-flow-picker">
+          <option value="">${esc(t("Select date"))}</option>${options}</select></label>
+        <span class="plot-flow-key"><span class="plot-flow-in">▲ ${esc(t("Inflow"))}</span>
+          <span class="plot-flow-out">▼ ${esc(t("Outflow"))}</span></span>
+      </div><div class="plot-flow-details" role="status" aria-live="polite" aria-atomic="true"></div>`;
+  }
+
+  function movementMarkers(model, frame) {
+    const indices = Object.keys(model.flows).map(Number);
+    return indices.map((i, n) => {
+      const rows = model.flows[i], x = frame.xs[i];
+      const space = Math.min(x - (frame.xs[indices[n-1]] ?? -Infinity),
+        (frame.xs[indices[n+1]] ?? Infinity) - x, (frame.width-x)*2);
+      const incoming = rows.some(row => row.amount > 0), outgoing = rows.some(row => row.amount < 0);
+      const label = [formatDate(model.dates[i]), incoming && t("Inflow"), outgoing && t("Outflow")].filter(Boolean).join(" · ");
+      return `<button type="button" tabindex="-1" class="plot-flow-marker${space < 15 ? " dense" : ""}"
+        data-flow-index="${i}" style="left:${x}px;width:${Math.max(2, Math.min(38, space))}px"
+        aria-label="${esc(label)}" title="${esc(label)}">
+        ${incoming ? '<span class="plot-flow-in">▲</span>' : ""}
+        ${outgoing ? '<span class="plot-flow-out">▼</span>' : ""}</button>`;
+    }).join("");
+  }
+
   function plot(model) {
+    model = withMovements(model);
     const last = model.dates.length - 1;
     const readout = model.series.map((line, i) => `<div class="${model.report ? "report-trend-account" : "plot-series"}" title="${esc(line.label)}">${swatch(line.color, i)}<bdi>${esc(line.label)}</bdi><bdi class="plot-amount">${esc(valueText(model, line, last))}</bdi></div>`).join("");
     return `<portfolio-plot data-plot="${esc(JSON.stringify(model))}" data-i18n-skip>
-      <div id="${esc(model.id)}" class="plot-surface" role="slider" tabindex="0" aria-label="${esc(model.label)}" aria-valuemin="0" aria-valuemax="${last}" aria-valuenow="${last}">
+      ${model.noValues ? `<p class="section-note">${esc(t("No comparable history values are available in this currency view."))}</p>` : ""}
+      <div id="${esc(model.id)}" class="plot-surface${model.noValues ? " plot-dates-only" : ""}" role="slider" tabindex="0" aria-label="${esc(model.label)}" aria-valuemin="0" aria-valuemax="${last}" aria-valuenow="${last}">
         ${drawing(model, geometry(model, 920))}
       </div>
+      ${movementControls(model)}
       <div class="plot-readout"><time dir="ltr">${esc(formatDate(model.dates[last]))}</time><div>${readout}</div></div>
     </portfolio-plot>`;
   }
@@ -100,6 +161,26 @@ const PortfolioCharts = (() => {
         this.amounts = this.querySelectorAll(".plot-amount");
         this.index = this.model.dates.length - 1;
         this.frame = geometry(this.model, 920);
+        this.picker = this.querySelector(".plot-flow-picker");
+        this.pinned = null;
+        if (this.picker) {
+          this.track = this.querySelector(".plot-flow-track");
+          this.details = this.querySelector(".plot-flow-details");
+          this.track.innerHTML = movementMarkers(this.model, this.frame);
+          this.track.onclick = event => {
+            const button = event.target.closest("[data-flow-index]");
+            if (!button) return;
+            this.picker.focus({preventScroll:true});
+            this.chooseMovement(Number(button.dataset.flowIndex));
+          };
+          this.picker.onchange = () => this.picker.value === "" ? this.reset() : this.chooseMovement(Number(this.picker.value));
+          this.picker.onkeydown = event => {
+            if (event.key === "Escape" && this.active) {
+              event.stopPropagation();
+              this.reset();
+            }
+          };
+        }
         this.observer = new ResizeObserver(([entry]) => {
           const width = Math.floor(entry.contentRect.width);
           cancelAnimationFrame(this.resizeFrame);
@@ -108,6 +189,7 @@ const PortfolioCharts = (() => {
           this.resizeFrame = requestAnimationFrame(() => {
             this.frame = geometry(this.model, width);
             this.surface.innerHTML = drawing(this.model, this.frame);
+            if (this.picker) this.track.innerHTML = movementMarkers(this.model, this.frame);
             this.inspect(this.index, this.active);
           });
         });
@@ -122,15 +204,16 @@ const PortfolioCharts = (() => {
           event.stopPropagation();
         };
         this.surface.onpointerdown = event => {
+          this.pinned = null;
           this.surface.focus({preventScroll:true});
           this.point(event);
         };
-        this.surface.onpointermove = event => this.point(event);
+        this.surface.onpointermove = event => { if (this.pinned === null) this.point(event); };
         this.surface.onpointerleave = event => {
-          if (event.pointerType !== "touch" && !this.surface.matches(":focus-visible")) this.reset();
+          if (this.pinned === null && event.pointerType !== "touch" && !this.surface.matches(":focus-visible")) this.reset();
         };
-        this.surface.onfocus = () => this.inspect(this.index, true);
-        this.surface.onblur = () => this.reset();
+        this.surface.onfocus = () => { this.pinned = null; this.inspect(this.index, true); };
+        this.surface.onblur = event => { if (!this.track?.contains(event.relatedTarget)) this.reset(); };
         this.reset();
       }
 
@@ -139,7 +222,28 @@ const PortfolioCharts = (() => {
         this.observer?.disconnect();
       }
 
-      reset() { this.inspect(this.model.dates.length - 1, false); }
+      chooseMovement(index) {
+        this.pinned = index;
+        this.inspect(index, true);
+      }
+
+      reset() {
+        this.pinned = null;
+        this.inspect(this.model.dates.length - 1, false);
+      }
+
+      showMovements(index, date, summary) {
+        const rows = this.active && this.model.flows[index];
+        this.picker.value = rows ? String(index) : "";
+        this.track.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+        if (rows) this.track.querySelector(`[data-flow-index="${index}"]`).setAttribute("aria-pressed", "true");
+        this.details.innerHTML = (rows || []).map(row => {
+          const {type, direction, amount, positive} = movementText(row);
+          summary.push(`${type} · ${direction} · ${amount}`);
+          return `<div class="plot-flow-row"><bdi dir="ltr">${esc(date)}</bdi><span>${esc(type)}</span>
+            <strong class="plot-flow-${positive ? "in" : "out"}">${esc(direction)} <bdi dir="ltr">${esc(amount)}</bdi></strong></div>`;
+        }).join("");
+      }
 
       point(event) {
         const { xs } = this.frame;
@@ -172,6 +276,7 @@ const PortfolioCharts = (() => {
           markers[n].style.display = Number.isFinite(value) ? "" : "none";
           if (Number.isFinite(value)) markers[n].setAttribute("cy", this.frame.y(value));
         });
+        if (this.picker) this.showMovements(i, date, summary);
         this.surface.setAttribute("aria-valuenow", String(i));
         this.surface.setAttribute("aria-valuetext", summary.join(" · "));
       }

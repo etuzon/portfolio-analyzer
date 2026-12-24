@@ -15,6 +15,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
 from .config import data_dir
+from .technical_patterns import RULES as TECHNICAL_RULES
 
 
 ALERT_JOB_ID = "daily-alert-evaluation"
@@ -54,6 +55,19 @@ ALERT_METRICS = {
     "price_from_high_3y_percent": {"label": "Price from 3Y high", "unit": "%", "group": "Market", "digits": 1, "guidance": {"description": "Current price distance from the highest price in the last 3 years, as a percentage. Incomplete history is unavailable.", "example": "Price from 3Y high < -20%", "use": "Values below -20% are more than 20% below the 3-year high; values above -20% are closer to that high."}},
     "price_from_high_5y_percent": {"label": "Price from 5Y high", "unit": "%", "group": "Market", "digits": 1, "guidance": {"description": "Current price distance from the highest price in the last 5 years, as a percentage. Incomplete history is unavailable.", "example": "Price from 5Y high < -20%", "use": "Values below -20% are more than 20% below the 5-year high; values above -20% are closer to that high."}},
 }
+
+
+ALERT_METRICS.update({
+    f"technical_{key}": {
+        "label": label, "unit": "", "group": "Technical patterns", "digits": 0,
+        "guidance": {
+            "description": "A value of 1 means the chart rule confirmed on the latest completed US session.",
+            "example": f"{label} = 1",
+            "use": "Check the marker on the price chart. Missing or stale data cannot trigger this condition.",
+        },
+    }
+    for key, label in TECHNICAL_RULES.items()
+})
 
 
 def alert_rule_options() -> dict[str, Any]:
@@ -443,6 +457,8 @@ class AlertStore:
                 raise ValueError(f"Unsupported alert operator: {operator}")
             if value is None:
                 raise ValueError("Every alert condition needs a numeric value")
+            if metric.startswith("technical_") and (operator != "=" or value != 1 or isinstance(raw["value"], bool)):
+                raise ValueError("Technical patterns require a confirmed signal (= 1).")
             conditions.append({"metric": metric, "operator": operator, "value": value})
         return conditions
 

@@ -1,6 +1,10 @@
 # Company Outlook production acceptance
 
-**F-011 and F-012 · 17/12/2026 UTC · 🛑 BLOCKED**
+**24/12/2026 UTC · 🛑 Blocked for live operation.** Use the [validation review](validation-24.md) and [offline gap check](continuity.md) for current evidence requirements and the January capacity warning. Oversight must still verify coverage of all 151 active calls since recording. The [public preflight](preflight-24.json) leaves all live gates open. The local checks grant no authority to collect or deploy.
+
+**F-011 and F-012 · 22/12/2026 UTC · 🛑 Blocked for live operation**
+
+Open the [reporting readiness dashboard](readiness.html) for the immediate actions, owners and original windows. Use the [current collector and watchdog handoff](season-operations.md), [financial checks](season-finance.md) and [Director decision](season-director.md). Coverage of 151 calls remains unverified. No service was activated. The following record describes 17/12/2026.
 
 Start with the [operational handoff and latest verification](operational-readiness.md) and [daily duty sheet](daily-checklist.csv). The counts and file fingerprints below describe the earlier preparation run, before the operational corrections.
 

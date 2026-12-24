@@ -252,6 +252,11 @@ async function saveAccountCashClassification(id) {
     if (!accountCashSessionActive(ui)) return;
     ui.history = ui.history.map((row) => row.id === id ? item : row);
     ui.editingClassification = null;
+    loadPortfolio().catch(() => {
+      if (!accountCashSessionActive(ui)) return;
+      ui.historyError = "Classification saved. Use Refresh to reload account history.";
+      renderAccountCashHistory();
+    });
   } catch (error) {
     if (!accountCashSessionActive(ui)) return;
     ui.historyError = error.status === 409 ? "This adjustment changed elsewhere. Reload history and classify it again."

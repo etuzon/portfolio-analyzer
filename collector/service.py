@@ -12,6 +12,7 @@ import time
 from .journal import batch, digest, encode, require, utc
 from .monitor import load_orders, Monitor, instant
 from .sources import _object
+from .plan import assess
 from .vault import LockedBucket, Timestamp, archive, archive_stamp, restore, stamp
 
 ROOT = Path("/spool")
@@ -46,9 +47,9 @@ class Pipeline:
             return
         n = checkpoint["sequence"]
         anchors = checkpoint["protected_anchors"]
-        require(n > 0 and len(anchors) == 2 and digest(batch(self.root, n).read_bytes()) == checkpoint["head"])
+        require(type(n) is int and n > 0 and len(anchors) == 2 and digest(batch(self.root, n).read_bytes()) == checkpoint["head"])
         for i, anchor in enumerate(anchors):
-            require(anchor["sequence"] == n and anchor["head"] == checkpoint["head"]
+            require(type(anchor["sequence"]) is int and anchor["sequence"] == n and anchor["head"] == checkpoint["head"]
                     and type(anchor["version"]) is str and anchor["version"].strip()
                     and anchor["version"] != "null" and re.fullmatch("[0-9a-f]{64}", anchor["digest"]))
             tip = self.vaults[i].get(f"receipts/{n}", anchor["version"])
@@ -131,6 +132,96 @@ def bucket(settings, until):
     return LockedBucket(client, settings["bucket"], until)
 
 
+def inventory(monitor, gap):
+    """An older or equivocal list must never erase a known missing publication."""
+    try:
+        observation = read(CONTROL / "expected.json")
+        require(set(observation) == {"as_of", "items"})
+        as_of = instant(observation["as_of"])
+        require(0 <= (instant(monitor.now()) - as_of).total_seconds() <= gap)
+        expected = observation["items"]
+        require(type(expected) is list)
+        for item in expected:
+            require(type(item) is list and len(item) == 2 and item[0] in monitor.orders
+                    and isinstance(item[1], str) and item[1].strip() == item[1] and item[1])
+        require(len(set(map(tuple, expected))) == len(expected))
+        fingerprint = digest(encode(observation))
+    except (OSError, KeyError, TypeError, ValueError, RuntimeError, RecursionError):
+        monitor.warn("external_inventory_unavailable")
+        monitor.write("inventory_check", result="unavailable")
+        return []
+    if monitor.inventory:
+        prior, pin = monitor.inventory
+        if as_of < prior or (as_of == prior and pin != fingerprint):
+            monitor.warn("inventory_regressed" if as_of < prior else "inventory_conflict")
+            monitor.write("inventory_check", result="rejected", inventory_sha256=fingerprint)
+            return []
+    monitor.write("inventory_check", result="provided" if expected else "empty", count=len(expected),
+                  items=expected, as_of=observation["as_of"], inventory_sha256=fingerprint)
+    return expected
+
+
+def reauthorize(monitor):
+    """Optional authenticated, one-refusal clearance. Never clear Retry-After."""
+    path = CONTROL / "reauthorize.json"
+    if not path.exists():
+        return
+    try:
+        grant = read(path)
+        require(set(grant) == {"schedule", "group", "response", "valid_from", "valid_until"})
+        group, response = grant["group"], grant["response"]
+        require(grant["schedule"] == monitor.schedule and type(response) is int
+                and monitor.refusals.get(group) == response and response > 0
+                and instant(grant["valid_from"]) <= instant(monitor.now()) < instant(grant["valid_until"]))
+    except (OSError, KeyError, TypeError, ValueError, RuntimeError, RecursionError):
+        monitor.warn("reauthorization_invalid")
+        return
+    monitor.write("access_reauthorized", group=group, response=response, grant_sha256=digest(encode(grant)))
+    monitor.j.flush()
+
+
+def protection_age(journal, protected, at):
+    if protected == journal.n:
+        return 0
+    raw = batch(journal.root, protected + 1).read_bytes()
+    require(digest(raw) == journal.heads[protected + 1])
+    return (instant(at) - instant(json.loads(raw)["events"][0]["at"])).total_seconds()
+
+
+def recover_site(cfg, inventory, checkpoint, tsa):
+    """Never touch a vault on the strength of a preservation schedule alone."""
+    def permission():
+        now = instant(utc())
+        require((CONTROL / "STOP").is_file() and cfg["purpose"] == "independent-preservation-v1"
+                and instant(cfg["valid_from"]) <= now < instant(cfg["valid_until"]) < instant(cfg["retain_until"])
+                and inventory["purpose"] == "independent-restore-v1"
+                and instant(inventory["valid_from"]) <= now < instant(inventory["valid_until"]))
+
+    permission()
+    require(set(inventory) == {"purpose", "valid_from", "valid_until", "vault", "anchor", "stamps"})
+    index, anchor, stamps = inventory["vault"], inventory["anchor"], inventory["stamps"]
+    require(type(index) is int and index in (0, 1))
+    n = checkpoint["sequence"]
+    require(type(n) is int and n > 0 and type(anchor["sequence"]) is int and anchor["sequence"] == n
+            and anchor["head"] == checkpoint["head"] and re.fullmatch("[a-f0-9]{64}", anchor["head"])
+            and set(anchor) == {"sequence", "head", "digest", "version"}
+            and type(stamps) is dict and len(stamps) == n)
+    if "protected_anchors" in checkpoint:
+        require(len(checkpoint["protected_anchors"]) == 2 and checkpoint["protected_anchors"][index] == anchor)
+    def reference(ref):
+        require(type(ref["version"]) is str and ref["version"].strip() == ref["version"]
+                and ref["version"] not in ("", "null") and re.fullmatch("[a-f0-9]{64}", ref["digest"]))
+    reference(anchor)
+    for i in range(1, n + 1):
+        ref = stamps[str(i)]
+        require(set(ref) == {"digest", "version"})
+        reference(ref)
+    target = bucket(cfg["vaults"][index], cfg["retain_until"])
+    restore(ROOT, target, anchor, stamps, tsa, permission=permission)
+    permission()
+    notice("restored_fenced")
+
+
 def serve(config, orders, tsa, targets):
     poll, gap = config["poll_seconds"], config["gap_seconds"]
     authorized = instant(config["valid_until"])
@@ -160,44 +251,21 @@ def serve(config, orders, tsa, targets):
     permission()
     pipeline.start()
     signal.signal(signal.SIGTERM, lambda *_: pipeline.stop.set())
-    since = None
     try:
         while not pipeline.stop.is_set():
             permission()
             start = time.monotonic()
             if shutil.disk_usage(ROOT).free < config["free_bytes"]:
                 notice("low_disk")
-            inventory_failed = False
-            try:
-                observations = read(CONTROL / "expected.json")
-                age = (instant(utc()) - instant(observations["as_of"])).total_seconds()
-                require(0 <= age <= gap)
-                expected = observations["items"]
-                require(isinstance(expected, list))
-                for item in expected:
-                    require(isinstance(item, list) and len(item) == 2 and item[0] in orders
-                            and isinstance(item[1], str) and item[1])
-            except Exception:
-                notice("external_inventory_unavailable")
-                inventory_failed = True
-                expected = []
-            before = monitor.j.n
-            if not expected:
-                monitor.write("inventory_check", result="unavailable" if inventory_failed else "empty")
-            else:
-                monitor.write("inventory_check", result="provided", count=len(expected),
-                              as_of=observations["as_of"], inventory_sha256=digest(encode(observations)))
+            reauthorize(monitor)
+            expected = inventory(monitor, gap)
             monitor.run(expected)
             if time.monotonic() - start >= gap:
-                notice("scan_overrun")
+                monitor.warn("scan_overrun")
             protected = min(pipeline.positions)
-            if protected < before:
-                if since is None:
-                    since = start
-                if time.monotonic() - since >= config["protection_seconds"]:
-                    notice("protection_overdue")
-            else:
-                since = None
+            age = protection_age(monitor.j, protected, utc())
+            if age < 0 or age >= config["protection_seconds"]:
+                notice("protection_overdue")
             notice("heartbeat", batches=monitor.j.n, protected=protected, pending=len(monitor.pending))
             pipeline.stop.wait(max(0, poll - (time.monotonic() - start)))
     finally:
@@ -207,18 +275,19 @@ def serve(config, orders, tsa, targets):
 
 def main():
     os.umask(0o077)
-    require(sys.argv[1:] in (["watch"], ["restore"]))
+    require(sys.argv[1:] in (["watch"], ["restore"], ["plan"]))
     cfg = read(CONTROL / "site.json")
+    if sys.argv[1] == "plan":
+        orders = restricted_inputs(cfg)
+        estimate = assess(Path(__file__).with_name("calendar.json").read_bytes(), orders,
+                          cfg["rps"], cfg["poll_seconds"], cfg["gap_seconds"])
+        print(encode(estimate).decode(), flush=True)
+        if estimate["missing_source_classes"] or estimate["poll_too_short"] or estimate["gap_at_risk"]:
+            sys.exit(2)
+        return
     tsa = Timestamp(cfg["tsa"], CONTROL / "tsa-ca.pem", cfg["policy"])
     if sys.argv[1] == "restore":
-        inventory = read(CONTROL / "recovery.json")
-        checkpoint = read(CONTROL / "checkpoint.json")
-        require(inventory["vault"] in (0, 1)
-                and inventory["anchor"]["sequence"] == checkpoint["sequence"]
-                and inventory["anchor"]["head"] == checkpoint["head"])
-        target = bucket(cfg["vaults"][inventory["vault"]], cfg["retain_until"])
-        restore(ROOT, target, inventory["anchor"], inventory["stamps"], tsa)
-        notice("restored_fenced")
+        recover_site(cfg, read(CONTROL / "recovery.json"), read(CONTROL / "checkpoint.json"), tsa)
         return
     orders = restricted_inputs(cfg)
     targets = [bucket(v, cfg["retain_until"]) for v in cfg["vaults"]]

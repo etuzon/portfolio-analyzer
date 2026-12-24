@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="token" content="__TOKEN__">
+  <meta name="referrer" content="no-referrer">
+  <title>F-014 V2 · Technical signal research</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip"></a>
+  <header class="topbar">
+    <div class="wrapper split header-inner">
+      <a class="brand" href="/" aria-label="F-014 V2" dir="ltr">
+        <span class="symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <b>F-014</b><span>V2</span>
+      </a>
+      <div class="group header-actions">
+        <button id="help-open" type="button" aria-haspopup="dialog" data-text="help"></button>
+        <button id="locale" type="button" lang="he" dir="rtl">עברית</button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="wrapper" tabindex="-1">
+    <noscript><p>Enable JavaScript to use the research controls.</p><p lang="he" dir="rtl">כדי להפעיל את בקרת המחקר יש לאפשר JavaScript.</p></noscript>
+    <div class="masthead split">
+      <div>
+        <h1 data-text="title">Technical signal research</h1>
+        <p data-text="subtitle"></p>
+      </div>
+      <div class="group connection">
+        <div id="connection" class="group" role="status" aria-atomic="true">
+          <i id="connection-dot" aria-hidden="true"></i><span id="connection-text"></span>
+        </div>
+        <button id="retry" class="secondary" type="button" data-text="retry" hidden></button>
+      </div>
+    </div>
+    <p id="notice" role="alert" class="notice" hidden></p>
+
+    <div class="run-grid">
+      <section class="card run-card" aria-labelledby="run-title">
+        <div class="split">
+          <h2 id="run-title" data-text="controller"></h2>
+          <span id="run-status" class="badge" role="status"></span>
+        </div>
+        <p id="run-explanation" class="muted"></p>
+        <ol id="steps" class="steps">
+          <li data-stage="prepare"><span data-text="stage_prepare"></span></li>
+          <li data-stage="research"><span data-text="stage_research"></span></li>
+          <li data-stage="model"><span data-text="stage_model"></span></li>
+          <li data-stage="audit"><span data-text="stage_audit"></span></li>
+          <li data-stage="director"><span data-text="stage_director"></span></li>
+          <li data-stage="archive"><span data-text="stage_archive"></span></li>
+        </ol>
+        <span id="phase-announcement" class="sr" role="status"></span>
+        <div class="control-block">
+          <fieldset id="controls" disabled>
+            <legend data-text="runMode"></legend>
+            <div class="group modes">
+              <label><input type="radio" name="mode" value="one"><span data-text="modeOne"></span></label>
+              <label><input type="radio" name="mode" value="auto" checked><span data-text="modeAuto"></span></label>
+            </div>
+          </fieldset>
+          <details id="review-options">
+            <summary data-text="reviewOptions"></summary>
+            <label class="check"><input id="codex" type="checkbox" disabled><span data-text="codex"></span></label>
+            <p id="codex-note" class="muted"></p>
+          </details>
+          <div class="group run-actions">
+            <button id="run-action" type="button" class="primary" disabled></button>
+            <p id="feedback" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="card scope-card" aria-labelledby="scope-title">
+        <h2 id="scope-title" data-text="scope"></h2>
+        <dl class="scope-list">
+          <div><dt data-text="dataset"></dt><dd><bdi id="dataset"></bdi><small id="dataset-state"></small></dd></div>
+          <div><dt data-text="primaryCohort"></dt><dd data-text="primaryCohortValue"></dd></div>
+          <div><dt data-text="archivedCycles"></dt><dd><bdi id="cycle-count"></bdi></dd></div>
+          <div><dt data-text="cyclesWithoutProgress"></dt><dd><bdi id="stagnation"></bdi></dd></div>
+        </dl>
+        <details id="plan" hidden>
+          <summary data-text="plan"></summary>
+          <div id="plan-content"></div>
+        </details>
+      </section>
+    </div>
+
+    <section class="card evidence" aria-labelledby="evidence-title">
+      <div class="split evidence-heading">
+        <div>
+          <h2 id="evidence-title" data-text="evidence"></h2>
+          <p class="muted" data-text="evidenceNote"></p>
+        </div>
+        <label for="cycle-pick" class="field"><span data-text="cycle"></span>
+          <select id="cycle-pick" disabled></select>
+        </label>
+      </div>
+      <p id="evidence-empty" class="empty" data-text="noEvidence"></p>
+      <div id="evidence-content" hidden>
+        <div class="group filters">
+          <label class="field"><span data-text="sample"></span>
+            <select id="sample"><option value="standard" data-text="sample_standard"></option><option value="guarded" data-text="sample_guarded"></option></select>
+          </label>
+          <label class="field"><span data-text="signal"></span>
+            <select id="side"><option value="above" data-text="side_above"></option><option value="below" data-text="side_below"></option></select>
+          </label>
+          <label class="field"><span data-text="horizon"></span>
+            <select id="horizon"><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="60">60</option></select>
+          </label>
+        </div>
+        <div id="cohort" class="cohort" hidden>
+          <dl id="counts" class="counts"></dl>
+          <p id="support-note" class="support"></p>
+          <div id="metric-content" class="metric-grid">
+            <div id="comparison-table"></div>
+            <div id="interval-figure"></div>
+          </div>
+          <p id="interval-note" class="muted" data-text="intervalNote"></p>
+        </div>
+        <p id="cohort-empty" class="empty" data-text="noCohort" hidden></p>
+        <div id="previous-comparison" class="previous" hidden></div>
+        <div id="review"></div>
+      </div>
+    </section>
+
+    <section class="card history" aria-labelledby="history-title">
+      <h2 id="history-title" data-text="history"></h2>
+      <p id="history-empty" class="empty" data-text="noHistory"></p>
+      <div id="history-table"></div>
+    </section>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="split dialog-heading">
+      <h2 id="help-title" data-text="help"></h2>
+      <button id="help-close" type="button" class="secondary" data-text="close" autofocus></button>
+    </div>
+    <div class="help-content">
+      <h3 data-text="helpRunTitle"></h3><p data-text="helpRun"></p>
+      <h3 data-text="helpReviewTitle"></h3><p data-text="helpReview"></p>
+      <h3 data-text="helpEvidenceTitle"></h3><p data-text="helpEvidence"></p>
+      <h3 data-text="helpArchiveTitle"></h3><p data-text="helpArchive"></p>
+      <h3 data-text="helpRecoverTitle"></h3><p data-text="helpRecover"></p>
+    </div>
+  </dialog>
+  <template id="v3-template">
+    <div id="v3-dashboard">
+      <div class="v3-overview">
+        <section class="card v3-run" aria-labelledby="v3-run-title">
+          <div class="split">
+            <h2 id="v3-run-title" data-v3-text="training"></h2>
+            <span id="v3-state" class="badge" role="status"></span>
+          </div>
+          <p id="v3-state-note" class="muted"></p>
+          <div class="v3-progress">
+            <div class="split">
+              <label for="v3-progress" data-v3-text="checkpoints"></label>
+              <bdi id="v3-progress-count" dir="ltr"></bdi>
+            </div>
+            <progress id="v3-progress" max="12" value="0"></progress>
+            <p id="v3-stage" class="muted"></p>
+          </div>
+          <div class="group v3-actions">
+            <button id="v3-action" class="primary" type="button" aria-disabled="true" aria-describedby="v3-state-note"></button>
+            <p id="v3-feedback" class="muted" role="status"></p>
+          </div>
+          <p id="v3-notice" class="notice" role="alert" hidden></p>
+        </section>
+        <section class="card v3-scope" aria-labelledby="v3-scope-title">
+          <h2 id="v3-scope-title" data-v3-text="scope"></h2>
+          <dl>
+            <div><dt data-v3-text="dataset"></dt><dd><bdi dir="ltr">NASDAQ-100</bdi></dd></div>
+            <div><dt data-v3-text="signal"></dt><dd data-v3-text="primary"></dd></div>
+          </dl>
+          <div class="v3-target">
+            <span data-v3-text="target"></span><strong><bdi dir="ltr">≤ 0.15</bdi></strong>
+            <p class="muted" data-v3-text="blockedTarget"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card v3-rankings" aria-labelledby="v3-rankings-title">
+        <div class="split v3-section-heading">
+          <div>
+            <h2 id="v3-rankings-title" data-v3-text="rankings"></h2>
+            <p class="muted" data-v3-text="rankingsNote"></p>
+          </div>
+          <div class="group v4-filters">
+            <label class="field">
+              <span data-v3-text="sample"></span>
+              <select id="v3-sample" disabled>
+                <option value="standard" data-v3-text="standard"></option>
+                <option value="guarded" data-v3-text="guarded"></option>
+              </select>
+            </label>
+            <label class="field" data-v4-only hidden>
+              <span data-v3-text="candidates"></span>
+              <select id="v4-candidates" disabled>
+                <option value="all" data-v3-text="allCandidates"></option>
+                <option value="families" data-v3-text="familyCandidates"></option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p id="v3-empty" class="empty"></p>
+        <div id="v3-results" hidden>
+          <dl id="v3-metrics" class="v3-metrics"></dl>
+          <section class="v5-coverage" aria-labelledby="v5-coverage-title" data-v5-only hidden>
+            <h3 id="v5-coverage-title" data-v3-text="coverageTitle"></h3>
+            <p id="v5-coverage-note" class="muted"></p>
+            <dl id="v5-coverage-counts"></dl>
+          </section>
+          <p id="v3-rankings-verdict" class="muted" data-v3-text="noImprovement" hidden></p>
+          <p id="v4-ranked-control" class="muted" hidden></p>
+          <div id="v3-rankings-table"></div>
+          <details id="v3-controls">
+            <summary data-v3-text="controlScores"></summary>
+            <div class="v4-control-grid">
+              <div id="v4-paired" class="v4-paired" hidden>
+                <label class="field"><span data-v3-text="compareWith"></span><select id="v4-control"></select></label>
+                <div id="v4-paired-table"></div>
+              </div>
+              <div id="v3-control-table"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="v4-diagnosis" class="card v4-diagnosis" aria-labelledby="v4-diagnosis-title" data-v4-only hidden>
+        <h2 id="v4-diagnosis-title" data-v3-text="diagnosisTitle"></h2>
+        <p id="v4-diagnosis-note" class="muted"></p>
+        <div id="v4-diagnosis-content"></div>
+      </section>
+
+      <section id="v3-diagnostics" class="v3-diagnostics" aria-labelledby="v3-diagnostics-title" hidden>
+        <div class="split v3-section-heading v3-diagnostics-heading">
+          <h2 id="v3-diagnostics-title" data-v3-text="diagnostics"></h2>
+          <label class="field"><span data-v3-text="model"></span><select id="v3-model"></select></label>
+        </div>
+        <div class="v3-charts">
+          <section class="card v3-plot" aria-labelledby="v3-history-title">
+            <h3 id="v3-history-title" data-v3-text="history"></h3>
+            <p class="muted" data-v3-text="historyNote"></p>
+            <figure id="v3-history-chart"></figure>
+            <details><summary data-v3-text="exactValues"></summary><div id="v3-history-table"></div></details>
+          </section>
+          <section class="card v3-plot" aria-labelledby="v3-curve-title">
+            <h3 id="v3-curve-title" data-v3-text="curve"></h3>
+            <p class="muted" data-v3-text="curveNote"></p>
+            <figure id="v3-curve-chart"></figure>
+            <details><summary data-v3-text="exactValues"></summary><div id="v3-curve-table"></div></details>
+          </section>
+        </div>
+        <section class="card v3-importance" aria-labelledby="v3-importance-title">
+          <h3 id="v3-importance-title" data-v3-text="importance"></h3>
+          <p class="muted" data-v3-text="importanceNote"></p>
+          <div id="v3-importance-table"></div>
+        </section>
+      </section>
+      <details id="v3-archive" class="card v3-archive">
+        <summary data-v3-text="archive"></summary>
+        <div id="v3-legacy"></div>
+      </details>
+    </div>
+    <div id="v3-connection" class="group connection">
+      <div class="group" role="status" aria-atomic="true">
+        <i aria-hidden="true"></i><span id="v3-connection-text"></span>
+      </div>
+      <button id="v3-retry" class="secondary" type="button" data-v3-text="retry" hidden></button>
+    </div>
+    <div id="v3-help" class="help-content">
+      <h3 data-v3-text="helpRunTitle"></h3><p data-v3-text="helpRun"></p>
+      <h3 data-v3-text="helpSignalTitle"></h3><p data-v3-text="helpSignal"></p>
+      <h3 data-v3-text="helpResultsTitle"></h3><p data-v3-text="helpResults"></p>
+      <div data-v4-v5 hidden>
+        <h3 data-v3-text="helpControlsTitle"></h3><p data-v3-text="helpControls"></p>
+      </div>
+      <div data-v5-only hidden>
+        <h3 data-v3-text="helpSourcesTitle"></h3><p data-v3-text="helpSources"></p>
+      </div>
+      <h3 data-v3-text="helpChartsTitle"></h3><p data-v3-text="helpCharts"></p>
+      <h3 data-v3-text="helpRecoverTitle"></h3><p data-v3-text="helpRecover"></p>
+    </div>
+  </template>
+</body>
+</html>

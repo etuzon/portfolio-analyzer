@@ -4241,17 +4241,25 @@ class LocalPortfolioStore:
             return build_trade_history(self.list_transactions(), accounts, self.list_prices(), as_of_date, filters)
 
     def account_trends(self, filters: dict[str, Any], *, valuation_items: list[dict] | None = None,
-                       calculation_start: date | None = None) -> dict[str, Any]:
+                       calculation_start: date | None = None, include_cash_movements: bool = False,
+                       include_prior_cash: bool = False) -> dict[str, Any]:
         from_date = _parse_date(filters.get("from")) or (date.today() - timedelta(days=365))
         to_date = _parse_date(filters.get("to")) or date.today()
         accounts = self._filtered_accounts(filters)
         points_by_account = []
         valuation_ranges = _valuation_ranges(valuation_items)
         for account in accounts:
-            points = self._trend_for_account(account, from_date, to_date, valuation_ranges=valuation_ranges,
-                                             calculation_start=calculation_start)
-            if points:
-                points_by_account.append({"account": account, "points": points})
+            points, transactions = self._trend_for_account(
+                account, from_date, to_date, valuation_ranges=valuation_ranges, calculation_start=calculation_start,
+            )
+            entry = {"account": account, "points": points}
+            if include_cash_movements:
+                # Events belong to the account, never to a carried valuation or a statement snapshot.
+                entry["cash_movements"] = _trend_cash_movements(
+                    transactions, account, date.min if include_prior_cash else from_date, to_date,
+                )
+            if points or entry.get("cash_movements"):
+                points_by_account.append(entry)
         all_dates = sorted({point["date"] for item in points_by_account for point in item["points"]})
         if all_dates:
             for item in points_by_account:
@@ -5073,14 +5081,16 @@ class LocalPortfolioStore:
         return [row for row in rows if str(row.get("currency") or "").strip().upper() == currency]
 
     def _trend_for_account(self, account: dict[str, Any], from_date: date, to_date: date, *,
-                           valuation_ranges: dict | None = None, calculation_start: date | None = None) -> list[dict[str, Any]]:
+                           valuation_ranges: dict | None = None, calculation_start: date | None = None
+                           ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         snapshots = self._snapshot_points(account["id"], from_date, to_date)
         calculated_from = max(from_date, calculation_start) if calculation_start else from_date
+        extra_dates = [date.fromisoformat(point["date"]) for point in snapshots
+                       if point["date"] >= calculated_from.isoformat()]
+        activity = self._trend_activity_dates(account["id"], calculated_from, to_date, None,
+                                              extra_dates, valuation_ranges)
         computed = self._computed_trend_for_account(
-            account, calculated_from, to_date,
-            extra_dates=[date.fromisoformat(point["date"]) for point in snapshots
-                         if point["date"] >= calculated_from.isoformat()],
-            valuation_ranges=valuation_ranges,
+            account, calculated_from, to_date, activity=activity, valuation_ranges=valuation_ranges,
         ) if calculated_from <= to_date else []
         by_date = {point["date"]: point for point in computed}
         for point in snapshots:
@@ -5099,19 +5109,20 @@ class LocalPortfolioStore:
             point["native_unavailable_reason"] = calculated.get("native_unavailable_reason", "mixed_transaction_currencies") if daily and not point["native_available"] else "" if currency else "missing_account_currency"
             point["native_provenance"] = "computed_single_currency" if daily else "recorded_account_currency"
             by_date[point["date"]] = point
-        return [by_date[day] for day in sorted(by_date)]
+        return [by_date[day] for day in sorted(by_date)], activity[0]
 
     def _computed_trend_for_account(
         self, account: dict[str, Any], from_date: date, to_date: date, *,
         connection: sqlite3.Connection | None = None, extra_dates: list[date] | None = None,
         valuation_ranges: dict | None = None, boundary_transactions: list[dict] | None = None, period_prices=None,
         missing_close=None, backfill_dates=(), require_cash_observation=False,
+        activity: tuple[list[dict], list[date]] | None = None,
     ) -> list[dict[str, Any]]:
         if boundary_transactions is not None:
             transactions = boundary_transactions
             dates = sorted({from_date, to_date, *(extra_dates or [])})
         else:
-            transactions, dates = self._trend_activity_dates(
+            transactions, dates = activity or self._trend_activity_dates(
                 account["id"], from_date, to_date, connection, extra_dates, valuation_ranges,
             )
         currency = str(account.get("currency") or "").strip().upper()
@@ -6390,6 +6401,33 @@ def _finite_cash_number(value: Any) -> float | None:
         return parsed if math.isfinite(parsed) else None
     except (ValueError, TypeError, OverflowError):
         return None
+
+
+def _trend_cash_movements(transactions, account, start, end):
+    """Recorded capital movements only, with each transfer leg in its own ledger units."""
+    currency = str(account.get("currency") or "").strip().upper()
+    start_day = start.isoformat()
+    end_day = min(end, datetime.now(ZoneInfo("Asia/Jerusalem")).date()).isoformat()
+    movements = []
+    for tx in transactions:
+        if (tx["source"] not in CASH_UPDATE_SOURCES or tx["action"] not in CAPITAL_CASH_ACTIONS
+                or not currency or str(tx["currency"] or "").strip().upper() != currency
+                or not start_day <= tx["trade_date"] <= end_day):
+            continue
+        day = _parse_date(tx["trade_date"])
+        if not day or day.isoformat() != tx["trade_date"]:
+            continue
+        metadata = _json_object(tx["comments"])
+        adjustment = tx["source"] == CASH_ADJUSTMENT_SOURCE
+        action = metadata.get("classified_action" if adjustment else "cash_action")
+        if (not isinstance(action, str) or CASH_ACTIVITY_ACTIONS.get(action) != tx["action"]
+                or (adjustment and action in {"transfer", "transfer_in"})):
+            continue
+        delta = _cash_delta(tx)
+        if not math.isfinite(delta) or not delta or (delta > 0) != (tx["action"] == "CASH_IN"):
+            continue
+        movements.append({"date": tx["trade_date"], "action": action, "amount": delta, "currency": currency})
+    return movements
 
 
 def _cash_delta(tx: dict[str, Any]) -> float:

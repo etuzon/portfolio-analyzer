@@ -173,3 +173,66 @@ portfolio-plot .plot-readout svg.plot-key {
   .chart-card .mini-bar-wrap span { font-size: 10px; }
   .chart-card .donut-legend { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Movement dates share the plot's time scale, independently of the value axis. */
+portfolio-plot .plot-flow-track {
+  position: relative;
+  height: 40px;
+  background: #182433;
+  border-block: 1px solid #354357;
+}
+portfolio-plot button.plot-flow-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  min-width: 0;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1;
+  font-size: 14px;
+  box-shadow: none;
+}
+portfolio-plot .plot-flow-marker:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #354b64;
+  outline: 1px solid #9ad7ff;
+  z-index: 1;
+}
+portfolio-plot .plot-flow-in { color: #60e1b6; grid-row: 1; }
+portfolio-plot .plot-flow-out { color: #ff9e86; grid-row: 2; }
+portfolio-plot .plot-flow-marker.dense span {
+  width: min(100%, 5px);
+  height: 12px;
+  background: currentColor;
+  font-size: 0;
+}
+portfolio-plot .plot-flow-controls, portfolio-plot .plot-flow-controls label, portfolio-plot .plot-flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  font-size: 13px;
+}
+portfolio-plot .plot-surface.plot-dates-only svg { height: 72px; }
+portfolio-plot .plot-flow-controls { padding-block: 8px; }
+portfolio-plot .plot-flow-key { display: flex; gap: 14px; }
+@container (max-width: 420px) {
+  portfolio-plot .plot-flow-controls label { width: 100%; justify-content: space-between; }
+  portfolio-plot .plot-flow-key { margin-inline-start: auto; }
+}
+portfolio-plot .plot-flow-controls label { color: #d5deec; margin: 0; }
+portfolio-plot select.plot-flow-picker {
+  width: auto;
+  min-width: 150px;
+  max-width: 100%;
+  min-height: 36px;
+  font-size: 13px;
+}
+portfolio-plot .plot-flow-picker:focus-visible { outline: 2px solid #8bd1ff; outline-offset: 2px; }
+portfolio-plot .plot-flow-row { padding-block: 7px; border-top: 1px solid #343d4c; color: #e0e8f3; }
+portfolio-plot .plot-flow-row strong { margin-inline-start: auto; overflow-wrap: anywhere; }

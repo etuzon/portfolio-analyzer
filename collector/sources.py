@@ -103,6 +103,27 @@ def _field(rows, key, i):
     return None
 
 
+def period_issue(event, observed=None):
+    """Only periodic filings must describe an already ended reporting period."""
+    form = (event.get("form") or "").removesuffix("/A")
+    if form not in ("10-K", "10-Q", "10-KT", "10-QT", "40-F", "20-F"):
+        return None
+    period = event.get("period")
+    if not period:
+        return "period_missing"
+    try:
+        if date.fromisoformat(period).isoformat() != period:
+            return "period_invalid"
+    except (TypeError, ValueError):
+        return "period_invalid"
+    # Discovery normalizes accepted and observed to UTC and filed to ISO date.
+    # Do not infer a fiscal calendar, or reject a filing for an earlier year.
+    for stamp in (event["filed"], event["accepted"], observed):
+        if stamp and period > stamp[:10]:
+            return "period_after_source"
+    return None
+
+
 def _sec(order, fetch, start):
     cik = order["cik"]
     if not re.fullmatch("[0-9]{10}", cik) or not int(cik):
@@ -145,8 +166,10 @@ def _sec(order, fetch, start):
             try:
                 form = _field(rows, "form", i)
                 if not form or form.strip() != form or form.upper() != form:
-                    raise SourceError("missing form")
-                if not FORMS.fullmatch(form):
+                    # The accession can still lead to the original submission.
+                    # Preserve it without guessing a form or clearing the bundle.
+                    failed = True
+                elif not FORMS.fullmatch(form):
                     continue
                 accepted = _instant(_field(rows, "acceptanceDateTime", i))
                 try:
@@ -168,19 +191,16 @@ def _sec(order, fetch, start):
                 if accepted is None or filed is None:
                     failed = True
                 period = _field(rows, "reportDate", i)
-                if period:
-                    try:
-                        if date.fromisoformat(period).isoformat() != period:
-                            failed = True
-                    except ValueError:
-                        failed = True
-                elif form.removesuffix("/A") in ("10-K", "10-Q", "40-F", "20-F"):
-                    failed = True
                 event = dict(identity=accession, cik=cik, form=form, url=url, published=None,
                              filed=filed.isoformat() if filed else None, accepted=_utc(accepted),
                              eastern=accepted.astimezone(ZoneInfo("America/New_York")).date().isoformat()
                              if accepted else None,
                              period=period, items=_field(rows, "items", i))
+                try:
+                    if period_issue(event) or (period and date.fromisoformat(period).isoformat() != period):
+                        failed = True
+                except ValueError:
+                    failed = True
                 if accession in seen:
                     if seen[accession] == event:
                         continue
@@ -233,6 +253,9 @@ def _issuer(order, fetch, start):
                 if atom:
                     links = item.findall(ATOM + "link")
                     targets = [x.get("href") for x in links if x.get("rel", "alternate") == "alternate"]
+                    # An external Atom content resource may be the only original.
+                    # An alternate can be a summary or a landing page.
+                    targets.extend(x.get("src") for x in item.findall(ATOM + "content") if "src" in x.attrib)
                     extras = [x.get("href") for x in links if x.get("rel") == "enclosure"]
                 else:
                     targets = [x.text for x in item.findall("link")]
@@ -287,11 +310,18 @@ def discover(order: dict, fetch: Fetch) -> Iterator[dict]:
 def _blocked(raw):
     """Catch common HTTP 200 tombstones. An absence of these markers is not proof."""
     sample = raw[:32768].lower()
+    if len(raw) == len(sample) and re.search(rb"<html\b", sample):
+        # A script loader with no release text can return a successful status.
+        body = re.sub(rb"<(head|script|style)\b[^>]*>.*?</\1\s*>", b" ", sample, flags=re.S)
+        if not re.sub(rb"<[^<>]*>", b" ", body).strip():
+            return True
     visible = b" ".join(re.sub(rb"<[^<>]{0,1024}>", b" ", sample).split())[:600]
     return bool(re.search(
         rb"\b(access (?:is )?denied|request (?:blocked|rate threshold exceeded)|"
         rb"undeclared automated tool|forbidden|(?:page|document|file|release) not found|"
         rb"404 not found|410 gone|service unavailable|too many requests|"
+        rb"(?:enable|turn on) javascript|javascript (?:is )?(?:required|disabled)|"
+        rb"verify (?:that )?you are (?:a )?human|"
         rb"(?:page|document|file|release|content) (?:has been removed|is no longer available))\b",
         visible))
 
@@ -309,8 +339,9 @@ def _embedded_text(body, event, names):
         raise SourceError("ambiguous submission blocks")
     for block, name in zip(blocks, names):
         metadata, opened, content = block.partition(b"<TEXT>")
-        payload, closed, _ = content.rpartition(b"</TEXT>")
+        payload, closed, tail = content.rpartition(b"</TEXT>")
         if (not opened or not closed or not payload.strip()
+                or tail.strip() != b"</DOCUMENT>"
                 or re.findall(rb"(?im)^<FILENAME>([^\r\n]+)", metadata) != [name.encode()]):
             raise SourceError("invalid submission payload")
         if name == event["url"].rsplit("/", 1)[1]:
@@ -329,12 +360,33 @@ def _embedded_text(body, event, names):
     return expected
 
 
+def _filer_ciks(header):
+    # The same header may also identify a subject company or a reporting
+    # owner. Only COMPANY DATA under a FILER role identifies a co-filer.
+    filers = []
+    section = None
+    for line in header.splitlines():
+        line = line.strip()
+        if line == b"FILER:":
+            filers.append([])
+            section = "filer"
+        elif line == b"COMPANY DATA:" and section == "filer":
+            section = "company"
+        elif line.endswith(b":"):
+            section = None
+        elif section == "company" and line.startswith(b"CENTRAL INDEX KEY:"):
+            filers[-1].append(line.split(b":", 1)[1].strip())
+    if any(len(keys) != 1 or not re.fullmatch(rb"[0-9]{10}", keys[0]) for keys in filers):
+        raise SourceError("ambiguous filer")
+    return {keys[0] for keys in filers}
+
+
 def _check_submission(raw, event, names):
     cik, accession = event["cik"], event["identity"]
     header, marker, body = raw.partition(b"</SEC-HEADER>")
-    if (not marker or b"<SEC-HEADER>" not in header
+    if (not marker or b"<SEC-HEADER>" not in header or not FORMS.fullmatch(event["form"] or "")
             or re.findall(rb"(?m)^[ \t]*ACCESSION NUMBER:[ \t]*([\d-]+)\r?$", header) != [accession.encode()]
-            or cik.encode() not in re.findall(rb"(?m)^[ \t]*CENTRAL INDEX KEY:[ \t]*([0-9]+)\r?$", header)):
+            or cik.encode() not in _filer_ciks(header)):
         raise SourceError("filing mismatch")
     # EDGAR's SGML header is Eastern wall time, while submissions supplies a
     # zoned instant. Convert that instant, never infer a UTC offset from a date.
@@ -358,7 +410,7 @@ def _check_submission(raw, event, names):
             or len(names) != len(re.findall(rb"(?im)^</DOCUMENT>\s*$", body))
             or (b"<SEC-DOCUMENT>" in header and not body.rstrip().endswith(b"</SEC-DOCUMENT>"))):
         raise SourceError("incomplete submission")
-    return _embedded_text(body, event, names)
+    return _embedded_text(body.rstrip().removesuffix(b"</SEC-DOCUMENT>"), event, names)
 
 
 def _generated(name, accession, submitted):
@@ -407,7 +459,7 @@ def documents(order: dict, event: dict, fetch: Fetch) -> Iterator[tuple[str, byt
             if not raw or not raw.strip():
                 raise SourceError("empty document")
             yield url, raw
-            if _blocked(raw):
+            if _blocked(raw) or (not sec and url == order["feed"]):
                 failed = True
             if sec and url == submission:
                 for entry in re.findall(rb"(?im)^<FILENAME>([^\r\n]+)", raw):

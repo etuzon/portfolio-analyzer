@@ -1,0 +1,7 @@
+# Install separately in .work/v4-libs. The existing V2/V3 environment stays unchanged.
+numpy==2.5.4
+scipy==1.18.1
+lightgbm==4.7.0
+xgboost-cpu==3.5.0
+catboost==1.2.10
+pandas==3.1.2

@@ -147,32 +147,37 @@ def archive_stamp(root, n, vault, label, expected):
     put(root / "receipts" / f"{label}-{n}.time", encode(a))
 
 
-def restore(root, vault, anchor, stamps, tsa):
+def restore(root, vault, anchor, stamps, tsa, *, permission=lambda: None):
     """Fenced recovery from ONE vault and independently authenticated inventory."""
+    def get(key, version):
+        permission()
+        return vault.get(key, version)
+
+    permission()
     require(root.is_dir() and not any(root.iterdir()) and root.resolve() == root
             and root.stat().st_mode & 0o077 == 0)
     for name in ("objects", "batches", "proofs"):
         (root / name).mkdir(mode=0o700)
     n = anchor["sequence"]
-    require(n > 0 and len(stamps) == n)
+    require(type(n) is int and n > 0 and len(stamps) == n)
     while n:
-        require(anchor["sequence"] == n)
-        receipt = vault.get(f"receipts/{n}", anchor["version"])
+        require(type(anchor["sequence"]) is int and anchor["sequence"] == n)
+        receipt = get(f"receipts/{n}", anchor["version"])
         require(digest(receipt) == anchor["digest"])
         info = json.loads(receipt)
-        raw = vault.get(f"batches/{n}", info["version"])
+        raw = get(f"batches/{n}", info["version"])
         require(digest(raw) == info["head"] == anchor["head"])
         previous = info["previous"]
         events = unpack(raw, n, previous["head"] if previous else ZERO)
         ref = stamps[str(n)]
-        proof = vault.get(f"proofs/{n}", ref["version"])
+        proof = get(f"proofs/{n}", ref["version"])
         require(digest(proof) == ref["digest"])
         tsa.verify(raw, proof)
         refs = references(events)
         require(set(refs) == set(info["objects"]))
         for key, size in refs.items():
             path = object_path(root, key)
-            data = blob(root, key) if path.exists() else vault.get("objects/" + key, info["objects"][key])
+            data = blob(root, key) if path.exists() else get("objects/" + key, info["objects"][key])
             require(digest(data) == key and len(data) == size)
             put(path, data)
         put(batch(root, n), raw)

@@ -313,9 +313,27 @@ outside application databases and protected evidence.
 - The [standalone collector](../../../collector/service.py) belongs only in independent custody.
   It cannot publish, grade or change a forecast. See the [activation report](../../../docs/outlook-acceptance/activation.md)
   for blinded orders, schedule pin, immutable storage, timestamping and fenced recovery.
-  Verify only invented inputs with `tests/test_season_collection.py`, `tests/test_season_sources.py`
-  and `tests/test_review_outlook_v5.py`. Never use real orders, credentials, filings or
+  Use the [readiness dashboard](../../../docs/outlook-acceptance/readiness.html)
+  for the public schedule and [operations guide](../../../docs/outlook-acceptance/season-operations.md)
+  for the plan check, independent watchdog and fenced recovery. An unanswered
+  expectation survives feed eviction, inventory loss, restart and window close.
+  Never use a later receipt to clear a time conflict. Restore needs STOP and
+  separate time-limited authority. A heartbeat proves neither source coverage
+  nor a complete signed inventory. Verify only invented inputs with
+  `tests/test_season_*.py` and `tests/test_review_outlook_v5.py`. Never use real orders, credentials, filings or
   backups through an agent. The installed v5 and prepared v6 remain separate.
+- Check the [public schedule](../../../docs/outlook-acceptance/validation-24.md)
+  with `python3 -I -B -S docs/outlook-acceptance/validate_schedule.py`.
+  The [offline continuity diagnostic](../../../docs/outlook-acceptance/continuity.md)
+  is for independent operators with an authenticated batch snapshot and a
+  separate, expiring control. Agents use only invented fixtures under
+  `tests/test_season_continuity.py`. Reused roots keep their original receipt,
+  including roots fetched as other feeds’ later pages. Count only complete
+  scans before close and preserve historical exceptions across restart.
+  Batch sequence and format require exact integers. Even a zero exit leaves
+  coverage unverified. Reconcile actual membership and dated receipts externally.
+  Size sweeps with peers, older pages, retries and shared quota.
+
 - Always run monitor verification via pytest under `tests/conftest.py`.
   Never import the app or browser fixtures from an unguarded helper.
   Include `tests/test_monitor_*.py` and the opt-in

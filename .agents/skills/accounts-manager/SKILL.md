@@ -157,6 +157,23 @@ Advanced risk scoring should add suitability and market-risk proxies when data i
 
 ## Dashboard
 
+In Dashboard → Account value trend, choose one account to inspect native
+total value, cash and signed cash movements. The single investment account
+report shows the same markers for Account value. The authenticated
+`/api/local/account-trends` and `/api/local/report-view` reads opt in to
+`cash_movements` alongside each account's points. Dashboard requests
+`include_prior_cash=true` to show movements before calculated history
+starts on 14/04/2026. Keep unavailable valuations as gaps. Reports use
+their selected date bounds for movements. Use the recorded ledger
+date, action, signed amount and currency for each leg. Do not copy events
+to carried points, net payments, convert markers with the plot, or infer
+flows from valuations, loans, trades, income or unclassified corrections.
+Keep ESOP available individually and outside the existing aggregate.
+Check date bounds, gaps, multiple payments, transfer currencies and both
+languages with `tests/test_account_trend_movements.py`. The chart date
+selector is the accessible alternative for crowded markers. Refresh retries
+the read. No new permission is needed to inspect loaded history.
+
 The investment equity period card and investment reports include only
 Investment accounts. Preserve the equity headline scope and count transfers
 across the investment boundary as external flows. The card and report read
