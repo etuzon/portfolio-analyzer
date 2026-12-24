@@ -207,8 +207,8 @@ def test_price_levels_use_matching_basis_and_stay_fixed_when_zooming(tmp_path, c
     from app.models import Ohlcv
 
     data = [Ohlcv(date.today()-timedelta(days=29-i), 100, 100, 100, 100, 50, 100) for i in range(30)]
-    data[4].low = 96
-    data[9].high = 104
+    data[4].low, data[4].close, data[4].adjusted_close = 96, 98, 49
+    data[9].high, data[9].close, data[9].adjusted_close = 104, 102, 51
     report = _security_history_response("EXAMPLE", "NASDAQ", "1y", "test", data)
     command, evaluate = ready(tmp_path, chromium, width, language)
     evaluate(OPEN_CHART)
@@ -220,20 +220,80 @@ def test_price_levels_use_matching_basis_and_stay_fixed_when_zooming(tmp_path, c
       qa.valid=()=>{const svg=qa.svg(), guide=style=>svg.querySelector('path[stroke-dasharray="'+style+'"]');
         return guide('6 5').getBBox().y > guide('2 4').getBBox().y && qa.plot.scrollWidth<=qa.plot.clientWidth+1};
     """)
-    assert evaluate("qa.mode('line')") == [48,52]
+    assert evaluate("qa.mode('line')") == [49,51]
     assert evaluate("qa.valid()")
+    assert evaluate("qa.svg().querySelectorAll('path[transform]').length") == 2
     assert evaluate("qa.mode('candles')") == [96,104]
     assert evaluate("qa.valid()")
     assert evaluate("setSecurityChartZoom(11,21,30);qa.levels()") == [96,104]
     assert evaluate("qa.svg().querySelectorAll('path[transform]').length") == 0
-    assert evaluate("state.securityHistoryMeta.has_candles=false;qa.mode('candles')") == [48,52]
-    assert evaluate("""state.securityHistoryMeta.support_resistance['1y'].resistance=null;
-      qa.mode('line')""") == [48]
-    assert evaluate("""state.securityHistoryMeta.support_resistance['1y'].support.price=60;
+    assert evaluate("state.securityHistoryMeta.has_candles=false;qa.mode('candles')") == [49,51]
+    assert evaluate("""state.securityHistoryMeta.line_support_resistance['1y'].resistance=null;
+      qa.mode('line')""") == [49]
+    assert evaluate("""state.securityHistoryMeta.line_support_resistance['1y'].support.price=60;
       qa.mode('line')""") == []
     assert evaluate("""technicalsCell({state:'ok',support:null,resistance:null},{state:'ok',value:5},'USD','30')
       .includes(t('Not available'))""")
     assert evaluate("""portfolioTechnicalMatch({support_resistance:{'1y':{state:'ok',resistance:null,
         previous_resistance:{price:100},previous_price:99,current_price:101}}},
         {technicalLevel:'resistance',technicalDistancePct:1,technicalDirection:'cross_up'})""")
+    assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(1440, "en"), (390, "he")])
+def test_five_year_button_changes_dates_and_checkbox_only_changes_guides(tmp_path, chromium, width, language):
+    from test_account_cash_update_qa import browser_wait, enter
+
+    command, evaluate = ready(tmp_path, chromium, width, language)
+    evaluate(OPEN_CHART)
+    evaluate("""
+      reportCalendarToday=()=>'2026-12-24';
+      state.securityChartMode='line';
+      qa.period=p=>document.querySelector('[data-security-chart-period="'+p+'"]');
+      qa.range=()=>$('securityChartZoomStatus').textContent;
+      qa.limited=false;
+      api=async path=>{
+        if(!path.startsWith('/api/security/history?'))return {items:[]};
+        qa.params=Object.fromEntries(new URL(path,'https://example.test').searchParams);
+        const from=qa.limited?'2026-09-10':qa.params.date_from;
+        const points=qa.makeBars((Date.parse('2026-12-24')-Date.parse(from))/86400000+1)
+          .map((p,i)=>({...p,date:new Date(Date.parse(from)+i*86400000).toISOString().slice(0,10)}));
+        const coverage={limited:qa.limited,count:points.length,first:from,last:points.at(-1).date};
+        const level={state:'ok',support:{date:points[4].date,price:points[4].adjusted_close,touches:3}};
+        return {points,coverage,level_coverage:{'5y':coverage},line_support_resistance:{'1y':level,'5y':level}};
+      };
+      qa.period('1y').click();
+    """)
+    browser_wait(evaluate, "state.securityDetailLoad.history==='ready'")
+    assert evaluate("qa.params.date_from") == '2025-12-24'
+    evaluate("qa.period('5y').focus()")
+    enter(command)
+    browser_wait(evaluate, "qa.params.period==='5y' && state.securityDetailLoad.history==='ready'")
+    assert evaluate("qa.params.date_from") == "2021-12-24"
+    assert evaluate("document.activeElement===qa.period('5y') && qa.period('5y').getAttribute('aria-pressed')==='true'")
+    assert evaluate("state.securityHistory.length") == 1827
+    assert "24/12/2021" in evaluate("qa.range()")
+    evaluate("""qa.period('1y').click()""")
+    browser_wait(evaluate, "qa.params.period==='1y' && state.securityDetailLoad.history==='ready'")
+    evaluate("""setSecurityChartZoom(20,60,366);document.querySelector('.security-sr-toggle[value="5y"]').click()""")
+    browser_wait(evaluate, "qa.params.level_periods==='5y,1y' && state.securityDetailLoad.history==='ready'")
+    assert evaluate("[qa.params.date_from,state.securityChartZoom.start,state.securityChartZoom.end]") == ['2025-12-24',20,60]
+    evaluate("qa.limited=true;qa.period('5y').click()")
+    browser_wait(evaluate, "qa.params.period==='5y' && state.securityDetailLoad.history==='ready'")
+    assert "10/09/2026" in evaluate("qa.range()")
+    assert evaluate("!$('retrySecurityHistory').hidden && state.securityChartZoom===null")
+    assert ("רק חלק" if language == "he" else "Only part") in evaluate("$('securityChartStatus').textContent")
+    assert ("היסטוריה חלקית" if language == "he" else "Limited history") in evaluate("qa.plot.innerText")
+    assert evaluate("qa.plot.scrollWidth<=qa.plot.clientWidth+1")
+    evaluate("qa.plot.scrollIntoView({block:'center'})")
+    (tmp_path / f"range-{language}.png").write_bytes(
+        base64.b64decode(command("Page.captureScreenshot", {"format":"png"})["data"]))
+    evaluate("qa.limited=false;$('retrySecurityHistory').click()")
+    browser_wait(evaluate, "state.securityDetailLoad.history==='ready' && $('retrySecurityHistory').hidden")
+    assert "24/12/2021" in evaluate("qa.range()")
+    evaluate("""const input=$('securityChartStartDate');input.value='08/01/2020';
+        input.dispatchEvent(new Event('change',{bubbles:true}))""")
+    assert evaluate("qa.params.date_from") == '2020-01-08'
+    assert evaluate("""!document.querySelector('[data-security-chart-period][aria-pressed="true"]')""")
+    assert evaluate("reportCalendarToday=()=>'2024-02-29';startDateForPeriod('5y')") == '2019-02-28'
     assert evaluate("qa.errors") == []

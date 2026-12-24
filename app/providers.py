@@ -250,7 +250,11 @@ class MarketDataHub:
         *,
         secondary_symbol: str = "",
         stock_market: str = "",
+        chart_start: date | None = None,
     ) -> tuple[list[Ohlcv], dict[str, str]]:
+        def score(rows):
+            return chart_price_score(rows, chart_start, to_date) if chart_start else _price_score(rows, from_date, to_date)
+
         status = {}
         best_prices: list[Ohlcv] = []
         for provider in self.providers:
@@ -259,17 +263,22 @@ class MarketDataHub:
             live_found = False
             for provider_symbol in _provider_symbol_candidates(provider.name, symbol, secondary_symbol, stock_market):
                 candidate_saved = self.cache.get_prices(provider.name, provider_symbol, from_date, to_date)
-                if _price_score(candidate_saved, from_date, to_date) > _price_score(saved_prices, from_date, to_date):
+                if score(candidate_saved) > score(saved_prices):
                     saved_prices = candidate_saved
                 try:
-                    prices = provider.prices(provider_symbol, from_date, to_date)
+                    if chart_start and isinstance(provider, (
+                            YahooChartProvider, AlphaVantageProvider, FmpProvider,
+                            StooqProvider, ExternalImportMarketDataProvider)):
+                        prices = provider.prices(provider_symbol, from_date, to_date, extend_history=True)
+                    else:
+                        prices = provider.prices(provider_symbol, from_date, to_date)
                 except Exception as exc:
                     errors.append(exc)
                     continue
                 if prices:
                     status[provider.name] = "ok"
                     self.cache.set_prices(provider.name, provider_symbol, prices)
-                    if _price_score(prices, from_date, to_date) > _price_score(best_prices, from_date, to_date):
+                    if score(prices) > score(best_prices):
                         best_prices = prices
                     live_found = True
                     break
@@ -278,7 +287,7 @@ class MarketDataHub:
             if saved_prices:
                 error_suffix = f"; {errors[-1].__class__.__name__}" if errors else ""
                 status[provider.name] = f"stale (saved local history{error_suffix})"
-                if _price_score(saved_prices, from_date, to_date) > _price_score(best_prices, from_date, to_date):
+                if score(saved_prices) > score(best_prices):
                     best_prices = saved_prices
             elif errors:
                 status[provider.name] = f"error: {errors[-1].__class__.__name__}"
@@ -288,8 +297,10 @@ class MarketDataHub:
 
     def cached_prices(
         self, symbol: str, from_date: date, to_date: date, *, secondary_symbol: str = "", stock_market: str = "",
+        chart_start: date | None = None,
     ) -> tuple[list[Ohlcv], dict[str, str]]:
-        return CachedMarketDataHub(self).prices(symbol, from_date, to_date, secondary_symbol, stock_market)
+        return CachedMarketDataHub(self).prices(symbol, from_date, to_date, secondary_symbol, stock_market,
+                                                chart_start=chart_start)
 
     def cached_valuation_closes(
         self, symbol: str, from_date: date, to_date: date, *, stock_market: str, currency: str,
@@ -794,12 +805,16 @@ class CachedMarketDataHub:
                     status[provider.name] = "cached"
         return merged, status or {"cache": "pending"}
 
-    def prices(self, symbol: str, from_date: date, to_date: date, secondary_symbol: str = "", stock_market: str = ""):
+    def prices(self, symbol: str, from_date: date, to_date: date, secondary_symbol: str = "", stock_market: str = "",
+               *, chart_start: date | None = None):
+        def score(rows):
+            return chart_price_score(rows, chart_start, to_date) if chart_start else _price_score(rows, from_date, to_date)
+
         best, status = [], {}
         for provider in self.hub.providers:
             for candidate in self._candidates(provider, symbol, secondary_symbol, stock_market):
                 saved = self.hub.cache.get_prices(provider.name, candidate, from_date, to_date)
-                if _price_score(saved, from_date, to_date) > _price_score(best, from_date, to_date):
+                if score(saved) > score(best):
                     best = saved
                 if saved:
                     status[provider.name] = "cached"
@@ -1241,6 +1256,12 @@ class MarketDataProvider:
         return []
 
 
+def price_dates_cover(days: list[date], start: date, end: date) -> bool:
+    """Check sorted, in-range daily evidence, with room for market closures."""
+    return bool(days and days[0] <= start + timedelta(days=7) and days[-1] >= end - timedelta(days=7)
+                and all((right - left).days <= 14 for left, right in zip(days, days[1:])))
+
+
 def _cached_or_fetch_prices(
     cache: SqliteCache,
     provider: str,
@@ -1248,11 +1269,14 @@ def _cached_or_fetch_prices(
     from_date: date,
     to_date: date,
     fetch_fn,
+    *, extend_history: bool = False,
 ) -> list[Ohlcv]:
     cached = cache.get_prices(provider, symbol, from_date, to_date)
     bounds = cache.price_bounds(provider, symbol)
     last_checked = cache.get_prices_checked(provider, symbol)
     starts_near_request = bool(bounds and bounds[0] <= from_date + timedelta(days=7))
+    if extend_history:
+        starts_near_request = price_dates_cover([row.date for row in cached], from_date, to_date)
 
     if cached and starts_near_request and last_checked and last_checked >= to_date:
         return cached
@@ -1365,11 +1389,12 @@ class AlphaVantageProvider(MarketDataProvider):
         if not self.api_key:
             raise ProviderError("missing Alpha Vantage API key")
 
-    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False, extend_history: bool = False) -> list[Ohlcv]:
         self._require_key()
         cached = self.cache.get_prices(self.name, symbol, from_date, to_date)
         last_checked = self.cache.get_prices_checked(self.name, symbol)
-        if not backfill and cached and last_checked and last_checked >= to_date:
+        if (not backfill and cached and last_checked and last_checked >= to_date
+                and (not extend_history or price_dates_cover([row.date for row in cached], from_date, to_date))):
             return cached
         data = self._get_json(
             self.base,
@@ -1539,7 +1564,7 @@ class FmpProvider(MarketDataProvider):
         if not self.api_key:
             raise ProviderError("missing FMP API key")
 
-    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False, extend_history: bool = False) -> list[Ohlcv]:
         self._require_key()
 
         def fetch(start: date, end: date) -> list[Ohlcv]:
@@ -1564,7 +1589,8 @@ class FmpProvider(MarketDataProvider):
 
         if backfill:
             return fetch(from_date, to_date)
-        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch)
+        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch,
+                                       extend_history=extend_history)
 
     def fundamentals(self, symbol: str) -> dict[str, Any]:
         self._require_key()
@@ -1741,7 +1767,7 @@ class NasdaqQuoteProvider(MarketDataProvider):
 class StooqProvider(MarketDataProvider):
     name = "stooq"
 
-    def prices(self, symbol: str, from_date: date, to_date: date) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, extend_history: bool = False) -> list[Ohlcv]:
         def fetch(start: date, end: date) -> list[Ohlcv]:
             cache_key = f"stooq:prices:{symbol}:{start}:{end}"
             cached = self.cache.get(cache_key)
@@ -1769,7 +1795,8 @@ class StooqProvider(MarketDataProvider):
             self.cache.set(cache_key, [item.__dict__ for item in rows])
             return rows
 
-        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch)
+        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch,
+                                       extend_history=extend_history)
 
     def quote(self, symbol: str) -> dict[str, Any]:
         prices = self.prices(symbol, date.today() - timedelta(days=14), date.today())
@@ -2094,7 +2121,7 @@ class ExternalImportMarketDataProvider(MarketDataProvider):
             raise ProviderError("missing external import DB config")
         return connect_postgres(self.db_config)
 
-    def prices(self, symbol: str, from_date: date, to_date: date) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, extend_history: bool = False) -> list[Ohlcv]:
         def fetch(start: date, end: date) -> list[Ohlcv]:
             cache_key = f"external_import:prices:{symbol}:{start}:{end}"
             cached = self.cache.get(cache_key)
@@ -2121,7 +2148,8 @@ class ExternalImportMarketDataProvider(MarketDataProvider):
             self.cache.set(cache_key, [item.__dict__ for item in prices])
             return prices
 
-        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch)
+        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch,
+                                       extend_history=extend_history)
 
     def dividends(self, symbol: str, force_refresh: bool = False, to_date: date | None = None) -> list[dict[str, Any]]:
         return []
@@ -2296,10 +2324,25 @@ class YahooChartProvider(MarketDataProvider):
         self.cache.set(cache_key, result)
         return result
 
-    def prices(self, symbol: str, from_date: date, to_date: date) -> list[Ohlcv]:
+    def prices(self, symbol: str, from_date: date, to_date: date, *, extend_history: bool = False) -> list[Ohlcv]:
         cached = self.cache.get_prices(self.name, symbol, from_date, to_date)
         if not self._refresh_slot(symbol, "prices"):
-            return cached
+            # A short chart can consume the routine refresh before the user
+            # requests older sessions. Bound historical reads by range tier.
+            if not extend_history or price_dates_cover([row.date for row in cached], from_date, to_date):
+                return cached
+            days = (to_date - from_date).days
+            # Keep the preset slots available after a custom date in the same tier.
+            if from_date == date(1970, 1, 1):
+                tier = "max"
+            elif 3 * 365 <= days <= 3 * 366:
+                tier = "3y"
+            elif 5 * 365 <= days <= 5 * 366:
+                tier = "5y"
+            else:
+                tier = "1y" if days <= 380 else "custom"
+            if not self._refresh_slot(symbol, f"prices-history-{tier}"):
+                return cached
 
         def fetch(start: date, end: date) -> list[Ohlcv]:
             cache_key = f"yahoo:prices:{symbol}:{start}:{end}"
@@ -2315,7 +2358,8 @@ class YahooChartProvider(MarketDataProvider):
             self.cache.set(cache_key, [item.__dict__ for item in rows])
             return rows
 
-        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch)
+        return _cached_or_fetch_prices(self.cache, self.name, symbol, from_date, to_date, fetch,
+                                       extend_history=extend_history)
 
     def _chart_closes(self, result, zone=None):
         price_factor = self._price_factor(result)
@@ -2447,6 +2491,13 @@ def _float_or_none(value: Any) -> float | None:
         return number if math.isfinite(number) else None
     except (TypeError, ValueError, OverflowError):
         return None
+
+
+def chart_price_score(prices: list[Ohlcv], visible_start: date, end: date) -> tuple:
+    """Prefer one usable current series over a longer, stale or off-screen history."""
+    days = sorted(row.date for row in prices if visible_start <= row.date <= end)
+    return (bool(days), bool(days and days[-1] >= end - timedelta(days=7)),
+            price_dates_cover(days, visible_start, end), len(prices), days[-1] if days else date.min)
 
 
 def _price_score(prices: list[Ohlcv], from_date: date, to_date: date) -> tuple[int, int, int]:

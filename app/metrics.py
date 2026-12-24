@@ -196,8 +196,12 @@ def _level_bar(row: Ohlcv, adjusted: bool):
     return low, high, volume
 
 
-def _pivots(rows, adjusted):
-    bars = [_level_bar(row, adjusted) for row in rows]
+def _pivots(rows, adjusted, *, close_only=False):
+    if close_only:
+        bars = [(r.adjusted_close, r.adjusted_close, r.volume if _valid_price(r.volume) else 0)
+                if _valid_price(r.adjusted_close) else None for r in rows]
+    else:
+        bars = [_level_bar(row, adjusted) for row in rows]
     swings = []
     # A flat shelf needs a genuine turn on both sides. Count its last day once.
     for column, kind in enumerate(("low", "high")):
@@ -229,6 +233,7 @@ def _level_clusters(swings, tolerance):
         for cluster in clusters:
             if abs(cluster["price"] - price) <= tolerance:
                 cluster["kinds"].add(swing.kind)
+                cluster["members"].append(swing)
                 if day != cluster["date"]:
                     cluster["touches"] += 1
                     cluster["total"] += Decimal(str(price))
@@ -238,29 +243,50 @@ def _level_clusters(swings, tolerance):
                 break
         else:
             clusters.append(dict(price=price, total=Decimal(str(price)), touches=1, volume=volume,
-                                 date=day, kinds={swing.kind}))
+                                 date=day, kinds={swing.kind}, members=[swing]))
     return clusters
 
 
-def _ranked_level(clusters, reference):
+def _ranked_level(clusters, reference, *, observed=False):
     if not clusters:
         return None
     best = max(clusters, key=lambda c: (c["touches"], c["volume"], c["date"], -abs(c["price"] - reference)))
-    return dict(price=best["price"], touches=best["touches"], date=best["date"].isoformat(),
+    price, day = best["price"], best["date"]
+    if observed:
+        # A cluster mean need not have traded on any date. Draw a real turn
+        # on the classified side, breaking equidistant ties by recency.
+        below = price < reference
+        candidates = [p for p in best["members"] if (p.price < reference if below else p.price > reference)]
+        center = best["total"] / best["touches"]
+        anchor = min(candidates, key=lambda p: (abs(Decimal(str(p.price)) - center), -p.end))
+        price, day = anchor.price, anchor.day
+    return dict(price=price, touches=best["touches"], date=day.isoformat(),
                 confidence="high" if best["touches"] >= 3 else "medium")
 
 
-def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True) -> dict[str, dict]:
+def chart_period_start(period: str, today: date) -> date:
+    if period == "max":
+        return date(1970, 1, 1)
+    if period in ("1m", "6m"):
+        return today - timedelta(days=PERIODS[period])
+    year = today.year - {"3y": 3, "5y": 5}.get(period, 1)
+    try:
+        return today.replace(year=year)
+    except ValueError:  # Leap day
+        return date(year, 2, 28)
+
+
+def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True, chart: bool = False) -> dict[str, dict]:
     """Current chart levels and independently frozen thresholds for the last price move."""
     today = date.today()
     by_date = {row.date: row for row in prices if row.date <= today}
     days = sorted(by_date)
     rows = [by_date[d] for d in days]
     closes = [r.adjusted_close if adjusted else r.close for r in rows]
-    swings = _pivots(rows, adjusted)
+    swings = _pivots(rows, adjusted, close_only=chart and adjusted)
     out = {}
     for label, length in PERIODS.items():
-        start = bisect_left(days, today - timedelta(days=length))
+        start = bisect_left(days, chart_period_start(label, today) if chart else today - timedelta(days=length))
         if len(rows) - start < 10 or not _valid_price(closes[-1]):
             out[label] = {"state": "missing", "message": "Not enough price data"}
             continue
@@ -268,14 +294,14 @@ def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True) -> dict[st
         previous = closes[-2] if _valid_price(closes[-2]) else None
         tolerance = mean(v for v in closes[start:] if _valid_price(v)) * 0.015
         active = _level_clusters((p for p in swings if p.start >= start + 2), tolerance)
-        support = _ranked_level([c for c in active if c["price"] < current], current)
-        resistance = _ranked_level([c for c in active if c["price"] > current], current)
+        support = _ranked_level([c for c in active if c["price"] < current], current, observed=chart)
+        resistance = _ranked_level([c for c in active if c["price"] > current], current, observed=chart)
 
         # A crossing can invalidate the line it crossed. Exclude the latest bar
         # from pivot confirmation, clustering, volume and the prior window.
         prior_support = prior_resistance = reclaimed_support = rejected_resistance = None
         prior_start = bisect_left(days, days[-2] - timedelta(days=length))
-        if adjusted and previous is not None and len(rows) - 1 - prior_start >= 10:
+        if adjusted and not chart and previous is not None and len(rows) - 1 - prior_start >= 10:
             prior = [p for p in swings if p.start >= prior_start + 2 and p.end < len(rows) - 3]
             band = mean(v for v in closes[prior_start:-1] if _valid_price(v)) * 0.015
             # Keep a touched level on its approach side through repeated equal
@@ -298,7 +324,7 @@ def support_resistance(prices: list[Ohlcv], *, adjusted: bool = True) -> dict[st
             "basis": "adjusted_close" if adjusted else "close",
             "method": "confirmed swings ranked by touches, volume and recency",
         }
-        if adjusted:
+        if adjusted and not chart:
             out[label].update(previous_support=prior_support, previous_resistance=prior_resistance,
                               reclaimed_support=reclaimed_support, rejected_resistance=rejected_resistance)
     return out

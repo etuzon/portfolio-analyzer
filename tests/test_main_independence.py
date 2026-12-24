@@ -349,7 +349,7 @@ def test_portfolio_report_pdf_uses_the_same_scope_and_period(monkeypatch):
     assert "portfolio-report-" in response.headers["content-disposition"]
 
 
-def test_security_history_clamps_requested_start_date(monkeypatch):
+def test_security_history_only_clamps_local_records_to_account_start(monkeypatch):
     class Store:
         def price_history(self, symbol, stock_market, from_date, to_date):
             self.from_date = from_date
@@ -372,7 +372,7 @@ def test_security_history_clamps_requested_start_date(monkeypatch):
     result = main.security_history("TRIN", "YAHOO", date_from="2025-07-30")
 
     assert store.from_date == main.HISTORY_START_DATE
-    assert hub.from_date == main.HISTORY_START_DATE
+    assert hub.from_date == min(date(2025, 7, 30), date.today() - timedelta(days=380))
     assert result["points"] == []
 
 
@@ -439,7 +439,7 @@ def test_security_history_max_uses_the_full_saved_history_range(monkeypatch):
 
     main.security_history("CSCO", "NASDAQ", period="max")
 
-    assert captured["from_date"] == date(2020, 1, 1)
+    assert captured["from_date"] == date(1970, 1, 1)
 
 
 def test_security_signal_uses_analysis_history_when_visible_chart_is_short():

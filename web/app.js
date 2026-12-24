@@ -42,7 +42,7 @@ const state = {
   securityChartMode: "line",
   securityChartLevelPeriods: ["1y"],
   securityChartMaWindows: ["30"],
-  securityChartStartDate: HISTORY_START_DATE,
+  securityChartStartDate: "",
   securityHistory: [],
   securityHistoryMeta: {},
   securityDetailLoad: null,
@@ -1999,9 +1999,10 @@ function focusWithoutDatePicker(input) {
 }
 
 function pickerBoundsForDateField(input) {
-  const min = input.id === "securityChartStartDate" ? HISTORY_START_DATE : "";
+  const min = input.id === "securityChartStartDate" ? "1970-01-01" : "";
   const max = input.id === "accountCashDate" ? state.accountCash?.context?.effective_date || ""
     : ["reportFrom", "reportTo", "pcFrom", "pcTo"].includes(input.id) ? reportCalendarToday()
+    : input.id === "securityChartStartDate" ? reportCalendarToday()
     : ["familyMemberBirthDate", "simBirthDate"].includes(input.id) ? todayString() : "";
   return { min, max };
 }
@@ -4111,14 +4112,23 @@ function reportDefaultStart(today = reportCalendarToday()) {
 }
 
 function clampedHistoryDate(value) {
-  const dateValue = parseDateInput(value);
-  return dateValue && dateValue > HISTORY_START_DATE ? dateValue : HISTORY_START_DATE;
+  const day = parseDateInput(value) || startDateForPeriod(state.securityChartPeriod);
+  if (day < "1970-01-01") return "1970-01-01";
+  const today = reportCalendarToday();
+  return day > today ? today : day;
 }
 
 function startDateForPeriod(period) {
-  if (period === "max") return HISTORY_START_DATE;
-  const days = { "1m": 31, "6m": 183, "1y": 366, "3y": 366 * 3, "5y": 366 * 5 }[period] || 366;
-  return clampedHistoryDate(new Date(Date.now() - days * 86400000).toISOString().slice(0, 10));
+  if (period === "max") return "1970-01-01";
+  const start = new Date(reportCalendarToday());
+  const days = { "1m": 31, "6m": 183 }[period];
+  if (days) start.setUTCDate(start.getUTCDate() - days);
+  else {
+    const month = start.getUTCMonth();
+    start.setUTCFullYear(start.getUTCFullYear() - ({ "3y": 3, "5y": 5 }[period] || 1));
+    if (start.getUTCMonth() !== month) start.setUTCDate(0);
+  }
+  return start.toISOString().slice(0, 10);
 }
 
 function populateOptions(items) {
@@ -8016,6 +8026,8 @@ async function loadSecurityDetail() {
   if (state.securityChartStartDate) params.set("date_from", state.securityChartStartDate);
   const load = { history: "loading", transactions: "loading", prices: "loading" };
   state.securityDetailLoad = load;
+  state.securityHistory = [];
+  state.securityHistoryMeta = {};
   const isCurrent = () => state.securityDetail === detail && state.securityDetailLoad === load;
   const fetchPart = async (part, path, apply) => {
     const controller = new AbortController();
@@ -8132,9 +8144,14 @@ function renderSecurityDetail() {
   const message = load.history === "loading" ? "Loading price history"
     : load.history === "error" ? "Could not load price history. Retry to load the chart."
     : failed ? "Some transaction or saved-price details could not be loaded. Retry to load them." : "";
-  if ($("securityChartStatus")) $("securityChartStatus").textContent = t(message);
+  const meta = state.securityHistoryMeta;
+  const limited = meta?.coverage?.count && (meta.coverage.limited
+    || Object.values(meta.level_coverage || {}).some(range => range.limited));
+  const notices = [t(message)];
+  if (limited && meta.coverage.limited) notices.push(t("Only part of the requested price history is available."));
+  if ($("securityChartStatus")) $("securityChartStatus").textContent = notices.filter(Boolean).join(" ");
   if ($("retrySecurityHistory")) {
-    $("retrySecurityHistory").hidden = !failed;
+    $("retrySecurityHistory").hidden = !failed && !(limited && meta.source !== "manual");
     $("retrySecurityHistory").disabled = load.history === "loading";
   }
 }
@@ -8311,9 +8328,13 @@ function renderSecurityChartZoomControls(allPoints, window) {
   const span = count ? window.end - window.start + 1 : 0;
   const status = $("securityChartZoomStatus");
   if (status) {
-    if (!count) status.textContent = state.language === "he" ? "אין נתונים להצגה" : "No data to display";
-    else if (window.isFull) status.textContent = state.language === "he" ? `כל הטווח · ${count} נקודות` : `Full range · ${count} points`;
-    else status.textContent = `${formatDate(allPoints[window.start].date)} – ${formatDate(allPoints[window.end].date)} · ${span} / ${count} ${state.language === "he" ? "נקודות" : "points"}`;
+    if (!count) status.textContent = state.securityDetailLoad?.history === "loading" ? ""
+      : state.language === "he" ? "אין נתונים להצגה" : "No data to display";
+    else {
+      const dates = `${formatDate(allPoints[window.start].date)} – ${formatDate(allPoints[window.end].date)}`;
+      const size = window.isFull ? count : `${span} / ${count}`;
+      status.innerHTML = `<bdi dir="ltr">${esc(dates)}</bdi> · <bdi dir="ltr">${size}</bdi> ${state.language === "he" ? "נקודות" : "points"}`;
+    }
   }
   document.querySelectorAll("[data-security-chart-zoom]").forEach((button) => {
     const action = button.dataset.securityChartZoom;
@@ -8361,7 +8382,7 @@ function renderSecurityChart() {
     movingAverageSeries(allPoints, Number(period))
       .filter(p => p.index >= zoomWindow.start && p.index <= zoomWindow.end)
       .map(p => ({ ...p, index: p.index - zoomWindow.start }))]));
-  const levelData = showCandles ? meta.candle_support_resistance : meta.support_resistance;
+  const levelData = showCandles ? meta.candle_support_resistance : meta.line_support_resistance;
   const latest = allPoints.at(-1);
   const reference = showCandles ? latest.close ?? latest.price : latest.price;
   const levels = (state.securityChartLevelPeriods || []).flatMap(period =>
@@ -8375,11 +8396,23 @@ function renderSecurityChart() {
   const pointCountText = `${fmt(points.length, 0)}${zoomWindow.isFull ? "" : ` ${t("of")} ${fmt(allPoints.length, 0)}`} ${t(points.length === 1 ? "price point" : "price points")}`;
   const chartNotice = state.securityChartMode === "candles" && !showCandles
     ? `<div class="chart-notice">${esc(t("Candles need OHLC data. Showing line chart for this source."))}</div>` : "";
+  const coverageNotes = (state.securityChartLevelPeriods || []).map(period => {
+    const range = meta.level_coverage?.[period];
+    if (!range) return "";
+    const label = esc(t(levelPeriodLabel(period)));
+    const missing = !levels.some(level => level.period === period);
+    if (!range.limited && !missing) return "";
+    const dates = range.count ? `<bdi dir="ltr">${esc(formatDate(range.first))} – ${esc(formatDate(range.last))}</bdi> · ${fmt(range.count, 0)} ${esc(t(range.count === 1 ? "price point" : "price points"))}` : "";
+    const notice = [label, range.limited && esc(t("Limited history for levels")), dates,
+      missing && esc(t("No confirmed levels"))].filter(Boolean).join(" · ");
+    return `<div class="sub">${notice}</div>`;
+  }).join("");
   const focused = frame.querySelector?.("svg") === document.activeElement && document.activeElement;
   frame.innerHTML = `
     ${chartNotice}${plot.html}
     <div class="security-chart-footer">
       <div class="chart-legend">${plot.legend}</div>
+      ${coverageNotes}
       <div class="sub">${esc(pointCountText)} · ${esc(volumeText)}</div>
     </div>
   `;
@@ -8417,6 +8450,8 @@ function supportResistanceChartLevels(levels, period, points, reference = levels
       label: levelPeriodLabel(period),
       price,
       index: dateIndex,
+      date: level.date,
+      touches: level.touches,
     };
   }).filter(Boolean);
 }
@@ -17893,6 +17928,7 @@ document.addEventListener("change", (event) => {
 
   if (event.target.id === "securityChartStartDate") {
     state.securityChartStartDate = clampedHistoryDate(event.target.value);
+    state.securityChartPeriod = "custom";
     resetSecurityChartZoom({ render: false });
     event.target.value = formatDate(state.securityChartStartDate);
     loadSecurityDetail().catch((error) => { $("securityDetailStatus").textContent = `Error: ${error.message}`; });

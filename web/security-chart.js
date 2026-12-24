@@ -154,10 +154,17 @@ window.SecurityPlot = (() => {
       const support = kind === "support";
       const color = support ? ink.up : ink.down;
       const py = y(price);
-      const anchor = index < 0 ? "" : `<path transform="translate(${x(index)} ${py}) scale(1 ${support ? 1 : -1})" d="M0 0l-5 8h10Z" fill="${color}"/>`;
+      const bar = index >= 0 && bars.find(b => b.start <= index && index <= b.end);
+      const observed = bar && (showCandles
+        ? (bar.ohlc ? bar.low === price || bar.high === price : (bar.close ?? bar.price) === price)
+        : bar.price === price);
+      const anchor = !observed ? "" : `<path transform="translate(${barX(bar)} ${py}) scale(1 ${support ? 1 : -1})" d="M0 0l-5 8h10Z" fill="${color}"/>`;
       return `<path d="M${padLeft} ${py}H${right}" stroke="${color}" opacity=".82" stroke-dasharray="${support ? "6 5" : "2 4"}"/>${anchor}`;
     }).join("");
-    const levelKey = levels.map(l => `<span class="level-${l.kind}">${l.kind === "support" ? "▲" : "▼"} ${esc(t(l.label))} ${datum(l.kind === "support" ? "Support" : "Resistance", fmt(l.price, digits))}</span>`).join("");
+    const levelKey = levels.map(l => {
+      const detail = l.date && l.touches ? ` · ${esc(formatDate(l.date))} · ${esc(t("Touches"))} ${esc(l.touches)}` : "";
+      return `<span class="level-${l.kind}">${l.kind === "support" ? "▲" : "▼"} ${esc(t(l.label))} ${datum(l.kind === "support" ? "Support" : "Resistance", fmt(l.price, digits))}${detail}</span>`;
+    }).join("");
     const change = last.price - first.price;
     const priceText = value => `${currencySymbol(currency)}${fmt(Math.abs(value), digits)}`;
     const delta = `${change > 0 ? "+" : change < 0 ? "−" : ""}${priceText(change)} · ${change > 0 ? "+" : ""}${(100*change/first.price).toFixed(2)}%`;

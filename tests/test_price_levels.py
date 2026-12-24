@@ -186,3 +186,35 @@ def test_touch_of_cluster_mean_does_not_split_it_across_both_sides(floor):
     assert not technical_signals(moving_averages(data), levels, volume_metrics(data))["confirmed_breakout"]["triggered"]
     assert not _passes_technical_level_filter(SimpleNamespace(support_resistance=levels),
         dict(technicalLevel="support", technicalDirection="cross_down", technicalDistancePct=2))
+
+
+def test_chart_guide_is_a_real_dated_turn_on_the_plotted_series():
+    from app.main import _security_history_response
+
+    data = bars([19] * 26)
+    for i, price in [(3, 18.36), (9, 18.40), (15, 18.45), (19, 19.60), (23, 19.70)]:
+        data[i].adjusted_close = price
+    report = _security_history_response("EXAMPLE", "NASDAQ", "1y", "test", data)
+    line = report["line_support_resistance"]["1y"]
+    assert line["support"]["touches"] == 3
+    assert line["support"]["date"] == data[9].date.isoformat()
+    assert line["support"]["price"] == 18.40
+    assert line["resistance"]["price"] == 19.70
+    assert line["resistance"]["date"] == data[23].date.isoformat()
+    assert report["candle_support_resistance"]["1y"]["support"] is None
+    assert report["support_resistance"] == support_resistance(data)
+    assert report["technical_signals"] == technical_signals(
+        moving_averages(data), support_resistance(data), volume_metrics(data))
+
+
+def test_intraday_extremes_cannot_create_guides_on_a_flat_line():
+    from app.main import _security_history_response
+
+    data = bars([100] * 20)
+    data[3].high, data[11].high, data[15].low = 110, 111, 90
+    report = _security_history_response("EXAMPLE", "NASDAQ", "1y", "test", data)
+    line = report["line_support_resistance"]["1y"]
+    assert line["support"] is line["resistance"] is None
+    wick = report["candle_support_resistance"]["1y"]["resistance"]
+    assert (wick["price"], wick["date"]) == (111, data[11].date.isoformat())
+    assert report["support_resistance"]["1y"]["resistance"]["price"] == 110.5

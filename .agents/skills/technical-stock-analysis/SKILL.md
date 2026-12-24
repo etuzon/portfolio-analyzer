@@ -35,20 +35,28 @@ Keep a short answer short. Report decisive levels, a compact outcome table when 
 
 Use the authenticated read-only `GET /api/security/history` response and
 `app/metrics.py::support_resistance` for the horizontal guides in Chart controls.
-For 1M, 6M, 1Y, 3Y and 5Y use at least ten daily rows. Line and Holdings use
-`support_resistance` with each high and low scaled by adjusted close / close.
-Actual candles use `candle_support_resistance` on the reported OHLC basis.
-A fallback line uses adjusted levels. Zoom leaves the full-series reference
-unchanged. Local single-price rows can supply turns. Available history limits
-coverage. Never use these guides as the separate rolling 20-session pattern rules.
+For 1M, 6M, 1Y, 3Y and 5Y require ten daily rows. Line and candle fallback use
+`line_support_resistance` from adjusted closing turns alone. Candles use
+`candle_support_resistance` from reported highs and lows. Holdings and signals
+retain `support_resistance` using highs/lows scaled by adjusted close / close.
+Local single prices can supply turns. Keep the rolling 20-session study separate.
 
+- The period button changes the view. Level checkboxes change only their
+  lookbacks. Use 31/183 days, calendar years and MAX from 01/01/1970 for market
+  history. Retain the account floor for local valuations. Request missing
+  coverage through configured providers, preserving refresh limits, saved
+  fallback and dated overrides. Show actual dates, count and partial coverage.
+  Keep selected periods visible even when guides coincide.
 - Require two observations on both sides of a swing. A flat shelf contributes
   its final date once. Reconsider both swing highs and lows on each close.
   Group swings within 1.5% of mean close on the same basis. Classify each
   group by its mean, strictly below the latest close for support or strictly
   above for resistance. Never split a group at the close.
   Rank groups by distinct touch dates, summed volume, most recent touch and
-  proximity. Draw the mean price and mark the most recent touch date. Either
+  proximity. For chart guides use the observed turn nearest the group mean
+  on the classified side, latest date on ties. Mark that price and date only
+  when visible on the line or the displayed candle wick. Keep the reference
+  fixed during zoom and suppress hidden anchors in grouped candles. Either
   side may be null even with valid history. Hide its guide and show unavailable
   in Holdings. Never fill it with a midpoint.
 - Use prior-only adjusted thresholds for crosses and confirmed breakouts.

@@ -82,7 +82,7 @@ from .company_outlook_recent import holdings_recent_snapshot, recent_outlook, re
 from .company_outlook_holdings import HoldingsOutlookRuns
 from .portfolio_ai_research import PortfolioAIResearch
 from .enrichment_preflight import ApiPreflight
-from .metrics import analyze_holding, moving_averages, screen, support_resistance, technical_signals, to_dict, volume_metrics
+from .metrics import PERIODS, analyze_holding, chart_period_start, moving_averages, screen, support_resistance, technical_signals, to_dict, volume_metrics
 from .mcp_server import create_portfolio_mcp_server
 from .models import Ohlcv
 from .outlook_scoring import (
@@ -90,7 +90,7 @@ from .outlook_scoring import (
     OUTLOOK_MINIMUM_PEERS, OUTLOOK_MINIMUM_RANK_WEIGHT, OUTLOOK_METRICS, OUTLOOK_TOTAL_WEIGHT,
     evaluation_contract, issuer_cik, issuer_key, observed_direction,
 )
-from .providers import MarketDataHub, ProviderError, SecCompanyFactsProvider, stock_market_key as _stock_market_key
+from .providers import MarketDataHub, ProviderError, SecCompanyFactsProvider, chart_price_score, price_dates_cover, stock_market_key as _stock_market_key
 from .portfolio_refresh import PRICE_ANALYSIS_FIELDS, attach_market_analysis, prefer_recorded_prices, refresh_positions, revalue_holding, security_key
 from .report_pdf import build_portfolio_report_pdf
 from . import risk_history, risk_scenarios
@@ -673,7 +673,8 @@ def _security_history_response(
         "points": [_security_history_point(row) for row in prices],
         "moving_averages": ma_metrics,
         "support_resistance": level_metrics,
-        "candle_support_resistance": support_resistance(level_source, adjusted=False),
+        "line_support_resistance": support_resistance(level_source, chart=True),
+        "candle_support_resistance": support_resistance(level_source, adjusted=False, chart=True),
         "volume": volume,
         "technical_signals": technical_signals(signal_ma_metrics, level_metrics, signal_volume),
         "has_candles": any(
@@ -5261,22 +5262,40 @@ def israeli_fund_data(fund_id: str, date_from: str = "", date_to: str = "", refr
         raise HTTPException(422, str(exc)) from None
 
 
+def _chart_coverage(rows: list[Ohlcv], start: date, end: date) -> dict[str, Any]:
+    days = sorted(row.date for row in rows if start <= row.date <= end)
+    return {
+        "first": days[0].isoformat() if days else None,
+        "last": days[-1].isoformat() if days else None,
+        "count": len(days),
+        "limited": not price_dates_cover(days, start, end),
+    }
+
+
 @app.get("/api/security/history")
 def security_history(symbol: str, stock_market: str = "", period: str = "1y", date_from: str = "", level_periods: str = ""):
-    days_by_period = {"1m": 31, "6m": 183, "1y": 366, "3y": 366 * 3, "5y": 366 * 5}
     to_date = date.today()
-    is_max_period = period == "max"
-    days = (to_date - HISTORY_START_DATE).days if is_max_period else days_by_period.get(period, days_by_period["1y"])
-    requested_level_periods = [item.strip().lower() for item in level_periods.split(",") if item.strip()]
-    level_days = [days_by_period[item] for item in requested_level_periods if item in days_by_period]
-    analysis_days = max([days_by_period["1y"], days, *level_days])
-    period_start = HISTORY_START_DATE if is_max_period else to_date - timedelta(days=days)
-    from_date = _clamped_history_start(date_from, HISTORY_START_DATE if not date_from else period_start)
-    analysis_from_date = _clamped_history_start((to_date - timedelta(days=analysis_days)).isoformat())
-    fetch_from_date = min(from_date, analysis_from_date)
-    local_rows = local_store.price_history(symbol, stock_market, fetch_from_date, to_date)
+    from_date = _parse_query_date(date_from) or chart_period_start(period, to_date)
+    from_date = min(to_date, max(chart_period_start("max", to_date), from_date))
+    periods = dict.fromkeys(item.strip().lower() for item in level_periods.split(","))
+    level_starts = {item: chart_period_start(item, to_date) for item in periods if item in PERIODS}
+    requested_start = min([from_date, *level_starts.values()])
+    # Prior breakout thresholds start one year before the previous session.
+    # Leave a week for the prior session and a week for cache edge tolerance.
+    fetch_from_date = min(requested_start, to_date - timedelta(days=PERIODS["1y"] + 14))
+    local_rows = local_store.price_history(symbol, stock_market, max(HISTORY_START_DATE, fetch_from_date), to_date)
     local_prices = [_local_price_ohlcv(row) for row in local_rows]
-    local_chart_prices = [row for row in local_prices if row.date >= from_date]
+
+    def history(source, market_prices=(), status=None):
+        by_date = {row.date: row for row in market_prices if fetch_from_date <= row.date <= to_date}
+        by_date.update({row.date: row for row in local_prices})
+        merged = [by_date[day] for day in sorted(by_date)]
+        visible = [row for row in merged if row.date >= from_date]
+        result = _security_history_response(symbol, stock_market, period, source, visible, merged, status)
+        result["coverage"] = _chart_coverage(visible, from_date, to_date)
+        result["level_coverage"] = {key: _chart_coverage(merged, start, to_date) for key, start in level_starts.items()}
+        return result
+
     security = local_store.manual_security(symbol, stock_market) if hasattr(local_store, "manual_security") else None
     known_manual = bool(security) or (
         local_store.manual_security_exists(symbol, stock_market)
@@ -5286,44 +5305,39 @@ def security_history(symbol: str, stock_market: str = "", period: str = "1y", da
     primary_symbol = str((security or {}).get("symbol") or symbol).strip()
     secondary_symbol = str((security or {}).get("secondary_symbol") or "").strip()
     if security and _us_bond_identifier(security):
-        reference = _bond_market_data(security, date_from=from_date.isoformat(), date_to=to_date.isoformat())
+        reference = _bond_market_data(security, date_from=max(HISTORY_START_DATE, from_date).isoformat(), date_to=to_date.isoformat())
         if reference and reference.get("provider") and reference.get("security") and reference.get("status") in {"ok", "partial"}:
             clear_portfolio_cache()
-        response = _security_history_response(symbol, stock_market, period, "manual" if known_manual else "local", local_chart_prices, local_prices)
+        response = history("manual" if known_manual else "local")
         if reference:
             response["market_data"] = reference
         return response
     if known_manual and not secondary_symbol:
-        return _security_history_response(symbol, stock_market, period, "manual", local_chart_prices, local_prices)
+        return history("manual")
     market_hub = hub()
     price_context = {
         "secondary_symbol": secondary_symbol,
         "stock_market": (security or {}).get("stock_market") or stock_market,
     }
+    if isinstance(market_hub, MarketDataHub):
+        price_context["chart_start"] = from_date
     cached_reader = getattr(market_hub, "cached_prices", None)
     saved_prices, saved_status = (
         cached_reader(primary_symbol, fetch_from_date, to_date, **price_context) if cached_reader else ([], {})
     )
-    if any(row.date >= from_date for row in saved_prices):
-        by_date = {row.date.isoformat(): row for row in saved_prices}
-        by_date.update({row.date.isoformat(): row for row in local_prices})
-        merged = [by_date[day] for day in sorted(by_date)]
-        chart_prices = [row for row in merged if row.date >= from_date]
-        source = "merged" if local_prices else "cached"
-        return _security_history_response(symbol, stock_market, period, source, chart_prices, merged, saved_status)
-    prices, status = market_hub.prices(
-        primary_symbol,
-        fetch_from_date,
-        to_date,
-        **price_context,
-    )
-    if len(local_prices) >= len(prices):
-        return _security_history_response(symbol, stock_market, period, "local", local_chart_prices, local_prices, status)
-    by_date = {row.date.isoformat(): row for row in prices}
-    by_date.update({row.date.isoformat(): row for row in local_prices})
-    merged = [by_date[day] for day in sorted(by_date)]
-    chart_prices = [row for row in merged if row.date >= from_date]
-    return _security_history_response(symbol, stock_market, period, "merged", chart_prices, merged, status)
+    # When a full year is requested, make sure a cache beginning exactly
+    # at the visible edge cannot exclude the previous session's lookback.
+    coverage_start = fetch_from_date if requested_start <= chart_period_start("1y", to_date) else requested_start
+    if (not _chart_coverage(saved_prices, coverage_start, to_date)["limited"]
+            and any(row.date >= from_date for row in saved_prices)):
+        return history("merged" if local_prices else "cached", saved_prices, saved_status)
+
+    # A cached year is insufficient for a five-year chart or overlay. Ask
+    # for one coherent series, keeping the saved series on a failed extension.
+    prices, status = market_hub.prices(primary_symbol, fetch_from_date, to_date, **price_context)
+    if saved_prices and chart_price_score(saved_prices, from_date, to_date) > chart_price_score(prices, from_date, to_date):
+        return history("merged" if local_prices else "cached", saved_prices, status)
+    return history("merged" if prices else "local", prices, status)
 
 
 @app.post("/api/local/prices")
