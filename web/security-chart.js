@@ -1,9 +1,9 @@
 // Security detail and alert charts. Group only the drawing, never the history or zoom state.
 window.SecurityPlot = (() => {
   const ink = { up: "#4ddebb", down: "#ff7c89", flat: "#c6d2e1", line: "#5cbaff" };
-  const averages = {
-    7: ["#ffbe5b", "2 3"], 10: ["#c4a2ff", "9 4"],
-    15: ["#ff98cf", "9 3 2 3"], 30: ["#e5edf9", "5 4"],
+  const averageColors = {
+    7: "#b5e564", 10: "#83e8f7", 15: "#ff9261",
+    30: "#e5edf9", 50: "#ff98bd", 200: "#c6a0ff",
   };
   const coord = n => n.toFixed(2);
   const datum = (label, value) => `<span>${esc(t(label))} <bdi dir="ltr">${esc(value)}</bdi></span>`;
@@ -66,7 +66,7 @@ window.SecurityPlot = (() => {
     }
     finish();
     return `${areas ? `<path d="${areas}" fill="url(#stockArea)"/>` : ""}
-      <path d="${path + d}" stroke="${color}" stroke-width="${dash ? 1.7 : 2.2}" stroke-dasharray="${dash || "none"}" stroke-linejoin="round" fill="none"/>${dots}`;
+      <path d="${path + d}" stroke="${color}" stroke-width="${areaBase === null ? 1.6 : 2.2}" stroke-dasharray="${dash || "none"}" stroke-linejoin="round" fill="none"/>${dots}`;
   }
 
   function layout(values, width, hasVolume, count, expandedHeight, hasMarkers = false, tagWidth = 0, hasPanels = false) {
@@ -239,11 +239,10 @@ window.SecurityPlot = (() => {
     if (showCandles && bars.some(b => !b.ohlc)) legend.push(["single", "Single price"]);
     if (hasVolume) legend.push(["volume-up", "Volume · higher close"], ["volume-down", "Volume · lower close"], ["volume-flat", "Volume · unchanged or no comparison"]);
     const key = legend.map(([style, name]) => `<span><i class="key-${style}"></i>${esc(t(name))}</span>`).join("");
-    const curves = maEntries.map(([period, series]) => seriesPath(series, x, y, ...averages[period])).join("") +
+    const curves = maEntries.map(([period, series]) => seriesPath(series, x, y, averageColors[period])).join("") +
       overlays.map(({ series, color, dash }) => seriesPath(series, x, y, color, dash)).join("");
     const maKey = maEntries.map(([period]) => {
-      const [color, dash] = averages[period];
-      return `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/></svg>${esc(t("Adjusted MA"))} ${esc(period)}</span>`;
+      return `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${averageColors[period]}" stroke-width="2.5"/></svg>${esc(t(showCandles ? "Closing MA" : "Adjusted MA"))} ${esc(period)}</span>`;
     }).join("");
     // Keep the price geometry exact. Only move the gutter labels, with
     // short leaders where adjacent levels are closer than a label height.
@@ -274,7 +273,7 @@ window.SecurityPlot = (() => {
         <path d="M${padLeft} ${py}H${right}" stroke="${color}" opacity="${strong ? 1 : .75}" stroke-width="${strong ? 2.5 : strength === "tested" ? 1.65 : 1}" stroke-dasharray="${support ? "6 5" : "2 4"}"/>${anchor}${tag}</g>`;
     }).join("");
     const levelKey = levelLegend(selected, digits, allUnproven);
-    const overlayKey = overlays.map(({ label, color, dash }) => `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/></svg>${esc(t(label))}</span>`).join("");
+    const overlayKey = overlays.map(({ label, color, dash }) => `<span><svg class="ma-key" viewBox="0 0 32 6" aria-hidden="true"><path d="M0 3H32" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash || "none"}"/></svg>${esc(t(label))}</span>`).join("");
     const change = last.price - first.price;
     const priceText = value => `${currencySymbol(currency)}${fmt(Math.abs(value), digits)}`;
     const delta = `${change > 0 ? "+" : change < 0 ? "−" : ""}${priceText(change)} · ${change > 0 ? "+" : ""}${(100*change/first.price).toFixed(2)}%`;
@@ -391,5 +390,5 @@ window.SecurityPlot = (() => {
       .observe(parent, { attributes: true, attributeFilter: ["hidden"] });
   }
 
-  return { render, buckets, installDialog };
+  return { render, buckets, installDialog, averageColors };
 })();

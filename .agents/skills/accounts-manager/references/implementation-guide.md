@@ -410,9 +410,12 @@ Never hide a holding solely because market-data enrichment failed unless the use
   In Candles, the open and close bound the body, with wicks to the high and
   low. Hollow means a rise, filled a fall, and a dash equal open and close.
   Preserve single-price observations as dots and fall back to Line when
-  OHLC is unavailable. Keep the adjusted-close summary and daily adjusted
-  averages distinct from the supplied OHLC. Never assign a level to a
-  different date when its anchor leaves the visible window.
+  OHLC is unavailable. Keep the summary on adjusted closes. Draw averages
+  and Bollinger Bands from the daily prices shown in each mode, including
+  up to 199 earlier closes from `overlay_history` for calculation only.
+  See the [technical analysis guide](../../technical-stock-analysis/SKILL.md)
+  for session boundaries and provider-based events. Never assign a level
+  to a different date when its anchor leaves the visible window.
 - Expand chart moves the same panel into a native dialog. Keep its symbol,
   date, type, period, overlays, zoom, status and retry controls together.
   On phones, use Chart controls to reveal the settings. Verify that closing

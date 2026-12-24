@@ -114,11 +114,19 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
 - Up to ten years of provider OHLC prices are eligible. Cash ex-dates are
   tagged. Returns omit distributions, FX, tax and costs. A split, unexplained
   adjustment jump, invalid candle or missing session restarts the lookback.
-  Missing volume disables relative volume. Price layers require compatible
-  plotted prices. The zoom window limits markers, not the study. Use the
+  Missing volume disables relative volume. The preceding 20-session high/low
+  requires matching provider prices. Zoom limits visible markers. Use the
   marker selector for overlapping dates and keyboard access.
-- Price overlays include native 10/30, 50 and 200-session simple averages,
-  Bollinger bands and the preceding 20-session range. Separate panels show
+- Chart averages (7, 10, 15, 30, 50 and 200 sessions) and Bollinger Bands
+  follow daily adjusted closes in Line and daily closes in Candles before
+  grouping or zoom. Use up to 199 earlier chart closes already available.
+  Require complete consecutive windows, restarting at missing observations
+  and verified segment changes. Do not suppress points for price rounding,
+  adjustments or differences in other OHLC fields. Use the 20-session mean
+  ± twice the population standard deviation. Ten $99 closes then ten $101
+  closes give $98 and $102. Deduplicate repeated periods across controls.
+  Keep summaries, events, studies and alerts on verified provider data.
+- Separate panels show
   Wilder RSI14, MACD(12,26,9), ATR14 in USD and volume divided by the preceding
   20-session mean. Inspect the exact daily session even on grouped candles.
   Hover or tap either plot, or use Shift+Left/Right on price. Zoom, missing

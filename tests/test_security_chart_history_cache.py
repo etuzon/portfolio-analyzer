@@ -212,6 +212,12 @@ def test_short_and_long_views_include_the_same_prior_breakout_evidence(monkeypat
     monkeypatch.setattr(main, "local_store", SimpleNamespace(price_history=lambda *args: []))
     short, long = [main.security_history("XYZ", "NYSE", period=p, level_periods="1y") for p in ("1m", "5y")]
     assert len(short["points"]) == 32
+    assert len(short["overlay_history"]) == 199
+    assert short["overlay_history"] == [
+        {"date": row.date.isoformat(), "close": row.close, "adjusted_close": row.adjusted_close}
+        for row in prices[-231:-32]
+    ]
+    assert long["overlay_history"] == []
     assert short["technical_signals"] == long["technical_signals"]
     assert short["technical_signals"]["confirmed_breakout"]["triggered"]
     assert short["support_resistance"]["1y"]["previous_resistance"]["price"] == 120

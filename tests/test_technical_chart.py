@@ -94,11 +94,12 @@ def test_technical_layers_evidence_and_study(tmp_path, chromium, width, language
     assert "$0.15" in evidence
     assert ("פער בהיסטוריה המאומתת" if language == "he" else "ended follow-up") in evidence
 
-    # Native overlays use the source basis and split at a new segment even with continuous chart points.
+    # Each mode uses its own closes and restarts at the verified segment boundary.
     evaluate("document.querySelector('#technicalLayers input[value=sma]').click()")
-    assert evaluate("qa.plot.querySelector('path[stroke=\"#dfb8ff\"]').getAttribute('d').split('M').length") == 3
+    assert evaluate("qa.plot.querySelector('path[stroke=\"#83e8f7\"]').getAttribute('d').split('M').length") == 3
     evaluate("document.querySelector('[data-security-chart-mode=line]').click()")
-    assert evaluate("!qa.plot.querySelector('path[stroke=\"#dfb8ff\"]') && !$('technicalLayerNote').hidden")
+    assert evaluate("qa.plot.querySelector('path[stroke=\"#83e8f7\"]').getAttribute('d').split('M').length") == 3
+    assert evaluate("$('technicalLayerNote').hidden")
     evaluate("document.querySelector('#technicalLayers input[value=rsi]').click()")
     assert (
         evaluate(

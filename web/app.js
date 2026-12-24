@@ -8275,11 +8275,11 @@ function renderSecurityTechnicalSignal() {
   `;
 }
 
-function securityChartPoints() {
+function securityChartPoints(rows = state.securityHistory || []) {
   const result = [];
   let breakBefore = false;
   const quote = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null;
-  const history = [...(state.securityHistory || [])].sort((a,b) => String(a.date).localeCompare(String(b.date)));
+  const history = [...rows].sort((a,b) => String(a.date).localeCompare(String(b.date)));
   for (const row of history) {
     const close = quote(row.close);
     const price = quote(row.adjusted_close) ?? close ?? quote(row.price);
@@ -8442,10 +8442,16 @@ function renderSecurityChart() {
   const showCandles = state.securityChartMode === "candles" && meta.has_candles && allPoints.some(p => p.ohlc);
   const hasVolume = points.some(p => p.volume > 0);
   const width = frame.clientWidth || 820;
-  const maSeries = Object.fromEntries(state.securityChartMaWindows.map(period => [period,
-    movingAverageSeries(allPoints, Number(period))
-      .filter(p => p.index >= zoomWindow.start && p.index <= zoomWindow.end)
-      .map(p => ({ ...p, index: p.index - zoomWindow.start }))]));
+  // Include pre-range closes only in calculations. Zoom and grouping affect drawing only.
+  const history = meta.overlay_history?.length
+    ? securityChartPoints([...meta.overlay_history, ...state.securityHistory]) : allPoints;
+  const start = history.length - allPoints.length + zoomWindow.start;
+  const range = { start, end: start + points.length, showCandles };
+  const sessions = technical?.chartSessions(history) || history;
+  const layers = technical?.plot(points, sessions, range);
+  const maSeries = Object.fromEntries(state.securityChartMaWindows
+    .filter(period => !layers?.overlays.some(line => line.period === Number(period)))
+    .map(period => [period, movingAverageSeries(sessions, Number(period), range)]));
   const levelData = showCandles ? meta.candle_support_resistance : meta.line_support_resistance;
   const latest = allPoints.at(-1);
   const reference = showCandles ? latest.close ?? latest.price : latest.price;
@@ -8454,7 +8460,7 @@ function renderSecurityChart() {
   const plot = window.SecurityPlot.render({ width, points, maSeries, levels, showCandles,
     moreLevels: state.securityChartMoreLevels,
     expandedHeight: frame.expandedHeight,
-    hasVolume, currency: state.securityDetail?.currency || "USD", technical: technical?.plot(points, showCandles) });
+    hasVolume, currency: state.securityDetail?.currency || "USD", technical: layers });
   const volumeText = hasVolume
     ? `${t("Loaded history")} · ${t("Volume")} ${fmt(meta.volume?.latest ?? allPoints.at(-1).volume, 0)} · ${t("Avg 20D")} ${meta.volume?.average_20d ? fmt(meta.volume.average_20d, 0) : t("N/A")} · ${t("Avg 90D")} ${meta.volume?.average_90d ? fmt(meta.volume.average_90d, 0) : t("N/A")}`
     : t("No volume data from provider for this period");
@@ -8492,7 +8498,7 @@ function renderSecurityChart() {
   if (summaryFocused) frame.querySelector(".stock-levels summary")?.focus({ preventScroll: true });
   attachSecurityChartHover(frame, plot, points);
   attachSecurityChartZoom(frame, allPoints, zoomWindow, plot.dims);
-  technical?.render(points, plot.dims, focusedMarker);
+  technical?.render(points, plot.dims, focusedMarker, layers);
   if (focused) focusSecurityChart();
   if (typeof ResizeObserver !== "undefined" && !frame.chartObserver) {
     frame.chartObserver = new ResizeObserver(() => {
@@ -8527,14 +8533,37 @@ function supportResistanceChartLevels(levels, period, points, reference = levels
   });
 }
 
-function movingAverageSeries(points, window) {
-  if (!window || points.length < window) return [];
-  return points.map((point, index) => {
-    if (index + 1 < window) return null;
-    const slice = points.slice(index + 1 - window, index + 1);
-    if (slice.some((item, i) => i && item.breakBefore)) return null;
-    return { index, value: slice.reduce((total, item) => total + item.price, 0) / window };
-  }).filter(Boolean);
+function movingAverageSeries(points, period, { start = 0, end = points.length, showCandles = false, bands = false } = {}) {
+  if (!period || end < period) return [];
+  const result = [], closes = [];
+  let previousFactor;
+  for (let i = Math.max(0, start - period + 1); i < end; i++) {
+    const point = points[i];
+    const close = showCandles ? point?.close ?? point?.price : point?.price;
+    if (!Number.isFinite(close) || close <= 0) {
+      closes.length = 0;
+      previousFactor = null;
+      continue;
+    }
+    // A large adjustment change signals a potential split on the raw candle scale.
+    const factor = showCandles ? point.price / close : 1;
+    if (point.breakBefore || (previousFactor && (factor / previousFactor < .8 || factor / previousFactor > 1.25))) {
+      closes.length = 0;
+    }
+    previousFactor = factor;
+    closes.push(close);
+    if (closes.length > period) closes.shift();
+    if (closes.length < period || i < start) continue;
+    const value = closes.reduce((sum, x) => sum + x, 0) / period;
+    const sample = { index: i - start, value };
+    if (bands) {
+      const width = 2 * Math.sqrt(closes.reduce((sum, x) => sum + (x - value) ** 2, 0) / period);
+      sample.upper = value + width;
+      sample.lower = value - width;
+    }
+    result.push(sample);
+  }
+  return result;
 }
 
 function attachSecurityChartHover(frame, plot, points) {

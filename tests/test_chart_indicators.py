@@ -2,6 +2,7 @@
 import base64
 import json
 import math
+import statistics
 from datetime import date
 
 import pytest
@@ -92,7 +93,7 @@ def test_indicators_with_verified_daily_history(tmp_path, chromium, monkeypatch,
     evaluate("$('technicalDone').click()")
     capture("chart")
     assert evaluate("$('technicalLayers').hidden && document.activeElement.id==='technicalToggle'")
-    assert evaluate("!!qa.plot.querySelector('path[stroke=\"#ffbd63\"]') && !!qa.plot.querySelector('path[stroke=\"#c6a0ff\"]')")
+    assert evaluate("!!qa.plot.querySelector('path[stroke=\"#ff98bd\"]') && !!qa.plot.querySelector('path[stroke=\"#c6a0ff\"]')")
     assert evaluate("""[...document.querySelectorAll('#technicalLayers,#technicalControls,#technicalResults,#technicalSummary,#expandedChart')]
       .every(el=>el.scrollWidth<=el.clientWidth+1)""")
     assert evaluate("""[...document.querySelectorAll('.technical-indicator svg')].every(svg=>
@@ -223,4 +224,124 @@ def test_indicator_selection_survives_expanded_chart_refit(tmp_path, chromium, t
       return qa.read().includes(expected) && $('technicalSummary').innerText.includes(expected)
         && document.querySelector('[data-indicator-date]').textContent===expected;
     })()""")
+    assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(1560, "he"), (390, "en")])
+def test_price_overlays_follow_daily_chart_closes(tmp_path, chromium, monkeypatch, width, language):
+    command, evaluate = ready(tmp_path, chromium, width, language)
+    command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 920, "mobile": width < 640,
+                                                 "deviceScaleFactor": 1})
+    technical, prices = history(monkeypatch)
+    for i, row in enumerate(prices["points"]):
+        if i < 80 or i % 13 in (0, 1, 3, 4, 5):
+            row["adjusted_close"] = round(row["close"] * .985, 4)
+        if i % 3:
+            row["high"] += .0001
+    evaluate(OPEN_CHART.replace("EXAMPLE", "ABC").replace("NASDAQ", "NYSE"))
+    evaluate("qa.report=" + json.dumps(technical) + ";state.securityHistoryMeta=" + json.dumps(prices) + """
+      ;const draw = SecurityPlot.render;
+      SecurityPlot.render = args => { qa.drawn = args; return draw(args); };
+      state.securityHistory=state.securityHistoryMeta.points;state.securityChartMaWindows=['30'];
+      state.securityChartMode='line';renderSecurityChart();
+      qa.settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+      qa.indicator=key=>document.querySelector('#technicalLayers input[value="'+key+'"]');
+      api=async()=>qa.report;
+      $('expandSecurityChart').click();$('technicalToggle').click();
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    evaluate("for(const k of ['markers','sma50','bands'])qa.indicator(k).click();$('technicalDone').click()")
+    for mode in ("line", "candles"):
+        evaluate(f"document.querySelector('[data-security-chart-mode={mode}]').click();qa.settle()")
+        (tmp_path / f"{width}-{language}-{mode}.png").write_bytes(
+            base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+        assert evaluate("""[...qa.svg().querySelectorAll('path[stroke="#fdbb65"],path[stroke="#ff98bd"],path[stroke="#e5edf9"]')]
+            .map(path=>[path.getAttribute('d').split('M').length-1,path.getAttribute('stroke-dasharray')])""") == [[1, "none"]] * 4
+        assert evaluate("""qa.svg().querySelectorAll('circle[fill="#fdbb65"],circle[fill="#ff98bd"]').length""") == 0
+        closes = [row["adjusted_close" if mode == "line" else "close"] for row in prices["points"]]
+        curves = evaluate("""Object.fromEntries(qa.drawn.technical.overlays.map(l=>[l.period,l.series])
+            .concat([['30',qa.drawn.maSeries['30']]]))""")
+        for key, period in (("upper", 20), ("lower", 20), ("30", 30), ("50", 50)):
+            assert [p["index"] for p in curves[key]] == list(range(period - 1, len(closes)))
+            for sample in curves[key]:
+                end = sample["index"] + 1
+                window = closes[end-period:end]
+                expected = statistics.mean(window)
+                if period == 20:
+                    expected += (2 if key == "upper" else -2) * statistics.pstdev(window)
+                assert sample["value"] == pytest.approx(expected, abs=1e-9)
+        evaluate("setSecurityChartZoom(95,125,250);qa.settle()")
+        for layer in evaluate("qa.drawn.technical.overlays"):
+            assert layer["series"][0]["index"] == 0
+            expected = next(p["value"] for p in curves[str(layer["period"])] if p["index"] == 95)
+            assert layer["series"][0]["value"] == pytest.approx(expected)
+        evaluate("setSecurityChartZoom(0,249,250);qa.settle()")
+    assert evaluate("qa.errors") == []
+
+
+def test_chart_windows_warm_up_and_restart_after_missing_sessions(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, 1366, "en")
+    evaluate(OPEN_CHART + SETUP + """
+      const draw = SecurityPlot.render;
+      SecurityPlot.render = args => { qa.drawn = args; return draw(args); };
+      qa.indices = () => Object.fromEntries(qa.drawn.technical.overlays.map(line=>
+        [line.period, line.series.map(p=>p.index)]));
+      qa.technicalMode='ok';
+      const report=qa.syntheticTechnical;
+      qa.syntheticTechnical=(...args)=>{
+        const result=report(...args);
+        for(const row of result.series) row.segment=1;
+        result.series.splice(215,1);
+        return result;
+      };
+      $('technicalToggle').click();
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    evaluate("""
+      state.securityHistoryMeta.overlay_history=state.securityHistory.splice(0,199);
+      for(const k of ['sma','sma200','bands'])document.querySelector('#technicalLayers input[value='+k+']').click();
+      renderSecurityChart();
+    """)
+    # The first displayed date already has 199 earlier closes. A missing provider
+    # session at index 16 requires full windows again, even if the chart has a price.
+    indices = evaluate("qa.indices()")
+    assert indices["200"] == indices["30"] == list(range(16))
+    assert indices["10"] == list(range(16)) + list(range(26, 41))
+    assert indices["upper"] == indices["lower"] == list(range(16)) + list(range(36, 41))
+    assert evaluate("qa.drawn.points.length") == 41
+    assert evaluate("Object.keys(qa.drawn.maSeries)") == ["7"]
+    evaluate("setSecurityChartZoom(17,30,41)")
+    assert evaluate("qa.indices()") == {"10": list(range(9, 14))}
+    assert evaluate("!qa.drawn.maSeries[30]?.length && !$('technicalLayerNote').hidden")
+    # An omitted chart session also interrupts the window, even with no invalid row.
+    evaluate("state.securityHistory.splice(5,1);setSecurityChartZoom(0,39,40);renderSecurityChart()")
+    assert evaluate("qa.indices().upper") == list(range(5)) + list(range(35, 40))
+    assert evaluate("qa.errors") == []
+
+
+def test_toolbar_preserves_prior_history_and_known_breaks_after_indicators_close(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, 390, "he")
+    evaluate(OPEN_CHART + SETUP + """
+      const draw = SecurityPlot.render;
+      SecurityPlot.render = args => { qa.drawn = args; return draw(args); };
+      qa.counts = () => Object.fromEntries(Object.entries(qa.drawn.maSeries).map(([p, values])=>[p,values.length]));
+      state.securityChartMaWindows=['7','10','15','30'];
+      qa.technicalMode='ok';
+      const full=qa.syntheticTechnical;
+      qa.syntheticTechnical=(...args)=>{
+        const report=full(...args);
+        report.series.splice(0,80);
+        return report;
+      };
+      $('technicalToggle').click();
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    evaluate("setSecurityChartZoom(40,49,240)")
+    assert evaluate("qa.counts()") == {"7": 10, "10": 10, "15": 10, "30": 10}
+    evaluate("setSecurityChartZoom(180,189,240)")
+    expected = {"7": 4, "10": 1, "15": 0, "30": 0}
+    assert evaluate("qa.counts()") == expected
+    evaluate("$('technicalOff').click()")
+    assert evaluate("$('technicalResults').hidden")
+    assert evaluate("qa.counts()") == expected
     assert evaluate("qa.errors") == []

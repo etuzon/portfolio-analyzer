@@ -658,6 +658,8 @@ def _security_history_response(
     status: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     level_source = level_prices if level_prices is not None else prices
+    # Reuse already loaded closes for up to MA200 without extending the visible range.
+    prior = [row for row in level_source if row.date < prices[0].date][-199:] if prices else []
     ma_metrics = moving_averages(prices)
     level_metrics = support_resistance(level_source)
     volume = volume_metrics(prices)
@@ -673,6 +675,10 @@ def _security_history_response(
         "status": status or {},
         "state": "ok" if prices else "error" if failed else "missing",
         "points": [_security_history_point(row) for row in prices],
+        "overlay_history": [
+            {"date": row.date.isoformat(), "close": row.close, "adjusted_close": row.adjusted_close}
+            for row in prior
+        ],
         "moving_averages": ma_metrics,
         "support_resistance": level_metrics,
         "line_support_resistance": support_resistance(level_source, chart=True),

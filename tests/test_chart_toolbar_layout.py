@@ -12,7 +12,8 @@ def ready(tmp_path, chromium, width, language):
     command, evaluate = chromium
     command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 1000, "deviceScaleFactor": 1, "mobile": False})
     command("Page.navigate", {"url": cash_browser_document(tmp_path, language).as_uri()})
-    browser_wait(evaluate, "window.qa?.ready===true")
+    # Chart listeners attach on DOMContentLoaded, after the fixture sets qa.ready.
+    browser_wait(evaluate, "window.qa?.ready===true && document.readyState==='complete'")
     return command, evaluate
 
 

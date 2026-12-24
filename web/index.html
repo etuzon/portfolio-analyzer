@@ -1536,7 +1536,7 @@
                 <p>Open a security for its price chart, moving averages, and support/resistance; use Retry after a chart-loading failure. Exposure edits maintain a local economic-currency profile, distinct from the trading currency. Correct recorded transactions through Positions.</p>
                 <p>In Price chart, Line shows adjusted closes. Candles shows Japanese candlesticks. A hollow body means the close exceeded the open, a filled body means it fell below the open and a dash means they were equal. Wicks show the high and low. A dot marks a single price. If the source lacks candle data, the chart shows a line.</p>
                 <p>Open a holding’s Price chart and choose Indicators beside the zoom buttons. Select price overlays, panels or chart events. Done or Escape closes the controls and keeps your selections visible. Turn off indicators hides them. Your choices are remembered for your user in this browser. Open Indicators to use them on another chart.</p>
-                <p>Hover or tap a chart, or focus the price chart and press Shift with Left or Right, to inspect a single session. Zoom and pan keep the panels aligned. The technical summary uses the inspected date or the last visible date. Missing values stay unavailable. Indicators use provider prices in USD. Overlays appear only on matching prices. Try Candles if adjusted prices differ.</p>
+                <p>Hover or tap a chart, or focus the price chart and press Shift with Left or Right, to inspect a single session. Zoom and pan keep the panels aligned. The technical summary uses the inspected date or the last visible date. Missing values stay unavailable. The summary, panels and events use provider prices in USD and may differ from the chart averages. The previous 20-session range requires matching prices.</p>
                 <p>Trend compares the 50- and 200-session simple averages. A golden cross occurs when the shorter average crosses above the longer one. A death cross occurs when it crosses below. Both need 201 uninterrupted sessions. These describe a past event. Hover over a marker for its rule or use the Chart marker list for dated evidence. Zoom changes the visible markers. The study uses the full eligible history.</p>
                 <p>Momentum shows RSI over 14 sessions and MACD (12, 26) against its 9-session signal. A warning appears when MACD and the moving averages point in opposite directions. Volatility shows 14-session ATR in dollars and as a percentage of the close. Relative volume compares shares traded with the prior 20-session average. Bollinger Bands span two standard deviations on either side of the 20-session average.</p>
                 <p>Signed-in users can study US-listed stocks and ETFs in dollars. The app checks up to ten years of daily candles from configured Alpha Vantage or enabled Yahoo Finance. It reuses cached data and waits until 16:15 New York time to include the current day. Gaps and splits restart the calculations. Price returns exclude dividends, costs and tax. Missing volume disables volume rules. Check the provider settings and retry if history is unavailable or stale.</p>
@@ -1548,7 +1548,7 @@
                 <p>Green ▲ shows support at past lows below the latest close. Red ▼ shows resistance at past highs above it. Each turn needs two observations on each side. Nearby turns form a zone up to 1% wide. The chart shows up to three levels per side. Select More levels for up to five. Zoom hides off-screen lines. Open Level details to see the prices, dates and tests for each period.</p>
                 <p>Thick lines mark strong historical reactions. A test needs five later observations and must be at least ten observations apart from other tests. A reaction is a close at least 2% above the support zone or below the resistance zone within those five observations. A close through the opposite edge resets the count. Strong means at least three reactions and Tested means two. Both require reactions on at least two thirds of tests, including a qualifying turn within 63 observations of the latest price. Weak means fewer than two thirds of at least two tests produced a reaction, with a test within the same recent window. Unproven means evidence is too sparse or old. Overlapping periods show the strongest available rating for each zone. Level details lists each period separately. Past reactions do not guarantee future results.</p>
                 <p>Line uses turns in adjusted closes. Candles use reported highs and lows. Holdings and alerts use adjusted highs and lows, so their levels can differ from the chart. Cross filters, above-resistance and below-support filters, and breakout alerts use levels calculated before the latest session. For crossing checks, a touch of the group average from below keeps it as resistance. A touch from above keeps it as support. A close above prior one-year resistance also needs volume of at least 1.5 times the 20-session average and a close above a rising 30-session moving average to confirm a breakout.</p>
-                <p>Hover, tap or focus the chart and press Shift with Left or Right to inspect prices and volume. Dense candles combine adjacent observations. Check the date range and count above the chart. Volume is summed for the group when available. Moving averages and the change across the visible range use daily adjusted closes. Drag or pinch to zoom, then use Earlier, Later or Reset.</p>
+                <p>Hover, tap or focus the chart and press Shift with Left or Right to inspect prices and volume. Dense candles combine adjacent observations. Check the date range and count above the chart. Volume is summed for the group when available. Moving averages and Bollinger Bands use daily adjusted closes in Line and daily closing prices in Candles, even when candles are grouped. They use earlier data when available and restart after gaps. The change across the visible range uses adjusted closes. Drag or pinch to zoom, then use Earlier, Later or Reset.</p>
                 <p>In Holdings, select Exposure to inspect company exposure. Direct stocks and RSU shares are identified automatically; fund asset categories and FX policy ceilings are not requested for them. Available company evidence shows current verified operating-country and currency facts with each source and information date, plus the provider industry classification when available. A country breakdown is kept as a breakdown. Domicile and trading currency do not establish business exposure. Unknown percentages stay unknown. Research missing evidence through Find missing data with AI, then reopen Exposure after the portfolio refreshes. Reported company facts show saved functional and reporting currencies, revenue and expense currencies, and operating geography separately from complete economic allocations. Each fact retains its scope, report and observation dates, source link, and any conflict or partial-source limitation. Revenue shares and worldwide operations do not fill missing risk allocations. Reported exposure context displays original source passages with separate report, publication and retrieval dates. Verification covers quotation provenance only; these passages do not supply complete risk allocations or increase model data completeness. Source qualifications remain in the quotation, and narrative-only limits stay visible. Selected report tables are labeled as source excerpts and do not establish that the full filing was reviewed. Opening Exposure reads the loaded portfolio and does not start research or change local overrides.</p>
                 <p>For currency exposure, research prioritizes available dated tables of net monetary balances over general accounting descriptions. Reported exposure context preserves the amounts, units, information date and limited scope. Those balances do not establish a complete equity FX allocation.</p>
                 <p>After a temporary AI provider interruption, already-read complete report passages can be revalidated and retained as descriptive context. The request still shows the failure, and missing numerical inputs remain unknown. Request diagnostics include a specific failure reason when available. Use Retry remaining checks after the service recovers; each retry keeps the same call limits.</p>
@@ -2385,7 +2385,7 @@
                   <label><input type="checkbox" value="sma50" /> <span>MA 50</span></label>
                   <label><input type="checkbox" value="sma200" /> <span>MA 200</span></label>
                   <label><input type="checkbox" value="bands" /> <span>Bollinger Bands</span></label>
-                  <label><input type="checkbox" value="sma" /> <span>Native moving averages</span></label>
+                  <label><input type="checkbox" value="sma" /> <span>MA 10 and MA 30</span></label>
                   <label><input type="checkbox" value="levels" /> <span>Previous 20-session range</span></label>
                 </fieldset>
                 <fieldset><legend>Below the chart</legend>
@@ -3989,7 +3989,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=indicators-2"></script>
+  <script src="/i18n.js?v=indicators-3"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4003,8 +4003,8 @@
   <script src="/xray-ui.js?v=2"></script>
   <script src="/dividend-calendar-ui.js?v=1"></script>
   <script src="/portfolio-charts.js?v=1"></script>
-  <script src="/security-chart.js?v=indicators-2"></script>
-  <script src="/technical-analysis.js?v=indicators-2"></script>
+  <script src="/security-chart.js?v=indicators-3"></script>
+  <script src="/technical-analysis.js?v=indicators-3"></script>
   <script src="/benchmark-ui.js?v=4"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
@@ -4049,7 +4049,7 @@
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
   <script src="/company-outlook-accuracy.js?v=outlook-accuracy-v1"></script>
-  <script src="/app.js?v=indicators-2"></script>
+  <script src="/app.js?v=indicators-3"></script>
   <script src="/company-outlook-monitor.js?v=2"></script>
   <script src="/company-outlook-ranking.js?v=outlook-scores-saved-view"></script>
   <script src="/company-outlook-recent.js?v=outlook-evidence-v6"></script>
