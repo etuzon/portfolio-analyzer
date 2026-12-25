@@ -126,7 +126,7 @@ def chart_trends(rows):
     return series, events
 
 
-def pattern_events(rows):
+def pattern_events(rows, *, chart=False):
     """Return the history as known at the cutoff, retaining each original confirmation."""
     events, active, pending = [], [], []
     pivots = {}
@@ -153,6 +153,10 @@ def pattern_events(rows):
                 "status_date": day,
                 "status": "developing" if wait else "confirmed",
             }
+            if chart and rule in ("engulfing_up", "engulfing_down"):
+                event["shape"] = {"candles": [event["anchor"], day], "guides": []}
+            if chart and rule == "hammer":
+                event["shape"] = {"candles": [event["anchor"]], "guides": []}
             events.append(event)
             (pending if wait else active).append((index, direction, event))
 
@@ -265,6 +269,19 @@ def pattern_events(rows):
                     stop=stop,
                     wait=sign * (close - neck) <= 0,
                 )
+                if chart:
+                    middle = next(b for b in rows[k + 1 : j] if b[opposite] == neck)
+                    events[-1]["shape"] = {
+                        "path": [[first["date"], first[key]], [middle["date"], neck], [pivot["date"], pivot[key]]],
+                        "guides": [[[first["date"], neck]]],
+                    }
+    if chart:
+        # The final marker date may move from recognition to confirmation.
+        for event in events:
+            if event["rule"] in ("double_top", "double_bottom"):
+                event["shape"]["guides"][0].append([event["date"], event["level"]])
+                if event["confirmed_on"]:
+                    event["shape"]["path"].append([event["date"], event["price"]])
     return sorted(events, key=lambda item: item["date"])
 
 

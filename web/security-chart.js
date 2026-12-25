@@ -288,6 +288,8 @@ window.SecurityPlot = (() => {
         ${datum("Adjusted close", number(bar.price))}
         ${hasVolume ? datum(bar.count > 1 ? "Total volume" : "Volume", bar.volume == null ? t("N/A") : fmt(bar.volume, 0)) : ""}`;
     };
+    const formation = technical?.drawFormation?.(dims, bars);
+    if (formation) technical.formationNote = formation.note;
     const html = `<div class="stock-summary">
         <span>${esc(t("Adjusted close"))} <strong dir="ltr">${esc(priceText(last.price))}</strong></span>
         <span class="${change > 0 ? "positive" : change < 0 ? "negative" : ""}">${datum("Adjusted change in view", delta)}</span>${caption}${moreButton}
@@ -297,7 +299,7 @@ window.SecurityPlot = (() => {
         <defs><linearGradient id="stockArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${ink.line}" stop-opacity=".22"/><stop offset="1" stop-color="${ink.line}" stop-opacity=".01"/></linearGradient></defs>
         ${dims.grid}${dates}${volumes}
         <path d="M${padLeft} ${priceBottom+8}h${plotWidth}" stroke="#324154"/>
-        ${prices}${curves}${guides}
+        ${prices}${curves}${guides}${formation?.html || ""}
         <g data-security-hover-marker hidden>
           <path data-security-hover-line stroke="#acc4df" stroke-width="1" stroke-dasharray="4 4"/>
           <circle data-security-hover-point r="4" fill="#101926" stroke="#fff" stroke-width="2"/>

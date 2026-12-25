@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 import holidays
 import httpx
 
+from .chart_formations import chart_formations
 from .providers import _PROVIDER_MARKET_LABELS, ProviderError, _valuation_market_key
 from .technical_patterns import alert_values, chart_trends, indicators, pattern_events
 from .technical_study import technical_study
@@ -356,7 +357,7 @@ def analyze(hub, symbol, stock_market, side="above", *, summary=False, alerts=Fa
     runs = [indicators(segment) for segment in (segments[-1:] if summary else segments)]
     markers = []
     for group in runs:
-        for event in pattern_events(group):
+        for event in pattern_events(group, chart=not summary):
             if group is not runs[-1] and event["status"] in ("developing", "confirmed"):
                 # No evidence of either failure or expiry beyond a discontinuity.
                 event["interrupted"] = True
@@ -388,6 +389,10 @@ def analyze(hub, symbol, stock_market, side="above", *, summary=False, alerts=Fa
             points, crosses = chart_trends(group)
             result["series"].extend(points)
             markers.extend(crosses)
+            for event in chart_formations(group):
+                if group is not runs[-1] and event["status"] == "confirmed":
+                    event["interrupted"] = True
+                markers.append(event)
         markers.sort(key=lambda event: event["date"])
     return result
 

@@ -2,14 +2,34 @@
 window.SecurityTechnical = (() => {
   "use strict";
 
+  const patternLabels = {
+    three_black_crows: "Three Black Crows",
+    three_white_soldiers: "Three White Soldiers",
+    evening_star: "Evening Star",
+    morning_star: "Morning Star",
+    hanging_man: "Hanging Man",
+    shooting_star: "Shooting Star",
+    doji: "Doji",
+    engulfing_down: "Bearish engulfing",
+    engulfing_up: "Bullish engulfing",
+    hammer: "Hammer confirmation",
+    bear_flag: "Bear Flag",
+    bull_flag: "Bull Flag",
+    falling_wedge: "Falling Wedge",
+    rising_wedge: "Rising Wedge",
+    descending_triangle: "Descending Triangle",
+    ascending_triangle: "Ascending Triangle",
+    double_bottom: "Double bottom neckline break",
+    double_top: "Double top neckline break",
+    inverse_head_shoulders: "Inverse Head and Shoulders",
+    head_shoulders: "Head and Shoulders",
+  };
   const ruleLabels = {
+    ...patternLabels,
     golden_cross: "Golden cross",
     death_cross: "Death cross",
     breakout: "Close above the previous 20-session high",
     breakdown: "Close below the previous 20-session low",
-    engulfing_up: "Bullish engulfing",
-    engulfing_down: "Bearish engulfing",
-    hammer: "Hammer confirmation",
     rsi_recovery: "RSI recovery through 30",
     rsi_reversal: "RSI reversal through 70",
     divergence_up: "Bullish RSI divergence",
@@ -22,10 +42,23 @@ window.SecurityTechnical = (() => {
     band_down: "Close crosses below lower Bollinger band",
     volume_spike: "Volume at least 1.5 times normal",
     atr_spike: "True range at least twice prior ATR",
-    double_top: "Double top neckline break",
-    double_bottom: "Double bottom neckline break",
   };
   const ruleNotes = {
+    three_black_crows: "After a rise, three long falling candles close progressively lower near their lows. The last two open inside the previous body.",
+    three_white_soldiers: "After a decline, three long rising candles close progressively higher near their highs. The last two open inside the previous body.",
+    evening_star: "After a rise, a long rising body is followed by a small body gapped above it. A long falling candle opens below the small body and closes below the midpoint of the first body.",
+    morning_star: "After a decline, a long falling body is followed by a small body gapped below it. A long rising candle opens above the small body and closes above the midpoint of the first body.",
+    hanging_man: "After three rising closes, a small body has a lower wick at least twice its size and an upper wick no longer than its body. A close below the low within five sessions confirms.",
+    shooting_star: "After three rising closes, a small body has an upper wick at least twice its size and a lower wick no longer than its body. A close below the low within five sessions confirms.",
+    doji: "The candle body is at most 10% of its high–low range. This is a neutral observation.",
+    bear_flag: "A five-session loss of at least 5% is followed by five sessions in a rising channel. The rebound recovers at most half the drop. A close below the channel confirms the break.",
+    bull_flag: "A five-session gain of at least 5% is followed by five sessions in a descending channel. The pullback gives back at most half the gain. A close above the channel confirms the break.",
+    falling_wedge: "Both highs and lows fall by more than 1%. The price channel narrows by at least 20% before a close above the upper boundary.",
+    rising_wedge: "Both highs and lows rise by more than 1%. The price channel narrows by at least 20% before a close below the lower boundary.",
+    descending_triangle: "Two lows within 1% form a floor. The second high is more than 1% lower. A close below both lows confirms the break.",
+    ascending_triangle: "Two highs within 1% form a ceiling. The second low is more than 1% higher. A close above both highs confirms the break.",
+    inverse_head_shoulders: "After a decline, the head is at least 2% below both shoulders. The shoulders differ by at most 3%. A close above the line through the two highs confirms the pattern.",
+    head_shoulders: "After a rise, the head is at least 2% above both shoulders. The shoulders differ by at most 3%. A close below the line through the two lows confirms the pattern.",
     golden_cross: "The 50-session average crossed above the 200-session average.",
     death_cross: "The 50-session average crossed below the 200-session average.",
     breakout: "The close exceeds the highest high of the preceding 20 completed sessions.",
@@ -98,13 +131,18 @@ window.SecurityTechnical = (() => {
     return ["US", "NYSE", "NASDAQ", "AMEX", "NYSEARCA", "NYSE AMERICAN", "NYSE ARCA"].includes(venue) ? venue : String(selected?.market_key || venue);
   };
   const sources = { alpha_vantage: "Alpha Vantage", yahoo_finance: "Yahoo Finance" };
-  const markerLabel = event => [t(ruleLabels[event.rule]), formatDate(event.date), t(statuses[event.status] || "N/A")].join(" · ");
+  const markerLabel = event => {
+    const parts = [t(ruleLabels[event.rule]), formatDate(event.date), t(statuses[event.status] || "N/A")];
+    if (event.sharedDate) parts.push(t("Pattern anchor date") + " " + formatDate(event.anchor));
+    return parts.join(" · ");
+  };
 
   let viewDetail, expanded = false, series = new Map(), markers = [], data = null, side = "above";
   let actionDays = [];
   let loading = false, error = false, controller = null, archiveStatus = "", archiveBusy = false, selectedMarker = "";
   let chartContext = null, studyContext = null, requestVersion = 0;
-  const eventLayer = rule => ["golden_cross", "death_cross"].includes(rule) ? "cross"
+  const eventLayer = rule => Object.hasOwn(patternLabels, rule) ? "patterns"
+    : ["golden_cross", "death_cross"].includes(rule) ? "cross"
     : rule.startsWith("divergence_") ? "divergence" : "markers";
   const layers = new Set();
   let menuOpen = false, owner, activePoints = [], activeDims, pinnedDay;
@@ -183,6 +221,14 @@ window.SecurityTechnical = (() => {
       actionDays = [...new Set([...actionDays, ...(result.action_dates || [])])].sort();
       markers = (result.markers || []).filter(event => Object.hasOwn(ruleLabels, event.rule))
         .map(event => ({ ...event, id: String(event.id ?? [event.rule, event.date, event.anchor].join("|")) }));
+      const sameDay = new Map();
+      for (const item of markers) {
+        if (!item.shape) continue;
+        const key = item.rule + "|" + item.date;
+        const prior = sameDay.get(key);
+        if (prior) item.sharedDate = prior.sharedDate = true;
+        sameDay.set(key, item);
+      }
       chartContext = null;
     } catch {
       if (!isCurrent()) return;
@@ -231,7 +277,7 @@ window.SecurityTechnical = (() => {
   }
 
   function inView(points) {
-    if (!enabledLayers(["markers", "cross", "divergence"]).length) return [];
+    if (!enabledLayers(["markers", "cross", "divergence", "patterns"]).length) return [];
     const dates = new Map(points.map((point, index) => [point.date, index]));
     return markers.filter(event => layers.has(eventLayer(event.rule)) && dates.has(event.date)).map(event => ({ ...event, index: dates.get(event.date) }));
   }
@@ -254,6 +300,8 @@ window.SecurityTechnical = (() => {
   function plot(points, history, range) {
     if (!expanded) return null;
     const annotations = inView(points);
+    const patterns = annotations.filter(item => item.shape);
+    const chosen = annotations.find(item => item.id === selectedMarker) || patterns.at(-1) || annotations.at(-1);
     const selected = enabledLayers(Object.keys(overlayLayers));
     const bands = layers.has("bands") ? movingAverageSeries(history, 20, { ...range, bands: true }) : [];
     const levels = layers.has("levels") ? previousRange(history, range) : [];
@@ -273,11 +321,14 @@ window.SecurityTechnical = (() => {
     return {
       overlays, short, rangeUnavailable: layers.has("levels") && !levels.length,
       hasPanels: series.size > 0 && enabledLayers(Object.keys(indicators)).length > 0,
-      drawMarkers: annotations.length ? dims => markerRail(annotations, dims) : null,
+      patterns, chosen,
+      drawFormation: chosen?.shape ? (dims, bars) =>
+        ChartFormations.draw(chosen, points, series, range.showCandles, dims, bars) : null,
+      drawMarkers: annotations.length ? dims => markerRail(annotations, dims, chosen?.id) : null,
     };
   }
 
-  function markerRail(events, dims) {
+  function markerRail(events, dims, activeId) {
     const groups = [];
     for (const event of [...events].sort((a, b) => a.index - b.index)) {
       const at = dims.x(event.index);
@@ -288,7 +339,7 @@ window.SecurityTechnical = (() => {
 
     return groups.map(group => {
       const { events: items, at } = group;
-      const event = items.find(item => item.id === selectedMarker) || items.at(-1);
+      const event = items.find(item => item.id === activeId) || items.filter(item => item.shape).at(-1) || items.at(-1);
       const cluster = items.length > 1;
       const label = cluster
         ? `${fmt(items.length, 0)} ${t("nearby chart markers")} · ${markerLabel(event)}`
@@ -300,7 +351,7 @@ window.SecurityTechnical = (() => {
       return `<g class="technical-plot-marker ${cluster ? "cluster" : direction} ${cluster ? "" : esc(event.status)}" transform="translate(${at.toFixed(2)} 16)"
           data-technical-marker="${esc(event.id)}" data-technical-marker-group="${esc(JSON.stringify(items.map(item => item.id)))}"
           role="button" tabindex="0" aria-label="${esc(title)}" aria-controls="technicalEvidence"
-          aria-pressed="${items.some(item => item.id === selectedMarker)}">
+          aria-pressed="${items.some(item => item.id === activeId)}">
           <title>${esc(title)}</title>
           <rect class="technical-marker-hit" x="-15" y="-15" width="30" height="31" rx="5"/>
           <path class="technical-marker-stem" d="M0 12v10"/>
@@ -414,7 +465,18 @@ window.SecurityTechnical = (() => {
   function markerEvidence(event) {
     if (!event) return `<p class="section-note">${local("No pattern markers in this chart range.")}</p>`;
     const dividend = series.get(event.date)?.dividend;
-    const dividendNote = dividend > 0 ? `<p class="section-note">${local("This session was an ex-dividend date. The distribution may affect the price move.")} ${price(dividend)}</p>` : "";
+    let dividendNote = dividend > 0 ? `<p class="section-note">${local("This session was an ex-dividend date. The distribution may affect the price move.")} ${price(dividend)}</p>` : "";
+    if (event.shape) {
+      const start = ChartFormations.firstDate(event);
+      const dates = [...series.values()].filter(b => b.dividend > 0 && b.date >= start && b.date < event.date);
+      if (dates.length) dividendNote += `<p class="section-note">${local("Earlier ex-dividend dates in this pattern may affect price comparisons.")}
+        ${dates.map(b => date(b.date)).join(", ")}</p>`;
+    }
+    if (event.rule === "doji") {
+      return `<div class="technical-evidence-summary"><strong>${local(ruleLabels[event.rule])}</strong>
+        · ${date(event.date)} · ${local("Provider close at marker")} ${price(event.price)}
+        <p class="section-note">${local(ruleNotes[event.rule])}</p>${dividendNote}</div>`;
+    }
     if (eventLayer(event.rule) === "cross") {
       return `<div class="technical-evidence-summary"><strong>${local(ruleLabels[event.rule])}</strong>
         · ${date(event.date)} · ${local("MA 50")} ${price(event.value)} · ${local("MA 200")} ${price(event.reference)}
@@ -427,6 +489,7 @@ window.SecurityTechnical = (() => {
       ${dividendNote}
       </div>
       <dl class="technical-facts">
+        ${event.shape ? numberField("Pattern start", date(ChartFormations.firstDate(event))) : ""}
         ${numberField("Pattern anchor date", date(event.anchor))}
         ${numberField("Chart marker date", date(event.date))}
         ${numberField("Confirmed on", date(event.confirmed_on))}
@@ -466,11 +529,28 @@ window.SecurityTechnical = (() => {
     if (status.textContent !== content) status.textContent = content;
   }
 
-  function renderMarkers(points, dims) {
+  function renderFormationTools(plot) {
+    const patterns = plot?.patterns || [];
+    const enabled = layers.has("patterns") && series.size && activePoints.length;
+    $("formationTools").hidden = !enabled;
+    if (!enabled) return;
+    const choice = $("formationChoice");
+    choice.hidden = choice.labels[0].hidden = !patterns.length;
+    choice.innerHTML = '<option value="" disabled>' + local("Detected pattern") + '</option>' +
+      [...patterns].reverse().map(item => `<option value="${esc(item.id)}">${esc(markerLabel(item))}</option>`).join("");
+    choice.value = plot?.chosen?.shape ? plot.chosen.id : "";
+    $("formationZoom").hidden = !choice.value ||
+      !state.securityHistory.some(p => p.date === ChartFormations.firstDate(plot.chosen));
+    $("formationNote").textContent = !patterns.length ? t("No chart or candlestick patterns in view.")
+      : plot.formationNote ? t(plot.formationNote) : "";
+  }
+
+  function renderMarkers(points, dims, plot) {
     const events = inView(points).reverse();
     const select = $("technicalMarker");
-    const event = events.find(item => item.id === selectedMarker) || events[0];
-    $("technicalPatterns").hidden = !enabledLayers(["markers", "cross", "divergence"]).length || !data?.series?.length;
+    const event = plot?.chosen || events[0];
+    renderFormationTools(plot);
+    $("technicalPatterns").hidden = !enabledLayers(["markers", "cross", "divergence", "patterns"]).length || !data?.series?.length;
     select.innerHTML = events.map(item => `<option value="${esc(item.id)}">${esc(markerLabel(item))}</option>`).join("");
     select.disabled = !event;
     select.value = event?.id ?? "";
@@ -590,12 +670,12 @@ window.SecurityTechnical = (() => {
     renderStatus();
     if (!expanded) return;
     renderStudy();
-    const context = [data, state.language, points[0]?.date, points.at(-1)?.date, points.length, dims?.width, dims?.padLeft, dims?.plotWidth, state.securityHistory];
+    const context = [data, state.language, points[0]?.date, points.at(-1)?.date, points.length, dims?.width, dims?.padLeft, dims?.plotWidth, state.securityHistory, state.securityChartMode, plotLayers?.formationNote];
     if (!chartContext || context.some((item, i) => item !== chartContext[i])) {
-      renderMarkers(points, dims);
+      renderMarkers(points, dims, plotLayers);
       chartContext = context;
     }
-    const selected = markers.find(event => event.id === selectedMarker && layers.has(eventLayer(event.rule)));
+    const selected = plotLayers?.chosen?.shape || plotLayers?.chosen?.id === selectedMarker ? plotLayers.chosen : null;
     const index = points.findIndex(point => point.date === (pinnedDay || selected?.date));
     if (index >= 0) $("securityDetailChart").inspectSession?.(index);
     else inspect(points.length - 1);
@@ -707,6 +787,12 @@ window.SecurityTechnical = (() => {
     $("technicalLayers").addEventListener("change", event => {
       const box = event.target.closest("input[type=checkbox]");
       if (!box) return;
+      if (box.value === "patterns") {
+        if (box.checked || markers.some(m => m.id === selectedMarker && m.shape)) {
+          selectedMarker = "";
+          pinnedDay = null;
+        }
+      }
       if (box.checked) layers.add(box.value);
       else layers.delete(box.value);
       try {
@@ -714,6 +800,19 @@ window.SecurityTechnical = (() => {
       } catch { /* This view still works when browser storage is disabled. */ }
       chartContext = null;
       renderSecurityChart();
+    });
+    $("formationChoice").addEventListener("change", event => selectMarker(event.target.value));
+    $("formationZoom").addEventListener("click", () => {
+      const item = markers.find(m => m.id === $("formationChoice").value);
+      if (!item?.shape) return;
+      const points = securityChartPoints();
+      const first = points.findIndex(p => p.date === ChartFormations.firstDate(item));
+      const last = points.findIndex(p => p.date === item.date);
+      if (first < 0 || last < 0) return;
+      selectedMarker = item.id;
+      pinnedDay = null;
+      chartContext = null;
+      setSecurityChartZoom(first - 4, last + 3, points.length, { focusChart: true });
     });
     $("technicalMarker").addEventListener("change", event => selectMarker(event.target.value));
     $("securityDetailChart").addEventListener("click", event => {
@@ -732,7 +831,10 @@ window.SecurityTechnical = (() => {
     $("technicalCalibrationEvent").addEventListener("change", () => renderCalibration(currentHorizon()));
     $("technicalArchive").addEventListener("click", saveReplay);
     $("technicalExplain").addEventListener("click", () => {
-      if (!$("technicalExplain").hidden) window.explainTechnicalAnalysis(data, markers.find(event => event.id === $("technicalMarker").value));
+      if (!$("technicalExplain").hidden) {
+        const visible = markers.filter(event => layers.has(eventLayer(event.rule)));
+        window.explainTechnicalAnalysis({ ...data, markers: visible }, visible.find(event => event.id === $("technicalMarker").value));
+      }
     });
   }
 

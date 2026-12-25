@@ -159,9 +159,19 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   prior MA50 ≤ MA200 then MA50 > MA200, with reversed inequalities for a death
   cross. Two hundred $100 closes followed by $110 yield $100.20 vs $100.05.
   These dated observations never enter saved rules or the study. Select them,
-  RSI divergence or other patterns independently. Check ex-dividend warnings.
+  RSI divergence or other chart events independently. Check ex-dividend warnings.
   Verify daily examples and English/Hebrew chart interaction with
   `./.venv/bin/python -m pytest -q tests/test_chart_indicators.py tests/test_technical_chart.py`.
+- Price chart → Indicators → Chart events → Chart and candlestick patterns
+  is one opt-in layer remembered per browser user. Select one visible match
+  in Detected pattern, or use the shared Chart marker picker. Zoom to pattern
+  frames the dates in loaded history. With a partial window, grouped candles,
+  Line or a mismatched source, show the dates only. Retrieve the same verified
+  report as other technical indicators and use its retry control. See
+  [the recognition rules](references/charts.md#dashboard-patterns). Simulate
+  one detector at a time with `tests/test_chart_formations.py`. Check the
+  positive, near miss, first eligible date, rendered path and toggle before
+  moving to the next detector.
 - Portfolio Signals → Technical patterns uses the same confirmation as
   `app/technical_patterns.py`. Admins and Operators can save a condition
   fixed at 1. Only the last eligible completed session can fire. Exclude

@@ -426,6 +426,13 @@ Never hide a holding solely because market-data enrichment failed unless the use
   See the [technical analysis guide](../../technical-stock-analysis/SKILL.md)
   for session boundaries and provider-based events. Never assign a level
   to a different date when its anchor leaves the visible window.
+- The single opt-in Chart and candlestick patterns checkbox controls the
+  20 pattern types, including the five legacy formations. Keep unrelated
+  indicator events separately selectable. Use the signed-in technical
+  report's dated shapes. Keep outlines on matching individual raw candles
+  and highlight dates on adjusted, grouped, incomplete or differing bars.
+  Verify selection, keyboard, zoom and status separately from alerts with
+  `tests/test_chart_formations.py`.
 - Expand chart moves the same panel into a native dialog. Keep its symbol,
   date, type, period, overlays, zoom, status and retry controls together.
   On phones, use Chart controls to reveal the settings. Verify that closing
