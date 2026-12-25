@@ -138,6 +138,7 @@ window.SecurityTechnical = (() => {
   };
 
   let viewDetail, expanded = false, series = new Map(), markers = [], data = null, side = "above";
+  let markerHistory;
   let actionDays = [];
   let loading = false, error = false, controller = null, archiveStatus = "", archiveBusy = false, selectedMarker = "";
   let chartContext = null, studyContext = null, requestVersion = 0;
@@ -183,6 +184,7 @@ window.SecurityTechnical = (() => {
     series = new Map();
     actionDays = [];
     markers = [];
+    markerHistory = null;
     side = "above";
     $("technicalSide").value = side;
     $("technicalHorizon").value = "5";
@@ -217,6 +219,7 @@ window.SecurityTechnical = (() => {
       actionDays = [...new Set([...actionDays, ...(result.action_dates || [])])].sort();
       markers = (result.markers || []).filter(event => Object.hasOwn(ruleLabels, event.rule))
         .map(event => ({ ...event, id: String(event.id ?? [event.rule, event.date, event.anchor].join("|")) }));
+      markerHistory = ChartMarkerHistory(result.series || [], markers);
       const sameDay = new Map();
       for (const item of markers) {
         if (!item.shape) continue;
@@ -344,7 +347,7 @@ window.SecurityTechnical = (() => {
       const score = state.language === "he" ? bidiIsolate(info.score, "ltr") : info.score;
       const title = [label, t("Original direction score"), score, t(info.label), t(info.meaning),
         info.statusDate && t("Current status date") + " " + formatDate(info.statusDate),
-        t(info.status), ...info.warnings].filter(Boolean).join(" · ");
+        t(info.status), ...info.warnings, ...historyLines(event, markerHistory(event))].filter(Boolean).join(" · ");
       const direction = event.direction === "up" ? "up" : event.direction === "down" ? "down" : "neutral";
       const icon = cluster ? fmt(items.length, 0) : event.status === "failed" ? "×" :
         event.status === "developing" ? "◇" : { up: "▲", down: "▼", neutral: "◆" }[direction];
@@ -524,9 +527,45 @@ window.SecurityTechnical = (() => {
     return { direction, score, label, status, meaning, statusDate, warnings };
   }
 
+  const resultLabels = {
+    success: "Succeeded", failed: "Failed", up: "Up", down: "Down", flat: "Flat",
+    pending: "Pending", unavailable: "Unavailable",
+  };
+
+  function historyLines(event, history) {
+    if (!history) return [];
+    const { previous, counts, total } = history;
+    if (!previous) return [t("No earlier matches in the available history.")];
+    const neutral = event.direction === "neutral";
+    const keys = neutral ? ["up", "down", "flat"] : ["success", "failed", "flat"];
+    if (counts.pending) keys.push("pending");
+    if (counts.unavailable) keys.push("unavailable");
+    const summary = keys.map(key => t(resultLabels[key]) + " " + fmt(counts[key], 0)).join(" · ");
+    const result = previous.invalidated ? "Failed (invalidated)" : resultLabels[previous.outcome];
+    const detail = [t(result)];
+    if (previous.end) {
+      const change = previous.change;
+      const sign = change < 0 ? "−" : change > 0 ? "+" : "";
+      const amount = change && Math.abs(change) < .01
+        ? (change < 0 ? "↓" : "↑") + " <" + fmt(.01) + "%"
+        : sign + fmt(Math.abs(change), 2) + "%";
+      detail.push(formatDate(previous.end), t("Price change") + " " + bidiIsolate(amount, "ltr"));
+    }
+    const method = neutral ? "Price change after five sessions. Neutral signals have no success or failure."
+      : event.status === "observed" ? "Success means the fifth close moved in the indicated direction."
+      : event.direction === "up" ? "Success requires a higher close after five trading sessions without invalidation."
+      : "Success requires a lower close after five trading sessions without invalidation.";
+    return [
+      t("Earlier matches for this security") + " · " + fmt(total, 0) + " · " + t("As of") + " " + formatDate(event.date),
+      t("Previous match") + " " + formatDate(previous.date), detail.join(" · "), summary, t(method),
+    ];
+  }
+
   function markerTipContent(event) {
     const { direction, score, label, status, meaning, statusDate, warnings } = markerInterpretation(event);
     const earlier = event.confirmed_on && event.confirmed_on !== statusDate;
+    const history = markerHistory(event);
+    const [heading, last, result, totals, method] = historyLines(event, history);
     return `<strong>${local(ruleLabels[event.rule])} · ${date(event.date)}</strong>
       <div class="marker-direction" data-direction="${direction}">${local("Original direction score")} ${numeric(score)} · ${local(label)}</div>
       <div>${local(meaning)}</div>
@@ -534,15 +573,23 @@ window.SecurityTechnical = (() => {
       ${earlier ? `<div>${local("Confirmed on")} ${date(event.confirmed_on)}</div>` : ""}
       <div>${local(status)}</div></div>
       ${warnings.map(text => `<div class="marker-warning">${esc(text)}</div>`).join("")}
+      ${heading ? `<div class="marker-history"><strong>${esc(heading)}</strong>
+        ${last ? `<div>${esc(last)}</div>
+        <div class="marker-previous" data-outcome="${history.previous.outcome}">${esc(result)}</div>
+        <div>${esc(totals)}</div><small>${esc(method)}</small>` : ""}</div>` : ""}
       <small>${local("The score shows direction only. It gives no strength or probability estimate.")}</small>`;
   }
 
   function connectMarkerTip() {
     const field = $("technicalMarkerField"), select = $("technicalMarker");
     const button = $("technicalMarkerHelp"), tip = $("technicalMarkerTip");
+    // The expanded chart can refit after the picker has received focus,
+    // moving the field without a window resize or a scroll event.
+    const layout = new ResizeObserver(position);
     let pinned = false, timer;
     function hide() {
       clearTimeout(timer);
+      layout.disconnect();
       pinned = false;
       tip.hidden = true;
       button.setAttribute("aria-expanded", "false");
@@ -562,6 +609,9 @@ window.SecurityTechnical = (() => {
     function show() {
       clearTimeout(timer);
       if (select.disabled || !tip.hasChildNodes()) return;
+      if (tip.hidden) {
+        for (const id of ["securityDetailChart", "technicalControls", "technicalIndicators"]) layout.observe($(id));
+      }
       tip.hidden = false;
       button.setAttribute("aria-expanded", "true");
       position();

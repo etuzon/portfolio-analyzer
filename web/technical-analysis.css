@@ -343,7 +343,7 @@
 #technicalMarkerTip {
   position: fixed;
   z-index: 12001;
-  width: min(370px, calc(100% - 20px));
+  width: min(410px, calc(100% - 20px));
   box-sizing: border-box;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -362,6 +362,9 @@
 #technicalMarkerTip .marker-direction { margin-block: 5px; font-weight: 650; }
 #technicalMarkerTip [data-direction="up"] { color: #72ebc7; }
 #technicalMarkerTip [data-direction="down"] { color: #ffa3ae; }
-#technicalMarkerTip .marker-status { border-top: 1px solid #385068; margin-top: 8px; padding-top: 8px; }
+#technicalMarkerTip :is(.marker-status, .marker-history) { border-top: 1px solid #385068; margin-top: 8px; padding-top: 8px; }
+#technicalMarkerTip .marker-previous { margin-block: 4px; font-weight: 600; }
+#technicalMarkerTip [data-outcome="success"] { color: #72ebc7; }
+#technicalMarkerTip [data-outcome="failed"] { color: #ffa3ae; }
 #technicalMarkerTip .marker-warning { color: #ffd18c; margin-top: 5px; }
 #technicalMarkerTip small { display: block; margin-top: 6px; color: #b2c6dc; font-size: 12px; }

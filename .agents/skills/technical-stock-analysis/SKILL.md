@@ -188,6 +188,22 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   sessions after `confirmed_on`. Use the event's `status_date` for the
   status and flag interrupted or stale follow-up. Test the picker in both
   modal and expanded chart using `tests/test_chart_marker_tooltip.py`.
+- Earlier matches in the tooltip and chart marker title use the full
+  available report for the selected listing, independent of zoom. Match
+  rule and original direction strictly before the marker date. Use only
+  confirmed signals or dated observations. When anchors coincide on a
+  confirmation date, use the most recent anchor once. Keep pending and
+  interrupted samples separate. Do not reveal outcomes beyond the selected
+  marker's close, even if its displayed status changed later.
+  In `web/chart-marker-history.js`, success requires a strict directional
+  move from the provider close to the fifth later session in one segment.
+  A recorded invalidation through that session takes precedence. Report
+  the actual price change through invalidation or the fifth close. A rise
+  from $100 to $103 succeeds for an up signal unless invalidated, e.g. a
+  $98 close through a $99 stop on session two reports failure and −2%.
+  Equality is flat. Neutral events show up, down or flat without grading.
+  Counts may overlap and do not estimate probabilities or trading returns.
+  Test the date cutoff and aggregation with `tests/test_chart_marker_history.py`.
 - Portfolio Signals → Technical patterns uses the same confirmation as
   `app/technical_patterns.py`. Admins and Operators can save a condition
   fixed at 1. Only the last eligible completed session can fire. Exclude

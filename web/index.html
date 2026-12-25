@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="/sovereign-credit-ratings.css?v=1" />
   <link rel="stylesheet" href="/portfolio-charts.css?v=account-flows-1" />
   <link rel="stylesheet" href="/security-chart.css?v=1" />
-  <link rel="stylesheet" href="/technical-analysis.css?v=marker-tip-1" />
+  <link rel="stylesheet" href="/technical-analysis.css?v=marker-history-1" />
   </head>
   <body>
     <div id="authOverlay" class="auth-overlay">
@@ -1546,6 +1546,7 @@
                 <p>Momentum shows RSI over 14 sessions and MACD (12, 26) against its 9-session signal. A warning appears when MACD and the moving averages point in opposite directions. Volatility shows 14-session ATR in dollars and as a percentage of the close. Relative volume compares shares traded with the prior 20-session average. Bollinger Bands use the last 20 available daily closes and extend two standard deviations above and below their average.</p>
                 <p>Signed-in users can study US-listed stocks and ETFs in dollars. The app checks up to ten years of daily candles from configured Alpha Vantage or enabled Yahoo Finance. It reuses cached data and waits until 16:15 New York time to include the current day. Gaps in provider data and splits restart the technical study. Price returns exclude dividends, costs and tax. Missing volume disables volume rules. Check the provider settings and retry if history is unavailable or stale.</p>
                 <p>Hover over Chart marker, focus it with the keyboard or tap the info button to see the original direction score. A bullish marker scores +1, a neutral marker 0 and a bearish marker −1. The score stays the same after expiry or failure. Confirmed means the rule was met. Expired means five trading sessions passed after confirmation or the setup never confirmed in time. The score does not measure strength or predict returns. Press Escape to dismiss the tooltip.</p>
+                <p>Earlier matches use the available provider history for this security up to the selected marker date, even when zoomed. Each date counts once for the same rule and direction. Only confirmed signals and dated observations qualify. If several patterns confirm together, the latest anchor counts. A bullish signal succeeds if the fifth trading session closes higher, a bearish one if it closes lower. An earlier invalidation through session five counts as failure even if the price recovers. The previous match shows the price change to failure or the fifth close. Flat, pending and interrupted cases stay separate. Neutral markers show price direction only. Counts can overlap and do not predict future results.</p>
                 <p>An emerging hammer, divergence or double top or bottom has five sessions to confirm. A confirmed marker expires after five more sessions. A close beyond the invalidation level in the opposite direction marks failure. Range and band breaks use the crossed level. Other directional events use the opposite candle or pattern extreme. Pivot shapes are interpretations and need two later sessions before they can appear.</p>
                 <p>Choose a high or low and a horizon of 5, 10, 20 or 60 sessions. Each historical test fixes the preceding 20-session extreme through its start date. The first close strictly beyond it counts as an alert. A subsequent gain compares the next open with the close one full horizon after that alert. Check the sample counts and uncertainty before comparing with all starting dates. Historical rates and calibration do not establish a live forecast.</p>
                 <p>Admins and Operators can use Save replay to retain dated estimates and outcomes locally when available. If the history changes, reload before saving. Explain technical evidence with AI prepares an editable question for the portfolio assistant. Review it before sending.</p>
@@ -4021,7 +4022,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=indicator-sessions-1"></script>
+  <script src="/i18n.js?v=marker-history-1"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4037,7 +4038,8 @@
   <script src="/portfolio-charts.js?v=account-flows-1"></script>
   <script src="/security-chart.js?v=patterns-1"></script>
   <script src="/chart-formations.js?v=1"></script>
-  <script src="/technical-analysis.js?v=indicator-sessions-1"></script>
+  <script src="/chart-marker-history.js?v=1"></script>
+  <script src="/technical-analysis.js?v=marker-history-1"></script>
   <script src="/benchmark-ui.js?v=4"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
