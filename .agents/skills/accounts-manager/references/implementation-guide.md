@@ -413,9 +413,10 @@ Never hide a holding solely because market-data enrichment failed unless the use
   OHLC is unavailable. Keep the summary on adjusted closes. Draw averages
   and Bollinger Bands from the daily prices shown in each mode, including
   up to 199 earlier closes from `overlay_history` for calculation only.
-  Honor `break_before` on both arrays for missing US trading sessions.
-  Chart overlays work while technical data loads or fails. Missing provider
-  candles alone must never remove valid chart closes.
+  Honor `break_before` on both arrays as a drawing break for a missing US
+  trading session. Keep the rolling window of available chart closes.
+  Chart overlays work while technical data loads or fails. Extra or missing
+  provider dates must never remove valid chart closes.
   See the [technical analysis guide](../../technical-stock-analysis/SKILL.md)
   for session boundaries and provider-based events. Never assign a level
   to a different date when its anchor leaves the visible window.

@@ -209,7 +209,8 @@ def _yahoo(provider, symbol, end):
     (adjusted,) = result["indicators"]["adjclose"]
     events = result.get("events", {})
     dividends = {_ny_day(e["date"]): e["amount"] for e in events.get("dividends", {}).values()}
-    boundaries = {_ny_day(e["date"]) for kind in ("splits", "capitalGains") for e in events.get(kind, {}).values()}
+    splits = {_ny_day(e["date"]) for e in events.get("splits", {}).values()}
+    boundaries = splits | {_ny_day(e["date"]) for e in events.get("capitalGains", {}).values()}
 
     def at(values, i):
         return values[i] if isinstance(values, list) and i < len(values) else None
@@ -225,7 +226,7 @@ def _yahoo(provider, symbol, end):
         )
     # Events have their own timestamps. A local chart price can exist even
     # when the provider omitted the corresponding quote entirely.
-    actions = {day.isoformat() for day in boundaries if start <= day <= end and _session(day)}
+    actions = {day.isoformat() for day in splits if start <= day <= end and _session(day)}
     return _valuation_market_key(meta["exchangeName"]), rows, True, actions
 
 
@@ -305,7 +306,9 @@ def _history(hub, symbol, market, end):
                 venue, raw, use_technical_cache, action_dates = reader(provider, symbol, end)
                 if venue not in VENUES or (market in VENUES and market != venue):
                     raise ValueError
-                segments, reasons = split_history(raw, end, action_dates=action_dates)
+                # Yahoo supplies split dates separately. Its strict study also
+                # treats capital gains as boundaries, unlike raw chart prices.
+                segments, reasons = split_history(raw, end, action_dates=action_dates if reader is _alpha else None)
                 # Publish freshness only after checking the final timestamp and candle.
                 if use_technical_cache and segments and segments[-1][-1]["date"] == end.isoformat():
                     stamp = f"technical:{provider.name}:{symbol}:session"

@@ -286,7 +286,7 @@ def test_price_overlays_follow_daily_chart_closes(tmp_path, chromium, monkeypatc
     assert evaluate("qa.errors") == []
 
 
-def test_chart_windows_warm_up_and_restart_after_missing_sessions(tmp_path, chromium):
+def test_chart_windows_use_available_closes_across_mismatched_session_dates(tmp_path, chromium):
     _, evaluate = ready(tmp_path, chromium, 1366, "en")
     evaluate(OPEN_CHART + SETUP + """
       const draw = SecurityPlot.render;
@@ -318,13 +318,27 @@ def test_chart_windows_warm_up_and_restart_after_missing_sessions(tmp_path, chro
     evaluate("setSecurityChartZoom(17,30,41)")
     assert all(values == list(range(14)) for values in evaluate("qa.indices()").values())
     assert evaluate("$('technicalLayerNote').hidden")
-    # A verified intervening session absent from the chart does interrupt the window.
+    # BBDC regression: an extra date in the technical feed used to remove
+    # 19 band points and 29 MA30 points while the chart stayed continuous.
     evaluate("state.securityHistory.splice(5,1);setSecurityChartZoom(0,39,40);renderSecurityChart()")
-    indices = evaluate("qa.indices()")
-    assert indices["upper"] == indices["lower"] == list(range(5)) + list(range(24, 40))
-    assert indices["200"] == list(range(5))
-    assert indices["30"] == list(range(5)) + list(range(34, 40))
-    assert evaluate("qa.drawn.maSeries[7].map(p=>p.index)") == list(range(5)) + list(range(11, 40))
+    for mode in ("line", "candles"):
+        evaluate(f"document.querySelector('[data-security-chart-mode={mode}]').click()")
+        indices = evaluate("qa.indices()")
+        assert set(indices) == {"10", "30", "200", "upper", "lower"}
+        assert all(values == list(range(40)) for values in indices.values())
+        assert evaluate("qa.drawn.maSeries[7].map(p=>p.index)") == list(range(40))
+        assert evaluate("""[...qa.svg().querySelectorAll('path[stroke="#fdbb65"],path[stroke="#e5edf9"]')]
+            .map(p=>p.getAttribute('d').split('M').length-1)""") == [1, 1, 1]
+        closes = evaluate("""[...state.securityHistoryMeta.overlay_history,...state.securityHistory]
+            .map(p=>qa.drawn.showCandles?p.close:p.adjusted_close)""")
+        for curve in evaluate("qa.drawn.technical.overlays"):
+            key = curve["period"]
+            n = 20 if key in ("upper", "lower") else key
+            for point in curve["series"]:
+                stop = 200 + point["index"]
+                window = closes[stop-n:stop]
+                expected = statistics.mean(window) + {"upper": 2, "lower": -2}.get(key, 0)*statistics.pstdev(window)
+                assert point["value"] == pytest.approx(expected, abs=1e-9)
     assert evaluate("qa.errors") == []
 
 
@@ -441,7 +455,11 @@ def test_chart_resets_on_calendar_gaps_invalid_closes_and_splits(tmp_path, chrom
     for mode in ("line", "candles"):
         evaluate(f"document.querySelector('[data-security-chart-mode={mode}]').click()")
         # After dropping the bad close, action and raw factor boundaries shift one index left.
-        starts = [0, 40, 80, 119] + ([159] if mode == "candles" else [])
+        starts = [0, 80] + ([119, 159] if mode == "candles" else [])
+        # Draw a single break at a calendar omission while retaining every
+        # calculated point. Invalid prices still require a fresh window.
+        assert evaluate("""qa.drawn.technical.overlays.map(line=>
+            line.series.filter(p=>p.breakBefore).map(p=>p.index))""") == [[40]] * 4
         curves = evaluate("qa.indices()")
         for key, period in (("upper", 20), ("lower", 20), ("30", 30), ("10", 10)):
             assert curves[key] == [i for start, stop in zip(starts, starts[1:] + [239])

@@ -101,7 +101,7 @@ window.SecurityTechnical = (() => {
   const markerLabel = event => [t(ruleLabels[event.rule]), formatDate(event.date), t(statuses[event.status] || "N/A")].join(" · ");
 
   let viewDetail, expanded = false, series = new Map(), markers = [], data = null, side = "above";
-  let verifiedDays = [], actionDays = [];
+  let actionDays = [];
   let loading = false, error = false, controller = null, archiveStatus = "", archiveBusy = false, selectedMarker = "";
   let chartContext = null, studyContext = null, requestVersion = 0;
   const eventLayer = rule => ["golden_cross", "death_cross"].includes(rule) ? "cross"
@@ -147,7 +147,6 @@ window.SecurityTechnical = (() => {
     archiveStatus = selectedMarker = "";
     chartContext = studyContext = data = null;
     series = new Map();
-    verifiedDays = [];
     actionDays = [];
     markers = [];
     side = "above";
@@ -180,9 +179,7 @@ window.SecurityTechnical = (() => {
       if (!isCurrent()) return;
       data = result;
       series = new Map((result.series || []).map(row => [row.date, row]));
-      // A retry or study-side change can have less coverage. Retain only
-      // dated evidence for this chart, never stale prices or study values.
-      verifiedDays = [...new Set([...verifiedDays, ...series.keys()])].sort();
+      // A partial retry must not lose a known split on the raw candle scale.
       actionDays = [...new Set([...actionDays, ...(result.action_dates || [])])].sort();
       markers = (result.markers || []).filter(event => Object.hasOwn(ruleLabels, event.rule))
         .map(event => ({ ...event, id: String(event.id ?? [event.rule, event.date, event.anchor].join("|")) }));
@@ -218,23 +215,18 @@ window.SecurityTechnical = (() => {
     return markers.filter(event => layers.has(eventLayer(event.rule)) && dates.has(event.date)).map(event => ({ ...event, index: dates.get(event.date) }));
   }
 
-  // The chart owns its closes. A rejected provider candle or a new
-  // technical segment says nothing about the availability of a chart price.
-  // Only use positive evidence of an intervening session or a dated action.
-  function chartSessions(history) {
+  // Count only observations in the displayed price history. Extra dates in
+  // the technical feed must never erase chart values. Adjusted prices already
+  // account for splits, while raw candles need a fresh window after a split.
+  function chartSessions(history, showCandles) {
     resetForDetail();
-    if (!verifiedDays.length && !actionDays.length) return history;
-    let next = 0, action = 0;
+    if (!showCandles || !actionDays.length) return history;
+    let action = 0;
     return history.map((point, i) => {
       if (!i) return point;
-      const previous = history[i - 1].date;
-      while (next < verifiedDays.length && verifiedDays[next] <= previous) next++;
-      while (action < actionDays.length && actionDays[action] <= previous) action++;
-      if ((action < actionDays.length && actionDays[action] <= point.date) ||
-          (next < verifiedDays.length && verifiedDays[next] < point.date)) {
-        return { ...point, breakBefore: true };
-      }
-      return point;
+      while (action < actionDays.length && actionDays[action] <= history[i - 1].date) action++;
+      return action < actionDays.length && actionDays[action] <= point.date
+        ? { ...point, resetWindow: true } : point;
     });
   }
 
@@ -260,7 +252,7 @@ window.SecurityTechnical = (() => {
             return [{ index, value: row[key], breakBefore: segmentStart(points, index, row) }];
           });
         } else if (layer === "bands") {
-          samples = bands.map(sample => ({ index: sample.index, value: sample[key] }));
+          samples = bands.map(sample => ({ index: sample.index, value: sample[key], breakBefore: sample.breakBefore }));
         } else {
           samples = movingAverageSeries(history, key, range);
         }
@@ -602,7 +594,7 @@ window.SecurityTechnical = (() => {
     const { mismatch, short } = plotLayers || {};
     note.hidden = !(mismatch || short);
     note.textContent = [mismatch && t("The previous 20-session range appears only where chart and provider prices match."),
-      short && t("Some overlays need more consecutive sessions. Try a longer chart period.")].filter(Boolean).join(" ");
+      short && t("Some overlays need more daily prices. Try a longer chart period.")].filter(Boolean).join(" ");
     if (focusedMarker !== undefined) {
       const marks = $("securityDetailChart").querySelectorAll("[data-technical-marker]");
       const match = [...marks].find(mark => JSON.parse(mark.dataset.technicalMarkerGroup).includes(focusedMarker));

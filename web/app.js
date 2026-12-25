@@ -8287,14 +8287,14 @@ function renderSecurityTechnicalSignal() {
 
 function securityChartPoints(rows = state.securityHistory || []) {
   const result = [];
-  let breakBefore = false;
+  let invalidPrice = false;
   const quote = value => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : null;
   const history = [...rows].sort((a,b) => String(a.date).localeCompare(String(b.date)));
   for (const row of history) {
     const close = quote(row.close);
     const price = quote(row.adjusted_close) ?? close ?? quote(row.price);
     if (!row.date || !price) {
-      breakBefore = true;
+      invalidPrice = true;
       continue;
     }
     const open = quote(row.open), high = quote(row.high), low = quote(row.low);
@@ -8303,9 +8303,12 @@ function securityChartPoints(rows = state.securityHistory || []) {
     // Saved single prices can have identical OHLC placeholders and no reported trades.
     const ohlc = Boolean(open && high && low && close && high >= Math.max(open, close)
       && low <= Math.min(open, close) && (high > low || volume > 0));
-    result.push({ date: row.date, price, open, high, low, close, ohlc, breakBefore: breakBefore || row.break_before === true,
+    // A calendar gap breaks the stroke. An explicitly invalid observation
+    // also invalidates the rolling price window.
+    result.push({ date: row.date, price, open, high, low, close, ohlc,
+      breakBefore: invalidPrice || row.break_before === true, resetWindow: invalidPrice,
       volume: !ohlc && !volume ? null : volume });
-    breakBefore = false;
+    invalidPrice = false;
   }
   return result;
 }
@@ -8457,7 +8460,7 @@ function renderSecurityChart() {
     ? securityChartPoints([...meta.overlay_history, ...state.securityHistory]) : allPoints;
   const start = history.length - allPoints.length + zoomWindow.start;
   const range = { start, end: start + points.length, showCandles };
-  const sessions = technical?.chartSessions(history) || history;
+  const sessions = technical?.chartSessions(history, showCandles) || history;
   const layers = technical?.plot(points, sessions, range);
   const maSeries = Object.fromEntries(state.securityChartMaWindows
     .filter(period => !layers?.overlays.some(line => line.period === Number(period)))
@@ -8557,7 +8560,7 @@ function movingAverageSeries(points, period, { start = 0, end = points.length, s
     }
     // A large adjustment change signals a potential split on the raw candle scale.
     const factor = showCandles ? point.price / close : 1;
-    if (point.breakBefore || (previousFactor && (factor / previousFactor < .8 || factor / previousFactor > 1.25))) {
+    if (point.resetWindow || (previousFactor && (factor / previousFactor < .8 || factor / previousFactor > 1.25))) {
       closes.length = 0;
     }
     previousFactor = factor;
@@ -8565,7 +8568,7 @@ function movingAverageSeries(points, period, { start = 0, end = points.length, s
     if (closes.length > period) closes.shift();
     if (closes.length < period || i < start) continue;
     const value = closes.reduce((sum, x) => sum + x, 0) / period;
-    const sample = { index: i - start, value };
+    const sample = { index: i - start, value, breakBefore: point.breakBefore };
     if (bands) {
       const width = 2 * Math.sqrt(closes.reduce((sum, x) => sum + (x - value) ** 2, 0) / period);
       sample.upper = value + width;

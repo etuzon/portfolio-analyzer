@@ -207,6 +207,10 @@ def test_yahoo_fields_not_filled_from_close(monkeypatch):
     assert updated["action_dates"] == [sessions(end, 3)[1].isoformat()]
     assert updated["series"] == data["series"]
     assert updated["snapshot"] == data["snapshot"]
+    result["events"] = {"capitalGains": {"gain": {"date": stamp[-1]}}}
+    distribution = ta.analyze(SimpleNamespace(providers=[provider]), "ABC", "NASDAQ")
+    assert distribution["action_dates"] == []
+    assert "action" in distribution["reasons"]
 
 
 def test_http_permissions_replay_and_snapshot_conflict(tmp_path, monkeypatch):
