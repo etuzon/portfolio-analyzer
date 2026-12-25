@@ -343,9 +343,10 @@
 #technicalMarkerTip {
   position: fixed;
   z-index: 12001;
-  width: min(410px, calc(100% - 20px));
+  width: min(512px, calc(100% - 20px));
   box-sizing: border-box;
   overflow: auto;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
   background: #111f2e;
   border: 1px solid #617d99;
@@ -363,8 +364,67 @@
 #technicalMarkerTip [data-direction="up"] { color: #72ebc7; }
 #technicalMarkerTip [data-direction="down"] { color: #ffa3ae; }
 #technicalMarkerTip :is(.marker-status, .marker-history) { border-top: 1px solid #385068; margin-top: 8px; padding-top: 8px; }
-#technicalMarkerTip .marker-previous { margin-block: 4px; font-weight: 600; }
 #technicalMarkerTip [data-outcome="success"] { color: #72ebc7; }
 #technicalMarkerTip [data-outcome="failed"] { color: #ffa3ae; }
 #technicalMarkerTip .marker-warning { color: #ffd18c; margin-top: 5px; }
 #technicalMarkerTip small { display: block; margin-top: 6px; color: #b2c6dc; font-size: 12px; }
+
+.marker-history {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.marker-history-head, .marker-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 6px;
+}
+.marker-history-head span, .marker-match [role="columnheader"] { color: #b2c6dc; font-size: 12px; }
+.marker-counts { margin-block: 7px; }
+.marker-counts > span {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 8px;
+  background: #213449;
+  border-radius: 5px;
+}
+.marker-counts [data-outcome="success"] { background: #103b39; }
+.marker-counts [data-outcome="failed"] { background: #412635; }
+.marker-counts b { font-size: 16px; }
+.marker-matches { background: #0c1927; border-radius: 6px; padding-block: 2px; }
+.marker-match {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 6rem;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 8px;
+}
+.marker-match [role="cell"]:not(:last-child) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 4px;
+}
+.marker-match bdi { white-space: nowrap; }
+.marker-match > :not(:last-child) bdi { color: #c1d2e5; font-size: 12px; }
+.marker-match [role="columnheader"] { text-align: center; }
+.marker-match [role="cell"]:last-child { text-align: end; font-weight: 650; }
+.marker-selected {
+  background: #1b3652;
+  border-inline-start: 3px solid #7bc6ff;
+  padding-inline-start: 5px;
+}
+.marker-selected > :first-child { color: #a9daff; font-weight: 650; }
+@container (width < 450px) {
+  .marker-match { grid-template-columns: 1fr 1.3fr 1fr; gap: 6px; }
+  .marker-match [role="cell"]:not(:last-child) { flex-direction: column; }
+}
+@container (width < 345px) {
+  .marker-counts > span { flex-basis: 35%; }
+  .marker-match { grid-template-columns: 1fr 1.3fr .9fr; padding-block: 3px; }
+}

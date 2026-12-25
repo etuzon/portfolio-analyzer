@@ -439,9 +439,9 @@ Never hide a holding solely because market-data enrichment failed unless the use
 - Chart marker has a localized tooltip accessible by hover, focus or its
   info button. Show the original event direction separately from its dated
   status. The display score never changes any saved condition or alert.
-  Show the previous same-rule, same-direction result and counts from the
-  available technical report through the selected date. Changing the zoom
-  must not change the sample. Rebuild it when the report changes.
+  Show previous, selected and next results along with the full same-rule,
+  same-direction totals through the provider report date. Use one sample
+  across selections and zoom levels. Rebuild it when the report changes.
   See the [technical analysis guide](../../technical-stock-analysis/SKILL.md)
   for expiry, missing data and direction test cases.
 - Expand chart moves the same panel into a native dialog. Keep its symbol,

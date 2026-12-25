@@ -219,7 +219,7 @@ window.SecurityTechnical = (() => {
       actionDays = [...new Set([...actionDays, ...(result.action_dates || [])])].sort();
       markers = (result.markers || []).filter(event => Object.hasOwn(ruleLabels, event.rule))
         .map(event => ({ ...event, id: String(event.id ?? [event.rule, event.date, event.anchor].join("|")) }));
-      markerHistory = ChartMarkerHistory(result.series || [], markers);
+      markerHistory = ChartMarkerHistory(result.series || [], markers, result.as_of);
       const sameDay = new Map();
       for (const item of markers) {
         if (!item.shape) continue;
@@ -345,9 +345,9 @@ window.SecurityTechnical = (() => {
         : markerLabel(event);
       const info = markerInterpretation(event);
       const score = state.language === "he" ? bidiIsolate(info.score, "ltr") : info.score;
-      const title = [label, t("Original direction score"), score, t(info.label), t(info.meaning),
+      const title = [label, [t("Original direction score"), score, t(info.label)].join(" · "), t(info.meaning),
         info.statusDate && t("Current status date") + " " + formatDate(info.statusDate),
-        t(info.status), ...info.warnings, ...historyLines(event, markerHistory(event))].filter(Boolean).join(" · ");
+        t(info.status), ...info.warnings, ...historyLines(event)].filter(Boolean).join("\n");
       const direction = event.direction === "up" ? "up" : event.direction === "down" ? "down" : "neutral";
       const icon = cluster ? fmt(items.length, 0) : event.status === "failed" ? "×" :
         event.status === "developing" ? "◇" : { up: "▲", down: "▼", neutral: "◆" }[direction];
@@ -529,54 +529,96 @@ window.SecurityTechnical = (() => {
 
   const resultLabels = {
     success: "Succeeded", failed: "Failed", up: "Up", down: "Down", flat: "Flat",
-    pending: "Pending", unavailable: "Unavailable",
+    pending: "Active", unavailable: "Unavailable", unconfirmed: "Unconfirmed · excluded",
   };
 
-  function historyLines(event, history) {
-    if (!history) return [];
-    const { previous, counts, total } = history;
-    if (!previous) return [t("No earlier matches in the available history.")];
+  function priceChange(change) {
+    if (change && Math.abs(change) < .01) return (change < 0 ? "↓" : "↑") + " <" + fmt(.01) + "%";
+    const sign = change < 0 ? "−" : change > 0 ? "+" : "";
+    return sign + fmt(Math.abs(change), 2) + "%";
+  }
+
+  // Keep the chart's plain-text title and the picker aligned, including the
+  // actual sign of the price change on successful bearish signals.
+  function historyView(event) {
+    const history = markerHistory(event);
+    if (!history) return null;
+    const { previous, current, next, counts, total, asOf, counted } = history;
     const neutral = event.direction === "neutral";
     const keys = neutral ? ["up", "down", "flat"] : ["success", "failed", "flat"];
     if (counts.pending) keys.push("pending");
     if (counts.unavailable) keys.push("unavailable");
-    const summary = keys.map(key => t(resultLabels[key]) + " " + fmt(counts[key], 0)).join(" · ");
-    const result = previous.invalidated ? "Failed (invalidated)" : resultLabels[previous.outcome];
-    const detail = [t(result)];
-    if (previous.end) {
-      const change = previous.change;
-      const sign = change < 0 ? "−" : change > 0 ? "+" : "";
-      const amount = change && Math.abs(change) < .01
-        ? (change < 0 ? "↓" : "↑") + " <" + fmt(.01) + "%"
-        : sign + fmt(Math.abs(change), 2) + "%";
-      detail.push(formatDate(previous.end), t("Price change") + " " + bidiIsolate(amount, "ltr"));
+    const results = keys.map(key => ({ key, label: t(resultLabels[key]), value: fmt(counts[key], 0) }));
+    const rows = [];
+    function add(label, match, selected = false) {
+      if (!match) return;
+      const result = match.invalidated ? "Failed (invalidated)" : resultLabels[match.outcome];
+      rows.push({
+        label: t(label), selected, date: formatDate(match.date), outcome: match.outcome, result: t(result),
+        end: match.end && formatDate(match.end), change: match.end && priceChange(match.change),
+      });
     }
+    add("Previous", previous);
+    add("Selected", current || { date: event.date, outcome: "unconfirmed" }, true);
+    add("Next", next);
+    const note = current && !counted ? t("Only the latest pattern anchor on this date counts.") : "";
     const method = neutral ? "Price change after five sessions. Neutral signals have no success or failure."
       : event.status === "observed" ? "Success means the fifth close moved in the indicated direction."
       : event.direction === "up" ? "Success requires a higher close after five trading sessions without invalidation."
       : "Success requires a lower close after five trading sessions without invalidation.";
+    return {
+      heading: t("Same signal and direction") + " · " + fmt(total, 0),
+      through: t("Through") + " " + formatDate(asOf), results, rows, note, method: total ? t(method) : "",
+    };
+  }
+
+  function historyLines(event) {
+    const view = historyView(event);
+    if (!view) return [];
     return [
-      t("Earlier matches for this security") + " · " + fmt(total, 0) + " · " + t("As of") + " " + formatDate(event.date),
-      t("Previous match") + " " + formatDate(previous.date), detail.join(" · "), summary, t(method),
+      view.heading + " · " + view.through,
+      view.results.map(item => item.label + " " + item.value).join(" · "),
+      ...view.rows.map(row => [row.label + " " + row.date, row.result, row.end,
+        row.change && t("Price change") + " " + bidiIsolate(row.change, "ltr")].filter(Boolean).join(" · ")),
+      view.note, view.method,
     ];
+  }
+
+  function historyContent(event) {
+    const view = historyView(event);
+    if (!view) return "";
+    return `<div class="marker-history">
+      <div class="marker-history-head"><strong>${esc(view.heading)}</strong><span>${esc(view.through)}</span></div>
+      <div class="marker-counts">${view.results.map(item =>
+        `<span data-outcome="${item.key}">${esc(item.label)} <b>${numeric(item.value)}</b></span>`).join("")}</div>
+      <div class="marker-matches" role="table" aria-label="${esc(view.heading)}">
+        <div class="marker-match" role="row">
+          <span role="columnheader">${local("Signal")}</span>
+          <span role="columnheader">${local("Outcome")}</span>
+          <span role="columnheader">${local("Price change")}</span>
+        </div>
+        ${view.rows.map(row => `<div class="marker-match${row.selected ? " marker-selected" : ""}" role="row">
+          <span role="cell">${esc(row.label)} ${numeric(row.date)}</span>
+          <span role="cell"><b data-outcome="${row.outcome}">${esc(row.result)}</b> ${row.end ? numeric(row.end) : ""}</span>
+          <span role="cell">${row.change ? numeric(row.change) : "—"}</span>
+        </div>`).join("")}
+      </div>
+      ${view.note ? `<small>${esc(view.note)}</small>` : ""}
+      ${view.method ? `<small>${esc(view.method)}</small>` : ""}
+    </div>`;
   }
 
   function markerTipContent(event) {
     const { direction, score, label, status, meaning, statusDate, warnings } = markerInterpretation(event);
     const earlier = event.confirmed_on && event.confirmed_on !== statusDate;
-    const history = markerHistory(event);
-    const [heading, last, result, totals, method] = historyLines(event, history);
     return `<strong>${local(ruleLabels[event.rule])} · ${date(event.date)}</strong>
       <div class="marker-direction" data-direction="${direction}">${local("Original direction score")} ${numeric(score)} · ${local(label)}</div>
       <div>${local(meaning)}</div>
       <div class="marker-status"><strong>${local(statuses[event.status] || "N/A")}${statusDate ? " · " + date(statusDate) : ""}</strong>
-      ${earlier ? `<div>${local("Confirmed on")} ${date(event.confirmed_on)}</div>` : ""}
+      ${earlier ? `<span> · ${local("Confirmed on")} ${date(event.confirmed_on)}</span>` : ""}
       <div>${local(status)}</div></div>
       ${warnings.map(text => `<div class="marker-warning">${esc(text)}</div>`).join("")}
-      ${heading ? `<div class="marker-history"><strong>${esc(heading)}</strong>
-        ${last ? `<div>${esc(last)}</div>
-        <div class="marker-previous" data-outcome="${history.previous.outcome}">${esc(result)}</div>
-        <div>${esc(totals)}</div><small>${esc(method)}</small>` : ""}</div>` : ""}
+      ${historyContent(event)}
       <small>${local("The score shows direction only. It gives no strength or probability estimate.")}</small>`;
   }
 

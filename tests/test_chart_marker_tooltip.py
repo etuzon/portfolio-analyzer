@@ -68,14 +68,19 @@ def open_markers(ev, expanded=False):
         ].reverse();
         // Provider closes differ from the visible chart. The 211 signal
         // failed before price recovered. The down signal at 220 succeeded.
-        for (const [i,close] of [[125,100],[130,101],[188,100],[193,102],[198,100],[203,100],
-            [211,100],[212,100],[213,98],[216,108],[220,100],[225,97]]) result.series[i].close=close;
+        for (const [i,close] of [[125,100],[130,101],[150,100],[155,104],[188,100],[193,102],[198,100],[203,100],
+            [211,100],[212,100],[213,98],[216,108],[220,100],[225,97],[229,100],[234,100]]) result.series[i].close=close;
+        for (let i=141;i<180;i++) result.series[i].segment=2;
         return result;
       };
       qa.tip=$('technicalMarkerTip');qa.button=$('technicalMarkerHelp');qa.marker=$('technicalMarker');
       qa.text=()=>qa.tip.innerText;
       qa.history=()=>qa.tip.querySelector('.marker-history')?.innerText;
-      qa.select=key=>qa.changeTechnical('technicalMarker',[...qa.marker.options].find(o=>o.value.startsWith(key+'|')).value);
+      qa.counts=()=>Object.fromEntries([...qa.tip.querySelectorAll('.marker-counts span')]
+        .map(el=>[el.dataset.outcome, Number(el.querySelector('bdi').textContent)]));
+      qa.matches=()=>[...qa.tip.querySelectorAll('.marker-match [role=cell]:first-child bdi')].map(el=>el.textContent);
+      qa.select=(key,i)=>qa.changeTechnical('technicalMarker',[...qa.marker.options].find(o=>
+        o.value.startsWith(key+'|'+(i===undefined?'':state.securityHistory[i].date))).value);
       qa.settle=()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))));
       qa.center=el=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}};
       qa.inside=()=>{const b=qa.tip.getBoundingClientRect(), field=$('technicalMarkerField').getBoundingClientRect();
@@ -106,7 +111,18 @@ def test_marker_direction_and_status(tmp_path, chromium, lang, expanded):
     assert "23/12/2026" in ev("qa.text()")
     assert ("מתחת לאפס" if lang == "he" else "below zero") in ev("qa.text()")
     assert ev("qa.button.getAttribute('aria-label')===t('Explain this chart marker')")
-    assert ev("""['Succeeded','Failed','Flat'].every(label=>qa.history().includes(t(label)+' 1'))""")
+    up_counts = {"success": 1, "failed": 1, "flat": 1, "pending": 1}
+    assert ev("qa.counts()") == up_counts
+    assert (
+        ev("""[...qa.tip.querySelectorAll('[role=columnheader]')].map(el=>getComputedStyle(el).textAlign)""")
+        == ["center"] * 3
+    )
+    assert ev("['Succeeded','Failed','Flat'].every(label=>qa.history().includes(t(label)))")
+    active_label = "פעיל" if lang == "he" else "Active"
+    assert ev("qa.tip.querySelector('.marker-selected b').textContent") == active_label
+    assert active_label in ev("qa.tip.querySelector('.marker-counts [data-outcome=pending]').textContent")
+    assert "24/12/2026" in ev("qa.history()")
+    assert ev("qa.matches()") == ev("[211,238].map(i=>formatDate(state.securityHistory[i].date))")
     assert ev("""[211,213].every(i=>qa.history().includes(formatDate(state.securityHistory[i].date)))""")
     assert "−2%" in ev("qa.history()") and "+8%" not in ev("qa.history()")
     assert ("נכשל (בוטל)" if lang == "he" else "Failed (invalidated)") in ev("qa.history()")
@@ -133,10 +149,29 @@ def test_marker_direction_and_status(tmp_path, chromium, lang, expanded):
     assert ev("['10/12/2026','17/12/2026'].every(day=>qa.text().includes(day))")
     assert ev("""qa.plot.querySelector('[data-technical-marker][aria-pressed=true] title')
         .textContent.includes('−1')""")
-    assert ev("""qa.history().includes('−3%') && qa.history().includes(t('Succeeded')+' 1')
-        && qa.history().includes(t('Failed')+' 0') && qa.plot.querySelector(
+    assert ev("qa.counts()") == {"success": 1, "failed": 0, "flat": 1}
+    assert ev("""qa.history().includes('−3%') && qa.plot.querySelector(
           '[data-technical-marker][aria-pressed=true] title').textContent.includes('−3%')""")
     capture_picker(command, ev, tmp_path / f"expired-{lang}.png")
+    # All eligible dates share the same counts. Later outcomes appear on older markers.
+    for i, neighbors, outcome in [
+        (188, [188, 198], "success"),
+        (198, [188, 198, 211], "flat"),
+        (211, [198, 211, 238], "failed"),
+        (238, [211, 238], "pending"),
+    ]:
+        ev(f"qa.select('macd_up',{i});qa.settle()")
+        assert ev("qa.inside()")
+        assert ev("qa.counts()") == up_counts
+        assert ev("qa.matches()") == ev(f"{neighbors}.map(i=>formatDate(state.securityHistory[i].date))")
+        assert ev("qa.tip.querySelector('.marker-selected b').dataset.outcome") == outcome
+        assert "24/12/2026" in ev("qa.history()")
+        if i == 198:
+            assert all(change in ev("qa.history()") for change in ["+2%", "0%", "−2%"])
+            assert ev("""['Previous','Selected','Next'].every(label=>qa.history().includes(t(label)))""")
+            assert ev("""qa.plot.querySelector('[data-technical-marker][aria-pressed=true] title')
+                .textContent.includes(t('Next')+' '+formatDate(state.securityHistory[211].date))""")
+            capture_picker(command, ev, tmp_path / f"middle-{lang}.png")
     for rule, score, en, he in [
         ("divergence_up", "+1", "without confirmation", "ללא אישור"),
         ("rsi_reversal", "−1", "invalidation", "רמת הביטול"),
@@ -149,9 +184,13 @@ def test_marker_direction_and_status(tmp_path, chromium, lang, expanded):
         assert ev("qa.tip.querySelector('.marker-direction bdi').textContent") == score
         assert (he if lang == "he" else en) in ev("qa.text()")
         if rule == "volume_spike":
-            assert ev("qa.history().includes(t('Up')+' 1') && !qa.history().includes(t('Succeeded'))")
+            assert ev("qa.counts()") == {"up": 1, "down": 0, "flat": 0, "unavailable": 1}
+            assert ev("qa.history().includes(t('Up')) && !qa.history().includes(t('Succeeded'))")
         if rule == "golden_cross":
-            assert ("אין סימונים קודמים" if lang == "he" else "No earlier") in ev("qa.history()")
+            assert ev("qa.matches().length===1 && qa.counts().success===1 && qa.history().includes('+4%')")
+        if rule == "divergence_up":
+            assert ev("qa.counts()") == {"success": 0, "failed": 0, "flat": 0}
+            assert ev("qa.history().includes(t('Unconfirmed · excluded'))")
     key(command, "Escape", 27)
     assert ev("qa.tip.hidden && document.activeElement===qa.marker && !$('securityDetailModal').hidden")
     assert ev("$('expandedChart').open") == expanded
@@ -191,9 +230,9 @@ def test_escape_after_keyboard_scrolling_returns_to_picker(tmp_path, chromium, l
     assert ev("qa.errors") == []
 
 
-@pytest.mark.parametrize("lang", ["he", "en"])
-def test_touch_marker_help(tmp_path, chromium, lang):
-    command, ev = ready(tmp_path, chromium, 390, lang)
+@pytest.mark.parametrize("lang,width", [("he", 390), ("en", 390), ("he", 320), ("en", 320)])
+def test_touch_marker_help(tmp_path, chromium, lang, width):
+    command, ev = ready(tmp_path, chromium, width, lang)
     command("Emulation.setTouchEmulationEnabled", {"enabled": True})
     open_markers(ev)
 
@@ -206,13 +245,34 @@ def test_touch_marker_help(tmp_path, chromium, lang):
     browser_wait(ev, "qa.inside() && qa.button.getAttribute('aria-expanded')==='true'")
     assert "−2%" in ev("qa.history()")
     assert ev("$('technicalPatterns').scrollWidth<=$('technicalPatterns').clientWidth+1")
-    (tmp_path / f"touch-{lang}.png").write_bytes(
+    ev("qa.select('macd_up',198);qa.settle()")
+    assert ev("qa.inside() && qa.matches().length===3")
+    (tmp_path / f"touch-{lang}-{width}.png").write_bytes(
         base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"])
     )
+    if ev("qa.tip.scrollHeight>qa.tip.clientHeight"):
+        center = ev("qa.center(qa.tip)")
+        command("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [center]})
+        for step in range(1, 6):
+            point = {**center, "y": center["y"] - step * 30}
+            command("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [point]})
+        command("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        browser_wait(ev, "qa.tip.scrollTop>0 && qa.inside()")
+        ev("qa.tip.scrollTop=qa.tip.scrollHeight;qa.settle()")
+        assert ev(
+            "qa.tip.querySelector('.marker-match:last-child').getBoundingClientRect().bottom<=qa.tip.getBoundingClientRect().bottom"
+        )
+        capture_picker(command, ev, tmp_path / f"scrolled-{lang}-{width}.png")
     tap("qa.center(qa.button)")
     browser_wait(ev, "qa.tip.hidden")
     tap("qa.center(qa.button)")
     browser_wait(ev, "qa.inside()")
-    tap("qa.center($('technicalPatternsTitle'))")
+    # The tooltip may be above the picker, covering the heading, or below it.
+    target = (
+        "qa.center(qa.tip.getBoundingClientRect().top<qa.marker.getBoundingClientRect().top ? "
+        "$('technicalEvidence').firstElementChild : $('technicalPatternsTitle'))"
+    )
+    assert ev(f"((p)=>!$('technicalMarkerField').contains(document.elementFromPoint(p.x,p.y)))({target})")
+    tap(target)
     browser_wait(ev, "qa.tip.hidden")
     assert ev("qa.errors") == []
