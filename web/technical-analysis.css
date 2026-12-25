@@ -320,3 +320,48 @@
 #formationTools label { color: #ffd479; margin: 0; font-weight: 600; }
 #formationChoice { width: min(100%, 32rem); min-width: 0; min-height: 36px; text-overflow: ellipsis; }
 #formationNote { color: #cfdaea; }
+
+.marker-field-label { display: flex; gap: 5px; align-items: center; }
+.marker-field-label label { margin: 0; }
+#technicalMarkerHelp {
+  display: inline-grid;
+  place-items: center;
+  font-size: 17px;
+  line-height: 1;
+  min-height: 28px;
+  min-width: 28px;
+  padding: 0;
+  color: #add9ff;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+#technicalMarkerHelp:is(:hover,:focus-visible,[aria-expanded="true"]) {
+  background: #1b3855;
+  border-color: #86caff;
+}
+#technicalMarkerTip {
+  position: fixed;
+  z-index: 12001;
+  width: min(370px, calc(100% - 20px));
+  box-sizing: border-box;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: #111f2e;
+  border: 1px solid #617d99;
+  border-radius: 9px;
+  box-shadow: 0 8px 30px #0009;
+  padding: 12px 14px;
+  color: #dbe7f5;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  text-align: start;
+}
+#technicalMarkerTip strong { color: #f5f9ff; }
+#technicalMarkerTip .marker-direction { margin-block: 5px; font-weight: 650; }
+#technicalMarkerTip [data-direction="up"] { color: #72ebc7; }
+#technicalMarkerTip [data-direction="down"] { color: #ffa3ae; }
+#technicalMarkerTip .marker-status { border-top: 1px solid #385068; margin-top: 8px; padding-top: 8px; }
+#technicalMarkerTip .marker-warning { color: #ffd18c; margin-top: 5px; }
+#technicalMarkerTip small { display: block; margin-top: 6px; color: #b2c6dc; font-size: 12px; }

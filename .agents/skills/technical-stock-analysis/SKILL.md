@@ -172,6 +172,17 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   one detector at a time with `tests/test_chart_formations.py`. Check the
   positive, near miss, first eligible date, rendered path and toggle before
   moving to the next detector.
+- The Chart marker tooltip (hover, keyboard focus or info button) explains
+  the selected event in the current language. Its original direction score
+  v1 is a display-only encoding of `event.direction`. Up is +1, neutral 0,
+  down −1 and unknown unavailable. Keep it unchanged on failure or expiry.
+  It conveys neither strength nor probability. A bearish confirmation still
+  has alert-match value 1 in Portfolio Signals. For MACD, crossing up from
+  −0.60 versus −0.50 to −0.30 versus −0.46 gives +1 despite both being
+  negative. Distinguish five sessions without confirmation from expiry five
+  sessions after `confirmed_on`. Use the event's `status_date` for the
+  status and flag interrupted or stale follow-up. Test the picker in both
+  modal and expanded chart using `tests/test_chart_marker_tooltip.py`.
 - Portfolio Signals → Technical patterns uses the same confirmation as
   `app/technical_patterns.py`. Admins and Operators can save a condition
   fixed at 1. Only the last eligible completed session can fire. Exclude

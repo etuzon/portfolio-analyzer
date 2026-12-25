@@ -344,7 +344,11 @@ window.SecurityTechnical = (() => {
       const label = cluster
         ? `${fmt(items.length, 0)} ${t("nearby chart markers")} · ${markerLabel(event)}`
         : markerLabel(event);
-      const title = label + " · " + t(ruleNotes[event.rule]);
+      const info = markerInterpretation(event);
+      const score = state.language === "he" ? bidiIsolate(info.score, "ltr") : info.score;
+      const title = [label, t("Original direction score"), score, t(info.label), t(info.meaning),
+        info.statusDate && t("Current status date") + " " + formatDate(info.statusDate),
+        t(info.status), ...info.warnings].filter(Boolean).join(" · ");
       const direction = event.direction === "up" ? "up" : event.direction === "down" ? "down" : "neutral";
       const icon = cluster ? fmt(items.length, 0) : event.status === "failed" ? "×" :
         event.status === "developing" ? "◇" : { up: "▲", down: "▼", neutral: "◆" }[direction];
@@ -462,6 +466,122 @@ window.SecurityTechnical = (() => {
     if (event.pointerType === "mouse" && !pinnedDay) $("securityDetailChart").resetInspection?.();
   }
 
+  // Direction describes the selected dated rule, independently of whether
+  // it subsequently confirmed, failed, expired or lost follow-up.
+  const directions = {
+    up: ["+1", "Positive (bullish)"],
+    down: ["−1", "Negative (bearish)"],
+    neutral: ["0", "Neutral"],
+  };
+  const statusMeaning = {
+    confirmed: "The rule was met. Follow-up lasts up to five more trading sessions.",
+    developing: "The setup is waiting for a confirming close within five trading sessions.",
+    failed: "The price closed beyond the invalidation level against the original direction.",
+    observed: "This is a dated observation. The five-session expiry rule does not apply.",
+  };
+
+  function markerInterpretation(event) {
+    const direction = Object.hasOwn(directions, event.direction) ? event.direction : "unknown";
+    const [score, label] = directions[direction] || [t("N/A"), "Direction unavailable"];
+    const status = event.status === "expired"
+      ? (event.confirmed_on ? "Five trading sessions passed after confirmation. The signal is no longer active."
+        : "Five trading sessions passed without confirmation. The setup is no longer active.")
+      : statusMeaning[event.status] || "Status unavailable";
+    const meaning = event.rule === "macd_up" ? "MACD crossed above its signal line. This is a bullish crossover even when both lines are below zero."
+      : event.rule === "macd_down" ? "MACD crossed below its signal line. This is a bearish crossover even when both lines are above zero."
+      : ruleNotes[event.rule];
+    const statusDate = event.status_date || (event.status === "confirmed" ? event.confirmed_on : null);
+    const warnings = [];
+    if (event.interrupted) warnings.push(t("A break in verified history ended follow-up for this marker."));
+    if (error || data?.state === "stale") {
+      const warning = ["confirmed", "developing"].includes(event.status)
+        ? "Historical data only. Current status is unknown." : "Historical data only.";
+      warnings.push(t(warning) + (data?.as_of ? " " + formatDate(data.as_of) : ""));
+    }
+    return { direction, score, label, status, meaning, statusDate, warnings };
+  }
+
+  function markerTipContent(event) {
+    const { direction, score, label, status, meaning, statusDate, warnings } = markerInterpretation(event);
+    const earlier = event.confirmed_on && event.confirmed_on !== statusDate;
+    return `<strong>${local(ruleLabels[event.rule])} · ${date(event.date)}</strong>
+      <div class="marker-direction" data-direction="${direction}">${local("Original direction score")} ${numeric(score)} · ${local(label)}</div>
+      <div>${local(meaning)}</div>
+      <div class="marker-status"><strong>${local(statuses[event.status] || "N/A")}${statusDate ? " · " + date(statusDate) : ""}</strong>
+      ${earlier ? `<div>${local("Confirmed on")} ${date(event.confirmed_on)}</div>` : ""}
+      <div>${local(status)}</div></div>
+      ${warnings.map(text => `<div class="marker-warning">${esc(text)}</div>`).join("")}
+      <small>${local("The score shows direction only. It gives no strength or probability estimate.")}</small>`;
+  }
+
+  function connectMarkerTip() {
+    const field = $("technicalMarkerField"), select = $("technicalMarker");
+    const button = $("technicalMarkerHelp"), tip = $("technicalMarkerTip");
+    let pinned = false, timer;
+    function hide() {
+      clearTimeout(timer);
+      pinned = false;
+      tip.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+    }
+    function position() {
+      if (tip.hidden) return;
+      const rect = field.getBoundingClientRect();
+      if (!rect.width || rect.bottom <= 0 || rect.top >= innerHeight) return hide();
+      const above = rect.top - 16, below = innerHeight - rect.bottom - 16;
+      tip.style.maxHeight = Math.max(above, below, 0) + "px";
+      const { width, height } = tip.getBoundingClientRect();
+      tip.tabIndex = tip.scrollHeight > tip.clientHeight ? 0 : -1;
+      const start = state.language === "he" ? rect.right - width : rect.left;
+      tip.style.left = Math.max(8, Math.min(start, document.documentElement.clientWidth - width - 8)) + "px";
+      tip.style.top = (height <= below || below >= above ? rect.bottom + 8 : rect.top - height - 8) + "px";
+    }
+    function show() {
+      clearTimeout(timer);
+      if (select.disabled || !tip.hasChildNodes()) return;
+      tip.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      position();
+    }
+    field.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") show(); });
+    field.addEventListener("pointerleave", () => {
+      timer = setTimeout(() => {
+        if (!pinned && !field.matches(":hover, :focus-within")) hide();
+      }, 160);
+    });
+    tip.addEventListener("pointerenter", () => clearTimeout(timer));
+    field.addEventListener("focusin", show);
+    field.addEventListener("focusout", e => { if (!field.contains(e.relatedTarget)) hide(); });
+    button.addEventListener("click", () => {
+      if (pinned) return hide();
+      pinned = true;
+      show();
+    });
+    select.addEventListener("pointerdown", hide);
+    select.addEventListener("change", show);
+    document.addEventListener("pointerdown", e => {
+      if (!tip.hidden && !field.contains(e.target)) hide();
+    }, true);
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || tip.hidden) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // A short viewport can put keyboard focus inside the scrollable explanation.
+      if (tip.contains(document.activeElement)) select.focus({ preventScroll: true });
+      hide();
+    }, true);
+    document.addEventListener("scroll", position, true);
+    window.addEventListener("resize", position);
+    return event => {
+      if (!event) hide();
+      tip.innerHTML = event ? markerTipContent(event) : "";
+      tip.scrollTop = 0;
+      position();
+    };
+  }
+
+  let updateMarkerTip;
+
   function markerEvidence(event) {
     if (!event) return `<p class="section-note">${local("No pattern markers in this chart range.")}</p>`;
     const dividend = series.get(event.date)?.dividend;
@@ -512,6 +632,7 @@ window.SecurityTechnical = (() => {
     $("technicalCount").textContent = String(layers.size);
     $("technicalControls").hidden = !expanded;
     $("technicalResults").hidden = !expanded;
+    if (!expanded) updateMarkerTip?.(null);
     $("technicalControls").setAttribute("aria-busy", String(loading));
     $("technicalRetry").hidden = loading || !expanded || !(error || ["missing", "stale"].includes(data?.state));
     $("technicalSummary").hidden = !expanded || !series.size || !activePoints.length;
@@ -554,7 +675,8 @@ window.SecurityTechnical = (() => {
     select.innerHTML = events.map(item => `<option value="${esc(item.id)}">${esc(markerLabel(item))}</option>`).join("");
     select.disabled = !event;
     select.value = event?.id ?? "";
-    select.closest("label").hidden = !event;
+    $("technicalMarkerField").hidden = !event;
+    updateMarkerTip(event);
     $("technicalEvidence").innerHTML = event ? `<p class="section-note">${local("Choose a dated marker to inspect it. Numbered markers group nearby dates.")}</p>${markerEvidence(event)}` : markerEvidence(event);
     $("securityDetailChart").querySelectorAll("[data-technical-marker]").forEach(mark => {
       const group = JSON.parse(mark.dataset.technicalMarkerGroup);
@@ -670,7 +792,7 @@ window.SecurityTechnical = (() => {
     renderStatus();
     if (!expanded) return;
     renderStudy();
-    const context = [data, state.language, points[0]?.date, points.at(-1)?.date, points.length, dims?.width, dims?.padLeft, dims?.plotWidth, state.securityHistory, state.securityChartMode, plotLayers?.formationNote];
+    const context = [data, state.language, points[0]?.date, points.at(-1)?.date, points.length, dims?.width, dims?.padLeft, dims?.plotWidth, state.securityHistory, state.securityChartMode, plotLayers?.formationNote, error];
     if (!chartContext || context.some((item, i) => item !== chartContext[i])) {
       renderMarkers(points, dims, plotLayers);
       chartContext = context;
@@ -739,6 +861,7 @@ window.SecurityTechnical = (() => {
 
   function connect() {
     if (!$("technicalToggle")) return;
+    updateMarkerTip = connectMarkerTip();
     $("technicalToggle").addEventListener("click", () => {
       resetForDetail();
       if (expanded) return setMenu(!menuOpen);

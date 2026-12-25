@@ -433,6 +433,11 @@ Never hide a holding solely because market-data enrichment failed unless the use
   and highlight dates on adjusted, grouped, incomplete or differing bars.
   Verify selection, keyboard, zoom and status separately from alerts with
   `tests/test_chart_formations.py`.
+- Chart marker has a localized tooltip accessible by hover, focus or its
+  info button. Show the original event direction separately from its dated
+  status. The display score never changes any saved condition or alert.
+  See the [technical analysis guide](../../technical-stock-analysis/SKILL.md)
+  for expiry, missing data and direction test cases.
 - Expand chart moves the same panel into a native dialog. Keep its symbol,
   date, type, period, overlays, zoom, status and retry controls together.
   On phones, use Chart controls to reveal the settings. Verify that closing
