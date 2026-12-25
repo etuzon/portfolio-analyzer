@@ -159,6 +159,82 @@ def test_indicator_date_missing_precision_and_saved_layers(tmp_path, chromium):
     assert evaluate("qa.errors") == []
 
 
+@pytest.mark.parametrize("width,language", [(1640, "he"), (390, "en")])
+def test_panel_lines_across_closed_dates(tmp_path, chromium, monkeypatch, width, language):
+    command, evaluate = ready(tmp_path, chromium, width, language)
+    report, prices = history(monkeypatch)
+    # The main chart also contains locally saved single prices on a US holiday
+    # and two weekends. The technical report has only verified sessions.
+    points = [p for p in prices["points"] if "2026-06-22" <= p["date"] <= "2026-08-07"]
+    closed = ["2026-07-03", "2026-07-18", "2026-07-19", "2026-07-25", "2026-07-26"]
+    points.extend({"date": day, "price": 100} for day in closed)
+    points.sort(key=lambda p: p["date"])
+    dates = [p["date"] for p in points]
+    assert {r["date"] for r in report["series"]}.isdisjoint(closed)
+    evaluate(OPEN_CHART + "qa.report=" + json.dumps(report) + ";state.securityHistory=" + json.dumps(points) + """
+      ;api=async()=>qa.report;
+      qa.panels=$('technicalIndicators');
+      qa.paths=()=>[...qa.panels.querySelectorAll('svg path[stroke]')].map(p=>p.getAttribute('d'));
+      qa.runs=()=>qa.paths().map(d=>d.split('M').length-1);
+      qa.settle=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))));
+      renderSecurityChart();$('expandSecurityChart').click();$('technicalToggle').click();
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    evaluate("""
+      for(const k of ['rsi','macd','atr','volume'])document.querySelector('#technicalLayers input[value='+k+']').click();
+      $('technicalDone').click();qa.panels.scrollIntoView({block:'center'});qa.settle()
+    """)
+    clip = evaluate("""(()=>{const {x,y,width,height}=qa.panels.getBoundingClientRect();
+      return {x,y,width,height,scale:1}})()""")
+    (tmp_path / f"panels-{language}.png").write_bytes(
+        base64.b64decode(command("Page.captureScreenshot", {"format": "png", "clip": clip})["data"]))
+    assert evaluate("qa.runs()") == [1] * 5
+    # Each path keeps exactly one vertex per real observation, at its chart x.
+    sessions = [i for i, day in enumerate(dates) if day not in closed]
+    xs = evaluate("qa.paths().map(d=>[...d.matchAll(/[ML]([\\d.]+)/g)].map(m=>Number(m[1])))")
+    for line in xs:
+        slot = (line[-1] - line[0]) / (len(dates) - 1)
+        assert line == pytest.approx([line[0] + i * slot for i in sessions], abs=.02)
+    for day in closed:
+        evaluate(f"qa.plot.inspectSession({dates.index(day)})")
+        assert evaluate(f"[...qa.panels.querySelectorAll('[data-indicator-date]')].every(el=>el.textContent===formatDate('{day}'))")
+        assert evaluate("[...qa.panels.querySelectorAll('[data-indicator-value]')].every(el=>el.textContent===t('N/A'))")
+    evaluate("document.querySelector('[data-security-chart-mode=line]').click();setSecurityChartZoom(12,32);qa.settle()")
+    assert evaluate("qa.runs()") == [1] * 5
+    assert evaluate("qa.errors") == []
+
+
+def test_panel_lines_keep_real_breaks(tmp_path, chromium, monkeypatch):
+    _, evaluate = ready(tmp_path, chromium, 1350, "en")
+    report, prices = history(monkeypatch)
+    rows = {row["date"]: row for row in report["series"]}
+    points = prices["points"]
+    # Provider-only dates have no chart slot. The provider still has full
+    # coverage there, so they should not introduce an extra drawing break.
+    points = [p for p in points if p["date"] not in ("2026-09-22", "2026-10-08")]
+    # A genuinely missing reading on a provider-only date still breaks its line.
+    rows["2026-10-08"]["atr14"] = None
+    # A missing provider session starts a new verified segment. An explicit
+    # chart break on a weekend must carry through to the next plotted sample.
+    del rows["2026-07-10"]
+    for day, row in rows.items():
+        if day > "2026-07-10":
+            row["segment"] += 1
+    report["series"] = list(rows.values())
+    points.append({"date": "2026-07-18", "price": 80, "break_before": True})
+    points.append({"date": "2026-07-19", "price": 80})
+    rows["2026-07-24"]["relative_volume"] = None
+    rows["2026-08-04"]["signal"] = None
+    evaluate(OPEN_CHART + "qa.report=" + json.dumps(report) + ";state.securityHistory=" + json.dumps(points) + """
+      ;api=async()=>qa.report;renderSecurityChart();$('technicalToggle').click()
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    evaluate("for(const k of ['rsi','macd','atr','volume'])document.querySelector('#technicalLayers input[value='+k+']').click()")
+    assert evaluate("""[...$('technicalIndicators').querySelectorAll('svg path[stroke]')]
+      .map(p=>p.getAttribute('d').split('M').length-1)""") == [3, 3, 4, 4, 4]
+    assert evaluate("qa.errors") == []
+
+
 def test_first_tap_on_indicator_moves_all_inspectors(tmp_path, chromium):
     command, evaluate = ready(tmp_path, chromium, 390, "he")
     command("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "mobile": True, "deviceScaleFactor": 1})

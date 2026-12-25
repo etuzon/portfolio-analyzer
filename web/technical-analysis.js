@@ -165,10 +165,6 @@ window.SecurityTechnical = (() => {
     if (focus) $("technicalToggle").focus({ preventScroll: true });
   }
 
-  function segmentStart(points, index, row) {
-    return points[index].breakBefore || (index > 0 && row.segment !== series.get(points[index - 1].date)?.segment);
-  }
-
   function resetForDetail() {
     const user = state.auth?.user?.id;
     if (viewDetail === state.securityDetail && owner === user) return;
@@ -365,10 +361,34 @@ window.SecurityTechnical = (() => {
     }).join("");
   }
 
-  function indicatorPanel(config, points, dims) {
-    const rows = points.map(point => series.get(point.date));
+  function indicatorSamples(points) {
+    // Saved prices can fall on closed dates. Compare the two plotted sessions:
+    // split_history starts a new segment on missing sessions, bad bars and splits.
+    const samples = [], sessions = data.series;
+    let next = 0, interrupted = false;
+    points.forEach((point, index) => {
+      if (point.breakBefore) interrupted = true;
+      const previous = sessions[next - 1];
+      const row = series.get(point.date);
+      if (!row) {
+        if (previous?.segment == null) interrupted = true;
+        return;
+      }
+      // Both histories are chronological. Walk the report once, carrying
+      // missing readings on provider-only dates without adding chart slots.
+      const position = sessions.indexOf(row, next);
+      const breakBefore = interrupted || row.segment !== previous?.segment;
+      const skipped = previous && position > next ? sessions.slice(next, position) : null;
+      samples.push({ index, row, breakBefore, skipped });
+      next = position + 1;
+      interrupted = false;
+    });
+    return samples;
+  }
+
+  function indicatorPanel(config, samples, dims) {
     const { lines, refs } = config;
-    const figures = rows.flatMap(row => lines.map(([key]) => row?.[key]).filter(Number.isFinite));
+    const figures = samples.flatMap(({ row }) => lines.map(([key]) => row[key]).filter(Number.isFinite));
     if (!figures.length) return `<figure class="technical-indicator"><figcaption>${local(config.title)}</figcaption><p class="section-note">${local("No verified values in this chart range.")}</p></figure>`;
     const [lower, upper] = config.domain || [Math.min(...figures, ...refs), Math.max(...figures, ...refs)];
     const y = figure => 8 + (upper === lower ? 28 : 56 * (upper - figure) / (upper - lower));
@@ -390,9 +410,12 @@ window.SecurityTechnical = (() => {
         }
         runLength = 0;
       }
-      rows.forEach((row, index) => {
-        if (row && segmentStart(points, index, row)) { finishRun(); gap = true; }
-        if (Number.isFinite(row?.[key])) {
+      samples.forEach(({ row, index, breakBefore, skipped }) => {
+        if (breakBefore || skipped?.some(session => !Number.isFinite(session[key]))) {
+          finishRun();
+          gap = true;
+        }
+        if (Number.isFinite(row[key])) {
           last = [coord(dims.x(index)), coord(y(row[key]))];
           d += `${gap ? "M" : "L"}${last.join(" ")}`;
           runLength++;
@@ -682,8 +705,9 @@ window.SecurityTechnical = (() => {
       const group = JSON.parse(mark.dataset.technicalMarkerGroup);
       mark.setAttribute("aria-pressed", String(group.includes(event?.id)));
     });
-    $("technicalIndicators").innerHTML = dims && series.size ? enabledLayers(Object.keys(indicators))
-      .map(layer => indicatorPanel(indicators[layer], points, dims)).join("") : "";
+    const panels = dims && series.size ? enabledLayers(Object.keys(indicators)) : [];
+    const samples = panels.length ? indicatorSamples(points) : [];
+    $("technicalIndicators").innerHTML = panels.map(layer => indicatorPanel(indicators[layer], samples, dims)).join("");
   }
 
   const rateCell = rate => rate?.n ? `<strong>${numeric(percent(rate.historical_pct))}</strong>

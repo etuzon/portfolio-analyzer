@@ -1541,6 +1541,7 @@
                 <p>In Candles, gold outlines the selected pattern and purple dashes mark its boundaries. Line, grouped candles, partial views and differences from provider prices show a date highlight instead. Try a longer chart period or zoom in on individual candles. Patterns use completed daily provider candles in USD. A gap or split restarts detection. Check the provider status and retry if history is unavailable.</p>
                 <p>Chart patterns include Head and Shoulders and its inverse, double tops and bottoms, ascending and descending triangles, rising and falling wedges, and bull and bear flags. Candle patterns include Hammer, both engulfing patterns, Doji, Shooting Star, Hanging Man, Morning Star, Evening Star, Three White Soldiers and Three Black Crows. Doji is neutral. The rules describe price shapes and do not estimate success rates or create alerts.</p>
                 <p>Hover or tap a chart, or focus the price chart and press Shift with Left or Right, to inspect a single session. Zoom and pan keep the panels aligned. The technical summary uses the inspected date or the last visible date. Missing values stay unavailable. The summary, panels and events use provider prices in USD and may differ from the chart averages. The range shows the highest high and lowest low of the previous 20 available daily chart candles. It excludes the current day and skips single-price dots. Line adjusts each high and low by that day’s adjusted close divided by its close. Candles uses reported prices and restarts at splits. The range can differ from breakout alerts and stays available when technical analysis fails.</p>
+                <p>RSI, MACD, ATR and relative volume lines connect across weekends and market holidays. If the chart has a saved price for a closed day, inspecting it shows no indicator value. Missing trading sessions, splits and unavailable readings still leave gaps.</p>
                 <p>Trend compares the 50- and 200-session simple averages. A golden cross occurs when the shorter average crosses above the longer one. A death cross occurs when it crosses below. Both need 201 uninterrupted sessions. These describe a past event. Hover over a marker for its rule or use the Chart marker list for dated evidence. Zoom changes the visible markers. The study uses the full eligible history.</p>
                 <p>Momentum shows RSI over 14 sessions and MACD (12, 26) against its 9-session signal. A warning appears when MACD and the moving averages point in opposite directions. Volatility shows 14-session ATR in dollars and as a percentage of the close. Relative volume compares shares traded with the prior 20-session average. Bollinger Bands use the last 20 available daily closes and extend two standard deviations above and below their average.</p>
                 <p>Signed-in users can study US-listed stocks and ETFs in dollars. The app checks up to ten years of daily candles from configured Alpha Vantage or enabled Yahoo Finance. It reuses cached data and waits until 16:15 New York time to include the current day. Gaps in provider data and splits restart the technical study. Price returns exclude dividends, costs and tax. Missing volume disables volume rules. Check the provider settings and retry if history is unavailable or stale.</p>
@@ -4020,7 +4021,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=marker-tip-1"></script>
+  <script src="/i18n.js?v=indicator-sessions-1"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4036,7 +4037,7 @@
   <script src="/portfolio-charts.js?v=account-flows-1"></script>
   <script src="/security-chart.js?v=patterns-1"></script>
   <script src="/chart-formations.js?v=1"></script>
-  <script src="/technical-analysis.js?v=marker-tip-1"></script>
+  <script src="/technical-analysis.js?v=indicator-sessions-1"></script>
   <script src="/benchmark-ui.js?v=4"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>

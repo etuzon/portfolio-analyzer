@@ -148,7 +148,12 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
   20-session mean. Inspect the exact daily session even on grouped candles.
   Hover or tap either plot, or use Shift+Left/Right on price. Zoom, missing
   observations and cursor dates must agree across panels. Use N/A for absent
-  evidence on that date. Never substitute the closest session.
+  evidence on that date. Never substitute the closest session. Connect
+  plotted sessions in one verified segment across chart-only weekend and
+  holiday prices. Keep the original chart x positions. Extra provider dates
+  alone do not break the line. Preserve segment changes, explicit chart
+  breaks and missing readings for each line. Check both July weekends and
+  a weekday holiday with `tests/test_chart_indicators.py -k panel_lines`.
 - The summary compares MA50 with MA200, MACD with its signal, and shows RSI,
   ATR in USD and percent of the same close, and relative volume. Flag opposing
   nonzero directions only. Treat MACD differences within 32 machine epsilons

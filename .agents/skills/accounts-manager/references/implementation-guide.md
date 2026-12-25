@@ -423,6 +423,9 @@ Never hide a holding solely because market-data enrichment failed unless the use
   trading session. Keep the rolling window of available chart closes.
   Chart overlays work while technical data loads or fails. Extra or missing
   provider dates must never remove valid chart closes.
+  Below the chart, connect plotted sessions in the same provider
+  segment across saved non-trading dates. Retain gaps for missing sessions
+  and readings. The cursor still shows the exact date and its own values.
   See the [technical analysis guide](../../technical-stock-analysis/SKILL.md)
   for session boundaries and provider-based events. Never assign a level
   to a different date when its anchor leaves the visible window.
