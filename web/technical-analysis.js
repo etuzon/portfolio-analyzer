@@ -101,6 +101,7 @@ window.SecurityTechnical = (() => {
   const markerLabel = event => [t(ruleLabels[event.rule]), formatDate(event.date), t(statuses[event.status] || "N/A")].join(" · ");
 
   let viewDetail, expanded = false, series = new Map(), markers = [], data = null, side = "above";
+  let verifiedDays = [], actionDays = [];
   let loading = false, error = false, controller = null, archiveStatus = "", archiveBusy = false, selectedMarker = "";
   let chartContext = null, studyContext = null, requestVersion = 0;
   const eventLayer = rule => ["golden_cross", "death_cross"].includes(rule) ? "cross"
@@ -146,6 +147,8 @@ window.SecurityTechnical = (() => {
     archiveStatus = selectedMarker = "";
     chartContext = studyContext = data = null;
     series = new Map();
+    verifiedDays = [];
+    actionDays = [];
     markers = [];
     side = "above";
     $("technicalSide").value = side;
@@ -176,7 +179,11 @@ window.SecurityTechnical = (() => {
       const result = await api(`/api/security/technical?${query()}`, { signal: requestController.signal });
       if (!isCurrent()) return;
       data = result;
-      series = new Map((result.series || []).map((row, ordinal) => [row.date, { ...row, ordinal }]));
+      series = new Map((result.series || []).map(row => [row.date, row]));
+      // A retry or study-side change can have less coverage. Retain only
+      // dated evidence for this chart, never stale prices or study values.
+      verifiedDays = [...new Set([...verifiedDays, ...series.keys()])].sort();
+      actionDays = [...new Set([...actionDays, ...(result.action_dates || [])])].sort();
       markers = (result.markers || []).filter(event => Object.hasOwn(ruleLabels, event.rule))
         .map(event => ({ ...event, id: String(event.id ?? [event.rule, event.date, event.anchor].join("|")) }));
       chartContext = null;
@@ -211,36 +218,38 @@ window.SecurityTechnical = (() => {
     return markers.filter(event => layers.has(eventLayer(event.rule)) && dates.has(event.date)).map(event => ({ ...event, index: dates.get(event.date) }));
   }
 
-  // Keep known gaps even after Indicators closes. Outside provider coverage
-  // the ordinary chart averages still have their original price history.
+  // The chart owns its closes. A rejected provider candle or a new
+  // technical segment says nothing about the availability of a chart price.
+  // Only use positive evidence of an intervening session or a dated action.
   function chartSessions(history) {
     resetForDetail();
-    if (!series.size) return history;
-    const first = data.series[0].date, last = data.series.at(-1).date;
+    if (!verifiedDays.length && !actionDays.length) return history;
+    let next = 0, action = 0;
     return history.map((point, i) => {
-      if (point.date < first || point.date > last) return point;
-      const row = series.get(point.date);
-      if (!Number.isFinite(row?.close) || row.close <= 0) return null;
-      const prev = series.get(history[i - 1]?.date);
-      return prev && (prev.segment !== row.segment || prev.ordinal + 1 !== row.ordinal)
-        ? { ...point, breakBefore: true } : point;
+      if (!i) return point;
+      const previous = history[i - 1].date;
+      while (next < verifiedDays.length && verifiedDays[next] <= previous) next++;
+      while (action < actionDays.length && actionDays[action] <= previous) action++;
+      if ((action < actionDays.length && actionDays[action] <= point.date) ||
+          (next < verifiedDays.length && verifiedDays[next] < point.date)) {
+        return { ...point, breakBefore: true };
+      }
+      return point;
     });
   }
 
   function plot(points, history, range) {
-    if (!expanded || !series.size) return null;
+    if (!expanded) return null;
     const annotations = inView(points);
     const selected = enabledLayers(Object.keys(overlayLayers));
-    // Verify dates, not price equality. Adjustments, rounding and differences
-    // in candle highs or lows do not invalidate a daily closing price.
-    const sessions = history.map(point => point && series.has(point.date) ? point : null);
-    const bands = layers.has("bands") ? movingAverageSeries(sessions, 20, { ...range, bands: true }) : [];
+    const bands = layers.has("bands") ? movingAverageSeries(history, 20, { ...range, bands: true }) : [];
     const overlays = [];
     let short = false, mismatch = false;
     for (const layer of selected) {
       for (const [key, label, color, dash = ""] of overlayLayers[layer]) {
         let samples;
         if (layer === "levels") {
+          if (!series.size) continue;
           samples = points.flatMap((point, index) => {
             const row = series.get(point.date);
             if (!row || !Number.isFinite(row[key])) return [];
@@ -253,8 +262,7 @@ window.SecurityTechnical = (() => {
         } else if (layer === "bands") {
           samples = bands.map(sample => ({ index: sample.index, value: sample[key] }));
         } else {
-          const toolbar = state.securityChartMaWindows.includes(String(key));
-          samples = movingAverageSeries(toolbar ? history : sessions, key, range);
+          samples = movingAverageSeries(history, key, range);
         }
         if (samples.length) overlays.push({ label, color: color || window.SecurityPlot.averageColors[key],
           dash, period: key, series: samples });
@@ -263,7 +271,7 @@ window.SecurityTechnical = (() => {
     }
     return {
       overlays, short, mismatch,
-      hasPanels: enabledLayers(Object.keys(indicators)).length > 0,
+      hasPanels: series.size > 0 && enabledLayers(Object.keys(indicators)).length > 0,
       drawMarkers: annotations.length ? dims => markerRail(annotations, dims) : null,
     };
   }
@@ -592,7 +600,7 @@ window.SecurityTechnical = (() => {
     else inspect(points.length - 1);
     const note = $("technicalLayerNote");
     const { mismatch, short } = plotLayers || {};
-    note.hidden = !series.size || !(mismatch || short);
+    note.hidden = !(mismatch || short);
     note.textContent = [mismatch && t("The previous 20-session range appears only where chart and provider prices match."),
       short && t("Some overlays need more consecutive sessions. Try a longer chart period.")].filter(Boolean).join(" ");
     if (focusedMarker !== undefined) {

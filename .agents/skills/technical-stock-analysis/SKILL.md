@@ -122,9 +122,16 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
 - Chart averages (7, 10, 15, 30, 50 and 200 sessions) and Bollinger Bands
   follow daily adjusted closes in Line and daily closes in Candles before
   grouping or zoom. Use up to 199 earlier chart closes already available.
-  Require complete consecutive windows, restarting at missing observations
-  and verified segment changes. Do not suppress points for price rounding,
-  adjustments or differences in other OHLC fields. Use the 20-session mean
+  Require complete windows of valid daily chart prices. A provider-only gap,
+  rejected candle, segment change, shorter coverage or failed technical request
+  must leave chart averages and bands intact. Restart at a missing chart
+  price, a US trading session omitted from chart history (calendar or verified
+  intervening date), or an explicit provider action in `action_dates`. In
+  the same chart, keep known session and action dates across partial retries,
+  clearing them when the user or listing changes. In Candles also restart
+  when the adjusted/close factor changes by a ratio
+  below 0.8 or above 1.25. Ordinary dividends do not reset chart overlays.
+  Use the 20-session mean
   ± twice the population standard deviation. Ten $99 closes then ten $101
   closes give $98 and $102. Deduplicate repeated periods across controls.
   Keep summaries, events, studies and alerts on verified provider data.

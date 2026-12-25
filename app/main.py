@@ -39,7 +39,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 import yaml
 
 from . import __version__
-from .technical_analysis import analyze as analyze_technical
+from .technical_analysis import analyze as analyze_technical, chart_session_breaks
 from .technical_study import archive_technical_study
 from . import macro_calibration, macro_monitor, outlook_monitor, outlook_journal
 from .alerts import ALERT_JOB_ID, AlertStore, alert_rule_options, start_scheduler
@@ -660,6 +660,16 @@ def _security_history_response(
     level_source = level_prices if level_prices is not None else prices
     # Reuse already loaded closes for up to MA200 without extending the visible range.
     prior = [row for row in level_source if row.date < prices[0].date][-199:] if prices else []
+    history = prior + prices
+    breaks = chart_session_breaks(stock_market, [row.date for row in history])
+    points = [_security_history_point(row) for row in prices]
+    overlay_history = [
+        {"date": row.date.isoformat(), "close": row.close, "adjusted_close": row.adjusted_close}
+        for row in prior
+    ]
+    for row, point in zip(history, overlay_history + points):
+        if row.date in breaks:
+            point["break_before"] = True
     ma_metrics = moving_averages(prices)
     level_metrics = support_resistance(level_source)
     volume = volume_metrics(prices)
@@ -674,11 +684,8 @@ def _security_history_response(
         "source": source,
         "status": status or {},
         "state": "ok" if prices else "error" if failed else "missing",
-        "points": [_security_history_point(row) for row in prices],
-        "overlay_history": [
-            {"date": row.date.isoformat(), "close": row.close, "adjusted_close": row.adjusted_close}
-            for row in prior
-        ],
+        "points": points,
+        "overlay_history": overlay_history,
         "moving_averages": ma_metrics,
         "support_resistance": level_metrics,
         "line_support_resistance": support_resistance(level_source, chart=True),

@@ -8303,7 +8303,7 @@ function securityChartPoints(rows = state.securityHistory || []) {
     // Saved single prices can have identical OHLC placeholders and no reported trades.
     const ohlc = Boolean(open && high && low && close && high >= Math.max(open, close)
       && low <= Math.min(open, close) && (high > low || volume > 0));
-    result.push({ date: row.date, price, open, high, low, close, ohlc, breakBefore,
+    result.push({ date: row.date, price, open, high, low, close, ohlc, breakBefore: breakBefore || row.break_before === true,
       volume: !ohlc && !volume ? null : volume });
     breakBefore = false;
   }

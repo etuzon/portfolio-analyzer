@@ -48,6 +48,8 @@ def test_crossover_is_chart_only_and_restarts_at_split(monkeypatch):
     daily = cache["av:prices:ABC"]["Time Series (Daily)"]
     daily[sorted(daily)[-2]]["8. split coefficient"] = "2"
     result = ta.analyze(hub, "ABC", "NYSE")
+    assert result["action_dates"] == [sorted(daily)[-2]]
+    assert "action_dates" not in summary
     assert result["series"][-1]["sma50"] is None
     assert not any(e["rule"].endswith("_cross") for e in result["markers"])
 
@@ -233,6 +235,11 @@ def test_price_overlays_follow_daily_chart_closes(tmp_path, chromium, monkeypatc
     command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 920, "mobile": width < 640,
                                                  "deviceScaleFactor": 1})
     technical, prices = history(monkeypatch)
+    # The strict feed rejects some candles, has a shorter span, and restarts
+    # its own indicators. All daily chart prices remain available.
+    technical["series"] = [row for i, row in enumerate(technical["series"][-230:-4]) if i not in (90, 145)]
+    for i, row in enumerate(technical["series"]):
+        row["segment"] = i // 60
     for i, row in enumerate(prices["points"]):
         if i < 80 or i % 13 in (0, 1, 3, 4, 5):
             row["adjusted_close"] = round(row["close"] * .985, 4)
@@ -302,20 +309,22 @@ def test_chart_windows_warm_up_and_restart_after_missing_sessions(tmp_path, chro
       for(const k of ['sma','sma200','bands'])document.querySelector('#technicalLayers input[value='+k+']').click();
       renderSecurityChart();
     """)
-    # The first displayed date already has 199 earlier closes. A missing provider
-    # session at index 16 requires full windows again, even if the chart has a price.
+    # All 199 earlier chart closes count, even across an absent provider row.
     indices = evaluate("qa.indices()")
-    assert indices["200"] == indices["30"] == list(range(16))
-    assert indices["10"] == list(range(16)) + list(range(26, 41))
-    assert indices["upper"] == indices["lower"] == list(range(16)) + list(range(36, 41))
+    assert set(indices) == {"10", "30", "200", "upper", "lower"}
+    assert all(values == list(range(41)) for values in indices.values())
     assert evaluate("qa.drawn.points.length") == 41
     assert evaluate("Object.keys(qa.drawn.maSeries)") == ["7"]
     evaluate("setSecurityChartZoom(17,30,41)")
-    assert evaluate("qa.indices()") == {"10": list(range(9, 14))}
-    assert evaluate("!qa.drawn.maSeries[30]?.length && !$('technicalLayerNote').hidden")
-    # An omitted chart session also interrupts the window, even with no invalid row.
+    assert all(values == list(range(14)) for values in evaluate("qa.indices()").values())
+    assert evaluate("$('technicalLayerNote').hidden")
+    # A verified intervening session absent from the chart does interrupt the window.
     evaluate("state.securityHistory.splice(5,1);setSecurityChartZoom(0,39,40);renderSecurityChart()")
-    assert evaluate("qa.indices().upper") == list(range(5)) + list(range(35, 40))
+    indices = evaluate("qa.indices()")
+    assert indices["upper"] == indices["lower"] == list(range(5)) + list(range(24, 40))
+    assert indices["200"] == list(range(5))
+    assert indices["30"] == list(range(5)) + list(range(34, 40))
+    assert evaluate("qa.drawn.maSeries[7].map(p=>p.index)") == list(range(5)) + list(range(11, 40))
     assert evaluate("qa.errors") == []
 
 
@@ -330,6 +339,7 @@ def test_toolbar_preserves_prior_history_and_known_breaks_after_indicators_close
       const full=qa.syntheticTechnical;
       qa.syntheticTechnical=(...args)=>{
         const report=full(...args);
+        report.action_dates = [report.series[180].date];
         report.series.splice(0,80);
         return report;
       };
@@ -341,7 +351,99 @@ def test_toolbar_preserves_prior_history_and_known_breaks_after_indicators_close
     evaluate("setSecurityChartZoom(180,189,240)")
     expected = {"7": 4, "10": 1, "15": 0, "30": 0}
     assert evaluate("qa.counts()") == expected
+    # An empty retry must not discard an already observed split.
+    evaluate("""qa.syntheticTechnical=()=>({state:'missing',series:[],markers:[]});
+        qa.changeTechnical('technicalSide','below')""")
+    browser_wait(evaluate, "$('technicalSummary').hidden && !$('technicalRetry').hidden")
+    assert evaluate("qa.counts()") == expected
     evaluate("$('technicalOff').click()")
     assert evaluate("$('technicalResults').hidden")
     assert evaluate("qa.counts()") == expected
+    evaluate("state.securityDetail={...state.securityDetail,symbol:'OTHER'};renderSecurityChart()")
+    assert evaluate("qa.counts()") == {"7": 10, "10": 10, "15": 10, "30": 10}
+    assert evaluate("qa.errors") == []
+
+
+def test_chart_session_calendar_includes_warm_up_and_respects_exchange_holidays():
+    # 03/07 is the observed US holiday. 06/07 follows 02/07 without a missing session.
+    bars = [Ohlcv(date(2026, 7, day), 99, 101, 98, 100, 100, 10) for day in (2, 6, 8, 10, 13)]
+    for market in ("NYSE", "NASDAQ", "US", "TASE"):
+        result = _security_history_response("ABC", market, "1m", "test", bars[-2:], bars)
+        breaks = [p["date"] for p in result["overlay_history"] + result["points"] if p.get("break_before")]
+        assert breaks == ([] if market == "TASE" else ["2026-07-08", "2026-07-10"])
+
+
+def test_only_explicit_actions_reach_chart_even_with_rejected_candle(monkeypatch):
+    end = date(2026, 12, 23)
+    monkeypatch.setattr(ta, "completed_session", lambda _: end)
+    hub, cache = alpha(end)
+    daily = cache["av:prices:ABC"]["Time Series (Daily)"]
+    days = sorted(daily)
+    daily[days[30]]["7. dividend amount"] = "0.30"
+    daily[days[50]]["5. adjusted close"] = "99"
+    daily[days[70]]["1. open"] = None
+    daily[days[80]].update({"8. split coefficient": "2", "1. open": None})
+    result = ta.analyze(hub, "ABC", "NYSE")
+    assert result["action_dates"] == [days[80]]
+    assert not {days[70], days[80]} & {row["date"] for row in result["series"]}
+    assert {"action", "invalid_bar"} <= set(result["reasons"])
+
+
+def test_chart_overlays_survive_technical_outage_retry_and_empty_feed(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, 390, "he")
+    evaluate(OPEN_CHART + SETUP + """
+      qa.technicalMode='slow';
+      $('technicalToggle').click();
+      for(const k of ['bands','sma','sma50','sma200','rsi','levels'])
+        document.querySelector('#technicalLayers input[value='+k+']').click();
+      qa.curves=()=>[...qa.svg().querySelectorAll('path[stroke="#fdbb65"],path[stroke="#83e8f7"],path[stroke="#e5edf9"],path[stroke="#ff98bd"],path[stroke="#c6a0ff"]')]
+        .map(p=>p.getAttribute('d'));
+    """)
+    paths = evaluate("qa.curves()")
+    assert len(paths) == 6 and all(path.count("M") == 1 for path in paths)
+    assert evaluate("$('technicalControls').getAttribute('aria-busy')==='true'")
+    evaluate("qa.technicalMode='error';qa.changeTechnical('technicalSide','below');qa.resolveTechnical()")
+    browser_wait(evaluate, "!$('technicalRetry').hidden")
+    assert evaluate("qa.curves()") == paths
+    evaluate("""qa.original=qa.syntheticTechnical;
+      qa.syntheticTechnical=()=>({state:'missing',series:[],markers:[]});
+      qa.technicalMode='ok';$('technicalRetry').click()""")
+    browser_wait(evaluate, "$('technicalControls').getAttribute('aria-busy')==='false'")
+    assert evaluate("qa.curves()") == paths
+    assert evaluate("$('technicalSummary').hidden && !$('technicalIndicators').querySelector('svg')")
+    evaluate("qa.syntheticTechnical=qa.original;$('technicalRetry').click()")
+    browser_wait(evaluate, "!$('technicalSummary').hidden && $('technicalRetry').hidden")
+    assert evaluate("qa.curves().map(d=>d.match(/[ML]/g).length)") == [p.count("L")+1 for p in paths]
+    assert evaluate("qa.errors") == []
+
+
+def test_chart_resets_on_calendar_gaps_invalid_closes_and_splits(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, 1366, "en")
+    evaluate(OPEN_CHART + SETUP + """
+      const draw = SecurityPlot.render;
+      SecurityPlot.render = args => { qa.drawn = args; return draw(args); };
+      qa.indices = () => Object.fromEntries(qa.drawn.technical.overlays.map(line=>
+        [line.period, line.series.map(p=>p.index)]));
+      state.securityHistory[40].break_before = true;
+      state.securityHistory[80] = {date:state.securityHistory[80].date,price:null};
+      for (const row of state.securityHistory.slice(160)) row.adjusted_close *= .5;
+      const report=qa.syntheticTechnical;
+      qa.syntheticTechnical=(...args)=>{
+        const result=report(...args);
+        result.action_dates=[result.series[120].date];
+        result.series.splice(120,1);
+        return result;
+      };
+      $('technicalToggle').click();
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    evaluate("for(const k of ['bands','sma'])document.querySelector('#technicalLayers input[value='+k+']').click()")
+    for mode in ("line", "candles"):
+        evaluate(f"document.querySelector('[data-security-chart-mode={mode}]').click()")
+        # After dropping the bad close, action and raw factor boundaries shift one index left.
+        starts = [0, 40, 80, 119] + ([159] if mode == "candles" else [])
+        curves = evaluate("qa.indices()")
+        for key, period in (("upper", 20), ("lower", 20), ("30", 30), ("10", 10)):
+            assert curves[key] == [i for start, stop in zip(starts, starts[1:] + [239])
+                                   for i in range(start + period - 1, stop)]
     assert evaluate("qa.errors") == []

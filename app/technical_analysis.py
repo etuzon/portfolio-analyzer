@@ -39,6 +39,13 @@ def _previous(day):
     return day
 
 
+def chart_session_breaks(stock_market, dates):
+    """First observed dates after omitted US sessions, including the warm-up range."""
+    if _valuation_market_key(stock_market) not in VENUES | {"US"}:
+        return set()
+    return {day for prev, day in zip(dates, dates[1:]) if prev < _previous(day)}
+
+
 def completed_session(now):
     # Conservative even on shortened sessions. Never consume a current intraday bar.
     local = now.astimezone(NY)
@@ -155,6 +162,7 @@ def _alpha(provider, symbol, end):
             if day <= end.isoformat()
         ],
         use_technical_cache,
+        set(),  # Alpha Vantage reports splits on the daily rows only.
     )
 
 
@@ -215,10 +223,13 @@ def _yahoo(provider, symbol, end):
         rows.append(
             (day, [*values, dividends.get(day, 0), 0 if day in boundaries else 1, at(adjusted["adjclose"], i)])
         )
-    return _valuation_market_key(meta["exchangeName"]), rows, True
+    # Events have their own timestamps. A local chart price can exist even
+    # when the provider omitted the corresponding quote entirely.
+    actions = {day.isoformat() for day in boundaries if start <= day <= end and _session(day)}
+    return _valuation_market_key(meta["exchangeName"]), rows, True, actions
 
 
-def split_history(raw, end):
+def split_history(raw, end, *, action_dates=None):
     segments, reasons, run = [], set(), []
     previous = ratio = None
     for day, values in raw:
@@ -229,7 +240,12 @@ def split_history(raw, end):
         previous = day
         try:
             o, h, low, c, volume, dividend, split, adj = values
-            o, h, low, c, dividend, split, adj = map(_number, (o, h, low, c, dividend, split, adj))
+            # Retain explicit provider actions even if the candle fails OHLC
+            # checks. Keep this metadata out of study inputs and their hashes.
+            split = _number(split)
+            if action_dates is not None and split != 1 and _session(day):
+                action_dates.add(day.isoformat())
+            o, h, low, c, dividend, adj = map(_number, (o, h, low, c, dividend, adj))
             if (
                 not _session(day)
                 or not 0 < low <= min(o, c) <= max(o, c) <= h
@@ -286,10 +302,10 @@ def _history(hub, symbol, market, end):
             continue
         try:
             with _LOCKS[hash(symbol) % len(_LOCKS)]:
-                venue, raw, use_technical_cache = reader(provider, symbol, end)
+                venue, raw, use_technical_cache, action_dates = reader(provider, symbol, end)
                 if venue not in VENUES or (market in VENUES and market != venue):
                     raise ValueError
-                segments, reasons = split_history(raw, end)
+                segments, reasons = split_history(raw, end, action_dates=action_dates)
                 # Publish freshness only after checking the final timestamp and candle.
                 if use_technical_cache and segments and segments[-1][-1]["date"] == end.isoformat():
                     stamp = f"technical:{provider.name}:{symbol}:session"
@@ -298,7 +314,7 @@ def _history(hub, symbol, market, end):
             if segments:
                 last = segments[-1][-1]["date"]
                 if not best or last > best[0]:
-                    best = (last, provider.name, venue, segments, reasons)
+                    best = (last, provider.name, venue, segments, reasons, action_dates)
                 if last == end.isoformat():
                     break
         except (
@@ -313,7 +329,7 @@ def _history(hub, symbol, market, end):
             ProviderError,
         ):
             failure = "unverified"
-    return best[1:] if best else (None, market, [], {failure})
+    return best[1:] if best else (None, market, [], {failure}, [])
 
 
 def analyze(hub, symbol, stock_market, side="above", *, summary=False, alerts=False, now=None):
@@ -322,9 +338,9 @@ def analyze(hub, symbol, stock_market, side="above", *, summary=False, alerts=Fa
     if market not in VENUES | {"US"} | _PROVIDER_MARKET_LABELS or not re.fullmatch(
         r"[A-Z]{1,6}(?:[.-][AB])?", symbol
     ):
-        source, venue, segments, reasons = None, market, [], {"unsupported_market"}
+        source, venue, segments, reasons, action_dates = None, market, [], {"unsupported_market"}, []
     else:
-        source, venue, segments, reasons = _history(hub, symbol, market, end)
+        source, venue, segments, reasons, action_dates = _history(hub, symbol, market, end)
     as_of = segments[-1][-1]["date"] if segments else None
     state = "missing" if not segments else "ok" if as_of == end.isoformat() else "stale"
     if state == "stale":
@@ -363,6 +379,7 @@ def analyze(hub, symbol, stock_market, side="above", *, summary=False, alerts=Fa
         result.update(study=study, snapshot=hashlib.sha256(json.dumps(signature).encode()).hexdigest())
         # Crossovers are chart observations only. Keep saved rules, company
         # summaries and the historical study's input fingerprint unchanged.
+        result["action_dates"] = sorted(action_dates)
         result["series"] = []
         for group in runs:
             points, crosses = chart_trends(group)

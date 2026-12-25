@@ -197,6 +197,17 @@ def test_yahoo_fields_not_filled_from_close(monkeypatch):
     assert [r["segment"] for r in data["series"]] == [1, 2]
     assert "missing_volume" in data["reasons"] and "invalid_bar" in data["reasons"]
 
+    # A reported split remains relevant to locally supplied chart prices
+    # even if the provider omits that date and its candle entirely.
+    result["events"] = {"splits": {"missing": {"date": stamp.pop(1)}, "future": {"date": stamp[-1] + 86400}}}
+    for group in result["indicators"].values():
+        for values in group[0].values():
+            values.pop(1)
+    updated = ta.analyze(SimpleNamespace(providers=[provider]), "ABC", "NASDAQ")
+    assert updated["action_dates"] == [sessions(end, 3)[1].isoformat()]
+    assert updated["series"] == data["series"]
+    assert updated["snapshot"] == data["snapshot"]
+
 
 def test_http_permissions_replay_and_snapshot_conflict(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
