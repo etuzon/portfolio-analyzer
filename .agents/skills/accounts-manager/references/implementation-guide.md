@@ -412,7 +412,13 @@ Never hide a holding solely because market-data enrichment failed unless the use
   Preserve single-price observations as dots and fall back to Line when
   OHLC is unavailable. Keep the summary on adjusted closes. Draw averages
   and Bollinger Bands from the daily prices shown in each mode, including
-  up to 199 earlier closes from `overlay_history` for calculation only.
+  up to 199 earlier daily bars from `overlay_history` for calculation only.
+  The previous 20-candle range excludes the current day and single-price
+  dots. Use each day's adjusted highs and lows in Line and reported highs
+  and lows in Candles. For warm-up, reuse up to 45 calendar days before
+  the chart start from local history and the selected listing's saved
+  prices when the normal request covers less. Preserve provider ranking,
+  live request dates, signal inputs and coverage checks.
   Honor `break_before` on both arrays as a drawing break for a missing US
   trading session. Keep the rolling window of available chart closes.
   Chart overlays work while technical data loads or fails. Extra or missing

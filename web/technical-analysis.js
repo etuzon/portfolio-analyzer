@@ -77,7 +77,7 @@ window.SecurityTechnical = (() => {
     sma200: [[200, "MA 200"]],
     sma: [[10, "MA 10"], [30, "MA 30"]],
     bands: [["upper", "Upper Bollinger band", "#fdbb65"], ["lower", "Lower Bollinger band", "#fdbb65"]],
-    levels: [["support", "Previous 20-session low", "#62e7be", "6 4"], ["resistance", "Previous 20-session high", "#ffa5a8", "6 4"]],
+    levels: [["support", "Low of previous 20 daily candles", "#62e7be", "6 4"], ["resistance", "High of previous 20 daily candles", "#ffa5a8", "6 4"]],
   };
   const indicators = {
     rsi: { title: "RSI (14)", lines: [["rsi14", "RSI", "#dfb8ff"]], domain: [0, 100], refs: [30, 70] },
@@ -197,12 +197,33 @@ window.SecurityTechnical = (() => {
     }
   }
 
-  function matchingBasis(point, row, showCandles) {
-    if (!row || !Number.isFinite(row.close)) return false;
-    if (showCandles && point.ohlc) {
-      return ["open", "high", "low", "close"].every(key => point[key] === row[key]);
+  function previousRange(history, { start, end, showCandles }) {
+    const samples = [], candles = [];
+    // Three divisions can put an exact split threshold a few ulps outside its boundary.
+    const tolerance = 4 * Number.EPSILON;
+    let lastFactor;
+    for (let i = 0; i < end; i++) {
+      const point = history[i];
+      // Single-price dots have no intraday range or reliable adjustment factor.
+      const factor = point.ohlc ? point.price / point.close : null;
+      const ratio = showCandles && lastFactor && factor ? factor / lastFactor : 1;
+      if (point.resetWindow || ratio < .8 - tolerance || ratio > 1.25 + tolerance) {
+        candles.length = 0;
+        lastFactor = null;
+      }
+      // Today's extremes cannot move the levels against which today is measured.
+      if (i >= start && candles.length === 20) {
+        samples.push({ index: i - start, breakBefore: point.breakBefore,
+          support: Math.min(...candles.map(bar => bar.low)),
+          resistance: Math.max(...candles.map(bar => bar.high)) });
+      }
+      if (!point.ohlc) continue;
+      const scale = showCandles ? 1 : factor;
+      candles.push({ low: point.low * scale, high: point.high * scale });
+      if (candles.length > 20) candles.shift();
+      lastFactor = factor;
     }
-    return !showCandles && point.price === row.close;
+    return samples;
   }
 
   function enabledLayers(keys) {
@@ -235,34 +256,22 @@ window.SecurityTechnical = (() => {
     const annotations = inView(points);
     const selected = enabledLayers(Object.keys(overlayLayers));
     const bands = layers.has("bands") ? movingAverageSeries(history, 20, { ...range, bands: true }) : [];
+    const levels = layers.has("levels") ? previousRange(history, range) : [];
     const overlays = [];
-    let short = false, mismatch = false;
+    let short = false;
     for (const layer of selected) {
       for (const [key, label, color, dash = ""] of overlayLayers[layer]) {
-        let samples;
-        if (layer === "levels") {
-          if (!series.size) continue;
-          samples = points.flatMap((point, index) => {
-            const row = series.get(point.date);
-            if (!row || !Number.isFinite(row[key])) return [];
-            if (!matchingBasis(point, row, range.showCandles)) {
-              mismatch = true;
-              return [];
-            }
-            return [{ index, value: row[key], breakBefore: segmentStart(points, index, row) }];
-          });
-        } else if (layer === "bands") {
-          samples = bands.map(sample => ({ index: sample.index, value: sample[key], breakBefore: sample.breakBefore }));
-        } else {
-          samples = movingAverageSeries(history, key, range);
-        }
+        const paired = layer === "levels" ? levels : layer === "bands" ? bands : null;
+        const samples = paired
+          ? paired.map(sample => ({ index: sample.index, value: sample[key], breakBefore: sample.breakBefore }))
+          : movingAverageSeries(history, key, range);
         if (samples.length) overlays.push({ label, color: color || window.SecurityPlot.averageColors[key],
           dash, period: key, series: samples });
-        else if (layer !== "levels" || !mismatch) short = true;
+        else if (layer !== "levels") short = true;
       }
     }
     return {
-      overlays, short, mismatch,
+      overlays, short, rangeUnavailable: layers.has("levels") && !levels.length,
       hasPanels: series.size > 0 && enabledLayers(Object.keys(indicators)).length > 0,
       drawMarkers: annotations.length ? dims => markerRail(annotations, dims) : null,
     };
@@ -591,9 +600,9 @@ window.SecurityTechnical = (() => {
     if (index >= 0) $("securityDetailChart").inspectSession?.(index);
     else inspect(points.length - 1);
     const note = $("technicalLayerNote");
-    const { mismatch, short } = plotLayers || {};
-    note.hidden = !(mismatch || short);
-    note.textContent = [mismatch && t("The previous 20-session range appears only where chart and provider prices match."),
+    const { rangeUnavailable, short } = plotLayers || {};
+    note.hidden = !(rangeUnavailable || short);
+    note.textContent = [rangeUnavailable && t("The range needs 20 earlier daily candles. Single prices are skipped."),
       short && t("Some overlays need more daily prices. Try a longer chart period.")].filter(Boolean).join(" ");
     if (focusedMarker !== undefined) {
       const marks = $("securityDetailChart").querySelectorAll("[data-technical-marker]");

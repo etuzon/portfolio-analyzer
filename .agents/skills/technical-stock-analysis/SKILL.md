@@ -116,9 +116,19 @@ Local single prices can supply turns. Keep the rolling 20-session study separate
 - Up to ten years of provider OHLC prices are eligible. Cash ex-dates are
   tagged. Returns omit distributions, FX, tax and costs. A split, unexplained
   adjustment jump, invalid candle or missing session restarts the lookback.
-  Missing volume disables relative volume. The preceding 20-session high/low
-  requires matching provider prices. Zoom limits visible markers. Use the
-  marker selector for overlapping dates and keyboard access.
+  Missing volume disables relative volume. Breakout markers and alerts use
+  the preceding 20 verified provider sessions. Zoom limits visible markers.
+  Use the marker selector for overlapping dates and keyboard access.
+- The chart range uses the highest high and lowest low of the previous 20
+  available daily chart candles, excluding today. Display levels on single-price
+  dots without counting them. Compute before zoom and grouping, including prior
+  bars in `overlay_history`. Line scales each high and low by that day's adjusted
+  close divided by close. A $90–$110 bar with $100 close and $50 adjusted close
+  contributes $45–$55. Candles uses $90–$110 and restarts at splits or large
+  factor changes as below. Compare factors across dots. Invalid prices reset
+  the window. A calendar gap breaks the stroke only. Keep the range available
+  during technical provider errors and retries. Check both bounds and the
+  first visible date separately from provider events.
 - Chart averages (7, 10, 15, 30, 50 and 200 sessions) and Bollinger Bands
   follow daily adjusted closes in Line and daily closes in Candles before
   grouping or zoom. Use up to 199 earlier chart closes already available.

@@ -1537,7 +1537,7 @@
                 <p>Open a security for its price chart, moving averages, and support/resistance; use Retry after a chart-loading failure. Exposure edits maintain a local economic-currency profile, distinct from the trading currency. Correct recorded transactions through Positions.</p>
                 <p>In Price chart, Line shows adjusted closes. Candles shows Japanese candlesticks. A hollow body means the close exceeded the open, a filled body means it fell below the open and a dash means they were equal. Wicks show the high and low. A dot marks a single price. If the source lacks candle data, the chart shows a line.</p>
                 <p>Open a holding’s Price chart and choose Indicators beside the zoom buttons. Select price overlays, panels or chart events. Done or Escape closes the controls and keeps your selections visible. Turn off indicators hides them. Your choices are remembered for your user in this browser. Open Indicators to use them on another chart.</p>
-                <p>Hover or tap a chart, or focus the price chart and press Shift with Left or Right, to inspect a single session. Zoom and pan keep the panels aligned. The technical summary uses the inspected date or the last visible date. Missing values stay unavailable. The summary, panels and events use provider prices in USD and may differ from the chart averages. The previous 20-session range requires matching prices.</p>
+                <p>Hover or tap a chart, or focus the price chart and press Shift with Left or Right, to inspect a single session. Zoom and pan keep the panels aligned. The technical summary uses the inspected date or the last visible date. Missing values stay unavailable. The summary, panels and events use provider prices in USD and may differ from the chart averages. The range shows the highest high and lowest low of the previous 20 available daily chart candles. It excludes the current day and skips single-price dots. Line adjusts each high and low by that day’s adjusted close divided by its close. Candles uses reported prices and restarts at splits. The range can differ from breakout alerts and stays available when technical analysis fails.</p>
                 <p>Trend compares the 50- and 200-session simple averages. A golden cross occurs when the shorter average crosses above the longer one. A death cross occurs when it crosses below. Both need 201 uninterrupted sessions. These describe a past event. Hover over a marker for its rule or use the Chart marker list for dated evidence. Zoom changes the visible markers. The study uses the full eligible history.</p>
                 <p>Momentum shows RSI over 14 sessions and MACD (12, 26) against its 9-session signal. A warning appears when MACD and the moving averages point in opposite directions. Volatility shows 14-session ATR in dollars and as a percentage of the close. Relative volume compares shares traded with the prior 20-session average. Bollinger Bands use the last 20 available daily closes and extend two standard deviations above and below their average.</p>
                 <p>Signed-in users can study US-listed stocks and ETFs in dollars. The app checks up to ten years of daily candles from configured Alpha Vantage or enabled Yahoo Finance. It reuses cached data and waits until 16:15 New York time to include the current day. Gaps in provider data and splits restart the technical study. Price returns exclude dividends, costs and tax. Missing volume disables volume rules. Check the provider settings and retry if history is unavailable or stale.</p>
@@ -2392,7 +2392,7 @@
                   <label><input type="checkbox" value="sma200" /> <span>MA 200</span></label>
                   <label><input type="checkbox" value="bands" /> <span>Bollinger Bands</span></label>
                   <label><input type="checkbox" value="sma" /> <span>MA 10 and MA 30</span></label>
-                  <label><input type="checkbox" value="levels" /> <span>Previous 20-session range</span></label>
+                  <label><input type="checkbox" value="levels" /> <span>Previous 20-candle range</span></label>
                 </fieldset>
                 <fieldset><legend>Below the chart</legend>
                   <label><input type="checkbox" value="rsi" /> <span>RSI</span></label>
@@ -4002,7 +4002,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=indicators-5"></script>
+  <script src="/i18n.js?v=indicators-6"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4017,7 +4017,7 @@
   <script src="/dividend-calendar-ui.js?v=1"></script>
   <script src="/portfolio-charts.js?v=account-flows-1"></script>
   <script src="/security-chart.js?v=indicators-3"></script>
-  <script src="/technical-analysis.js?v=indicators-5"></script>
+  <script src="/technical-analysis.js?v=indicators-6"></script>
   <script src="/benchmark-ui.js?v=4"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
@@ -4062,7 +4062,7 @@
   <link rel="stylesheet" href="/desktop-tray.css?v=6" />
   <script src="/desktop-tray.js?v=10"></script>
   <script src="/company-outlook-accuracy.js?v=outlook-accuracy-v1"></script>
-  <script src="/app.js?v=indicators-5"></script>
+  <script src="/app.js?v=indicators-6"></script>
   <script src="/company-outlook-monitor.js?v=2"></script>
   <script src="/company-outlook-ranking.js?v=outlook-scores-saved-view"></script>
   <script src="/company-outlook-recent.js?v=outlook-evidence-v6"></script>

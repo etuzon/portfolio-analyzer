@@ -465,3 +465,100 @@ def test_chart_resets_on_calendar_gaps_invalid_closes_and_splits(tmp_path, chrom
             assert curves[key] == [i for start, stop in zip(starts, starts[1:] + [239])
                                    for i in range(start + period - 1, stop)]
     assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(1440, "en"), (390, "he")])
+def test_prior_range_uses_chart_candles_and_excludes_current_day(tmp_path, chromium, width, language):
+    _, evaluate = ready(tmp_path, chromium, width, language)
+    evaluate(OPEN_CHART + SETUP + """
+      const draw = SecurityPlot.render;
+      SecurityPlot.render = args => { qa.drawn = args; return draw(args); };
+      qa.range = () => Object.fromEntries(qa.drawn.technical.overlays.map(l => [l.period,l.series]));
+      qa.technicalMode='error';
+      state.securityChartMaWindows=[];
+      const bars=qa.makeBars(72);
+      for (const b of bars) Object.assign(b,{open:101,low:98,high:104,close:100,adjusted_close:70});
+      // A raw placeholder's artificial factor must never be treated as a split.
+      Object.assign(bars[15],{open:500,low:500,high:500,close:500,adjusted_close:500,volume:0});
+      Object.assign(bars[21],{low:80,high:120,adjusted_close:69});
+      bars[23].break_before=true;
+      state.securityHistoryMeta.overlay_history=bars.splice(0,21);
+      state.securityHistory=bars;
+      renderSecurityChart();$('technicalToggle').click();
+      document.querySelector('#technicalLayers input[value=levels]').click();
+    """)
+    browser_wait(evaluate, "!$('technicalRetry').hidden")
+    for mode in ("candles", "line"):
+        evaluate(f"document.querySelector('[data-security-chart-mode={mode}]').click()")
+        curves = evaluate("qa.range()")
+        for key, old, extreme in (("support", 98, 80), ("resistance", 104, 120)):
+            values = curves[key]
+            assert [p["index"] for p in values] == list(range(51))
+            assert [p["index"] for p in values if p["breakBefore"]] == [2]
+            prior = old * (.70 if mode == "line" else 1)
+            new = extreme * (.69 if mode == "line" else 1)
+            assert [p["value"] for p in values] == pytest.approx([prior] + [new]*20 + [prior]*30)
+        assert evaluate("$('technicalLayerNote').hidden")
+        evaluate("setSecurityChartZoom(5,24,51)")
+        for key, series in evaluate("qa.range()").items():
+            assert [p["value"] for p in series] == [p["value"] for p in curves[key][5:25]]
+        evaluate("setSecurityChartZoom(0,50,51)")
+    # The provider series can disagree and contain extra dates without changing the chart.
+    evaluate("""qa.syntheticTechnical=()=>({state:'ok',markers:[],series:qa.makeBars(120).map(b=>
+        ({...b,close:999,segment:1,support:900,resistance:1001}))});
+        qa.technicalMode='ok';$('technicalRetry').click()""")
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    assert evaluate("qa.range()") == curves
+    assert evaluate("qa.errors") == []
+
+
+def test_prior_range_skips_dots_and_restarts_on_raw_splits_and_invalid_prices(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, 390, "he")
+    evaluate(OPEN_CHART + SETUP + """
+      const draw=SecurityPlot.render;
+      SecurityPlot.render=args=>{qa.drawn=args;return draw(args)};
+      qa.indices=()=>qa.drawn.technical.overlays.map(l=>l.series.map(p=>p.index));
+      const provider=qa.syntheticTechnical;
+      qa.syntheticTechnical=(...args)=>{
+        const result=provider(...args);
+        result.action_dates=[result.series[50].date];return result;
+      };
+      state.securityHistory[5]={date:state.securityHistory[5].date,price:100};
+      state.securityHistory[90]={date:state.securityHistory[90].date,price:null};
+      for(const row of state.securityHistory.slice(140)) row.adjusted_close*=.5;
+      $('technicalToggle').click();
+      document.querySelector('#technicalLayers input[value=levels]').click();
+    """)
+    browser_wait(evaluate, "!$('technicalSummary').hidden")
+    assert evaluate("qa.indices()") == [list(range(21, 50)) + list(range(70, 90))
+                                       + list(range(110, 139)) + list(range(159, 239))] * 2
+    evaluate("document.querySelector('[data-security-chart-mode=line]').click()")
+    assert evaluate("qa.indices()") == [list(range(21, 90)) + list(range(110, 239))] * 2
+    evaluate("setSecurityChartZoom(0,19,239)")
+    assert evaluate("qa.indices()") == []
+    assert evaluate("!$('technicalLayerNote').hidden && $('technicalLayerNote').textContent.includes('20 נרות')")
+    assert evaluate("qa.errors") == []
+
+
+def test_range_keeps_exact_adjustment_boundaries_across_price_dots(tmp_path, chromium):
+    _, evaluate = ready(tmp_path, chromium, 1200, "en")
+    evaluate(OPEN_CHART + SETUP + """
+      const draw=SecurityPlot.render;
+      SecurityPlot.render=args=>{qa.drawn=args;return draw(args)};
+      qa.technicalMode='error';
+      $('technicalToggle').click();
+      document.querySelector('#technicalLayers input[value=levels]').click();
+      qa.boundary=(before,after)=>{
+        state.securityHistory=qa.makeBars(23);
+        state.securityHistory.forEach((bar,i)=>Object.assign(bar,{
+          low:90,open:99,high:110,close:100,adjusted_close:i<21?before:after}));
+        state.securityHistory[20]={date:state.securityHistory[20].date,price:104};
+        renderSecurityChart();
+        return qa.drawn.technical.overlays.map(l=>l.series.map(p=>p.index));
+      };
+    """)
+    browser_wait(evaluate, "!$('technicalRetry').hidden")
+    assert evaluate("qa.boundary(90,72)") == [[20, 21, 22]] * 2
+    assert evaluate("qa.boundary(57,71.25)") == [[20, 21, 22]] * 2
+    assert evaluate("qa.boundary(90,71.999)") == [[20]] * 2
+    assert evaluate("qa.boundary(57,71.251)") == [[20]] * 2

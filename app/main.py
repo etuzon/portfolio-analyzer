@@ -656,17 +656,17 @@ def _security_history_response(
     prices: list[Ohlcv],
     level_prices: list[Ohlcv] | None = None,
     status: dict[str, str] | None = None,
+    *,
+    overlay_prices: list[Ohlcv] | None = None,
 ) -> dict[str, Any]:
     level_source = level_prices if level_prices is not None else prices
-    # Reuse already loaded closes for up to MA200 without extending the visible range.
-    prior = [row for row in level_source if row.date < prices[0].date][-199:] if prices else []
+    overlay_source = overlay_prices if overlay_prices is not None else level_source
+    # Reuse loaded daily bars for MA200 and the prior high/low range without extending the viewport.
+    prior = [row for row in overlay_source if row.date < prices[0].date][-199:] if prices else []
     history = prior + prices
     breaks = chart_session_breaks(stock_market, [row.date for row in history])
     points = [_security_history_point(row) for row in prices]
-    overlay_history = [
-        {"date": row.date.isoformat(), "close": row.close, "adjusted_close": row.adjusted_close}
-        for row in prior
-    ]
+    overlay_history = [_security_history_point(row) for row in prior]
     for row, point in zip(history, overlay_history + points):
         if row.date in breaks:
             point["break_before"] = True
@@ -5321,15 +5321,20 @@ def security_history(symbol: str, stock_market: str = "", period: str = "1y", da
     # Prior breakout thresholds start one year before the previous session.
     # Leave a week for the prior session and a week for cache edge tolerance.
     fetch_from_date = min(requested_start, to_date - timedelta(days=PERIODS["1y"] + 14))
-    local_rows = local_store.price_history(symbol, stock_market, max(HISTORY_START_DATE, fetch_from_date), to_date)
+    # Look farther back in already saved data for the prior 20 candles. Do
+    # not expand the provider request, signal inputs or required coverage.
+    saved_start = min(fetch_from_date, max(chart_period_start("max", to_date), from_date - timedelta(days=45)))
+    local_rows = local_store.price_history(symbol, stock_market, max(HISTORY_START_DATE, saved_start), to_date)
     local_prices = [_local_price_ohlcv(row) for row in local_rows]
 
     def history(source, market_prices=(), status=None):
-        by_date = {row.date: row for row in market_prices if fetch_from_date <= row.date <= to_date}
+        by_date = {row.date: row for row in market_prices if saved_start <= row.date <= to_date}
         by_date.update({row.date: row for row in local_prices})
-        merged = [by_date[day] for day in sorted(by_date)]
+        chart_rows = [by_date[day] for day in sorted(by_date)]
+        merged = [row for row in chart_rows if row.date >= fetch_from_date]
         visible = [row for row in merged if row.date >= from_date]
-        result = _security_history_response(symbol, stock_market, period, source, visible, merged, status)
+        result = _security_history_response(symbol, stock_market, period, source, visible, merged, status,
+                                            overlay_prices=chart_rows)
         result["coverage"] = _chart_coverage(visible, from_date, to_date)
         result["level_coverage"] = {key: _chart_coverage(merged, start, to_date) for key, start in level_starts.items()}
         return result
@@ -5359,6 +5364,8 @@ def security_history(symbol: str, stock_market: str = "", period: str = "1y", da
     }
     if isinstance(market_hub, MarketDataHub):
         price_context["chart_start"] = from_date
+        if saved_start < fetch_from_date:
+            price_context["overlay_start"] = saved_start
     cached_reader = getattr(market_hub, "cached_prices", None)
     saved_prices, saved_status = (
         cached_reader(primary_symbol, fetch_from_date, to_date, **price_context) if cached_reader else ([], {})
@@ -5373,7 +5380,9 @@ def security_history(symbol: str, stock_market: str = "", period: str = "1y", da
     # A cached year is insufficient for a five-year chart or overlay. Ask
     # for one coherent series, keeping the saved series on a failed extension.
     prices, status = market_hub.prices(primary_symbol, fetch_from_date, to_date, **price_context)
-    if saved_prices and chart_price_score(saved_prices, from_date, to_date) > chart_price_score(prices, from_date, to_date):
+    comparable = [row for row in saved_prices if row.date >= fetch_from_date]
+    refreshed = [row for row in prices if row.date >= fetch_from_date]
+    if comparable and chart_price_score(comparable, from_date, to_date) > chart_price_score(refreshed, from_date, to_date):
         return history("merged" if local_prices else "cached", saved_prices, status)
     return history("merged" if prices else "local", prices, status)
 

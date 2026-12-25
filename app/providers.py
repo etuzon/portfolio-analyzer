@@ -251,20 +251,24 @@ class MarketDataHub:
         secondary_symbol: str = "",
         stock_market: str = "",
         chart_start: date | None = None,
+        overlay_start: date | None = None,
     ) -> tuple[list[Ohlcv], dict[str, str]]:
         def score(rows):
             return chart_price_score(rows, chart_start, to_date) if chart_start else _price_score(rows, from_date, to_date)
 
         status = {}
         best_prices: list[Ohlcv] = []
+        selected = None
         for provider in self.providers:
             saved_prices: list[Ohlcv] = []
+            saved_symbol = None
             errors: list[Exception] = []
             live_found = False
             for provider_symbol in _provider_symbol_candidates(provider.name, symbol, secondary_symbol, stock_market):
                 candidate_saved = self.cache.get_prices(provider.name, provider_symbol, from_date, to_date)
                 if score(candidate_saved) > score(saved_prices):
                     saved_prices = candidate_saved
+                    saved_symbol = provider_symbol
                 try:
                     if chart_start and isinstance(provider, (
                             YahooChartProvider, AlphaVantageProvider, FmpProvider,
@@ -280,6 +284,7 @@ class MarketDataHub:
                     self.cache.set_prices(provider.name, provider_symbol, prices)
                     if score(prices) > score(best_prices):
                         best_prices = prices
+                        selected = (provider.name, provider_symbol)
                     live_found = True
                     break
             if live_found:
@@ -289,18 +294,21 @@ class MarketDataHub:
                 status[provider.name] = f"stale (saved local history{error_suffix})"
                 if score(saved_prices) > score(best_prices):
                     best_prices = saved_prices
+                    selected = (provider.name, saved_symbol)
             elif errors:
                 status[provider.name] = f"error: {errors[-1].__class__.__name__}"
             else:
                 status[provider.name] = "missing"
+        best_prices = _with_overlay_history(self.cache, best_prices, selected, overlay_start, from_date)
         return best_prices, status or {"providers": "none configured"}
 
     def cached_prices(
         self, symbol: str, from_date: date, to_date: date, *, secondary_symbol: str = "", stock_market: str = "",
         chart_start: date | None = None,
+        overlay_start: date | None = None,
     ) -> tuple[list[Ohlcv], dict[str, str]]:
         return CachedMarketDataHub(self).prices(symbol, from_date, to_date, secondary_symbol, stock_market,
-                                                chart_start=chart_start)
+                                                chart_start=chart_start, overlay_start=overlay_start)
 
     def cached_valuation_closes(
         self, symbol: str, from_date: date, to_date: date, *, stock_market: str, currency: str,
@@ -806,18 +814,21 @@ class CachedMarketDataHub:
         return merged, status or {"cache": "pending"}
 
     def prices(self, symbol: str, from_date: date, to_date: date, secondary_symbol: str = "", stock_market: str = "",
-               *, chart_start: date | None = None):
+               *, chart_start: date | None = None, overlay_start: date | None = None):
         def score(rows):
             return chart_price_score(rows, chart_start, to_date) if chart_start else _price_score(rows, from_date, to_date)
 
         best, status = [], {}
+        selected = None
         for provider in self.hub.providers:
             for candidate in self._candidates(provider, symbol, secondary_symbol, stock_market):
                 saved = self.hub.cache.get_prices(provider.name, candidate, from_date, to_date)
                 if score(saved) > score(best):
                     best = saved
+                    selected = (provider.name, candidate)
                 if saved:
                     status[provider.name] = "cached"
+        best = _with_overlay_history(self.hub.cache, best, selected, overlay_start, from_date)
         return best, status or {"cache": "pending"}
 
 
@@ -2491,6 +2502,15 @@ def _float_or_none(value: Any) -> float | None:
         return number if math.isfinite(number) else None
     except (TypeError, ValueError, OverflowError):
         return None
+
+
+def _with_overlay_history(cache, rows: list[Ohlcv], selected: tuple[str, str] | None,
+                          overlay_start: date | None, from_date: date) -> list[Ohlcv]:
+    # Choose the provider and listing on the original request before reading extra bars.
+    if not selected or not overlay_start or overlay_start >= from_date:
+        return rows
+    prior = cache.get_prices(*selected, overlay_start, from_date - timedelta(days=1))
+    return prior + rows
 
 
 def chart_price_score(prices: list[Ohlcv], visible_start: date, end: date) -> tuple:
