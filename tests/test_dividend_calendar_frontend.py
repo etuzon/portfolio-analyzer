@@ -31,6 +31,7 @@ def test_calendar_annual_yield_emphasis_and_payment_labels_in_both_languages():
 dividendCalendarView.data=data;
 for(const language of ['en','he','en']){
  state.language=language;renderDividendCalendar();const html=$('dividendCalendarResults').innerHTML;
+ assert.ok(html.startsWith('<div class="dividend-calendar-grid">'));
  assert.equal((html.match(/class="dividend-month"/g)||[]).length,12);
  assert.ok(html.includes('AAA')&&html.includes('4%')&&html.includes('2.5%'));
  assert.ok(html.includes('03/11/2026'));assert.ok(!/NaN|undefined/.test(html));
@@ -59,7 +60,10 @@ def test_account_year_races_failure_retry_and_logout_do_not_publish_stale_data()
  assert.ok(!$('dividendCalendarStatus').textContent.includes('secret'));assert.ok($('dividendCalendarResults').innerHTML.includes('AAA'));
  $('dividendCalendarYear').value=String(year-1);const past=loadDividendCalendar();
  assert.equal($('dividendCalendarResults').innerHTML,'');pending[3].resolve({...data,account_id:'a',year:year-1});await past;
- assert.ok($('dividendCalendarResults').innerHTML.includes('This comparison stays current'));
+ const pastHtml=$('dividendCalendarResults').innerHTML;
+ assert.ok(!pastHtml.includes('This comparison stays current'));
+ const coverage=pastHtml.split('<details class="dividend-coverage">')[1].split('</details>')[0];
+ assert.ok(coverage.includes('03/11/2025 – 03/11/2026'));
  const late=loadDividendCalendar();resetDividendCalendar();pending[4].resolve(data);await late;
  assert.equal(dividendCalendarView.data,null);assert.equal($('dividendCalendarResults').innerHTML,'');
 })();
@@ -85,6 +89,8 @@ def test_static_calendar_and_help_copy_translates():
     html=(ROOT/'web/index.html').read_text()
     modal='<div id="eventsModal"'+html.split('<div id="eventsModal"',1)[1].split('<div id="reportsModal"',1)[0]
     help_entry=html.split('<h3>Dividends &amp; Events</h3>',1)[1].split('</article>',1)[0]
+    assert '<p class="section-note">' not in modal.split('class="dividend-calendar-controls"',1)[1].split('id="dividendCalendarStatus"',1)[0]
+    assert "Expand Dividend data coverage to see the exact comparison dates." in help_entry
     parser=Text();parser.feed(modal+help_entry)
     source="const window={};\n"+(ROOT/'web/i18n.js').read_text()+f'\nconst parts={json.dumps(parser.parts)};'
     source+="process.stdout.write(JSON.stringify(parts.filter(x=>/[A-Za-z]/.test(x)&&window.PortfolioI18n.translate(x,'he')===x)));"

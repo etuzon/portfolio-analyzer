@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from test_account_cash_update_qa import browser_wait
-from test_native_account_history_qa import chromium
+from test_native_account_history_qa import browser_document, chromium
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,3 +80,78 @@ def test_field_proportions_and_task_order_survive_direction_and_narrow_layout(tm
     assert actual == ORDER
     shot = command("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": False})
     (tmp_path / f"positions-filters-{language}-{width}.png").write_bytes(base64.b64decode(shot["data"]))
+
+
+@pytest.mark.parametrize("width,language", [(1664, "he"), (390, "en")])
+def test_position_details_color_profit_loss_and_zero(tmp_path, chromium, width, language):
+    command, evaluate = chromium
+    command("Emulation.setDeviceMetricsOverride", {
+        "width": width, "height": 960, "deviceScaleFactor": 1, "mobile": False,
+    })
+    command("Page.navigate", {"url": browser_document(tmp_path, language).as_uri()})
+    browser_wait(evaluate, "window.qa?.ready === true")
+    details = evaluate("""
+    (() => {
+      state.tradeHistory = {items: [{
+        id: 'sample', symbol: 'SAMPLE', account_label: 'Synthetic account',
+        currency: 'USD', status: 'closed', duration_days: 205, quantity_remaining: 0,
+        realized_trading_profit: 87.02, income: 0, fees: 0, unrealized_profit: 0,
+        total_profit: 87.02, profit_per_day: -0.42, profit_per_year: null,
+      }]};
+      openTradeHistoryDetails('sample');
+      return [...document.querySelectorAll('#tradeHistoryDetailSummary .stat b')]
+        .map(amount => ({value: amount.textContent, color: getComputedStyle(amount).color}));
+    })()
+    """)
+    days, units, realized, income, fees, unrealized, total, daily, annual, price_date = details
+    assert [metric["color"] for metric in [realized, unrealized, total, daily]] == [
+        "rgb(110, 231, 135)", "rgb(95, 184, 255)", "rgb(110, 231, 135)", "rgb(255, 104, 117)",
+    ]
+    assert "87.02" in realized["value"] and "87.02" in total["value"]
+    assert "0.00" in unrealized["value"]
+    assert "0.42" in daily["value"] and "-" in daily["value"]
+    assert annual["value"] == ("לא זמין" if language == "he" else "Not available")
+    assert all(metric["color"] == days["color"] for metric in [units, income, fees, annual, price_date])
+    assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("language", ["en", "he"])
+def test_open_position_badge_is_violet_and_keeps_limited_data_note(tmp_path, chromium, language):
+    command, evaluate = chromium
+    command("Page.navigate", {"url": browser_document(tmp_path, language).as_uri()})
+    browser_wait(evaluate, "window.qa?.ready === true")
+    evaluate("""
+    {
+      const holding = {currency: 'USD', account_id: 'sample', account_label: 'Synthetic account'};
+      const history = {as_of_date: '2026-12-31', items: [
+        {...holding, id: 'open', symbol: 'A', status: 'open', issues: ['valuation_before_as_of']},
+        {...holding, id: 'closed', symbol: 'B', status: 'closed'},
+      ]};
+      const responses = {
+        '/api/local/trade-history': history,
+        '/api/local/accounts': {items: [{id: holding.account_id, type: 'Investment', username: 'Synthetic account'}]},
+        '/api/local/family-members': {items: []},
+      };
+      api = async path => responses[path];
+      openModal('positionsModal');
+    }
+    """)
+    browser_wait(evaluate, "document.querySelectorAll('#tradeHistoryTable .badge').length === 2")
+    badges = evaluate("""
+    [...document.querySelectorAll('#tradeHistoryTable .badge')].map(badge => {
+      const {color, backgroundColor} = getComputedStyle(badge);
+      return {text: badge.textContent, color, backgroundColor,
+        note: badge.nextElementSibling?.textContent || ''};
+    })
+    """)
+    open_label, closed_label, limited_data = (
+        ("החזקה פתוחה", "החזקה סגורה", "נתונים מוגבלים") if language == "he"
+        else ("Open position", "Closed position", "Limited data")
+    )
+    by_label = {badge["text"]: badge for badge in badges}
+    open_badge = by_label[open_label]
+    assert open_badge["color"] == "rgb(196, 181, 253)"
+    assert open_badge["backgroundColor"] == "rgb(44, 35, 64)"
+    assert open_badge["note"] == f"{limited_data} · 1"
+    assert by_label[closed_label]["color"] == "rgb(110, 231, 135)"
+    assert evaluate("qa.errors") == []

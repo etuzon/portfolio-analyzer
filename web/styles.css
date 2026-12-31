@@ -2796,10 +2796,14 @@ textarea.muted-control {
    the regular section grid and its existing drag/drop order. */
 .analytics-board[data-layout] { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .analytics-board.dashboard-packed { grid-auto-rows: 1px; grid-auto-flow: row dense; }
-.analytics-board[data-layout="wide"] > .dashboard-widget-compact { grid-column: span 3; }
-.analytics-board[data-layout="wide"] > .dashboard-widget-medium { grid-column: span 6; }
-.analytics-board[data-layout="wide"] > .dashboard-widget[data-widget="top_holdings"] { grid-column: span 3; }
-.analytics-board[data-layout="wide"] > .dashboard-widget-wide { grid-column: span 6; }
+.analytics-board[data-layout="wide"] {
+  container: dashboard-cards / inline-size;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+}
+.analytics-board[data-layout="wide"] > .dashboard-widget-medium,
+.analytics-board[data-layout="wide"] > .dashboard-widget-wide { grid-column: span 12; }
+.analytics-board[data-layout="wide"] > .dashboard-widget-compact,
+.analytics-board[data-layout="wide"] > .dashboard-widget[data-widget="top_holdings"] { grid-column: span 6; }
 .analytics-board[data-layout="medium"] > .dashboard-widget-compact { grid-column: span 4; }
 .analytics-board[data-layout="medium"] > .dashboard-widget-medium,
 .analytics-board[data-layout="medium"] > .dashboard-widget-wide { grid-column: span 8; }
@@ -2819,7 +2823,19 @@ textarea.muted-control {
   max-width: 470px;
 }
 
-.analytics-board[data-layout="wide"] > .comparison-card { grid-column: span 5; }
+.analytics-board[data-layout="wide"] > .comparison-card { grid-column: span 10; }
+
+/* Seven tracks fit the comparison's 470px cap from this width, leaving
+   five tracks for currency exposure beside a half-width chart. */
+@container dashboard-cards (1644px <= width < 1916px) {
+  .analytics-board[data-layout="wide"] > .comparison-card { grid-column: span 7; }
+  .analytics-board[data-layout="wide"]:has(> .comparison-card) > .currency-allocation-card { grid-column: span 5; }
+}
+
+/* At this width six tracks fit the comparison and the standard compact card. */
+@container dashboard-cards (width >= 1916px) {
+  .analytics-board[data-layout="wide"] > .comparison-card { grid-column: span 6; }
+}
 
 .analytics-board > .industry-split-card .industry-split-list {
   /* Contents scroll within the allocated row instead of sizing the row. */
@@ -7938,6 +7954,7 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 .position-header-label { display: block; margin-bottom: 5px; }
 .position-header-sorts { display: grid; gap: 3px; }
 .trade-history-table th:first-child .position-header-sorts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trade-history-table .badge.position-status-open { color: #c4b5fd; background: #2c2340; }
 .position-sort-button.active { color: #71d1ff; background: #172b37; }
 .status-cell .badge.neutral { color: #71d1ff; background: #172b37; }
 .analytics-state-cell .metric-head { flex-wrap: wrap; justify-content: flex-start; }
@@ -8025,6 +8042,10 @@ html[dir="rtl"] .report-account-card:not([open]) > summary::before {
 .trade-history-detail-summary .stat b {
   overflow-wrap: anywhere;
   font-size: 18px;
+}
+
+.trade-history-detail-summary .stat b.unchanged {
+  color: #5fb8ff;
 }
 
 @container position-controls (max-width: 930px) {

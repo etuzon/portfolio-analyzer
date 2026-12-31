@@ -64,6 +64,25 @@ def test_default_period_uses_saved_boundaries_and_preserves_independent_scopes()
     assert result["index_dataset"]["id"] == "sp500"
 
 
+def test_missing_index_history_and_missing_required_level_are_distinct():
+    store = Store()
+    dates = {"date_from": "2024-01-01", "date_to": "2024-12-31"}
+    result = benchmark_comparison(store, **dates)["result"]
+    assert result["portfolio"]["status"] == "missing_portfolio"
+    assert result["benchmark"]["status"] == "missing_index"
+
+    save_portfolio_inputs(store, portfolio())
+    result = benchmark_comparison(store, **dates)["result"]
+    assert result["portfolio"]["xirr"]["value"] == pytest.approx(10)
+    assert result["portfolio"]["twrr"]["value"] == pytest.approx(10)
+    assert result["benchmark"]["status"] == "missing_index"
+
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(levels=[{"date": "2024-01-01", "level": 100}])})
+    result = benchmark_comparison(store, **dates)["result"]
+    assert result["benchmark"]["status"] == "missing_index_level"
+    assert result["benchmark"]["level_dates"][-1] == {"date": "2024-12-31", "level_date": None, "level": None}
+
+
 def test_legacy_all_account_input_is_not_reused_as_investment_only_history():
     store=Store()
     legacy=portfolio()

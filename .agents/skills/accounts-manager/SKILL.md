@@ -97,12 +97,15 @@ Any change to transactions, accounts, ownership, instruments, prices, imports, c
 - Journal beside an Investment account's buy, sell, or short selects that exact transaction in Trade decisions. Keep shortcuts in the ledger, Buy / sell history, and Position history details. A switch within the journal preserves ledger filters and decision drafts. Viewers can use the shortcuts to read decisions. Operators and administrators can save notes and reviews through the journal's local API. Loading and retry feedback belongs to the affected tab.
 - New and Edit Transaction use the shared wide dialog. Give the account, registered instrument, and comments the most room. Keep market, quantity, price, and date fields compact on wide screens, with enough room for full-precision numbers and the price-unit label. Reflow the fields in reading order on narrower screens.
 - Center the saved transaction values and row actions under their headers in both languages. Align expanded Details text to the reading start.
+- In Portfolio Data → Positions → Details, color the realized, unrealized, total, daily and annual P/L amounts by sign. Gains are green, losses red and zero blue. Missing amounts retain the standard unavailable style.
 
 ## Keep In-App Help Current
 
 Every added, changed, or removed functionality must include an update to the affected in-app Help entries in the same task, before completion or release. In this repository, maintain the Help dialog in `web/index.html` and its Hebrew translations in `web/i18n.js` together. Cover the actual navigation, prerequisites, inputs and units, steps, results, relevant permissions, and loading/missing/error/retry or cache behavior; remove instructions for obsolete controls. Verify explanations against the implemented UI, API, and calculations rather than inferring behavior from labels or old Help text.
 
 Check that every exposed navigation feature and settings workflow has useful guidance, and verify the updated Help in both Hebrew and English. Report which Help entries changed and any verification limits. Cosmetic-only changes need a Help accuracy check, without adding filler descriptions of styling. An audit of all Help must compare every existing section and current navigation/settings feature against implementation, not only the most recent change.
+
+In Portfolio Data → Dividends & Events, show the calendar directly below its filters and status. Explain annual yield, marker sizes and highlighting in Dividend Calendar Help. Keep exact trailing-twelve-month comparison dates available under Dividend data coverage and in the PDF export.
 
 ## Data Providers
 
@@ -156,6 +159,20 @@ Risk bands for display: `0-20` low, `21-40` moderate, `41-60` elevated, `61-80` 
 Advanced risk scoring should add suitability and market-risk proxies when data is available while preserving the 0-100 scale. Recommended advanced component caps: concentration `16`, asset mix `14`, currency `10`, industry `10`, cash `7`, options/futures/leverage `10`, volatility `10`, family-member horizon suitability `10`, issuer/country concentration `8`, and data quality `5`. Use family birthdays on accounts/funds to estimate time to age 67, penalizing high-risk exposure for short horizons and under-risking for long horizons. Use historical return volatility when available; otherwise use a transparent proxy from 1Y high-low range. Treat futures with options and leveraged instruments in the derivatives bucket. Treat broad ETFs/funds as diversified proxies unless look-through holdings are available; sector, thematic, leveraged, or concentrated funds should not receive this diversification benefit. Display risk with color and a distinct symbol per band, and put the formula, min/max, component values, and top drivers in the tooltip.
 
 ## Dashboard
+
+In Portfolio Analysis → Benchmark Comparison, saved performance inputs belong
+to the selected Investment scope. Diagnose missing portfolio inputs separately
+from missing index history and gaps in an existing index series. Portfolio
+returns use their saved valuations and external flows independently of the
+index. Use the authenticated benchmark endpoint and synthetic benchmark tests
+to verify the distinction.
+
+On wide investment dashboards, let the Economic currency exposure card use
+the space beside Market vs cost basis when both fit. Size the grid from the
+dashboard's available width so the comparison keeps its 470 px cap and the
+currency legend can wrap. Keep keyboard and single-column reading order tied
+to the saved card arrangement. Verify placement, chart scrolling and
+responsive redraws with `tests/test_dashboard_currency_layout.py`.
 
 In Dashboard → Account value trend, choose one account to inspect native
 total value, cash and signed cash movements. The single investment account

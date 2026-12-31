@@ -69,10 +69,11 @@ for(const language of ['en','he','en']){
  assert.ok(!html.includes('NaN'));assert.ok(!html.includes('undefined'));
  if(language==='he'){assert.ok(html.includes('תשואה מצטברת'));assert.ok(!html.includes('Portfolio XIRR'));assert.ok(!html.includes('Save portfolio inputs'));}
  else{assert.ok(html.includes('Portfolio XIRR'));assert.ok(!/[א-ת]/.test(html));}
- for(const status of ['incomplete_cash_flows','missing_boundary_valuation','missing_flow_valuation','nonpositive_base','negative_pre_flow_value','numeric_overflow','insufficient_dates','invalid_cash_flow_signs','ambiguous_cash_flows','no_convergence','invalid_cash_flows','currency_mismatch','index_outside_lifetime','missing_index_level','benchmark_overdrawn']){
+ for(const status of ['incomplete_cash_flows','missing_boundary_valuation','missing_flow_valuation','nonpositive_base','negative_pre_flow_value','numeric_overflow','insufficient_dates','invalid_cash_flow_signs','ambiguous_cash_flows','no_convergence','invalid_cash_flows','currency_mismatch','index_outside_lifetime','missing_index','missing_index_level','benchmark_overdrawn']){
   const reason=benchmarkReason(status);assert.ok(reason);assert.ok(!reason.includes(status));
   if(language==='he')assert.ok(/[א-ת]/.test(reason));else assert.ok(!/[א-ת]/.test(reason));
  }
+ assert.notEqual(benchmarkReason('missing_index'),benchmarkReason('missing_index_level'));
 }
 ''')
 

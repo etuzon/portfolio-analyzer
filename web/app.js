@@ -10992,7 +10992,7 @@ function renderTradeHistory() {
   const cell = (label, content, extra = "") => `<td data-label="${esc(t(label))}"${extra}>${content}</td>`;
   table.innerHTML = rows.length ? `<table class="holdings-table compact-report-table trade-history-table"><thead><tr>${headers.map(heading).join("")}</tr></thead><tbody>${rows.slice((page - 1) * pageSize, page * pageSize).map((row) => `<tr>
     ${cell("Security / account", `<b>${esc(row.symbol)}</b>${row.name && row.name !== row.symbol ? `<small>${esc(row.name)}</small>` : ""}<small>${esc(row.account_label)}</small><small>${esc(currencyDisplayLabel(row.currency))} · ${esc(row.stock_market)}</small>`)}
-    ${cell("Position status", `<span class="badge ${row.status === "closed" ? "ok" : "partial"}">${esc(t(row.status === "closed" ? "Closed position" : "Open position"))}</span>${row.issues?.length ? `<small title="${esc(row.issues.map(tradeHistoryIssueText).join(" · "))}">${esc(t("Limited data"))} · ${row.issues.length}</small>` : ""}`)}
+    ${cell("Position status", `<span class="badge ${row.status === "closed" ? "ok" : "position-status-open"}">${esc(t(row.status === "closed" ? "Closed position" : "Open position"))}</span>${row.issues?.length ? `<small title="${esc(row.issues.map(tradeHistoryIssueText).join(" · "))}">${esc(t("Limited data"))} · ${row.issues.length}</small>` : ""}`)}
     ${cell("Opened / closed", `<span>${esc(t("Opened"))}: ${esc(row.opened_date ? formatDate(row.opened_date) : t("Not available"))}</span><small>${esc(t("Closed"))}: ${esc(row.closed_date ? formatDate(row.closed_date) : t(row.status === "open" ? "Still open" : "Not available"))}</small><small>${esc(t("Days held"))}: ${esc(row.duration_days ?? t("Not available"))}</small>`)}
     ${cell("Total P/L", `<b class="${row.total_profit > 0 ? "positive" : row.total_profit < 0 ? "negative" : ""}">${esc(tradeHistoryAmount(row.total_profit, row.currency))}</b><small>${esc(t("Realized P/L"))}: ${esc(tradeHistoryAmount(row.realized_profit, row.currency))}</small><small>${esc(t("Unrealized P/L"))}: ${esc(tradeHistoryAmount(row.unrealized_profit, row.currency))}</small>`)}
     ${["profit_per_day", "profit_per_year"].map((key, index) => cell(headers[index + 4], esc(tradeHistoryAmount(row[key], row.currency)), ` class="${row[key] > 0 ? "positive" : row[key] < 0 ? "negative" : ""}"`)).join("")}
@@ -11022,18 +11022,23 @@ function renderTradeHistoryDetails(row) {
     t(row.side === "short" ? "Short position" : "Long position"), t(row.status === "closed" ? "Closed position" : "Open position"),
     `${t("Opened")}: ${row.opened_date ? formatDate(row.opened_date) : t("Not available")}`,
     `${t("Closed")}: ${row.closed_date ? formatDate(row.closed_date) : t(row.status === "open" ? "Still open" : "Not available")}`].join(" · ");
+  const profitStat = (label, value) => {
+    const amount = Number(value ?? NaN);
+    const tone = !Number.isFinite(amount) ? "" : amount > 0 ? "positive" : amount < 0 ? "negative" : "unchanged";
+    return [label, tradeHistoryAmount(value, row.currency), tone];
+  };
   $("tradeHistoryDetailSummary").innerHTML = [
     ["Days held", row.duration_days ?? t("Not available")],
     ["Units remaining", fmt(row.quantity_remaining, 4)],
-    ["Trading realized P/L", tradeHistoryAmount(row.realized_trading_profit, row.currency)],
+    profitStat("Trading realized P/L", row.realized_trading_profit),
     ["Recorded income", tradeHistoryAmount(row.income, row.currency)],
     ["Recorded fees", tradeHistoryAmount(row.fees, row.currency)],
-    ["Unrealized P/L", tradeHistoryAmount(row.unrealized_profit, row.currency)],
-    ["Total P/L", tradeHistoryAmount(row.total_profit, row.currency)],
-    ["P/L per day", tradeHistoryAmount(row.profit_per_day, row.currency)],
-    ["P/L per year", tradeHistoryAmount(row.profit_per_year, row.currency)],
+    profitStat("Unrealized P/L", row.unrealized_profit),
+    profitStat("Total P/L", row.total_profit),
+    profitStat("P/L per day", row.profit_per_day),
+    profitStat("P/L per year", row.profit_per_year),
     ["Price date", row.valuation_date ? formatDate(row.valuation_date) : t("Not applicable")],
-  ].map(([label, value]) => `<div class="stat"><span>${esc(t(label))}</span><b dir="auto">${esc(value)}</b></div>`).join("");
+  ].map(([label, value, tone = ""]) => `<div class="stat"><span>${esc(t(label))}</span><b dir="auto" class="${tone}">${esc(value)}</b></div>`).join("");
   $("tradeHistoryDetailIssues").textContent = (row.issues || []).map(tradeHistoryIssueText).join(" · ");
   const headers = ["Date", "Action", "Units", "Unit price", "Total", "Source", "Journal"];
   $("tradeHistoryDetailTransactions").innerHTML = `<table class="holdings-table compact-report-table trade-history-table"><thead><tr>${headers.map((header) => `<th scope="col">${esc(t(header))}</th>`).join("")}</tr></thead><tbody>${(row.transactions || []).map((tx) => {
