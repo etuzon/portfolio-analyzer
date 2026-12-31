@@ -3,7 +3,7 @@ const path = require("node:path");
 const { X509Certificate } = require("node:crypto");
 const { app, BrowserWindow, Tray, dialog, ipcMain, nativeImage, screen, shell } = require("electron");
 const { configFile } = require("./setup.cjs");
-const { waitForGnomeTray } = require("./gnome-tray.cjs");
+const { createGnomeTray } = require("./gnome-tray.cjs");
 
 const panelSize = { width: 1200, height: 665 };
 
@@ -32,8 +32,6 @@ async function start() {
     app.quit();
     return;
   }
-
-  if (!showOnStartup) await waitForGnomeTray();
 
   app.dock?.hide();
   const target = config.origin + "/?desktop=tray";
@@ -86,10 +84,9 @@ async function start() {
     }
   });
 
-  const icon = name => nativeImage.createFromPath(path.join(__dirname, "icons", name + ".png"));
-  const normal = icon("portfolio");
-  const alert = icon("alarm");
-  const tray = new Tray(normal);
+  const iconDirectory = path.join(__dirname, "icons");
+  let tray;
+  let gnomeTray;
   let count = 0;
   let motion = true;
   let flash = false;
@@ -100,24 +97,34 @@ async function start() {
   let showingAlert = false;
   const copy = () => labels[language];
   const openDashboard = () => { void shell.openExternal(config.origin + "/"); };
+  const tooltip = () => count ? `${copy().app} · ${copy().alarms} ${count}` : copy().app;
 
-  function updateTray() {
-    const alertVisible = Boolean(count && (!motion || flash));
-    if (alertVisible !== showingAlert) {
-      showingAlert = alertVisible;
-      tray.setImage(alertVisible ? alert : normal);
-    }
-
+  function createElectronTray() {
+    const icon = name => nativeImage.createFromPath(path.join(iconDirectory, name + ".png"));
+    const normal = icon("portfolio");
+    const alert = icon("alarm");
+    tray = new Tray(showingAlert ? alert : normal);
+    tray.setToolTip(tooltip());
+    tray.on("click", openPanel);
+    return { normal, alert };
   }
 
-  function updateTooltip() {
-    tray.setToolTip(count ? `${copy().app} · ${copy().alarms} ${count}` : copy().app);
+  let images;
+  function updateTray() {
+    const alertVisible = Boolean(count && (!motion || flash));
+    if (gnomeTray) {
+      gnomeTray.update(alertVisible, tooltip());
+    } else {
+      if (alertVisible !== showingAlert) tray.setImage(alertVisible ? images.alert : images.normal);
+      tray.setToolTip(tooltip());
+    }
+    showingAlert = alertVisible;
   }
 
   function openPanel() {
     const cursor = screen.getCursorScreenPoint();
-    const anchor = tray.getBounds();
-    const anchored = anchor.width > 0 && anchor.height > 0;
+    const anchor = tray?.getBounds();
+    const anchored = anchor && anchor.width > 0 && anchor.height > 0;
     const point = anchored ? { x: anchor.x + anchor.width / 2, y: anchor.y + anchor.height / 2 } : cursor;
     const area = screen.getDisplayNearestPoint(point).workArea;
     const width = Math.min(area.width, panelSize.width);
@@ -141,7 +148,6 @@ async function start() {
     connected = false;
     count = 0;
     updateTray();
-    updateTooltip();
     clearTimeout(retry);
     clearTimeout(handshake);
     const words = copy();
@@ -160,6 +166,17 @@ async function start() {
     }).catch(() => failure()).finally(() => { loading = false; });
   }
 
+  gnomeTray = await createGnomeTray({
+    waitAtLogin: !showOnStartup,
+    iconDirectory,
+    onActivate: () => activate(),
+    onExit: () => {
+      gnomeTray = null;
+      images = createElectronTray();
+    },
+  });
+  if (!gnomeTray) images = createElectronTray();
+
   const trusted = event => event.sender === contents && event.senderFrame === contents.mainFrame
     && event.senderFrame.url === target;
   ipcMain.on("tray-status", (event, status) => {
@@ -173,7 +190,6 @@ async function start() {
     clearTimeout(handshake);
     connected = true;
     updateTray();
-    updateTooltip();
   });
   ipcMain.on("tray-command", (event, action) => {
     if (!trusted(event)) return;
@@ -187,7 +203,6 @@ async function start() {
     flash = !flash;
     updateTray();
   }, 650);
-  tray.on("click", openPanel);
   panel.on("blur", () => panel.hide());
   let quitting = false;
   panel.on("close", event => {
@@ -199,11 +214,11 @@ async function start() {
   activate = openPanel;
   app.on("before-quit", () => {
     quitting = true;
+    gnomeTray?.destroy();
     clearInterval(blink);
     clearTimeout(retry);
     clearTimeout(handshake);
   });
-  updateTooltip();
   if (showOnStartup) openPanel();
   else load();
 }
