@@ -102,6 +102,124 @@ def test_gain_estimate_uses_classified_flows_without_confirming_returns_or_adjus
     assert benchmark_comparison(store, "a")["result"]["portfolio"]["estimated_gain"] is None
 
 
+def test_history_returns_use_dated_flows_without_confirming_performance_or_index():
+    store = Store()
+    store.transactions = [
+        ledger_flow("2024-01-01", 500),  # already in the opening value
+        ledger_flow("2024-04-01", -10, source="cash_adjustment", comments="{}"),
+        ledger_flow("2024-07-01", 30),
+        ledger_flow("2024-07-01", 20),
+    ]
+    # Choose closing wealth consistent with 10% annual XIRR over 365 days.
+    closing = 110 + 50 * 1.1 ** (183 / 365)
+    store.snapshots[2]["value"] = closing
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["estimated_xirr"]["value"] == pytest.approx(10)
+    assert p["estimated_twrr"] == {"value": None, "status": "missing_flow_valuation"}
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-07-01", "value": 155})
+    result = benchmark_comparison(store, "a")["result"]
+    p = result["portfolio"]
+    assert p["estimated_xirr"]["value"] == pytest.approx(10)
+    assert p["estimated_twrr"]["value"] == pytest.approx((1.05 * closing / 155 - 1) * 100)
+    assert p["xirr"]["value"] is p["twrr"]["value"] is p["net_flows"] is p["gain"] is None
+    assert result["chart"] == [] and store.prefs == {}
+    save_index_inputs(store, {"benchmark_id": "sp500", **index()})
+    result = benchmark_comparison(store, "a")["result"]
+    assert result["portfolio"]["estimated_xirr"] == p["estimated_xirr"]
+    assert result["benchmark"]["ending_value"] is result["benchmark"]["twrr"]["value"] is None
+    assert result["chart"] == []
+
+
+def test_separate_flow_dates_survive_net_zero_and_same_day_offsets_cancel():
+    store = Store()
+    store.transactions = [ledger_flow("2024-03-01", 50), ledger_flow("2024-12-31", -50)]
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-03-01", "value": 150})
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["recorded_cash_flows"]["amount"] == 0
+    assert 0 < p["estimated_xirr"]["value"] < 10
+    assert p["estimated_twrr"]["value"] == pytest.approx((160 / 150 - 1) * 100)
+    store.transactions[1]["trade_date"] = "2024-03-01"
+    store.snapshots.pop()
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["estimated_twrr"]["value"] == pytest.approx(10)
+    assert p["estimated_xirr"]["value"] == pytest.approx(10)
+
+
+def test_only_missing_twrr_uses_history_with_confirmed_cash_flows():
+    store = Store()
+    store.transactions = [ledger_flow("2024-02-01", 500)]
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(
+        cash_flows=[{"date": "2024-03-01", "amount": 10}])})
+    store.snapshots[0]["value"] = 700  # saved valuation takes precedence
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-03-01", "value": 110})
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["xirr"]["value"] == pytest.approx(0, abs=1e-9)
+    assert "estimated_xirr" not in p
+    assert p["twrr"]["status"] == "missing_flow_valuation"
+    assert p["estimated_twrr"]["value"] == 0
+    assert p["net_flows"] == 10 and p["gain"] == 0
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio()})
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert "estimated_twrr" not in p and "estimated_xirr" not in p
+
+
+def test_fractional_cash_offsets_preserve_real_small_flows_and_return_dates():
+    store = Store()
+    day = "2024-06-01"
+    store.transactions = [ledger_flow(day, amount) for amount in (10.1, 20.2, -30.3)]
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["recorded_cash_flows"]["amount"] == 0
+    assert p["estimated_twrr"]["value"] == pytest.approx(10)
+    store.transactions.append(ledger_flow("2024-09-01", 10))
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-09-01", "value": 110})
+    store.snapshots[2]["value"] = 120
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["estimated_xirr"]["status"] == "ok"
+    assert p["estimated_twrr"]["value"] == pytest.approx(100 / 11)
+    for amount in (0.01, 1e-11):
+        store.transactions.append(ledger_flow(day, amount))
+        p = benchmark_comparison(store, "a")["result"]["portfolio"]
+        assert p["estimated_twrr"]["status"] == "missing_flow_valuation"
+        store.transactions.pop()
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(cash_flows=[
+        {"date": day, "amount": amount} for amount in (10.1, 20.2, -30.3)])})
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["net_flows"] == 0 and p["twrr"]["value"] == pytest.approx(10)
+
+
+def test_offsetting_fx_flows_do_not_require_an_extra_valuation(monkeypatch):
+    store = Store()
+    store.accounts[1]["currency"] = "ILS"
+    store.snapshots.append({"account_db_id": "b", "snapshot_date": "2024-12-31", "value": 220})
+    store.transactions = [ledger_flow("2024-06-01", 3), ledger_flow("2024-06-01", -9.60,
+                                                                 account_db_id="b", currency="ILS")]
+    rates = [{"date": day, "rate": 3.2} for day in ("2024-01-01", "2024-06-01", "2024-12-31")]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
+    p = benchmark_comparison(store)["result"]["portfolio"]
+    assert p["recorded_cash_flows"]["amount"] == 0
+    assert p["estimated_twrr"]["value"] == pytest.approx(10)
+    assert p["estimated_xirr"]["value"] == pytest.approx(10)
+
+
+def test_estimates_preserve_independent_return_failures_and_ignore_unconfirmed_csv():
+    store = Store()
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(
+        cash_flows=[{"date": "2024-06-01", "amount": 60}], flows_complete=False)})
+    store.transactions = [ledger_flow("2024-02-01", -50), ledger_flow("2024-07-01", 50)]
+    store.snapshots.extend([
+        {"account_db_id": "a", "snapshot_date": "2024-02-01", "value": 50},
+        {"account_db_id": "a", "snapshot_date": "2024-07-01", "value": 100},
+    ])
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["estimated_xirr"]["status"] == "ambiguous_cash_flows"
+    assert p["estimated_twrr"]["value"] == pytest.approx(10)
+    store.transactions.pop(0)
+    store.snapshots[-1]["value"] = 20
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["estimated_xirr"]["status"] == "ok"
+    assert p["estimated_twrr"]["status"] == "negative_pre_flow_value"
+
+
 def test_gain_estimate_uses_the_displayed_sources_including_confirmed_zero_flows():
     store = Store()
     store.transactions = [ledger_flow("2024-02-01", -5)]
@@ -117,21 +235,33 @@ def test_gain_estimate_uses_the_displayed_sources_including_confirmed_zero_flows
     store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-03-31", "value": 102})
     p = benchmark_comparison(store, "a", date_to="2024-03-31")["result"]["portfolio"]
     assert p["net_flows"] == 0 and p["estimated_gain"] == 2
+    assert p["estimated_xirr"]["value"] == pytest.approx((1.02 ** (365 / 90) - 1) * 100)
+    assert p["estimated_twrr"]["value"] == pytest.approx(2)
     assert p["gain"] is p["xirr"]["value"] is p["twrr"]["value"] is None
 
 
-def test_mixed_gain_estimate_uses_each_dated_rate_and_requires_flow_fx(monkeypatch):
+def test_mixed_estimates_use_each_dated_rate_and_require_flow_fx(monkeypatch):
     store = Store()
     store.accounts[1]["currency"] = "ILS"
     store.snapshots.append({"account_db_id": "b", "snapshot_date": "2024-12-31", "value": 200})
     store.transactions = [ledger_flow("2024-06-01", 10)]
     rates = [{"date": "2024-01-01", "rate": 3.5}, {"date": "2024-12-31", "rate": 4}]
     monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
-    assert benchmark_comparison(store)["result"]["portfolio"]["estimated_gain"] is None
+    missing = benchmark_comparison(store)["result"]["portfolio"]
+    assert missing["estimated_gain"] is None
+    assert "estimated_xirr" not in missing and "estimated_twrr" not in missing
     rates.insert(1, {"date": "2024-06-01", "rate": 3.8})
+    store.snapshots.extend([
+        {"account_db_id": "a", "snapshot_date": "2024-06-01", "value": 110},
+        {"account_db_id": "b", "snapshot_date": "2024-06-01", "value": 200},
+    ])
     result = benchmark_comparison(store)["result"]
     assert result["currency"] == "ILS"
     assert result["portfolio"]["estimated_gain"] == 640 - 550 - 38
+    p = result["portfolio"]
+    assert p["estimated_twrr"]["value"] == pytest.approx(((618 - 38) / 550 * 640 / 618 - 1) * 100)
+    rate = 1 + p["estimated_xirr"]["value"] / 100
+    assert 550 * rate + 38 * rate ** (213 / 365) == pytest.approx(640)
 
 
 def test_balance_correction_only_changes_preview_when_classified_as_a_cash_flow():
@@ -169,6 +299,7 @@ def test_invalid_cash_entries_still_withhold_the_recorded_preview(invalid):
     preview = p["recorded_cash_flows"]
     assert preview["amount"] is None and preview["status"] == "unclassified"
     assert p["estimated_gain"] is None
+    assert "estimated_xirr" not in p and "estimated_twrr" not in p
 
 
 def test_recorded_flows_convert_dated_amounts_and_exclude_paired_internal_transfers(monkeypatch):

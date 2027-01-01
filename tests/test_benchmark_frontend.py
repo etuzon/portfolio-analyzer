@@ -235,6 +235,25 @@ def test_automatic_dates_follow_account_and_explicit_dates_survive_async_respons
 ''')
 
 
+def test_estimated_returns_are_labeled_per_metric_and_do_not_replace_confirmed_zero():
+    run_ui(r'''
+seed();
+for(const language of ['en','he']){
+ state.language=language;
+ const label=language==='he'?'של התיק (אומדן)':'(estimate)';
+ Object.assign(data.result.portfolio,{
+  xirr:{status:'ok',value:0},twrr:{status:'missing_flow_valuation',value:null},
+  estimated_xirr:{status:'ok',value:79},estimated_twrr:{status:'ok',value:0}});
+ renderBenchmarkComparison();
+ const cards=target.innerHTML.split('<section class="benchmark-kpi">').slice(1).map(s=>s.split('</section>')[0]);
+ assert.equal(cards.length,2);
+ assert.ok(cards[0].includes('0.00%')&&!cards[0].includes(label)&&!cards[0].includes('79.00%'));
+ assert.ok(cards[1].includes(label)&&cards[1].includes('0.00%'));
+ assert.ok(!cards[1].includes(benchmarkReason('missing_flow_valuation')));
+}
+''')
+
+
 def test_estimated_gain_keeps_zero_and_yields_to_confirmed_gain_in_both_languages():
     run_ui(r'''
 seed();

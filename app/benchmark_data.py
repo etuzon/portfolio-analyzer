@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import nullcontext
 from datetime import date, timedelta
+from fractions import Fraction
 import json
 import math
 
@@ -11,7 +12,7 @@ from .investment_scope import investments
 from .var_fx import load_fx_histories
 from .benchmark import (
     BENCHMARKS, BenchmarkError, compute_comparison, load_index, load_portfolio,
-    save_index, save_portfolio,
+    normalize_cash_flows, portfolio_returns, save_index, save_portfolio,
 )
 from .local_portfolio import (
     CAPITAL_CASH_ACTIONS, CASH_ACTIVITY_ACTIONS, CASH_ACTIVITY_SOURCE,
@@ -121,16 +122,20 @@ def _comparison_dates(days, history, start, end):
 
 
 def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currency):
+    """Return the public summary and its dated external flows for internal calculations."""
     scoped = {row["id"]: str(row.get("currency") or "").strip().upper()
               for row in accounts if not account_id or row["id"] == account_id}
     if not scoped:
-        return None
+        return None, None
     currencies = set(scoped.values())
     native_currency = next(iter(currencies)) if len(currencies) == 1 else "ILS"
     currency = currency or native_currency
-    preview = {"amount": None, "currency": currency, "status": "no_records"}
+
+    def unavailable(status):
+        return {"amount": None, "currency": currency, "status": status}, None
+
     if currency != native_currency:
-        return {**preview, "status": "currency_mismatch"}
+        return unavailable("currency_mismatch")
     movements = []
     internal = []
     for tx in store.list_transactions():
@@ -145,11 +150,11 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
             amount = _cash_delta(tx)
             parsed_day = date.fromisoformat(day)
         except (ValueError, TypeError, OverflowError):
-            return {**preview, "status": "unclassified"}
+            return unavailable("unclassified")
         if (not isinstance(metadata, dict) or tx["currency"] != scoped[aid]
                 or parsed_day.isoformat() != day or tx["price"] != 1 or not math.isfinite(amount) or not amount
                 or (amount > 0) != (tx["action"] == "CASH_IN")):
-            return {**preview, "status": "unclassified"}
+            return unavailable("unclassified")
         if tx["source"] == CASH_ADJUSTMENT_SOURCE:
             kind = metadata.get("classified_action")
             if kind is None and "cash_action" not in metadata:
@@ -158,12 +163,12 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
         else:
             kind = metadata.get("cash_action") if tx["source"] == CASH_ACTIVITY_SOURCE else None
         if not isinstance(kind, str) or CASH_ACTIVITY_ACTIONS.get(kind) != tx["action"]:
-            return {**preview, "status": "unclassified"}
+            return unavailable("unclassified")
         if kind in {"transfer", "transfer_in"}:
             counterparty = metadata.get("counterparty_account_id")
             if (tx["source"] != CASH_ACTIVITY_SOURCE or not isinstance(counterparty, str)
                     or not counterparty or counterparty == aid):
-                return {**preview, "status": "unclassified"}
+                return unavailable("unclassified")
             if counterparty in scoped:
                 internal.append((tx, kind, metadata, amount))
                 continue
@@ -176,34 +181,36 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
             expected = metadata.get("received_amount")
             if (tx["id"] in sent or isinstance(expected, bool)
                     or (tx["currency"] == scoped[counterparty] and expected != -amount)):
-                return {**preview, "status": "unclassified"}
+                return unavailable("unclassified")
             sent[tx["id"]] = (tx["account_db_id"], counterparty, tx["trade_date"], expected)
         else:
             transfer_id = metadata.get("transfer_id")
             if not isinstance(transfer_id, str) or transfer_id in received:
-                return {**preview, "status": "unclassified"}
+                return unavailable("unclassified")
             received[transfer_id] = (metadata["counterparty_account_id"], tx["account_db_id"],
                                      tx["trade_date"], amount)
     if sent != received:
-        return {**preview, "status": "unclassified"}
-    if not movements:
-        if sent:
-            preview.update(amount=0, status="recorded")
-        return preview
+        return unavailable("unclassified")
+    if not movements and not sent:
+        return unavailable("no_records")
     if any(native != currency for _, native, _ in movements):
         rate = _historical_rate_reader(load_fx_histories(store))
         quotes = [rate(native, day) for day, native, _ in movements]
         if any(quote is None for quote in quotes):
-            return {**preview, "status": "missing_fx"}
+            return unavailable("missing_fx")
     else:
         quotes = [1.0] * len(movements)
     try:
-        total = math.fsum(movement[2] * quote for movement, quote in zip(movements, quotes))
+        # Multiply the decimal currency amounts and rates before converting
+        # to floats so opposite legs cancel exactly, including across currencies.
+        dated = [{"date": day.isoformat(), "amount": Fraction(str(amount)) * Fraction(str(quote))}
+                 for (day, _, amount), quote in zip(movements, quotes)]
+        total = float(sum(row["amount"] for row in dated))
     except (OverflowError, ValueError):
         total = math.nan
     if not math.isfinite(total):
-        return {**preview, "status": "unclassified"}
-    return {**preview, "amount": total, "status": "recorded"}
+        return unavailable("unclassified")
+    return {"amount": total, "currency": currency, "status": "recorded"}, dated
 
 
 def _estimated_gain(portfolio, currency):
@@ -223,6 +230,33 @@ def _estimated_gain(portfolio, currency):
     return estimate if math.isfinite(estimate) else None
 
 
+def _add_return_estimates(portfolio, dataset, history, recorded_flows, start, end):
+    # Only fill gaps in the evidence. A failed solver or an invalid base is
+    # not a reason to replace a result from confirmed performance inputs.
+    missing = {"missing_portfolio", "missing_boundary_valuation", "incomplete_cash_flows", "missing_flow_valuation"}
+    needed = [key for key in ("xirr", "twrr") if portfolio[key]["status"] in missing]
+    if not needed or portfolio["opening_value"] is None or portfolio["closing_value"] is None:
+        return
+    if portfolio["net_flows"] is not None:
+        # Confirmed coverage applies to the entire interval, even at net zero.
+        flows = [row for row in dataset["cash_flows"] if start < row["date"] <= end]
+    elif recorded_flows is not None:
+        flows = recorded_flows
+    else:
+        return
+    try:
+        daily = normalize_cash_flows(flows)
+    except BenchmarkError:
+        return
+    values = {day: value for day, value in history.items() if start <= day <= end}
+    values.update({row["date"]: float(row["value"]) for row in (dataset or {}).get("valuations", [])
+                   if start <= row["date"] <= end})
+    irr, twrr, _ = portfolio_returns(values, daily, start, end)
+    for key, metric in (("xirr", irr), ("twrr", twrr)):
+        if key in needed:
+            portfolio["estimated_" + key] = metric
+
+
 def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="", date_to=""):
     inputs = benchmark_inputs(store, account_id, benchmark_id)
     dataset = inputs["dataset"]
@@ -232,8 +266,7 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
     days = [row["date"] for row in (dataset or {}).get("valuations", [])]
     start, end = _comparison_dates(days, history, date_from, date_to)
 
-    # Only reviewed performance inputs enter return and index calculations.
-    # Supply independent, exact-date balances afterwards for display.
+    # Compute confirmed metrics and the index before adding any history estimates.
     result = compute_comparison(dataset, inputs["index_dataset"], start, end)
     portfolio = result["portfolio"]
     for field, day in (("opening", start), ("closing", end)):
@@ -243,10 +276,12 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
             portfolio[field + "_value"] = history[day]
             portfolio[field + "_source"] = "history"
             result["currency"] = currency
+    recorded_flows = None
     if portfolio["net_flows"] is None:
-        portfolio["recorded_cash_flows"] = _recorded_cash_flow_preview(
+        portfolio["recorded_cash_flows"], recorded_flows = _recorded_cash_flow_preview(
             investments(store), inputs["accounts"], account_id, start, end, currency)
     portfolio["estimated_gain"] = _estimated_gain(portfolio, result["currency"])
+    _add_return_estimates(portfolio, dataset, history, recorded_flows, start, end)
     return {**inputs, "date_from": start, "date_to": end, "result": result}
 
 

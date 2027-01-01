@@ -1657,7 +1657,9 @@
                 <p>Open Portfolio Analysis → Benchmark Comparison. Choose all investment accounts or one account and an index. The dates default to the saved performance period, or the available account history. Enter exact dates in dd/mm/yyyy and select Compare. Select Automatic dates to return to the available period. Viewers can compare. Operators and administrators can save inputs and refresh supported indexes.</p>
                 <p>Opening and closing values appear independently. Each uses the saved performance value for that exact date or a labelled account history value in the same currency. Combined history requires every account on that date. Mixed currencies use ILS and saved exchange rates from that date or the preceding seven days. If a rate is missing, select one account or supply a consolidated statement.</p>
                 <p>The net deposits preview counts classified cash flows after the opening date through the closing date. It excludes unclassified balance adjustments and transfers between selected accounts. If there are only unclassified adjustments, no amount appears. Mixed currencies use dated exchange rates. Check unmatched transfers in Cash history.</p>
-                <p>Investment gain equals the closing value minus the opening value and net deposits. When the comparison uses account or cash history, it shows Estimated investment gain only if all three amounts are available in one currency. Balance corrections and missing transactions can affect the estimate. It does not require index history or enable XIRR or TWRR.</p>
+                <p>Investment gain equals the closing value minus the opening value and net deposits. When the comparison uses account or cash history, it shows Estimated investment gain only if all three amounts are available in one currency. Balance corrections and missing transactions can affect the estimate.</p>
+                <p>Compare shows an estimate for each missing portfolio return when the required balances and dated cash flows are available in one currency. Saved performance values take priority over account history. If confirmed cash flows do not cover the period, the estimate uses classified movements from Cash history. An empty history does not prove there were no flows.</p>
+                <p>XIRR needs the opening and closing values and the date and amount of each external flow. TWRR also needs the closing value on each day with a nonzero net flow. A missing value on such a day can leave XIRR available on its own. Estimates assume the recorded flows are complete. They do not change saved inputs, draw the confirmed growth chart or simulate the index.</p>
                 <p>In Performance inputs, Use saved balance suggestions replaces the draft valuations and their source and clears the cash-flow confirmation. For confirmed gain and returns, review both balances, the source and currency, enter all dated external flows, then confirm and save.</p>
                 <p>In Performance inputs, enter a source, one reporting currency and dated total values including cash. Use saved account history as a starting point when available, review it, and record every external deposit as positive and withdrawal as negative. Trades, fees and income retained inside the account belong in its value, not in external flows. Transfers between selected accounts are internal; a transfer across the selected scope is an external flow. Confirm the cash-flow history is complete, including when there were no flows, then save. CSV columns are date,value for valuations and date,amount for flows; use dd/mm/yyyy or yyyy-mm-dd, plain numbers without thousands separators, and at most 10000 rows per list.</p>
                 <p>Valuations are after end-of-day external flows. The opening value already includes flows on the From date; later flows through the To date are included. XIRR is an annualized money-weighted return using actual dates and a 365-day year. TWRR is the cumulative linked return after removing each end-of-day flow; it requires a valuation on every flow date as well as both boundary dates. Missing evidence, incomplete flows, nonpositive bases and potentially ambiguous XIRR cash flows show an explanation instead of a fabricated return. Annualizing less than one year can magnify results. Growth of 100 shows linked returns, so deposits do not create jumps in performance.</p>
@@ -4027,7 +4029,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=benchmark-history-8"></script>
+  <script src="/i18n.js?v=benchmark-history-9"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4045,7 +4047,7 @@
   <script src="/chart-formations.js?v=1"></script>
   <script src="/chart-marker-history.js?v=2"></script>
   <script src="/technical-analysis.js?v=marker-history-2"></script>
-  <script src="/benchmark-ui.js?v=8"></script>
+  <script src="/benchmark-ui.js?v=9"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
   <script src="/var-ui.js?v=2"></script>

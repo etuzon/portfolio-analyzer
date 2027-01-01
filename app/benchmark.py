@@ -1,4 +1,4 @@
-"""Cash-flow-aware performance from explicitly complete, dated observations.
+"""Cash-flow-aware performance from dated observations.
 
 Valuations and external cash flows use one declared currency and an end-of-day
 flow convention. No transaction, current FX rate, or missing valuation is inferred.
@@ -8,6 +8,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import date
+from fractions import Fraction
 from math import exp, fsum, isfinite
 import re
 
@@ -84,18 +85,25 @@ def normalize_portfolio(payload, today=None):
         if day in values:
             raise BenchmarkError("duplicate_date")
         values[day] = _number(row.get("value"), nonnegative=True)
-    flows = defaultdict(list)
-    for row in _rows(payload, "cash_flows", allow_empty=True):
-        day = _day(row.get("date"), today).isoformat()
-        amount = _number(row.get("amount"))
-        if amount == 0:
-            raise BenchmarkError("zero_cash_flow")
-        flows[day].append(amount)
     result.update(flows_complete=payload.get("flows_complete") is True,
                   valuations=[{"date": day, "value": value} for day, value in sorted(values.items())],
-                  cash_flows=[{"date": day, "amount": _number(fsum(amounts))} for day, amounts in sorted(flows.items())
-                              if fsum(amounts) != 0])
+                  cash_flows=normalize_cash_flows(_rows(payload, "cash_flows", allow_empty=True), today))
     return result
+
+
+def normalize_cash_flows(rows, today=None):
+    """Combine external flows by day, preserving timing across different dates."""
+    flows = defaultdict(Fraction)
+    for row in rows:
+        day = _day(row.get("date"), today).isoformat()
+        raw = row.get("amount")
+        amount = _number(raw)
+        if amount == 0:
+            raise BenchmarkError("zero_cash_flow")
+        # Preserve exact converted amounts until daily cancellation. Even a
+        # tiny real flow needs a valuation, so a rounding threshold is unsafe.
+        flows[day] += raw if isinstance(raw, Fraction) else Fraction(str(amount))
+    return [{"date": day, "amount": _number(total)} for day, total in sorted(flows.items()) if total]
 
 
 def normalize_index(payload, today=None):
@@ -205,35 +213,38 @@ def _portfolio_result(dataset, start, end):
         result.update(status="incomplete_cash_flows", gain=None, net_flows=None,
                       xirr=_metric(status="incomplete_cash_flows"), twrr=_metric(status="incomplete_cash_flows"))
         return result, [], flows
+    result["xirr"], result["twrr"], chart = portfolio_returns(values, flows, start, end)
+    if result["twrr"]["status"] != "ok":
+        result["status"] = "partial"
+    return result, chart, flows
+
+
+def portfolio_returns(values, flows, start, end):
+    """Calculate both returns from exact period valuations and normalized daily flows."""
+    opening, closing = values[start], values[end]
     irr_flows = [{"date": start, "amount": -opening},
                  *[{"date": row["date"], "amount": -row["amount"]} for row in flows],
                  {"date": end, "amount": closing}]
-    result["xirr"] = xirr(irr_flows)
+    money_weighted = xirr(irr_flows)
     flow_map = {row["date"]: row["amount"] for row in flows}
     if any(day not in values for day in flow_map):
-        result["twrr"] = _metric(status="missing_flow_valuation")
-        result["status"] = "partial"
-        return result, [], flows
+        return money_weighted, _metric(status="missing_flow_valuation"), []
     previous, growth = opening, 1.0
     chart = [{"date": start, "portfolio_growth": 100.0}]
     for day, value in sorted(values.items()):
         if day == start:
             continue
         if previous <= 0:
-            result.update(status="partial", twrr=_metric(status="nonpositive_base"))
-            return result, [], flows
+            return money_weighted, _metric(status="nonpositive_base"), []
         before_flow = value - flow_map.get(day, 0)
         if before_flow < 0:
-            result.update(status="partial", twrr=_metric(status="negative_pre_flow_value"))
-            return result, [], flows
+            return money_weighted, _metric(status="negative_pre_flow_value"), []
         growth *= before_flow / previous
-        if not isfinite(growth):
-            result.update(status="partial", twrr=_metric(status="numeric_overflow"))
-            return result, [], flows
+        if not isfinite(growth * 100):
+            return money_weighted, _metric(status="numeric_overflow"), []
         chart.append({"date": day, "portfolio_growth": growth * 100})
         previous = value
-    result["twrr"] = _metric((growth - 1) * 100)
-    return result, chart, flows
+    return money_weighted, _metric((growth - 1) * 100), chart
 
 
 def compute_comparison(dataset, index_dataset, date_from, date_to):

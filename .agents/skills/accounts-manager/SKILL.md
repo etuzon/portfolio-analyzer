@@ -182,6 +182,19 @@ For example, 100 opening, 110 closing and 30 deposited imply a loss of 20.
 Keep the estimate unavailable when any input is missing. Balance corrections
 can affect it via valuations. Never use the estimate to populate confirmed
 gain, returns, the growth chart or the simulated index.
+For a missing portfolio return, use the separate `estimated_xirr` or
+`estimated_twrr` metric when available and label each estimate in both
+languages. Use exact same-currency valuations (saved performance first)
+and confirmed dated flows for a covered interval, otherwise dated classified
+cash movements from the same preview. Net by day with exact decimal amounts
+and dated FX rates before converting to floats. A zero daily net needs no
+valuation, but even a small real flow does. Missing records cannot establish
+zero. Reuse the return formulas in `app/benchmark.py`
+without setting the confirmation flag. XIRR needs both boundaries. TWRR
+also needs a post-flow valuation on each nonzero flow date. Check that a
+missing intermediate balance leaves XIRR available, and that history can
+supply estimated TWRR alongside confirmed XIRR. Never override solver errors
+or confirmed zeros, simulate an index or draw a confirmed chart from estimates.
 Require every selected account on the same date. Convert mixed scopes to ILS
 with saved rates on or up to seven days before each date. Never assume today's
 FX, zero flows or verified returns from history. The Use saved balance
