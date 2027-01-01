@@ -708,3 +708,59 @@ def test_repeating_inverse_fx_at_full_liquidation(monkeypatch, withdrawal, expec
     assert result["status"] == expected
     if expected == "ok":
         assert result["ending_value"] == 0 and result["gain"] == 40
+
+
+def test_previous_returns_use_same_opening_and_most_recent_earlier_valuation():
+    store = Store()
+    # A conflicting account snapshot cannot replace a saved statement mark.
+    store.snapshots = [{"account_db_id": "a", "snapshot_date": "2022-01-01", "value": 800},
+                       {"account_db_id": "b", "snapshot_date": "2022-12-31", "value": 999}]
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(valuations=[
+        {"date": "2021-01-01", "value": 100}, {"date": "2021-05-01", "value": 102},
+        {"date": "2022-01-01", "value": 110}, {"date": "2023-01-01", "value": 121},
+        {"date": "2024-01-01", "value": 190}])})
+    p = benchmark_comparison(store, "a", date_to="2023-01-01")["result"]["portfolio"]
+    earlier = p["previous"]
+    assert (earlier["date_from"], earlier["date_to"]) == ("2021-01-01", "2022-01-01")
+    assert p["xirr"]["value"] == pytest.approx(10)
+    assert p["twrr"]["value"] == pytest.approx(21)
+    for key in ("xirr", "twrr"):
+        assert earlier[key] == {"value": pytest.approx(10), "status": "ok", "estimated": False, "comparable": True}
+    narrowed = benchmark_comparison(store, "a", date_from="2022-01-01", date_to="2023-01-01")
+    assert "previous" not in narrowed["result"]["portfolio"]
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2022-11-01", "value": 113})
+    previous = benchmark_comparison(store, "a", date_to="2023-01-01")["result"]["portfolio"]["previous"]
+    assert previous["date_to"] == "2022-11-01"
+    assert previous["twrr"]["value"] == pytest.approx(13)
+    assert previous["twrr"]["estimated"] and not previous["twrr"]["comparable"]
+
+
+def test_previous_estimates_recheck_ledger_coverage_for_each_cutoff():
+    store = Store()
+    store.snapshots.extend([
+        {"account_db_id": "a", "snapshot_date": "2024-03-01", "value": 150},
+        {"account_db_id": "a", "snapshot_date": "2024-09-01", "value": 165},
+    ])
+    store.transactions = [ledger_flow("2024-12-31", 10)]
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["estimated_twrr"]["value"] is not None
+    for key in ("xirr", "twrr"):
+        assert p["previous"][key]["value"] is None and not p["previous"][key]["comparable"]
+    store.transactions.append(ledger_flow("2024-03-01", 50))
+    store.snapshots[2]["value"] = 175
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["previous"]["date_to"] == "2024-09-01"
+    assert p["previous"]["twrr"]["value"] == pytest.approx(10)
+    assert p["estimated_twrr"]["value"] == pytest.approx(10)
+    assert p["previous"]["twrr"]["estimated"] and p["previous"]["twrr"]["comparable"]
+    # A missing mark on the deposit date blocks only time-weighted returns.
+    store.snapshots.pop(-2)
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["previous"]["xirr"]["comparable"]
+    assert p["previous"]["twrr"]["status"] == "missing_flow_valuation"
+    assert p["previous"]["twrr"]["value"] is None and not p["previous"]["twrr"]["comparable"]
+    # A bad later entry cannot erase the earlier valid reading.
+    store.transactions[0]["comments"] = "invalid"
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert p["previous"]["xirr"]["value"] is not None and not p["previous"]["xirr"]["comparable"]
+    assert "estimated_xirr" not in p

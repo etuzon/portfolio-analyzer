@@ -308,3 +308,35 @@ def test_failure_on_new_dates_hides_old_comparison_until_valid_retry():
  assert.ok(target.innerHTML.includes("21.00%"));
 })();
 """)
+
+
+def test_benchmark_card_readings_and_changes_have_separate_meanings():
+    run_ui(r'''
+seed();
+for(const language of ["en","he"]){
+ state.language=language;
+ const card=(value,prior,comparable=true)=>{
+   const previous={date_to:"2025-12-30",xirr:{value:prior,estimated:true,comparable}};
+   return benchmarkMetricCard("xirr",{value:null},{value:-1},{value},true,previous);
+ };
+ let html=card(-2,-5);
+ assert.ok(html.includes("30/12/2025") && html.includes(language==="he"?"אומדן התשואה הקודמת":"Estimated previous return"));
+ assert.ok(html.includes('data-return="down">-2.00%') && html.includes('data-return="down">-5.00%'));
+ assert.ok(html.includes('class="benchmark-change" data-return="up"') && html.includes("+3.00"));
+ assert.ok(html.includes(language==="he"?"ההפסד במונחים שנתיים הצטמצם":"Smaller annualized loss"));
+ html=card(4.01,5.01);
+ assert.ok(html.includes('data-return="up">4.01%') && html.includes('class="benchmark-change" data-return="down"'));
+ assert.ok(html.includes(language==="he"?"נקודת אחוז":"percentage point ·"));
+ html=card(-0.004,0.004);
+ assert.ok(html.includes('data-return="flat">0.00%') && !html.includes("-0.00"));
+ assert.ok(html.includes('class="benchmark-change" data-return="flat"'));
+ assert.ok(html.includes(language==="he"?"ללא שינוי":"unchanged"));
+ html=card(1.005,1.004);
+ assert.ok(html.includes('1.01%') && html.includes('+0.01'));
+ for(const partial of [card(null,5),card(5,null),card(5,3,false)]) {
+   assert.ok(!partial.includes('class="benchmark-change"'));
+   assert.ok(partial.includes("30/12/2025"));
+ }
+ assert.ok(card(5,3,false).includes(language==="he"?"מקורות הנתונים שונים":"data sources differ"));
+}
+''')

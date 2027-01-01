@@ -229,6 +229,22 @@ Verify the copy survives a redraw and account switch, and a missing closing
 balance leaves opening visible, in tests/test_benchmark_frontend.py and
 tests/test_benchmark_api.py. Check copy feedback, keyboard activation and
 automatic dates in tests/test_benchmark_history_browser.py.
+In each portfolio XIRR and TWRR card, the i button explains the metric
+inline. Use the same opening and the latest eligible valuation strictly
+inside the selected period for the previous reading. Recheck flow coverage
+through that date in `app/benchmark_data.py`, independently of the index.
+Preserve confirmed and estimated readings per metric. Do not compare
+missing readings, estimates against confirmed returns, or different
+cash-flow sources. Show the difference between displayed two-decimal
+returns in percentage points. Color return signs and movement directions
+separately. For example, −5% to −2% is red with a green 3-point improvement.
+Test 100, 110 and 121 on 01/01/2021, 01/01/2022 and 01/01/2023 with
+confirmed zero flows. XIRR stays at 10% and TWRR rises from 10% to 21%.
+In Show chart values and Index observations used, keep each table in its
+own keyboard-focusable scroll region with sticky column headers. Verify
+that short tables fit their rows and long tables scroll independently of
+each other and the dialog in both English and Hebrew. Preserve table
+focus and scroll positions when market history refreshes the same view.
 Diagnose missing portfolio inputs separately
 from missing index history and gaps in an existing index series. Portfolio
 returns use their saved valuations and external flows independently of the

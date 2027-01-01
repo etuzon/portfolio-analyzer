@@ -1,11 +1,13 @@
 """Benchmark history preview and draft-only copying in the actual dashboard dialog."""
+import base64
+from datetime import date, timedelta
 import json
 
 import pytest
 
 from app.benchmark_data import benchmark_comparison
 from test_account_cash_update_qa import browser_wait, cash_browser_document, chromium, enter
-from test_benchmark_api import Store, ledger_flow
+from test_benchmark_api import Store, index, ledger_flow, portfolio, save_index_inputs, save_portfolio_inputs
 
 
 @pytest.mark.parametrize("width,language", [(390, "he"), (1440, "en")])
@@ -120,8 +122,6 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
 
 @pytest.mark.parametrize("width,language", [(390, "he"), (1440, "en")])
 def test_automatic_index_chart_date_change_and_market_retry(tmp_path, chromium, width, language):
-    import base64
-    from test_benchmark_api import index, save_index_inputs
 
     command, evaluate = chromium
     store = Store()
@@ -165,6 +165,12 @@ def test_automatic_index_chart_date_change_and_market_retry(tmp_path, chromium, 
     assert evaluate("$('benchmarkContent').scrollWidth<=$('benchmarkContent').clientWidth+1")
     assert evaluate("$('benchmarkAdvanced').contains($('benchmarkReload')) && $('benchmarkAdvanced').contains($('benchmarkIndexForm')) && !$('benchmarkAdvanced').open")
     (tmp_path / "comparison.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format":"png"})["data"]))
+    assert evaluate("""['benchmarkValuesTable','benchmarkObservations'].every(id=>{
+      $(id).open=true;
+      const box=$(id).querySelector('.table-wrap');
+      return box.querySelectorAll('tbody tr').length===3 && box.scrollHeight===box.clientHeight
+        && box.clientHeight<=box.querySelector('table').offsetHeight+1;
+    })""")
     evaluate("""
       qa.changeDate=(value)=>{
         const d=$('benchmarkFrom'); d.value=value;
@@ -179,3 +185,114 @@ def test_automatic_index_chart_date_change_and_market_retry(tmp_path, chromium, 
     browser_wait(evaluate, "qa.reads.length===6 && !qa.reads[5].includes('date_from')")
     assert evaluate("qa.posts") == []
     assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(390, "he"), (1440, "en")])
+def test_benchmark_detail_tables_scroll_independently(tmp_path, chromium, width, language):
+    command, evaluate = chromium
+    store = Store()
+    store.accounts = store.accounts[:1]
+    days = [(date(2024, 1, 1) + timedelta(days=i)).isoformat() for i in range(60)]
+    store.snapshots = [{"account_db_id": "a", "snapshot_date": day, "value": 100 + 2*i}
+                       for i, day in enumerate(days)]
+    store.transactions = [ledger_flow(day, 1) for day in days[1:]]
+    levels = [{"date": day, "level": 100 + i} for i, day in enumerate(days)]
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(levels=levels)})
+    page = cash_browser_document(tmp_path, language)
+    command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 850, "deviceScaleFactor": 1, "mobile": False})
+    command("Page.navigate", {"url": page.as_uri()})
+    browser_wait(evaluate, "window.qa?.ready===true")
+    evaluate("qa.response=" + json.dumps(benchmark_comparison(store)))
+    evaluate("api=async()=>structuredClone(qa.response);openModal('benchmarkModal')")
+    browser_wait(evaluate, "!!$('benchmarkValuesTable') && !!$('benchmarkObservations')")
+    evaluate("""
+      qa.dialog=$('benchmarkModal').querySelector('.modal-card');
+      qa.tables=['benchmarkValuesTable','benchmarkObservations'].map(id=>{
+        $(id).querySelector('summary').click();
+        return $(id).querySelector('.table-wrap');
+      });
+    """)
+    for i in range(2):
+        evaluate(f"qa.box=qa.tables[{i}];qa.other=qa.tables[{1-i}]")
+        evaluate("""
+          qa.box.scrollIntoView({block:'center'});
+          qa.box.focus({preventScroll:true});
+          qa.before=[qa.dialog.scrollTop,qa.other.scrollTop];
+        """)
+        assert evaluate("""document.activeElement===qa.box && qa.box.querySelectorAll('tbody tr').length===60
+          && qa.box.scrollHeight>qa.box.clientHeight && qa.box.clientHeight<=340""")
+        assert evaluate("qa.box.scrollWidth>qa.box.clientWidth") == (width == 390)
+        for event in ["keyDown", "keyUp"]:
+            command("Input.dispatchKeyEvent", {"type": event, "key": "End", "code": "End", "windowsVirtualKeyCode": 35})
+        browser_wait(evaluate, "qa.box.scrollTop+qa.box.clientHeight>=qa.box.scrollHeight-1")
+        assert evaluate("""qa.dialog.scrollTop===qa.before[0] && qa.other.scrollTop===qa.before[1]
+          && Array.from(qa.box.querySelectorAll('th')).every(th=>
+            Math.abs(th.getBoundingClientRect().top-qa.box.getBoundingClientRect().top)<3)""")
+    assert evaluate("qa.dialog.scrollWidth<=qa.dialog.clientWidth+1")
+    evaluate("""
+      qa.tables[0].scrollTop=172;
+      qa.tables[1].scrollTop=387;
+      qa.tables[1].scrollLeft=document.dir==='rtl' ? -60 : 60;
+      qa.positions=()=>Array.from(document.querySelectorAll('.benchmark-history .table-wrap'),
+        box=>[box.scrollTop,box.scrollLeft,document.activeElement===box]);
+      qa.positionsBefore=qa.positions();
+      renderBenchmarkComparison();
+    """)
+    assert evaluate("qa.positions()") == evaluate("qa.positionsBefore")
+    assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(390, "he"), (1440, "en")])
+def test_benchmark_return_card_info_and_prior_readings(tmp_path, chromium, width, language):
+    command, evaluate = chromium
+    store = Store()
+    store.accounts = store.accounts[:1]
+    store.snapshots = []
+    years = ["2021-01-01", "2022-01-01", "2023-01-01"]
+    save_portfolio_inputs(store, portfolio(valuations=[
+        {"date": day, "value": value} for day, value in zip(years, [100, 110, 121])]))
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(levels=[
+        {"date": day, "level": value} for day, value in zip(years, [100, 100, 95])])})
+    page = cash_browser_document(tmp_path, language)
+    command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 850, "deviceScaleFactor": 1, "mobile": False})
+    command("Page.navigate", {"url": page.as_uri()})
+    browser_wait(evaluate, "window.qa?.ready===true")
+    evaluate("qa.response=" + json.dumps(benchmark_comparison(store)))
+    evaluate("""
+      qa.reads=0;
+      api=async()=>{qa.reads++;return structuredClone(qa.response)};
+      openModal('benchmarkModal');
+    """)
+    browser_wait(evaluate, "!!$('benchmarkInfo-twrr')")
+    assert evaluate("""Array.from(document.querySelectorAll('.benchmark-kpi strong'),n=>n.innerText)""") == ["10%", "21%"]
+    assert evaluate("""Array.from(document.querySelectorAll('.benchmark-change'),n=>n.dataset.return)""") == ["flat", "up"]
+    assert evaluate("""Array.from(document.querySelectorAll('.benchmark-previous')).every(n=>
+      n.innerText.includes('01/01/2022') && n.innerText.includes('10%'))""")
+    assert evaluate("""Array.from(document.querySelectorAll('.benchmark-peer bdi')).every(n=>n.dataset.return==='down')""")
+    assert evaluate("document.querySelectorAll('.benchmark-change')[1].innerText.includes('+11')")
+    assert evaluate("""['xirr','twrr'].every(key=> {
+      const el=$('benchmarkInfo-'+key);
+      return el.getAttribute('aria-label').includes(key.toUpperCase()) && el.getAttribute('aria-expanded')==='false'
+        && $(el.getAttribute('aria-controls')).hidden && el.getBoundingClientRect().width>=38;
+    })""")
+    evaluate("$('benchmarkInfo-xirr').focus()")
+    enter(command)
+    browser_wait(evaluate, "!$('benchmarkHelp-xirr').hidden")
+    assert evaluate("$('benchmarkHelp-xirr').innerText.includes(" + json.dumps(
+        "ההפקדות והמשיכות" if language == "he" else "deposited or withdrew") + ")")
+    evaluate("renderBenchmarkComparison()")
+    assert evaluate("document.activeElement.id==='benchmarkInfo-xirr' && !$('benchmarkHelp-xirr').hidden")
+    for event in ["keyDown", "keyUp"]:
+        command("Input.dispatchKeyEvent", {"type": event, "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    assert evaluate("$('benchmarkHelp-xirr').hidden && !$('benchmarkModal').hidden")
+    evaluate("$('benchmarkInfo-twrr').click()")
+    assert evaluate("$('benchmarkInfo-twrr').getAttribute('aria-expanded')==='true' && !$('benchmarkHelp-twrr').hidden")
+    assert evaluate("$('benchmarkHelp-twrr').innerText.includes(" + json.dumps(
+        "התשואה המצטברת" if language == "he" else "investments performed") + ")")
+    assert evaluate("Array.from(document.querySelectorAll('.benchmark-kpi')).every(n=>n.scrollWidth<=n.clientWidth+1)")
+    evaluate("""$('benchmarkInfo-twrr').scrollIntoView({block:'center'});
+      Promise.all($('benchmarkModal').getAnimations({subtree:true})
+        .filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))).then(()=>true)""")
+    (tmp_path / "return-cards.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format": "png"})["data"]))
+    evaluate("$('benchmarkInfo-twrr').click()")
+    assert evaluate("$('benchmarkHelp-twrr').hidden && qa.reads===1 && qa.errors.length===0")

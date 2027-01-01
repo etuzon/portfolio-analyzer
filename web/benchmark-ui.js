@@ -1,6 +1,27 @@
 /* Cash-flow-aware performance; drafts remain local until explicitly saved. */
 let benchmarkView = {version:0,operation:0,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},advancedOpen:false,editorOpen:false,indexOpen:false};
 const BENCHMARK_HE = {
+ "What is XIRR?":"מהי תשואת XIRR?",
+ "What is TWRR?":"מהי תשואת TWRR?",
+ "XIRR shows the annualized return on your money. It accounts for how much you deposited or withdrew and when. Over short periods, a small gain or loss can look much larger when annualized.":"XIRR מציגה את התשואה על הכסף שהשקעתם במונחים שנתיים. החישוב מתחשב בסכומי ההפקדות והמשיכות ובמועדיהן. בתקופה קצרה, גם רווח או הפסד קטנים עשויים להיראות גדולים בהרבה בחישוב שנתי.",
+ "TWRR shows how your investments performed over the selected period. It links the returns between deposits and withdrawals so that adding money does not count as a gain and withdrawing money does not count as a loss.":"TWRR מציגה את התשואה המצטברת של ההשקעות בתקופה שנבחרה. החישוב משרשר את התשואות בין ההפקדות והמשיכות, כך שהפקדה אינה נחשבת לרווח ומשיכה אינה נחשבת להפסד.",
+ "Both returns start on the same date. The previous return ends on the last earlier valuation date.":"שתי התשואות מחושבות מאותו תאריך התחלה. התשואה הקודמת מחושבת עד לתאריך השווי האחרון שקדם לתאריך הסיום.",
+ "Previous return through":"תשואה קודמת עד",
+ "Estimated previous return through":"אומדן התשואה הקודמת עד",
+ "No earlier valuation within this period.":"אין שווי תיק קודם בתוך התקופה שנבחרה.",
+ "The data sources differ, so the change is unavailable.":"מקורות הנתונים שונים ולכן לא מוצג שינוי.",
+ "percentage point":"נקודת אחוז",
+ "percentage points":"נקודות אחוז",
+ "Higher annualized return":"התשואה השנתית עלתה",
+ "Lower annualized return":"התשואה השנתית ירדה",
+ "Annualized return unchanged":"התשואה השנתית ללא שינוי",
+ "Higher cumulative return":"התשואה המצטברת עלתה",
+ "Lower cumulative return":"התשואה המצטברת ירדה",
+ "Cumulative return unchanged":"התשואה המצטברת ללא שינוי",
+ "Smaller annualized loss":"ההפסד במונחים שנתיים הצטמצם",
+ "Larger annualized loss":"ההפסד במונחים שנתיים גדל",
+ "Smaller cumulative loss":"ההפסד המצטבר הצטמצם",
+ "Larger cumulative loss":"ההפסד המצטבר גדל",
  "Advanced settings":"הגדרות מתקדמות",
  "Retry":"ניסיון חוזר",
  "Loading market history…":"טוען נתוני שוק היסטוריים…",
@@ -49,7 +70,16 @@ function benchmarkText(text) { return state.language === "he" ? BENCHMARK_HE[tex
 function benchmarkEsc(text) { return esc(benchmarkText(text)); }
 function benchmarkCanWrite() { return typeof canEditPortfolio === "function" ? canEditPortfolio() : canWrite(); }
 function benchmarkNumber(value,digits=2) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? benchmarkText("Unavailable") : fmt(Number(value),digits); }
-function benchmarkPct(metric) { return metric?.value === null || metric?.value === undefined ? benchmarkText("Unavailable") : `${benchmarkNumber(metric.value)}%`; }
+// Match fmt's two-decimal rounding before deciding the sign or comparing readings.
+const benchmarkPrecision = new Intl.NumberFormat("en", {maximumFractionDigits:2, useGrouping:false});
+function benchmarkRounded(value) {
+ return Number.isFinite(value) ? Number(benchmarkPrecision.format(value)) || 0 : null;
+}
+function benchmarkTone(value) { return value>0 ? "up" : value<0 ? "down" : "flat"; }
+function benchmarkRate(value) {
+ if(value==null) return benchmarkEsc("Unavailable");
+ return `<bdi dir="ltr" data-return="${benchmarkTone(value)}">${esc(benchmarkNumber(value))}%</bdi>`;
+}
 Object.assign(BENCHMARK_HE, {
  "Reload saved inputs":"טעינת נתונים שמורים מחדש", "Reload replaces unsaved edits in the selected account and index forms.":"טעינה מחדש מחליפה את השינויים שטרם נשמרו בטפסי החשבון והמדד שנבחרו.",
  "Saved inputs reloaded.":"הנתונים השמורים נטענו מחדש.", "The account is no longer available. Select another account.":"החשבון אינו זמין עוד. יש לבחור חשבון אחר.", "Choose an available benchmark.":"יש לבחור מדד זמין.", "Enter valid dates that are not in the future.":"יש להזין תאריכים תקינים שאינם בעתיד.", "No index provider is configured. Import sourced index levels instead.":"לא הוגדר ספק נתונים למדד. אפשר לייבא ערכי מדד עם מקור.", "Automatic refresh is unavailable for this index. Import sourced index levels.":"עדכון אוטומטי אינו זמין למדד זה. יש לייבא ערכי מדד עם מקור.", "Inputs changed during refresh. Reload saved inputs before retrying.":"הנתונים השתנו במהלך העדכון. יש לטעון מחדש את הנתונים השמורים לפני ניסיון נוסף.",
@@ -114,17 +144,55 @@ function benchmarkInitDrafts(data) {
  if(!v.drafts[benchmarkDraftKey()]) v.drafts[benchmarkDraftKey()]={currency:d.currency || data.suggested_currency || "",source:d.source || "",flows_complete:!!d.flows_complete,values:benchmarkCsv(d.valuations,"value"),flows:benchmarkCsv(d.cash_flows,"amount")};
  if(!v.indexDrafts[v.filters.benchmark_id]) v.indexDrafts[v.filters.benchmark_id]={name:idx.name || (v.filters.benchmark_id === "custom" ? "" : (data.catalog || []).find(row=>row.id===v.filters.benchmark_id)?.name) || "",currency:idx.currency || (data.catalog || []).find(row=>row.id===v.filters.benchmark_id)?.currency || "",source:idx.source || "",basis:idx.basis || "price",levels:benchmarkCsv(idx.levels,"level")};
 }
-function benchmarkMetricCard(title,kind,portfolio,index,estimate,estimatedIndex) {
+function benchmarkMovement(key, current, previous) {
+ const earlier=previous?.[key];
+ if(!earlier) return current==null ? "" : `<p>${benchmarkEsc("No earlier valuation within this period.")}</p>`;
+ const prior=benchmarkRounded(earlier.value);
+ const label=earlier.estimated && prior!=null ? "Estimated previous return through" : "Previous return through";
+ const reading=`<p class="benchmark-previous">${benchmarkEsc(label)} <bdi dir="ltr">${esc(formatDate(previous.date_to))}</bdi> · <b>${benchmarkRate(prior)}</b></p>`;
+ if(current==null || prior==null) return reading;
+ if(!earlier.comparable) return reading+`<p>${benchmarkEsc("The data sources differ, so the change is unavailable.")}</p>`;
+ const change=benchmarkRounded(current-prior);
+ const annual=key==="xirr";
+ let meaning;
+ if(change===0) meaning=annual ? "Annualized return unchanged" : "Cumulative return unchanged";
+ else if(current<0 && prior<0) meaning=annual
+    ? (change>0 ? "Smaller annualized loss" : "Larger annualized loss")
+    : (change>0 ? "Smaller cumulative loss" : "Larger cumulative loss");
+ else meaning=annual
+    ? (change>0 ? "Higher annualized return" : "Lower annualized return")
+    : (change>0 ? "Higher cumulative return" : "Lower cumulative return");
+ const points=benchmarkEsc(Math.abs(change)===1 ? "percentage point" : "percentage points");
+ return reading+`<p class="benchmark-change" data-return="${benchmarkTone(change)}">
+   <bdi dir="ltr">${change>0 ? "+" : ""}${esc(benchmarkNumber(change))}</bdi> ${points} · ${benchmarkEsc(meaning)}</p>`;
+}
+
+function benchmarkMetricCard(key,portfolio,index,estimate,estimatedIndex,previous) {
+ const annual=key==="xirr";
+ let title=annual ? "Portfolio XIRR" : "Portfolio TWRR";
+ const kind=annual ? "Annualized, money-weighted return" : "Cumulative, time-weighted return";
+ const explanation=annual
+  ? "XIRR shows the annualized return on your money. It accounts for how much you deposited or withdrew and when. Over short periods, a small gain or loss can look much larger when annualized."
+  : "TWRR shows how your investments performed over the selected period. It links the returns between deposits and withdrawals so that adding money does not count as a gain and withdrawing money does not count as a loss.";
  if (portfolio?.value == null && estimate) {
   portfolio = estimate;
   if (estimate.value != null) title += " (estimate)";
  }
- const indexTitle = title.includes("XIRR") ? (estimatedIndex ? "Benchmark XIRR (estimate)" : "Benchmark XIRR, same cash flows")
+ const indexTitle = annual ? (estimatedIndex ? "Benchmark XIRR (estimate)" : "Benchmark XIRR, same cash flows")
   : (estimatedIndex ? "Benchmark TWRR (estimate)" : "Benchmark TWRR");
  const warning = benchmarkReason(portfolio?.status) || (index?.status==="ambiguous_cash_flows" || index?.status==="no_convergence" ? benchmarkReason(index.status) : "");
- return `<section class="benchmark-kpi"><h3>${benchmarkEsc(title)}</h3>
-  <strong><bdi>${esc(benchmarkPct(portfolio))}</bdi></strong><p>${benchmarkEsc(kind)}</p>
-  <p class="benchmark-peer">${benchmarkEsc(indexTitle)} <b><bdi>${esc(benchmarkPct(index))}</bdi></b></p>
+ const value=benchmarkRounded(portfolio?.value);
+ const open=benchmarkView.info===key;
+ return `<section class="benchmark-kpi">
+  <div class="benchmark-heading"><h3>${benchmarkEsc(title)}</h3>
+   <button type="button" class="benchmark-info" data-benchmark-info="${key}" id="benchmarkInfo-${key}"
+    aria-label="${benchmarkEsc(annual ? "What is XIRR?" : "What is TWRR?")}" aria-expanded="${open}"
+    aria-controls="benchmarkHelp-${key}"><span aria-hidden="true">i</span></button>
+  </div>
+  <p class="benchmark-definition" id="benchmarkHelp-${key}"${open ? "" : " hidden"}>${benchmarkEsc(explanation)} ${benchmarkEsc("Both returns start on the same date. The previous return ends on the last earlier valuation date.")}</p>
+  <strong>${benchmarkRate(value)}</strong><p>${benchmarkEsc(kind)}</p>
+  ${benchmarkMovement(key,value,previous)}
+  <p class="benchmark-peer">${benchmarkEsc(indexTitle)} <b>${benchmarkRate(benchmarkRounded(index?.value))}</b></p>
   ${warning ? `<p class="benchmark-warning">${esc(warning)}</p>` : ""}</section>`;
 }
 function benchmarkChart(points, estimated=false) {
@@ -201,8 +269,8 @@ function benchmarkResults(data, catalog, filters) {
  const estimated = !!r.estimated_benchmark && b.status==="ok";
  const chart = r.chart?.length ? r.chart : r.estimated_chart;
  return `<div class="benchmark-results" aria-busy="${String(benchmarkView.loading)}"><div class="benchmark-kpis">
-   ${benchmarkMetricCard("Portfolio XIRR","Annualized, money-weighted return",metric(p.xirr),b.xirr,p.estimated_xirr,estimated)}
-   ${benchmarkMetricCard("Portfolio TWRR","Cumulative, time-weighted return",metric(p.twrr),b.twrr,p.estimated_twrr,estimated)}
+   ${benchmarkMetricCard("xirr",metric(p.xirr),b.xirr,p.estimated_xirr,estimated,p.previous)}
+   ${benchmarkMetricCard("twrr",metric(p.twrr),b.twrr,p.estimated_twrr,estimated,p.previous)}
    </div><div class="benchmark-facts">${benchmarkFacts(data, amount)}</div>
    ${warning ? `<p class="benchmark-warning">${warning}</p>` : ""}
    <p class="section-note"><bdi dir="ltr">${esc(formatDate(r.date_from))} – ${esc(formatDate(r.date_to))}</bdi> · ${benchmarkEsc("Currency")}: <bdi>${esc(currency || benchmarkText("Unavailable"))}</bdi>
@@ -219,6 +287,12 @@ function renderBenchmarkComparison() {
  const selection=active?.tagName==="TEXTAREA" || active?.tagName==="INPUT" ? [active.selectionStart,active.selectionEnd] : null;
  benchmarkCapture();
  const v=benchmarkView, data=v.data, f=v.filters, disabled=v.busy ? " disabled" : "", read=benchmarkCanWrite() ? "" : " readonly", ds=benchmarkCanWrite() ? "" : " disabled";
+ // A market backfill replaces the results while someone may be reading a table.
+ const tableScope=data && JSON.stringify([f.account_id,f.benchmark_id,data.result?.date_from,data.result?.date_to]);
+ const positions=tableScope && tableScope===v.tableScope
+  ? Array.from(target.querySelectorAll?.(".benchmark-history[open] > .table-wrap") || [], box=>({
+     id:box.parentElement.id,top:box.scrollTop,left:box.scrollLeft,focused:box===active,
+    })) : [];
  const catalog=data?.catalog || v.catalog || [{id:"sp500",name:"S&P 500"}], accounts=data?.accounts || v.accounts || [];
  const accountOptions=`<option value="">${benchmarkEsc("All investment accounts")}</option>`+accounts.filter(row=>row.type==="Investment").map(row=>`<option value="${esc(row.id)}"${f.account_id===row.id ? " selected" : ""}>${esc(accountLabel(row))}</option>`).join("");
  const indexOptions=catalog.map(row=>`<option value="${esc(row.id)}"${f.benchmark_id===row.id ? " selected" : ""}>${benchmarkEsc(row.name)}${(row.valid_to || row.legacy_end) ? ` · ${benchmarkEsc("Legacy index")}` : ""}</option>`).join("");
@@ -267,6 +341,14 @@ function renderBenchmarkComparison() {
   target.innerHTML=controls+`<p id="benchmarkStatus" class="status-line" role="status" aria-live="polite">${benchmarkEsc(status)}</p><div id="benchmarkBody">${html}</div>`;
  }
  v.controlsKey=controlsKey;v.renderedAccount=benchmarkDraftKey();v.renderedIndex=f.benchmark_id;
+ v.tableScope=tableScope;
+ for(const pos of positions) {
+  const box=$(pos.id)?.querySelector(".table-wrap");
+  if(!box) continue;
+  box.scrollTop=pos.top;
+  box.scrollLeft=pos.left;
+  if(pos.focused) box.focus({preventScroll:true});
+ }
  const next=activeId && $(activeId);
  if(next && next!==active) {
   next.focus?.({preventScroll:true});
@@ -428,7 +510,26 @@ function benchmarkCommitDate(input) {
  v.dateRequest=query;
  loadBenchmarkComparison();
 }
+function benchmarkShowInfo(key) {
+ benchmarkView.info=key;
+ for(const metric of ["xirr","twrr"]) {
+  const button=$("benchmarkInfo-"+metric);
+  if(!button) continue;
+  button.setAttribute("aria-expanded",String(metric===key));
+  $("benchmarkHelp-"+metric).hidden=metric!==key;
+ }
+}
 document.addEventListener("keydown",event=>{
+ if(event.key==="Escape" && benchmarkView.info && event.target.closest?.("#benchmarkModal")) {
+  const trigger=$("benchmarkInfo-"+benchmarkView.info);
+  if(trigger) {
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   benchmarkShowInfo(null);
+   trigger.focus({preventScroll:true});
+   return;
+  }
+ }
  if(event.key==="Enter" && ["benchmarkFrom","benchmarkTo"].includes(event.target.id)) {
   event.preventDefault();benchmarkCommitDate(event.target);
  }
@@ -466,6 +567,12 @@ document.addEventListener("submit",event=>{
  if(event.target.id==="benchmarkIndexForm"){event.preventDefault();benchmarkSave("index");}
 });
 document.addEventListener("click",event=>{
+ const info=event.target.closest("[data-benchmark-info]");
+ if(info) {
+  const key=info.dataset.benchmarkInfo;
+  benchmarkShowInfo(benchmarkView.info===key ? null : key);
+  return;
+ }
  if (event.target.closest("#benchmarkAutoDates") && !benchmarkView.busy) {
   benchmarkView.dateRequest=null;
   $("benchmarkFrom").removeAttribute?.("aria-invalid");

@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
   <link rel="stylesheet" href="/price-input-units.css?v=1" />
-  <link rel="stylesheet" href="/benchmark.css?v=6" />
+  <link rel="stylesheet" href="/benchmark.css?v=7" />
   <link rel="stylesheet" href="/trading-journal.css?v=20261127-journal-alignment" />
   <link rel="stylesheet" href="/optimization.css?v=5" />
   <link rel="stylesheet" href="/var.css?v=2" />
@@ -1660,6 +1660,9 @@
                 <p>Investment gain equals the closing value minus the opening value and net deposits. When the comparison uses account or cash history, it shows Estimated investment gain only if all three amounts are available in one currency. Balance corrections and missing transactions can affect the estimate.</p>
                 <p>The comparison uses saved portfolio values first, then account balances. Confirmed cash flows take priority for the period they cover. Otherwise the calculation uses classified cash movements and labels the affected returns, gains, index simulation and chart as estimates. Missing cash history does not establish zero deposits or withdrawals.</p>
                 <p>XIRR needs opening and closing values and dated external flows. TWRR and the growth chart also need a closing balance on every day with a nonzero net flow. If one is missing, XIRR and the index simulation can still be available.</p>
+                <p>Select the i button next to XIRR or TWRR for an explanation. Both readings use the same start date. The previous return ends on the last portfolio valuation before the selected end date. The change in percentage points compares the two displayed returns. It does not measure the return between those dates.</p>
+                <p>Green, blue and red indicate positive, zero and negative returns. For the change, they indicate an increase, no change or a decrease. A smaller loss appears as a red return with a green change. No change is calculated when a reading is missing or the two readings use different evidence, such as confirmed and estimated returns.</p>
+                <p>To inspect individual dates, open “Show chart values” or “Index observations used”. Scroll inside either table to keep the column headings visible. On a keyboard, press Tab to focus the table, then use the arrow keys.</p>
                 <p>Open Advanced settings → Performance inputs to correct or confirm the data. Use saved balance suggestions copies balances and their source into the draft and clears the confirmation. Review the values, currency and dated flows before confirming and saving. This does not change holdings or account cash.</p>
                 <p>In Performance inputs, enter a source, one reporting currency and dated total values including cash. Use saved account history as a starting point when available, review it, and record every external deposit as positive and withdrawal as negative. Trades, fees and income retained inside the account belong in its value, not in external flows. Transfers between selected accounts are internal; a transfer across the selected scope is an external flow. Confirm the cash-flow history is complete, including when there were no flows, then save. CSV columns are date,value for valuations and date,amount for flows; use dd/mm/yyyy or yyyy-mm-dd, plain numbers without thousands separators, and at most 10000 rows per list.</p>
                 <p>Valuations are after end-of-day external flows. The opening value already includes flows on the From date; later flows through the To date are included. XIRR is an annualized money-weighted return using actual dates and a 365-day year. TWRR is the cumulative linked return after removing each end-of-day flow; it requires a valuation on every flow date as well as both boundary dates. Missing evidence, incomplete flows, nonpositive bases and potentially ambiguous XIRR cash flows show an explanation instead of a fabricated return. Annualizing less than one year can magnify results. Growth of 100 shows linked returns, so deposits do not create jumps in performance.</p>
@@ -4029,7 +4032,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=benchmark-history-10"></script>
+  <script src="/i18n.js?v=benchmark-history-11"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4047,7 +4050,7 @@
   <script src="/chart-formations.js?v=1"></script>
   <script src="/chart-marker-history.js?v=2"></script>
   <script src="/technical-analysis.js?v=marker-history-2"></script>
-  <script src="/benchmark-ui.js?v=10"></script>
+  <script src="/benchmark-ui.js?v=11"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
   <script src="/var-ui.js?v=2"></script>

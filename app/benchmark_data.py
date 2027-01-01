@@ -4,6 +4,8 @@ from __future__ import annotations
 from contextlib import nullcontext
 from datetime import date, timedelta
 from fractions import Fraction
+from functools import cache
+from itertools import chain
 import json
 import math
 
@@ -117,7 +119,7 @@ def _comparison_dates(days, history, start, end):
     return start, end
 
 
-def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currency, market):
+def _recorded_cash_flow_preview(transactions, accounts, account_id, start, end, currency, market):
     """Return the public summary and its dated external flows for internal calculations."""
     scoped = {row["id"]: str(row.get("currency") or "").strip().upper()
               for row in accounts if not account_id or row["id"] == account_id}
@@ -134,7 +136,7 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
         return unavailable("currency_mismatch")
     movements = []
     internal = []
-    for tx in store.list_transactions():
+    for tx in transactions:
         day, aid = tx["trade_date"], tx["account_db_id"]
         if (aid not in scoped or not start < day <= end or tx["action"] not in CAPITAL_CASH_ACTIONS
                 or tx["source"] == LOAN_TRANSACTION_SOURCE):
@@ -270,15 +272,10 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
         attempted.update(jobs)
 
 
-def _comparison(store, account_id, benchmark_id, date_from, date_to, market):
-    inputs = benchmark_inputs(store, account_id, benchmark_id, market=market)
+def _portfolio_period(inputs, history, start, end, transactions, market):
+    """Resolve either cutoff from the same evidence, before any index simulation."""
     dataset = inputs["dataset"]
     currency = dataset["currency"] if dataset else inputs["suggested_currency"]
-    history = {row["date"]: row["value"] for row in inputs["suggested_valuations"]
-               if inputs["suggested_currency"] == currency}
-    days = [row["date"] for row in (dataset or {}).get("valuations", [])]
-    start, end = _comparison_dates(days, history, date_from, date_to)
-
     result, confirmed_flows = portfolio_comparison(dataset, start, end)
     # Retain the original boundaries separately so suggested balances never
     # promote a simulation to a confirmed result.
@@ -293,9 +290,46 @@ def _comparison(store, account_id, benchmark_id, date_from, date_to, market):
     recorded_flows = None
     if portfolio["net_flows"] is None:
         portfolio["recorded_cash_flows"], recorded_flows = _recorded_cash_flow_preview(
-            investments(store), inputs["accounts"], account_id, start, end, currency, market)
+            transactions(), inputs["accounts"], inputs["account_id"], start, end, currency, market)
     portfolio["estimated_gain"] = _estimated_gain(portfolio, result["currency"])
     estimate = _add_return_estimates(portfolio, dataset, history, recorded_flows, start, end)
+    return result, confirmed_flows, portfolio, estimate
+
+
+def _previous_returns(current, previous, start, cutoff):
+    """Expose each prior reading without comparing different evidence bases."""
+    readings = {"date_from": start, "date_to": cutoff}
+    same_flows = (current["net_flows"] is None) == (previous["net_flows"] is None)
+    for key in ("xirr", "twrr"):
+        metric = previous.get("estimated_" + key, previous[key])
+        estimated = "estimated_" + key in previous
+        comparable = (same_flows and estimated == ("estimated_" + key in current)
+                      and metric["value"] is not None
+                      and current.get("estimated_" + key, current[key])["value"] is not None)
+        readings[key] = {**metric, "estimated": estimated, "comparable": comparable}
+    return readings
+
+
+def _comparison(store, account_id, benchmark_id, date_from, date_to, market):
+    inputs = benchmark_inputs(store, account_id, benchmark_id, market=market)
+    dataset = inputs["dataset"]
+    currency = dataset["currency"] if dataset else inputs["suggested_currency"]
+    history = {row["date"]: row["value"] for row in inputs["suggested_valuations"]
+               if inputs["suggested_currency"] == currency}
+    days = [row["date"] for row in (dataset or {}).get("valuations", [])]
+    start, end = _comparison_dates(days, history, date_from, date_to)
+
+    @cache
+    def transactions():
+        return investments(store).list_transactions()
+
+    result, confirmed_flows, portfolio, estimate = _portfolio_period(inputs, history, start, end, transactions, market)
+    cutoff = max((day for day in chain(days, history) if start < day < end), default=None)
+    if cutoff:
+        # Recheck coverage at the earlier date. A later deposit cannot establish
+        # that an earlier ledger with no classified movements had zero flows.
+        _, _, earlier, _ = _portfolio_period(inputs, history, start, cutoff, transactions, market)
+        portfolio["previous"] = _previous_returns(portfolio, earlier, start, cutoff)
     index = inputs["index_dataset"]
     entry = next(item for item in BENCHMARKS if item["id"] == benchmark_id)
     chart = estimate[1] if estimate else result["chart"]
