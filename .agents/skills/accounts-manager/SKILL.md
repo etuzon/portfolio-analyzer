@@ -173,7 +173,15 @@ decrease of 310.25 still show 5,000 until the decrease is classified as
 a withdrawal, when the preview becomes 4,689.75. Exclude matched internal
 transfers and withhold the preview for invalid entries, unmatched internal
 transfers or missing required FX.
-Keep confirmed inputs authoritative for gain and returns.
+Use confirmed gain first, including zero. When it is unavailable,
+`/api/portfolio/benchmark` supplies a separate `estimated_gain` for display
+as Estimated investment gain. Subtract opening value and signed net flows
+from closing value using the same scope, dates and currency shown. Prefer
+confirmed net flows (including zero), otherwise use the recorded preview.
+For example, 100 opening, 110 closing and 30 deposited imply a loss of 20.
+Keep the estimate unavailable when any input is missing. Balance corrections
+can affect it via valuations. Never use the estimate to populate confirmed
+gain, returns, the growth chart or the simulated index.
 Require every selected account on the same date. Convert mixed scopes to ILS
 with saved rates on or up to seven days before each date. Never assume today's
 FX, zero flows or verified returns from history. The Use saved balance

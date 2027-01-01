@@ -47,6 +47,12 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
                   else "Classified cash flows only. Enter dated flows before confirming.")
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) small').innerText") == cash_label
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
+    gain_label = "רווח השקעה משוער" if language == "he" else "Estimated investment gain"
+    gain_field = "document.querySelector('.benchmark-facts span:nth-child(4)')"
+    assert evaluate(gain_field + ".innerText").startswith(gain_label)
+    assert evaluate(gain_field + ".querySelector('bdi').innerText.replace(/[^0-9.-]/g,'')") == "-42.00"
+    assert evaluate(gain_field + ".getBoundingClientRect().right <= innerWidth")
+    assert evaluate(gain_field + ".getBoundingClientRect().left >= 0")
     evaluate("""
         $('benchmarkInputs').querySelector('summary').click();
         $('benchmarkComplete').checked=true;
@@ -71,6 +77,8 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     no_flows = ("לא נמצאו תנועות מזומן חיצוניות מסווגות בתקופה זו." if language == "he"
                 else "No classified external cash flows are recorded for this period.")
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) small').innerText") == no_flows
+    assert evaluate(gain_field + ".querySelector('bdi').innerText") == ("לא זמין" if language == "he" else "Unavailable")
+    assert gain_label not in evaluate(gain_field + ".innerText")
     evaluate("qa.chooseAccount('a')")
     browser_wait(evaluate, "$('benchmarkValues')?.value.includes('01/01/2024,100')")
     evaluate("""
@@ -81,5 +89,6 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     browser_wait(evaluate, "$('benchmarkFrom').value==='01/01/2024' && !!$('benchmarkValues')")
     assert evaluate("$('benchmarkValues').value.includes('31/12/2024,110')")
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
+    assert evaluate(gain_field + ".innerText").startswith(gain_label)
     assert evaluate("qa.posts") == []
     assert evaluate("qa.errors") == []

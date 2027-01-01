@@ -1,6 +1,7 @@
 /* Cash-flow-aware performance; drafts remain local until explicitly saved. */
 let benchmarkView = {version:0,operation:0,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},editorOpen:false,indexOpen:false};
 const BENCHMARK_HE = {
+ "Estimated investment gain":"רווח השקעה משוער",
  "Classified cash flows only. Enter dated flows before confirming.":"רק תנועות מזומן שסווגו. הזינו תנועות מתוארכות לפני האישור.",
  "No classified external cash flows are recorded for this period.":"לא נמצאו תנועות מזומן חיצוניות מסווגות בתקופה זו.",
  "Check Cash history for invalid entries or unmatched transfers.":"בדקו בהיסטוריית המזומן רשומות שגויות או העברות ללא תנועה תואמת.",
@@ -110,6 +111,7 @@ function benchmarkHistoryLabel(data) {
 function benchmarkFacts(data, amount) {
  const {portfolio, benchmark} = data.result;
  const ledger = portfolio.recorded_cash_flows;
+ const estimated = portfolio.gain == null && portfolio.estimated_gain != null;
  const flowStatus = {
   recorded: "Classified cash flows only. Enter dated flows before confirming.",
   no_records: "No classified external cash flows are recorded for this period.",
@@ -121,7 +123,7 @@ function benchmarkFacts(data, amount) {
   ["Opening value", portfolio.opening_value, portfolio.opening_source],
   ["Closing value", portfolio.closing_value, portfolio.closing_source],
   ["Net deposits / withdrawals", portfolio.net_flows],
-  ["Investment gain", portfolio.gain],
+  estimated ? ["Estimated investment gain", portfolio.estimated_gain] : ["Investment gain", portfolio.gain],
   ["Benchmark ending value", benchmark.ending_value],
  ];
  return fields.map(([label, value, source]) => {

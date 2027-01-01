@@ -62,6 +62,7 @@ def test_recorded_flows_show_independently_without_enabling_returns():
     ]
     portfolio_result = benchmark_comparison(store, "a")["result"]["portfolio"]
     assert portfolio_result["recorded_cash_flows"] == {"amount": 30, "currency": "USD", "status": "recorded"}
+    assert portfolio_result["estimated_gain"] == -20
     assert portfolio_result["net_flows"] is portfolio_result["gain"] is portfolio_result["xirr"]["value"] is None
     assert store.prefs == {}
     store.transactions.append(ledger_flow("2024-02-03", 5, source="cash_adjustment", comments="{}"))
@@ -73,11 +74,64 @@ def test_recorded_flows_show_independently_without_enabling_returns():
     subperiod = benchmark_comparison(store, "a", date_to="2024-06-30")["result"]["portfolio"]
     assert subperiod["net_flows"] == 200
     assert subperiod["closing_value"] is subperiod["gain"] is subperiod["xirr"]["value"] is None
+    assert subperiod["estimated_gain"] is None
     assert "recorded_cash_flows" not in subperiod
     save_portfolio_inputs(store, {"account_id": "a", **portfolio()})
     confirmed = benchmark_comparison(store, "a")["result"]["portfolio"]
     assert confirmed["net_flows"] == 0 and confirmed["gain"] == 10
+    assert confirmed["estimated_gain"] is None
     assert "recorded_cash_flows" not in confirmed
+
+
+def test_gain_estimate_uses_classified_flows_without_confirming_returns_or_adjustments():
+    store = Store()
+    store.accounts[0]["currency"] = "ILS"
+    store.snapshots[0]["value"] = 10000.11
+    store.snapshots[2]["value"] = 15750
+    store.transactions = [
+        ledger_flow("2024-02-01", -100, currency="ILS", source="cash_adjustment", comments="{}"),
+        ledger_flow("2024-03-01", 5000, currency="ILS"),
+    ]
+    result = benchmark_comparison(store, "a")["result"]
+    p = result["portfolio"]
+    assert result["currency"] == "ILS" and p["estimated_gain"] == pytest.approx(749.89)
+    assert p["gain"] is p["net_flows"] is p["xirr"]["value"] is p["twrr"]["value"] is None
+    assert result["benchmark"]["ending_value"] is None and result["chart"] == []
+    assert store.prefs == {}
+    store.transactions.pop()
+    assert benchmark_comparison(store, "a")["result"]["portfolio"]["estimated_gain"] is None
+
+
+def test_gain_estimate_uses_the_displayed_sources_including_confirmed_zero_flows():
+    store = Store()
+    store.transactions = [ledger_flow("2024-02-01", -5)]
+    saved = portfolio(cash_flows=[{"date": "2024-02-01", "amount": 80}], flows_complete=False)
+    save_portfolio_inputs(store, {"account_id": "a", **saved})
+    # Ignore unconfirmed input rows. A recorded withdrawal increases the gain.
+    assert benchmark_comparison(store, "a")["result"]["portfolio"]["estimated_gain"] == 15
+    store.transactions = []
+    assert benchmark_comparison(store, "a")["result"]["portfolio"]["estimated_gain"] is None
+    store.transactions = [ledger_flow("2024-02-01", 10)]
+    assert benchmark_comparison(store, "a")["result"]["portfolio"]["estimated_gain"] == 0
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio()})
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-03-31", "value": 102})
+    p = benchmark_comparison(store, "a", date_to="2024-03-31")["result"]["portfolio"]
+    assert p["net_flows"] == 0 and p["estimated_gain"] == 2
+    assert p["gain"] is p["xirr"]["value"] is p["twrr"]["value"] is None
+
+
+def test_mixed_gain_estimate_uses_each_dated_rate_and_requires_flow_fx(monkeypatch):
+    store = Store()
+    store.accounts[1]["currency"] = "ILS"
+    store.snapshots.append({"account_db_id": "b", "snapshot_date": "2024-12-31", "value": 200})
+    store.transactions = [ledger_flow("2024-06-01", 10)]
+    rates = [{"date": "2024-01-01", "rate": 3.5}, {"date": "2024-12-31", "rate": 4}]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
+    assert benchmark_comparison(store)["result"]["portfolio"]["estimated_gain"] is None
+    rates.insert(1, {"date": "2024-06-01", "rate": 3.8})
+    result = benchmark_comparison(store)["result"]
+    assert result["currency"] == "ILS"
+    assert result["portfolio"]["estimated_gain"] == 640 - 550 - 38
 
 
 def test_balance_correction_only_changes_preview_when_classified_as_a_cash_flow():
@@ -111,8 +165,10 @@ def test_invalid_cash_entries_still_withhold_the_recorded_preview(invalid):
     store = Store()
     correction = ledger_flow("2024-04-10", -20, source="cash_adjustment", comments="{}")
     store.transactions = [ledger_flow("2024-02-01", 50), {**correction, **invalid}]
-    preview = benchmark_comparison(store, "a")["result"]["portfolio"]["recorded_cash_flows"]
+    p = benchmark_comparison(store, "a")["result"]["portfolio"]
+    preview = p["recorded_cash_flows"]
     assert preview["amount"] is None and preview["status"] == "unclassified"
+    assert p["estimated_gain"] is None
 
 
 def test_recorded_flows_convert_dated_amounts_and_exclude_paired_internal_transfers(monkeypatch):
@@ -194,6 +250,7 @@ def test_preview_never_extends_saved_flow_confirmation_or_changes_units():
     assert result["currency"] == "ILS"
     assert result["portfolio"]["opening_value"] == 98
     assert result["portfolio"]["closing_value"] is None
+    assert result["portfolio"]["estimated_gain"] is None
     assert result["benchmark"]["ending_value"] is None
 
 

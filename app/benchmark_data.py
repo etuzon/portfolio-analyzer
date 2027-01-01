@@ -206,6 +206,23 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
     return {**preview, "amount": total, "status": "recorded"}
 
 
+def _estimated_gain(portfolio, currency):
+    """Use the comparison's exact balances and signed flows for display only."""
+    opening, closing = portfolio["opening_value"], portfolio["closing_value"]
+    if portfolio["gain"] is not None or not currency or opening is None or closing is None:
+        return None
+    net = portfolio["net_flows"]
+    if net is None:
+        ledger = portfolio.get("recorded_cash_flows")
+        if not ledger or ledger["status"] != "recorded" or ledger["currency"] != currency:
+            return None
+        net = ledger["amount"]
+    if net is None:
+        return None
+    estimate = closing - opening - net
+    return estimate if math.isfinite(estimate) else None
+
+
 def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="", date_to=""):
     inputs = benchmark_inputs(store, account_id, benchmark_id)
     dataset = inputs["dataset"]
@@ -229,6 +246,7 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
     if portfolio["net_flows"] is None:
         portfolio["recorded_cash_flows"] = _recorded_cash_flow_preview(
             investments(store), inputs["accounts"], account_id, start, end, currency)
+    portfolio["estimated_gain"] = _estimated_gain(portfolio, result["currency"])
     return {**inputs, "date_from": start, "date_to": end, "result": result}
 
 

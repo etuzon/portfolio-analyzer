@@ -235,6 +235,24 @@ def test_automatic_dates_follow_account_and_explicit_dates_survive_async_respons
 ''')
 
 
+def test_estimated_gain_keeps_zero_and_yields_to_confirmed_gain_in_both_languages():
+    run_ui(r'''
+seed();
+for(const language of ['en','he']){
+ state.language=language;
+ const estimated=language==='he'?'רווח השקעה משוער':'Estimated investment gain';
+ const confirmed=language==='he'?'רווח השקעה':'Investment gain';
+ Object.assign(data.result.portfolio,{gain:null,estimated_gain:0});
+ renderBenchmarkComparison();
+ assert.ok(target.innerHTML.includes(estimated+'<b><bdi>USD 0.00</bdi>'));
+ Object.assign(data.result.portfolio,{gain:0,estimated_gain:120});
+ renderBenchmarkComparison();
+ assert.ok(target.innerHTML.includes(confirmed+'<b><bdi>USD 0.00</bdi>'));
+ assert.ok(!target.innerHTML.includes(estimated));
+}
+''')
+
+
 def test_currency_readout_when_only_ledger_amount_is_available():
     run_ui(r'''
 data.dataset=null;
