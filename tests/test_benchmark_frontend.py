@@ -233,3 +233,20 @@ def test_automatic_dates_follow_account_and_explicit_dates_survive_async_respons
  assert.equal(nodes.benchmarkTo.value,'01/01/2026');
 })();
 ''')
+
+
+def test_currency_readout_when_only_ledger_amount_is_available():
+    run_ui(r'''
+data.dataset=null;
+Object.assign(data.result,{currency:null,portfolio:{
+ opening_value:null,closing_value:null,net_flows:null,
+ recorded_cash_flows:{amount:-3661.75,currency:'USD',status:'recorded'},
+}});
+seed();
+for(const language of ['en','he']){
+ state.language=language;renderBenchmarkComparison();
+ const label=language==='he'?'מטבע':'Currency';
+ assert.ok(target.innerHTML.includes(label+': <bdi>USD</bdi>'));
+ assert.ok(target.innerHTML.includes('USD -3661.75'));
+}
+''')

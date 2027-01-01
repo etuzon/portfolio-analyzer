@@ -5,13 +5,14 @@ import pytest
 
 from app.benchmark_data import benchmark_comparison
 from test_account_cash_update_qa import browser_wait, cash_browser_document, chromium, enter
-from test_benchmark_api import Store
+from test_benchmark_api import Store, ledger_flow
 
 
 @pytest.mark.parametrize("width,language", [(390, "he"), (1440, "en")])
 def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language):
     command, evaluate = chromium
     store = Store()
+    store.transactions.append(ledger_flow("2024-02-01", 52))
     store.snapshots.append({"account_db_id": "b", "snapshot_date": "2024-12-31", "value": 205})
     responses = {key: benchmark_comparison(store, key) for key in ["", "a", "b"]}
     page = cash_browser_document(tmp_path, language)
@@ -38,6 +39,9 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     browser_wait(evaluate, "document.querySelector('.benchmark-facts')?.innerText.includes('110.00')")
     label = "יתרות חשבון שמורות" if language == "he" else "Saved account balances"
     assert evaluate("document.querySelector('.benchmark-facts small').innerText") == label
+    cash_label = "מהיסטוריית המזומן. הזינו תנועות מתוארכות לפני האישור." if language == "he" else "From Cash history. Enter dated flows before confirming."
+    assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) small').innerText") == cash_label
+    assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
     evaluate("""
         $('benchmarkInputs').querySelector('summary').click();
         $('benchmarkComplete').checked=true;

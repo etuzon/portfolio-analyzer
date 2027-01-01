@@ -12,6 +12,10 @@ from .benchmark import (
     BENCHMARKS, BenchmarkError, compute_comparison, load_index, load_portfolio,
     save_index, save_portfolio,
 )
+from .local_portfolio import (
+    CAPITAL_CASH_ACTIONS, CASH_ACTIVITY_ACTIONS, CASH_ACTIVITY_SOURCE,
+    CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE, _cash_delta, _json_object,
+)
 
 # These documented index identities are supported by the existing configured
 # FMP / explicitly enabled Yahoo adapters. Never substitute an ETF for an index.
@@ -115,6 +119,85 @@ def _comparison_dates(days, history, start, end):
     return start, end
 
 
+def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currency):
+    scoped = {row["id"]: str(row.get("currency") or "").strip().upper()
+              for row in accounts if not account_id or row["id"] == account_id}
+    if not scoped:
+        return None
+    currencies = set(scoped.values())
+    native_currency = next(iter(currencies)) if len(currencies) == 1 else "ILS"
+    currency = currency or native_currency
+    preview = {"amount": None, "currency": currency, "status": "no_records"}
+    if currency != native_currency:
+        return {**preview, "status": "currency_mismatch"}
+    movements = []
+    internal = []
+    for tx in store.list_transactions():
+        day, aid = tx["trade_date"], tx["account_db_id"]
+        if (aid not in scoped or not start < day <= end or tx["action"] not in CAPITAL_CASH_ACTIONS
+                or tx["source"] == LOAN_TRANSACTION_SOURCE):
+            continue
+        metadata = _json_object(tx["comments"])
+        kind = (metadata.get("classified_action") if tx["source"] == CASH_ADJUSTMENT_SOURCE
+                else metadata.get("cash_action") if tx["source"] == CASH_ACTIVITY_SOURCE else None)
+        if (not isinstance(kind, str) or CASH_ACTIVITY_ACTIONS.get(kind) != tx["action"]
+                or tx["currency"] != scoped[aid]):
+            return {**preview, "status": "unclassified"}
+        try:
+            amount = _cash_delta(tx)
+            parsed_day = date.fromisoformat(day)
+        except (ValueError, TypeError, OverflowError):
+            return {**preview, "status": "unclassified"}
+        if (parsed_day.isoformat() != day or tx["price"] != 1 or not math.isfinite(amount) or not amount
+                or (amount > 0) != (tx["action"] == "CASH_IN")):
+            return {**preview, "status": "unclassified"}
+        if kind in {"transfer", "transfer_in"}:
+            counterparty = metadata.get("counterparty_account_id")
+            if (tx["source"] != CASH_ACTIVITY_SOURCE or not isinstance(counterparty, str)
+                    or not counterparty or counterparty == aid):
+                return {**preview, "status": "unclassified"}
+            if counterparty in scoped:
+                internal.append((tx, kind, metadata, amount))
+                continue
+        movements.append((parsed_day, tx["currency"], amount))
+    sent = {}
+    received = {}
+    for tx, kind, metadata, amount in internal:
+        if kind == "transfer":
+            counterparty = metadata["counterparty_account_id"]
+            expected = metadata.get("received_amount")
+            if (tx["id"] in sent or isinstance(expected, bool)
+                    or (tx["currency"] == scoped[counterparty] and expected != -amount)):
+                return {**preview, "status": "unclassified"}
+            sent[tx["id"]] = (tx["account_db_id"], counterparty, tx["trade_date"], expected)
+        else:
+            transfer_id = metadata.get("transfer_id")
+            if not isinstance(transfer_id, str) or transfer_id in received:
+                return {**preview, "status": "unclassified"}
+            received[transfer_id] = (metadata["counterparty_account_id"], tx["account_db_id"],
+                                     tx["trade_date"], amount)
+    if sent != received:
+        return {**preview, "status": "unclassified"}
+    if not movements:
+        if sent:
+            preview.update(amount=0, status="recorded")
+        return preview
+    if any(native != currency for _, native, _ in movements):
+        rate = _historical_rate_reader(load_fx_histories(store))
+        quotes = [rate(native, day) for day, native, _ in movements]
+        if any(quote is None for quote in quotes):
+            return {**preview, "status": "missing_fx"}
+    else:
+        quotes = [1.0] * len(movements)
+    try:
+        total = math.fsum(movement[2] * quote for movement, quote in zip(movements, quotes))
+    except (OverflowError, ValueError):
+        total = math.nan
+    if not math.isfinite(total):
+        return {**preview, "status": "unclassified"}
+    return {**preview, "amount": total, "status": "recorded"}
+
+
 def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="", date_to=""):
     inputs = benchmark_inputs(store, account_id, benchmark_id)
     dataset = inputs["dataset"]
@@ -135,6 +218,9 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
             portfolio[field + "_value"] = history[day]
             portfolio[field + "_source"] = "history"
             result["currency"] = currency
+    if portfolio["net_flows"] is None:
+        portfolio["recorded_cash_flows"] = _recorded_cash_flow_preview(
+            investments(store), inputs["accounts"], account_id, start, end, currency)
     return {**inputs, "date_from": start, "date_to": end, "result": result}
 
 

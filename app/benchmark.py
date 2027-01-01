@@ -191,6 +191,11 @@ def _portfolio_result(dataset, start, end):
     flows = [row for row in dataset["cash_flows"] if start < row["date"] <= end]
     if start not in values or end not in values:
         empty.update(opening_value=values.get(start), closing_value=values.get(end))
+        # Confirmed flow coverage extends from the first to the last saved
+        # valuation. A missing intermediate valuation only blocks returns.
+        first, last = dataset["valuations"][0]["date"], dataset["valuations"][-1]["date"]
+        if dataset["flows_complete"] and first <= start < end <= last:
+            empty["net_flows"] = fsum(row["amount"] for row in flows)
         return empty, [], flows
     opening, closing = values[start], values[end]
     net = fsum(row["amount"] for row in flows)

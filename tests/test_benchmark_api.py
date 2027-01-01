@@ -1,5 +1,6 @@
 """Application-boundary checks with synthetic statements, no live providers."""
 from datetime import date
+import json
 from threading import RLock
 from types import SimpleNamespace
 
@@ -16,6 +17,7 @@ from app.local_portfolio import LocalPortfolioStore
 class Store:
     def __init__(self):
         self.prefs = {}
+        self.transactions = []
         self._sync_lock = RLock()
         self.accounts = [{"id": "a", "currency": "USD", "type": "Investment"}, {"id": "b", "currency": "USD", "type": "Investment"}]
         self.snapshots = [
@@ -25,6 +27,7 @@ class Store:
         ]
     def list_accounts(self): return self.accounts
     def list_account_snapshots(self, _filters): return self.snapshots
+    def list_transactions(self): return self.transactions
     def get_preference(self, key, default=None): return self.prefs.get(key, default)
     def set_preference(self, key, value): self.prefs[key] = value
 
@@ -38,6 +41,74 @@ def portfolio(**kwargs):
 def index(**kwargs):
     return {"name": "S&P 500", "currency": "USD", "basis": "price", "source": "Synthetic index",
             "levels": [{"date": "2024-01-01", "level": 100}, {"date": "2024-12-31", "level": 120}], **kwargs}
+
+
+def ledger_flow(day, amount, **fields):
+    row = {"id": day, "trade_date": day, "account_db_id": "a",
+           "source": "cash_activity", "action": "CASH_IN" if amount > 0 else "CASH_OUT",
+           "quantity": abs(amount), "price": 1, "currency": "USD",
+           "comments": json.dumps({"cash_action": "deposit" if amount > 0 else "withdrawal"})}
+    return {**row, **fields}
+
+
+def test_recorded_flows_show_independently_without_enabling_returns():
+    store = Store()
+    store.transactions = [
+        ledger_flow("2024-01-01", 500),
+        ledger_flow("2024-02-01", 50),
+        ledger_flow("2024-12-31", -20, source="cash_adjustment", comments='{"classified_action":"withdrawal"}'),
+        ledger_flow("2024-12-31", 750, action="DIVIDEND"),
+        ledger_flow("2025-01-01", 100),
+    ]
+    portfolio_result = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert portfolio_result["recorded_cash_flows"] == {"amount": 30, "currency": "USD", "status": "recorded"}
+    assert portfolio_result["net_flows"] is portfolio_result["gain"] is portfolio_result["xirr"]["value"] is None
+    assert store.prefs == {}
+    store.transactions.append(ledger_flow("2024-02-03", 5, source="cash_adjustment", comments="{}"))
+    unavailable = benchmark_comparison(store, "a")["result"]["portfolio"]["recorded_cash_flows"]
+    assert unavailable["amount"] is None and unavailable["status"] == "unclassified"
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(cash_flows=[
+        {"date": "2024-02-01", "amount": 200}
+    ])})
+    subperiod = benchmark_comparison(store, "a", date_to="2024-06-30")["result"]["portfolio"]
+    assert subperiod["net_flows"] == 200
+    assert subperiod["closing_value"] is subperiod["gain"] is subperiod["xirr"]["value"] is None
+    assert "recorded_cash_flows" not in subperiod
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio()})
+    confirmed = benchmark_comparison(store, "a")["result"]["portfolio"]
+    assert confirmed["net_flows"] == 0 and confirmed["gain"] == 10
+    assert "recorded_cash_flows" not in confirmed
+
+
+def test_recorded_flows_convert_dated_amounts_and_exclude_paired_internal_transfers(monkeypatch):
+    store = Store()
+    store.accounts[1]["currency"] = "ILS"
+    store.transactions = [
+        ledger_flow("2024-01-08", 50),
+        ledger_flow("2024-12-31", -20, account_db_id="b", currency="ILS"),
+        ledger_flow("2024-01-09", -10, id="transfer", comments=json.dumps(
+            {"cash_action": "transfer", "counterparty_account_id": "b", "received_amount": 35})),
+        ledger_flow("2024-01-09", 35, id="transfer-in", account_db_id="b", currency="ILS", comments=json.dumps(
+            {"cash_action": "transfer_in", "counterparty_account_id": "a", "transfer_id": "transfer"})),
+    ]
+    rates = [{"date": "2024-01-01", "rate": 3.6}, {"date": "2024-01-09", "rate": 9}]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
+    dates = {"date_from": "2024-01-01", "date_to": "2024-12-31"}
+    def preview(scope=""):
+        return benchmark_comparison(store, scope, **dates)["result"]["portfolio"]["recorded_cash_flows"]
+    assert preview()["amount"] == pytest.approx(160)
+    assert preview("a")["amount"] == 40
+    assert preview("b")["amount"] == 15
+    store.accounts[1]["currency"] = "USD"
+    for row in store.transactions:
+        row["currency"] = "USD"
+    assert preview()["status"] == "unclassified"
+    store.accounts[1]["currency"] = "ILS"
+    store.transactions[1]["currency"] = store.transactions[3]["currency"] = "ILS"
+    rates.pop(0)
+    assert preview()["status"] == "missing_fx"
+    store.transactions.pop()
+    assert preview()["status"] == "unclassified"
 
 
 def test_snapshot_suggestions_require_all_accounts_on_identical_dates_and_currency(monkeypatch):

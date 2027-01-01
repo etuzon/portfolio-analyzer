@@ -1656,6 +1656,7 @@
                 <p>Only accounts with type Investment are included in this feature. All investment accounts combines those accounts only. ESOP/RSU, Bank and Long-Term Savings accounts are excluded from calculations, coverage and account choices. Shares held in an Investment account remain eligible according to the feature’s asset rules.</p>
                 <p>Open Portfolio Analysis → Benchmark Comparison. Choose all investment accounts or one account and an index. The dates default to the saved performance period, or the available account history. Enter exact dates in dd/mm/yyyy and select Compare. Select Automatic dates to return to the available period. Viewers can compare. Operators and administrators can save inputs and refresh supported indexes.</p>
                 <p>Opening and closing values appear independently. Each uses the saved performance value for that exact date or a labelled account history value in the same currency. Combined history requires every account on that date. Mixed currencies use ILS and saved exchange rates from that date or the preceding seven days. If a rate is missing, select one account or supply a consolidated statement.</p>
+                <p>Net deposits and withdrawals can show a preview from classified cash history after the opening date through the closing date. Transfers within the selected accounts are excluded. Mixed currencies use dated exchange rates. Review unresolved adjustments or transfers in Cash history. Enter or import all dated external flows in Performance inputs before confirming and saving them to calculate gain and returns.</p>
                 <p>In Performance inputs, Use saved balance suggestions replaces the draft valuations and their source and clears the cash-flow confirmation. Review the dates, source, currency and external flows before saving. Balances from account history alone cannot establish investment gain or returns.</p>
                 <p>In Performance inputs, enter a source, one reporting currency and dated total values including cash. Use saved account history as a starting point when available, review it, and record every external deposit as positive and withdrawal as negative. Trades, fees and income retained inside the account belong in its value, not in external flows. Transfers between selected accounts are internal; a transfer across the selected scope is an external flow. Confirm the cash-flow history is complete, including when there were no flows, then save. CSV columns are date,value for valuations and date,amount for flows; use dd/mm/yyyy or yyyy-mm-dd, plain numbers without thousands separators, and at most 10000 rows per list.</p>
                 <p>Valuations are after end-of-day external flows. The opening value already includes flows on the From date; later flows through the To date are included. XIRR is an annualized money-weighted return using actual dates and a 365-day year. TWRR is the cumulative linked return after removing each end-of-day flow; it requires a valuation on every flow date as well as both boundary dates. Missing evidence, incomplete flows, nonpositive bases and potentially ambiguous XIRR cash flows show an explanation instead of a fabricated return. Annualizing less than one year can magnify results. Growth of 100 shows linked returns, so deposits do not create jumps in performance.</p>
@@ -4025,7 +4026,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=benchmark-history-5"></script>
+  <script src="/i18n.js?v=benchmark-history-6"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4043,7 +4044,7 @@
   <script src="/chart-formations.js?v=1"></script>
   <script src="/chart-marker-history.js?v=2"></script>
   <script src="/technical-analysis.js?v=marker-history-2"></script>
-  <script src="/benchmark-ui.js?v=5"></script>
+  <script src="/benchmark-ui.js?v=6"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
   <script src="/var-ui.js?v=2"></script>

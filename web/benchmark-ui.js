@@ -1,6 +1,11 @@
 /* Cash-flow-aware performance; drafts remain local until explicitly saved. */
 let benchmarkView = {version:0,operation:0,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},editorOpen:false,indexOpen:false};
 const BENCHMARK_HE = {
+ "From Cash history. Enter dated flows before confirming.":"מהיסטוריית המזומן. הזינו תנועות מתוארכות לפני האישור.",
+ "No classified external cash flows are recorded for this period.":"לא נמצאו תנועות מזומן חיצוניות מסווגות בתקופה זו.",
+ "Review unclassified cash movements or unmatched transfers in Cash history.":"בדקו בהיסטוריית המזומן תנועות שלא סווגו או העברות ללא תנועה תואמת.",
+ "Cash flows need historical exchange rates in the comparison currency.":"לחישוב התנועות נדרשים שערי חליפין היסטוריים במטבע ההשוואה.",
+ "The ledger preview uses the account currency, or ILS for mixed accounts.":"התצוגה מהיסטוריית המזומן משתמשת במטבע החשבון, או בשקלים בחשבונות במטבעות שונים.",
  "Automatic dates":"תאריכים אוטומטיים",
  "Saved account balances":"יתרות חשבון שמורות",
  "Saved balances converted to ILS":"יתרות שמורות בהמרה לשקלים",
@@ -104,6 +109,14 @@ function benchmarkHistoryLabel(data) {
 
 function benchmarkFacts(data, amount) {
  const {portfolio, benchmark} = data.result;
+ const ledger = portfolio.recorded_cash_flows;
+ const flowStatus = {
+  recorded: "From Cash history. Enter dated flows before confirming.",
+  no_records: "No classified external cash flows are recorded for this period.",
+  unclassified: "Review unclassified cash movements or unmatched transfers in Cash history.",
+  missing_fx: "Cash flows need historical exchange rates in the comparison currency.",
+  currency_mismatch: "The ledger preview uses the account currency, or ILS for mixed accounts.",
+ };
  const fields = [
   ["Opening value", portfolio.opening_value, portfolio.opening_source],
   ["Closing value", portfolio.closing_value, portfolio.closing_source],
@@ -112,8 +125,10 @@ function benchmarkFacts(data, amount) {
   ["Benchmark ending value", benchmark.ending_value],
  ];
  return fields.map(([label, value, source]) => {
-  const note = source === "history" ? `<small>${esc(benchmarkHistoryLabel(data))}</small>` : "";
-  return `<span>${benchmarkEsc(label)}<b><bdi>${esc(amount(value))}</bdi></b>${note}</span>`;
+  const flow = label === "Net deposits / withdrawals" && value == null ? ledger : null;
+  const note = source === "history" ? benchmarkHistoryLabel(data) : benchmarkText(flowStatus[flow?.status] || "");
+  const display = flow?.amount != null ? money(flow.amount, flow.currency, 2) : amount(value);
+  return `<span>${benchmarkEsc(label)}<b><bdi>${esc(display)}</bdi></b>${note ? `<small>${esc(note)}</small>` : ""}</span>`;
  }).join("");
 }
 
@@ -127,7 +142,7 @@ function renderBenchmarkComparison() {
  const indexOptions=catalog.map(row=>`<option value="${esc(row.id)}"${f.benchmark_id===row.id ? " selected" : ""}>${benchmarkEsc(row.name)}${(row.valid_to || row.legacy_end) ? ` · ${benchmarkEsc("Legacy index")}` : ""}</option>`).join("");
  let html=`<div class="benchmark-controls"><label class="field"><span>${benchmarkEsc("Investment account")}</span><select id="benchmarkAccount"${disabled}>${accountOptions}</select></label><label class="field"><span>${benchmarkEsc("From")}</span><input id="benchmarkFrom" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" value="${esc(formatDate(f.date_from ?? data?.date_from ?? data?.result?.date_from ?? ""))}"${disabled}/></label><label class="field"><span>${benchmarkEsc("To")}</span><input id="benchmarkTo" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" value="${esc(formatDate(f.date_to ?? data?.date_to ?? data?.result?.date_to ?? ""))}"${disabled}/></label><label class="field"><span>${benchmarkEsc("Benchmark")}</span><select id="benchmarkIndex"${disabled}>${indexOptions}</select></label><div class="benchmark-control-actions"><button type="button" id="benchmarkCompare"${disabled}>${benchmarkEsc("Compare")}</button><button type="button" class="secondary" id="benchmarkAutoDates"${disabled}>${benchmarkEsc("Automatic dates")}</button><button type="button" class="secondary" id="benchmarkReload" title="${benchmarkEsc("Reload replaces unsaved edits in the selected account and index forms.")}"${disabled}>${benchmarkEsc("Reload saved inputs")}</button></div></div><p id="benchmarkStatus" class="status-line" role="status" aria-live="polite">${benchmarkEsc(v.loading ? "Loading saved performance data…" : v.error)}</p>`;
  if(data?.result) {
-  const r=data.result,p=r.portfolio || {},b=r.benchmark || {},idx=data.index_dataset || {},currency=r.currency || data.dataset?.currency || "";
+  const r=data.result,p=r.portfolio || {},b=r.benchmark || {},idx=data.index_dataset || {},currency=r.currency || data.dataset?.currency || (p.recorded_cash_flows?.amount != null ? p.recorded_cash_flows.currency : "");
   const amount=value=>value===null||value===undefined||!currency ? benchmarkText("Unavailable") : money(value,currency,2);
   const preview = p.opening_source === "history" || p.closing_source === "history";
   const portfolioMetric = metric => preview ? {status:"review_history",value:null} : metric;
