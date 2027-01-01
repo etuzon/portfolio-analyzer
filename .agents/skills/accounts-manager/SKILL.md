@@ -166,8 +166,13 @@ saved account history. Select Automatic dates to restore the available
 period. Resolve each exact boundary separately, preferring saved
 performance evidence. Label same-currency history fallbacks as previews.
 Show a separate net cash flow preview from classified ledger evidence in
-the exact period after opening through closing. Exclude matched internal
-transfers and withhold the preview for ambiguous movements or missing FX.
+the exact period after opening through closing. Ignore valid unclassified
+balance adjustments in either direction. With only such adjustments, show
+`no_records` without an amount. A deposit of 5,000 and an unclassified
+decrease of 310.25 still show 5,000 until the decrease is classified as
+a withdrawal, when the preview becomes 4,689.75. Exclude matched internal
+transfers and withhold the preview for invalid entries, unmatched internal
+transfers or missing required FX.
 Keep confirmed inputs authoritative for gain and returns.
 Require every selected account on the same date. Convert mixed scopes to ILS
 with saved rates on or up to seven days before each date. Never assume today's

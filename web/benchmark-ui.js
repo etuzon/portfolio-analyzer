@@ -1,9 +1,9 @@
 /* Cash-flow-aware performance; drafts remain local until explicitly saved. */
 let benchmarkView = {version:0,operation:0,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},editorOpen:false,indexOpen:false};
 const BENCHMARK_HE = {
- "From Cash history. Enter dated flows before confirming.":"מהיסטוריית המזומן. הזינו תנועות מתוארכות לפני האישור.",
+ "Classified cash flows only. Enter dated flows before confirming.":"רק תנועות מזומן שסווגו. הזינו תנועות מתוארכות לפני האישור.",
  "No classified external cash flows are recorded for this period.":"לא נמצאו תנועות מזומן חיצוניות מסווגות בתקופה זו.",
- "Review unclassified cash movements or unmatched transfers in Cash history.":"בדקו בהיסטוריית המזומן תנועות שלא סווגו או העברות ללא תנועה תואמת.",
+ "Check Cash history for invalid entries or unmatched transfers.":"בדקו בהיסטוריית המזומן רשומות שגויות או העברות ללא תנועה תואמת.",
  "Cash flows need historical exchange rates in the comparison currency.":"לחישוב התנועות נדרשים שערי חליפין היסטוריים במטבע ההשוואה.",
  "The ledger preview uses the account currency, or ILS for mixed accounts.":"התצוגה מהיסטוריית המזומן משתמשת במטבע החשבון, או בשקלים בחשבונות במטבעות שונים.",
  "Automatic dates":"תאריכים אוטומטיים",
@@ -111,9 +111,9 @@ function benchmarkFacts(data, amount) {
  const {portfolio, benchmark} = data.result;
  const ledger = portfolio.recorded_cash_flows;
  const flowStatus = {
-  recorded: "From Cash history. Enter dated flows before confirming.",
+  recorded: "Classified cash flows only. Enter dated flows before confirming.",
   no_records: "No classified external cash flows are recorded for this period.",
-  unclassified: "Review unclassified cash movements or unmatched transfers in Cash history.",
+  unclassified: "Check Cash history for invalid entries or unmatched transfers.",
   missing_fx: "Cash flows need historical exchange rates in the comparison currency.",
   currency_mismatch: "The ledger preview uses the account currency, or ILS for mixed accounts.",
  };

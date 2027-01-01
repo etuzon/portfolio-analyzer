@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import nullcontext
 from datetime import date, timedelta
+import json
 import math
 
 from .account_performance import _historical_rate_reader
@@ -14,7 +15,7 @@ from .benchmark import (
 )
 from .local_portfolio import (
     CAPITAL_CASH_ACTIONS, CASH_ACTIVITY_ACTIONS, CASH_ACTIVITY_SOURCE,
-    CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE, _cash_delta, _json_object,
+    CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE, _cash_delta,
 )
 
 # These documented index identities are supported by the existing configured
@@ -137,19 +138,26 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
         if (aid not in scoped or not start < day <= end or tx["action"] not in CAPITAL_CASH_ACTIONS
                 or tx["source"] == LOAN_TRANSACTION_SOURCE):
             continue
-        metadata = _json_object(tx["comments"])
-        kind = (metadata.get("classified_action") if tx["source"] == CASH_ADJUSTMENT_SOURCE
-                else metadata.get("cash_action") if tx["source"] == CASH_ACTIVITY_SOURCE else None)
-        if (not isinstance(kind, str) or CASH_ACTIVITY_ACTIONS.get(kind) != tx["action"]
-                or tx["currency"] != scoped[aid]):
-            return {**preview, "status": "unclassified"}
         try:
+            # Invalid metadata must stay distinct from a valid, unclassified correction.
+            raw = tx["comments"]
+            metadata = raw if isinstance(raw, dict) else json.loads(raw)
             amount = _cash_delta(tx)
             parsed_day = date.fromisoformat(day)
         except (ValueError, TypeError, OverflowError):
             return {**preview, "status": "unclassified"}
-        if (parsed_day.isoformat() != day or tx["price"] != 1 or not math.isfinite(amount) or not amount
+        if (not isinstance(metadata, dict) or tx["currency"] != scoped[aid]
+                or parsed_day.isoformat() != day or tx["price"] != 1 or not math.isfinite(amount) or not amount
                 or (amount > 0) != (tx["action"] == "CASH_IN")):
+            return {**preview, "status": "unclassified"}
+        if tx["source"] == CASH_ADJUSTMENT_SOURCE:
+            kind = metadata.get("classified_action")
+            if kind is None and "cash_action" not in metadata:
+                # A change to the recorded balance alone is not an external flow.
+                continue
+        else:
+            kind = metadata.get("cash_action") if tx["source"] == CASH_ACTIVITY_SOURCE else None
+        if not isinstance(kind, str) or CASH_ACTIVITY_ACTIONS.get(kind) != tx["action"]:
             return {**preview, "status": "unclassified"}
         if kind in {"transfer", "transfer_in"}:
             counterparty = metadata.get("counterparty_account_id")

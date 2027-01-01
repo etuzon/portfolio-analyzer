@@ -12,7 +12,11 @@ from test_benchmark_api import Store, ledger_flow
 def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language):
     command, evaluate = chromium
     store = Store()
-    store.transactions.append(ledger_flow("2024-02-01", 52))
+    store.transactions = [
+        ledger_flow("2024-01-15", -25, source="cash_adjustment", comments='{"target_cash":75}'),
+        ledger_flow("2024-02-01", 52),
+        ledger_flow("2024-01-16", 5, account_db_id="b", source="cash_adjustment", comments="{}"),
+    ]
     store.snapshots.append({"account_db_id": "b", "snapshot_date": "2024-12-31", "value": 205})
     responses = {key: benchmark_comparison(store, key) for key in ["", "a", "b"]}
     page = cash_browser_document(tmp_path, language)
@@ -39,7 +43,8 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     browser_wait(evaluate, "document.querySelector('.benchmark-facts')?.innerText.includes('110.00')")
     label = "יתרות חשבון שמורות" if language == "he" else "Saved account balances"
     assert evaluate("document.querySelector('.benchmark-facts small').innerText") == label
-    cash_label = "מהיסטוריית המזומן. הזינו תנועות מתוארכות לפני האישור." if language == "he" else "From Cash history. Enter dated flows before confirming."
+    cash_label = ("רק תנועות מזומן שסווגו. הזינו תנועות מתוארכות לפני האישור." if language == "he"
+                  else "Classified cash flows only. Enter dated flows before confirming.")
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) small').innerText") == cash_label
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
     evaluate("""
@@ -63,6 +68,9 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     evaluate("qa.chooseAccount('b')")
     browser_wait(evaluate, "!!$('benchmarkValues')")
     assert evaluate("$('benchmarkValues').value.trim()") == "date,value"
+    no_flows = ("לא נמצאו תנועות מזומן חיצוניות מסווגות בתקופה זו." if language == "he"
+                else "No classified external cash flows are recorded for this period.")
+    assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) small').innerText") == no_flows
     evaluate("qa.chooseAccount('a')")
     browser_wait(evaluate, "$('benchmarkValues')?.value.includes('01/01/2024,100')")
     evaluate("""
@@ -72,5 +80,6 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     """)
     browser_wait(evaluate, "$('benchmarkFrom').value==='01/01/2024' && !!$('benchmarkValues')")
     assert evaluate("$('benchmarkValues').value.includes('31/12/2024,110')")
+    assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
     assert evaluate("qa.posts") == []
     assert evaluate("qa.errors") == []

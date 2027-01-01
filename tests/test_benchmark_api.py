@@ -65,8 +65,8 @@ def test_recorded_flows_show_independently_without_enabling_returns():
     assert portfolio_result["net_flows"] is portfolio_result["gain"] is portfolio_result["xirr"]["value"] is None
     assert store.prefs == {}
     store.transactions.append(ledger_flow("2024-02-03", 5, source="cash_adjustment", comments="{}"))
-    unavailable = benchmark_comparison(store, "a")["result"]["portfolio"]["recorded_cash_flows"]
-    assert unavailable["amount"] is None and unavailable["status"] == "unclassified"
+    preview = benchmark_comparison(store, "a")["result"]["portfolio"]["recorded_cash_flows"]
+    assert preview == portfolio_result["recorded_cash_flows"]
     save_portfolio_inputs(store, {"account_id": "a", **portfolio(cash_flows=[
         {"date": "2024-02-01", "amount": 200}
     ])})
@@ -78,6 +78,41 @@ def test_recorded_flows_show_independently_without_enabling_returns():
     confirmed = benchmark_comparison(store, "a")["result"]["portfolio"]
     assert confirmed["net_flows"] == 0 and confirmed["gain"] == 10
     assert "recorded_cash_flows" not in confirmed
+
+
+def test_balance_correction_only_changes_preview_when_classified_as_a_cash_flow():
+    store = Store()
+    store.accounts[0]["currency"] = "ILS"
+    correction = ledger_flow("2024-04-10", -310.25, currency="ILS", source="cash_adjustment",
+                             comments='{"target_cash":800}')
+    store.transactions = [correction]
+
+    def preview():
+        result = benchmark_comparison(store, "a")["result"]["portfolio"]
+        assert result["net_flows"] is result["gain"] is result["xirr"]["value"] is result["twrr"]["value"] is None
+        return result["recorded_cash_flows"]
+
+    assert preview() == {"amount": None, "currency": "ILS", "status": "no_records"}
+    store.transactions.append(ledger_flow("2024-05-01", 5000, currency="ILS"))
+    assert preview() == {"amount": 5000, "currency": "ILS", "status": "recorded"}
+    correction["comments"] = '{"target_cash":800,"classified_action":"withdrawal"}'
+    assert preview()["amount"] == 4689.75
+    correction["comments"] = '{"target_cash":800}'
+    assert preview()["amount"] == 5000
+    assert store.prefs == {}
+
+
+@pytest.mark.parametrize("invalid", [
+    {"source": "cash_activity"}, {"comments": "invalid"}, {"comments": "[]"},
+    {"comments": '{"classified_action":"deposit"}'}, {"comments": '{"classified_action":"unknown"}'},
+    {"currency": "EUR"}, {"quantity": 0}, {"price": 2}, {"trade_date": "2024-02-31"},
+])
+def test_invalid_cash_entries_still_withhold_the_recorded_preview(invalid):
+    store = Store()
+    correction = ledger_flow("2024-04-10", -20, source="cash_adjustment", comments="{}")
+    store.transactions = [ledger_flow("2024-02-01", 50), {**correction, **invalid}]
+    preview = benchmark_comparison(store, "a")["result"]["portfolio"]["recorded_cash_flows"]
+    assert preview["amount"] is None and preview["status"] == "unclassified"
 
 
 def test_recorded_flows_convert_dated_amounts_and_exclude_paired_internal_transfers(monkeypatch):
