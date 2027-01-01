@@ -1575,7 +1575,11 @@ class FmpProvider(MarketDataProvider):
         if not self.api_key:
             raise ProviderError("missing FMP API key")
 
-    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False, extend_history: bool = False) -> list[Ohlcv]:
+    def index_prices(self, symbol, start, end, currency):
+        return self.prices(symbol, start, end, backfill=True, index_currency=currency)
+
+    def prices(self, symbol: str, from_date: date, to_date: date, *, backfill: bool = False, extend_history: bool = False,
+               index_currency: str = "") -> list[Ohlcv]:
         self._require_key()
 
         def fetch(start: date, end: date) -> list[Ohlcv]:
@@ -1588,6 +1592,16 @@ class FmpProvider(MarketDataProvider):
             if isinstance(data, dict) and not _historical_symbol_matches(data, "symbol", symbol):
                 return []
             rows = data if isinstance(data, list) else data.get("historical", [])
+            if index_currency:
+                # FMP may place the ticker on the envelope or each row.
+                # Never accept anonymous or contradictory index observations.
+                header = data if isinstance(data, dict) else {}
+                for row in rows:
+                    if (str(row.get("symbol", header.get("symbol", ""))).upper() != symbol
+                            or any(str(item.get("currency", index_currency)).upper() != index_currency
+                                   or str(item.get("instrumentType", "INDEX")).upper() != "INDEX"
+                                   for item in (header, row))):
+                        raise ProviderError("index identity mismatch")
             return sorted(
                 [
                     Ohlcv(date=date.fromisoformat(row["date"]), open=float(row["open"]), high=float(row["high"]), low=float(row["low"]), close=close, adjusted_close=float(row.get("adjClose") or close), volume=float(row.get("volume") or 0))
@@ -2394,6 +2408,26 @@ class YahooChartProvider(MarketDataProvider):
                 )
             )
         return rows
+
+    def index_prices(self, symbol, start, end, currency):
+        """Read a missing benchmark window independently of chart freshness heuristics."""
+        zone = ZoneInfo("America/New_York" if currency == "USD" else "Asia/Jerusalem")
+        first = datetime.combine(start, datetime.min.time(), zone)
+        last = datetime.combine(end + timedelta(days=1), datetime.min.time(), zone)
+        data = self._get_json(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
+            {"period1": int(first.timestamp()), "period2": int(last.timestamp()), "interval": "1d"},
+            f"yahoo:index-chart:{symbol}:{start}:{end}", force_refresh=True,
+        )
+        chart = data.get("chart") if isinstance(data, dict) else None
+        results = chart.get("result") if isinstance(chart, dict) and not chart.get("error") else None
+        result = results[0] if isinstance(results, list) and len(results) == 1 else None
+        meta = result.get("meta") if isinstance(result, dict) else None
+        if (not isinstance(meta, dict) or str(meta.get("symbol")).upper() != symbol
+                or str(meta.get("currency")).upper() != currency
+                or str(meta.get("instrumentType")).upper() != "INDEX"):
+            raise ProviderError("index identity mismatch")
+        return [row for row in self._chart_closes(result, zone) if start <= row.date <= end]
 
     def valuation_prices(self, symbol, start, end, market, currency):
         """Read a missing dated window independently of routine chart refresh slots."""

@@ -7,22 +7,18 @@ from fractions import Fraction
 import json
 import math
 
-from .account_performance import _historical_rate_reader
+from .benchmark_market import BenchmarkMarket, PROVIDER_SYMBOLS, eligible_providers, index_basis, index_prices
 from .investment_scope import investments
 from .var_fx import load_fx_histories
 from .benchmark import (
-    BENCHMARKS, BenchmarkError, compute_comparison, load_index, load_portfolio,
+    BENCHMARKS, BenchmarkError, add_benchmark, load_index, load_portfolio,
+    portfolio_comparison, simulate_benchmark,
     normalize_cash_flows, portfolio_returns, save_index, save_portfolio,
 )
 from .local_portfolio import (
     CAPITAL_CASH_ACTIONS, CASH_ACTIVITY_ACTIONS, CASH_ACTIVITY_SOURCE,
     CASH_ADJUSTMENT_SOURCE, LOAN_TRANSACTION_SOURCE, _cash_delta,
 )
-
-# These documented index identities are supported by the existing configured
-# FMP / explicitly enabled Yahoo adapters. Never substitute an ETF for an index.
-PROVIDER_SYMBOLS = {"sp500": "^GSPC", "nasdaq": "^IXIC", "dow": "^DJI"}
-INDEX_PROVIDERS = {"financial_modeling_prep", "yahoo_finance"}
 
 
 def catalog():
@@ -40,7 +36,7 @@ def require_scope(store, account_id="", benchmark_id="sp500"):
     return accounts
 
 
-def _suggestions(store, accounts, account_id):
+def _suggestions(store, accounts, account_id, market):
     currencies = {row["id"]: str(row.get("currency") or "").strip().upper()
                   for row in accounts if not account_id or row["id"] == account_id}
     if not currencies or any(len(code) != 3 or not code.isalpha() for code in currencies.values()):
@@ -70,14 +66,13 @@ def _suggestions(store, accounts, account_id):
             continue
         by_date.setdefault(day, {})[aid] = value
 
-    rate = _historical_rate_reader(load_fx_histories(store)) if mixed else None
     suggestions, missing_fx = [], []
     for day, values in sorted(by_date.items()):
         if values.keys() != currencies.keys():
             continue
         amounts = []
         for aid, value in values.items():
-            fx = rate(currencies[aid], date.fromisoformat(day)) if mixed and value else 1.0
+            fx = market.rate(currencies[aid], date.fromisoformat(day)) if mixed and value else 1.0
             if fx is None:
                 missing_fx.append(day)
                 break
@@ -89,10 +84,11 @@ def _suggestions(store, accounts, account_id):
     return suggestions, currency if suggestions or not mixed else "", missing_fx
 
 
-def benchmark_inputs(store, account_id="", benchmark_id="sp500"):
+def benchmark_inputs(store, account_id="", benchmark_id="sp500", *, market=None):
     store = investments(store)
     accounts = require_scope(store, account_id, benchmark_id)
-    suggestions, currency, missing_fx = _suggestions(store, accounts, account_id)
+    market = market or BenchmarkMarket(None, lambda: load_fx_histories(store))
+    suggestions, currency, missing_fx = _suggestions(store, accounts, account_id, market)
     return {"accounts": accounts, "catalog": catalog(), "account_id": account_id,
             "benchmark_id": benchmark_id, "dataset": load_portfolio(store, account_id),
             "index_dataset": load_index(store, benchmark_id),
@@ -121,7 +117,7 @@ def _comparison_dates(days, history, start, end):
     return start, end
 
 
-def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currency):
+def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currency, market):
     """Return the public summary and its dated external flows for internal calculations."""
     scoped = {row["id"]: str(row.get("currency") or "").strip().upper()
               for row in accounts if not account_id or row["id"] == account_id}
@@ -194,8 +190,7 @@ def _recorded_cash_flow_preview(store, accounts, account_id, start, end, currenc
     if not movements and not sent:
         return unavailable("no_records")
     if any(native != currency for _, native, _ in movements):
-        rate = _historical_rate_reader(load_fx_histories(store))
-        quotes = [rate(native, day) for day, native, _ in movements]
+        quotes = [market.rate(native, day) for day, native, _ in movements]
         if any(quote is None for quote in quotes):
             return unavailable("missing_fx")
     else:
@@ -251,14 +246,32 @@ def _add_return_estimates(portfolio, dataset, history, recorded_flows, start, en
     values = {day: value for day, value in history.items() if start <= day <= end}
     values.update({row["date"]: float(row["value"]) for row in (dataset or {}).get("valuations", [])
                    if start <= row["date"] <= end})
-    irr, twrr, _ = portfolio_returns(values, daily, start, end)
+    irr, twrr, chart = portfolio_returns(values, daily, start, end)
     for key, metric in (("xirr", irr), ("twrr", twrr)):
         if key in needed:
             portfolio["estimated_" + key] = metric
+    return daily, chart if "twrr" in needed else []
 
 
-def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="", date_to=""):
-    inputs = benchmark_inputs(store, account_id, benchmark_id)
+def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="", date_to="",
+                         *, hub_factory=None, run_backfills=None):
+    # Return cached results immediately. A separate automatic request can
+    # fill market caches, then re-read local inputs in case they changed.
+    attempted = set()
+    for attempt in range(3):
+        market = BenchmarkMarket(hub_factory, lambda: load_fx_histories(store))
+        data = _comparison(store, account_id, benchmark_id, date_from, date_to, market)
+        jobs = market.backfills()
+        pending = [(key, action) for key, action in jobs.items() if key not in attempted]
+        if not run_backfills or not pending or attempt == 2:
+            return {**data, "market_data_missing": bool(jobs)}
+        # A second pass can uncover new dates when mixed-account FX arrives.
+        run_backfills(pending)
+        attempted.update(jobs)
+
+
+def _comparison(store, account_id, benchmark_id, date_from, date_to, market):
+    inputs = benchmark_inputs(store, account_id, benchmark_id, market=market)
     dataset = inputs["dataset"]
     currency = dataset["currency"] if dataset else inputs["suggested_currency"]
     history = {row["date"]: row["value"] for row in inputs["suggested_valuations"]
@@ -266,9 +279,10 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
     days = [row["date"] for row in (dataset or {}).get("valuations", [])]
     start, end = _comparison_dates(days, history, date_from, date_to)
 
-    # Compute confirmed metrics and the index before adding any history estimates.
-    result = compute_comparison(dataset, inputs["index_dataset"], start, end)
-    portfolio = result["portfolio"]
+    result, confirmed_flows = portfolio_comparison(dataset, start, end)
+    # Retain the original boundaries separately so suggested balances never
+    # promote a simulation to a confirmed result.
+    portfolio = dict(result["portfolio"])
     for field, day in (("opening", start), ("closing", end)):
         if portfolio[field + "_value"] is not None:
             portfolio[field + "_source"] = "performance"
@@ -279,9 +293,30 @@ def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="
     recorded_flows = None
     if portfolio["net_flows"] is None:
         portfolio["recorded_cash_flows"], recorded_flows = _recorded_cash_flow_preview(
-            investments(store), inputs["accounts"], account_id, start, end, currency)
+            investments(store), inputs["accounts"], account_id, start, end, currency, market)
     portfolio["estimated_gain"] = _estimated_gain(portfolio, result["currency"])
-    _add_return_estimates(portfolio, dataset, history, recorded_flows, start, end)
+    estimate = _add_return_estimates(portfolio, dataset, history, recorded_flows, start, end)
+    index = inputs["index_dataset"]
+    entry = next(item for item in BENCHMARKS if item["id"] == benchmark_id)
+    chart = estimate[1] if estimate else result["chart"]
+    if estimate or portfolio["gain"] is not None:
+        flows = estimate[0] if estimate else confirmed_flows
+        required = {start, end, *(row["date"] for row in flows)}
+        index = market.index(benchmark_id, index, required, chart)
+        native = entry["currency"]
+        if index is None and market.jobs and currency != native:
+            # Fetch missing FX alongside the requested index.
+            for day in required.union(row["date"] for row in chart):
+                market.quote(native, day)
+                market.quote(currency, day)
+    add_benchmark(result, index, confirmed_flows, market.quote, entry)
+    result["portfolio"] = portfolio
+    if estimate:
+        simulation = simulate_benchmark(index, currency, start, end, portfolio, flows, chart, market.quote, entry)
+        if portfolio["gain"] is None:
+            result["estimated_benchmark"] = simulation
+        if chart:
+            result["estimated_chart"] = chart
     return {**inputs, "date_from": start, "date_to": end, "result": result}
 
 
@@ -314,26 +349,31 @@ def refresh_index(store, market_hub, payload):
     if start >= end or end > date.today() or (end - start).days > 36525:
         raise BenchmarkError("benchmark_invalid_dates")
     before = load_index(store, benchmark_id)
-    providers = [p for p in market_hub.providers if p.name in INDEX_PROVIDERS]
+    entry = next(row for row in catalog() if row["id"] == benchmark_id)
+    earliest = date.fromisoformat(entry.get("valid_from", "0001-01-01"))
+    if start < earliest:
+        raise BenchmarkError("benchmark_invalid_dates")
+    since = date.fromordinal(max(earliest.toordinal(), start.toordinal() - 7))
+    providers = [p for p in market_hub.providers if p.name in eligible_providers(benchmark_id)]
+    if not providers and entry.get("valid_from"):
+        raise BenchmarkError("benchmark_refresh_unsupported")
     if not providers:
         raise BenchmarkError("benchmark_provider_not_configured")
     symbol = PROVIDER_SYMBOLS[benchmark_id]
     for provider in providers:
         try:
-            rows = provider.prices(symbol, start - timedelta(days=7), end)
-            levels = [{"date": row.date.isoformat(), "level": row.close} for row in rows
-                      if start - timedelta(days=7) <= row.date <= end and math.isfinite(row.close) and row.close > 0]
+            rows = index_prices(provider, symbol, since, end, entry["currency"])
+            levels = [{"date": row.date.isoformat(), "level": row.close} for row in rows]
             if len(levels) < 2:
                 continue
             lock = getattr(store, "_sync_lock", None)
             with lock if lock is not None else nullcontext():
                 if load_index(store, benchmark_id) != before:
                     raise BenchmarkError("benchmark_inputs_changed")
-                entry = next(row for row in catalog() if row["id"] == benchmark_id)
                 return save_index(store, benchmark_id, {
-                    "id": benchmark_id, "name": entry["name"], "currency": "USD", "basis": "price",
+                    "id": benchmark_id, "name": entry["name"], "currency": entry["currency"], "basis": index_basis(benchmark_id),
                     "source": f"{provider.name}: {symbol}", "levels": levels,
-                })
+                }, provider=provider.name)
         except BenchmarkError:
             raise
         except Exception:

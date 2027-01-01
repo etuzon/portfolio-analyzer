@@ -55,8 +55,8 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     browser_wait(evaluate, "document.querySelector('.benchmark-facts')?.innerText.includes('110.00')")
     label = "יתרות חשבון שמורות" if language == "he" else "Saved account balances"
     assert evaluate("document.querySelector('.benchmark-facts small').innerText") == label
-    cash_label = ("רק תנועות מזומן שסווגו. הזינו תנועות מתוארכות לפני האישור." if language == "he"
-                  else "Classified cash flows only. Enter dated flows before confirming.")
+    cash_label = ("תנועות מזומן מסווגות בלבד" if language == "he"
+                  else "Classified cash flows only")
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) small').innerText") == cash_label
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
     assert all(estimate in heading for heading in evaluate(headings))
@@ -69,6 +69,11 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     assert evaluate(gain_field + ".querySelector('bdi').innerText.replace(/[^0-9.-]/g,'')") == "-42.00"
     assert evaluate(gain_field + ".getBoundingClientRect().right <= innerWidth")
     assert evaluate(gain_field + ".getBoundingClientRect().left >= 0")
+    assert evaluate("!$('benchmarkAdvanced').open && !$('benchmarkValues').checkVisibility()")
+    assert evaluate("$('benchmarkAdvancedTitle').innerText") == ("הגדרות מתקדמות" if language=="he" else "Advanced settings")
+    evaluate("$('benchmarkAdvancedTitle').focus()")
+    enter(command)
+    browser_wait(evaluate, "$('benchmarkAdvanced').open")
     evaluate("""
         $('benchmarkInputs').querySelector('summary').click();
         $('benchmarkComplete').checked=true;
@@ -109,5 +114,68 @@ def test_benchmark_history_preview_and_copy(tmp_path, chromium, width, language)
     assert evaluate("document.querySelector('.benchmark-facts span:nth-child(3) bdi').innerText.includes('52.00')")
     assert evaluate(gain_field + ".innerText").startswith(gain_label)
     assert all(estimate in heading for heading in evaluate(headings))
+    assert evaluate("qa.posts") == []
+    assert evaluate("qa.errors") == []
+
+
+@pytest.mark.parametrize("width,language", [(390, "he"), (1440, "en")])
+def test_automatic_index_chart_date_change_and_market_retry(tmp_path, chromium, width, language):
+    import base64
+    from test_benchmark_api import index, save_index_inputs
+
+    command, evaluate = chromium
+    store = Store()
+    store.accounts = [{**store.accounts[0], "account_id": "Example"}]
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-05-01", "value": 160})
+    store.transactions = [ledger_flow("2024-05-01", 50)]
+    store.snapshots[2]["value"] = 176
+    local = benchmark_comparison(store)
+    local["market_data_missing"] = True
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(levels=[
+        {"date": "2024-01-01", "level": 100}, {"date": "2024-05-01", "level": 100},
+        {"date": "2024-12-31", "level": 110}])})
+    ready = benchmark_comparison(store)
+    page = cash_browser_document(tmp_path, language)
+    command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 850, "deviceScaleFactor": 1, "mobile": False})
+    command("Page.navigate", {"url": page.as_uri()})
+    browser_wait(evaluate, "window.qa?.ready===true")
+    evaluate("qa.local=" + json.dumps(local) + ";qa.complete=" + json.dumps(ready))
+    evaluate("""
+      qa.reads=[];api=async(path,options={})=>{
+        if(options.method && options.method!=='GET') qa.posts.push(path);
+        qa.reads.push(path);
+        if(path.includes("backfill=true"))return new Promise((resolve,reject)=>{qa.finish=resolve;qa.fail=reject;});
+        return structuredClone(qa.local);
+      };
+      openModal('benchmarkModal');
+    """)
+    browser_wait(evaluate, "!!qa.fail")
+    assert evaluate("!$('benchmarkAdvanced').open && !!$('benchmarkGrowthPlot') && !$('benchmarkReload').checkVisibility()")
+    assert evaluate("document.querySelectorAll('.benchmark-kpi strong')[1].innerText") == "21%"
+    evaluate("qa.fail(new Error('internal error detail'))")
+    browser_wait(evaluate, "!!$('benchmarkRetry')")
+    assert evaluate("!$('benchmarkStatus').innerText.includes('internal error detail')")
+    evaluate("$('benchmarkRetry').click()")
+    browser_wait(evaluate, "qa.reads.length===4")
+    evaluate("qa.finish(qa.complete)")
+    browser_wait(evaluate, "!!$('benchmarkObservations')")
+    assert evaluate("document.querySelectorAll('.benchmark-peer b')[1].innerText") == "10%"
+    assert evaluate("Array.from(document.querySelectorAll('.benchmark-facts [data-gain] b'),n=>n.innerText.replace(/[^.0-9-]/g,''))") == ["26.00", "15.00", "11.00"]
+    assert evaluate("JSON.parse(document.querySelector('#benchmarkContent portfolio-plot').dataset.plot).series[1].values[2]") == pytest.approx(110)
+    assert evaluate("$('benchmarkContent').scrollWidth<=$('benchmarkContent').clientWidth+1")
+    assert evaluate("$('benchmarkAdvanced').contains($('benchmarkReload')) && $('benchmarkAdvanced').contains($('benchmarkIndexForm')) && !$('benchmarkAdvanced').open")
+    (tmp_path / "comparison.png").write_bytes(base64.b64decode(command("Page.captureScreenshot", {"format":"png"})["data"]))
+    evaluate("""
+      qa.changeDate=(value)=>{
+        const d=$('benchmarkFrom'); d.value=value;
+        for(const type of ['input','change'])d.dispatchEvent(new Event(type,{bubbles:true}));
+      };
+      qa.changeDate('01/01/2025');
+    """)
+    assert evaluate("qa.reads.length===4 && $('benchmarkFrom').getAttribute('aria-invalid')==='true'")
+    evaluate("qa.local=qa.complete;qa.changeDate('01/02/2024')")
+    browser_wait(evaluate, "qa.reads.length===5 && qa.reads[4].includes('date_from=2024-02-01')")
+    evaluate("$('benchmarkAutoDates').click()")
+    browser_wait(evaluate, "qa.reads.length===6 && !qa.reads[5].includes('date_from')")
     assert evaluate("qa.posts") == []
     assert evaluate("qa.errors") == []

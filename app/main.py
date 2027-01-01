@@ -4114,9 +4114,11 @@ async def portfolio_updates(request: Request):
 
 
 @app.get("/api/portfolio/benchmark")
-def compare_portfolio_benchmark(account_id: str = "", benchmark_id: str = "sp500", date_from: str = "", date_to: str = ""):
+def compare_portfolio_benchmark(account_id: str = "", benchmark_id: str = "sp500", date_from: str = "",
+                                date_to: str = "", backfill: bool = False):
     try:
-        return benchmark_comparison(local_store, account_id, benchmark_id, date_from, date_to)
+        return benchmark_comparison(local_store, account_id, benchmark_id, date_from, date_to,
+                                    hub_factory=hub, run_backfills=_run_period_backfills if backfill else None)
     except BenchmarkError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

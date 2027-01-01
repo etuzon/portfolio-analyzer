@@ -71,3 +71,18 @@
  .benchmark-index-editor { grid-template-columns:minmax(0,1fr); }
  .benchmark-index-editor .field:has(#benchmarkIndexSource),.benchmark-index-editor .field:has(#benchmarkIndexBasis) { grid-column:1; }
 }
+
+#benchmarkContent .status-line:empty { display:none; }
+.benchmark-controls .date-field { direction:ltr; }
+.benchmark-kpi .benchmark-peer { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 12px; border-top:1px solid var(--ux-stroke); margin-top:12px; padding-top:10px; }
+.benchmark-peer b { color:var(--ux-text); font-size:18px; font-variant-numeric:tabular-nums; }
+.benchmark-kpi .benchmark-warning { color:#f4ca80; }
+.benchmark-facts [data-gain="up"] b { color:#6ee787; }
+.benchmark-facts [data-gain="down"] b { color:#ff6875; }
+.benchmark-facts [data-gain="flat"] b { color:#62bbff; }
+.benchmark-facts bdi { white-space:nowrap; }
+#benchmarkAdvanced > .benchmark-actions { margin-block:14px; }
+#benchmarkAdvanced .benchmark-inputs { margin-inline-start:12px; }
+#benchmarkContent summary { cursor:pointer; width:fit-content; max-width:100%; }
+#benchmarkContent summary:focus-visible { outline:2px solid var(--ux-blue); outline-offset:4px; }
+#benchmarkContent .benchmark-plot .plot-key { width:36px; min-height:0; height:8px; }

@@ -287,3 +287,24 @@ for(const language of ['en','he']){
  assert.ok(target.innerHTML.includes('USD -3661.75'));
 }
 ''')
+
+
+def test_failure_on_new_dates_hides_old_comparison_until_valid_retry():
+    run_ui(r"""
+(async()=>{
+ const first=loadBenchmarkComparison();pending[0].resolve(data);await first;
+ assert.ok(target.innerHTML.includes("21.00%"));
+ const date=nodes.benchmarkTo;date.id="benchmarkTo";date.value="01/08/2025";
+ benchmarkCommitDate(date);
+ assert.ok(pending[1].path.includes("date_to=2025-08-01"));
+ pending[1].reject(new Error('network unavailable'));await new Promise(r=>setImmediate(r));
+ assert.ok(!target.innerHTML.includes("21.00%") && !target.innerHTML.includes('benchmarkGrowthPlot'));
+ assert.ok(target.innerHTML.includes('id="benchmarkRetry"'));
+ assert.equal(nodes.benchmarkTo.value,"01/08/2025");
+ listeners.click.forEach(fn=>fn({target:{closest:id=>id==='#benchmarkRetry'}}));
+ assert.equal(pending[2].path,pending[1].path);
+ pending[2].resolve({...data,date_to:'2025-08-01',result:{...data.result,date_to:'2025-08-01'}});
+ await new Promise(r=>setImmediate(r));
+ assert.ok(target.innerHTML.includes("21.00%"));
+})();
+""")

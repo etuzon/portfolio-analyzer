@@ -570,3 +570,141 @@ def test_api_auth_readonly_get_persistence_and_validation(monkeypatch, tmp_path,
         restored = LocalPortfolioStore(tmp_path / "restored.sqlite3")
         restored.import_data(exported)
         assert benchmark_comparison(restored)["result"]["portfolio"]["xirr"]["value"] == pytest.approx(10)
+
+
+def test_automatic_simulation_dated_fx_and_missing_flow_mark(monkeypatch):
+    store = Store()
+    days = ["2023-01-01", "2023-07-02", "2024-01-01"]
+    store.accounts[0]["currency"] = "ILS"
+    store.snapshots = [{"account_db_id": "a", "snapshot_date": day, "value": amount}
+                       for day, amount in zip(days, (1000, 1600, 1680))]
+    store.transactions = [ledger_flow(days[1], 500, currency="ILS")]
+    rates = [{"date": d, "rate": rate} for d, rate in zip(days, (4, 4, 3.5))]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(levels=[
+        {"date": "2022-12-30", "level": 100}, {"date": "2023-06-30", "level": 110},
+        {"date": days[2], "level": 120}])})
+    before = json.dumps(store.prefs)
+    result = benchmark_comparison(store, "a")["result"]
+    b = result["estimated_benchmark"]
+    assert b["ending_value"] == pytest.approx((1000 / 400 + 500 / 440) * 420)
+    assert b["level_dates"][1]["level_date"] == "2023-06-30"
+    assert b["level_dates"][1]["fx"] == [{"currency": "USD", "rate": 4, "date": days[1]}]
+    assert b["twrr"]["value"] == pytest.approx(5)
+    annual = 1 + b["xirr"]["value"] / 100
+    assert 1000 * annual + 500 * annual ** (183 / 365) == pytest.approx(b["ending_value"])
+    assert b["gain"] == pytest.approx(27.272727)
+    assert b["gain_difference"] == pytest.approx(152.727273)
+    assert result["portfolio"]["estimated_gain"] == 180
+    assert [row["portfolio_growth"] for row in result["estimated_chart"]] == pytest.approx([100, 110, 115.5])
+    assert [row["benchmark_growth"] for row in result["estimated_chart"]] == pytest.approx([100, 110, 105])
+    assert result["chart"] == [] and result["benchmark"]["ending_value"] is None
+    store.snapshots.pop(1)
+    result = benchmark_comparison(store, "a")["result"]
+    assert result["estimated_benchmark"] == b and not result.get("estimated_chart")
+    assert result["portfolio"]["estimated_xirr"]["status"] == "ok"
+    rates[1]["date"] = "2023-07-03"
+    result = benchmark_comparison(store, "a")["result"]
+    assert result["estimated_benchmark"]["status"] == "missing_index_fx"
+    assert result["portfolio"]["estimated_gain"] == 180
+    assert json.dumps(store.prefs) == before
+
+
+def test_automatic_index_and_fx_cache_fill_read_only_and_reusable(monkeypatch):
+    store = Store()
+    store.accounts[0]["currency"] = "ILS"
+    store.transactions = [ledger_flow("2024-12-31", 10, currency="ILS")]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {})
+    prices, rates, calls = [], [], []
+
+    def fetch(symbol, start, end, **opts):
+        calls.append((symbol, start, end))
+        prices.extend(SimpleNamespace(date=date.fromisoformat(d), close=v)
+                      for d, v in [("2024-01-01", 50), ("2024-12-31", 60)])
+        return prices
+
+    def fx(code, start, end):
+        calls.append((code, start, end))
+        rates.extend([{"date": "2024-01-01", "rate": 3}, {"date": "2024-12-31", "rate": 3.3}])
+
+    hub = SimpleNamespace(providers=[SimpleNamespace(name="untrusted"), SimpleNamespace(name="yahoo_finance", prices=fetch)],
+                          cache=SimpleNamespace(get_prices=lambda *_: prices), cached_period_fx=lambda *_: rates,
+                          backfill_period_fx=fx)
+
+    def read(fill=False):
+        return benchmark_comparison(store, "a", hub_factory=lambda: hub,
+                                    run_backfills=main._run_period_backfills if fill else None)
+
+    initial = read()
+    assert initial["market_data_missing"] and calls == []
+    assert initial["result"]["portfolio"]["estimated_twrr"]["value"] == 0
+    loaded = read(True)
+    assert {call[0] for call in calls} == {"USD", "^GSPC"} and len(calls) == 2
+    assert not loaded["market_data_missing"] and loaded["index_dataset"] is None
+    simulation = loaded["result"]["estimated_benchmark"]
+    assert simulation["gain"] == pytest.approx(32) and simulation["ending_value"] == pytest.approx(142)
+    assert simulation["source"] == "yahoo_finance: ^GSPC"
+    assert read(True) == loaded and len(calls) == 2 and store.prefs == {}
+    # Do not patch an imported total-return series with price-only data.
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(basis="total_return", levels=[
+        {"date": "2024-01-01", "level": 45}])})
+    assert read(True)["result"]["estimated_benchmark"]["status"] == "missing_index_level"
+    assert len(calls) == 2
+
+
+def test_automatic_simulation_protects_zero_and_confirmed_returns():
+    store = Store()
+    save_index_inputs(store, {"benchmark_id": "sp500", **index(levels=[
+        {"date": "2024-01-01", "level": 100}, {"date": "2024-03-01", "level": 100},
+        {"date": "2024-12-31", "level": 100}])})
+    # No ledger evidence cannot imply zero money in or out.
+    result = benchmark_comparison(store, "a")["result"]
+    assert not result.get("estimated_benchmark") and not result.get("estimated_chart")
+    store.transactions = [ledger_flow("2024-03-01", 600)]
+    store.snapshots.append({"account_db_id": "a", "snapshot_date": "2024-03-01", "value": 110})
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(
+        cash_flows=[{"date": "2024-03-01", "amount": 10}])})
+    result = benchmark_comparison(store, "a")["result"]
+    assert result["benchmark"]["gain"] == result["benchmark"]["gain_difference"] == 0
+    assert result["benchmark"]["ending_value"] == 110
+    assert "estimated_benchmark" not in result
+    assert result["estimated_chart"][-1]["benchmark_growth"] == 100
+    assert result["portfolio"]["estimated_twrr"]["value"] == 0
+    assert result["portfolio"]["xirr"]["value"] == pytest.approx(0, abs=1e-9)
+
+
+def test_fx_replay_allows_exact_final_withdrawal_and_protects_edited_index(monkeypatch):
+    store = Store()
+    store.accounts[0]["currency"] = "ILS"
+    store.snapshots[0]["value"], store.snapshots[2]["value"] = 300, 0
+    store.transactions = [ledger_flow("2024-12-31", -230, currency="ILS")]
+    rates = [{"date": "2024-01-01", "rate": 3}, {"date": "2024-12-31", "rate": 2.3}]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
+    series = index(source="yahoo_finance: ^GSPC", levels=[{"date": row["date"], "level": 100} for row in rates])
+    save_index_inputs(store, {"benchmark_id": "sp500", **series})
+    result = benchmark_comparison(store, "a")["result"]["estimated_benchmark"]
+    assert result["ending_value"] == 0 and result["gain"] == -70
+    assert result["twrr"]["value"] == pytest.approx(-70 / 3)
+    store.transactions = [ledger_flow("2024-12-31", -230.01, currency="ILS")]
+    assert benchmark_comparison(store, "a")["result"]["estimated_benchmark"]["status"] == "benchmark_overdrawn"
+    series["levels"].pop()
+    saved = save_index_inputs(store, {"benchmark_id": "sp500", **series, "market_provider": "yahoo_finance"})
+    assert "market_provider" not in saved
+    hub = SimpleNamespace(providers=[SimpleNamespace(name="yahoo_finance")])
+    result = benchmark_comparison(store, "a", hub_factory=lambda: hub)
+    assert result["result"]["estimated_benchmark"]["status"] == "missing_index_level"
+
+
+@pytest.mark.parametrize("withdrawal,expected", [(340, "ok"), (340.01, "benchmark_overdrawn")])
+def test_repeating_inverse_fx_at_full_liquidation(monkeypatch, withdrawal, expected):
+    store = Store()
+    store.snapshots[0]["value"], store.snapshots[2]["value"] = 300, 0
+    store.transactions = [ledger_flow("2024-12-31", -withdrawal)]
+    rates = [{"date": "2024-01-01", "rate": 3.4}, {"date": "2024-12-31", "rate": 3}]
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda _: {"USD": {"rates": rates}})
+    save_index_inputs(store, {"benchmark_id": "ta35", **index(
+        name="TA-35", currency="ILS", levels=[{"date": row["date"], "level": 100} for row in rates])})
+    result = benchmark_comparison(store, "a", "ta35")["result"]["estimated_benchmark"]
+    assert result["status"] == expected
+    if expected == "ok":
+        assert result["ending_value"] == 0 and result["gain"] == 40

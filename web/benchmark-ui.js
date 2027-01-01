@@ -1,6 +1,27 @@
 /* Cash-flow-aware performance; drafts remain local until explicitly saved. */
-let benchmarkView = {version:0,operation:0,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},editorOpen:false,indexOpen:false};
+let benchmarkView = {version:0,operation:0,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},advancedOpen:false,editorOpen:false,indexOpen:false};
 const BENCHMARK_HE = {
+ "Advanced settings":"הגדרות מתקדמות",
+ "Retry":"ניסיון חוזר",
+ "Loading market history…":"טוען נתוני שוק היסטוריים…",
+ "Could not load market history.":"לא ניתן לטעון נתוני שוק היסטוריים.",
+ "Could not load the comparison. Your draft is retained.":"לא ניתן לטעון את ההשוואה. הטיוטה נשמרה בטופס.",
+ "Historical exchange rates are missing for the index.":"חסרים שערי חליפין היסטוריים להמרת המדד.",
+ "Index and exchange rates use the latest observation on or before each date, up to seven days earlier.":"למדד ולשערי החליפין נבחרת התצפית האחרונה עד לתאריך הנדרש, לכל היותר שבעה ימים קודם לכן.",
+ "Exchange rates in ILS":"שערי חליפין בשקלים",
+ "Converted level":"ערך מדד לאחר המרה",
+ "Index levels are converted automatically using historical exchange rates.":"ערכי המדד מומרים אוטומטית לפי שערי חליפין היסטוריים.",
+ "Growth of 100 (estimate)":"צמיחה של 100 (אומדן)",
+ "Benchmark XIRR (estimate)":"XIRR של המדד (אומדן)",
+ "Benchmark TWRR (estimate)":"TWRR של המדד (אומדן)",
+ "Benchmark gain":"רווח במדד",
+ "Gross total return including dividends":"תשואה כוללת ברוטו עם דיבידנדים",
+ "Estimated benchmark gain":"רווח משוער במדד",
+ "Gain vs. benchmark":"פער הרווח מול המדד",
+ "Estimated gain vs. benchmark":"פער הרווח המשוער מול המדד",
+ "Estimated benchmark ending value":"שווי סופי משוער במדד",
+ "Classified cash flows only":"תנועות מזומן מסווגות בלבד",
+ "Some market history is missing.":"חלק מנתוני השוק ההיסטוריים חסרים.",
  "Portfolio XIRR (estimate)":"XIRR של התיק (אומדן)",
  "Portfolio TWRR (estimate)":"TWRR של התיק (אומדן)",
  "Estimated investment gain":"רווח השקעה משוער",
@@ -19,10 +40,10 @@ const BENCHMARK_HE = {
  "No history is saved for the selected index.":"אין היסטוריה שמורה למדד שנבחר.",
  "No saved performance inputs match this account scope. In Performance inputs, save opening and closing portfolio values and confirm complete external deposits and withdrawals.":"אין נתוני ביצועים שמורים שתואמים לחשבונות שנבחרו. בנתוני ביצועים יש לשמור שווי פתיחה וסגירה של התיק ולאשר שכל ההפקדות והמשיכות החיצוניות נרשמו.",
  "Investment account":"חשבון השקעות", "All investment accounts":"כל חשבונות ההשקעה", "From":"מתאריך", "To":"עד תאריך", "Benchmark":"מדד ייחוס", "Compare":"השוואה", "Reload":"טעינה מחדש",
- "Loading saved performance data…":"טוען נתוני ביצועים שמורים…", "Could not load the comparison. Your inputs are retained. Use Compare to retry.":"לא ניתן לטעון את ההשוואה. הנתונים שהזנת נשמרו בטופס. יש ללחוץ על השוואה כדי לנסות שוב.",
+ "Loading saved performance data…":"טוען נתוני ביצועים שמורים…", "Could not load the comparison. Your inputs are retained. Use Compare to retry.":"לא ניתן לטעון את ההשוואה. הנתונים שהזנת נשמרו בטופס.",
  "Unavailable":"לא זמין", "Portfolio XIRR":"XIRR של התיק", "Annualized, money-weighted return":"תשואה שנתית משוקללת כסף", "Portfolio TWRR":"TWRR של התיק", "Cumulative, time-weighted return":"תשואה מצטברת משוקללת זמן", "Benchmark XIRR, same cash flows":"XIRR של המדד, באותן הפקדות ומשיכות", "Benchmark TWRR":"TWRR של המדד", "Opening value":"שווי התחלתי", "Closing value":"שווי סופי", "Net deposits / withdrawals":"הפקדות פחות משיכות", "Investment gain":"רווח השקעה", "Currency":"מטבע", "Price return; dividends excluded":"תשואת מחיר; ללא דיבידנדים", "Total return; dividends included":"תשואה כוללת; כולל דיבידנדים", "Source":"מקור", "No source supplied":"לא הוזן מקור", "Legacy index":"מדד היסטורי", "Portfolio":"תיק", "Growth of 100":"צמיחה של 100", "Show chart values":"הצגת ערכי הגרף", "Date":"תאריך", "Performance inputs":"נתוני ביצועים", "All values must describe the complete selected portfolio, including cash, in one currency. Saving performance inputs does not change holdings or account cash.":"כל שווי חייב לתאר את מלוא התיק שנבחר, כולל מזומן, במטבע אחד. שמירת נתוני הביצועים אינה משנה החזקות או מזומן בחשבון.",
  "Portfolio value CSV":"CSV של שווי התיק", "External cash-flow CSV":"CSV של הפקדות ומשיכות חיצוניות", "Dates: dd/mm/yyyy. Values: decimal numbers without thousands separators.":"תאריכים: dd/mm/yyyy. סכומים: מספרים עשרוניים ללא הפרדת אלפים.", "Positive amounts are deposits; negative amounts are withdrawals. Trades, dividends and interest retained inside the account are not external flows.":"סכום חיובי הוא הפקדה; סכום שלילי הוא משיכה. עסקאות, דיבידנדים וריבית שנשארו בחשבון אינם תנועות חיצוניות.", "Flows occur at end of day. Portfolio valuations must be after that day's flows. Exact TWRR needs a valuation on every cash-flow date; XIRR needs the opening and closing values and complete flows.":"הפקדות ומשיכות נרשמות בסוף היום. השווי חייב להיות לאחר תנועות אותו יום. TWRR מדויק מחייב שווי בכל יום של תנועה חיצונית; XIRR מחייב שווי פתיחה וסגירה ואת כל התנועות החיצוניות.",
- "I confirm all external deposits and withdrawals between the first and last saved valuation dates are recorded, including none if there were no flows.":"אני מאשר שכל ההפקדות והמשיכות החיצוניות בין תאריך השווי השמור הראשון והאחרון נרשמו, כולל היעדר תנועות אם לא היו כאלה.", "Save portfolio inputs":"שמירת נתוני התיק", "Use saved balance suggestions":"שימוש בהצעות שווי שמורות", "Balance suggestions copied. Review every valuation, add all external flows and confirm completeness before saving.":"הצעות השווי הועתקו. יש לבדוק כל שווי, להוסיף את כל התנועות החיצוניות ולאשר שהרישום מלא לפני השמירה.", "Index history":"היסטוריית המדד", "Index name":"שם המדד", "Return basis":"סוג התשואה", "Price":"מחיר", "Total return":"תשואה כוללת", "Index levels CSV":"CSV של ערכי המדד", "Index history must be in the portfolio currency. Import a historically converted series to compare different currencies; current exchange rates are not applied to past returns.":"היסטוריית המדד חייבת להיות במטבע התיק. להשוואת מטבעות שונים יש לייבא סדרה שהומרה לפי שערים היסטוריים; שערי חליפין נוכחיים אינם מוחלים על תשואות עבר.", "Save index history":"שמירת היסטוריית המדד", "Refresh index data":"עדכון נתוני המדד", "CSV file":"קובץ CSV", "Viewer access: saved inputs can be inspected; only an operator or administrator can save or refresh.":"גישה לצפייה: ניתן לבדוק נתונים שמורים; רק מפעיל או מנהל יכולים לשמור או לעדכן.", "Saved. Comparison updated.":"נשמר. ההשוואה עודכנה.", "Saved, but the comparison could not reload. Your draft is retained. Use Compare to retry.":"נשמר, אך לא ניתן לטעון את ההשוואה מחדש. הטיוטה נשמרה. יש ללחוץ על השוואה כדי לנסות שוב.", "Could not save. Your draft is retained. Check the source, currency and dated values, then retry.":"לא ניתן לשמור. הטיוטה נשמרה. יש לבדוק את המקור, המטבע והערכים המתוארכים ולנסות שוב.", "Saving…":"שומר…", "Refreshing index data…":"מעדכן נתוני מדד…", "Index data refreshed.":"נתוני המדד עודכנו.", "Could not refresh the index. Saved history is retained. Retry or import sourced index levels.":"לא ניתן לעדכן את המדד. ההיסטוריה השמורה נשמרה. ניתן לנסות שוב או לייבא ערכי מדד עם מקור.", "Enter two valid dates with From before To.":"יש להזין שני תאריכים תקינים, כאשר תאריך ההתחלה קודם לתאריך הסיום.", "CSV needs two columns: date and a finite numeric value. Valuation and index dates must be unique.":"CSV מחייב שתי עמודות: תאריך וערך מספרי סופי. כל תאריך שווי או מדד חייב להופיע פעם אחת בלבד.", "Enter a source and a three-letter currency code.":"יש להזין מקור וקוד מטבע בן שלוש אותיות.", "Could not read the CSV file. Paste the values instead.":"לא ניתן לקרוא את קובץ ה־CSV. אפשר להדביק את הערכים במקום זאת.", "The CSV file must be no larger than 1 MB.":"גודל קובץ ה־CSV חייב להיות עד 1 MB.", "CSV loaded into the form. Review before saving.":"ה־CSV נטען לטופס. יש לבדוק אותו לפני השמירה.", "Portfolio returns require dated balances and cash flows. Index comparisons also require saved index history.":"לחישוב תשואות התיק נדרשים ערכי שווי ותנועות מזומן עם תאריכים. להשוואה למדד נדרשת גם היסטוריה שמורה של המדד.", "No matching data":"אין נתונים תואמים", "Complete external flows have not been confirmed.":"טרם אושר שכל התנועות החיצוניות נרשמו.", "Opening or closing valuation is missing.":"חסר שווי לתחילת התקופה או לסופה.", "A valuation is missing on a cash-flow date.":"חסר שווי בתאריך של הפקדה או משיכה.", "The return is undefined for these cash flows or values.":"לא ניתן להגדיר תשואה עבור תנועות או ערכים אלה.", "More than one XIRR solution exists; no single rate is shown.":"קיים יותר מפתרון XIRR אחד; לא מוצגת תשואה יחידה.", "Cash-flow signs change more than once; XIRR may have multiple solutions.":"סימן התנועות החיצוניות משתנה יותר מפעם אחת; ל־XIRR עשויים להיות כמה פתרונות.", "No XIRR solution was found.":"לא נמצא פתרון XIRR.", "Portfolio and index currencies differ.":"מטבע התיק ומטבע המדד שונים.", "Index history is missing for a required date.":"חסרה היסטוריית מדד לתאריך נדרש.", "The selected period is outside this legacy index's history.":"התקופה שנבחרה חורגת מההיסטוריה של מדד זה.", "Benchmark withdrawals exceed the simulated available value.":"המשיכות מהמדד עולות על השווי הזמין בהדמיה.", "This result needs more valid observations.":"לתוצאה זו נדרשות תצפיות תקינות נוספות.", "Data saved locally":"נתונים שנשמרו מקומית", "Historical results do not predict future returns.":"תוצאות עבר אינן מנבאות תשואות עתידיות.", "After-fee portfolio return and index return may use different tax and cost assumptions.":"תשואת התיק לאחר עמלות ותשואת המדד עשויות להתבסס על הנחות שונות של מס ועלויות.", "Your unsaved inputs are retained separately for each account and index.":"הנתונים שטרם נשמרו נשמרים בטופס בנפרד לכל חשבון ומדד.", "Copying balance suggestions does not establish complete transaction or cash-flow history.":"העתקת הצעות שווי אינה מעידה על היסטוריית עסקאות או תנועות חיצוניות מלאה.", "Comparison unavailable":"ההשוואה אינה זמינה", "XIRR uses actual dates and a 365-day year; it is annualized even for periods shorter than a year.":"XIRR משתמש בתאריכים בפועל ובשנה של 365 יום; הוא מחושב במונחים שנתיים גם בתקופה קצרה משנה.", "No exact TWRR chart available":"לא זמין גרף TWRR מדויק"
+ "I confirm all external deposits and withdrawals between the first and last saved valuation dates are recorded, including none if there were no flows.":"אני מאשר שכל ההפקדות והמשיכות החיצוניות בין תאריך השווי השמור הראשון והאחרון נרשמו, כולל היעדר תנועות אם לא היו כאלה.", "Save portfolio inputs":"שמירת נתוני התיק", "Use saved balance suggestions":"שימוש בהצעות שווי שמורות", "Balance suggestions copied. Review every valuation, add all external flows and confirm completeness before saving.":"הצעות השווי הועתקו. יש לבדוק כל שווי, להוסיף את כל התנועות החיצוניות ולאשר שהרישום מלא לפני השמירה.", "Index history":"היסטוריית המדד", "Index name":"שם המדד", "Return basis":"סוג התשואה", "Price":"מחיר", "Total return":"תשואה כוללת", "Index levels CSV":"CSV של ערכי המדד", "Index history must be in the portfolio currency. Import a historically converted series to compare different currencies; current exchange rates are not applied to past returns.":"היסטוריית המדד חייבת להיות במטבע התיק. להשוואת מטבעות שונים יש לייבא סדרה שהומרה לפי שערים היסטוריים; שערי חליפין נוכחיים אינם מוחלים על תשואות עבר.", "Save index history":"שמירת היסטוריית המדד", "Refresh index data":"עדכון נתוני המדד", "CSV file":"קובץ CSV", "Viewer access: saved inputs can be inspected; only an operator or administrator can save or refresh.":"גישה לצפייה: ניתן לבדוק נתונים שמורים; רק מפעיל או מנהל יכולים לשמור או לעדכן.", "Saved. Comparison updated.":"נשמר. ההשוואה עודכנה.", "Saved, but the comparison could not reload. Your draft is retained.":"נשמר, אך לא ניתן לטעון את ההשוואה מחדש. הטיוטה נשמרה.", "Could not save. Your draft is retained. Check the source, currency and dated values, then retry.":"לא ניתן לשמור. הטיוטה נשמרה. יש לבדוק את המקור, המטבע והערכים המתוארכים ולנסות שוב.", "Saving…":"שומר…", "Refreshing index data…":"מעדכן נתוני מדד…", "Index data refreshed.":"נתוני המדד עודכנו.", "Could not refresh the index. Saved history is retained. Retry or import sourced index levels.":"לא ניתן לעדכן את המדד. ההיסטוריה השמורה נשמרה. ניתן לנסות שוב או לייבא ערכי מדד עם מקור.", "Enter two valid dates with From before To.":"יש להזין שני תאריכים תקינים, כאשר תאריך ההתחלה קודם לתאריך הסיום.", "CSV needs two columns: date and a finite numeric value. Valuation and index dates must be unique.":"CSV מחייב שתי עמודות: תאריך וערך מספרי סופי. כל תאריך שווי או מדד חייב להופיע פעם אחת בלבד.", "Enter a source and a three-letter currency code.":"יש להזין מקור וקוד מטבע בן שלוש אותיות.", "Could not read the CSV file. Paste the values instead.":"לא ניתן לקרוא את קובץ ה־CSV. אפשר להדביק את הערכים במקום זאת.", "The CSV file must be no larger than 1 MB.":"גודל קובץ ה־CSV חייב להיות עד 1 MB.", "CSV loaded into the form. Review before saving.":"ה־CSV נטען לטופס. יש לבדוק אותו לפני השמירה.", "Portfolio returns require dated balances and cash flows. Index comparisons also require saved index history.":"לחישוב תשואות התיק נדרשים ערכי שווי ותנועות מזומן עם תאריכים. להשוואה למדד נדרשת גם היסטוריה שמורה של המדד.", "No matching data":"אין נתונים תואמים", "Complete external flows have not been confirmed.":"טרם אושר שכל התנועות החיצוניות נרשמו.", "Opening or closing valuation is missing.":"חסר שווי לתחילת התקופה או לסופה.", "A valuation is missing on a cash-flow date.":"חסר שווי בתאריך של הפקדה או משיכה.", "The return is undefined for these cash flows or values.":"לא ניתן להגדיר תשואה עבור תנועות או ערכים אלה.", "More than one XIRR solution exists; no single rate is shown.":"קיים יותר מפתרון XIRR אחד; לא מוצגת תשואה יחידה.", "Cash-flow signs change more than once; XIRR may have multiple solutions.":"סימן התנועות החיצוניות משתנה יותר מפעם אחת; ל־XIRR עשויים להיות כמה פתרונות.", "No XIRR solution was found.":"לא נמצא פתרון XIRR.", "Portfolio and index currencies differ.":"מטבע התיק ומטבע המדד שונים.", "Index history is missing for a required date.":"חסרה היסטוריית מדד לתאריך נדרש.", "The selected period falls outside the dates of this index.":"התקופה שנבחרה חורגת מטווח התאריכים של המדד.", "Benchmark withdrawals exceed the simulated available value.":"המשיכות מהמדד עולות על השווי הזמין בהדמיה.", "This result needs more valid observations.":"לתוצאה זו נדרשות תצפיות תקינות נוספות.", "Data saved locally":"נתונים שנשמרו מקומית", "Historical results do not predict future returns.":"תוצאות עבר אינן מנבאות תשואות עתידיות.", "After-fee portfolio return and index return may use different tax and cost assumptions.":"תשואת התיק לאחר עמלות ותשואת המדד עשויות להתבסס על הנחות שונות של מס ועלויות.", "Your unsaved inputs are retained separately for each account and index.":"הנתונים שטרם נשמרו נשמרים בטופס בנפרד לכל חשבון ומדד.", "Copying balance suggestions does not establish complete transaction or cash-flow history.":"העתקת הצעות שווי אינה מעידה על היסטוריית עסקאות או תנועות חיצוניות מלאה.", "Comparison unavailable":"ההשוואה אינה זמינה", "XIRR uses actual dates and a 365-day year; it is annualized even for periods shorter than a year.":"XIRR משתמש בתאריכים בפועל ובשנה של 365 יום; הוא מחושב במונחים שנתיים גם בתקופה קצרה משנה.", "No exact TWRR chart available":"לא זמין גרף TWRR מדויק"
 };
 function benchmarkText(text) { return state.language === "he" ? BENCHMARK_HE[text] || t(text) : text; }
 function benchmarkEsc(text) { return esc(benchmarkText(text)); }
@@ -52,8 +73,8 @@ function benchmarkReason(status) {
   missing_flow_valuation:"A valuation is missing on a cash-flow date.", missing_flow_valuations:"A valuation is missing on a cash-flow date.",
   nonpositive_base:"The return is undefined for these cash flows or values.", negative_pre_flow_value:"The return is undefined for these cash flows or values.", numeric_overflow:"The return is undefined for these cash flows or values.", invalid_cash_flow_signs:"The return is undefined for these cash flows or values.", invalid_cash_flows:"The return is undefined for these cash flows or values.", invalid_values:"The return is undefined for these cash flows or values.", nonpositive_value:"The return is undefined for these cash flows or values.",
   ambiguous_cash_flows:"Cash-flow signs change more than once; XIRR may have multiple solutions.", no_convergence:"No XIRR solution was found.", multiple_roots:"More than one XIRR solution exists; no single rate is shown.", no_root:"No XIRR solution was found.",
-  missing_index:"No history is saved for the selected index.", missing_index_level:"Index history is missing for a required date.", currency_mismatch:"Portfolio and index currencies differ.", missing_index_history:"Index history is missing for a required date.", missing_index_levels:"Index history is missing for a required date.",
-  index_outside_lifetime:"The selected period is outside this legacy index's history.", legacy_period:"The selected period is outside this legacy index's history.", legacy_index_period:"The selected period is outside this legacy index's history.",
+  missing_index_fx:"Historical exchange rates are missing for the index.", missing_index:"No history is saved for the selected index.", missing_index_level:"Index history is missing for a required date.", currency_mismatch:"Portfolio and index currencies differ.", missing_index_history:"Index history is missing for a required date.", missing_index_levels:"Index history is missing for a required date.",
+  index_outside_lifetime:"The selected period falls outside the dates of this index.", legacy_period:"The selected period falls outside the dates of this index.", legacy_index_period:"The selected period falls outside the dates of this index.",
   benchmark_overdrawn:"Benchmark withdrawals exceed the simulated available value.", insufficient_dates:"This result needs more valid observations.", insufficient_benchmark_value:"Benchmark withdrawals exceed the simulated available value.", insufficient_data:"This result needs more valid observations."
  };
  return !status || status === "ok" ? "" : benchmarkText(reasons[status] || "Comparison unavailable");
@@ -62,6 +83,9 @@ function benchmarkCsv(rows,key) { return `date,${key}\n` + (rows || []).map(row=
 function benchmarkNamedIndex(name) {
  const value=String(name || "").trim().toLocaleLowerCase();
  return (benchmarkView.data?.catalog || benchmarkView.catalog || []).find(row=>[row.name,benchmarkText(row.name)].some(label=>String(label || "").trim().toLocaleLowerCase()===value));
+}
+function benchmarkQuery(filters) {
+ return new URLSearchParams(Object.entries(filters).filter(([,value])=>value)).toString();
 }
 function benchmarkDraftKey() { return benchmarkView.filters.account_id || "__all__"; }
 function benchmarkCapture() {
@@ -75,11 +99,14 @@ function benchmarkCapture() {
   draft[key]=$(id).value;
  });
  if(portfolio && $("benchmarkComplete")) portfolio.flows_complete=$("benchmarkComplete").checked;
+ if($("benchmarkAdvanced")) view.advancedOpen=$("benchmarkAdvanced").open;
+ if($("benchmarkObservations")) view.observationsOpen=$("benchmarkObservations").open;
+ if($("benchmarkValuesTable")) view.valuesOpen=$("benchmarkValuesTable").open;
  if($("benchmarkInputs")) view.editorOpen=$("benchmarkInputs").open;
  if($("benchmarkIndexInputs")) view.indexOpen=$("benchmarkIndexInputs").open;
 }
 function resetBenchmarkComparison() {
- benchmarkView={version:benchmarkView.version+1,operation:benchmarkView.operation+1,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},editorOpen:false,indexOpen:false};
+ benchmarkView={version:benchmarkView.version+1,operation:benchmarkView.operation+1,loading:false,busy:false,data:null,error:"",message:"",filters:{account_id:"",benchmark_id:"sp500"},drafts:{},indexDrafts:{},advancedOpen:false,editorOpen:false,indexOpen:false};
  renderBenchmarkComparison();
 }
 function benchmarkInitDrafts(data) {
@@ -87,27 +114,34 @@ function benchmarkInitDrafts(data) {
  if(!v.drafts[benchmarkDraftKey()]) v.drafts[benchmarkDraftKey()]={currency:d.currency || data.suggested_currency || "",source:d.source || "",flows_complete:!!d.flows_complete,values:benchmarkCsv(d.valuations,"value"),flows:benchmarkCsv(d.cash_flows,"amount")};
  if(!v.indexDrafts[v.filters.benchmark_id]) v.indexDrafts[v.filters.benchmark_id]={name:idx.name || (v.filters.benchmark_id === "custom" ? "" : (data.catalog || []).find(row=>row.id===v.filters.benchmark_id)?.name) || "",currency:idx.currency || (data.catalog || []).find(row=>row.id===v.filters.benchmark_id)?.currency || "",source:idx.source || "",basis:idx.basis || "price",levels:benchmarkCsv(idx.levels,"level")};
 }
-function benchmarkMetricCard(title,kind,portfolio,index,estimate) {
+function benchmarkMetricCard(title,kind,portfolio,index,estimate,estimatedIndex) {
  if (portfolio?.value == null && estimate) {
   portfolio = estimate;
   if (estimate.value != null) title += " (estimate)";
  }
- return `<section class="benchmark-kpi"><h3>${benchmarkEsc(title)}</h3><strong><bdi>${esc(benchmarkPct(portfolio))}</bdi></strong><p>${benchmarkEsc(kind)}</p>${benchmarkReason(portfolio?.status) ? `<p class="benchmark-warning">${esc(benchmarkReason(portfolio.status))}</p>` : ""}<p>${benchmarkEsc(title.includes("XIRR") ? "Benchmark XIRR, same cash flows" : "Benchmark TWRR")}: <bdi>${esc(benchmarkPct(index))}</bdi></p>${benchmarkReason(index?.status) ? `<p class="benchmark-warning">${esc(benchmarkReason(index.status))}</p>` : ""}</section>`;
+ const indexTitle = title.includes("XIRR") ? (estimatedIndex ? "Benchmark XIRR (estimate)" : "Benchmark XIRR, same cash flows")
+  : (estimatedIndex ? "Benchmark TWRR (estimate)" : "Benchmark TWRR");
+ const warning = benchmarkReason(portfolio?.status) || (index?.status==="ambiguous_cash_flows" || index?.status==="no_convergence" ? benchmarkReason(index.status) : "");
+ return `<section class="benchmark-kpi"><h3>${benchmarkEsc(title)}</h3>
+  <strong><bdi>${esc(benchmarkPct(portfolio))}</bdi></strong><p>${benchmarkEsc(kind)}</p>
+  <p class="benchmark-peer">${benchmarkEsc(indexTitle)} <b><bdi>${esc(benchmarkPct(index))}</bdi></b></p>
+  ${warning ? `<p class="benchmark-warning">${esc(warning)}</p>` : ""}</section>`;
 }
-function benchmarkChart(points) {
+function benchmarkChart(points, estimated=false) {
+ const title=estimated ? "Growth of 100 (estimate)" : "Growth of 100";
  const rows=(points || []).filter(row=>Number.isFinite(Date.parse(row.date))).sort((a,b)=>a.date.localeCompare(b.date));
- if(rows.filter(row=>Number.isFinite(row.portfolio_growth)||Number.isFinite(row.benchmark_growth)).length<2) return `<p class="section-note">${benchmarkEsc("No exact TWRR chart available")}</p>`;
+ if(rows.filter(row=>Number.isFinite(row.portfolio_growth)||Number.isFinite(row.benchmark_growth)).length<2) return "";
  const values=rows.flatMap(row=>[row.portfolio_growth,row.benchmark_growth]).filter(Number.isFinite);
  const low=Math.min(100,...values), high=Math.max(100,...values);
  const plot=PortfolioCharts.plot({
-  id:"benchmarkGrowthPlot",label:benchmarkText("Growth of 100"),kind:"index",dates:rows.map(row=>row.date),
+  id:"benchmarkGrowthPlot",label:benchmarkText(title),kind:"index",dates:rows.map(row=>row.date),
   low:high===low?low-1:low,high,series:[
    {label:benchmarkText("Portfolio"),color:"#b09bff",values:rows.map(row=>row.portfolio_growth)},
-   {label:benchmarkText("Benchmark"),color:"#62bbff",values:rows.map(row=>row.benchmark_growth)},
+   ...(rows.some(row=>Number.isFinite(row.benchmark_growth)) ? [{label:benchmarkText("Benchmark"),color:"#62bbff",values:rows.map(row=>row.benchmark_growth)}] : []),
   ],
  });
  const table=rows.map(row=>`<tr><td>${esc(formatDate(row.date))}</td><td>${esc(benchmarkNumber(row.portfolio_growth))}</td><td>${esc(benchmarkNumber(row.benchmark_growth))}</td></tr>`).join("");
- return `<figure class="benchmark-plot"><figcaption>${benchmarkEsc("Growth of 100")}</figcaption>${plot}<details class="benchmark-history"><summary>${benchmarkEsc("Show chart values")}</summary><div class="table-wrap" tabindex="0" role="region" aria-label="${benchmarkEsc("Show chart values")}"><table><thead><tr><th scope="col">${benchmarkEsc("Date")}</th><th scope="col">${benchmarkEsc("Portfolio")}</th><th scope="col">${benchmarkEsc("Benchmark")}</th></tr></thead><tbody>${table}</tbody></table></div></details></figure>`;
+ return `<figure class="benchmark-plot"><figcaption>${benchmarkEsc(title)}</figcaption>${plot}<details id="benchmarkValuesTable" class="benchmark-history"${benchmarkView.valuesOpen ? " open" : ""}><summary id="benchmarkTableTitle">${benchmarkEsc("Show chart values")}</summary><div class="table-wrap" tabindex="0" role="region" aria-label="${benchmarkEsc("Show chart values")}"><table><thead><tr><th scope="col">${benchmarkEsc("Date")}</th><th scope="col">${benchmarkEsc("Portfolio")}</th><th scope="col">${benchmarkEsc("Benchmark")}</th></tr></thead><tbody>${table}</tbody></table></div></details></figure>`;
 }
 function benchmarkHistoryLabel(data) {
  const mixed = !data.account_id && new Set(data.accounts.map(row => row.currency)).size > 1;
@@ -115,11 +149,13 @@ function benchmarkHistoryLabel(data) {
 }
 
 function benchmarkFacts(data, amount) {
- const {portfolio, benchmark} = data.result;
+ const {portfolio, estimated_benchmark: simulation} = data.result;
+ const benchmark = simulation || data.result.benchmark;
+ const simulated = simulation?.status === "ok";
  const ledger = portfolio.recorded_cash_flows;
  const estimated = portfolio.gain == null && portfolio.estimated_gain != null;
  const flowStatus = {
-  recorded: "Classified cash flows only. Enter dated flows before confirming.",
+  recorded: "Classified cash flows only",
   no_records: "No classified external cash flows are recorded for this period.",
   unclassified: "Check Cash history for invalid entries or unmatched transfers.",
   missing_fx: "Cash flows need historical exchange rates in the comparison currency.",
@@ -130,40 +166,74 @@ function benchmarkFacts(data, amount) {
   ["Closing value", portfolio.closing_value, portfolio.closing_source],
   ["Net deposits / withdrawals", portfolio.net_flows],
   estimated ? ["Estimated investment gain", portfolio.estimated_gain] : ["Investment gain", portfolio.gain],
-  ["Benchmark ending value", benchmark.ending_value],
+  [simulated ? "Estimated benchmark gain" : "Benchmark gain", benchmark.gain],
+  [simulated ? "Estimated gain vs. benchmark" : "Gain vs. benchmark", benchmark.gain_difference],
+  [simulated ? "Estimated benchmark ending value" : "Benchmark ending value", benchmark.ending_value],
  ];
- return fields.map(([label, value, source]) => {
+ return fields.map(([label, value, source], i) => {
   const flow = label === "Net deposits / withdrawals" && value == null ? ledger : null;
   const note = source === "history" ? benchmarkHistoryLabel(data) : benchmarkText(flowStatus[flow?.status] || "");
   const display = flow?.amount != null ? money(flow.amount, flow.currency, 2) : amount(value);
-  return `<span>${benchmarkEsc(label)}<b><bdi>${esc(display)}</bdi></b>${note ? `<small>${esc(note)}</small>` : ""}</span>`;
+  const tone = i>=3 && i<=5 && value!=null ? (Math.abs(value)<.005 ? "flat" : value>0 ? "up" : "down") : "";
+  return `<span${tone ? ` data-gain="${tone}"` : ""}>${benchmarkEsc(label)}<b><bdi>${esc(display)}</bdi></b>${note ? `<small>${esc(note)}</small>` : ""}</span>`;
  }).join("");
+}
+
+function benchmarkResults(data, catalog, filters) {
+ const r=data.result, p=r.portfolio, b=r.estimated_benchmark || r.benchmark;
+ const idx=b.name ? b : data.index_dataset;
+ const currency=r.currency || data.dataset?.currency || (p.recorded_cash_flows?.amount != null ? p.recorded_cash_flows.currency : "");
+ const amount=value=>value==null || !currency ? benchmarkText("Unavailable") : money(Math.abs(value)<.005 ? 0 : value,currency,2);
+ const missingRate = (!data.dataset && !data.suggested_valuations?.length && data.missing_fx_dates?.length)
+   || (p.opening_value == null && data.missing_fx_dates?.includes(r.date_from))
+   || (p.closing_value == null && data.missing_fx_dates?.includes(r.date_to));
+ const incomplete = ["missing_portfolio","incomplete_cash_flows","missing_boundary_valuation"];
+ const metric = value => incomplete.includes(value?.status) ? {value:null} : value;
+ const portfolioWarning = missingRate ? benchmarkText("Historical exchange rates are missing for the selected balance. Choose one account or supply a consolidated valuation.")
+   : p.opening_value == null || p.closing_value == null ? benchmarkReason("missing_boundary_valuation") : "";
+ const indexWarning = incomplete.includes(b.status) ? "" : benchmarkReason(b.status);
+ const warning = [portfolioWarning, indexWarning].filter(Boolean).map(esc).join(" ");
+ const indexName = idx?.name || benchmarkText(catalog.find(row=>row.id===filters.benchmark_id)?.name || "");
+ const yahooTase=idx?.basis==="total_return" && ["ta35","ta125"].includes(filters.benchmark_id)
+    && (data.index_dataset?.market_provider==="yahoo_finance" || !data.index_dataset);
+ const basis = yahooTase ? "Yahoo Finance · "+benchmarkEsc("Gross total return including dividends")
+   : idx ? benchmarkEsc(idx.basis==="total_return" ? "Total return; dividends included" : "Price return; dividends excluded") : "";
+ const estimated = !!r.estimated_benchmark && b.status==="ok";
+ const chart = r.chart?.length ? r.chart : r.estimated_chart;
+ return `<div class="benchmark-results" aria-busy="${String(benchmarkView.loading)}"><div class="benchmark-kpis">
+   ${benchmarkMetricCard("Portfolio XIRR","Annualized, money-weighted return",metric(p.xirr),b.xirr,p.estimated_xirr,estimated)}
+   ${benchmarkMetricCard("Portfolio TWRR","Cumulative, time-weighted return",metric(p.twrr),b.twrr,p.estimated_twrr,estimated)}
+   </div><div class="benchmark-facts">${benchmarkFacts(data, amount)}</div>
+   ${warning ? `<p class="benchmark-warning">${warning}</p>` : ""}
+   <p class="section-note"><bdi dir="ltr">${esc(formatDate(r.date_from))} – ${esc(formatDate(r.date_to))}</bdi> · ${benchmarkEsc("Currency")}: <bdi>${esc(currency || benchmarkText("Unavailable"))}</bdi>
+   · <bdi>${esc(indexName)}</bdi>${basis ? ' · '+basis : ""}
+   ${idx?.currency && currency && currency!==idx.currency ? ` · <bdi dir="ltr">${esc(idx.currency)} → ${esc(currency)}</bdi>` : ""}</p>
+   ${benchmarkChart(chart, !!r.estimated_chart?.length)}
+   ${benchmarkIndexObservations(b.level_dates, idx, currency)}</div>`;
 }
 
 function renderBenchmarkComparison() {
  const target=$("benchmarkContent"); if(!target) return;
- const activeId=document.activeElement?.id;
+ const active=document.activeElement;
+ const activeId=active?.id;
+ const selection=active?.tagName==="TEXTAREA" || active?.tagName==="INPUT" ? [active.selectionStart,active.selectionEnd] : null;
  benchmarkCapture();
  const v=benchmarkView, data=v.data, f=v.filters, disabled=v.busy ? " disabled" : "", read=benchmarkCanWrite() ? "" : " readonly", ds=benchmarkCanWrite() ? "" : " disabled";
  const catalog=data?.catalog || v.catalog || [{id:"sp500",name:"S&P 500"}], accounts=data?.accounts || v.accounts || [];
  const accountOptions=`<option value="">${benchmarkEsc("All investment accounts")}</option>`+accounts.filter(row=>row.type==="Investment").map(row=>`<option value="${esc(row.id)}"${f.account_id===row.id ? " selected" : ""}>${esc(accountLabel(row))}</option>`).join("");
  const indexOptions=catalog.map(row=>`<option value="${esc(row.id)}"${f.benchmark_id===row.id ? " selected" : ""}>${benchmarkEsc(row.name)}${(row.valid_to || row.legacy_end) ? ` · ${benchmarkEsc("Legacy index")}` : ""}</option>`).join("");
- let html=`<div class="benchmark-controls"><label class="field"><span>${benchmarkEsc("Investment account")}</span><select id="benchmarkAccount"${disabled}>${accountOptions}</select></label><label class="field"><span>${benchmarkEsc("From")}</span><input id="benchmarkFrom" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" value="${esc(formatDate(f.date_from ?? data?.date_from ?? data?.result?.date_from ?? ""))}"${disabled}/></label><label class="field"><span>${benchmarkEsc("To")}</span><input id="benchmarkTo" class="date-field" inputmode="numeric" placeholder="dd/mm/yyyy" value="${esc(formatDate(f.date_to ?? data?.date_to ?? data?.result?.date_to ?? ""))}"${disabled}/></label><label class="field"><span>${benchmarkEsc("Benchmark")}</span><select id="benchmarkIndex"${disabled}>${indexOptions}</select></label><div class="benchmark-control-actions"><button type="button" id="benchmarkCompare"${disabled}>${benchmarkEsc("Compare")}</button><button type="button" class="secondary" id="benchmarkAutoDates"${disabled}>${benchmarkEsc("Automatic dates")}</button><button type="button" class="secondary" id="benchmarkReload" title="${benchmarkEsc("Reload replaces unsaved edits in the selected account and index forms.")}"${disabled}>${benchmarkEsc("Reload saved inputs")}</button></div></div><p id="benchmarkStatus" class="status-line" role="status" aria-live="polite">${benchmarkEsc(v.loading ? "Loading saved performance data…" : v.error)}</p>`;
- if(data?.result) {
-  const r=data.result,p=r.portfolio || {},b=r.benchmark || {},idx=data.index_dataset || {},currency=r.currency || data.dataset?.currency || (p.recorded_cash_flows?.amount != null ? p.recorded_cash_flows.currency : "");
-  const amount=value=>value===null||value===undefined||!currency ? benchmarkText("Unavailable") : money(value,currency,2);
-  const preview = p.opening_source === "history" || p.closing_source === "history";
-  const portfolioMetric = metric => preview && metric?.value == null ? {status:"review_history",value:null} : metric;
-  const missingRate = (!data.dataset && !data.suggested_valuations?.length && data.missing_fx_dates?.length)
-   || (p.opening_value == null && data.missing_fx_dates?.includes(r.date_from))
-   || (p.closing_value == null && data.missing_fx_dates?.includes(r.date_to));
-  const missingFx = missingRate ?
-   `<p class="benchmark-warning">${benchmarkEsc("Historical exchange rates are missing for the selected balance. Choose one account or supply a consolidated valuation.")}</p>` : "";
-  html+=`<div class="benchmark-results" aria-busy="${String(v.loading)}"><div class="benchmark-kpis">
-   ${benchmarkMetricCard("Portfolio XIRR","Annualized, money-weighted return",portfolioMetric(p.xirr),b.xirr,p.estimated_xirr)}
-   ${benchmarkMetricCard("Portfolio TWRR","Cumulative, time-weighted return",portfolioMetric(p.twrr),b.twrr,p.estimated_twrr)}
-   </div><div class="benchmark-facts">${benchmarkFacts(data, amount)}</div>${missingFx}<p class="section-note"><bdi dir="ltr">${esc(formatDate(r.date_from))} – ${esc(formatDate(r.date_to))}</bdi> · ${benchmarkEsc("Currency")}: <bdi>${esc(currency || benchmarkText("Unavailable"))}</bdi></p><p class="section-note">${esc(idx.name || benchmarkText(catalog.find(row=>row.id===f.benchmark_id)?.name || ""))} · ${benchmarkEsc(idx.basis==="total_return" ? "Total return; dividends included" : "Price return; dividends excluded")} · ${benchmarkEsc("Source")}: <span dir="auto">${esc(idx.source || benchmarkText("No source supplied"))}</span>${idx.currency ? ` · <bdi>${esc(idx.currency)}</bdi>` : ""}</p>${benchmarkChart(r.chart)}${benchmarkIndexObservations(b.level_dates)}</div>`;
- } else if(data) html+=`<p class="benchmark-note">${benchmarkEsc("Portfolio returns require dated balances and cash flows. Index comparisons also require saved index history.")}</p>`;
+ const from=formatDate(f.date_from ?? data?.date_from ?? data?.result?.date_from ?? "");
+ const to=formatDate(f.date_to ?? data?.date_to ?? data?.result?.date_to ?? "");
+ const dateField=(id,label,value)=>`<label class="field"><span>${benchmarkEsc(label)}</span><input id="${id}" class="date-field" dir="ltr" inputmode="numeric" placeholder="dd/mm/yyyy" aria-describedby="benchmarkStatus" value="${esc(value)}"${disabled}/></label>`;
+ const controls=`<div class="benchmark-controls">
+  <label class="field"><span>${benchmarkEsc("Investment account")}</span><select id="benchmarkAccount"${disabled}>${accountOptions}</select></label>
+  ${dateField("benchmarkFrom","From",from)}${dateField("benchmarkTo","To",to)}
+  <label class="field"><span>${benchmarkEsc("Benchmark")}</span><select id="benchmarkIndex"${disabled}>${indexOptions}</select></label>
+  <div class="benchmark-control-actions"><button type="button" class="secondary" id="benchmarkAutoDates"${disabled}>${benchmarkEsc("Automatic dates")}</button></div></div>`;
+ const status=v.backfilling ? "Loading market history…" : v.loading ? "Loading saved performance data…" : v.error || (data?.market_data_missing ? "Some market history is missing." : "");
+ let html=!v.loading && (v.error || data?.market_data_missing) ? `<button type="button" id="benchmarkRetry" class="secondary"${disabled}>${benchmarkEsc("Retry")}</button>` : "";
+ const current = v.appliedQuery==null || v.appliedQuery===benchmarkQuery(f);
+ if(data?.result && current) html+=benchmarkResults(data,catalog,f);
  if(data) {
   const p=v.drafts[benchmarkDraftKey()],i=v.indexDrafts[f.benchmark_id];
   const field=(id,label,value,wide=false)=>`<label class="field${wide ? " benchmark-wide" : ""}"><span>${benchmarkEsc(label)}</span><input id="${id}" value="${esc(value)}"${read}${disabled}/></label>`;
@@ -175,27 +245,76 @@ function renderBenchmarkComparison() {
     <button type="button" id="benchmarkUseSuggestions" class="secondary"${disabled}>${benchmarkEsc("Use saved balance suggestions")}</button>
     <span id="benchmarkCopyStatus" role="status" aria-live="polite"></span>
    </div>` : "";
-  html+=`<details id="benchmarkInputs" class="benchmark-inputs"${v.editorOpen ? " open" : ""}><summary>${benchmarkEsc("Performance inputs")}</summary><p class="section-note">${benchmarkEsc("All values must describe the complete selected portfolio, including cash, in one currency. Saving performance inputs does not change holdings or account cash.")}</p>${historyWarning}<form id="benchmarkPortfolioForm"><div class="benchmark-editor">${field("benchmarkCurrency","Currency",p.currency)}${field("benchmarkSource","Source",p.source)}${suggestions}${csv("benchmarkValues","Portfolio value CSV",p.values)}${csv("benchmarkFlows","External cash-flow CSV",p.flows)}<p class="section-note benchmark-wide">${benchmarkEsc("Dates: dd/mm/yyyy. Values: decimal numbers without thousands separators.")}<br>${benchmarkEsc("Positive amounts are deposits; negative amounts are withdrawals. Trades, dividends and interest retained inside the account are not external flows.")}</p><label class="checkbox-field benchmark-wide"><input type="checkbox" id="benchmarkComplete"${p.flows_complete ? " checked" : ""}${ds}${disabled}/><span>${benchmarkEsc("I confirm all external deposits and withdrawals between the first and last saved valuation dates are recorded, including none if there were no flows.")}</span></label></div>${benchmarkCanWrite() ? `<div class="benchmark-actions"><button id="benchmarkSavePortfolio" type="submit"${disabled}>${benchmarkEsc("Save portfolio inputs")}</button></div>` : ""}</form><p class="section-note">${benchmarkEsc("Flows occur at end of day. Portfolio valuations must be after that day's flows. Exact TWRR needs a valuation on every cash-flow date; XIRR needs the opening and closing values and complete flows.")}</p><p class="section-note">${benchmarkEsc("Copying balance suggestions does not establish complete transaction or cash-flow history.")}</p></details>`;
-  html+=`<details id="benchmarkIndexInputs" class="benchmark-inputs"${v.indexOpen ? " open" : ""}><summary>${benchmarkEsc("Index history")}</summary><p class="section-note">${benchmarkEsc("Index history must be in the portfolio currency. Import a historically converted series to compare different currencies; current exchange rates are not applied to past returns.")}</p><form id="benchmarkIndexForm"><div class="benchmark-editor benchmark-index-editor"><label class="field benchmark-index-name"><span>${benchmarkEsc("Index name")}</span><input id="benchmarkIndexName" list="benchmarkIndexNames" value="${esc(i.name)}" autocomplete="off"${read}${disabled}/><datalist id="benchmarkIndexNames">${catalog.map(row=>`<option value="${benchmarkEsc(row.name)}"></option>`).join("")}</datalist></label>${field("benchmarkIndexCurrency","Currency",i.currency)}${field("benchmarkIndexSource","Source",i.source)}<label class="field"><span>${benchmarkEsc("Return basis")}</span><select id="benchmarkIndexBasis"${ds}${disabled}><option value="price"${i.basis==="price" ? " selected" : ""}>${benchmarkEsc("Price")}</option><option value="total_return"${i.basis==="total_return" ? " selected" : ""}>${benchmarkEsc("Total return")}</option></select></label>${csv("benchmarkLevels","Index levels CSV",i.levels)}</div>${benchmarkCanWrite() ? `<div class="benchmark-actions"><button id="benchmarkSaveIndex" type="submit"${disabled}>${benchmarkEsc("Save index history")}</button>${catalog.find(row=>row.id===f.benchmark_id)?.can_refresh || ["sp500","nasdaq","dow"].includes(f.benchmark_id) ? `<button type="button" id="benchmarkRefresh" class="secondary"${disabled}>${benchmarkEsc("Refresh index data")}</button>` : ""}</div>` : ""}</form></details>`;
+  html+=`<details id="benchmarkAdvanced" class="benchmark-inputs"${v.advancedOpen ? " open" : ""}><summary id="benchmarkAdvancedTitle">${benchmarkEsc("Advanced settings")}</summary>
+   <div class="benchmark-actions"><button type="button" class="secondary" id="benchmarkReload" aria-describedby="benchmarkReloadNote"${disabled}>${benchmarkEsc("Reload saved inputs")}</button>
+   <span id="benchmarkReloadNote" class="section-note">${benchmarkEsc("Reload replaces unsaved edits in the selected account and index forms.")}</span></div>`;
+  html+=`<details id="benchmarkInputs" class="benchmark-inputs"${v.editorOpen ? " open" : ""}><summary id="benchmarkInputsTitle">${benchmarkEsc("Performance inputs")}</summary><p class="section-note">${benchmarkEsc("All values must describe the complete selected portfolio, including cash, in one currency. Saving performance inputs does not change holdings or account cash.")}</p>${historyWarning}<form id="benchmarkPortfolioForm"><div class="benchmark-editor">${field("benchmarkCurrency","Currency",p.currency)}${field("benchmarkSource","Source",p.source)}${suggestions}${csv("benchmarkValues","Portfolio value CSV",p.values)}${csv("benchmarkFlows","External cash-flow CSV",p.flows)}<p class="section-note benchmark-wide">${benchmarkEsc("Dates: dd/mm/yyyy. Values: decimal numbers without thousands separators.")}<br>${benchmarkEsc("Positive amounts are deposits; negative amounts are withdrawals. Trades, dividends and interest retained inside the account are not external flows.")}</p><label class="checkbox-field benchmark-wide"><input type="checkbox" id="benchmarkComplete"${p.flows_complete ? " checked" : ""}${ds}${disabled}/><span>${benchmarkEsc("I confirm all external deposits and withdrawals between the first and last saved valuation dates are recorded, including none if there were no flows.")}</span></label></div>${benchmarkCanWrite() ? `<div class="benchmark-actions"><button id="benchmarkSavePortfolio" type="submit"${disabled}>${benchmarkEsc("Save portfolio inputs")}</button></div>` : ""}</form><p class="section-note">${benchmarkEsc("Flows occur at end of day. Portfolio valuations must be after that day's flows. Exact TWRR needs a valuation on every cash-flow date; XIRR needs the opening and closing values and complete flows.")}</p><p class="section-note">${benchmarkEsc("Copying balance suggestions does not establish complete transaction or cash-flow history.")}</p></details>`;
+  html+=`<details id="benchmarkIndexInputs" class="benchmark-inputs"${v.indexOpen ? " open" : ""}><summary id="benchmarkIndexTitle">${benchmarkEsc("Index history")}</summary><p class="section-note">${benchmarkEsc("Index levels are converted automatically using historical exchange rates.")}</p><form id="benchmarkIndexForm"><div class="benchmark-editor benchmark-index-editor"><label class="field benchmark-index-name"><span>${benchmarkEsc("Index name")}</span><input id="benchmarkIndexName" list="benchmarkIndexNames" value="${esc(i.name)}" autocomplete="off"${read}${disabled}/><datalist id="benchmarkIndexNames">${catalog.map(row=>`<option value="${benchmarkEsc(row.name)}"></option>`).join("")}</datalist></label>${field("benchmarkIndexCurrency","Currency",i.currency)}${field("benchmarkIndexSource","Source",i.source)}<label class="field"><span>${benchmarkEsc("Return basis")}</span><select id="benchmarkIndexBasis"${ds}${disabled}><option value="price"${i.basis==="price" ? " selected" : ""}>${benchmarkEsc("Price")}</option><option value="total_return"${i.basis==="total_return" ? " selected" : ""}>${benchmarkEsc("Total return")}</option></select></label>${csv("benchmarkLevels","Index levels CSV",i.levels)}</div>${benchmarkCanWrite() ? `<div class="benchmark-actions"><button id="benchmarkSaveIndex" type="submit"${disabled}>${benchmarkEsc("Save index history")}</button>${catalog.find(row=>row.id===f.benchmark_id)?.can_refresh || ["sp500","nasdaq","dow"].includes(f.benchmark_id) ? `<button type="button" id="benchmarkRefresh" class="secondary"${disabled}>${benchmarkEsc("Refresh index data")}</button>` : ""}</div>` : ""}</form></details>`;
   html+=`<p class="section-note">${benchmarkEsc("XIRR uses actual dates and a 365-day year; it is annualized even for periods shorter than a year.")} ${benchmarkEsc("After-fee portfolio return and index return may use different tax and cost assumptions.")}</p>`;
   if(!benchmarkCanWrite()) html+=`<p class="section-note">${benchmarkEsc("Viewer access: saved inputs can be inspected; only an operator or administrator can save or refresh.")}</p>`;
+  html+="</details>";
  }
- html+=`<p id="benchmarkSaveStatus" class="status-line benchmark-save-status" role="status" aria-live="polite">${benchmarkEsc(v.busy ? v.message || "Saving…" : v.message)}</p><p class="section-note">${benchmarkEsc("Historical results do not predict future returns.")}</p>`;
- target.innerHTML=html;v.renderedAccount=benchmarkDraftKey();v.renderedIndex=f.benchmark_id;if(activeId && $(activeId)) $(activeId).focus?.({preventScroll:true});
+ html+=`<p id="benchmarkSaveStatus" class="status-line benchmark-save-status" role="status" aria-live="polite">${benchmarkEsc(v.busy ? v.message || "Saving…" : v.message)}</p>`;
+ // Keep the toolbar and live region mounted across date commits and market
+ // updates. In particular, a change on blur must not swallow the next click.
+ const controlsKey=JSON.stringify([accountOptions,indexOptions,disabled,state.language]);
+ if($("benchmarkBody") && controlsKey===v.controlsKey) {
+  if(activeId!=="benchmarkFrom") $("benchmarkFrom").value=from;
+  if(activeId!=="benchmarkTo") $("benchmarkTo").value=to;
+  $("benchmarkStatus").textContent=benchmarkText(status);
+  $("benchmarkBody").innerHTML=html;
+ } else {
+  target.innerHTML=controls+`<p id="benchmarkStatus" class="status-line" role="status" aria-live="polite">${benchmarkEsc(status)}</p><div id="benchmarkBody">${html}</div>`;
+ }
+ v.controlsKey=controlsKey;v.renderedAccount=benchmarkDraftKey();v.renderedIndex=f.benchmark_id;
+ const next=activeId && $(activeId);
+ if(next && next!==active) {
+  next.focus?.({preventScroll:true});
+  if(selection && selection[0]!=null) next.setSelectionRange?.(...selection);
+ }
 }
 async function loadBenchmarkComparison() {
  benchmarkCapture();
- const v=benchmarkView, version=++v.version;v.loading=true;v.error="";renderBenchmarkComparison();
- const params=new URLSearchParams(Object.entries(v.filters).filter(([,value])=>value));
+ const v=benchmarkView, version=++v.version;
+ const params=benchmarkQuery(v.filters);
+ const path=`/api/portfolio/benchmark?${params}`;
+ v.loading=true;v.error="";v.backfilling=false;
+ if(!v.data) renderBenchmarkComparison();
+ else {
+  $("benchmarkStatus").textContent=benchmarkText("Loading saved performance data…");
+  const panel=$("benchmarkContent").querySelector?.(".benchmark-results");
+  if(panel) {
+   panel.hidden=v.appliedQuery!==params;
+   panel.setAttribute("aria-busy","true");
+  }
+ }
+ function receive(data, backfilling) {
+  v.appliedQuery=params;v.data=data;v.catalog=data.catalog;v.accounts=(data.accounts || []).filter(row=>row.type==="Investment");data.accounts=v.accounts;
+  benchmarkInitDrafts(data);
+  v.loading=backfilling;v.backfilling=backfilling;
+  renderBenchmarkComparison();
+ }
  try {
-  const data=await api(`/api/portfolio/benchmark?${params}`);
+  const data=await api(path);
   if(version!==benchmarkView.version) return false;
-  v.data=data;v.catalog=data.catalog;v.accounts=(data.accounts || []).filter(row=>row.type==="Investment");data.accounts=v.accounts;
-  benchmarkInitDrafts(data);v.loading=false;renderBenchmarkComparison();return true;
+  receive(data,!!data.market_data_missing);
+  if(data.market_data_missing) {
+   // Keep usable local results visible while the server fills only market caches.
+   try {
+    const updated=await api(path+"&backfill=true");
+    if(version!==benchmarkView.version) return false;
+    receive(updated,false);
+   } catch {
+    if(version!==benchmarkView.version) return false;
+    v.loading=false;v.backfilling=false;v.error="Could not load market history.";
+    renderBenchmarkComparison();
+   }
+  }
+  return true;
  } catch(error) {
   if(version!==benchmarkView.version) return false;
   if(v.filters.account_id && (error?.code || error?.message)==="benchmark_unknown_account"){delete v.drafts[v.filters.account_id];v.filters.account_id="";v.data=null;v.accounts=[];v.renderedAccount=undefined;v.loading=false;renderBenchmarkComparison();return loadBenchmarkComparison();}
-  v.loading=false;v.error=benchmarkFailure(error,"Could not load the comparison. Your inputs are retained. Use Compare to retry.");renderBenchmarkComparison();return false;
+  v.loading=false;v.error=benchmarkFailure(error,"Could not load the comparison. Your draft is retained.");renderBenchmarkComparison();return false;
  }
 }
 function benchmarkReadCsv(text,key) {
@@ -213,10 +332,14 @@ function benchmarkReadCsv(text,key) {
 function benchmarkReadFilters(requireDates = false) {
  const fromInput = $("benchmarkFrom").value.trim(), toInput = $("benchmarkTo").value.trim();
  const from = parseDateInput(fromInput), to = parseDateInput(toInput);
- const {date_from, date_to} = benchmarkView.filters;
- const checkOrder = requireDates || (date_from && date_to);
- if ((fromInput && !from) || (toInput && !to) || (checkOrder && from >= to) || (requireDates && (!from || !to))) {
-  benchmarkView.error = "Enter two valid dates with From before To.";
+ const today=typeof todayString==="function" ? todayString() : "9999-12-31";
+ const invalidFrom=!!fromInput && (!from || from>today);
+ const invalidTo=!!toInput && (!to || to>today);
+ const order=from && to && from>=to;
+ $("benchmarkFrom").setAttribute?.("aria-invalid",String(!!(invalidFrom || order)));
+ $("benchmarkTo").setAttribute?.("aria-invalid",String(!!(invalidTo || order)));
+ if (invalidFrom || invalidTo || order || (requireDates && (!from || !to))) {
+  benchmarkView.error = invalidFrom || invalidTo ? "Enter valid dates that are not in the future." : "Enter two valid dates with From before To.";
   $("benchmarkStatus").textContent = benchmarkText(benchmarkView.error);
   return null;
  }
@@ -237,7 +360,7 @@ async function benchmarkSave(kind) {
   if(operation!==benchmarkView.operation) return;
   const loaded=await loadBenchmarkComparison();
   if(operation!==benchmarkView.operation) return;
-  v.message=loaded ? "Saved. Comparison updated." : "Saved, but the comparison could not reload. Your draft is retained. Use Compare to retry.";
+  v.message=loaded ? "Saved. Comparison updated." : "Saved, but the comparison could not reload. Your draft is retained.";
  } catch(error) {if(operation===benchmarkView.operation) v.message=benchmarkFailure(error,"Could not save. Your draft is retained. Check the source, currency and dated values, then retry.");}
  if(operation!==benchmarkView.operation) return;
  v.busy=false;renderBenchmarkComparison();
@@ -252,13 +375,24 @@ async function benchmarkRefresh() {
   if(operation!==benchmarkView.operation) return;
   // An explicit refresh replaces only saved index evidence; preserve the user's unsaved form.
   const loaded=await loadBenchmarkComparison();if(operation!==benchmarkView.operation) return;
-  v.message=loaded ? "Index data refreshed." : "Saved, but the comparison could not reload. Your draft is retained. Use Compare to retry.";
+  v.message=loaded ? "Index data refreshed." : "Saved, but the comparison could not reload. Your draft is retained.";
  } catch(error) {if(operation===benchmarkView.operation) v.message=benchmarkFailure(error,"Could not refresh the index. Saved history is retained. Retry or import sourced index levels.");}
  if(operation!==benchmarkView.operation) return;v.busy=false;renderBenchmarkComparison();
 }
-function benchmarkIndexObservations(rows) {
+function benchmarkIndexObservations(rows, idx, currency) {
  if(!rows?.length) return "";
- return `<details class="benchmark-history"><summary>${benchmarkEsc("Index observations used")}</summary><p class="section-note">${benchmarkEsc("On non-trading days, the latest earlier index observation may be used, up to 7 days old. Actual dates are shown below.")}</p><div class="table-wrap" tabindex="0" role="region" aria-label="${benchmarkEsc("Index observations used")}"><table><thead><tr>${["Required date","Observed date","Index level"].map(label=>`<th scope="col">${benchmarkEsc(label)}</th>`).join("")}</tr></thead><tbody>${rows.map(row=>`<tr><td>${esc(formatDate(row.date))}</td><td>${esc(formatDate(row.level_date))}</td><td>${esc(benchmarkNumber(row.level,4))}</td></tr>`).join("")}</tbody></table></div></details>`;
+ const converted=rows.some(row=>row.fx);
+ const columns=["Required date","Observed date","Index level"];
+ if(converted) columns.push("Exchange rates in ILS","Converted level");
+ const values=rows.map(row=>{
+  const fx=(row.fx || []).map(q=>`<bdi dir="ltr">${esc(q.currency)} · ${esc(benchmarkNumber(q.rate,6))} · ${esc(formatDate(q.date))}</bdi>`).join("<br>");
+  return `<tr><td>${esc(formatDate(row.date))}</td><td>${esc(formatDate(row.level_date) || benchmarkText("Unavailable"))}</td>
+   <td>${esc(benchmarkNumber(row.level,4))}</td>${converted ? `<td>${fx || benchmarkEsc("Unavailable")}</td><td>${esc(benchmarkNumber(row.converted_level,4))} ${esc(currency)}</td>` : ""}</tr>`;
+ }).join("");
+ return `<details id="benchmarkObservations" class="benchmark-history"${benchmarkView.observationsOpen ? " open" : ""}><summary id="benchmarkObservationsTitle">${benchmarkEsc("Index observations used")}</summary>
+  <p class="section-note">${benchmarkEsc("Source")}: <bdi>${esc(idx?.source || benchmarkText("No source supplied"))}</bdi> · <bdi>${esc(idx?.currency)}</bdi></p>
+  <p class="section-note">${benchmarkEsc("Index and exchange rates use the latest observation on or before each date, up to seven days earlier.")}</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="${benchmarkEsc("Index observations used")}"><table><thead><tr>${columns.map(label=>`<th scope="col">${benchmarkEsc(label)}</th>`).join("")}</tr></thead><tbody>${values}</tbody></table></div></details>`;
 }
 async function benchmarkReloadSaved() {
  if(benchmarkView.busy) return;
@@ -277,7 +411,32 @@ async function benchmarkReadFile(input) {
  } catch {if(operation===benchmarkView.operation) benchmarkView.message="Could not read the CSV file. Paste the values instead.";}
  if(version===benchmarkView.version && operation===benchmarkView.operation) renderBenchmarkComparison();
 }
+function benchmarkCommitDate(input) {
+ const v=benchmarkView;
+ if(v.busy) return;
+ const key=input.id==="benchmarkFrom" ? "date_from" : "date_to";
+ const value=parseDateInput(input.value) || input.value.trim();
+ if(value) v.filters[key]=value; else delete v.filters[key];
+ if(!benchmarkReadFilters()) {
+  ++v.version;v.loading=false;v.backfilling=false;
+  const panel=$("benchmarkContent").querySelector?.(".benchmark-results");
+  if(panel) panel.hidden=true;
+  return;
+ }
+ const query=JSON.stringify(v.filters);
+ if(v.dateRequest===query && !v.error) return;
+ v.dateRequest=query;
+ loadBenchmarkComparison();
+}
+document.addEventListener("keydown",event=>{
+ if(event.key==="Enter" && ["benchmarkFrom","benchmarkTo"].includes(event.target.id)) {
+  event.preventDefault();benchmarkCommitDate(event.target);
+ }
+});
 document.addEventListener("change",event=>{
+ if(["benchmarkFrom","benchmarkTo"].includes(event.target.id)) {
+  benchmarkCommitDate(event.target);return;
+ }
  if(["benchmarkAccount","benchmarkIndex"].includes(event.target.id)) {
   if(benchmarkView.busy) return;benchmarkCapture();const v=benchmarkView;
   if(event.target.id==="benchmarkAccount") v.filters.account_id=event.target.value;else v.filters.benchmark_id=event.target.value;
@@ -298,6 +457,7 @@ document.addEventListener("input", event => {
   const field = input.id === "benchmarkFrom" ? "date_from" : "date_to";
   // Only send dates entered by the user. Automatic dates belong to the returned scope.
   benchmarkView.filters[field] = parseDateInput(input.value) || input.value.trim();
+  benchmarkView.dateRequest=null;
  }
  if (input.closest?.("#benchmarkContent")) benchmarkCapture();
 });
@@ -307,11 +467,14 @@ document.addEventListener("submit",event=>{
 });
 document.addEventListener("click",event=>{
  if (event.target.closest("#benchmarkAutoDates") && !benchmarkView.busy) {
+  benchmarkView.dateRequest=null;
+  $("benchmarkFrom").removeAttribute?.("aria-invalid");
+  $("benchmarkTo").removeAttribute?.("aria-invalid");
   delete benchmarkView.filters.date_from;
   delete benchmarkView.filters.date_to;
   loadBenchmarkComparison();
  }
- if (event.target.closest("#benchmarkCompare") && !benchmarkView.busy && benchmarkReadFilters()) {
+ if (event.target.closest("#benchmarkRetry") && !benchmarkView.busy && benchmarkReadFilters()) {
   if (!benchmarkView.filters.date_from) delete benchmarkView.filters.date_from;
   if (!benchmarkView.filters.date_to) delete benchmarkView.filters.date_to;
   loadBenchmarkComparison();

@@ -8,6 +8,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import date
+from decimal import Decimal
 from fractions import Fraction
 from math import exp, fsum, isfinite
 import re
@@ -247,81 +248,130 @@ def portfolio_returns(values, flows, start, end):
     return money_weighted, _metric((growth - 1) * 100), chart
 
 
-def compute_comparison(dataset, index_dataset, date_from, date_to):
-    """Compare returns over exact portfolio boundaries and dated index evidence."""
+def portfolio_comparison(dataset, date_from, date_to):
+    """Build the confirmed portfolio side before choosing comparative evidence."""
     start, end = _day(date_from).isoformat(), _day(date_to).isoformat()
     if start >= end:
         raise BenchmarkError("invalid_period")
     dataset = normalize_portfolio(dataset) if dataset is not None else None
-    index_dataset = normalize_index(index_dataset) if index_dataset is not None else None
     days = (date.fromisoformat(end) - date.fromisoformat(start)).days
     portfolio, chart, flows = _portfolio_result(dataset, start, end)
     result = {"status": "partial", "currency": (dataset or {}).get("currency"), "date_from": start,
               "date_to": end, "days": days, "annualized_short_period": days < 365,
-              "portfolio": portfolio, "chart": chart,
-              "benchmark": {"status": "missing_index", "xirr": _metric(status="missing_index"),
-                            "twrr": _metric(status="missing_index"), "ending_value": None,
-                            "level_dates": []}}
-    benchmark = result["benchmark"]
+              "portfolio": portfolio, "chart": chart}
+    return result, flows if dataset and dataset["flows_complete"] else None
+
+
+def compute_comparison(dataset, index_dataset, date_from, date_to):
+    result, flows = portfolio_comparison(dataset, date_from, date_to)
+    add_benchmark(result, index_dataset, flows)
+    return result
+
+
+def add_benchmark(result, index_dataset, flows, fx=None, entry=None):
+    portfolio = result["portfolio"]
+    result["benchmark"] = simulate_benchmark(index_dataset, result["currency"], result["date_from"],
+                                              result["date_to"], portfolio, flows, result["chart"], fx, entry)
+    if result["benchmark"]["status"] == portfolio["status"] == portfolio["xirr"]["status"] == "ok":
+        result["status"] = "ok"
+
+
+def simulate_benchmark(index_dataset, currency, start, end, portfolio, flows, chart, fx=None, entry=None):
+    """Replay one set of dated flows. A missing ledger is distinct from confirmed zero flows."""
+    benchmark = {"ending_value": None, "gain": None, "gain_difference": None, "level_dates": []}
 
     def unavailable(status):
-        benchmark.update(status=status, xirr=_metric(status=status), twrr=_metric(status=status), ending_value=None)
-        return result
+        benchmark.update(status=status, xirr=_metric(status=status), twrr=_metric(status=status))
+        return benchmark
 
-    if index_dataset is None:
-        return result
-    benchmark.update({key: index_dataset[key] for key in ("id", "name", "currency", "basis", "source")})
-    catalog = next(item for item in BENCHMARKS if item["id"] == index_dataset["id"])
-    if catalog.get("valid_to", end) < end or catalog.get("valid_from", start) > start:
+    if index_dataset is not None:
+        index_dataset = normalize_index(index_dataset)
+        benchmark.update({key: index_dataset[key] for key in ("id", "name", "currency", "basis", "source")})
+        entry = next(item for item in BENCHMARKS if item["id"] == benchmark["id"])
+    if entry and (entry.get("valid_to", end) < end or entry.get("valid_from", start) > start):
         return unavailable("index_outside_lifetime")
-    if dataset is None:
+    if index_dataset is None:
+        return unavailable("missing_index")
+    if not currency:
         return unavailable("missing_portfolio")
-    if dataset["currency"] != index_dataset["currency"]:
-        return unavailable("currency_mismatch")
     if portfolio["opening_value"] is None or portfolio["closing_value"] is None:
         return unavailable("missing_boundary_valuation")
-    if not dataset["flows_complete"]:
+    if flows is None:
         return unavailable("incomplete_cash_flows")
-    levels = {row["date"]: row["level"] for row in index_dataset["levels"]}
+    convert = currency != benchmark["currency"]
+    if convert and fx is None:
+        return unavailable("currency_mismatch")
+    levels = {row["date"]: row["level"] for row in index_dataset["levels"]
+              if row["date"] >= entry.get("valid_from", "")}
     level_days = sorted(levels)
-    used = {}
+    converted_levels = {}
 
-    def at(day):
+    def observation(day):
         offset = bisect_right(level_days, day) - 1
-        if offset < 0:
-            return None
-        observed = level_days[offset]
-        if (date.fromisoformat(day) - date.fromisoformat(observed)).days > MAX_LEVEL_AGE_DAYS:
-            return None
-        used[day] = observed
-        return levels[observed]
+        observed = level_days[offset] if offset >= 0 else None
+        if observed and (date.fromisoformat(day) - date.fromisoformat(observed)).days > MAX_LEVEL_AGE_DAYS:
+            observed = None
+        level = levels.get(observed)
+        row = {"date": day, "level_date": observed, "level": level}
+        if convert:
+            # Mark the last available close at the exchange rate for the
+            # requested valuation day, even if the markets closed on different days.
+            quotes = [fx(code, day) for code in (benchmark["currency"], currency)]
+            row["fx"] = [quote for quote in quotes if quote and quote["currency"] != "ILS"]
+            converted = None
+            if level is not None and all(quotes):
+                value = Decimal(str(level)) * Decimal(str(quotes[0]["rate"])) / Decimal(str(quotes[1]["rate"]))
+                if isfinite(float(value)) and float(value) > 0:
+                    converted_levels[day] = value
+                    converted = float(value)
+            row["converted_level"] = converted
+        return row
 
     dates = sorted({start, end, *(row["date"] for row in flows)})
-    evidence = {day: at(day) for day in dates}
-    benchmark["level_dates"] = [{"date": day, "level_date": used.get(day), "level": evidence[day]} for day in dates]
-    if any(level is None for level in evidence.values()):
+    rows = benchmark["level_dates"] = [observation(day) for day in dates]
+    key = "converted_level" if convert else "level"
+    evidence = {row["date"]: row[key] for row in rows}
+    if any(row["level"] is None for row in rows):
         return unavailable("missing_index_level")
+    if any(level is None for level in evidence.values()):
+        return unavailable("missing_index_fx")
     opening = portfolio["opening_value"]
-    units = opening / evidence[start]
+    # Revalue the balance before each flow in currency units. A flat
+    # market must not turn a deposit into a tiny gain or loss.
+    balance = Decimal(str(opening))
+    marks = converted_levels if convert else {day: Decimal(str(value)) for day, value in evidence.items()}
+    previous = marks[start]
     benchmark_flows = [{"date": start, "amount": -opening}]
     for row in flows:
-        units += row["amount"] / evidence[row["date"]]
+        level = marks[row["date"]]
+        amount = Decimal(str(row["amount"]))
+        balance = balance * level / previous + amount
+        # Inverting a quote can produce a repeating decimal. Discard only
+        # arithmetic residue far below the precision of the input floats.
+        if amount < 0 and abs(balance) <= abs(amount) * Decimal("1e-24"):
+            balance = Decimal(0)
+        previous = level
         benchmark_flows.append({"date": row["date"], "amount": -row["amount"]})
-        if units < -1e-10:
+        if balance < 0:
             return unavailable("benchmark_overdrawn")
-        units = max(units, 0)
-    ending = units * evidence[end]
+    ending = float(balance * marks[end] / previous)
     if not isfinite(ending):
         return unavailable("numeric_overflow")
     benchmark_flows.append({"date": end, "amount": ending})
+    growth = evidence[end] / evidence[start]
+    if not isfinite(growth * 100):
+        return unavailable("numeric_overflow")
     benchmark.update(status="ok", ending_value=ending, xirr=xirr(benchmark_flows),
-                     twrr=_metric((evidence[end] / evidence[start] - 1) * 100))
-    # Chart has observed portfolio dates only. Missing index evidence yields gaps.
+                     twrr=_metric((growth - 1) * 100),
+                     gain=ending - opening - fsum(row["amount"] for row in flows),
+                     gain_difference=portfolio["closing_value"] - ending)
+    # Chart-only gaps must not invalidate the matched cash-flow simulation.
     for row in chart:
-        level = at(row["date"])
-        row["benchmark_growth"] = level / evidence[start] * 100 if level is not None else None
-    result["status"] = "ok" if portfolio["status"] == "ok" and portfolio["xirr"]["status"] == "ok" else "partial"
-    return result
+        day = row["date"]
+        level = evidence[day] if day in evidence else observation(day)[key]
+        growth = level / evidence[start] * 100 if level is not None else None
+        row["benchmark_growth"] = growth if growth is not None and isfinite(growth) else None
+    return benchmark
 
 
 def portfolio_key(account_id=""):
@@ -356,10 +406,12 @@ def load_index(store, benchmark_id):
     return store.get_preference(index_key(benchmark_id), None)
 
 
-def save_index(store, benchmark_id, payload):
+def save_index(store, benchmark_id, payload, *, provider=None):
     key = index_key(benchmark_id)
     if not isinstance(payload, dict):
         raise BenchmarkError("invalid_dataset")
     normalized = normalize_index({**payload, "id": benchmark_id})
+    if provider:
+        normalized["market_provider"] = provider
     store.set_preference(key, normalized)
     return normalized

@@ -162,7 +162,10 @@ Advanced risk scoring should add suitability and market-risk proxies when data i
 
 In Portfolio Analysis → Benchmark Comparison, saved performance inputs belong
 to the selected Investment scope. Default to their period or the available
-saved account history. Select Automatic dates to restore the available
+saved account history. Compare automatically on open, account/index selection
+and valid date changes or Enter. Keep Performance inputs, Index history,
+refresh and Reload saved inputs under collapsed Advanced settings. Preserve
+drafts and keyboard focus while loading. Select Automatic dates to restore the available
 period. Resolve each exact boundary separately, preferring saved
 performance evidence. Label same-currency history fallbacks as previews.
 Show a separate net cash flow preview from classified ledger evidence in
@@ -194,7 +197,29 @@ without setting the confirmation flag. XIRR needs both boundaries. TWRR
 also needs a post-flow valuation on each nonzero flow date. Check that a
 missing intermediate balance leaves XIRR available, and that history can
 supply estimated TWRR alongside confirmed XIRR. Never override solver errors
-or confirmed zeros, simulate an index or draw a confirmed chart from estimates.
+or confirmed zeros. Use the same dated flows and portfolio values for the
+separate `estimated_benchmark` and `estimated_chart`, labelled in both
+languages. Never promote them to confirmed fields. Missing a flow-day NAV
+can leave the index simulation available without a portfolio chart.
+Simulate each end-of-day flow against the selected index. Compare ending
+wealth net of opening value and signed flows. Gain vs. benchmark is portfolio
+gain less index gain. A flat index with a deposit has zero gain.
+Use the last level and each ILS FX leg independently on or within seven
+days before the requested date. Show the actual observations, basis and
+currency. Do not fill unknown chart marks or simulate an overdraft.
+Example in ILS: 1,000 opening, deposit 500, 1,680 closing, USD levels
+100/110/120 with ILS rates 4/4/3.5 imply 180 gain vs 27.27 for the index.
+The authenticated benchmark GET uses local inputs and market cache first.
+When `market_data_missing`, a single automatic GET with `backfill=true`
+can fill price and historical FX caches using the shared bounded worker
+pool. Ignore superseded responses. Retry must preserve usable local data.
+Use exact configured FMP/Yahoo index symbols only. Validate identities
+and bypass ordinary chart freshness for missing comparison dates. For
+TA-35 and TA-125, use only enabled Yahoo ILS index points (gross total
+return), from 09/02/2017 including lookbacks. Respect manual series,
+including converted and total return imports. Only server-tagged provider
+series may be extended from that provider. Automatic requests never save
+inputs. Viewers can compare. Operators and admins may save or refresh.
 Require every selected account on the same date. Convert mixed scopes to ILS
 with saved rates on or up to seven days before each date. Never assume today's
 FX, zero flows or verified returns from history. The Use saved balance
