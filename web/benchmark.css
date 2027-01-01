@@ -15,6 +15,7 @@
 .benchmark-facts { display:flex; flex-wrap:wrap; gap:12px 24px; margin-block:16px; }
 .benchmark-facts span { color:var(--ux-muted); font-size:13px; }
 .benchmark-facts b { color:var(--ux-text); margin-inline-start:6px; font-variant-numeric:tabular-nums; }
+.benchmark-facts small { display:block; margin-block-start:4px; font-size:12px; }
 .benchmark-plot { padding:12px; background:var(--ux-panel-soft); border:1px solid var(--ux-stroke); border-radius:10px; margin:16px 0; }
 .benchmark-plot svg { display:block; width:100%; height:auto; min-height:180px; overflow:visible; direction:ltr; }
 .benchmark-plot .benchmark-grid { stroke:var(--ux-stroke); stroke-width:1; }

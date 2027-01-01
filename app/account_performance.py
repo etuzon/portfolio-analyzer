@@ -27,6 +27,8 @@ def card_period_dates(period, today, start=None, end=None):
     if period == "last_month":
         last_day = month_start - timedelta(days=1)
         return last_day.replace(day=1), last_day
+    if period == "last_30_days":
+        return today - timedelta(days=29), today
     if period == "last_365_days":
         return today - timedelta(days=364), today
     if period == "ytd":

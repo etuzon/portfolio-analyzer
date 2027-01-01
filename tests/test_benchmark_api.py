@@ -40,16 +40,98 @@ def index(**kwargs):
             "levels": [{"date": "2024-01-01", "level": 100}, {"date": "2024-12-31", "level": 120}], **kwargs}
 
 
-def test_snapshot_suggestions_require_all_accounts_on_identical_dates_and_currency():
+def test_snapshot_suggestions_require_all_accounts_on_identical_dates_and_currency(monkeypatch):
     store = Store()
     data = benchmark_inputs(store)
     assert data["dataset"] is None
     assert data["suggested_valuations"] == [{"date": "2024-01-01", "value": 300}]
     assert len(benchmark_inputs(store, "a")["suggested_valuations"]) == 2
     store.accounts[1]["currency"] = "ILS"
+    monkeypatch.setattr("app.benchmark_data.load_fx_histories", lambda store: {})
     assert benchmark_inputs(store)["suggested_valuations"] == []
     assert benchmark_inputs(store)["suggested_currency"] == ""
     assert benchmark_inputs(store, "a")["suggested_currency"] == "USD"
+
+
+def test_history_previews_are_exact_and_independent_of_saved_returns():
+    store = Store()
+    data = benchmark_comparison(store, "a")
+    assert (data["date_from"], data["date_to"]) == ("2024-01-01", "2024-12-31")
+    p = data["result"]["portfolio"]
+    assert (p["opening_value"], p["closing_value"]) == (100, 110)
+    assert p["opening_source"] == p["closing_source"] == "history"
+    assert p["net_flows"] is p["gain"] is p["xirr"]["value"] is p["twrr"]["value"] is None
+    assert data["dataset"] is None and store.prefs == {}
+    result = benchmark_comparison(store, "a", date_from="2023-12-31")["result"]
+    assert result["portfolio"]["opening_value"] is None
+    assert result["portfolio"]["closing_value"] == 110
+    result = benchmark_comparison(store, "a", date_to="2024-06-15")["result"]
+    assert result["portfolio"]["opening_value"] == 100
+    assert result["portfolio"]["closing_value"] is None
+    store.snapshots[0]["value"] = 0
+    assert benchmark_comparison(store, "a")["result"]["portfolio"]["opening_value"] == 0
+
+
+def test_preview_never_extends_saved_flow_confirmation_or_changes_units():
+    store = Store()
+    save_index_inputs(store, {"benchmark_id": "sp500", **index()})
+    saved = portfolio(valuations=[{"date": "2024-01-01", "value": 98}])
+    save_portfolio_inputs(store, {"account_id": "a", **saved})
+    result = benchmark_comparison(store, "a")["result"]
+    p = result["portfolio"]
+    assert (p["opening_value"], p["closing_value"]) == (98, 110)
+    assert (p["opening_source"], p["closing_source"]) == ("performance", "history")
+    assert p["gain"] is result["benchmark"]["ending_value"] is None
+    assert result["chart"] == []
+    save_portfolio_inputs(store, {"account_id": "a", **saved, "currency": "ILS"})
+    result = benchmark_comparison(store, "a", date_from="2024-01-01", date_to="2024-12-31")["result"]
+    assert result["currency"] == "ILS"
+    assert result["portfolio"]["opening_value"] == 98
+    assert result["portfolio"]["closing_value"] is None
+    assert result["benchmark"]["ending_value"] is None
+
+
+def test_one_explicit_date_can_use_history_outside_saved_performance():
+    store = Store()
+    save_portfolio_inputs(store, {"account_id": "a", **portfolio(valuations=[
+        {"date": "2024-02-01", "value": 102}, {"date": "2024-11-01", "value": 108},
+    ])})
+    past = benchmark_comparison(store, "a", date_to="2024-01-10")["result"]
+    assert past["date_from"] == "2024-01-01"
+    assert past["portfolio"]["opening_value"] == 100
+    later = benchmark_comparison(store, "a", date_from="2024-12-01")["result"]
+    assert later["date_to"] == "2024-12-31"
+    assert later["portfolio"]["closing_value"] == 110
+    assert later["portfolio"]["gain"] is None
+
+
+def test_mixed_account_history_uses_only_dated_fx(tmp_path):
+    from app.var_fx import save_fx_history
+    store = LocalPortfolioStore(tmp_path / "history.sqlite3")
+    for key, currency, value in (("a", "USD", 100), ("b", "ILS", 200)):
+        store.save_account({"id": key, "type": "Investment", "currency": currency,
+                            "location": "USA" if currency == "USD" else "Israel",
+                            "account_id": key, "persons": [{"name": "Fixture", "birth_date": "01/01/1980"}]})
+        for day in ["2024-01-01", "2024-01-08", "2024-01-09", "2024-01-10"]:
+            store.save_account_snapshot({"account_db_id": key, "snapshot_date": day,
+                                         "source": "daily", "value": value})
+    save_fx_history(store, {"currency": "USD", "source": "Synthetic", "expected_revision": 0,
+                            "rates": [{"date": "2024-01-01", "rate": 3.5}, {"date": "2024-01-10", "rate": 4}]})
+    data = benchmark_comparison(store)
+    assert data["suggested_currency"] == data["result"]["currency"] == "ILS"
+    assert data["suggested_valuations"] == [{"date": "2024-01-01", "value": 550},
+                                           {"date": "2024-01-08", "value": 550},
+                                           {"date": "2024-01-10", "value": 600}]
+    assert data["missing_fx_dates"] == ["2024-01-09"]
+    gap = benchmark_comparison(store, date_from="2024-01-09", date_to="2024-01-10")["result"]["portfolio"]
+    assert gap["opening_value"] is None and gap["closing_value"] == 600
+    store.add_transaction({"account_db_id": "a", "symbol": "FOREIGN", "stock_market": "NYSE",
+                           "action": "BUY", "currency": "EUR", "quantity": 1,
+                           "price_input": 10, "trade_date": "2024-01-08"})
+    store.save_account_snapshot({"account_db_id": "a", "source": "manual",
+                                 "snapshot_date": "2024-01-10", "value": 105})
+    assert benchmark_inputs(store, "a")["suggested_valuations"] == [
+        {"date": "2024-01-01", "value": 100}, {"date": "2024-01-10", "value": 105}]
 
 
 def test_default_period_uses_saved_boundaries_and_preserves_independent_scopes():

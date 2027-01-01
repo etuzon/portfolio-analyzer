@@ -79,6 +79,27 @@ def test_calendar_presets(portfolio, period, start, opening, end):
     assert data["upcoming"] == get_card(client)["upcoming"]
 
 
+def test_last_30_days_spans_new_year(portfolio, monkeypatch):
+    class NewYearClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            assert tz == ZoneInfo("Asia/Jerusalem")
+            return cls(2027, 1, 1, 12, tzinfo=tz)
+
+    monkeypatch.setattr(main, "datetime", NewYearClock)
+    client, owner = portfolio
+    statement(client, owner, "2026-12-02", 1000)
+    statement(client, owner, "2027-01-01", 1100)
+    data = get_card(client, period="last_30_days")
+    assert (data["opening_date"], data["date_from"], data["date_to"]) == (
+        "2026-12-02", "2026-12-03", "2027-01-01",
+    )
+    assert len(data["trend"]) == 31
+    assert data["trend"][0] == {"date": "2026-12-02", "value": 1000}
+    assert data["trend"][-1] == {"date": "2027-01-01", "value": 1100}
+    assert get_card(client)["period"] == "month"
+
+
 def test_profits_with_fixed_raw_calendar_statements(portfolio):
     client, owner = portfolio
     for day, amount in {

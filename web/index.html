@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/holdings-credit-ratings.css?v=2" />
   <link rel="stylesheet" href="/transaction-list.css?v=transaction-filter-actions" />
   <link rel="stylesheet" href="/price-input-units.css?v=1" />
-  <link rel="stylesheet" href="/benchmark.css?v=4" />
+  <link rel="stylesheet" href="/benchmark.css?v=5" />
   <link rel="stylesheet" href="/trading-journal.css?v=20261127-journal-alignment" />
   <link rel="stylesheet" href="/optimization.css?v=5" />
   <link rel="stylesheet" href="/var.css?v=2" />
@@ -1405,7 +1405,7 @@
               </article>
               <article class="help-feature">
                 <h3>Home</h3>
-                <p>In Portfolio value, choose This month, Previous month, Last 365 days, Year to date or Last calendar year for an immediate update. For Specific month, Specific year, Multiple years or Custom dates, enter the month and year, year, first and last calendar years, or inclusive From and To dates in dd/mm/yyyy, then select Apply. Current months and years end today in Israel. Custom dates can cover up to 3,660 days and must end on or before today. The figures and Open investment report use the last applied dates while you edit.</p>
+                <p>In Investment account equity, the default is Last 30 days, including today in Israel. Choose Last 30 days, This month, Previous month, Last 365 days, Year to date or Last calendar year for an immediate update. For Specific month, Specific year, Multiple years or Custom dates, enter the month and year, year, first and last calendar years, or inclusive From and To dates in dd/mm/yyyy, then select Apply. Current months and years end today in Israel. Custom dates can cover up to 3,660 days and must end on or before today. The figures and Open investment report use the last applied dates while you edit.</p>
                 <p>Period equity includes only Investment accounts, regardless of Holdings filters. Period calculations use recorded balances and prices. Average monthly profit divides period profit by the calendar months covered. A full month counts as one, and a partial month counts as its included days divided by the days in that month.</p>
                 <p>Open How equity changed to see opening equity, net capital flows, profit and closing equity. Deposits, withdrawals and transfers are removed from profit. Dividends, interest, fees and taxes affect profit. Estimated return weights flows by the time invested. Account currency impact (ILS) measures the effect of translating account currencies into shekels. Profit and the chart use the shared account currency, or ILS for mixed currencies.</p>
                 <p>The equity chart starts the day before the period and marks external inflows and outflows on their dates. The chart uses recorded prices and saved closing prices for the same listing and currency. Gaps show missing daily values. Open Chart data for exact balances and flows, or Open investment report for investment-account results and missing inputs for the same dates. Viewers can use these controls. The card loads independently and retains the last figures for the same period if a refresh fails. Use Retry after a failed read, or dashboard Refresh to reread saved data.</p>
@@ -1654,7 +1654,9 @@
               <article class="help-feature">
                 <h3>Benchmark Comparison</h3>
                 <p>Only accounts with type Investment are included in this feature. All investment accounts combines those accounts only. ESOP/RSU, Bank and Long-Term Savings accounts are excluded from calculations, coverage and account choices. Shares held in an Investment account remain eligible according to the feature’s asset rules.</p>
-                <p>Open Portfolio Analysis → Benchmark Comparison. Choose the entire portfolio or one investment account, the From and To dates, and an index, then Compare. This view uses its own saved performance inputs; dashboard filters do not apply. Viewer users can read and compare; editors can save inputs and refresh supported indexes.</p>
+                <p>Open Portfolio Analysis → Benchmark Comparison. Choose all investment accounts or one account and an index. The dates default to the saved performance period, or the available account history. Enter exact dates in dd/mm/yyyy and select Compare. Select Automatic dates to return to the available period. Viewers can compare. Operators and administrators can save inputs and refresh supported indexes.</p>
+                <p>Opening and closing values appear independently. Each uses the saved performance value for that exact date or a labelled account history value in the same currency. Combined history requires every account on that date. Mixed currencies use ILS and saved exchange rates from that date or the preceding seven days. If a rate is missing, select one account or supply a consolidated statement.</p>
+                <p>In Performance inputs, Use saved balance suggestions replaces the draft valuations and their source and clears the cash-flow confirmation. Review the dates, source, currency and external flows before saving. Balances from account history alone cannot establish investment gain or returns.</p>
                 <p>In Performance inputs, enter a source, one reporting currency and dated total values including cash. Use saved account history as a starting point when available, review it, and record every external deposit as positive and withdrawal as negative. Trades, fees and income retained inside the account belong in its value, not in external flows. Transfers between selected accounts are internal; a transfer across the selected scope is an external flow. Confirm the cash-flow history is complete, including when there were no flows, then save. CSV columns are date,value for valuations and date,amount for flows; use dd/mm/yyyy or yyyy-mm-dd, plain numbers without thousands separators, and at most 10000 rows per list.</p>
                 <p>Valuations are after end-of-day external flows. The opening value already includes flows on the From date; later flows through the To date are included. XIRR is an annualized money-weighted return using actual dates and a 365-day year. TWRR is the cumulative linked return after removing each end-of-day flow; it requires a valuation on every flow date as well as both boundary dates. Missing evidence, incomplete flows, nonpositive bases and potentially ambiguous XIRR cash flows show an explanation instead of a fabricated return. Annualizing less than one year can magnify results. Growth of 100 shows linked returns, so deposits do not create jumps in performance.</p>
                 <p>The benchmark invests the same opening value and deposits and funds the same withdrawals at the saved index levels. Its XIRR uses those same dated cash flows; its TWRR is the index change over the period. A withdrawal exceeding the simulated benchmark balance makes that comparison unavailable. Index observations use the latest earlier level within 7 days and show the actual observation dates; future observations are never used. Price indexes exclude dividends; total-return series include the reinvestment specified by their source. Review the basis and source before comparing with portfolio returns after actual fees and taxes.</p>
@@ -4023,7 +4025,7 @@
     <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <div id="riskBadgeExplanation" class="risk-badge-explanation" role="tooltip" hidden></div>
   <script src="/macro-evidence.js?v=20261208"></script>
-  <script src="/i18n.js?v=marker-history-2"></script>
+  <script src="/i18n.js?v=benchmark-history-5"></script>
   <script src="/signal-attention-ui.js?v=1"></script>
   <script src="/scheduler.js?v=company-report-checks"></script>
   <script src="/scenario-model.js?v=20261208-macro-evidence"></script>
@@ -4041,7 +4043,7 @@
   <script src="/chart-formations.js?v=1"></script>
   <script src="/chart-marker-history.js?v=2"></script>
   <script src="/technical-analysis.js?v=marker-history-2"></script>
-  <script src="/benchmark-ui.js?v=4"></script>
+  <script src="/benchmark-ui.js?v=5"></script>
   <script src="/trading-journal-ui.js?v=20261127-journal-alignment"></script>
   <script src="/optimization-ui.js?v=3"></script>
   <script src="/var-ui.js?v=2"></script>
@@ -4078,7 +4080,7 @@
   <script src="/ai-research-schedules.js?v=20261114-named-schedules"></script>
   <script src="/banner-instrument-ui.js?v=20261120-searchable-banner"></script>
   <script src="/banner-history-ui.js?v=accounts-manager-branding-1"></script>
-  <script src="/portfolio-card-ui.js?v=investment-reports"></script>
+  <script src="/portfolio-card-ui.js?v=equity-30-days"></script>
   <script src="/bond-redemptions-ui.js"></script>
   <script src="/company-outlook-checks.js?v=1"></script>
   <script src="/macro-calibration-ui.js?v=20261208"></script>

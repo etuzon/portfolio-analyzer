@@ -1,12 +1,13 @@
 """Benchmark application boundary: saved inputs, statement suggestions and explicit refresh."""
 from __future__ import annotations
 
-from .investment_scope import investments
-
 from contextlib import nullcontext
 from datetime import date, timedelta
 import math
 
+from .account_performance import _historical_rate_reader
+from .investment_scope import investments
+from .var_fx import load_fx_histories
 from .benchmark import (
     BENCHMARKS, BenchmarkError, compute_comparison, load_index, load_portfolio,
     save_index, save_portfolio,
@@ -34,49 +35,106 @@ def require_scope(store, account_id="", benchmark_id="sp500"):
 
 
 def _suggestions(store, accounts, account_id):
-    scoped = [row for row in accounts if not account_id or row["id"] == account_id]
-    currencies = {str(row.get("currency") or "").upper() for row in scoped}
-    currency = next(iter(currencies)) if len(currencies) == 1 else ""
-    if not scoped or not currency:
-        return [], currency
-    # Aggregate only dates with a saved value for EVERY selected account.
-    # Current holdings and today's FX cannot reconstruct historical NAV.
+    currencies = {row["id"]: str(row.get("currency") or "").strip().upper()
+                  for row in accounts if not account_id or row["id"] == account_id}
+    if not currencies or any(len(code) != 3 or not code.isalpha() for code in currencies.values()):
+        return [], "", []
+    mixed = len(set(currencies.values())) > 1
+    currency = "ILS" if mixed else next(iter(currencies.values()))
+    snapshots = store.list_account_snapshots({"account_id": account_id} if account_id else {})
+    # A generated balance loses its native unit after a foreign-currency entry.
+    # Explicit statements still describe the recorded account currency.
+    foreign_since = {}
+    if any(str(row.get("source")).casefold() == "daily" for row in snapshots):
+        for tx in store.list_transactions():
+            aid = tx.get("account_db_id")
+            if aid in currencies and tx.get("quantity") and str(tx.get("currency")).strip().upper() != currencies[aid]:
+                day = tx["trade_date"]
+                foreign_since[aid] = min(day, foreign_since.get(aid, day))
+
+    today = date.today().isoformat()
     by_date = {}
-    ids = {row["id"] for row in scoped}
-    for row in store.list_account_snapshots({"account_id": account_id} if account_id else {}):
-        aid = row["account_db_id"]
-        if aid not in ids:
+    for row in snapshots:
+        aid, day, value = row["account_db_id"], row["snapshot_date"], row.get("value")
+        if aid not in currencies or day > today:
             continue
-        value = row.get("value")
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+        if str(row.get("source")).casefold() == "daily" and aid in foreign_since and day >= foreign_since[aid]:
             continue
-        by_date.setdefault(row["snapshot_date"], {})[aid] = value
-    return [{"date": day, "value": math.fsum(values.values())}
-            for day, values in sorted(by_date.items()) if values.keys() == ids], currency
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1e15:
+            continue
+        by_date.setdefault(day, {})[aid] = value
+
+    rate = _historical_rate_reader(load_fx_histories(store)) if mixed else None
+    suggestions, missing_fx = [], []
+    for day, values in sorted(by_date.items()):
+        if values.keys() != currencies.keys():
+            continue
+        amounts = []
+        for aid, value in values.items():
+            fx = rate(currencies[aid], date.fromisoformat(day)) if mixed and value else 1.0
+            if fx is None:
+                missing_fx.append(day)
+                break
+            amounts.append(value * fx)
+        else:
+            total = math.fsum(amounts)
+            if total <= 1e15:
+                suggestions.append({"date": day, "value": total})
+    return suggestions, currency if suggestions or not mixed else "", missing_fx
 
 
 def benchmark_inputs(store, account_id="", benchmark_id="sp500"):
     store = investments(store)
     accounts = require_scope(store, account_id, benchmark_id)
-    suggestions, currency = _suggestions(store, accounts, account_id)
+    suggestions, currency, missing_fx = _suggestions(store, accounts, account_id)
     return {"accounts": accounts, "catalog": catalog(), "account_id": account_id,
             "benchmark_id": benchmark_id, "dataset": load_portfolio(store, account_id),
             "index_dataset": load_index(store, benchmark_id),
-            "suggested_valuations": suggestions, "suggested_currency": currency}
+            "suggested_valuations": suggestions, "suggested_currency": currency,
+            "missing_fx_dates": missing_fx}
+
+
+def _comparison_dates(days, history, start, end):
+    # An explicit date can put all performance observations on the wrong
+    # side of the period. Try eligible history before the empty-form default.
+    if not start and not end and len(days) < 2:
+        days = sorted(set(days).union(history))
+    if not end:
+        end = max((day for day in days if day > start), default=None)
+        if not end:
+            end = max((day for day in history if day > start), default=date.today().isoformat())
+    if not start:
+        start = min((day for day in days if day < end), default=None)
+        if not start:
+            start = min((day for day in history if day < end), default=None)
+    if not start:
+        try:
+            start = (date.fromisoformat(end) - timedelta(days=365)).isoformat()
+        except (ValueError, OverflowError) as exc:
+            raise BenchmarkError("invalid_date") from exc
+    return start, end
 
 
 def benchmark_comparison(store, account_id="", benchmark_id="sp500", date_from="", date_to=""):
-    store = investments(store)
     inputs = benchmark_inputs(store, account_id, benchmark_id)
     dataset = inputs["dataset"]
+    currency = dataset["currency"] if dataset else inputs["suggested_currency"]
+    history = {row["date"]: row["value"] for row in inputs["suggested_valuations"]
+               if inputs["suggested_currency"] == currency}
     days = [row["date"] for row in (dataset or {}).get("valuations", [])]
-    end = date_to or (max(days) if days else date.today().isoformat())
-    start = date_from or (min(days) if days else (date.today() - timedelta(days=365)).isoformat())
-    # One saved observation is editable evidence, not an unusable dialog.
-    # Leave an explicit invalid user range to the calculator's validation.
-    if not date_from and start == end:
-        start = (date.fromisoformat(end) - timedelta(days=365)).isoformat()
+    start, end = _comparison_dates(days, history, date_from, date_to)
+
+    # Only reviewed performance inputs enter return and index calculations.
+    # Supply independent, exact-date balances afterwards for display.
     result = compute_comparison(dataset, inputs["index_dataset"], start, end)
+    portfolio = result["portfolio"]
+    for field, day in (("opening", start), ("closing", end)):
+        if portfolio[field + "_value"] is not None:
+            portfolio[field + "_source"] = "performance"
+        elif day in history:
+            portfolio[field + "_value"] = history[day]
+            portfolio[field + "_source"] = "history"
+            result["currency"] = currency
     return {**inputs, "date_from": start, "date_to": end, "result": result}
 
 

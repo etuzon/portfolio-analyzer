@@ -13,7 +13,8 @@ from test_account_performance import account, activity, store
 
 
 AS_OF = date(2025, 3, 12)
-RANGES = {"month": ("2025-03-01", "2025-03-12"), "ytd": ("2025-01-01", "2025-03-12"),
+RANGES = {"last_30_days": ("2025-02-11", "2025-03-12"),
+          "month": ("2025-03-01", "2025-03-12"), "ytd": ("2025-01-01", "2025-03-12"),
           "last_year": ("2024-01-01", "2024-12-31")}
 
 
@@ -34,6 +35,7 @@ def card_evidence(store):
         }, due=False)
     save_fx_history(store, {"currency": "USD", "source": "Synthetic rates", "expected_revision": 0, "rates": [
         {"date": "2023-12-31", "rate": 4}, {"date": "2024-12-31", "rate": 3},
+        {"date": "2025-02-10", "rate": 3},
         {"date": "2025-02-28", "rate": 3}, {"date": "2025-03-02", "rate": 3.2},
         {"date": "2025-03-12", "rate": 3.4},
     ]})
@@ -103,6 +105,15 @@ def test_dashboard_card_report_and_recovery_in_chromium(tmp_path, chromium, card
       state.dashboard=defaultDashboard();refreshReportFilterOptions();renderAnalytics([]);
     """)
     browser_wait(evaluate, "!!$('portfolioCardReport')")
+    assert evaluate("$('portfolioCardPeriod').value") == "last_30_days"
+    assert evaluate("$('portfolioCardPeriod').selectedOptions[0].text") == (
+        "30 הימים האחרונים" if language == "he" else "Last 30 days"
+    )
+    assert evaluate("[...document.querySelectorAll('.pc-time bdi')].map(node=>node.textContent)") == [
+        "10/02/2025", "12/03/2025",
+    ]
+    evaluate("$('portfolioCardPeriod').value='month';$('portfolioCardPeriod').dispatchEvent(new Event('change',{bubbles:true}))")
+    browser_wait(evaluate, "$('portfolioCardReport')?.dataset.from==='2025-03-01'")
     text = evaluate("$('portfolioCardInsights').innerText")
     assert all(value in text for value in ("84.40", "218.03", "6.06%", "47.00", "12/03/2025")), text
     assert all(value in text for value in (("Period profit", "External inflow", "Dividend") if language == "en"
@@ -169,7 +180,7 @@ def test_background_card_refresh_keeps_the_visible_holding_in_place(tmp_path, ch
     command("Emulation.setDeviceMetricsOverride", {"width": width, "height": 700, "deviceScaleFactor": 1, "mobile": False})
     command("Page.navigate", {"url": page.as_uri()})
     browser_wait(evaluate, "window.qa?.ready===true")
-    evaluate("qa.card=" + json.dumps(card_evidence[0]["month"]))
+    evaluate("qa.card=" + json.dumps(card_evidence[0]["last_30_days"]))
     evaluate("""
       state.dashboard=defaultDashboard();
       state.dashboard.widgets.forEach(w=>w.view=w.id==='portfolio_value'?'basic':'hidden');
@@ -203,6 +214,8 @@ def test_background_card_refresh_keeps_the_visible_holding_in_place(tmp_path, ch
         if rollover:
             evaluate("""
               qa.scopeDay='2025-03-13';qa.card.as_of=qa.card.date_to=qa.scopeDay;
+              qa.card.trend.shift();
+              qa.card.opening_date='2025-02-11';qa.card.date_from='2025-02-12';
               qa.card.trend.push({date:qa.scopeDay,value:qa.card.total.closing_value});
               qa.dailyRows=qa.dailyRows.filter(m=>m.date>=qa.scopeDay);
             """)

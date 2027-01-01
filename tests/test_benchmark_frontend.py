@@ -26,7 +26,7 @@ const formatDate=value=>{const iso=parseDateInput(value);return iso?iso.split('-
 const nodes={};
 const target={_html:'',get innerHTML(){return this._html},set innerHTML(html){
  this._html=html;for(const id of Object.keys(nodes))if(id!=='benchmarkContent')delete nodes[id];
- for(const match of html.matchAll(/<(input|select|textarea|details|p|button)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){
+ for(const match of html.matchAll(/<(input|select|textarea|details|p|button|span)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){
   const [,tag,attrs,id]=match;const content=['select','textarea'].includes(tag)?html.slice(match.index+match[0].length).split('</'+tag+'>')[0]:'';let value=decode((attrs.match(/\bvalue="([^"]*)"/)||[])[1]||'');
   if(tag==='textarea')value=decode(content);
   if(tag==='select'){const options=[...content.matchAll(/<option\b([^>]*)>(.*?)<\/option>/g)];const selected=options.find(row=>/\bselected\b/.test(row[1]))||options[0];value=decode((selected?.[1].match(/\bvalue="([^"]*)"/)||[])[1]||'');}
@@ -51,9 +51,9 @@ def test_csv_dates_signs_invalid_duplicates_and_input_filters():
 assert.deepEqual(benchmarkReadCsv('date,value\n01/01/2025,1000\n2026-01-01,1210','value'),data.dataset.valuations);
 assert.deepEqual(benchmarkReadCsv('date,amount\n02/01/2025,100\n03/01/2025,-50','amount'),[{date:'2025-01-02',amount:100},{date:'2025-01-03',amount:-50}]);
 for(const text of ['date,value\n31/02/2025,1','date,value\n01/01/2025,NaN','date,value\n01/01/2025,','date,value\n01/01/2025,100\n01/01/2025,200'])assert.throws(()=>benchmarkReadCsv(text,'value'));
-seed();nodes.benchmarkFrom.value='01/01/2026';nodes.benchmarkTo.value='01/01/2025';assert.equal(benchmarkReadFilters(),false);
+seed();nodes.benchmarkFrom.value='01/01/2026';nodes.benchmarkTo.value='01/01/2025';assert.equal(benchmarkReadFilters(),null);
 assert.ok(nodes.benchmarkStatus.textContent.includes('From before To'));
-nodes.benchmarkFrom.value='01/01/2025';nodes.benchmarkTo.value='01/01/2026';assert.equal(benchmarkReadFilters(),true);
+nodes.benchmarkFrom.value='01/01/2025';nodes.benchmarkTo.value='01/01/2026';assert.deepEqual(benchmarkReadFilters(),{date_from:'2025-01-01',date_to:'2026-01-01'});
 ''')
 
 
@@ -123,17 +123,19 @@ def test_cash_flow_same_day_entries_and_date_edits_survive_language_change():
 assert.deepEqual(benchmarkReadCsv('date,amount\n01/06/2025,100\n01/06/2025,-25','amount'),[{date:'2025-06-01',amount:100},{date:'2025-06-01',amount:-25}]);
 seed();nodes.benchmarkFrom.value='01/03/2025';nodes.benchmarkFrom.id='benchmarkFrom';nodes.benchmarkFrom.closest=()=>target;
 for(const listener of listeners.input)listener({target:nodes.benchmarkFrom});
-state.language='he';renderBenchmarkComparison();assert.equal(nodes.benchmarkFrom.value,'01/03/2025');assert.equal(benchmarkView.periodEdited,true);
+state.language='he';renderBenchmarkComparison();assert.equal(nodes.benchmarkFrom.value,'01/03/2025');assert.equal(benchmarkView.filters.date_from,'2025-03-01');
 ''')
 
 
 def test_initial_portfolio_save_selects_saved_boundaries_unless_period_edited():
     run_ui(r'''
 (async()=>{
- seed();nodes.benchmarkValues.value='date,value\n01/01/2024,1000\n31/12/2024,1100';benchmarkCapture();
+ seed();delete benchmarkView.filters.date_from;delete benchmarkView.filters.date_to;nodes.benchmarkValues.value='date,value\n01/01/2024,1000\n31/12/2024,1100';benchmarkCapture();
  const save=benchmarkSave('portfolio');pending[0].resolve({});await new Promise(r=>setImmediate(r));
- assert.ok(pending[1].path.includes('date_from=2024-01-01'));assert.ok(pending[1].path.includes('date_to=2024-12-31'));pending[1].resolve(data);await save;
- benchmarkView.periodEdited=true;benchmarkView.filters.date_from='2025-01-01';benchmarkView.filters.date_to='2026-01-01';renderBenchmarkComparison();
+ assert.ok(!pending[1].path.includes('date_from='));assert.ok(!pending[1].path.includes('date_to='));
+ pending[1].resolve({...data,date_from:'2024-01-01',date_to:'2024-12-31'});await save;
+ assert.equal(nodes.benchmarkFrom.value,'01/01/2024');assert.equal(nodes.benchmarkTo.value,'31/12/2024');
+ benchmarkView.filters.date_from='2025-01-01';benchmarkView.filters.date_to='2026-01-01';renderBenchmarkComparison();
  const again=benchmarkSave('portfolio');pending[2].resolve({});await new Promise(r=>setImmediate(r));assert.ok(pending[3].path.includes('date_from=2025-01-01'));pending[3].resolve(data);await again;
 })();
 ''')
@@ -174,5 +176,60 @@ assert.equal(nodes.benchmarkIndexSource.value,'Legacy report');
 benchmarkView.filters.benchmark_id='sp500';renderBenchmarkComparison();
 assert.equal(nodes.benchmarkIndexName.value,'My custom saved label');
 assert.equal(nodes.benchmarkIndexSource.value,'Unsaved sourced report');
+})();
+''')
+
+
+def test_copy_history_draft_survives_render_and_switch_without_saving():
+    run_ui(r'''
+data.suggested_currency='USD';
+seed('a');
+const click = () => listeners.click.forEach(fn=>fn({target:{closest:id=>id==='#benchmarkUseSuggestions'}}));
+nodes.benchmarkInputs.open=true;
+nodes.benchmarkFlows.value='date,amount\n03/03/2025,15';
+assert.equal(nodes.benchmarkComplete.checked,true);
+state.language='he';click();
+assert.ok(nodes.benchmarkCopyStatus.textContent.includes('הצעות השווי הועתקו'));
+assert.equal(nodes.benchmarkComplete.checked,false);
+assert.equal(nodes.benchmarkInputs.open,true);
+assert.equal(nodes.benchmarkSource.value,'יתרות חשבון שמורות');
+assert.equal(nodes.benchmarkValues.value,'date,value\n01/01/2025,999');
+assert.equal(nodes.benchmarkFlows.value,'date,amount\n03/03/2025,15');
+benchmarkView.filters.account_id='b';benchmarkInitDrafts(data);renderBenchmarkComparison();
+assert.ok(nodes.benchmarkValues.value.includes('1210'));
+benchmarkView.filters.account_id='a';state.language='he';renderBenchmarkComparison();
+assert.equal(nodes.benchmarkValues.value,'date,value\n01/01/2025,999');
+assert.equal(nodes.benchmarkComplete.checked,false);
+assert.equal(nodes.benchmarkCopyStatus.textContent,'');
+nodes.benchmarkCurrency.value='ILS';nodes.benchmarkValues.value='date,value\n01/01/2025,500';
+click();
+assert.equal(nodes.benchmarkValues.value,'date,value\n01/01/2025,500');
+assert.ok(nodes.benchmarkCopyStatus.textContent.includes('מטבע הטופס'));
+assert.equal(pending.length,0);
+''')
+
+
+def test_automatic_dates_follow_account_and_explicit_dates_survive_async_response():
+    run_ui(r'''
+(async()=>{
+ const request=loadBenchmarkComparison();pending[0].resolve(data);await request;
+ assert.equal(nodes.benchmarkFrom.value,'01/01/2025');
+ assert.equal(nodes.benchmarkTo.value,'01/01/2026');
+ const choose = value => listeners.change.forEach(fn=>fn({target:{id:'benchmarkAccount',value}}));
+ choose('a');assert.ok(!pending[1].path.includes('date_from'));
+ pending[1].resolve({...data,date_from:'2025-07-31'});await new Promise(r=>setImmediate(r));
+ assert.equal(nodes.benchmarkFrom.value,'31/07/2025');
+ const edit=(id,value)=>listeners.input.forEach(fn=>fn({target:{id,value}}));
+ edit('benchmarkFrom','01/02/2025');choose('b');
+ assert.ok(pending[2].path.includes('date_from=2025-02-01'));assert.ok(!pending[2].path.includes('date_to='));
+ edit('benchmarkTo','01/10/2025');
+ pending[2].resolve(data);await new Promise(r=>setImmediate(r));
+ assert.equal(nodes.benchmarkFrom.value,'01/02/2025');
+ assert.equal(nodes.benchmarkTo.value,'01/10/2025');
+ listeners.click.forEach(fn=>fn({target:{closest:id=>id==='#benchmarkAutoDates'}}));
+ assert.ok(!pending[3].path.includes('date_from=')&&!pending[3].path.includes('date_to='));
+ pending[3].resolve(data);await new Promise(r=>setImmediate(r));
+ assert.equal(nodes.benchmarkFrom.value,'01/01/2025');
+ assert.equal(nodes.benchmarkTo.value,'01/01/2026');
 })();
 ''')

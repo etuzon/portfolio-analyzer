@@ -161,7 +161,20 @@ Advanced risk scoring should add suitability and market-risk proxies when data i
 ## Dashboard
 
 In Portfolio Analysis → Benchmark Comparison, saved performance inputs belong
-to the selected Investment scope. Diagnose missing portfolio inputs separately
+to the selected Investment scope. Default to their period or the available
+saved account history. Select Automatic dates to restore the available
+period. Resolve each exact boundary separately, preferring saved
+performance evidence. Label same-currency history fallbacks as previews.
+Require every selected account on the same date. Convert mixed scopes to ILS
+with saved rates on or up to seven days before each date. Never assume today's
+FX, zero flows or verified returns from history. The Use saved balance
+suggestions button copies valuations and source to the draft, resets
+confirmation and preserves flow entries.
+Verify the copy survives a redraw and account switch, and a missing closing
+balance leaves opening visible, in tests/test_benchmark_frontend.py and
+tests/test_benchmark_api.py. Check copy feedback, keyboard activation and
+automatic dates in tests/test_benchmark_history_browser.py.
+Diagnose missing portfolio inputs separately
 from missing index history and gaps in an existing index series. Portfolio
 returns use their saved valuations and external flows independently of the
 index. Use the authenticated benchmark endpoint and synthetic benchmark tests
@@ -192,7 +205,10 @@ selector is the accessible alternative for crowded markers. Refresh retries
 the read. No new permission is needed to inspect loaded history.
 
 The investment equity period card and investment reports include only
-Investment accounts. Preserve the equity headline scope and count transfers
+Investment accounts. The card defaults to Last 30 days, including today in
+Israel. Its chart starts one day earlier to show opening equity. Verify that
+on 01/01/2027 the period starts on 03/12/2026 and the chart starts on 02/12/2026.
+Preserve the equity headline scope and count transfers
 across the investment boundary as external flows. The card and report read
 saved figures first and request bounded historical backfill for eligible stock
 closes and missing exchange rates through the authenticated viewer path.

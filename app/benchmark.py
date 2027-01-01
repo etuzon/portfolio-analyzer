@@ -190,6 +190,7 @@ def _portfolio_result(dataset, start, end):
     values = {row["date"]: row["value"] for row in dataset["valuations"] if start <= row["date"] <= end}
     flows = [row for row in dataset["cash_flows"] if start < row["date"] <= end]
     if start not in values or end not in values:
+        empty.update(opening_value=values.get(start), closing_value=values.get(end))
         return empty, [], flows
     opening, closing = values[start], values[end]
     net = fsum(row["amount"] for row in flows)
@@ -261,7 +262,7 @@ def compute_comparison(dataset, index_dataset, date_from, date_to):
         return unavailable("missing_portfolio")
     if dataset["currency"] != index_dataset["currency"]:
         return unavailable("currency_mismatch")
-    if portfolio["opening_value"] is None:
+    if portfolio["opening_value"] is None or portfolio["closing_value"] is None:
         return unavailable("missing_boundary_valuation")
     if not dataset["flows_complete"]:
         return unavailable("incomplete_cash_flows")

@@ -1,7 +1,7 @@
 "use strict";
 
 const portfolioCardPeriods = {
-  month: "This month", last_month: "Previous month", last_365_days: "Last 365 days",
+  last_30_days: "Last 30 days", month: "This month", last_month: "Previous month", last_365_days: "Last 365 days",
   ytd: "Year to date", last_year: "Last calendar year",
 };
 const portfolioCardDateChoices = {
@@ -9,7 +9,8 @@ const portfolioCardDateChoices = {
 };
 
 function initialPortfolioCardState() {
-  return { period: "month", choice: "month", appliedRange: null, inputs: {}, rangeError: null,
+  const period = "last_30_days";
+  return { period, choice: period, appliedRange: null, inputs: {}, rangeError: null,
     draftChanged: false, scope: "", key: "", request: null, data: null, table: null, error: false, backfilling: false };
 }
 const portfolioCardState = initialPortfolioCardState();
