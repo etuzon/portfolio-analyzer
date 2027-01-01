@@ -1,5 +1,7 @@
 # Company Outlook production acceptance
 
+**31/12/2026 UTC · 🛑 Blocked for live operation.** Use the [January handover](year-end.md) to verify historical Q4 and Q1 support, independent cover and the 181 separate base orders. The new capacity rehearsal exceeded the illustrative gap at eight requests per second even without network delay. The [no-input preflight](preflight-31.json) leaves live evidence unverified.
+
 **24/12/2026 UTC · 🛑 Blocked for live operation.** Use the [validation review](validation-24.md) and [offline gap check](continuity.md) for current evidence requirements and the January capacity warning. Oversight must still verify coverage of all 151 active calls since recording. The [public preflight](preflight-24.json) leaves all live gates open. The local checks grant no authority to collect or deploy.
 
 **F-011 and F-012 · 22/12/2026 UTC · 🛑 Blocked for live operation**

@@ -328,6 +328,7 @@ Candles views, volume, daily moving averages, levels and zoom share the same
 source observations. See the [chart guide](references/implementation-guide.md#interactive-charts)
 for grouping, missing data, interaction and verification.
 
+- Shared feedback in `web/styles.css` follows device reduced motion. Keep focus visible in segmented controls, dialog closing immediate and background card redraws free of entrance effects. Market Banner uses a neutral blue 800 ms highlight for changes in the displayed price of the same user, instrument and unit. `bannerPriceFeedback` retains the start time across sibling updates. First, missing, loading, stale and fallback quotes must not trigger it. Check both directions and reduced motion in `tests/test_interface_motion.py`.
 - Market Banner details open on pointer movement over a card, tap or keyboard focus. Preserve focus and the open quote across background redraws. Escape must keep the details closed through card replacement beneath a stationary pointer. Verify after paint with `tests/test_banner_ranges_independent_qa.py` and `tests/test_markets_pinned_independent_qa.py`.
 Make the first screen the actual analysis dashboard, not a marketing page. Use dense, readable tables/charts with filters, sortable metrics, provider-status badges, missing-data icons, and alert controls. Avoid storing credentials in localStorage.
 

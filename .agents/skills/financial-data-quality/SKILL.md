@@ -96,3 +96,14 @@ Construct trailing revenue and operating income separately before dividing. Insp
 ## Check the denominator of a cash estimate
 
 Keep the dates of loss recognition, work completed and actual cash payments separate. Spirit’s [FY2021 filing](https://www.sec.gov/Archives/edgar/data/1364885/000162828022002704/spr-20211231.htm) assigns USD 75.7m of 787 forward losses to engineering and rework estimates and USD 77.8m to later schedule changes. Management estimated about 60% of rework cash costs had entered cash flow on only 40–45% of units completed. Neither accounting amount establishes the dollar base for that percentage. Avoid charging reported cash flow again. Preserve a conflict with management’s recollection of the quarter and use the filings for recognition dates. [Cycle 23 reconciliation and dated call](../../../research/company-outlook/cycle-22/loop/results/cycle-23/suppliers.md).
+
+## Public issuer history
+
+For the [fixed historical Apple, Microsoft and Meta sample](../../../docs/public-issuer-reports/README.md),
+run `./.venv/bin/python -B scripts/public_issuer_reports.py` with Poppler installed.
+Use only issuer-hosted releases. Check each fiscal label, actual quarter end,
+release date and three-month GAAP column in USD millions. Reconcile each
+available earlier release to the later comparative. Preserve the separate
+snapshot on failure and investigate any mismatch before using the data.
+Run `tests/test_public_issuer_reports.py` offline. Keep this retrospective
+sample separate from protected work orders, validation and application data.

@@ -9,6 +9,7 @@ const state = {
   accountTrend: { accounts: [] },
   dashboard: null,
   bannerItems: [],
+  bannerPriceFeedback: new Map(),
   configuredBannerItems: [],
   historySnapshots: [],
   tradeHistory: null,
@@ -14309,6 +14310,19 @@ async function loadBanner() {
   return resolveBannerItems();
 }
 
+// Each completed request repaints the whole strip. Retain the original
+// highlight time so other quotes can't restart or cut short the feedback.
+function bannerPriceFeedback(item, price, digits, fresh, nextFeedback, now) {
+  const key = JSON.stringify([currentUser()?.id, bannerItemIdentity(item), item.currency, item.quote_unit, item.unit]);
+  const prior = state.bannerPriceFeedback?.get(key);
+  let started;
+  // Format both values in the current locale. Separators can change on a language switch.
+  if (fresh && prior) started = fmt(prior.value, digits) !== price ? now : prior.started;
+  if (started !== undefined && now - started >= 800) started = undefined;
+  nextFeedback.set(key, {value: item.value, started});
+  return started === undefined ? "" : ` data-quote-change style="--quote-delay: ${started - now}ms"`;
+}
+
 function renderBanner(items) {
   const focusedCard=typeof document !== "undefined"?document.activeElement?.closest?.(".ticker-card"):null;
   const focusedKey=focusedCard?.getAttribute("data-banner-key");
@@ -14320,6 +14334,8 @@ function renderBanner(items) {
     return rates;
   }, {});
   updateFxRates();
+  const nextFeedback = new Map();
+  const now = performance.now();
   $("bannerItems").innerHTML = items.length ? items.map((item) => {
     const hasValue = bannerHasUsableValue(item);
 
@@ -14332,6 +14348,9 @@ function renderBanner(items) {
     const observed = item.time ? bannerQuoteDate(item.time) : "";
     const savedWarning = hasValue && (item.banner_quote_state==="saved" || bannerQuoteIsStale(item)) ? t("Saved quote; current data unavailable") : "";
     const loading = item.banner_quote_state==="loading";
+    const digits = item.type === "fx" ? 4 : 2;
+    const price = hasValue ? fmt(item.value, digits) : "—";
+    const feedback = hasValue ? bannerPriceFeedback(item, price, digits, !loading && !savedWarning && item.banner_quote_state !== "unavailable", nextFeedback, now) : "";
     const loadingLabel = loading ? t(hasValue?"Updating saved quote…":"Loading quote…") : "";
     const contractName = item.type === "commodity" && item.instrument_type === "FUTURE" ? item.source_name || "" : "";
     const meta = `<small class="ticker-meta"><bdi>${esc(item.symbol)}</bdi>${unit ? ` · ${esc(unit)}` : ""}${contractName ? ` · <bdi>${esc(contractName)}</bdi>` : ""}${observed ? ` · <bdi>${esc(observed)}</bdi>` : ""}${savedWarning ? ` · ${esc(savedWarning)}` : ""}${loadingLabel ? ` · ${esc(loadingLabel)}` : ""}${!hasValue && !loading ? ` · ${esc(t("Price unavailable"))}` : ""}</small>`;
@@ -14341,12 +14360,13 @@ function renderBanner(items) {
       ${bannerIconHtml(item)}
       <div class="ticker-body">
         <span class="ticker-label" dir="auto">${esc(typeof bannerDisplayLabel === "function" ? bannerDisplayLabel(item) : item.label)}</span>
-        <strong>${symbol ? `<small class="ticker-symbol">${esc(symbol)}</small>` : ""}${hasValue ? fmt(item.value, item.type === "fx" ? 4 : 2) : "—"}</strong>
+        <strong${feedback}>${symbol ? `<small class="ticker-symbol">${esc(symbol)}</small>` : ""}${price}</strong>
         ${change}
         ${meta}
       </div>
     </div>`;
   }).join("") : `<div class="empty">${esc(t("No banner items"))}</div>`;
+  state.bannerPriceFeedback = nextFeedback;
   if(focusedKey) {
     state.restoringMarketFocus=true;
     try {Array.from($("bannerItems").querySelectorAll(".ticker-card")).find(card=>card.getAttribute("data-banner-key")===focusedKey)?.focus({preventScroll:true});}

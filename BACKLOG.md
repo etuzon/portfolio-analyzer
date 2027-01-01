@@ -36,6 +36,15 @@ Added 12/12/2026.
 <!-- archive 30 80a1ef369e7864e1a648ac35aad860e521d08141b32fc3ffcf7733f6caf9280f -->
 <!-- F-011 research end -->
 
+**31/12/2026 · [January handover](docs/outlook-acceptance/year-end.md) · 🛑 Blocked for live operation.**
+Oversight must verify cover since recording for all 151 calls and peers,
+assign alternates for gaps and verify both nine-month columns for 544 members.
+January adds 377 originals and 181 separate bases. In a synthetic changeover
+at eight requests per second, all 1,470 source orders exceeded the example
+180-second gap. Infrastructure must measure shared capacity and demonstrate
+fallback. Development owns repeat acceptance after independent clearance.
+Local checks only. Cycle 30 remains stopped.
+
 **24/12/2026 · [Continuity review](docs/outlook-acceptance/continuity.md) · 🛑 Blocked for live operation.**
 Independent oversight must verify the 151 active calls and all frozen peers
 since recording and arrange alternate cover for gaps. An offline diagnostic
@@ -503,6 +512,13 @@ Added 13/12/2026. Follow-up to F-011. Local research only, no release.
 <!-- F-012 research start -->
 **Shared research · Cycle 30 · QA passed · Director recommends Stop. Paused · QA requested a stop.** See F-011 for the archive history.
 <!-- F-012 research end -->
+
+**31/12/2026 · [Q1 evidence handover](docs/outlook-acceptance/year-end.md) · 🛑 Blocked for live operation.**
+Independent custody must verify the sealed Q1 2026 support, including Q1 2025
+sales for acceleration and March 2026 balances for liquidity, and all 181
+FY2026 base orders. Keep supplemental tests separate from the eight original
+Q1 panels opening 01/04/2027. No outcomes collected or graded. Shared live
+acceptance remains open under F-011.
 
 **24/12/2026 · [Public schedule check](docs/outlook-acceptance/validation-24.md) · 🛑 Blocked for live operation.**
 The 30 public windows and 196 duty dates reconcile. Independent custody must
